@@ -52,14 +52,18 @@ static func has_plate(tree_index: int) -> bool:
 	return plate_of(tree_index) >= 0 or illustration_path(tree_index) != ""
 
 
-## Illustration de fiche facultative (Midjourney, arc « fleurs ») : `res://art/fleurs/planche_<id>.webp` si le fichier
-## existe, sinon "". Elle s'affiche quand l'espèce n'a pas de planche dessinée par le code.
+## Illustration de fiche facultative (Midjourney, arcs « fleurs » et « potager ») : `res://art/fleurs/planche_<id>.webp`
+## ou `res://art/potager/planche_<id>.webp` si le fichier existe, sinon "". Elle s'affiche quand l'espèce n'a pas de
+## planche dessinée par le code.
 static func illustration_path(tree_index: int) -> String:
 	var ids: PackedStringArray = _registry().get_species_ids()
 	if tree_index < 0 or tree_index >= ids.size():
 		return ""
-	var path: String = "res://art/fleurs/planche_%s.webp" % ids[tree_index]
-	return path if ResourceLoader.exists(path) else ""
+	for arc: String in ["fleurs", "potager"]:
+		var path: String = "res://art/%s/planche_%s.webp" % [arc, ids[tree_index]]
+		if ResourceLoader.exists(path):
+			return path
+	return ""
 
 
 ## Static species facts (kept modest and verifiable). `i` = TreeSim species index. Species without a
