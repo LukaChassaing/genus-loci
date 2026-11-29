@@ -1,0 +1,34 @@
+{
+  "format": "genus-loci-passage", "version": 1, "id": "c4_tailler_traverser",
+  "titre": "Tailler, puis traverser (1827 → 2026)",
+  "type": "tailler_traverser", "ligne": "courante",
+  "depart": { "charger": "1827" },
+  "verrous": { "especes": true, "sol": true, "graine": true, "taille": true, "tempete": true,
+               "secheresse": true, "sauvegarde_rapide": true, "vitesse_max_ans_s": 10 },
+  "taille": { "ops_permises": "selon ligne.taille_1827", "temoin": ["vrai", "story.veut_temoin"] },
+  "objectifs": [
+    { "id": "temoin", "libelle": "Comparer avec le témoin", "quand": "temoin", "effets": [["fixe", "story.a_vu_temoin", true]] }
+  ],
+  "jalons": [
+    { "annee_indice": 34, "jour": 41, "si": ["==", "ligne.taille_1827", "etete"],
+      "texte": "1836. Première émonde. Yves a trente-trois ans. Les fagots chauffent le four jusqu'au printemps." },
+    { "annee_indice": 49, "jour": 150,
+      "texte": "1851. Perrine Gaudrel meurt à soixante-seize ans. L'arbre mesure {rel.h1851_m|m1} mètres." },
+    { "annee_indice": 115, "jour": 41, "si": ["et", ["==", "ligne.taille_1827", "elague"], ["vrai", "rel.vivant_1917"]],
+      "texte": "1917. On vend l'arbre droit de Perrine. Il part en charrette : {rel.dbh1917_cm|n0} centimètres de diamètre." },
+    { "annee_indice": 143, "jour": 150,
+      "texte": "1945. Naissance d'Armand Thébault, au Vau-Ruffier. Sa mère est une Rozé." },
+    { "annee_indice": 160, "jour": 41, "si": ["==", "ligne.taille_1827", "etete"],
+      "texte": "1962. Dernière émonde. Armand a dix-sept ans." },
+    { "annee_indice": 174, "jour": 259,
+      "texte": "1976. Sécheresse imposée au modèle, de mai à septembre. Cerne de l'année : {rel.cerne_1976_mm|mm2} mm." },
+    { "annee_indice": 185, "jour": 289,
+      "texte": "1987, nuit du 15 au 16 octobre. Rafale de 38 m/s à Rennes, imposée à l'arbre. {rel.t1987_texte}" },
+    { "annee_indice": 224, "jour": 333,
+      "texte": "2026, nuit du 28 au 29 novembre. La rafale de fiction : {rel.rafale_kmh|n0} km/h." }
+  ],
+  "arret": { "jour_cible": [224, 333] },
+  "traversee": { "coutume": "ligne.taille_1827", "jusqua": [224, 333], "tempete_finale": "$G" },
+  "releve": ["h1851", "dbh1917", "veille_2026", "post_2026"],
+  "sortie": { "scene": "c5_champ_soir", "noeud": "" }
+}

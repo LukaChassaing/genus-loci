@@ -493,6 +493,14 @@ pub struct MechanicsModel {
     trunk: Vec<usize>,
 }
 
+impl MechanicsModel {
+    /// Share of the root length in saturated soil layers on the day the model was built (0..1): what
+    /// weakens the anchorage of a waterlogged soil (`WET_SOIL_FACTOR`).
+    pub fn saturated_root_fraction(&self) -> f32 {
+        self.site.saturated_root_fraction
+    }
+}
+
 /// Direction- and foliage-dependent coefficients of one load case.
 struct Prepared {
     wind: Vec3,

@@ -1,0 +1,25 @@
+{
+  "format": "genus-loci-passage", "version": 1, "id": "c2_semer",
+  "titre": "Semer (1802 → février 1827)",
+  "type": "semer", "ligne": "courante",
+  "depart": { "espece": "ligne.essence", "sol": "ligne.site", "annees": 0 },
+  "verrous": { "especes": true, "sol": true, "graine": true, "taille": true, "tempete": true,
+               "secheresse": true, "sauvegarde_rapide": true, "vitesse_max_ans_s": 10 },
+  "objectifs": [
+    { "id": "sol", "libelle": "Regarder l'eau du sol", "quand": "calque:eau", "effets": [["fixe", "story.a_vu_sol_1802", true]] },
+    { "id": "cernes", "libelle": "Ouvrir les cernes", "quand": "panneau:cernes", "effets": [["fixe", "story.a_vu_cernes", true]] }
+  ],
+  "debourrement": { "texte": "{rel.mois_debourrement_1802} 1802. Deux feuilles. Perrine a posé une pierre à côté, pour ne pas marcher dessus." },
+  "jalons": [
+    { "annee_indice": 10, "jour": 150, "releve": "h1812", "pause": true,
+      "texte": "Juin 1812. Yves, le fils de Perrine et de Julien Rozé, a neuf ans. Il mesure l'arbre avec un bâton entaillé : {rel.h1812_m|m1} m.",
+      "suites": [
+        { "si": ["<", "rel.h1812_m", 1.0], "texte": "Il le dépasse encore de la tête." },
+        { "si": ["et", [">=", "rel.h1812_m", 1.0], ["<", "rel.h1812_m", 1.5]], "texte": "Ils ont à peu près la même taille." },
+        { "si": [">=", "rel.h1812_m", 1.5], "texte": "L'arbre le dépasse." }
+      ] }
+  ],
+  "arret": { "jour_cible": [25, 40], "ou_mort_du_tronc": true },
+  "releve": ["h1812", "arret_1827"],
+  "sortie": { "scene": "c3_talus_1827", "noeud": "" }
+}

@@ -218,6 +218,16 @@ impl SoilProfile {
         vec![Self::brown_forest_soil(), Self::shallow_rendzina(), Self::gley_clay(), Self::sandy_podzol()]
     }
 
+    /// Stable ids of the built-in presets (`data/soils/<id>.ron`), in the order of [`Self::presets`].
+    pub fn preset_ids() -> [&'static str; 4] {
+        ["brown_forest_soil", "shallow_rendzina", "gley_clay", "sandy_podzol"]
+    }
+
+    /// Index in [`Self::presets`] of a preset id, `None` when unknown.
+    pub fn find_preset(id: &str) -> Option<usize> {
+        Self::preset_ids().iter().position(|p| *p == id)
+    }
+
     /// Total depth described by the horizons (m).
     pub fn described_depth_m(&self) -> f32 {
         self.horizons.iter().map(|h| h.thickness_m).sum()
@@ -682,6 +692,17 @@ impl SoilColumn {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preset_ids_follow_presets() {
+        let names: Vec<String> = SoilProfile::presets().into_iter().map(|p| p.name).collect();
+        let by_id = [SoilProfile::brown_forest_soil(), SoilProfile::shallow_rendzina(), SoilProfile::gley_clay(), SoilProfile::sandy_podzol()];
+        for (i, id) in SoilProfile::preset_ids().iter().enumerate() {
+            assert_eq!(SoilProfile::find_preset(id), Some(i));
+            assert_eq!(names[i], by_id[i].name);
+        }
+        assert_eq!(SoilProfile::find_preset("nope"), None);
+    }
 
     #[test]
     fn presets_parse_and_roundtrip() {

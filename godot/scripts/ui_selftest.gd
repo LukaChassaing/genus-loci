@@ -26,7 +26,13 @@ static func run(host: Node, check: Callable) -> void:
 	for b: Button in title.menu_buttons:
 		charger = charger or (b.text == "Charger" and not b.disabled)
 	check.call("title: Charger entry enabled", charger)
-	check.call("title: first entry is Arboretum and enabled", title.menu_buttons[0].text == "Arboretum" and not title.menu_buttons[0].disabled)
+	check.call("title: first entry is Récit and enabled", title.menu_buttons[0].text == "Récit" and not title.menu_buttons[0].disabled)
+	check.call("title: second entry is Arboretum and enabled", title.menu_buttons[1].text == "Arboretum" and not title.menu_buttons[1].disabled)
+	title.show_recit()
+	await tree.process_frame
+	check.call("title: récit page opens", title.page == "recit" and title.menu_buttons.size() >= 1)
+	title.show_menu()
+	await tree.process_frame
 	title.show_setup()
 	await tree.process_frame
 	check.call("title: setup page opens", title.page == "setup" and title.setup != null)

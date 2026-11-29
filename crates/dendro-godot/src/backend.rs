@@ -667,6 +667,11 @@ impl Backend {
         &c.last.as_ref().expect("mechanics snapshot just computed").1
     }
 
+    /// Share of the root length in saturated soil layers in the cached mechanics state (0..1).
+    pub fn mechanics_saturated_fraction(&self) -> f32 {
+        self.mech.as_ref().map_or(0.0, |c| c.model.saturated_root_fraction())
+    }
+
     /// The critical speed search of the cached state is still running.
     pub fn mechanics_pending(&self) -> bool {
         self.mech.as_ref().is_some_and(|c| c.critical.is_none())

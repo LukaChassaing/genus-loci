@@ -16,6 +16,19 @@ const MIN_BAND_PX: float = 3.0
 const TEXT_H: float = 46.0
 const MAX_ZOOM: float = 60.0
 
+## Clic sans glisser sur un cerne (récit, lecture de la rondelle) : index du cerne (0 = le cœur), -1 hors du bois.
+signal ring_clicked(index: int)
+## Fin d'un glisser : longueur horizontale parcourue (px), pour le ponçage du récit.
+signal stroked(distance_x: float)
+
+## Faux : le glisser ne déplace pas la vue (il ponce, dans le récit).
+var pan_enabled: bool = true
+## Cerne mis en évidence en permanence (récit), -1 aucun.
+var selected: int = -1
+## Vrai : ni bandeau d'information ni année au survol (le récit fait chercher le joueur).
+var hide_info: bool = false
+var _stroke_x: float = 0.0
+
 ## Earlywood / latewood contrast 0..1 (1 = ring-porous oak): scales the tone difference inside a ring
 ## and the earlywood vessels (drawn only for strongly ring-porous wood).
 var contrast: float = 1.0
@@ -127,12 +140,14 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var m: InputEventMouseMotion = event
 		if _dragging:
-			_pan += m.relative
-			_drag_moved = true
-			_clamp_pan()
-			queue_redraw()
-			accept_event()
-			return
+			_stroke_x += absf(m.relative.x)
+			_drag_moved = _drag_moved or _stroke_x > 4.0 or absf(m.relative.y) > 4.0
+			if pan_enabled:
+				_pan += m.relative
+				_clamp_pan()
+				queue_redraw()
+				accept_event()
+				return
 		var idx: int = _ring_at(m.position)
 		if idx != _hover:
 			_hover = idx
@@ -146,8 +161,16 @@ func _gui_input(event: InputEvent) -> void:
 			_zoom_at(b.position, 0.8)
 			accept_event()
 		elif b.button_index == MOUSE_BUTTON_LEFT:
+			if b.pressed:
+				_drag_moved = false
+				_stroke_x = 0.0
+			elif _dragging:
+				if _drag_moved:
+					stroked.emit(_stroke_x)
+				else:
+					ring_clicked.emit(_ring_at(b.position))
 			_dragging = b.pressed
-			if b.pressed and b.double_click:
+			if b.pressed and b.double_click and pan_enabled:
 				reset_view()
 			accept_event()
 
@@ -270,6 +293,14 @@ func _draw_rings() -> void:
 	draw_circle(c, maxf(2.5, 0.5 * s), Color(0.30, 0.18, 0.09))
 	_draw_decade_labels(c, s, font, n)
 	# Hover highlight and info text.
+	if selected >= 0 and selected < _radii.size():
+		var sr: float = _radii[selected] * s
+		draw_arc(c, sr, 0.0, TAU, _arc_segments(sr), UiStyle.ACCENT, 2.5, true)
+	if hide_info:
+		if _hover >= 0:
+			var hr2: float = _radii[_hover] * s
+			draw_arc(c, hr2, 0.0, TAU, _arc_segments(hr2), Color(1, 1, 1, 0.8), 1.5, true)
+		return
 	draw_rect(Rect2(0.0, size.y - TEXT_H, size.x, TEXT_H), Color(UiStyle.PANEL.r * 0.6, UiStyle.PANEL.g * 0.6, UiStyle.PANEL.b * 0.6, 0.9))
 	if _hover >= 0:
 		var hr: float = _radii[_hover] * s

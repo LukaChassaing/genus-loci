@@ -99,9 +99,19 @@ var frame_count: int = 0
 var _root_spread: float = 0.0
 var _peak_h: float = 0.0       # tallest the live tree has been since the last reset (framing floor)
 var _last_phase: int = -1
+# Récit (docs/jeu/conception.md §7.2, §7.4) : rien de cela ne sert hors du récit, tout est gardé par ces variables.
+## Plafond d'avance (jour moteur) posé par le PassageController : l'accéléré ne dépasse pas un jalon ; -1 = aucun.
+var advance_cap_day: int = -1
+## Mode incrustation (tree_insert.gd) : {path, yaw_deg, pitch_deg, sun_az, sun_h, sun_color}, posé avant l'entrée dans
+## l'arbre de scène. Rempli : ni HUD, ni sol, ni accroches ; un arbre chargé, une caméra, une lumière, rien d'autre.
+var insert_cfg: Dictionary = {}
+var passage: PassageController
 
 
 func _ready() -> void:
+	if not insert_cfg.is_empty():
+		_ready_insert()
+		return
 	seed_value = randi() % 1000000
 	var seed_env: String = OS.get_environment("DENDRO_SEED")
 	if seed_env != "":
@@ -183,6 +193,11 @@ func _ready() -> void:
 	cam.wedge_dir = soil.wedge_dir
 	cam.soil = soil
 	hud.set_seed_text(seed_value)
+	if cfg.has("story"):
+		passage = PassageController.new()
+		passage.name = "PassageController"
+		add_child(passage)
+		passage.setup(self, cfg["story"])
 	_rebuild_meshes(start_days > 0.0)
 	_settle_view()
 	hud.update_from(sim)
@@ -306,8 +321,9 @@ func _apply_species_look() -> void:
 	ProcTextures.set_bark_look(bark_mat, sim.get_bark_gloss(), fis)
 	if bark_shader != null:
 		WindSway.sync_bark(bark_shader, bark_mat)
-	hud.select_species(sim.get_species())
-	hud.set_bark_color(sim.get_bark_color())
+	if hud != null:
+		hud.select_species(sim.get_species())
+		hud.set_bark_color(sim.get_bark_color())
 
 
 ## Fruit (and, for conifers, strobilus) texture of the species' fruit kind; generated once per kind.
@@ -732,7 +748,8 @@ func _update_fallen() -> void:
 		_root_plate.transform = xf * Transform3D(Basis.from_scale(Vector3(plate_r, depth, plate_r)), Vector3(0.0, -0.5 * depth, 0.0))
 	elif _root_plate != null:
 		_root_plate.visible = false
-	hud.set_fallen(fallen)
+	if hud != null:
+		hud.set_fallen(fallen)
 
 
 ## Calque du Hud (un seul à la fois) : recolore l'existant, sans passe de rendu supplémentaire. Eau : le sol peint
@@ -1025,6 +1042,12 @@ func _simulate() -> void:
 	var trunk_alive: bool = sim.get_trunk_alive()
 	while accumulator > 0.0:
 		var chunk: float = minf(accumulator, 30.0)
+		if advance_cap_day >= 0:
+			var left: int = advance_cap_day - sim.get_days_elapsed()
+			if left <= 0:
+				accumulator = 0.0
+				break
+			chunk = minf(chunk, float(left))
 		accumulator -= chunk
 		_stats_dirty = true
 		if sim.advance_days(chunk):
@@ -2148,3 +2171,80 @@ func _run_selftest() -> void:
 
 	print("[selftest] %s (%d failure%s)" % ["ALL PASSED" if _failures == 0 else "FAILED", _failures, "" if _failures == 1 else "s"])
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+# ---------------------------------------------------------------------------------------------
+# Mode incrustation (récit, §7.4) : un arbre sauvegardé rendu une fois dans un SubViewport par tree_insert.gd.
+# Aucun HUD, aucun sol, aucune accroche DENDRO_*, aucun réglage de fenêtre, Game.pending intact.
+# ---------------------------------------------------------------------------------------------
+
+## Prêt quand l'arbre est rechargé et ses maillages construits (tree_insert.gd attend ce drapeau).
+var insert_ready: bool = false
+
+
+func _ready_insert() -> void:
+	set_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var err: String = sim.begin_load(String(insert_cfg.get("path", "")))
+	if err != "":
+		push_warning("[recit] incrustation : %s" % err)
+		return
+	# Le rejeu tourne sur le fil de la liaison : on attend image par image, la scène peinte reste vivante.
+	while sim.is_loading():
+		sim.load_poll()
+		await get_tree().process_frame
+	sim.load_poll()
+	env = Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.background_color = Color(0, 0, 0, 0)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(insert_cfg.get("sun_color", "#f1ead6")).darkened(0.25)
+	env.ambient_light_energy = 0.45
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var we: WorldEnvironment = WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	sun = DirectionalLight3D.new()
+	sun.light_color = Color(insert_cfg.get("sun_color", "#f1ead6"))
+	sun.light_energy = 1.0
+	sun.shadow_enabled = false
+	sun.rotation_degrees = Vector3(-float(insert_cfg.get("sun_h", 20.0)), float(insert_cfg.get("sun_az", 135.0)), 0.0)
+	add_child(sun)
+	_build_tree_nodes()
+	_apply_species_look()
+	root_mi.visible = false
+	fine_root_mi.visible = false
+	flux.visible = false
+	leaf_fall.emitting = false
+	_rebuild_meshes(true)
+	_update_fallen()
+	if _root_plate != null:
+		_root_plate.visible = _fallen
+	# Feuillage du jour sauvegardé ; écorce selon le diamètre.
+	var age_t: float = smoothstep(8.0, 90.0, sim.get_trunk_diameter_cm())
+	bark_mat.albedo_color = Color(0.78, 0.74, 0.70).lerp(Color(0.52, 0.48, 0.44), age_t)
+	WindSway.sync_bark(bark_shader, bark_mat)
+	var aabb: AABB = AABB()
+	for mi: MeshInstance3D in [wood_mi, leaf_mi]:
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var b: AABB = mi.transform * mi.mesh.get_aabb()
+			aabb = b if aabb.size == Vector3.ZERO else aabb.merge(b)
+	if _fallen:
+		aabb = aabb.merge(AABB(Vector3(-1, -0.5, -1), Vector3(2, 2, 2)))
+	if aabb.size == Vector3.ZERO:
+		aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
+	var c3: Camera3D = Camera3D.new()
+	c3.fov = 30.0
+	var yaw: float = deg_to_rad(float(insert_cfg.get("yaw_deg", 205.0)))
+	var pitch: float = deg_to_rad(float(insert_cfg.get("pitch_deg", 4.0)))
+	var centre: Vector3 = aabb.get_center()
+	var radius: float = maxf(aabb.size.length() * 0.5, 0.5)
+	var dist: float = radius / tan(deg_to_rad(c3.fov * 0.5)) * 0.82
+	var dir: Vector3 = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	add_child(c3)
+	c3.look_at_from_position(centre + dir * dist, centre, Vector3.UP)
+	c3.current = true
+	# Pied de l'arbre (collet) projeté : tree_insert.gd le pose sur la ligne de sol du tableau.
+	set_meta("collar_px", c3.unproject_position(Vector3.ZERO))
+	insert_ready = true

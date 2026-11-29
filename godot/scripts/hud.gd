@@ -28,6 +28,8 @@ signal root_view_requested
 signal save_requested
 signal load_requested
 signal pause_requested
+## Un panneau s'ouvre dans l'emplacement unique ("" : fermé) ; objectifs d'observation du récit.
+signal panel_opened(id: String)
 
 const MONTHS: Array[String] = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 	"août", "septembre", "octobre", "novembre", "décembre"]
@@ -718,6 +720,7 @@ func _on_slot_changed(id: String) -> void:
 		set_overlay("flux")
 	rings_toggled.emit(id == "cernes")
 	mech_toggled.emit(id == "meca")
+	panel_opened.emit(id)
 	_free_key = []
 
 
@@ -902,6 +905,35 @@ func _process(delta: float) -> void:
 func reset_drought_button() -> void:
 	if drought_button.button_pressed:
 		drought_button.button_pressed = false
+
+
+## Verrous d'un passage du récit (§7.2) : on cache, on ne grise pas (règle A8). Drapeaux : especes, sol, graine,
+## taille, tempete, secheresse, sauvegarde_rapide ; vitesse_max_ans_s plafonne la vitesse (0 : aucun plafond).
+func apply_story_locks(locks: Dictionary) -> void:
+	var hide: Callable = func(c: Control, on: bool) -> void:
+		if c != null and on:
+			c.visible = false
+	hide.call(species_option.get_parent() as Control, bool(locks.get("especes", false)) or bool(locks.get("sol", false)))
+	hide.call(seed_button.get_parent() as Control, bool(locks.get("graine", false)))
+	if bool(locks.get("especes", false)) and bool(locks.get("sol", false)) and bool(locks.get("graine", false)):
+		var m: Node = species_option.get_parent().get_parent()
+		var title: Node = m.get_child(0)
+		if title is Label:
+			(title as Label).visible = false
+	hide.call(prune_button, bool(locks.get("taille", false)))
+	hide.call(storm_button, bool(locks.get("tempete", false)))
+	hide.call(drought_button, bool(locks.get("secheresse", false)))
+	if bool(locks.get("sauvegarde_rapide", false)):
+		for b: Node in species_option.get_parent().get_parent().get_children():
+			if b is Button and ((b as Button).text.begins_with("Sauvegarde rapide") or (b as Button).text.begins_with("Chargement rapide")):
+				(b as Button).visible = false
+			if b is Label and (b as Label).text == "PARTIE":
+				(b as Label).visible = false
+	var vmax: float = float(locks.get("vitesse_max_ans_s", 0.0))
+	if vmax > 0.0:
+		_speed_slider.max_value = clampf(log(vmax * 365.0) / log(MAX_SPEED_DAYS), 0.0, 1.0)
+	if bool(locks.get("tempete", false)) and _panel_buttons.has("meca"):
+		pass  # le panneau Mécanique reste lisible ; son bouton Tempête est caché par le PassageController
 
 
 func set_playing(on: bool) -> void:
