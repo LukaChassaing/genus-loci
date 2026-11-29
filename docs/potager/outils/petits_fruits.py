@@ -7,6 +7,7 @@
 # sa provenance, avec les mêmes conventions que genomes.py ([id] lu, conv, calib, proxy, estimé). Le script vérifie
 # que chaque [id] existe dans data/validation/<espèce>.ron.
 import os, re, sys
+sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "..")

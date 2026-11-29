@@ -9,6 +9,7 @@
 # Les espèces sans rendement publié prennent la moyenne des efficiences calées de leur organe (proxy déclaré).
 # Écrit docs/potager/outils/calage.json puis régénère les génomes.
 import json, os, subprocess, sys
+sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "..")
