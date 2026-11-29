@@ -1597,6 +1597,12 @@ Tailles comme dans la feuille de route : **S**, quelques séances ; **M**, quelq
 - Chaque classe d'état atteinte par la matrice a son texte au §4, et toute classe non atteinte est marquée comme telle.
 - Le rejeu après retour en arrière est confirmé, ou la méthode de la traversée est adaptée.
 
+**Résultats (2026-11-29, détail dans `docs/jeu/matrice.md`)**
+- Fait. Le canon du §3.5 tel qu'écrit tuait L0 en 1869 (émondes sur un fût non dégagé). Le geste « étêter » de 1827 devient celui de l'outil de taille : `raise:2.4` puis `top:2.5`. Le cycle de 9 ans est gardé.
+- **Graine 27** (et non 1801), **G = 39 m/s** (140 km/h) : L0 perd sa cime en 1987, puis est **déracinée** par la tempête de 2026 (critique : 35 m/s ; déracinée pour tout G de 36 à 40).
+- Le rejeu après retour en arrière est confirmé sur les 28 lignes (mêmes hachages).
+- Textes corrigés d'après la matrice : le cerne de 1976 (rapport 0,83, pas un arrêt de croissance), le sol saturé (lu sur les racines en couches saturées, `get_mechanics().saturated_root_fraction`), la rafale de la nuit présentée comme une entrée de fiction, pas une mesure de Rennes.
+
 ### Lot 1 : moteur de scènes (M)
 
 `story.gd` (autoload), `story_scene.gd`, `poi_layer.gd`, `dialogue_box.gd`, `story_cond.gd`, `story_text.gd`, `carnet.gd`, `inventory_bar.gd`, `story.tscn`, plus le bouton « Récit » de l'écran titre. Le chargeur JSON est accompagné de son **linter**.

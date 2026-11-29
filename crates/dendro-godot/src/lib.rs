@@ -57,6 +57,16 @@ impl TreeSim {
     fn get_soil_names(&self) -> PackedStringArray {
         Backend::soil_names().iter().map(|n| GString::from(n.as_str())).collect()
     }
+    /// Index of a soil preset from its id (`data/soils/<id>.ron`, e.g. `gley_clay`), -1 when unknown.
+    #[func]
+    fn find_soil(&self, id: GString) -> i64 {
+        dendro_core::SoilProfile::find_preset(&id.to_string()).map_or(-1, |i| i as i64)
+    }
+    /// Ids of the soil presets, in index order (see `get_soil_names`).
+    #[func]
+    fn get_soil_ids(&self) -> PackedStringArray {
+        dendro_core::SoilProfile::preset_ids().iter().map(|n| GString::from(*n)).collect()
+    }
     /// Species used from the next `reset` on (index into `get_species_names`).
     #[func]
     fn set_species(&mut self, index: i64) {
@@ -553,7 +563,8 @@ impl TreeSim {
 
     /// Static mechanics (« Mécanique ») under a steady gust of `wind_speed_ms` at 10 m, today's foliage:
     /// safety factors per failure mode, weakest section, expected failure, critical speeds (m/s, -1 when
-    /// above 80 m/s), masses, moments, drag. See `dendro_core::mechanics`; cached per day / wood version.
+    /// above 80 m/s), masses, moments, drag, `saturated_root_fraction` (share of the roots in saturated layers,
+    /// which weakens the anchorage). See `dendro_core::mechanics`; cached per day / wood version.
     #[func]
     fn get_mechanics(&mut self, wind_speed_ms: f64) -> VarDictionary {
         let s = prof::time("mech", || self.backend.mechanics(wind_speed_ms.clamp(0.0, 80.0) as f32).clone());
@@ -607,6 +618,7 @@ impl TreeSim {
         put("damping_ratio", (s.damping_ratio as f64).to_variant());
         put("dynamic_factor", (s.dynamic_factor as f64).to_variant());
         put("top_deflection_m", (s.top_deflection_m as f64).to_variant());
+        put("saturated_root_fraction", (self.backend.mechanics_saturated_fraction() as f64).to_variant());
         put("critical_pending", self.backend.mechanics_pending().to_variant());
         d
     }
