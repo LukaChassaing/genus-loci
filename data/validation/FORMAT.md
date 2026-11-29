@@ -161,3 +161,48 @@ tiges, `Simulation::stem_report`) ; aucune entrée publiée n'existe encore pour
   Wikipédia de, en, fr, es, it (`wikipedia`, `read: "full"`, révision datée dans `source`), un résumé d'article
   (`read: "abstract"`). Flora iberica, Euro+Med, POWO, Tela Botanica (Baseflor) ont refusé l'accès automatique
   (403 ou « Access denied ») : aucune valeur n'en vient.
+
+## Observables ajoutés pour l'arc « fruits et légumes » (potager, 2026-11-29)
+
+34 fichiers, 566 entrées, écrits **avant** les génomes (le banc ne les lit qu'avec `--check`). Conception :
+`docs/potager/conception.md` ; fiches : `docs/potager/especes.md`. Les observables de l'arc fleurs sont réutilisés quand ils
+conviennent (`life_cycle`, `clonal_spread`, `flowering_doy`, `fruit_maturity_doy`, `fruit_diameter_cm`, `soil_ph_range`,
+`height_m`, `root_depth_m`, `chilling_hours`, `longevity_years`, `max_altitude_m`, `mycorrhiza_type`).
+
+- **Eau (FAO-56)** : `crop_kc_ini`, `crop_kc_mid`, `crop_kc_end` (`-`, coefficient cultural unique, tables 11-12) ;
+  `depletion_fraction_p` (`fraction` : part de l'eau totale disponible extractible sans stress) ; `crop_cycle_days`
+  (`days`, du semis ou de la plantation à la récolte ; région, date et durée des quatre stades dans `conditions`).
+- **Température, développement** : `base_temp_development_c`, `max_temp_development_c`, `base_temp_growth_c` (`degC`,
+  seuils STICS `tdmin`, `tdmax`, `tcmin`) ; `thermal_time_stage` (**unité nouvelle `degC.day`**, stades et base dans
+  `extra`) ; `fruit_growth_thermal_time` (`degC.day`) ; `growth_temp_opt_c`, `growth_temp_range_c`, `fruit_set_temp_c`,
+  `flower_formation_temp_opt_c`, `flower_abortion_temp_c`, `flower_inhibition_temp_c`, `cold_damage_temp_c`,
+  `twining_trigger_temp_c`, `anthocyanin_opt_temp_c` (`degC`).
+- **Germination et levée** : `germination_temp_min_c`, `germination_temp_opt_c` (valeur = optimum, min/max = plage
+  optimale), `germination_temp_max_c` (`degC`, **température du sol**) ; `emergence_days` (`days`, température du sol dans
+  `extra`) ; `sowing_min_temp_c`, `planting_min_soil_temp_c`, `transplant_min_temp_c` (`degC`).
+- **Photopériode, vernalisation, dormance** : `photoperiod_threshold_h`, `flower_induction_photoperiod_h`,
+  `bulbing_photoperiod_h` (`hours` ; une borne seule dans `min` ou `max` selon le sens du seuil) ;
+  `vernalisation_days_required` (`days`), `vernalisation_opt_temp_c`, `vernalisation_temp_c`,
+  `vernalisation_temp_range_c` (`degC`), `vernalisation_need` (`category`) ; `dormancy_chilling_requirement` (`-`, unités
+  de Bidabe de STICS, sans unité physique) ; `tuberisation_max_night_temp_c`, `tuber_growth_soil_temp_c` (`degC`).
+- **Gel** : `frost_damage_temp_c` (`degC` ; une valeur = début des dégâts ; min/max = 90 % et 10 % de dégâts de STICS ;
+  organe dans `extra`), `frost_lethal_c`, `winter_hardiness_c` (`degC`).
+- **Rendement et organes récoltés** : `yield_t_ha` (**unité nouvelle `t/ha`**, matière fraîche sauf mention ; un rapport
+  production / surface calculé par nous est signalé dans `extra`) ; `harvest_index_max` (`fraction`) ; `fruit_mass_g`,
+  `storage_organ_mass_g` (`g`) ; `cloves_per_bulb`, `inflorescences_per_plant` (`-`).
+- **Azote** : `n_fixation_share` (`fraction`), `n_fixation_temp_c` (`degC`, plateau de la fonction trapézoïdale ; ses
+  bornes dans `extra`), `crop_n_demand` et `n_residual_after_crop` (**unité nouvelle `kg/ha`**, kg d'azote par hectare).
+- **Calendrier** (même convention de dates que l'arc fleurs) : `sowing_doy`, `transplanting_doy`, `harvest_doy` (`doy`) ;
+  `planting_to_harvest_days`, `sowing_to_harvest_days`, `sowing_to_transplant_days`, `sowing_to_bulbing_days` (`days`).
+- **Origine** : `native_range` (`category`, aire d'origine ou de domestication, une entrée par espèce ; une entrée d'absence pour *Ribes uva-crispa*).
+- **Forme** : `cane_length_m` (`m`, longueur d'une tige de *Rubus*, pas la hauteur) ; `shoot_lifespan`,
+  `fruiting_cane_age`, `soil_reaction_indicator`, `bbch_stage_definition` (`category`) ; `sucker_density_per_m2`
+  (`-`, drageons par m²) ; `root_fraction_top_30cm` (`fraction`, existait dans `physics.ron`).
+- **Unités nouvelles à ajouter à `KNOWN_UNITS`** : `degC.day`, `t/ha`, `kg/ha`. D'ici là, `--check` signale 35 entrées
+  « unknown unit » sur ces fichiers, et aucune autre erreur.
+- **Sources et niveaux** : FAO-56 (`handbook`, `read: "table"`) ; Harrington, reproduit par OSU Extension (`secondary`,
+  `table`, °F convertis par nous) ; fichiers de paramètres STICS v10 (`secondary`, `full` : **paramètres calés, jamais
+  des mesures** ; « prototype » signalé dans `note`) ; BBCH 2001 (`handbook`) ; Agreste Bretagne (`primary`) ; calendrier
+  CIVAM Auvergne-Rhône-Alpes (`secondary`, `table`, lecture graphique de barres à ± un demi-mois) ; Wikipédia fr, en, de
+  (`wikipedia`, **`read: "snippet"`** : phrase lue dans le wikitexte d'une révision datée, article non lu en entier).
+- **Entrées d'absence** : `solanum_melongena:absence_fao56_cycle` (totaux illisibles dans la page HTML de la FAO), `ribes_uva_crispa:absence_native_range`.

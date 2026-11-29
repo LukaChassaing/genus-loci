@@ -1,0 +1,614 @@
+{
+ "en_fragaria": {
+  "title": "Strawberry",
+  "revid": 1386693488,
+  "ts": "2026-11-20T00:52:15Z",
+  "lang": "en"
+ },
+ "fr_fragaria": {
+  "title": "Fraisier",
+  "revid": 241356740,
+  "ts": "2026-11-15T01:56:11Z",
+  "lang": "fr"
+ },
+ "de_fragaria": {
+  "title": "Gartenerdbeere",
+  "revid": 267068333,
+  "ts": "2026-05-14T18:46:57Z",
+  "lang": "de"
+ },
+ "en_rubus_idaeus": {
+  "title": "Raspberry",
+  "revid": 1388224702,
+  "ts": "2026-11-27T04:02:25Z",
+  "lang": "en"
+ },
+ "fr_rubus_idaeus": {
+  "title": "Framboisier",
+  "revid": 241668988,
+  "ts": "2026-11-25T13:59:00Z",
+  "lang": "fr"
+ },
+ "de_rubus_idaeus": {
+  "title": "Himbeere",
+  "revid": 271011869,
+  "ts": "2026-10-03T23:51:34Z",
+  "lang": "de"
+ },
+ "en_rubus_fruticosus": {
+  "title": "Rubus fruticosus",
+  "revid": 1358584428,
+  "ts": "2026-06-09T17:14:18Z",
+  "lang": "en"
+ },
+ "fr_rubus_fruticosus": {
+  "title": "Ronce commune",
+  "revid": 240405894,
+  "ts": "2026-10-15T19:03:33Z",
+  "lang": "fr"
+ },
+ "en_ribes_rubrum": {
+  "title": "Redcurrant",
+  "revid": 1387942399,
+  "ts": "2026-11-26T02:58:47Z",
+  "lang": "en"
+ },
+ "de_ribes_rubrum": {
+  "title": "Rote Johannisbeere",
+  "revid": 267140902,
+  "ts": "2026-05-17T09:58:28Z",
+  "lang": "de"
+ },
+ "en_ribes_nigrum": {
+  "title": "Blackcurrant",
+  "revid": 1382197632,
+  "ts": "2026-10-27T06:29:45Z",
+  "lang": "en"
+ },
+ "fr_ribes_nigrum": {
+  "title": "Ribes nigrum",
+  "revid": 241618913,
+  "ts": "2026-11-23T22:13:09Z",
+  "lang": "fr"
+ },
+ "de_ribes_nigrum": {
+  "title": "Schwarze Johannisbeere",
+  "revid": 266161948,
+  "ts": "2026-04-14T17:24:40Z",
+  "lang": "de"
+ },
+ "en_ribes_uva_crispa": {
+  "title": "Gooseberry",
+  "revid": 1378715561,
+  "ts": "2026-10-05T21:03:24Z",
+  "lang": "en"
+ },
+ "fr_ribes_uva_crispa": {
+  "title": "Groseillier à maquereau",
+  "revid": 241669064,
+  "ts": "2026-11-25T14:01:38Z",
+  "lang": "fr"
+ },
+ "de_ribes_uva_crispa": {
+  "title": "Stachelbeere",
+  "revid": 272391532,
+  "ts": "2026-11-22T22:40:43Z",
+  "lang": "de"
+ },
+ "en_vitis": {
+  "title": "Vitis vinifera",
+  "revid": 1382336635,
+  "ts": "2026-10-28T03:20:40Z",
+  "lang": "en"
+ },
+ "fr_vaccinium_myrtillus": {
+  "title": "Myrtille",
+  "revid": 238594316,
+  "ts": "2026-08-13T12:12:18Z",
+  "lang": "fr"
+ },
+ "de_vaccinium_myrtillus": {
+  "title": "Heidelbeere",
+  "revid": 272186498,
+  "ts": "2026-11-15T14:07:16Z",
+  "lang": "de"
+ },
+ "en_vaccinium_corymbosum": {
+  "title": "Vaccinium corymbosum",
+  "revid": 1371804153,
+  "ts": "2026-08-28T15:10:49Z",
+  "lang": "en"
+ },
+ "fr_vaccinium_corymbosum": {
+  "title": "Vaccinium corymbosum",
+  "revid": 241673007,
+  "ts": "2026-11-25T16:01:42Z",
+  "lang": "fr"
+ },
+ "de_vaccinium_corymbosum": {
+  "title": "Amerikanische Heidelbeere",
+  "revid": 259887300,
+  "ts": "2025-09-20T00:57:15Z",
+  "lang": "de"
+ },
+ "en_tomato": {
+  "title": "Tomato",
+  "revid": 1384241377,
+  "ts": "2026-11-07T08:06:51Z",
+  "lang": "en"
+ },
+ "fr_tomato": {
+  "title": "Tomate",
+  "revid": 241423898,
+  "ts": "2026-11-17T05:18:07Z",
+  "lang": "fr"
+ },
+ "de_tomato": {
+  "title": "Tomate",
+  "revid": 270762773,
+  "ts": "2026-09-24T14:10:58Z",
+  "lang": "de"
+ },
+ "en_pepper": {
+  "title": "Capsicum annuum",
+  "revid": 1375091647,
+  "ts": "2026-09-15T20:47:47Z",
+  "lang": "en"
+ },
+ "fr_pepper": {
+  "title": "Capsicum annuum",
+  "revid": 241619187,
+  "ts": "2026-11-23T22:20:53Z",
+  "lang": "fr"
+ },
+ "de_eggplant": {
+  "title": "Aubergine",
+  "revid": 271158119,
+  "ts": "2026-10-08T20:31:02Z",
+  "lang": "de"
+ },
+ "en_zucchini": {
+  "title": "Zucchini",
+  "revid": 1386454595,
+  "ts": "2026-11-18T17:13:49Z",
+  "lang": "en"
+ },
+ "fr_zucchini": {
+  "title": "Courgette",
+  "revid": 241108270,
+  "ts": "2026-11-07T11:56:54Z",
+  "lang": "fr"
+ },
+ "de_zucchini": {
+  "title": "Zucchini",
+  "revid": 272091799,
+  "ts": "2026-11-12T07:48:04Z",
+  "lang": "de"
+ },
+ "en_cmaxima": {
+  "title": "Cucurbita maxima",
+  "revid": 1386578051,
+  "ts": "2026-11-19T06:39:04Z",
+  "lang": "en"
+ },
+ "fr_cmaxima": {
+  "title": "Potiron",
+  "revid": 239775477,
+  "ts": "2026-09-24T13:37:20Z",
+  "lang": "fr"
+ },
+ "de_cmaxima": {
+  "title": "Riesen-Kürbis",
+  "revid": 257030202,
+  "ts": "2025-06-16T02:48:06Z",
+  "lang": "de"
+ },
+ "en_cucumber": {
+  "title": "Cucumber",
+  "revid": 1387260423,
+  "ts": "2026-11-23T05:20:44Z",
+  "lang": "en"
+ },
+ "fr_cucumber": {
+  "title": "Concombre",
+  "revid": 239484688,
+  "ts": "2026-09-14T08:40:10Z",
+  "lang": "fr"
+ },
+ "de_cucumber": {
+  "title": "Gurke",
+  "revid": 271325267,
+  "ts": "2026-10-14T08:32:14Z",
+  "lang": "de"
+ },
+ "en_bean": {
+  "title": "Phaseolus vulgaris",
+  "revid": 1388458795,
+  "ts": "2026-11-28T07:44:15Z",
+  "lang": "en"
+ },
+ "fr_bean": {
+  "title": "Haricot",
+  "revid": 241754281,
+  "ts": "2026-11-28T17:00:43Z",
+  "lang": "fr"
+ },
+ "de_bean": {
+  "title": "Gartenbohne",
+  "revid": 271599534,
+  "ts": "2026-10-24T21:51:15Z",
+  "lang": "de"
+ },
+ "en_pea": {
+  "title": "Pea",
+  "revid": 1388379940,
+  "ts": "2026-11-27T23:13:34Z",
+  "lang": "en"
+ },
+ "fr_pea": {
+  "title": "Pois cultivé",
+  "revid": 241782400,
+  "ts": "2026-11-29T18:19:54Z",
+  "lang": "fr"
+ },
+ "de_pea": {
+  "title": "Erbse",
+  "revid": 272091617,
+  "ts": "2026-11-12T07:40:21Z",
+  "lang": "de"
+ },
+ "en_faba": {
+  "title": "Vicia faba",
+  "revid": 1382938587,
+  "ts": "2026-10-31T02:37:47Z",
+  "lang": "en"
+ },
+ "fr_faba": {
+  "title": "Fève",
+  "revid": 241778735,
+  "ts": "2026-11-29T16:06:27Z",
+  "lang": "fr"
+ },
+ "de_faba": {
+  "title": "Ackerbohne",
+  "revid": 272418101,
+  "ts": "2026-11-23T22:02:01Z",
+  "lang": "de"
+ },
+ "en_carrot": {
+  "title": "Carrot",
+  "revid": 1388708750,
+  "ts": "2026-11-29T17:07:50Z",
+  "lang": "en"
+ },
+ "fr_beet": {
+  "title": "Betterave potagère",
+  "revid": 230743735,
+  "ts": "2025-11-18T12:29:32Z",
+  "lang": "fr"
+ },
+ "de_beet": {
+  "title": "Rote Bete",
+  "revid": 271571319,
+  "ts": "2026-10-24T06:48:41Z",
+  "lang": "de"
+ },
+ "en_radish": {
+  "title": "Radish",
+  "revid": 1388238500,
+  "ts": "2026-11-27T05:49:24Z",
+  "lang": "en"
+ },
+ "fr_radish": {
+  "title": "Radis",
+  "revid": 241568176,
+  "ts": "2026-11-22T10:01:25Z",
+  "lang": "fr"
+ },
+ "de_radish": {
+  "title": "Radieschen",
+  "revid": 259479770,
+  "ts": "2025-09-05T07:35:17Z",
+  "lang": "de"
+ },
+ "en_potato": {
+  "title": "Potato",
+  "revid": 1386402285,
+  "ts": "2026-11-18T09:16:25Z",
+  "lang": "en"
+ },
+ "fr_potato": {
+  "title": "Pomme de terre",
+  "revid": 241630314,
+  "ts": "2026-11-24T08:10:37Z",
+  "lang": "fr"
+ },
+ "de_potato": {
+  "title": "Kartoffel",
+  "revid": 272199178,
+  "ts": "2026-11-16T00:26:58Z",
+  "lang": "de"
+ },
+ "en_parsnip": {
+  "title": "Parsnip",
+  "revid": 1382816400,
+  "ts": "2026-10-30T13:10:57Z",
+  "lang": "en"
+ },
+ "fr_parsnip": {
+  "title": "Panais",
+  "revid": 241073936,
+  "ts": "2026-11-06T10:10:18Z",
+  "lang": "fr"
+ },
+ "de_turnip": {
+  "title": "Speiserübe",
+  "revid": 254446068,
+  "ts": "2025-03-22T19:07:30Z",
+  "lang": "de"
+ },
+ "en_lettuce": {
+  "title": "Lettuce",
+  "revid": 1383446612,
+  "ts": "2026-11-02T19:00:32Z",
+  "lang": "en"
+ },
+ "fr_lettuce": {
+  "title": "Laitue cultivée",
+  "revid": 241449976,
+  "ts": "2026-11-18T08:38:41Z",
+  "lang": "fr"
+ },
+ "de_lettuce": {
+  "title": "Gartensalat",
+  "revid": 269091673,
+  "ts": "2026-07-25T14:22:56Z",
+  "lang": "de"
+ },
+ "en_cabbage": {
+  "title": "Cabbage",
+  "revid": 1384003797,
+  "ts": "2026-11-06T02:33:46Z",
+  "lang": "en"
+ },
+ "fr_cabbage": {
+  "title": "Chou cabus",
+  "revid": 229293011,
+  "ts": "2025-09-27T06:54:20Z",
+  "lang": "fr"
+ },
+ "de_cabbage": {
+  "title": "Kopfkohl",
+  "revid": 261316229,
+  "ts": "2025-11-07T04:51:26Z",
+  "lang": "de"
+ },
+ "en_leek": {
+  "title": "Leek",
+  "revid": 1384737928,
+  "ts": "2026-11-09T22:07:28Z",
+  "lang": "en"
+ },
+ "fr_leek": {
+  "title": "Poireau",
+  "revid": 241600554,
+  "ts": "2026-11-23T10:30:30Z",
+  "lang": "fr"
+ },
+ "de_leek": {
+  "title": "Lauch",
+  "revid": 271826727,
+  "ts": "2026-11-02T09:11:26Z",
+  "lang": "de"
+ },
+ "en_garlic": {
+  "title": "Garlic",
+  "revid": 1388187209,
+  "ts": "2026-11-26T23:50:16Z",
+  "lang": "en"
+ },
+ "fr_garlic": {
+  "title": "Ail cultivé",
+  "revid": 240377254,
+  "ts": "2026-10-14T22:12:43Z",
+  "lang": "fr"
+ },
+ "de_garlic": {
+  "title": "Knoblauch",
+  "revid": 272171551,
+  "ts": "2026-11-15T03:40:32Z",
+  "lang": "de"
+ },
+ "en_spinach": {
+  "title": "Spinach",
+  "revid": 1388152521,
+  "ts": "2026-11-26T20:42:56Z",
+  "lang": "en"
+ },
+ "fr_spinach": {
+  "title": "Épinard",
+  "revid": 237243813,
+  "ts": "2026-06-21T23:20:20Z",
+  "lang": "fr"
+ },
+ "de_spinach": {
+  "title": "Spinat",
+  "revid": 270356574,
+  "ts": "2026-09-09T21:05:14Z",
+  "lang": "de"
+ },
+ "en_basil": {
+  "title": "Basil",
+  "revid": 1375753314,
+  "ts": "2026-09-19T21:19:03Z",
+  "lang": "en"
+ },
+ "fr_basil": {
+  "title": "Basilic (plante)",
+  "revid": 240937419,
+  "ts": "2026-11-02T07:35:26Z",
+  "lang": "fr"
+ },
+ "de_basil": {
+  "title": "Basilikum",
+  "revid": 272121653,
+  "ts": "2026-11-13T09:19:42Z",
+  "lang": "de"
+ },
+ "en_parsley": {
+  "title": "Parsley",
+  "revid": 1380990209,
+  "ts": "2026-10-19T08:15:19Z",
+  "lang": "en"
+ },
+ "fr_lentil": {
+  "title": "Lentille cultivée",
+  "revid": 241752862,
+  "ts": "2026-11-28T16:08:43Z",
+  "lang": "fr"
+ },
+ "de_lentil": {
+  "title": "Linse (Botanik)",
+  "revid": 272462349,
+  "ts": "2026-11-25T10:50:51Z",
+  "lang": "de"
+ },
+ "fr_ribes_rubrum": {
+  "title": "Ribes rubrum",
+  "revid": 241727130,
+  "ts": "2026-11-27T14:51:24Z",
+  "lang": "fr"
+ },
+ "de_rubus_fruticosus": {
+  "title": "Brombeeren",
+  "revid": 270585861,
+  "ts": "2026-09-18T10:30:08Z",
+  "lang": "de"
+ },
+ "fr_vitis": {
+  "title": "Vitis vinifera",
+  "revid": 241459946,
+  "ts": "2026-11-18T16:38:45Z",
+  "lang": "fr"
+ },
+ "de_vitis": {
+  "title": "Weinrebe",
+  "revid": 271452357,
+  "ts": "2026-10-19T05:56:11Z",
+  "lang": "de"
+ },
+ "en_vaccinium_myrtillus": {
+  "title": "Vaccinium myrtillus",
+  "revid": 1377480885,
+  "ts": "2026-09-29T16:29:34Z",
+  "lang": "en"
+ },
+ "de_pepper": {
+  "title": "Paprika",
+  "revid": 269332835,
+  "ts": "2026-08-03T06:42:15Z",
+  "lang": "de"
+ },
+ "en_eggplant": {
+  "title": "Eggplant",
+  "revid": 1384608579,
+  "ts": "2026-11-09T02:59:55Z",
+  "lang": "en"
+ },
+ "fr_eggplant": {
+  "title": "Aubergine",
+  "revid": 241430514,
+  "ts": "2026-11-17T12:34:11Z",
+  "lang": "fr"
+ },
+ "en_melon": {
+  "title": "Muskmelon",
+  "revid": 1372952414,
+  "ts": "2026-09-03T03:55:37Z",
+  "lang": "en"
+ },
+ "fr_melon": {
+  "title": "Melon (plante)",
+  "revid": 241619998,
+  "ts": "2026-11-23T22:43:46Z",
+  "lang": "fr"
+ },
+ "de_melon": {
+  "title": "Zuckermelone",
+  "revid": 270081647,
+  "ts": "2026-08-29T18:47:50Z",
+  "lang": "de"
+ },
+ "fr_carrot": {
+  "title": "Carotte",
+  "revid": 240648189,
+  "ts": "2026-10-23T19:45:48Z",
+  "lang": "fr"
+ },
+ "de_carrot": {
+  "title": "Karotte",
+  "revid": 271638938,
+  "ts": "2026-10-26T09:47:48Z",
+  "lang": "de"
+ },
+ "en_beet": {
+  "title": "Beetroot",
+  "revid": 1386059077,
+  "ts": "2026-11-16T18:01:56Z",
+  "lang": "en"
+ },
+ "de_parsnip": {
+  "title": "Pastinak",
+  "revid": 267137815,
+  "ts": "2026-05-17T07:43:20Z",
+  "lang": "de"
+ },
+ "en_turnip": {
+  "title": "Turnip",
+  "revid": 1388667177,
+  "ts": "2026-11-29T08:55:17Z",
+  "lang": "en"
+ },
+ "fr_turnip": {
+  "title": "Navet",
+  "revid": 241479545,
+  "ts": "2026-11-19T12:06:38Z",
+  "lang": "fr"
+ },
+ "en_onion": {
+  "title": "Onion",
+  "revid": 1383660076,
+  "ts": "2026-11-04T00:43:22Z",
+  "lang": "en"
+ },
+ "fr_onion": {
+  "title": "Oignon",
+  "revid": 241776772,
+  "ts": "2026-11-29T14:45:51Z",
+  "lang": "fr"
+ },
+ "de_onion": {
+  "title": "Zwiebel",
+  "revid": 271890166,
+  "ts": "2026-11-04T17:28:03Z",
+  "lang": "de"
+ },
+ "fr_parsley": {
+  "title": "Persil",
+  "revid": 241426662,
+  "ts": "2026-11-17T09:13:45Z",
+  "lang": "fr"
+ },
+ "de_parsley": {
+  "title": "Petersilie",
+  "revid": 271541070,
+  "ts": "2026-10-23T01:59:59Z",
+  "lang": "de"
+ },
+ "en_lentil": {
+  "title": "Lentil",
+  "revid": 1386422216,
+  "ts": "2026-11-18T12:49:43Z",
+  "lang": "en"
+ }
+}
