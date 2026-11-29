@@ -48,3 +48,16 @@ add_child(FlowerView.new(self))
 ```
 
 `FlowerView` lit elle-même `host.sim` (espèce, version des fleurs) à chaque image et suit `host.flower_mi.visible` (modes récit, mécanique). Aucune autre modification de `main.gd` ni de `hud.gd` : le menu des espèces lit déjà les catégories du cœur. `ui_selftest.gd` accepte 5 en-têtes de catégorie au lieu de 3 et appelle `FloraSelftest.run`. Variable de banc : `DENDRO_NO_FLORA=1` désactive `FlowerView` (mesure « avant »).
+
+### Performance (banc `DENDRO_BENCH`, 2026-11-29)
+
+Machine de l'utilisateur : Radeon HD 7950 (la cible), i5-3570K ; 1280 x 720, MSAA 2, synchronisation verticale coupée (`DENDRO_VSYNC=0`), vue statique en orbite pendant 8 s (`DENDRO_STATIC=1`) ; « avant » = `DENDRO_NO_FLORA=1` (aucune fleur dessinée pour ces espèces, comme avant le lot F4).
+
+| Scène | Avant | Après |
+|---|---|---|
+| Chêne pédonculé, 100 ans | 199,5 images/s (5,01 ms ; GPU 4,70 ms) | 200,6 images/s (4,99 ms ; GPU 4,70 ms) |
+| Églantier, 9 ans, 7 juin (pleine floraison) | 334,3 images/s (2,99 ms ; GPU 2,70 ms) | 223,3 images/s (4,48 ms ; GPU 4,16 ms ; p99 8,2 ms) |
+| Sauge des prés, 4 ans, 20 mai (en fleur) | 567,3 images/s (1,76 ms) | 527,7 images/s (1,89 ms) |
+| Églantier en accéléré, 10 ans/s depuis 5 ans | — | 207,3 images/s (médiane 4,1 ms, p99 13,7 ms, aucune image > 33 ms) |
+
+Les fleurs coûtent ~1,5 ms de GPU à un églantier en pleine floraison (environ 1 000 fleurs et boutons). Tout reste très au-dessus de 60 images/s : l'imposteur pré-rendu (LOD1) de la conception n'a pas été fait.

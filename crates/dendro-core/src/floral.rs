@@ -240,7 +240,7 @@ impl Simulation {
                         let side = u * c + w * s;
                         let outward = Vec3::new(along.x, 0.0, along.z).normalize_or(side);
                         let d = (side * 0.4 + outward * 0.6 + Vec3::Y * 0.7).normalize_or(Vec3::Y);
-                        let shoot = 0.10 + 0.18 * draw(n.id, 70 + k as u64);
+                        let shoot = 0.04 + 0.08 * draw(n.id, 70 + k as u64);
                         let tip = along + d * shoot;
                         out.push(Inflo { base: tip - d * len_inf.min(shoot * 0.8), tip, key: rng::hash(self.seed, S_FLORAL, n.id as u64, 100 + k as u64), node: n.id });
                     }
@@ -248,6 +248,24 @@ impl Simulation {
             }
         }
         out
+    }
+
+    /// Shoots that end in an inflorescence this year (`TerminalOnCurrentShoot`
+    /// species only): (id, length of the leafy part below the
+    /// inflorescence). Empty for every tree.
+    pub(crate) fn terminal_inflorescence_bases(&self) -> Vec<(u32, f32)> {
+        let f = &self.genome.floral;
+        if !f.architectural() || f.flower_position != FlowerPosition::TerminalOnCurrentShoot || !self.trunk_alive() || !self.repro.mature || self.repro.hold {
+            return Vec::new();
+        }
+        let nodes = &self.shoots.nodes;
+        self.inflorescences()
+            .into_iter()
+            .filter_map(|inf| {
+                let i = self.shoots.index_of(inf.node)?;
+                Some((inf.node, (inf.base - nodes[i].start).length()))
+            })
+            .collect()
     }
 
     /// Ids of the shoots that carry an inflorescence this year (the

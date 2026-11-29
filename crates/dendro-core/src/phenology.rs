@@ -464,7 +464,9 @@ impl Reproduction {
                     self.stage = ReproStage::Done;
                 }
             }
-            ReproStage::Done => {}
+            // Days keep counting after the fruits are gone (delay of a later
+            // flush, `rebloom_gap_days`).
+            ReproStage::Done => self.fruit_days += 1.0,
         }
     }
 

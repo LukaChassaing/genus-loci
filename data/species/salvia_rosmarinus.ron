@@ -11,8 +11,8 @@
     growth_form: Some(BasitonicShrub),
     architecture: (
         // Calibration (port dressé).
-        apical_dominance_young: 0.55,
-        apical_dominance_mature: 0.55,
+        apical_dominance_young: 0.42,
+        apical_dominance_mature: 0.42,
         maturity_age_years: 2.0,
         juvenile_phase_years: 1.0,
         apical_dominance_branches: 0.60,
@@ -29,7 +29,7 @@
         // Feuilles opposées décussées (Salvia, especes.md ; [salvia_pratensis:pladias_phyllotaxis]).
         phyllotaxis_deg: 90.0,
         max_order: 5,
-        gravitropism: 0.9,
+        gravitropism: 0.45,
         lateral_gravitropism: 0.6,
         limb_setpoint_low_deg: 40.0,
         limb_setpoint_high_deg: 30.0,
@@ -68,12 +68,19 @@
         // Persistant [if_life_form (persistant)] : cohorte de 2 ans (estimé).
         leaf_longevity_years: 2.0,
         leaves_per_shoot: 6.0,
+        // Affichage (estimé) : cartes de feuillage petites et peu nombreuses sur une herbe.
         cluster_size_leaves: 2.0,
         foliage_density: 2.5,
         tip_bunching: 0.0,
         petiole_ratio: 0.05,
         leaf_droop: 0.2,
         colour_spread: 0.3,
+        // Rameaux courts feuillés sur le vieux bois, jusqu'à la base (port en coussin ; affichage, estimé).
+        spur_foliage: 2.0,
+        spur_max_radius_mm: 10.0,
+        spur_min_light: 0.02,
+        // Feuilles linéaires révolutées [if_leaf_length] : texture d'aiguilles (affichage).
+        leaf_type: Needle,
     ),
     pigments: (
         // Estimé.
@@ -202,13 +209,16 @@
     ),
     habit: (
         // Arbuste très ramifié [if_height] à quelques tiges (estimé).
-        max_stems: 5,
-        basal_shoot_rate: 0.3,
-        basal_shoot_vigour: 1.0,
+        max_stems: 8,
+        basal_shoot_rate: 0.6,
+        basal_shoot_vigour: 1.2,
         // Feuilles opposées, tige carrée (Lamiacées ; [salvia_pratensis:pladias_phyllotaxis] ; tige carrée : connaissance générale, à sourcer).
         leaves_per_node: 2,
         stem_section: Square,
         secondary_growth: true,
+        // Tiges qui s'écartent du collet (port en coussin, estimé).
+        stem_angle_deg: 15.0,
+
     ),
     perennation: (
         // Phanérophyte : les pousses passent l'hiver (pas de mort hivernale).

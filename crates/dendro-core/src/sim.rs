@@ -1418,6 +1418,10 @@ impl Simulation {
         const SHOOT_TILE: [f32; 2] = [0.004, 0.496];
         const SPRAY_TILE: [f32; 2] = [0.504, 0.996];
 
+        // Flowering stems of the species whose flowers end the current
+        // shoots (a sage's spike): the flowering part carries no leaf card,
+        // the leaves sit below it (empty for every tree).
+        let bearing = self.terminal_inflorescence_bases();
         // Pass 2: clusters.
         let cap = (budget / 2.5) as usize + leafy.len();
         let mut clusters = Vec::with_capacity(cap);
@@ -1438,8 +1442,14 @@ impl Simulation {
             let lobe_out = (end - lc).normalize_or(crown_out);
             let outward = (lobe_out * 0.6 + crown_out * 0.4).normalize_or(crown_out);
             let len = (end - n.start).length();
+            // Leafy length below an inflorescence (the whole shoot otherwise).
+            let bear = bearing.iter().find(|b| b.0 == n.id).map(|b| b.1);
+            let (kept, len) = match bear {
+                Some(free) => ((kept * 0.5).max(1.0), free.clamp(0.01, len)),
+                None => (kept, len),
+            };
             let mut left = kept as usize;
-            let mut k = 0u64;
+            let mut k = if bear.is_some() { 1u64 } else { 0u64 };
             while left > 0 {
                 let ck = rng::hash(self.seed, S_LEAF, n.id as u64, 1 + k);
                 let u = |s: u64| rng::unit(rng::mix(ck ^ s));
