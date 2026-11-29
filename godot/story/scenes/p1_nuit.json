@@ -1,0 +1,36 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "p1_nuit",
+  "titre": "La nuit de la Saint-Saturnin",
+  "epoque": { "annee": 2026, "mois": 11, "jour": 29, "heure": "02:00" },
+  "ligne": "L0",
+  "fond": "carton_prologue",
+  "registre": "sombre",
+  "boite": "texture_carnet",
+  "audio": { "ambiance": "amb_tempete_nuit.ogg", "musique": null },
+  "carton": "Prologue. La Saint-Saturnin",
+  "personnages": [],
+  "entree": "carton",
+  "pi": [],
+  "noeuds": {
+    "carton": {
+      "_note": "Carton : un clic continue. Le calcul de L0 commence ici, sans affichage, par tranches.",
+      "attente": "L0",
+      "repliques": [],
+      "suite": "nuit"
+    },
+    "nuit": {
+      "fond": "fond_2026_nuit_tempete",
+      "carton": "",
+      "attente": "L0",
+      "repliques": [
+        { "qui": "carnet", "texte": "Nuit du 28 au 29 novembre 2026." },
+        { "qui": "carnet", "texte": "Le vent est entré dans le pays de Montfort vers deux heures. Je ne dors pas." },
+        { "qui": "carnet", "texte": "Demain, la commune veut la liste des vieux arbres tombés. Demain, je compterai." },
+        { "qui": "carnet", "texte": "La rafale de cette nuit, celle que le modèle impose à l'arbre : {rel.rafale_kmh|n0} km/h. Une tempête de fiction, pour une nuit qui n'a pas eu lieu." },
+        { "qui": "carnet", "texte": "Le modèle prête à 1801 le climat d'aujourd'hui. C'est faux, et c'est noté." }
+      ],
+      "effets": [["scene", "p2_champ_matin"]]
+    }
+  }
+}

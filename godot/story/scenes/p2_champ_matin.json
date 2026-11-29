@@ -1,0 +1,177 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "p2_champ_matin",
+  "titre": "Le champ du Vau-Ruffier, au matin",
+  "epoque": { "annee": 2026, "mois": 11, "jour": 29, "heure": "09:10" },
+  "ligne": "L0",
+  "fond": "fond_2026_champ_matin",
+  "registre": "aerien",
+  "boite": "texture_carnet",
+  "audio": { "ambiance": "amb_matin_apres_tempete.ogg", "musique": null },
+  "incrustation": {
+    "source": "arbre",
+    "moment": "post_2026",
+    "rect": [0.06, 0.30, 0.56, 0.86],
+    "sol_y": 0.80,
+    "soleil": { "azimut_deg": 135, "hauteur_deg": 12, "couleur": "#f1ead6" },
+    "camera": { "yaw_deg": 205, "pitch_deg": 6, "cadrage": "couche" }
+  },
+  "personnages": [ { "id": "lise", "cote": "gauche" }, { "id": "armand", "cote": "droite" } ],
+  "entree": "ouverture",
+  "pi": [
+    { "id": "arbre", "etiquette": "L'arbre",
+      "zone": [[0.10, 0.50], [0.52, 0.48], [0.54, 0.84], [0.08, 0.86]],
+      "aller": "pi_arbre" },
+    { "id": "galette", "etiquette": "La galette racinaire",
+      "zone": [[0.36, 0.48], [0.50, 0.46], [0.51, 0.80], [0.35, 0.82]],
+      "si": ["==", "rel.etat", "deracine"], "une_fois": true, "aller": "pi_galette" },
+    { "id": "chandelle", "etiquette": "La cassure",
+      "zone": [[0.24, 0.30], [0.36, 0.30], [0.36, 0.62], [0.24, 0.62]],
+      "si": ["==", "rel.etat", "tronc_casse"], "une_fois": true, "aller": "pi_chandelle" },
+    { "id": "ornieres", "etiquette": "Les ornières",
+      "zone": [[0.58, 0.64], [0.96, 0.62], [0.98, 0.94], [0.56, 0.96]],
+      "une_fois": true, "aller": "pi_ornieres" },
+    { "id": "talus", "etiquette": "Le talus",
+      "zone": [[0.0, 0.46], [0.33, 0.50], [0.33, 0.60], [0.0, 0.62]],
+      "une_fois": true, "aller": "pi_talus" },
+    { "id": "remorque", "etiquette": "La ferme",
+      "zone": [[0.80, 0.45], [0.97, 0.45], [0.97, 0.54], [0.80, 0.54]],
+      "une_fois": true, "aller": "pi_remorque" },
+    { "id": "armand", "etiquette": "Armand",
+      "zone": [[0.66, 0.50], [0.79, 0.50], [0.79, 0.62], [0.66, 0.62]],
+      "aller": "hub_armand" }
+  ],
+  "noeuds": {
+    "ouverture": {
+      "repliques": [
+        { "qui": "carnet", "texte": "Saint-Hervelin, lieu-dit le Vau-Ruffier. 29 novembre, 9 h 10. Treizième arbre de ma liste." },
+        { "qui": "armand", "expr": "neutre", "texte": "C'est vous, la dame des arbres." },
+        { "qui": "lise", "expr": "neutre", "texte": "Lise Ruaudel. La mairie m'a donné votre nom." },
+        { "qui": "armand", "expr": "neutre", "texte": "La mairie donne tout le monde." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "deracine"],
+          "texte": "Il est là. Enfin, il est par terre. Regardez tant que vous voulez, il ne se sauvera plus." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "tronc_casse"],
+          "texte": "Il est là. Ce qui en tient debout." },
+        { "qui": "armand", "expr": "neutre", "si": ["non", ["ou", ["==", "rel.etat", "deracine"], ["==", "rel.etat", "tronc_casse"]]],
+          "texte": "Il est là. Il a passé la nuit, lui. Pas comme les autres." }
+      ],
+      "suite": null
+    },
+    "pi_arbre": {
+      "repliques": [
+        { "qui": "lise", "expr": "neutre", "si": ["faux", "story.constat_fait"],
+          "texte": "Je le regarde d'abord. Je parlerai après." },
+        { "qui": "carnet", "si": ["et", ["vrai", "story.constat_fait"], ["vrai", "story.a_vu_vitesse_critique"]],
+          "texte": "Point faible la veille : {rel.premier_mode}, vers {rel.premier_mode_kmh|n0} km/h. Rafale de la nuit : {rel.rafale_kmh|n0} km/h." },
+        { "qui": "carnet", "si": ["et", ["vrai", "story.constat_fait"], ["faux", "story.a_vu_vitesse_critique"]],
+          "texte": "Il est tombé cette nuit. Je n'ai pas lu sa mécanique : je n'ai pas de chiffre." }
+      ],
+      "choix": [
+        { "texte": "Le regarder de près", "si": ["faux", "story.constat_fait"],
+          "effets": [["passage", "p3_chablis"]] },
+        { "texte": "Revenir", "aller": null }
+      ]
+    },
+    "pi_galette": {
+      "repliques": [
+        { "qui": "carnet",
+          "texte": "Une galette de terre et de racines haute comme un homme, debout comme une porte. Diamètre au collet : {rel.collet_cm|n0} centimètres." }
+      ],
+      "effets": [["carnet", "Galette racinaire, collet {rel.collet_cm|n0} cm."]]
+    },
+    "pi_chandelle": {
+      "repliques": [
+        { "qui": "carnet",
+          "texte": "Le tronc s'arrête à {rel.casse_hauteur_m|m1} mètres, dans une gerbe d'échardes. Sous la cassure, l'écorce est intacte. Il y a là des bourgeons qui dorment depuis des années." }
+      ],
+      "effets": [["carnet", "Tronc cassé à {rel.casse_hauteur_m|m1} m : chandelle, rejets attendus."]]
+    },
+    "pi_ornieres": {
+      "repliques": [
+        { "qui": "carnet", "si": ["vrai", "rel.sol_sature"],
+          "texte": "L'eau tient dans les traces de roues. La veille, une part de ses racines baignait dans une terre gorgée : {rel.racines_saturees|pct}." },
+        { "qui": "carnet", "si": ["faux", "rel.sol_sature"],
+          "texte": "De l'eau dans les ornières, mais pas sous l'arbre : la veille, ses racines n'étaient pas dans une terre gorgée. Ce n'est donc pas la terre qui a lâché la première." }
+      ],
+      "effets": [["fixe", "story.a_vu_sol", true], ["carnet", "Eau du sol la veille : {rel.eau_sol|pct} de la réserve utile ; racines en terre gorgée : {rel.racines_saturees|pct}."]]
+    },
+    "pi_talus": {
+      "repliques": [
+        { "qui": "carnet",
+          "texte": "Il ne reste du talus qu'une bosse d'une quarantaine de pas. Il s'arrête net à dix pas de l'arbre, comme si on avait reculé devant lui." }
+      ]
+    },
+    "pi_remorque": {
+      "repliques": [
+        { "qui": "carnet", "texte": "Au loin, la cour de la ferme. Une tronçonneuse posée sur une remorque, guide de quatre-vingt-dix. Quelqu'un a déjà décidé." }
+      ]
+    },
+    "hub_armand": {
+      "repliques": [],
+      "choix": [
+        { "texte": "« Il est là depuis quand ? »", "une_fois": true, "aller": "armand_age" },
+        { "texte": "« Cette tête a été émondée. »", "une_fois": true,
+          "si": [">", "rel.recoupes", 0], "aller": "armand_emonde" },
+        { "texte": "« Qu'est-ce que vous allez en faire ? »", "aller": "armand_projet" },
+        { "texte": "« Il n'est pas tombé par hasard. »",
+          "si": ["vrai", "story.constat_fait"], "indice_si": ["faux", "story.constat_fait"], "indice": "Regarder l'arbre d'abord…", "aller": "armand_cause" },
+        { "texte": "Laisser Armand", "aller": null }
+      ]
+    },
+    "armand_age": {
+      "repliques": [
+        { "qui": "armand", "expr": "neutre", "texte": "Depuis avant tout le monde. Mon père disait deux cents ans. Mon père disait beaucoup de choses." },
+        { "qui": "lise", "expr": "attentive", "texte": "On peut compter." },
+        { "qui": "armand", "expr": "mefiant", "texte": "Compter, c'est pour les sous." }
+      ],
+      "suite": "hub_armand"
+    },
+    "armand_emonde": {
+      "repliques": [
+        { "qui": "armand", "expr": "emu", "texte": "Tous les neuf hivers. La dernière fois, c'était l'hiver de mes dix-sept ans. Mon père en haut, la serpe à la ceinture. Moi en bas, pour faire les fagots." },
+        { "qui": "lise", "expr": "attentive", "texte": "Et après ?" },
+        { "qui": "armand", "expr": "neutre", "texte": "Après, on n'est plus monté. Les branches sont devenues des troncs. Elles ont fait comme elles ont voulu." }
+      ],
+      "effets": [["carnet", "Dernière coupe au journal du bois : {rel.derniere_emonde}. La tête a été recoupée {rel.recoupes|n0} fois."]],
+      "suite": "hub_armand"
+    },
+    "armand_projet": {
+      "repliques": [
+        { "qui": "armand", "expr": "neutre", "texte": "Demain, Le Gall vient avec sa grosse scie. Trois hivers de chauffage. Quatre, si on est économe." },
+        { "qui": "lise", "expr": "neutre", "si": ["faux", "story.constat_fait"], "texte": "Laissez-moi le regarder d'abord." },
+        { "qui": "lise", "expr": "attentive", "si": ["vrai", "story.constat_fait"], "texte": "Laissez-moi la journée. Et une rondelle. Au pied, juste au-dessus des racines." },
+        { "qui": "armand", "expr": "mefiant", "si": ["vrai", "story.constat_fait"], "texte": "Pour quoi faire, une rondelle ?" },
+        { "qui": "lise", "expr": "neutre", "si": ["vrai", "story.constat_fait"], "texte": "Pour savoir ce qu'il a vécu." },
+        { "qui": "armand", "expr": "neutre", "si": ["vrai", "story.constat_fait"], "texte": "Il a vécu ici. C'est tout ce qu'il a fait." }
+      ],
+      "suite": "hub_armand"
+    },
+    "armand_cause": {
+      "repliques": [
+        { "qui": "lise", "expr": "neutre",
+          "si": ["et", ["==", "rel.etat", "deracine"], ["vrai", "story.a_vu_vitesse_critique"]],
+          "texte": "Ses racines tenaient jusqu'à {rel.crit_deracinement|ms0} mètres par seconde de rafale, à peu près {rel.crit_deracinement|kmh0} km/h. Cette nuit, il en est venu {rel.rafale_kmh|n0}." },
+        { "qui": "lise", "expr": "neutre",
+          "si": ["et", ["==", "rel.etat", "deracine"], ["faux", "story.a_vu_vitesse_critique"]],
+          "texte": "Il a cédé par les racines. Je vous dirai pourquoi quand j'aurai regardé de plus près." },
+        { "qui": "lise", "expr": "neutre",
+          "si": ["et", ["==", "rel.etat", "deracine"], ["vrai", "rel.sol_sature"], ["vrai", "story.a_vu_sol"]],
+          "texte": "Et une part de ses racines baignait dans une terre gorgée. Une terre gorgée tient mal une racine." },
+        { "qui": "lise", "expr": "neutre", "si": ["et", ["==", "rel.etat", "tronc_casse"], ["vrai", "story.a_vu_vitesse_critique"]],
+          "texte": "Le tronc a cédé à {rel.casse_hauteur_m|m1} mètres. Sa limite était vers {rel.crit_tronc|kmh0} km/h. Sous la cassure, il reste des bourgeons endormis. Au printemps, il repartira." },
+        { "qui": "lise", "expr": "neutre", "si": ["et", ["==", "rel.etat", "tronc_casse"], ["faux", "story.a_vu_vitesse_critique"]],
+          "texte": "Le tronc a cédé à {rel.casse_hauteur_m|m1} mètres. Sous la cassure, il reste des bourgeons endormis. Au printemps, il repartira." },
+        { "qui": "armand", "expr": "emu", "si": ["==", "rel.etat", "tronc_casse"],
+          "texte": "Une chandelle. Mon grand-père en avait une au bout du chemin. Elle a fait des feuilles pendant trente ans." },
+        { "qui": "armand", "expr": "mefiant", "texte": "Vous dites ça comme un médecin." },
+        { "qui": "lise", "expr": "troublee", "texte": "Les médecins arrivent avant." },
+        { "qui": "armand", "expr": "neutre", "texte": "Bon. Une rondelle. Une seule. Et vous me direz son âge. Je voudrais savoir si mon père mentait." }
+      ],
+      "effets": [
+        ["fixe", "story.rondelle_promise", true],
+        ["audio", "sfx_tronconneuse_loin.ogg"],
+        ["scene", "p4_grange_soir"]
+      ]
+    }
+  }
+}

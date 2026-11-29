@@ -1,0 +1,78 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "c5_champ_soir",
+  "titre": "Le champ, le soir du 29 novembre 2026",
+  "epoque": { "annee": 2026, "mois": 11, "jour": 29, "heure": "17:05" },
+  "ligne": "courante",
+  "fond": "fond_2026_champ_soir",
+  "registre": "aerien",
+  "boite": "texture_carnet",
+  "audio": { "ambiance": "amb_soir_apres_tempete.ogg", "musique": "mus_retour.ogg" },
+  "incrustation": {
+    "source": "arbre",
+    "moment": "post_2026",
+    "rect": [0.06, 0.10, 0.56, 0.86],
+    "sol_y": 0.80,
+    "soleil": { "azimut_deg": 250, "hauteur_deg": 6, "couleur": "#f0a868" },
+    "camera": { "yaw_deg": 205, "pitch_deg": 5, "cadrage": "arbre" }
+  },
+  "personnages": [ { "id": "lise", "cote": "gauche" }, { "id": "armand", "cote": "droite" } ],
+  "entree": "ouverture",
+  "pi": [
+    { "id": "arbre", "etiquette": "L'arbre",
+      "zone": [[0.10, 0.30], [0.52, 0.30], [0.54, 0.84], [0.08, 0.86]],
+      "si": ["faux", "story.bois_preleve"], "aller": "prelever" },
+    { "id": "armand", "etiquette": "Armand",
+      "zone": [[0.66, 0.50], [0.79, 0.50], [0.79, 0.62], [0.66, 0.62]],
+      "si": ["faux", "story.livre_recu"], "aller": "livre" },
+    { "id": "grange", "etiquette": "Vers la grange",
+      "zone": [[0.80, 0.45], [0.97, 0.45], [0.97, 0.56], [0.80, 0.56]],
+      "si": ["et", ["vrai", "story.livre_recu"], ["vrai", "story.bois_preleve"]], "effets": [["scene", "c6_grange_nuit"]] }
+  ],
+  "noeuds": {
+    "ouverture": {
+      "repliques": [
+        { "qui": "carnet", "texte": "29 novembre, 17 h 05. Je suis revenue. Le champ aussi. Pas tout à fait le même." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "deracine"], "texte": "Vous revoilà. Vous avez oublié quelque chose ?" },
+        { "qui": "lieu", "si": ["et", ["==", "rel.etat", "deracine"], ["vrai", "ligne.est_L0"]], "texte": "Mêmes gestes. Même bois : {rel.nb_cernes} années, comme la première." },
+        { "qui": "lise", "expr": "troublee", "si": ["et", ["==", "rel.etat", "deracine"], ["vrai", "ligne.est_L0"]], "texte": "Rien n'a changé. Au millimètre." },
+        { "qui": "lise", "expr": "attentive", "si": ["et", ["==", "rel.etat", "deracine"], ["==", "rel.annee_deracinement", 1987]], "texte": "Couché depuis 1987. La tempête de cette nuit n'a trouvé qu'un tronc par terre." },
+        { "qui": "armand", "expr": "emu", "si": ["==", "rel.etat", "tronc_casse"], "texte": "Il a cassé net, à {rel.casse_hauteur_m|m1} mètres. Mais il repartira." },
+        { "qui": "armand", "expr": "emu", "si": ["et", ["==", "rel.etat", "tronc_casse"], ["==", "ligne.taille_1827", "etete"]], "texte": "Une ragosse, ça ne sait pas mourir." },
+        { "qui": "lise", "expr": "attentive", "si": ["==", "rel.etat", "tronc_casse"], "texte": "Les bourgeons sont là, sous l'écorce. Ils attendaient." },
+        { "qui": "armand", "expr": "neutre", "si": ["ou", ["==", "rel.etat", "cime_cassee"], ["==", "rel.etat", "branches"]], "texte": "Il a perdu {rel.nb_degats_2026} morceau(x) cette nuit. Le Gall viendra les débiter. Le reste tient." },
+        { "qui": "lise", "expr": "attentive", "si": ["ou", ["==", "rel.etat", "cime_cassee"], ["==", "rel.etat", "branches"]], "texte": "Le reste tient." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "intact"], "texte": "Il a tenu. Comme d'habitude. Vous êtes la deuxième à venir le voir aujourd'hui, la commune s'inquiète pour rien." },
+        { "qui": "lise", "expr": "attentive", "si": ["==", "rel.etat", "intact"], "texte": "La deuxième ?" },
+        { "qui": "armand", "expr": "mefiant", "si": ["==", "rel.etat", "intact"], "texte": "Vous, ce matin. Vous ne vous rappelez pas ?" },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "mort_abattu_rejets"], "texte": "Un grand arbre ? Il y en a eu un, d'après mon grand-père. C'était {ligne.essence_nom}, vendu en 1917. La souche a refait des rejets, regardez : une cépée. Ça fait du bon bois de chauffe." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "mort_abattu"], "texte": "Vendu en 1917. Il ne reste rien, même pas les rejets." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "mort_sur_pied"], "texte": "Il est mort en {rel.annee_mort}, bien avant moi. Depuis, il reste debout." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "mort_effondre"], "texte": "Il y avait un arbre, là, d'après ma mère. Mort en {rel.annee_mort}. Il est tombé tout seul, des années après." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "mort_rejets"], "texte": "L'arbre est mort en {rel.annee_mort}. La souche a rejeté. Ce que vous voyez, c'est ses petits." },
+        { "qui": "armand", "expr": "neutre", "si": ["==", "rel.etat", "mort_autre"], "texte": "Il est mort en {rel.annee_mort}. Il n'en reste pas grand-chose." }
+      ],
+      "effets": [["carnet", "2026, cette version : {rel.etat_texte}, {rel.nb_cernes} cernes."]]
+    },
+    "livre": {
+      "repliques": [
+        { "qui": "armand", "expr": "neutre", "texte": "Tenez, puisque vous aimez les vieilleries. C'était dans l'armoire de ma mère. La première page." },
+        { "qui": "page", "si": ["faux", "story.nom_donne"], "texte": "Semé {ligne.essence_article} sur {ligne.site_texte}, à la Sainte-Catherine de l'an dix. P. G." },
+        { "qui": "page", "si": ["vrai", "story.nom_donne"], "texte": "Semé {ligne.essence_article} sur {ligne.site_texte}, à la Sainte-Catherine de l'an dix. P. G.\n\n[i]En dessous, d'une encre plus pâle, d'une main plus vieille :[/i]\nLa dame s'appelait Lise." },
+        { "qui": "narration", "texte": "Elle referme le livre." },
+        { "qui": "lise", "expr": "troublee", "texte": "Je peux le garder jusqu'à demain ?" },
+        { "qui": "armand", "expr": "emu", "texte": "Gardez-le tant que vous voulez. Personne ne sait plus lire cette écriture-là." }
+      ],
+      "effets": [["objet+", "objet_livre_heures"], ["fixe", "story.livre_recu", true]]
+    },
+    "prelever": {
+      "repliques": [
+        { "qui": "carnet", "si": ["ou", ["==", "rel.etat", "deracine"], ["==", "rel.etat", "tronc_casse"]], "texte": "Une nouvelle rondelle, au pied, juste au-dessus de l'empattement." },
+        { "qui": "carnet", "si": ["ou", ["==", "rel.etat", "intact"], ["==", "rel.etat", "branches"], ["==", "rel.etat", "cime_cassee"]], "texte": "On n'abat pas un arbre vivant pour le lire. Une carotte à la tarière, jusqu'au cœur." },
+        { "qui": "carnet", "si": ["non", ["ou", ["==", "rel.etat", "deracine"], ["==", "rel.etat", "tronc_casse"], ["==", "rel.etat", "intact"], ["==", "rel.etat", "branches"], ["==", "rel.etat", "cime_cassee"]]], "texte": "Rien à scier. Une poignée de terre, à l'endroit où il était." }
+      ],
+      "effets": [["fixe", "story.bois_preleve", true],
+        ["carnet", "Prélèvement de cette version : {rel.nb_cernes} cernes au pied."]]
+    }
+  }
+}

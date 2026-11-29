@@ -1,0 +1,202 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "c1_talus_1801",
+  "titre": "Le talus neuf, à la Sainte-Catherine 1801",
+  "epoque": { "annee": 1801, "mois": 11, "jour": 25, "heure": "08:30" },
+  "ligne": "courante",
+  "fond": "fond_1801_talus_novembre",
+  "registre": "aerien",
+  "boite": "texture_parchemin",
+  "audio": { "ambiance": "amb_brume_novembre.ogg", "musique": null },
+  "personnages": [ { "id": "lise", "cote": "gauche" }, { "id": "perrine1801", "cote": "droite" }, { "id": "mathurin", "cote": "droite" } ],
+  "entree": "ouverture",
+  "pi": [
+    { "id": "talus", "etiquette": "Le haut du talus",
+      "zone": [[0.24, 0.52], [0.68, 0.50], [0.70, 0.62], [0.22, 0.66]],
+      "aller": "pi_talus" },
+    { "id": "ruisseau", "etiquette": "Le ruisseau",
+      "zone": [[0.0, 0.66], [0.34, 0.68], [0.36, 0.96], [0.0, 0.96]],
+      "aller": "pi_ruisseau" },
+    { "id": "lande", "etiquette": "La lande",
+      "zone": [[0.64, 0.30], [1.0, 0.26], [1.0, 0.52], [0.70, 0.50]],
+      "aller": "pi_lande" },
+    { "id": "merisier", "etiquette": "Le merisier",
+      "zone": [[0.37, 0.38], [0.48, 0.38], [0.48, 0.54], [0.37, 0.54]],
+      "aller": "pi_merisier" },
+    { "id": "beche", "etiquette": "La bêche",
+      "zone": [[0.51, 0.46], [0.60, 0.46], [0.60, 0.70], [0.51, 0.70]],
+      "une_fois": true, "aller": "pi_beche" },
+    { "id": "perrine", "etiquette": "Perrine et Mathurin",
+      "zone": [[0.74, 0.56], [0.98, 0.56], [0.98, 0.90], [0.74, 0.90]],
+      "si": ["vrai", "story.dispute_faite"], "aller": "hub_graine" }
+  ],
+  "noeuds": {
+    "ouverture": {
+      "repliques": [
+        { "qui": "narration", "texte": "Lise sort du brouillard. La bêche s'arrête." },
+        { "qui": "perrine1801", "expr": "mefiante", "texte": "Vous avez perdu votre chemin, ou c'est lui qui vous a perdue ?" },
+        { "qui": "lise", "expr": "troublee", "texte": "Les deux, je crois." },
+        { "qui": "mathurin", "expr": "narquois", "texte": "Une femme seule, en culotte, dans la brume, à la Sainte-Catherine. Ma grand-mère aurait fait trois signes de croix, et un quatrième pour moi." }
+      ],
+      "choix": [
+        { "texte": "« Je viens de Rennes. Je compte les arbres. »", "aller": "rennes" },
+        { "texte": "« Je cherche le Vau-Ruffier. »", "aller": "vau" },
+        { "texte": "Ne rien dire, regarder le talus.", "aller": "silence" }
+      ]
+    },
+    "rennes": {
+      "repliques": [
+        { "qui": "mathurin", "expr": "bougon", "texte": "Pour l'impôt ?" },
+        { "qui": "lise", "expr": "neutre", "texte": "Pour savoir leur âge." },
+        { "qui": "perrine1801", "expr": "rieuse", "texte": "Alors celui-là, comptez vite. Il a l'âge de rien." },
+        { "qui": "narration", "texte": "Elle ouvre son tablier : des glands, sur leurs longues queues." }
+      ],
+      "effets": [["ajoute", "story.confiance_perrine", 1]],
+      "suite": "dispute"
+    },
+    "vau": {
+      "repliques": [ { "qui": "perrine1801", "expr": "serieuse", "texte": "Vous y êtes. C'est le talus du maître. Mais c'est nos bras." } ],
+      "suite": "dispute"
+    },
+    "silence": {
+      "repliques": [
+        { "qui": "mathurin", "expr": "narquois", "texte": "Elle regarde la terre comme un notaire. La Perrine, offre-lui une motte, qu'elle signe." },
+        { "qui": "perrine1801", "expr": "rieuse", "texte": "Mon père n'aime que ceux qui parlent. Moi j'aime ceux qui regardent." }
+      ],
+      "effets": [["ajoute", "story.confiance_perrine", 1]],
+      "suite": "dispute"
+    },
+    "dispute": {
+      "repliques": [
+        { "qui": "perrine1801", "expr": "rieuse", "texte": "Mon père veut un châtaignier, moi je veux un chêne. On se dispute depuis la Toussaint, ça nous tient chaud." },
+        { "qui": "mathurin", "expr": "bougon", "texte": "La châtaigne, ça se mange l'hiver. Le gland aussi, remarque. Par les cochons." },
+        { "qui": "perrine1801", "expr": "serieuse", "texte": "Un chêne, c'est pour les enfants de mes enfants." },
+        { "qui": "mathurin", "expr": "bougon", "texte": "Tes enfants ? Il faudrait déjà un mari. Le dernier, la fièvre l'a pris avant la moisson." },
+        { "qui": "perrine1801", "expr": "serieuse", "texte": "…" },
+        { "qui": "perrine1801", "expr": "serieuse", "texte": "Laissez mon mari où il est, mon père." }
+      ],
+      "effets": [["fixe", "story.dispute_faite", true]],
+      "choix": [
+        { "texte": "« Je suis désolée. »", "aller": "desolee" },
+        { "texte": "« Plantez-le pour lui aussi. »", "aller": "pour_lui" },
+        { "texte": "« Qu'est-ce qu'on plante, alors ? »", "aller": "ouvrage" }
+      ]
+    },
+    "desolee": {
+      "repliques": [ { "qui": "perrine1801", "expr": "serieuse", "texte": "Ne le soyez pas trop. Il ne savait pas planter." } ],
+      "effets": [["ajoute", "story.confiance_perrine", 1]],
+      "suite": "hub_graine"
+    },
+    "pour_lui": {
+      "repliques": [ { "qui": "perrine1801", "expr": "mefiante", "texte": "Vous parlez comme le curé. Mais vous avez peut-être raison." } ],
+      "effets": [["ajoute", "story.confiance_perrine", 1]],
+      "suite": "hub_graine"
+    },
+    "ouvrage": {
+      "repliques": [ { "qui": "mathurin", "expr": "narquois", "texte": "Voilà une femme qui a de l'ouvrage." } ],
+      "suite": "hub_graine"
+    },
+    "hub_graine": {
+      "repliques": [ { "qui": "narration", "si": ["faux", "ligne.essence"], "texte": "Trois graines : le tablier de Perrine, la poche de Mathurin, et le merisier de la lisière." } ],
+      "choix": [
+        { "texte": "Le tablier de Perrine : un gland", "aller": "g_chene" },
+        { "texte": "La poche de Mathurin : une châtaigne", "aller": "g_chataignier" },
+        { "texte": "Sous le merisier de la lisière : un noyau", "aller": "g_merisier" },
+        { "texte": "Choisir le lieu", "si": ["vrai", "ligne.essence"], "aller": "hub_lieu" }
+      ]
+    },
+    "g_chene": {
+      "repliques": [
+        { "qui": "lise", "expr": "attentive", "texte": "Le chêne pédonculé. Il vit des siècles. Vos arrière-petits-enfants s'assiéront dessous. Ou dessus, s'ils en font des poutres." },
+        { "qui": "perrine1801", "expr": "rieuse", "texte": "Dessous. Les poutres, c'est pour les riches." }
+      ],
+      "effets": [["ligne", "essence", "quercus_robur"], ["objet-", "objet_chataigne"], ["objet-", "objet_noyau_merise"], ["objet+", "objet_gland"]],
+      "suite": "hub_lieu"
+    },
+    "g_chataignier": {
+      "repliques": [
+        { "qui": "lise", "expr": "attentive", "texte": "Le châtaignier vit très longtemps, lui aussi, et il donne ses fruits plus jeune qu'un chêne." },
+        { "qui": "mathurin", "expr": "narquois", "texte": "Elle a du bon sens, la Rennaise. Ça ne se trouve pas sous les sabots." }
+      ],
+      "effets": [["ligne", "essence", "castanea_sativa"], ["objet-", "objet_gland"], ["objet-", "objet_noyau_merise"], ["objet+", "objet_chataigne"]],
+      "suite": "hub_lieu"
+    },
+    "g_merisier": {
+      "repliques": [
+        { "qui": "narration", "texte": "Lise ramasse un noyau sous l'arbre." },
+        { "qui": "lise", "expr": "attentive", "texte": "Le merisier. Des fleurs blanches au printemps, des fruits l'été. Il vivra plus longtemps que vous. Pas autant qu'un chêne." },
+        { "qui": "perrine1801", "expr": "mefiante", "texte": "Un arbre qui vit moins que ses petits-enfants. Drôle d'idée. Mais c'est joli, au printemps." }
+      ],
+      "effets": [["ligne", "essence", "prunus_avium"], ["objet-", "objet_gland"], ["objet-", "objet_chataigne"], ["objet+", "objet_noyau_merise"]],
+      "suite": "hub_lieu"
+    },
+    "hub_lieu": {
+      "repliques": [],
+      "choix": [
+        { "texte": "Le haut du talus", "aller": "l_haut" },
+        { "texte": "Le bas, près du ruisseau", "aller": "l_bas" },
+        { "texte": "La lande", "aller": "l_lande" },
+        { "texte": "Changer de graine", "aller": "hub_graine" },
+        { "texte": "Semer", "si": ["et", ["vrai", "ligne.essence"], ["vrai", "ligne.site"]], "aller": "semer" }
+      ]
+    },
+    "l_haut": {
+      "repliques": [
+        { "qui": "lise", "expr": "neutre", "texte": "Là-haut, la terre est profonde et l'eau s'en va. Les racines auront de la place." },
+        { "qui": "mathurin", "expr": "songeur", "texte": "Sur le talus, au moins, il bornera." }
+      ],
+      "effets": [["ligne", "site", "brown_forest_soil"]],
+      "suite": "hub_lieu"
+    },
+    "l_bas": {
+      "repliques": [
+        { "qui": "lise", "expr": "neutre", "texte": "En bas, l'eau reste tout l'hiver. Des racines s'y noient." },
+        { "qui": "lise", "expr": "attentive", "si": ["==", "ligne.essence", "quercus_robur"], "texte": "On dit que le chêne pédonculé supporte l'eau mieux que d'autres. Je n'ai pas vérifié jusqu'où." },
+        { "qui": "lise", "expr": "attentive", "si": ["==", "ligne.essence", "castanea_sativa"], "texte": "Le châtaignier aimerait-il les pieds dans l'eau ? J'en doute. Il faudra voir." },
+        { "qui": "lise", "expr": "attentive", "si": ["==", "ligne.essence", "prunus_avium"], "texte": "Un merisier dans l'eau qui stagne… On verra ce que le bois en dira." }
+      ],
+      "effets": [["ligne", "site", "gley_clay"]],
+      "suite": "hub_lieu"
+    },
+    "l_lande": {
+      "repliques": [
+        { "qui": "lise", "expr": "neutre", "texte": "Sur la lande, c'est du sable. L'été, il n'y reste rien à boire." },
+        { "qui": "lise", "expr": "attentive", "si": ["==", "ligne.essence", "castanea_sativa"], "texte": "Une terre légère, pour un châtaignier. Pas forcément aussi sèche que celle-ci." }
+      ],
+      "effets": [["ligne", "site", "sandy_podzol"]],
+      "suite": "hub_lieu"
+    },
+    "semer": {
+      "repliques": [
+        { "qui": "perrine1801", "expr": "rieuse", "texte": "Allez, toi. Tu as tout l'hiver pour réfléchir." },
+        { "qui": "perrine1801", "expr": "serieuse", "texte": "Appuyez la terre avec moi. Il faut que ça tienne, sinon les geais viennent le reprendre." }
+      ],
+      "choix": [
+        { "texte": "Appuyer la terre", "effets": [["ajoute", "story.confiance_perrine", 1], ["audio", "sfx_motte.ogg"]], "aller": "seme" },
+        { "texte": "Regarder faire", "aller": "seme" }
+      ]
+    },
+    "seme": {
+      "repliques": [
+        { "qui": "mathurin", "expr": "songeur", "texte": "Un gland, c'est rien. Dans cent ans, c'est encore rien pour lui. Pour nous, c'est un cimetière." },
+        { "qui": "carnet", "texte": "Semé : {ligne.essence_nom}, sur {ligne.site_texte}." }
+      ],
+      "effets": [["carnet", "25 novembre 1801. Semé {ligne.essence_article} sur {ligne.site_texte}, avec Perrine Gaudrel."], ["passage", "c2_semer"]]
+    },
+    "pi_talus": {
+      "repliques": [ { "qui": "carnet", "texte": "Un talus fraîchement relevé, aux mottes nues. Une terre profonde et bien drainée : le sol brun du modèle." } ]
+    },
+    "pi_ruisseau": {
+      "repliques": [ { "qui": "carnet", "texte": "Le bas du champ, entre les joncs. Une argile qui reste gorgée l'hiver : la nappe du modèle est à 70 centimètres." } ]
+    },
+    "pi_lande": {
+      "repliques": [ { "qui": "carnet", "texte": "La lande, au-dessus : bruyère, ajoncs, et du sable maigre qui ne garde pas l'eau." } ]
+    },
+    "pi_merisier": {
+      "repliques": [ { "qui": "carnet", "texte": "Un merisier presque nu, à la lisière. Des noyaux dans l'herbe, sous lui." } ]
+    },
+    "pi_beche": {
+      "repliques": [ { "qui": "carnet", "texte": "La bêche est plantée droit, le manche poli par les mains. Personne ne m'attendait." } ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "c0_carton",
+  "titre": "Chapitre premier. Le Premier Cerne",
+  "epoque": { "annee": 1801, "mois": 11, "jour": 25 },
+  "ligne": "L0",
+  "fond": "carton_chapitre1",
+  "registre": "aerien",
+  "boite": "texture_parchemin",
+  "carton": "Chapitre premier. Le Premier Cerne",
+  "audio": { "ambiance": null, "musique": "mus_carton.ogg" },
+  "personnages": [],
+  "entree": "carton",
+  "pi": [],
+  "noeuds": {
+    "carton": {
+      "repliques": [],
+      "effets": [["nouvelle_ligne", "L1"], ["scene", "c1_talus_1801"]]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": "genus-loci-passage", "version": 1, "id": "p3_chablis",
+  "titre": "Le chablis",
+  "type": "constat", "ligne": "L0",
+  "depart": { "charger": "veille_2026" },
+  "verrous": { "especes": true, "sol": true, "graine": true, "taille": true, "tempete": true,
+               "secheresse": true, "sauvegarde_rapide": true, "vitesse_max_ans_s": 0 },
+  "actions": [ { "id": "rejouer_nuit", "libelle": "Rejouer la nuit", "op": ["storm", "$G"] } ],
+  "objectifs": [
+    { "id": "meca", "libelle": "Lire le point faible", "quand": "panneau:meca",
+      "effets": [["fixe", "story.a_vu_vitesse_critique", true]] },
+    { "id": "sol", "libelle": "Regarder la terre", "quand": "panneau:sol",
+      "effets": [["fixe", "story.a_vu_sol", true]] },
+    { "id": "racines", "libelle": "Voir les racines", "quand": "survol:racines",
+      "effets": [["fixe", "story.a_vu_racines", true]] }
+  ],
+  "arret": { "apres_action": "rejouer_nuit" },
+  "releve": [],
+  "sortie": { "scene": "p2_champ_matin", "noeud": "hub_armand",
+              "effets": [["fixe", "story.constat_fait", true]] }
+}

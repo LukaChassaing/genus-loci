@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 Game="*res://scripts/game.gd"
+Story="*res://scripts/story/story.gd"
 
 [display]
 window/size/viewport_width=1280
