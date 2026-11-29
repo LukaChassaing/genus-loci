@@ -20,7 +20,7 @@
         bud_break_threshold: 1.0,
         internode_length_m: 0.04,
         // Calibration : pousse annuelle ordinaire ; les pousses basales la dépassent (habit.basal_shoot_vigour).
-        max_shoot_length_m: 0.47,
+        max_shoot_length_m: 0.8,
         lateral_buds_per_shoot: 6,
         lateral_buds_per_metamer: 0.35,
         bud_lifetime_years: 3,
@@ -51,8 +51,8 @@
         clear_bole_fraction: 0.0,
         clear_bole_max_m: 0.0,
         clear_bole_limb_ratio: 0.5,
-        // Calibration : la limite hydraulique fixe la hauteur d'une tige, visée 1.0-1.5 m [enwiki_height_bush].
-        hydraulic_path_max_m: 1.61,
+        // Calibration : pour un sarmenteux, la limite hydraulique borne la longueur des tiges, jusqu'à 3,5 m [enwiki_height_climbing] ; la hauteur vient de self_support.
+        hydraulic_path_max_m: 3.5,
         hydraulic_exponent: 1.5,
         hydraulic_foliage_exponent: 1.5,
     ),
@@ -222,7 +222,7 @@
         // Genet multicaule (forme A, conception §2.3) : nombre de tiges et taux de rénovation estimés.
         max_stems: 8,
         basal_shoot_rate: 0.45,
-        basal_shoot_vigour: 1.8,
+        basal_shoot_vigour: 2.0,
         basal_renewal_light: 0.35,
         // Pas de drageons lus.
         sucker_rate: 0.0,
@@ -230,8 +230,8 @@
         // Tiges arquées qui s'écartent du collet (description lue, conception §6.1) : angles estimés.
         cane_arch_deg: 70.0,
         stem_angle_deg: 30.0,
-        // Buisson de 1,5 m sans support [enwiki_height_bush] : longueur critique x 0,3 (calibration) ; marcottage estimé.
-        self_support: 0.3,
+        // Buisson de 1,5 m sans support [enwiki_height_bush] : longueur critique x 0,15 (calibration) ; marcottage estimé.
+        self_support: 0.15,
         layering: 0.1,
     ),
     perennation: (

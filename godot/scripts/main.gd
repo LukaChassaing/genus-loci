@@ -2015,6 +2015,8 @@ func _run_selftest() -> void:
 	var ids: PackedStringArray = sim.get_species_ids()
 	var bad: Array[String] = []
 	for i: int in n_sp:
+		if cats[i] == "Arbustes et arbrisseaux" or cats[i] == "Fleurs et herbacées":
+			continue  # arc « fleurs » : vérifiés selon leur forme de vie par FloraSelftest (une bisannuelle est morte à 6 ans)
 		sim.set_species(i)
 		_apply_seed(3)
 		_advance_days_direct(6.0 * 365.0 + 190.0)

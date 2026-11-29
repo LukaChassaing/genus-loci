@@ -1240,6 +1240,647 @@ abies_alba	utschig_taproot	root_architecture	non mesurable		0.800
 abies_alba	wdb_density	dry_density_kg_m3	non comparable	320	0.600	-0.2289
 abies_alba	wdb_mor	mor_mpa	non comparable	41	0.600	-0.3797
 abies_alba	wdb_moe	moe_gpa	non comparable	9.199999809265137	0.600	0.1111
+rosa_canina	if_flowering	flowering_doy	conforme	161	1.000	-0.0330
+rosa_canina	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_canina	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_canina	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_canina	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_canina	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_canina	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_canina	if_flower_colour	flower_colour	conforme		1.000	
+rosa_canina	if_fruit	fruit_type	conforme		1.000	
+rosa_canina	pladias_height	height_m	conforme	2.400840997695923	1.000	0.2004
+rosa_canina	pladias_flowering	flowering_doy	conforme	161	1.000	-0.1154
+rosa_canina	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_canina	pladias_growth_form	growth_form	conforme		1.000	
+rosa_canina	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_canina	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_canina	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_canina	pladias_fruit_type	fruit_type	conforme		1.000	
+rosa_canina	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_canina	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_canina	pladias_belt	elevation_belt	non modélisé		1.000	
+rosa_canina	dewiki_height	height_m	conforme	2.400840997695923	0.400	-0.0397
+rosa_canina	dewiki_height_climber	height_m	conforme	2.868483781814575	0.400	-0.4263
+rosa_canina	dewiki_longevity	longevity_years	non mesurable		0.400	
+rosa_canina	dewiki_shoot_first_year	shoot_length_cm	limite	208.80756378173828	0.400	0.0440
+rosa_canina	dewiki_flower_diameter	flower_diameter_cm	conforme	4	0.400	0.0000
+rosa_canina	dewiki_flowering	flowering_doy	conforme	161	0.400	-0.0330
+rosa_canina	dewiki_flushes	flowering_flushes_per_year	indicatif	1	0.400	0.0000
+rosa_canina	dewiki_fruit_winter	fruit_persistence_winter	conforme		0.400	
+rosa_canina	dewiki_clonal	clonal_spread	conforme		0.400	
+rosa_canina	dewiki_mycorrhiza	mycorrhiza_type	conforme		0.400	
+rosa_canina	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_canina	enwiki_height	height_m	conforme	2.400840997695923	0.400	-0.1997
+rosa_canina	enwiki_hip_length	fruit_length_cm	conforme	1.7499999701976776	0.400	-0.0000
+rosa_canina	enwiki_hip_maturity	fruit_maturity_doy	conforme	266.28846153846155	0.400	-0.0281
+rosa_canina	enwiki_canina_meiosis	ploidy	non modélisé		0.400	
+rosa_canina	frwiki_flowering	flowering_doy	conforme	161	0.400	-0.0330
+rosa_canina	frwiki_flower_diameter	flower_diameter_cm	conforme	4	0.400	-0.1111
+rosa_canina	herklotz_canina_meiosis	ploidy	non modélisé		0.700	
+salvia_rosmarinus	if_flowering	flowering_doy	conforme	97.83673469387755	1.000	-0.4624
+salvia_rosmarinus	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_rosmarinus	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_rosmarinus	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_rosmarinus	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_rosmarinus	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_rosmarinus	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_rosmarinus	if_height	height_m	conforme	1.3866900205612183	1.000	0.3867
+salvia_rosmarinus	if_leaf_length	leaf_length_cm	conforme	2.700000047683716	1.000	0.0000
+salvia_rosmarinus	if_flowers_per_cluster	flowers_per_cluster	conforme	7	1.000	-0.0667
+salvia_rosmarinus	if_corolla	corolla_length_mm	indicatif	10	1.000	0.0000
+salvia_rosmarinus	if_nutlet	nutlet_length_mm	non modélisé		1.000	
+salvia_rosmarinus	dewiki_height	height_m	conforme	1.3866900205612183	0.400	0.1094
+salvia_rosmarinus	dewiki_flowering_main	flowering_doy	conforme	97.83673469387755	0.400	0.0871
+salvia_rosmarinus	dewiki_corolla	corolla_length_mm	conforme	10	0.400	-0.0909
+salvia_rosmarinus	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_rosmarinus	dewiki_pollinators	pollination_syndrome	non modélisé		0.400	
+salvia_rosmarinus	enwiki_longevity	longevity_years	hors plage	50	0.400	0.4286
+salvia_rosmarinus	enwiki_height_upright	height_m	conforme	1.3866900205612183	0.400	-0.0755
+salvia_rosmarinus	enwiki_out_of_season	flowering_season	non modélisé		0.400	
+salvia_rosmarinus	eswiki_flushes	flowering_flushes_per_year	indicatif	2	0.400	0.0000
+salvia_rosmarinus	eswiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_rosmarinus	eswiki_height	height_m	conforme	1.7981643676757813	0.400	-0.1009
+salvia_rosmarinus	itwiki_flowering	flowering_doy	conforme	97.83673469387755	0.400	-0.4624
+salvia_rosmarinus	itwiki_height	height_m	conforme	1.3866900205612183	0.400	-0.2076
+rosa_micrantha	if_flowering	flowering_doy	conforme	161	1.000	-0.0330
+rosa_micrantha	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_micrantha	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_micrantha	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_micrantha	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_micrantha	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_micrantha	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_micrantha	pladias_height	height_m	conforme	1.8258706331253052	1.000	0.0434
+rosa_micrantha	pladias_flowering	flowering_doy	conforme	161	1.000	-0.1154
+rosa_micrantha	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_micrantha	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_micrantha	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_micrantha	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_micrantha	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_micrantha	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_micrantha	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_micrantha	pladias_belt	elevation_belt	non modélisé		1.000	
+rosa_micrantha	enwiki_ploidy	ploidy	non modélisé		0.400	
+rosa_micrantha	eswiki_height	height_m	hors plage	2.186448097229004	0.400	0.4576
+rosa_micrantha	eswiki_flower_diameter	flower_diameter_cm	conforme	2.5	0.400	-0.1667
+rosa_micrantha	eswiki_flowers_per_cluster	flowers_per_cluster	conforme	3	0.400	0.0000
+rosa_micrantha	eswiki_petal_length	petal_length_mm	non modélisé		0.400	
+rosa_micrantha	eswiki_hip_length	fruit_length_cm	conforme	1.4850000584125524	0.400	-0.0100
+rosa_micrantha	frwiki_flower_diameter	flower_diameter_cm	conforme	2.5	0.400	0.0000
+rosa_gallica	if_flowering	flowering_doy	conforme	161	1.000	-0.0330
+rosa_gallica	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_gallica	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_gallica	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_gallica	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_gallica	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_gallica	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_gallica	if_height	height_m	conforme	0.7515987753868103	1.000	0.2527
+rosa_gallica	if_flower_diameter	flower_diameter_cm	conforme	6	1.000	0.0000
+rosa_gallica	pladias_height	height_m	conforme	0.7515987753868103	1.000	0.1563
+rosa_gallica	pladias_flowering	flowering_doy	conforme	161	1.000	-0.1154
+rosa_gallica	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_gallica	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_gallica	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_gallica	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_gallica	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_gallica	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_gallica	dewiki_height	height_m	indicatif	0.7515987753868103	0.400	-0.2484
+rosa_gallica	dewiki_clonal	clonal_spread	conforme		0.400	
+rosa_gallica	dewiki_flowering	flowering_doy	conforme	161	0.400	-0.1154
+rosa_gallica	dewiki_flower_diameter	flower_diameter_cm	conforme	6	0.400	0.2000
+rosa_gallica	dewiki_hip_length	fruit_length_cm	indicatif	1.4949999141693127	0.400	-0.0033
+rosa_gallica	enwiki_hip_diameter	fruit_diameter_cm	conforme	1.149999976158142	0.400	-0.0000
+rosa_gallica	frwiki_flushes	flowering_flushes_per_year	indicatif	1	0.400	0.0000
+rosa_majalis	if_flowering	flowering_doy	conforme	149.3846153846154	1.000	-0.1028
+rosa_majalis	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_majalis	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_majalis	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_majalis	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_majalis	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_majalis	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_majalis	if_height	height_m	conforme	1.374483346939087	1.000	0.0996
+rosa_majalis	if_flower_diameter	flower_diameter_cm	conforme	4	1.000	0.1429
+rosa_majalis	pladias_height	height_m	conforme	1.374483346939087	1.000	0.0996
+rosa_majalis	pladias_flowering	flowering_doy	limite	149.3846153846154	1.000	-0.1028
+rosa_majalis	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_majalis	pladias_growth_form	growth_form	conforme		1.000	
+rosa_majalis	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_majalis	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_majalis	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_majalis	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_majalis	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_majalis	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_majalis	pladias_belt	elevation_belt	non modélisé		1.000	
+rosa_majalis	dewiki_clonal	clonal_spread	conforme		0.400	
+rosa_majalis	dewiki_flower_diameter	flower_diameter_cm	indicatif	4	0.400	-0.2000
+rosa_majalis	dewiki_flowering	flowering_doy	conforme	149.3846153846154	0.400	0.0984
+rosa_majalis	dewiki_hip_diameter	fruit_diameter_cm	conforme	1.25	0.400	0.0000
+rosa_majalis	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+rosa_majalis	dewiki_self_incompatibility	pollination_syndrome	non modélisé		0.400	
+rosa_majalis	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_majalis	frwiki_height	height_m	hors plage	1.374483346939087	0.400	-0.2146
+rosa_pendulina	if_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_pendulina	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_pendulina	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_pendulina	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_pendulina	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_pendulina	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_pendulina	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_pendulina	if_height	height_m	conforme	1.49574875831604	1.000	0.1966
+rosa_pendulina	if_flower_diameter	flower_diameter_cm	indicatif	4	1.000	0.0000
+rosa_pendulina	if_fruit	fruit_type	conforme		1.000	
+rosa_pendulina	pladias_height	height_m	conforme	1.49574875831604	1.000	-0.0028
+rosa_pendulina	pladias_flowering	flowering_doy	conforme	168.76923076923077	1.000	0.0136
+rosa_pendulina	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_pendulina	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_pendulina	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_pendulina	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_pendulina	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_pendulina	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_pendulina	dewiki_hip_length	fruit_length_cm	conforme	2.200000047683716	0.400	-0.1200
+rosa_pendulina	dewiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	0.0136
+rosa_pendulina	dewiki_altitude_record	max_altitude_m	non modélisé		0.400	
+rosa_pendulina	enwiki_height	height_m	conforme	1.49574875831604	0.400	0.1966
+rosa_pendulina	frwiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	-0.1455
+rosa_pendulina	frwiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_corymbifera	if_flowering	flowering_doy	conforme	161	1.000	-0.0330
+rosa_corymbifera	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_corymbifera	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_corymbifera	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_corymbifera	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_corymbifera	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_corymbifera	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_corymbifera	if_leaf	leaf_indument	non modélisé		1.000	
+rosa_corymbifera	dewiki_height	height_m	conforme	2.4816505908966064	0.400	-0.0073
+rosa_corymbifera	dewiki_flowering	flowering_doy	conforme	161	0.400	-0.0330
+rosa_corymbifera	dewiki_flower_diameter	flower_diameter_cm	conforme	4.5	0.400	0.0000
+rosa_corymbifera	dewiki_hip_length	fruit_length_cm	conforme	1.7549999666213978	0.400	0.0029
+rosa_corymbifera	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+rosa_corymbifera	dewiki_reproduction	pollination_syndrome	non modélisé		0.400	
+rosa_arvensis	if_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_arvensis	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_arvensis	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_arvensis	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_arvensis	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_arvensis	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_arvensis	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_arvensis	if_height	height_m	conforme	0.6636338829994202	1.000	-0.3364
+rosa_arvensis	if_styles	flower_structure	non modélisé		1.000	
+rosa_arvensis	pladias_height	height_m	hors plage	0.19814476370811462	1.000	-0.8415
+rosa_arvensis	pladias_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_arvensis	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_arvensis	pladias_growth_form	growth_form	conforme		1.000	
+rosa_arvensis	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_arvensis	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_arvensis	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_arvensis	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_arvensis	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_arvensis	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_arvensis	pladias_belt	elevation_belt	non modélisé		1.000	
+rosa_arvensis	dewiki_habit	growth_form	conforme		0.400	
+rosa_arvensis	dewiki_leaf_length	leaf_length_cm	conforme	8.5	0.400	0.0000
+rosa_arvensis	dewiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	-0.0727
+rosa_arvensis	dewiki_flower_diameter	flower_diameter_cm	conforme	3.75	0.400	0.0000
+rosa_arvensis	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_arvensis	enwiki_height	height_m	non comparable	0.19814476370811462	0.400	-0.9409
+rosa_arvensis	enwiki_flower_diameter	flower_diameter_cm	limite	3.75	0.400	-0.1667
+rosa_arvensis	enwiki_flowering_england	flowering_doy	hors plage	168.76923076923077	0.400	-0.1433
+rosa_arvensis	enwiki_flowering_bulgaria	flowering_doy	conforme	168.76923076923077	0.400	0.1177
+rosa_arvensis	frwiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	-0.1455
+rosa_arvensis	frwiki_flushes	flowering_flushes_per_year	indicatif	1	0.400	0.0000
+rosa_agrestis	if_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_agrestis	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_agrestis	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_agrestis	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_agrestis	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_agrestis	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_agrestis	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_agrestis	if_flower_colour	flower_colour	conforme		1.000	
+rosa_agrestis	pladias_height	height_m	hors plage	1.7175934314727783	1.000	0.3741
+rosa_agrestis	pladias_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_agrestis	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_agrestis	pladias_growth_form	growth_form	conforme		1.000	
+rosa_agrestis	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_agrestis	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_agrestis	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_agrestis	pladias_fruit_type	fruit_type	conforme		1.000	
+rosa_agrestis	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_agrestis	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_agrestis	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_agrestis	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_agrestis	pladias_belt	elevation_belt	non modélisé		1.000	
+rosa_agrestis	dewiki_height	height_m	limite	2.1319873332977295	0.400	0.0660
+rosa_agrestis	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_agrestis	eswiki_height	height_m	conforme	2.1319873332977295	0.400	-0.2893
+rosa_agrestis	eswiki_hip_length	fruit_length_cm	conforme	1.2599999451637274	0.400	0.0080
+rosa_agrestis	eswiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	0.1177
+rosa_agrestis	frwiki_flower_diameter	flower_diameter_cm	conforme	3	0.400	0.0000
+rosa_glauca	if_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_glauca	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_glauca	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_glauca	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_glauca	if_height	height_m	conforme	2.226956367492676	1.000	0.1135
+rosa_glauca	if_flower_diameter	flower_diameter_cm	conforme	3	1.000	0.0000
+rosa_glauca	if_leaf_colour	leaf_colour	non modélisé		1.000	
+rosa_glauca	pladias_height	height_m	conforme	2.226956367492676	1.000	0.1135
+rosa_glauca	pladias_flowering	flowering_doy	conforme	168.76923076923077	1.000	0.0136
+rosa_glauca	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_glauca	pladias_growth_form	growth_form	conforme		1.000	
+rosa_glauca	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_glauca	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_glauca	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_glauca	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_glauca	dewiki_height	height_m	conforme	2.226956367492676	0.400	0.2725
+rosa_glauca	dewiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	-0.0727
+rosa_glauca	dewiki_flowers_per_cluster	flowers_per_cluster	conforme	3	0.400	0.0000
+rosa_glauca	dewiki_flower_diameter	flower_diameter_cm	conforme	3	0.400	-0.0769
+rosa_glauca	dewiki_hip_diameter	fruit_diameter_cm	indicatif	1.25	0.400	-0.1667
+rosa_glauca	dewiki_light	light_indicator	non modélisé		0.400	
+rosa_glauca	enwiki_flower_diameter	flower_diameter_cm	conforme	3	0.400	-0.0769
+rosa_glauca	enwiki_hip_diameter	fruit_diameter_cm	conforme	1.25	0.400	0.0000
+rosa_spinosissima	if_flowering	flowering_doy	conforme	132.71153846153845	1.000	-0.0242
+rosa_spinosissima	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_spinosissima	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_spinosissima	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_spinosissima	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_spinosissima	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_spinosissima	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_spinosissima	if_height	height_m	conforme	0.6959590315818787	1.000	0.5466
+rosa_spinosissima	if_flower_diameter	flower_diameter_cm	indicatif	4	1.000	0.0000
+rosa_spinosissima	if_fruit	fruit_type	conforme		1.000	
+rosa_spinosissima	pladias_height	height_m	conforme	0.6959590315818787	1.000	-0.0721
+rosa_spinosissima	pladias_flowering	flowering_doy	conforme	132.71153846153845	1.000	-0.1211
+rosa_spinosissima	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_spinosissima	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_spinosissima	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_spinosissima	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_spinosissima	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_spinosissima	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_spinosissima	dewiki_height	height_m	conforme	0.6959590315818787	0.400	-0.3372
+rosa_spinosissima	dewiki_flowering	flowering_doy	conforme	132.71153846153845	0.400	-0.1211
+rosa_spinosissima	dewiki_clonal	clonal_spread	conforme		0.400	
+rosa_spinosissima	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_spinosissima	enwiki_height	height_m	conforme	0.6959590315818787	0.400	-0.1301
+rosa_spinosissima	enwiki_flower_diameter	flower_diameter_cm	conforme	4	0.400	0.3333
+rosa_rubiginosa	if_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_rubiginosa	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_rubiginosa	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_rubiginosa	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_rubiginosa	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_rubiginosa	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_rubiginosa	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_rubiginosa	if_flower_colour	flower_colour	conforme		1.000	
+rosa_rubiginosa	pladias_height	height_m	limite	2.1171913146972656	1.000	0.2098
+rosa_rubiginosa	pladias_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_rubiginosa	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_rubiginosa	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_rubiginosa	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+rosa_rubiginosa	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_rubiginosa	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_rubiginosa	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_rubiginosa	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_rubiginosa	dewiki_height	height_m	conforme	2.1171913146972656	0.400	0.0586
+rosa_rubiginosa	dewiki_height_max	height_m	conforme	2.5662338733673096	0.400	-0.4868
+rosa_rubiginosa	dewiki_flowering	flowering_doy	conforme	168.76923076923077	0.400	0.0136
+rosa_rubiginosa	dewiki_flower_diameter	flower_diameter_cm	conforme	3	0.400	-0.2500
+rosa_rubiginosa	dewiki_hip_length	fruit_length_cm	conforme	1.7549999666213978	0.400	0.0029
+rosa_rubiginosa	dewiki_root	root_architecture	non mesurable		0.400	
+rosa_rubiginosa	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_rubiginosa	enwiki_height	height_m	conforme	2.1171913146972656	0.400	-0.1531
+rosa_rubiginosa	enwiki_flower_diameter	flower_diameter_cm	limite	3	0.400	0.2500
+rosa_rubiginosa	enwiki_flowers_per_cluster	flowers_per_cluster	conforme	4.5	0.400	0.0000
+rosa_rubiginosa	enwiki_hip_diameter	fruit_diameter_cm	conforme	1.2999999523162842	0.400	-0.1333
+rosa_tomentosa	if_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_tomentosa	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_tomentosa	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_tomentosa	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_tomentosa	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_tomentosa	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_tomentosa	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_tomentosa	pladias_height	height_m	conforme	1.7175934314727783	1.000	0.1451
+rosa_tomentosa	pladias_flowering	flowering_doy	conforme	168.76923076923077	1.000	-0.0727
+rosa_tomentosa	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_tomentosa	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_tomentosa	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_tomentosa	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_tomentosa	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_tomentosa	dewiki_height	height_m	conforme	1.7175934314727783	0.400	-0.1412
+rosa_tomentosa	dewiki_flowering_austria	flowering_doy	conforme	168.76923076923077	0.400	-0.0727
+rosa_tomentosa	dewiki_reproduction	pollination_syndrome	non modélisé		0.400	
+rosa_tomentosa	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_tomentosa	enwiki_height	height_m	indicatif	1.7175934314727783	0.400	-0.4275
+rosa_tomentosa	enwiki_flowering_british	flowering_doy	conforme	168.76923076923077	0.400	-0.0727
+rosa_tomentosa	enwiki_flowering_bulgaria	flowering_doy	hors plage	168.76923076923077	0.400	0.2410
+rosa_tomentosa	frwiki_flower_diameter	flower_diameter_cm	indicatif	4	0.400	0.0000
+rosa_sempervirens	enwiki_height_bush	height_m	conforme	1.2809946537017822	0.400	-0.1460
+rosa_sempervirens	enwiki_height_climbing	height_m	non comparable	1.2809946537017822	0.400	-0.6340
+rosa_sempervirens	enwiki_leaf_habit	leaf_habit	conforme		0.400	
+rosa_sempervirens	enwiki_altitude	max_altitude_m	non modélisé		0.400	
+rosa_sempervirens	enwiki_hip_length	fruit_length_cm	indicatif	0.9775000071525568	0.400	-0.0225
+rosa_sempervirens	frwiki_flower_diameter	flower_diameter_cm	conforme	4	0.400	0.0000
+rosa_sempervirens	eswiki_height	height_m	non comparable	1.2809946537017822	0.400	-0.7438
+rosa_sempervirens	eswiki_flowers_per_cluster	flowers_per_cluster	conforme	5	0.400	0.0000
+rosa_sempervirens	eswiki_petal_length	petal_length_mm	non modélisé		0.400	
+rosa_sempervirens	eswiki_phenology	flowering_season	non modélisé		0.400	
+rosa_villosa	if_flowering	flowering_doy	conforme	161	1.000	-0.0330
+rosa_villosa	if_life_form	life_form_raunkiaer	conforme		1.000	
+rosa_villosa	if_2n	chromosome_number_2n	non modélisé		1.000	
+rosa_villosa	if_light_landolt	light_indicator	non modélisé		1.000	
+rosa_villosa	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+rosa_villosa	if_soil_ph	soil_ph_range	non modélisé		1.000	
+rosa_villosa	if_habitat	elevation_belt	non modélisé		1.000	
+rosa_villosa	pladias_height	height_m	conforme	1.764333963394165	1.000	0.1762
+rosa_villosa	pladias_flowering	flowering_doy	conforme	161	1.000	-0.1154
+rosa_villosa	pladias_inflorescence	inflorescence_type	conforme		1.000	
+rosa_villosa	pladias_flower_colour	flower_colour	conforme		1.000	
+rosa_villosa	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+rosa_villosa	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+rosa_villosa	pladias_clonal	clonal_spread	conforme		1.000	
+rosa_villosa	dewiki_height	height_m	conforme	1.764333963394165	0.400	0.0082
+rosa_villosa	dewiki_clonal	clonal_spread	conforme		0.400	
+rosa_villosa	dewiki_flowering	flowering_doy	conforme	161	0.400	-0.1154
+rosa_villosa	dewiki_flower_diameter	flower_diameter_cm	conforme	4.5	0.400	-0.1000
+rosa_villosa	dewiki_hip_length	fruit_length_cm	conforme	2.3099999451637245	0.400	-0.0760
+rosa_villosa	frwiki_flower_diameter	flower_diameter_cm	conforme	4.5	0.400	0.0000
+rosa_villosa	frwiki_hip_diameter	fruit_diameter_cm	indicatif	2.200000047683716	0.400	-0.1200
+salvia_lavandulifolia	dewiki_growth_form	growth_form	conforme		0.400	
+salvia_lavandulifolia	dewiki_height	height_m	conforme	0.5357598662376404	0.400	-0.1758
+salvia_lavandulifolia	dewiki_flowers_per_cluster	flowers_per_cluster	conforme	7	0.400	0.0000
+salvia_lavandulifolia	dewiki_corolla	corolla_length_mm	conforme	22.5	0.400	0.0000
+salvia_lavandulifolia	dewiki_habitat	elevation_belt	non modélisé		0.400	
+salvia_lavandulifolia	eswiki_height	height_m	limite	0.5357598662376404	0.400	0.3394
+salvia_lavandulifolia	enwiki_leaf_habit	leaf_habit	conforme		0.400	
+salvia_lavandulifolia	enwiki_flowering_duration	flowering_duration_days	indicatif	27.36842105263158	0.400	-0.0877
+salvia_fruticosa	dewiki_flowering	flowering_doy	conforme	115.84210526315789	0.400	-0.0387
+salvia_fruticosa	dewiki_inflorescence_length	inflorescence_length_cm	conforme	20	0.400	-0.3333
+salvia_fruticosa	dewiki_flowers_per_cluster	flowers_per_cluster	conforme	4	0.400	0.0000
+salvia_fruticosa	dewiki_corolla	corolla_length_mm	conforme	18.99999976158142	0.400	-0.0732
+salvia_fruticosa	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+salvia_fruticosa	dewiki_height_cultivated	height_m	conforme	0.710742712020874	0.400	0.0530
+salvia_fruticosa	dewiki_galls	fruit_type	conforme		0.400	
+salvia_fruticosa	enwiki_height	height_m	indicatif	0.710742712020874	0.400	0.1846
+salvia_fruticosa	enwiki_corolla	corolla_length_mm	indicatif	18.99999976158142	0.400	0.4615
+salvia_fruticosa	frwiki_height	height_m	limite	0.802711546421051	0.400	-0.5986
+salvia_fruticosa	frwiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_fruticosa	itwiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_officinalis	if_flowering	flowering_doy	conforme	146.55555555555554	1.000	-0.1198
+salvia_officinalis	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_officinalis	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_officinalis	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_officinalis	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_officinalis	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_officinalis	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_officinalis	if_height	height_m	conforme	0.7535305619239807	1.000	0.0047
+salvia_officinalis	if_woody_base	growth_form	conforme		1.000	
+salvia_officinalis	if_flowers_per_cluster	flowers_per_cluster	conforme	6	1.000	0.0000
+salvia_officinalis	if_corolla	corolla_length_mm	conforme	20.999999046325684	1.000	-0.0000
+salvia_officinalis	if_leaf_length	leaf_length_cm	conforme	4.5	1.000	0.0000
+salvia_officinalis	pladias_height	height_m	limite	0.7535305619239807	1.000	0.6745
+salvia_officinalis	pladias_flowering	flowering_doy	conforme	146.55555555555554	1.000	-0.1198
+salvia_officinalis	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_officinalis	pladias_growth_form	growth_form	conforme		1.000	
+salvia_officinalis	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_officinalis	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_officinalis	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+salvia_officinalis	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_officinalis	dewiki_height	height_m	hors plage	0.9009253978729248	0.400	0.1262
+salvia_officinalis	dewiki_flowering	flowering_doy	conforme	146.55555555555554	0.400	-0.1198
+salvia_officinalis	dewiki_corolla	corolla_length_mm	conforme	20.999999046325684	0.400	-0.1600
+salvia_officinalis	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_officinalis	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_officinalis	itwiki_life_form	life_form_raunkiaer	conforme		0.400	
+salvia_officinalis	itwiki_flowering	flowering_doy	conforme	146.55555555555554	0.400	0.3892
+salvia_officinalis	enwiki_leaf_habit	leaf_habit	conforme		0.400	
+salvia_argentea	dewiki_life_cycle	life_cycle	conforme		0.400	
+salvia_argentea	dewiki_height	height_m	non mesurable		0.400	
+salvia_argentea	dewiki_flowering	flowering_doy	non mesurable		0.400	NaN
+salvia_argentea	dewiki_inflorescence_length	inflorescence_length_cm	conforme	35	0.400	-0.1954
+salvia_argentea	dewiki_flowers_per_cluster	flowers_per_cluster	conforme	8	0.400	0.0000
+salvia_argentea	dewiki_corolla	corolla_length_mm	conforme	21.500000953674316	0.400	0.0000
+salvia_argentea	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+salvia_argentea	frwiki_life_cycle	life_cycle	conforme		0.400	
+salvia_argentea	enwiki_rosette	crown_width_m	indicatif	0	0.400	-1.0000
+salvia_argentea	enwiki_leaf_length	leaf_length_cm	conforme	25	0.400	0.0000
+salvia_argentea	enwiki_stalk_height	height_m	non mesurable		0.400	
+salvia_argentea	eswiki_stalk_height	height_m	non mesurable		0.400	
+salvia_austriaca	pladias_height	height_m	conforme	0.5695185661315918	1.000	-0.1864
+salvia_austriaca	pladias_flowering	flowering_doy	conforme	137.78571428571428	1.000	-0.0875
+salvia_austriaca	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_austriaca	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_austriaca	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_austriaca	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_austriaca	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+salvia_austriaca	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+salvia_austriaca	dewiki_height	height_m	limite	0.5695185661315918	0.400	-0.1864
+salvia_austriaca	dewiki_rosette	phyllotaxis	conforme		0.400	
+salvia_austriaca	dewiki_leaf_length	leaf_length_cm	conforme	8	0.400	0.2308
+salvia_austriaca	dewiki_corolla	corolla_length_mm	conforme	17.5	0.400	0.0000
+salvia_austriaca	dewiki_flowering	flowering_doy	conforme	137.78571428571428	0.400	-0.3006
+salvia_austriaca	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_austriaca	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+salvia_austriaca	enwiki_inflorescence_length	inflorescence_length_cm	conforme	22.5	0.400	0.0000
+salvia_aethiopis	pladias_height	height_m	non mesurable		1.000	
+salvia_aethiopis	pladias_flowering	flowering_doy	non mesurable		1.000	NaN
+salvia_aethiopis	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_aethiopis	pladias_growth_form	growth_form	conforme		1.000	
+salvia_aethiopis	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_aethiopis	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_aethiopis	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+salvia_aethiopis	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_aethiopis	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_aethiopis	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+salvia_aethiopis	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+salvia_aethiopis	pladias_clonal	clonal_spread	conforme		1.000	
+salvia_aethiopis	dewiki_life_cycle	life_cycle	hors plage		0.400	
+salvia_aethiopis	dewiki_height	height_m	non mesurable		0.400	
+salvia_aethiopis	dewiki_leaf_length	leaf_length_cm	conforme	17.5	0.400	0.0000
+salvia_aethiopis	dewiki_inflorescence_length	inflorescence_length_cm	conforme	40	0.400	-0.1111
+salvia_aethiopis	dewiki_flower_length	corolla_length_mm	conforme	17.000000476837158	0.400	0.0000
+salvia_aethiopis	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_aethiopis	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_aethiopis	itwiki_life_form	life_form_raunkiaer	conforme		0.400	
+salvia_aethiopis	itwiki_flowering	flowering_doy	non mesurable		0.400	NaN
+salvia_nemorosa	pladias_height	height_m	conforme	0.37822097539901733	1.000	-0.3696
+salvia_nemorosa	pladias_flowering	flowering_doy	conforme	166.46153846153845	1.000	-0.0854
+salvia_nemorosa	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_nemorosa	pladias_growth_form	growth_form	conforme		1.000	
+salvia_nemorosa	pladias_phyllotaxis	phyllotaxis	conforme		1.000	
+salvia_nemorosa	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_nemorosa	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_nemorosa	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+salvia_nemorosa	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_nemorosa	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_nemorosa	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+salvia_nemorosa	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+salvia_nemorosa	pladias_clonal	clonal_spread	conforme		1.000	
+salvia_nemorosa	pladias_shoot_cyclicity	shoot_cyclicity	conforme		1.000	
+salvia_nemorosa	pladias_belt	elevation_belt	non modélisé		1.000	
+salvia_nemorosa	dewiki_height	height_m	conforme	0.37822097539901733	0.400	-0.0544
+salvia_nemorosa	dewiki_corolla	corolla_length_mm	conforme	12.5	0.400	0.0000
+salvia_nemorosa	dewiki_lever	staminal_lever	conforme		0.400	
+salvia_nemorosa	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_nemorosa	dewiki_flowering_de	flowering_doy	conforme	166.46153846153845	0.400	-0.0854
+salvia_nemorosa	dewiki_flowering_at	flowering_doy	conforme	166.46153846153845	0.400	-0.2167
+salvia_nemorosa	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+salvia_nemorosa	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_nemorosa	frwiki_height	height_m	conforme	0.5288705825805664	0.400	-0.1185
+salvia_nemorosa	frwiki_flowering	flowering_doy	limite	166.46153846153845	0.400	-0.3150
+salvia_nemorosa	frwiki_rebloom	flowering_flushes_per_year	conforme		0.400	
+salvia_pratensis	if_flowering	flowering_doy	conforme	137.78571428571428	1.000	-0.2429
+salvia_pratensis	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_pratensis	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_pratensis	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_pratensis	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_pratensis	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_pratensis	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_pratensis	if_height	height_m	conforme	0.396659791469574	1.000	-0.1185
+salvia_pratensis	if_corolla	corolla_length_mm	conforme	22.5	1.000	0.0000
+salvia_pratensis	if_stamens	staminal_lever	conforme		1.000	
+salvia_pratensis	pladias_height	height_m	conforme	0.396659791469574	1.000	-0.2067
+salvia_pratensis	pladias_flowering	flowering_doy	conforme	137.78571428571428	1.000	-0.1725
+salvia_pratensis	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_pratensis	pladias_growth_form	growth_form	conforme		1.000	
+salvia_pratensis	pladias_phyllotaxis	phyllotaxis	conforme		1.000	
+salvia_pratensis	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_pratensis	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_pratensis	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+salvia_pratensis	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_pratensis	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_pratensis	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+salvia_pratensis	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+salvia_pratensis	pladias_clonal	clonal_spread	conforme		1.000	
+salvia_pratensis	pladias_shoot_cyclicity	shoot_cyclicity	conforme		1.000	
+salvia_pratensis	pladias_belt	elevation_belt	non modélisé		1.000	
+salvia_pratensis	dewiki_height	height_m	conforme	0.396659791469574	0.400	-0.0084
+salvia_pratensis	dewiki_taproot	root_depth_m	conforme	0.6011397242546082	0.400	-0.0752
+salvia_pratensis	dewiki_taproot_deep	root_depth_m	conforme	0.6011397242546082	0.400	-0.3989
+salvia_pratensis	dewiki_verticillasters	verticillasters_per_inflorescence	conforme	9	0.400	0.0000
+salvia_pratensis	dewiki_inflorescence_length	inflorescence_length_cm	conforme	20	0.400	0.0000
+salvia_pratensis	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_pratensis	dewiki_flowering	flowering_doy	conforme	137.78571428571428	0.400	-0.2429
+salvia_pratensis	dewiki_lever	staminal_lever	conforme		0.400	
+salvia_pratensis	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_pratensis	enwiki_flowers_per_cluster	flowers_per_cluster	conforme	5	0.400	0.0000
+salvia_pratensis	enwiki_leaf_length	leaf_length_cm	conforme	12	0.400	-0.2000
+salvia_pratensis	frwiki_corolla	corolla_length_mm	conforme	22.5	0.400	-0.1000
+salvia_pratensis	frwiki_flowering	flowering_doy	limite	137.78571428571428	0.400	-0.3024
+salvia_verbenaca	if_flowering	flowering_doy	conforme	146.35714285714286	1.000	-0.1958
+salvia_verbenaca	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_verbenaca	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_verbenaca	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_verbenaca	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_verbenaca	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_verbenaca	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_verbenaca	if_height	height_m	conforme	0.36185839772224426	1.000	-0.0954
+salvia_verbenaca	if_flowers_per_cluster	flowers_per_cluster	conforme	8	1.000	0.0000
+salvia_verbenaca	if_corolla	corolla_length_mm	conforme	8.00000011920929	1.000	0.0000
+salvia_verbenaca	pladias_height	height_m	conforme	0.36185839772224426	1.000	-0.0954
+salvia_verbenaca	pladias_flowering	flowering_doy	conforme	146.35714285714286	1.000	-0.1210
+salvia_verbenaca	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_verbenaca	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_verbenaca	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_verbenaca	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_verbenaca	dewiki_height	height_m	conforme	0.36185839772224426	0.400	-0.1959
+salvia_verbenaca	dewiki_corolla	corolla_length_mm	conforme	8.00000011920929	0.400	-0.2381
+salvia_verbenaca	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_verbenaca	dewiki_flowering	flowering_doy	conforme	146.35714285714286	0.400	-0.2571
+salvia_verbenaca	dewiki_2n	chromosome_number_2n	non modélisé		0.400	
+salvia_verbenaca	dewiki_cleistogamy	pollination_syndrome	non modélisé		0.400	
+salvia_verbenaca	enwiki_flowering	flowering_doy	limite	146.35714285714286	0.400	-0.3113
+salvia_verbenaca	enwiki_seed_ripening	fruit_maturity_doy	conforme	216.76923076923077	0.400	-0.1079
+salvia_verbenaca	itwiki_flowering	flowering_doy	conforme	146.35714285714286	0.400	-0.1236
+salvia_glutinosa	if_flowering	flowering_doy	conforme	203.30769230769232	1.000	-0.1063
+salvia_glutinosa	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_glutinosa	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_glutinosa	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_glutinosa	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_glutinosa	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_glutinosa	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_glutinosa	if_height	height_m	conforme	0.5812608003616333	1.000	-0.1696
+salvia_glutinosa	if_corolla	corolla_length_mm	conforme	37.5	1.000	0.0000
+salvia_glutinosa	pladias_height	height_m	conforme	0.5812608003616333	1.000	-0.2250
+salvia_glutinosa	pladias_flowering	flowering_doy	conforme	203.30769230769232	1.000	0.0294
+salvia_glutinosa	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_glutinosa	pladias_growth_form	growth_form	conforme		1.000	
+salvia_glutinosa	pladias_phyllotaxis	phyllotaxis	conforme		1.000	
+salvia_glutinosa	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_glutinosa	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_glutinosa	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+salvia_glutinosa	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_glutinosa	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_glutinosa	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+salvia_glutinosa	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+salvia_glutinosa	pladias_clonal	clonal_spread	conforme		1.000	
+salvia_glutinosa	pladias_shoot_cyclicity	shoot_cyclicity	conforme		1.000	
+salvia_glutinosa	pladias_belt	elevation_belt	non modélisé		1.000	
+salvia_glutinosa	dewiki_height	height_m	conforme	0.5812608003616333	0.400	-0.0312
+salvia_glutinosa	dewiki_flowering	flowering_doy	conforme	203.30769230769232	0.400	-0.1063
+salvia_glutinosa	dewiki_corolla	corolla_length_mm	conforme	37.5	0.400	0.0000
+salvia_glutinosa	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_glutinosa	dewiki_lever	staminal_lever	conforme		0.400	
+salvia_glutinosa	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_glutinosa	enwiki_height	height_m	conforme	0.5812608003616333	0.400	0.1625
+salvia_glutinosa	enwiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_sclarea	if_flowering	flowering_doy	non mesurable		1.000	NaN
+salvia_sclarea	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_sclarea	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_sclarea	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_sclarea	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_sclarea	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_sclarea	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_sclarea	if_height	height_m	non mesurable		1.000	
+salvia_sclarea	if_flowers_per_cluster	flowers_per_cluster	conforme	5	1.000	0.0000
+salvia_sclarea	if_corolla	corolla_length_mm	conforme	25	1.000	0.0000
+salvia_sclarea	if_leaf_length	leaf_length_cm	conforme	15	1.000	0.0000
+salvia_sclarea	pladias_height	height_m	non mesurable		1.000	
+salvia_sclarea	pladias_flowering	flowering_doy	non mesurable		1.000	NaN
+salvia_sclarea	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_sclarea	pladias_phyllotaxis	phyllotaxis	conforme		1.000	
+salvia_sclarea	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_sclarea	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_sclarea	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_sclarea	dewiki_life_cycle	life_cycle	conforme		0.400	
+salvia_sclarea	dewiki_height	height_m	non mesurable		0.400	
+salvia_sclarea	dewiki_inflorescence_length	inflorescence_length_cm	conforme	27.5	0.400	0.0000
+salvia_sclarea	dewiki_corolla	corolla_length_mm	conforme	25	0.400	0.0417
+salvia_sclarea	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_sclarea	dewiki_taproot_y1	root_depth_m	hors plage	0.3183874785900116	0.400	-0.6968
+salvia_sclarea	dewiki_taproot_y2	root_depth_m	non mesurable		0.400	
+salvia_sclarea	dewiki_pollination	staminal_lever	conforme		0.400	
+salvia_sclarea	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+salvia_sclarea	frwiki_height	height_m	non mesurable		0.400	
+salvia_sclarea	frwiki_flowering	flowering_doy	non mesurable		0.400	NaN
+salvia_sclarea	itwiki_life_form	life_form_raunkiaer	conforme		0.400	
+salvia_verticillata	if_flowering	flowering_doy	conforme	171.69230769230768	1.000	-0.1920
+salvia_verticillata	if_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_verticillata	if_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_verticillata	if_light_landolt	light_indicator	non modélisé		1.000	
+salvia_verticillata	if_moisture_landolt	moisture_indicator	non modélisé		1.000	
+salvia_verticillata	if_soil_ph	soil_ph_range	non modélisé		1.000	
+salvia_verticillata	if_habitat	elevation_belt	non modélisé		1.000	
+salvia_verticillata	if_height	height_m	conforme	0.39374884963035583	1.000	-0.1250
+salvia_verticillata	if_flowers_per_cluster	flowers_per_cluster	conforme	22	1.000	-0.0222
+salvia_verticillata	if_corolla	corolla_length_mm	conforme	12.5	1.000	0.0000
+salvia_verticillata	if_basal_leaves	leaf_habit	non modélisé		1.000	
+salvia_verticillata	pladias_height	height_m	conforme	0.39374884963035583	1.000	-0.3438
+salvia_verticillata	pladias_flowering	flowering_doy	conforme	171.69230769230768	1.000	-0.0566
+salvia_verticillata	pladias_life_form	life_form_raunkiaer	conforme		1.000	
+salvia_verticillata	pladias_growth_form	growth_form	conforme		1.000	
+salvia_verticillata	pladias_phyllotaxis	phyllotaxis	conforme		1.000	
+salvia_verticillata	pladias_inflorescence	inflorescence_type	conforme		1.000	
+salvia_verticillata	pladias_flower_colour	flower_colour	conforme		1.000	
+salvia_verticillata	pladias_pollination	pollination_syndrome	non modélisé		1.000	
+salvia_verticillata	pladias_fruit_type	fruit_type	conforme		1.000	
+salvia_verticillata	pladias_2n	chromosome_number_2n	non modélisé		1.000	
+salvia_verticillata	pladias_light_ellenberg	light_indicator	non modélisé		1.000	
+salvia_verticillata	pladias_moisture_ellenberg	moisture_indicator	non modélisé		1.000	
+salvia_verticillata	pladias_clonal	clonal_spread	conforme		1.000	
+salvia_verticillata	pladias_shoot_cyclicity	shoot_cyclicity	conforme		1.000	
+salvia_verticillata	pladias_belt	elevation_belt	non modélisé		1.000	
+salvia_verticillata	dewiki_height	height_m	conforme	0.39374884963035583	0.400	-0.1250
+salvia_verticillata	dewiki_corolla	corolla_length_mm	conforme	12.5	0.400	0.0000
+salvia_verticillata	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
+salvia_verticillata	dewiki_altitude	max_altitude_m	non modélisé		0.400	
 physics	rennes_temp_mean_annual	temp_mean_c	indicatif	12.432086338386348	1.000	0.0026
 physics	rennes_temp_mean_jan	temp_mean_c	indicatif	6.311021106666134	1.000	0.0179
 physics	rennes_temp_mean_jul	temp_mean_c	indicatif	19.273652413698933	1.000	0.0038

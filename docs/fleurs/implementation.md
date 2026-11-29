@@ -41,13 +41,12 @@ Date : 2026-11-29. Compagnon de `docs/fleurs/conception.md` (la spécification) 
 
 ### Points d'accroche dans `main.gd` et le HUD
 
-Une seule ligne dans `main.gd`, dans `_build_tree_nodes()`, juste après `add_child(flower_mi)` :
+Deux modifications de `main.gd`, rien dans `hud.gd` (le menu des espèces lit déjà les catégories du cœur) :
 
-```gdscript
-add_child(FlowerView.new(self))
-```
+1. `_build_tree_nodes()`, juste après `add_child(flower_mi)` : `add_child(FlowerView.new(self))`. `FlowerView` lit elle-même `host.sim` (espèce, version des fleurs) à chaque image, suit `host.flower_mi.visible` (modes récit, mécanique) et, pour les captures `DENDRO_CAM=flowers`, vise elle-même une fleur (les cartes de fleurs visées par `main.gd` sont vides pour ces espèces).
+2. Auto-test, section 11 (« every species loads, grows 6 years »), boucle sur les espèces : les catégories « Arbustes et arbrisseaux » et « Fleurs et herbacées » sont sautées (une bisannuelle est morte à 6 ans, une herbe n'a pas de partie aérienne en hiver) ; `FloraSelftest` les vérifie selon leur forme de vie.
 
-`FlowerView` lit elle-même `host.sim` (espèce, version des fleurs) à chaque image et suit `host.flower_mi.visible` (modes récit, mécanique). Aucune autre modification de `main.gd` ni de `hud.gd` : le menu des espèces lit déjà les catégories du cœur. `ui_selftest.gd` accepte 5 en-têtes de catégorie au lieu de 3 et appelle `FloraSelftest.run`. Variable de banc : `DENDRO_NO_FLORA=1` désactive `FlowerView` (mesure « avant »).
+`ui_selftest.gd` accepte 5 en-têtes de catégorie au lieu de 3 et appelle `FloraSelftest.run`. Variable de banc : `DENDRO_NO_FLORA=1` désactive `FlowerView` (mesure « avant »).
 
 ### Performance (banc `DENDRO_BENCH`, 2026-11-29)
 

@@ -221,10 +221,10 @@
         typical_lifespan_years: 40.0,
     ),
     habit: (
-        // Genet multicaule (forme A, conception §2.3) : nombre de tiges et taux de rénovation estimés.
+        // Genet multicaule (forme A, conception §2.3) : nombre de tiges et taux estimés ; vigueur des pousses basales calée pour dépasser 2 m [dewiki_shoot_first_year] (calibration).
         max_stems: 8,
         basal_shoot_rate: 0.45,
-        basal_shoot_vigour: 2.5,
+        basal_shoot_vigour: 3.0,
         basal_renewal_light: 0.35,
         // Drageons et stolons [dewiki_clonal] : taux et distance estimés.
         sucker_rate: 0.08,

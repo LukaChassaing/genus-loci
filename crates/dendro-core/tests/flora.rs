@@ -259,7 +259,7 @@ fn f5_dog_rose_multi_stemmed_basitonic_shrub() {
     let (h, s, n) = (med(&mut heights), med(&mut shoots), med(&mut stems));
     assert!((2.0..=3.5).contains(&h), "height at 25 years {h:.2} m (2-3 m, rarely 4)");
     assert!(h <= 5.0);
-    assert!(s >= 1.6, "longest basal shoot of a year {s:.2} m (> 2 m published; tolerance 20 %)");
+    assert!(s >= 2.0, "longest basal shoot of a year {s:.2} m (> 2 m published, rosa_canina:dewiki_shoot_first_year)");
     assert!(n >= 3.0, "several living stems ({n})");
 }
 
@@ -291,4 +291,58 @@ fn f7_a_trailing_rose_stays_low_runs_far_and_layers() {
     assert!(sim.height_m() <= 1.3, "low: {:.2} m", sim.height_m());
     assert!(r.reach_m >= 2.0, "runs along the ground: reach {:.2} m", r.reach_m);
     assert!(sim.layers() > 0, "layered stems: {}", sim.layers());
+}
+
+// ------------------------------------------- lot criteria on the real genomes (F8)
+
+#[test]
+fn f8_sticky_sage_flowers_in_july_september() {
+    // salvia_glutinosa:if_flowering, July-September.
+    let (days, open) = bloom_days(Simulation::new(Genome::by_id("salvia_glutinosa").expect("sticky sage"), 1), 2, 3);
+    assert_eq!(days.len(), 3, "flowers every year: {days:?}");
+    assert!(days.iter().all(|&d| (182..=273).contains(&d)), "full bloom in July-September: {days:?}");
+    assert!(open > 10, "{open} open flowers");
+}
+
+#[test]
+fn f8_clary_sage_rosette_then_flowers_and_dies_in_its_second_year() {
+    // salvia_sclarea:if_life_form (monocarpic), itwiki_life_form (biennial).
+    let mut sim = Simulation::new(Genome::by_id("salvia_sclarea").expect("clary"), 1);
+    let (mut h1, mut fl1) = (0.0f32, false);
+    for _ in 0..365 {
+        sim.advance_days(1);
+        h1 = h1.max(sim.height_m());
+        fl1 |= sim.repro_stage() == ReproStage::Blooming;
+    }
+    assert!(!fl1 && h1 < 0.2, "year 1: a rosette ({h1:.2} m), no flower");
+    let (mut h2, mut fl2) = (0.0f32, false);
+    for _ in 0..365 {
+        sim.advance_days(1);
+        h2 = h2.max(sim.height_m());
+        fl2 |= sim.repro_stage() == ReproStage::Blooming;
+    }
+    assert!(fl2 && (0.4..=1.1).contains(&h2), "year 2: flowering stem of {h2:.2} m (salvia_sclarea:if_height, dewiki_height)");
+    assert_eq!(sim.vitality().cause, dendro_core::DeathCause::Monocarpic, "dies after fruiting");
+}
+
+#[test]
+fn f8_field_rose_trails_and_layers() {
+    // rosa_arvensis:if_height (1 m at most), dewiki_habit (trailing over several metres, rooting).
+    let mut sim = Simulation::new(Genome::by_id("rosa_arvensis").expect("field rose"), 1);
+    sim.advance_years(15);
+    let r = sim.stem_report();
+    assert!(sim.height_m() <= 1.0, "low: {:.2} m", sim.height_m());
+    assert!(r.reach_m >= 2.0, "runs along the ground: reach {:.2} m", r.reach_m);
+    assert!(sim.layers() > 0, "layered stems: {}", sim.layers());
+}
+
+#[test]
+fn f8_dog_rose_stool_alive_at_100_years() {
+    // Conception §7, F5: « souche vivante à 100 ans » (the genet lives up to 300 years, rosa_canina:dewiki_longevity).
+    let mut sim = Simulation::new(Genome::by_id("rosa_canina").expect("dog rose"), 1);
+    sim.advance_years(100);
+    let r = sim.stem_report();
+    assert!(sim.is_alive() && sim.vitality().death_age_years.is_none(), "the stool lives");
+    assert!(r.living >= 2 && r.dead_total > 0, "renewed stems: {} living, {} dead", r.living, r.dead_total);
+    assert!(sim.height_m() <= 5.0, "height {:.2} m", sim.height_m());
 }

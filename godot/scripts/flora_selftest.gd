@@ -25,7 +25,13 @@ static func run(host: Node, check: Callable) -> void:
 	if rose >= 0:
 		sim.set_species(rose)
 		host.call("_apply_seed", 1)
-		_advance(host, 6.0 * 365.0 + 158.0)
+		# Juin de la 7e année : jusqu'à la pleine floraison (la date varie d'une année à l'autre).
+		_advance(host, 6.0 * 365.0 + 140.0)
+		var doy0: int = sim.get_day_of_year()
+		for d: int in 60:
+			if sim.get_bloom_progress() > 0.3:
+				break
+			_advance(host, 1.0)
 		host.call("_rebuild_meshes", true)
 		view.refresh(true)
 		await tree.process_frame
@@ -33,11 +39,11 @@ static func run(host: Node, check: Callable) -> void:
 		var fm: ArrayMesh = sim.build_flower_mesh()
 		check.call("flora: rose flowers from the architecture, no blossom cards", bool(tr["architectural"])
 			and String(tr["symmetry"]) == "actinomorphic" and (fm.get_surface_count() == 0), str(tr["inflorescence"]))
-		check.call("flora: rose in June, flowers drawn as instances", view.counts.x > 20, "%d flowers" % view.counts.x)
+		check.call("flora: rose in June, flowers drawn as instances", view.counts.x > 20, "%d flowers, day %d (from %d)" % [view.counts.x, sim.get_day_of_year(), doy0])
 		var mmi: MultiMeshInstance3D = view.get_node("flower") as MultiMeshInstance3D
 		check.call("flora: rose template has 5 petals' worth of triangles", mmi.multimesh.mesh != null
 			and mmi.multimesh.mesh.get_faces().size() / 3 >= 60 and mmi.multimesh.instance_count == view.counts.x)
-		_advance(host, 365.0 - 158.0 + 15.0)  # mi-janvier
+		_advance(host, 365.0 - float(sim.get_day_of_year()) + 15.0)  # mi-janvier
 		view.refresh()
 		check.call("flora: rose hips kept in January", view.counts.y > 3, "%d hips" % view.counts.y)
 		check.call("flora: illustration of the plate found", PlateView.illustration_path(rose) != "" and PlateView.has_plate(rose))
