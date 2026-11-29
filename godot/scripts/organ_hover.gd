@@ -15,6 +15,8 @@ var _label: Label
 var hit: String = ""          # "tronc", "racines" ou "" (tests)
 ## Point d'écran imposé (captures, tests) à la place de la souris ; x < 0 = la souris.
 var force_point: Vector2 = Vector2(-1.0, -1.0)
+## Le survol change d'organe ("tronc", "racines", "") : objectifs d'observation du récit.
+signal hovered(organ: String)
 
 
 func _init() -> void:
@@ -72,7 +74,10 @@ func _update() -> void:
 	var mp: Vector2 = force_point if forced else get_viewport().get_mouse_position()
 	var off: bool = not forced and (bool(blocked.call()) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
 		or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE))
+	var was: String = hit
 	hit = "" if off else probe(mp)
+	if hit != was:
+		hovered.emit(hit)
 	if hit == "":
 		visible = false
 		return

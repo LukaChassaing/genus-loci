@@ -25,7 +25,7 @@ static func default_settings() -> Dictionary:
 
 func _ready() -> void:
 	load_settings()
-	if not is_automation():
+	if not is_automation() and OS.get_environment("DENDRO_STORY_SHOT") == "":
 		apply_window()
 
 
@@ -127,6 +127,20 @@ func load_save(path: String) -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 
+## Passage en 3D du récit (Story.play_passage) : comme start_simulation ou load_save, plus la clé `story` (les
+## données du passage) que main.gd confie à son PassageController. `cfg` : {species, soil, seed, years} ou {load}.
+func start_passage(cfg: Dictionary) -> void:
+	pending = cfg.duplicate()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_SCENE)
+
+
+## Retour aux scènes peintes du récit.
+func go_story() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://story.tscn")
+
+
 ## Boots the simulation scene with no arboretum choice (env vars / defaults), used by the debug hooks.
 func start_simulation_direct() -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
@@ -149,7 +163,8 @@ func quit_game() -> void:
 
 # --------------------------------------------- art ---------------------------------------------
 
-## Optional painted image `godot/art/<name>.(png|jpg|jpeg|webp)`, loaded at runtime without import.
+## Optional painted image `godot/art/<name>.(png|jpg|jpeg|webp)` (then `godot/art/recit/<name>.…`, the narrative's
+## images), loaded at runtime without import.
 ## Returns null when absent (callers then use their procedural version).
 func load_art(art_name: String) -> Texture2D:
 	if _art_cache.has(art_name):
@@ -157,6 +172,8 @@ func load_art(art_name: String) -> Texture2D:
 	var tex: Texture2D = null
 	for ext: String in ["png", "jpg", "jpeg", "webp"]:
 		var path: String = ProjectSettings.globalize_path("res://art/%s.%s" % [art_name, ext])
+		if not FileAccess.file_exists(path) and not art_name.contains("/"):
+			path = ProjectSettings.globalize_path("res://art/recit/%s.%s" % [art_name, ext])  # images du récit
 		if FileAccess.file_exists(path):
 			var img: Image = Image.load_from_file(path)
 			if img != null and not img.is_empty():

@@ -33,6 +33,11 @@ const KIND_HINTS: Array[String] = [
 	"",
 ]
 
+## Une coupe ou une opération vient d'être faite (objectifs du récit) : code de coupe, ou -1 pour une opération.
+signal cut_applied(kind: int)
+## Opérations permises par un passage du récit ("" : toutes) ; les autres boutons sont cachés.
+var allowed_ops: PackedStringArray = []
+var _op_buttons: Dictionary = {}
 var host: Node3D
 var sim: TreeSim
 var cam: OrbitCamera
@@ -199,6 +204,7 @@ func _build_ui() -> void:
 		["Têtard", "pollard", 0.0, "Recéper les rejets des têtes (ou étêter à 2,5 m)"]]
 	for o: Array in ops:
 		var b: Button = _btn(r3, o[0], o[3])
+		_op_buttons[o[1]] = b
 		var op: String = o[1]
 		var arg: float = o[2]
 		b.pressed.connect(func() -> void: run_op(op, arg))
@@ -479,6 +485,7 @@ func cut_hovered(flush: bool) -> int:
 	_drop_piece(falling)
 	_show_toast("%s — Ø %s cm, %s du feuillage" % [sim.prune_kind_label(kind), _num(float(pv["diameter_cm"])), _pct(float(pv["foliage_share"]))])
 	_after_change(false)
+	cut_applied.emit(kind)
 	return kind
 
 
@@ -493,7 +500,16 @@ func run_op(op: String, arg: float) -> int:
 		n = sim.prune_op(op, arg)
 	_show_toast("%d coupe%s" % [n, "s" if n > 1 else ""] if n > 0 else "Rien à couper")
 	_after_change(false)
+	if n > 0:
+		cut_applied.emit(-1)
 	return n
+
+
+## Récit : restreint les opérations en un clic à `ops` (noms : raise, thin, reduce, pollard ; vide = toutes).
+func set_allowed_ops(ops: PackedStringArray) -> void:
+	allowed_ops = ops
+	for k: String in _op_buttons:
+		(_op_buttons[k] as Button).visible = ops.is_empty() or k in ops
 
 
 func undo() -> bool:
@@ -672,7 +688,8 @@ func _refresh_panel() -> void:
 # ---------------------------------------------------------------------------------- verification hooks
 #   DENDRO_PRUNE="year:doy:op:arg;..."  scripted cuts (doy 1-based like DENDRO_DOY); op = raise (m), top (m),
 #                 coppice, pollard (recut the heads), thin (fraction), reduce (fraction), limb (radius m: collar
-#                 cut of the stem limb closest to that radius), flushlimb, stublimb, headlimb (t 0.5 of it)
+#                 cut of the stem limb closest to that radius), flushlimb, stublimb, headlimb (t 0.5 of it),
+#                 drought (1 on, 0 off); parsed by ScriptedOps (story/scripted_ops.gd), shared with the narrative canon
 #   DENDRO_STORM="year:doy:speed;..."  scripted storms (gust m/s at 10 m), merged in date order with DENDRO_PRUNE
 #                 (also accepted there as op `storm`, e.g. DENDRO_PRUNE="40:300:storm:42")
 #   DENDRO_TAILLE=1  tool active (panel shown);  DENDRO_GHOST=1  control ghost shown
@@ -691,13 +708,8 @@ func apply_env_script() -> void:
 	if spec != "":
 		var now: int = sim.get_days_elapsed()
 		var events: Array = []
-		for part: String in spec.split(";", false):
-			var f: PackedStringArray = part.split(":")
-			if f.size() < 3:
-				continue
-			var d: int = int(f[0]) * 365 + maxi(int(f[1]) - 1, 0)
-			events.append([d, f[2], float(f[3]) if f.size() > 3 else 0.0])
-		events.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+		for p: Dictionary in ScriptedOps.parse(spec):  # same syntax as the narrative canon (story/canon.json)
+			events.append([int(p["day"]), String(p["op"]), float(p["arg"])])
 		for e: Array in events:
 			if int(e[0]) > now:
 				continue
@@ -731,6 +743,10 @@ func _script_op(op: String, arg: float) -> int:
 			for e: Dictionary in (hist.slice(hist.size() - n) if n > 0 else []):
 				print("[dendro][storm]   %s at %.1f m, Ø %.1f cm (gust %.1f m/s)" % [e["label"], e["height_m"], e["diameter_cm"], e["gust_ms"]])
 			return n
+		"drought":
+			sim.set_drought(arg > 0.5)
+			hud.drought_button.set_pressed_no_signal(arg > 0.5)
+			return 1
 		"limb", "flushlimb", "stublimb", "headlimb":
 			var hp: PackedFloat32Array = sim.prune_hint_point(arg, 0.0)
 			if hp[3] < 0.0:

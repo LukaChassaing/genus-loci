@@ -8,6 +8,7 @@ extends Control
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
 const MENU_ENTRIES: Array = [
+	["Récit", "recit", true],
 	["Arboretum", "arboretum", true],
 	["Charger", "charger", true],
 	["Planches", "planches", true],
@@ -35,6 +36,8 @@ var embedded: bool = false
 
 func _ready() -> void:
 	var scr: String = OS.get_environment("DENDRO_SCREEN")
+	if not embedded and Story.env_route():
+		return
 	if not embedded and (scr.begins_with("pause") or scr == "loading" or (Game.shell_screen() == "" and Game.is_automation())):
 		Game.start_simulation_direct.call_deferred()
 		return
@@ -194,6 +197,8 @@ func show_menu() -> void:
 
 func _on_menu(which: String) -> void:
 	match which:
+		"recit":
+			show_recit()
 		"arboretum":
 			show_setup()
 		"charger":
@@ -204,6 +209,48 @@ func _on_menu(which: String) -> void:
 			show_options()
 		"quitter":
 			Game.quit_game()
+
+
+## « Récit » : la Mémoire du bois. Reprendre la partie en cours, ou en commencer une (la précédente est effacée).
+func show_recit() -> void:
+	_clear_column()
+	_set_plates(false)
+	page = "recit"
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col_content.add_child(v)
+	v.add_child(UiStyle.caps_label("Genus Loci : la Mémoire du bois", 13))
+	v.add_child(UiStyle.rule())
+	var intro: Label = UiStyle.serif_label("Un chêne couché après la tempête. Une rondelle. Et, au cœur du bois, l'année où on l'a semé.", 16, UiStyle.TEXT_DIM, 400, true)
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(intro)
+	if Story.has_save():
+		var r: Button = UiStyle.button("Reprendre", 20)
+		r.name = "Recit_reprendre"
+		r.custom_minimum_size = Vector2(0, 46)
+		r.pressed.connect(func() -> void: Story.resume())
+		v.add_child(r)
+		menu_buttons.append(r)
+	var c: Button = UiStyle.button("Commencer" if not Story.has_save() else "Recommencer", 20)
+	c.name = "Recit_commencer"
+	c.custom_minimum_size = Vector2(0, 46)
+	if Story.has_save():
+		# Recommencer efface la partie en cours : un second clic le confirme (§7.3).
+		c.pressed.connect(func() -> void:
+			if c.has_meta("confirm"):
+				Story.start_new()
+			else:
+				c.set_meta("confirm", true)
+				c.text = "Effacer la partie en cours ? Cliquer encore")
+	else:
+		c.pressed.connect(func() -> void: Story.start_new())
+	v.add_child(c)
+	menu_buttons.append(c)
+	var back: Button = UiStyle.button("Retour", 18)
+	back.pressed.connect(show_menu)
+	v.add_child(back)
+	UiStyle.focus_later(menu_buttons[0])
 
 
 func show_setup() -> void:

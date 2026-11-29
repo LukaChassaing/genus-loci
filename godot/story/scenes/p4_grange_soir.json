@@ -1,0 +1,123 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "p4_grange_soir",
+  "titre": "La grange, le soir",
+  "epoque": { "annee": 2026, "mois": 11, "jour": 29, "heure": "21:40" },
+  "ligne": "L0",
+  "fond": "fond_2026_grange_soir",
+  "registre": "sombre",
+  "boite": "texture_carnet",
+  "audio": { "ambiance": "amb_grange_soir.ogg", "musique": null },
+  "incrustation": {
+    "source": "rondelle",
+    "moment": "post_2026",
+    "rect": [0.36, 0.30, 0.64, 0.80],
+    "sol_y": 0.78,
+    "soleil": { "azimut_deg": 90, "hauteur_deg": 40, "couleur": "#f0b060" },
+    "camera": { "yaw_deg": 0, "pitch_deg": 0, "cadrage": "souche" }
+  },
+  "personnages": [ { "id": "lise", "cote": "gauche" }, { "id": "armand", "cote": "droite" } ],
+  "entree": "ouverture",
+  "pi": [
+    { "id": "rondelle", "etiquette": "La rondelle",
+      "zone": [[0.38, 0.32], [0.62, 0.32], [0.62, 0.78], [0.38, 0.78]],
+      "si": ["faux", "story.rondelle_lue"], "aller": "lecture" },
+    { "id": "lampe", "etiquette": "La lampe",
+      "zone": [[0.44, 0.27], [0.56, 0.27], [0.56, 0.42], [0.44, 0.42]],
+      "une_fois": true, "aller": "pi_lampe" },
+    { "id": "outils", "etiquette": "Les outils pendus",
+      "zone": [[0.02, 0.22], [0.20, 0.22], [0.20, 0.66], [0.02, 0.66]],
+      "une_fois": true, "aller": "pi_outils" },
+    { "id": "porte", "etiquette": "La porte",
+      "zone": [[0.70, 0.20], [0.88, 0.20], [0.88, 0.74], [0.70, 0.74]],
+      "une_fois": true, "aller": "pi_porte" }
+  ],
+  "noeuds": {
+    "ouverture": {
+      "repliques": [
+        { "qui": "carnet", "texte": "La rondelle fait {rel.collet_cm|n0} centimètres. Armand l'a sciée lui-même, sans un mot, puis il l'a portée jusqu'ici comme on porte un veau." },
+        { "qui": "armand", "expr": "neutre", "texte": "Je vais chercher du café. Ne touchez pas à mes outils." },
+        { "qui": "lise", "expr": "attentive", "texte": "Je ne touche qu'au bois." },
+        { "qui": "armand", "expr": "mefiant", "texte": "C'est mes outils aussi, le bois." },
+        { "qui": "narration", "texte": "Armand sort. La pluie reprend sur les ardoises." }
+      ]
+    },
+    "pi_lampe": {
+      "repliques": [ { "qui": "carnet", "texte": "Une lampe d'atelier à pince. Je la descends au ras du bois. La lumière rasante, c'est la moitié du métier." } ]
+    },
+    "pi_outils": {
+      "repliques": [
+        { "qui": "carnet", "texte": "Une serpe à long manche, usée en croissant. Elle a servi plus que la tronçonneuse." },
+        { "qui": "carnet", "si": [">", "rel.recoupes", 0], "texte": "Une serpe d'émondeur." }
+      ]
+    },
+    "pi_porte": {
+      "repliques": [ { "qui": "carnet", "texte": "Le champ, dans le noir. Il manque quelque chose à l'horizon, et je sais quoi." } ]
+    },
+    "lecture": {
+      "repliques": [ { "qui": "carnet", "texte": "Poncer d'abord. Puis compter." } ],
+      "special": "lecture_rondelle"
+    },
+    "compte": {
+      "repliques": [
+        { "qui": "lise", "expr": "attentive", "texte": "{rel.nb_cernes} cernes. Germé en {rel.annee_germination}." },
+        { "qui": "carnet", "texte": "Une rondelle sciée au pied garde presque toutes les années. À hauteur de poitrine, il en manquerait quelques-unes : le temps que le semis avait mis à monter jusque-là. Le modèle les garde toutes : je note l'écart." },
+        { "qui": "carnet", "texte": "Trouver le cerne le plus étroit depuis 1970." }
+      ],
+      "effets": [["carnet", "{rel.nb_cernes} cernes, germé en {rel.annee_germination}."], ["special", "rondelle_trouver"]]
+    },
+    "annee_fausse": {
+      "repliques": [ { "qui": "carnet", "texte": "Non. Celui-ci fait {story.cerne_clic_mm|mm2} mm. Plus étroit encore, quelque part après 1970." } ],
+      "effets": [["special", "rondelle_trouver"]]
+    },
+    "annee_trouvee": {
+      "repliques": [
+        { "qui": "lise", "expr": "troublee", "si": ["==", "rel.annee_cerne_min_recent", 1976],
+          "texte": "1976. {rel.cerne_1976_mm|mm2} millimètres. Les dix années d'avant faisaient {rel.cerne_1966_1975_mm|mm2} en moyenne. Depuis 1970, aucun n'est plus étroit." },
+        { "qui": "lise", "expr": "attentive", "si": ["!=", "rel.annee_cerne_min_recent", 1976],
+          "texte": "{rel.annee_cerne_min_recent}. {rel.cerne_min_recent_mm|mm2} millimètres. Ce n'est pas l'année que j'attendais." },
+        { "qui": "carnet", "texte": "Modèle : la sécheresse de 1976 est imposée à la simulation, du 1er mai au 15 septembre. Ce n'est pas l'été 1976 mesuré." }
+      ],
+      "effets": [["fixe", "story.rondelle_lue", true], ["carnet", "Cerne le plus étroit depuis 1970 : {rel.annee_cerne_min_recent}, {rel.cerne_min_recent_mm|mm2} mm."], ["special", "rondelle_coeur"]]
+    },
+    "lieu": {
+      "repliques": [
+        { "qui": "narration", "texte": "L'encre monte dans le fil du bois, depuis la moelle, en lettres qui ont l'air d'avoir toujours été là." },
+        { "qui": "lieu", "poetique": true, "texte": "Tu comptes juste." },
+        { "qui": "lise", "expr": "troublee", "texte": "Armand ?" },
+        { "qui": "lieu", "texte": "{rel.nb_cernes} années." },
+        { "qui": "lieu", "si": ["==", "rel.annee_cerne_min_recent", 1976], "texte": "Depuis 1970, une seule a eu soif à ce point." },
+        { "qui": "lieu", "si": ["!=", "rel.annee_cerne_min_recent", 1976], "texte": "La plus étroite depuis 1970 : {rel.annee_cerne_min_recent}." },
+        { "qui": "lise", "expr": "troublee", "texte": "Il est vingt-deux heures. J'ai vu treize arbres aujourd'hui. Les arbres ne parlent pas." },
+        { "qui": "lieu", "poetique": true, "texte": "Non. Ils retiennent." },
+        { "qui": "lieu", "poetique": true, "texte": "Ce que le bois a retenu peut encore être vécu. Ce qu'il n'a pas retenu est perdu." },
+        { "qui": "lieu", "poetique": true, "texte": "Le cœur. Pose la main sur le cœur." }
+      ],
+      "suite": "lieu_choix"
+    },
+    "lieu_choix": {
+      "repliques": [],
+      "choix": [
+        { "texte": "« Qui êtes-vous ? »", "une_fois": true, "aller": "lieu_qui" },
+        { "texte": "« Et si je refuse ? »", "une_fois": true, "aller": "lieu_refus" },
+        { "texte": "Poser la main sur le cœur", "effets": [["scene", "p5_descente"]] }
+      ]
+    },
+    "lieu_qui": {
+      "repliques": [
+        { "qui": "lieu", "poetique": true, "texte": "Le talus. Le champ. Ce qui reste quand ils sont partis. Les gens d'autrefois avaient un mot latin pour nous." }
+      ],
+      "effets": [["fixe", "story.lieu_nomme", true], ["carnet", "Genius loci : le génie d'un lieu, chez les Romains. Je l'écris pour ne pas avoir à le croire."]],
+      "suite": "lieu_choix"
+    },
+    "lieu_refus": {
+      "repliques": [
+        { "qui": "lieu", "poetique": true, "texte": "Demain, la scie." },
+        { "qui": "lieu", "si": ["==", "rel.etat", "deracine"], "texte": "Puis le feu." },
+        { "qui": "lieu", "si": ["==", "rel.etat", "tronc_casse"], "texte": "Puis les rejets, si on les laisse." },
+        { "qui": "lieu", "poetique": true, "texte": "Le bois ne refuse rien. Il retient." }
+      ],
+      "suite": "lieu_choix"
+    }
+  }
+}

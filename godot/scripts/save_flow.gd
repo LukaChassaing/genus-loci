@@ -177,15 +177,19 @@ func save_as(save_name: String, path: String) -> String:
 	return err
 
 
+## Récit : un arbre du récit n'écrit ni sauvegarde rapide ni sauvegarde automatique (il irait dans user://saves/).
+var story_mode: bool = false
+
+
 func quick_save() -> void:
-	if loading:
+	if loading or story_mode:
 		return
 	var err: String = save_as("Sauvegarde rapide", saves_dir().path_join(QUICK_FILE + ".ron"))
 	toast("Sauvegarde rapide (F9 pour la recharger)." if err == "" else "Échec de la sauvegarde : %s" % err)
 
 
 func quick_load() -> void:
-	if loading:
+	if loading or story_mode:
 		return
 	var path: String = saves_dir().path_join(QUICK_FILE + ".ron")
 	if not FileAccess.file_exists(path):
@@ -196,7 +200,7 @@ func quick_load() -> void:
 
 ## Rolling autosave when leaving to the menu (never under the test hooks).
 func autosave() -> void:
-	if loading or Game.is_automation():
+	if loading or Game.is_automation() or story_mode:
 		return
 	var err: String = save_as("Sauvegarde automatique", saves_dir().path_join(AUTOSAVE_FILE + ".ron"))
 	if err != "":

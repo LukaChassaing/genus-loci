@@ -4,3 +4,7 @@
 godot/bin/
 *.tmp
 .claude/worktrees/
+
+# Images du récit : chargées à l’exécution sans import Godot (Game.load_art) ; les .import générés ne se versionnent pas.
+godot/art/**/*.import
+godot/fonts/*.import

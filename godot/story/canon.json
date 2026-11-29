@@ -1,0 +1,113 @@
+{
+  "format": "genus-loci-canon",
+  "version": 1,
+  "_note": "Événements canoniques (§3.5). Syntaxe annee_indice:jour_1_365:op:arg, comme DENDRO_PRUNE. Le suffixe ?vivant n'applique l'op que si le tronc vit. storm:$G vaut la rafale G ci-dessous et est sauté si l'arbre est déjà couché. Ce fichier est lu par le jeu (timeline_runner.gd), par l'auto-test et par l'exemple Rust story_matrix. Pas de null : une chaîne vide veut dire « aucun geste » ; un geste peut être une liste d'ops du même jour. Graine, G et geste d'étêtage fixés par le lot 0 (docs/jeu/matrice.md).",
+  "graine": 27,
+  "annee_zero": 1802,
+  "G": 39.0,
+  "communs": [
+    "174:121:drought:1",
+    "174:258:drought:0",
+    "185:288:storm:38",
+    "224:333:storm:$G"
+  ],
+  "geste_1827": {
+    "etete": [
+      "25:40:raise:2.4",
+      "25:40:top:2.5"
+    ],
+    "elague": "25:40:raise:3",
+    "laisse": "",
+    "libre": ""
+  },
+  "coutumes": {
+    "etete": [
+      "34:40:pollard:0",
+      "43:40:pollard:0",
+      "52:40:pollard:0",
+      "61:40:pollard:0",
+      "70:40:pollard:0",
+      "79:40:pollard:0",
+      "88:40:pollard:0",
+      "97:40:pollard:0",
+      "106:40:pollard:0",
+      "115:40:pollard:0",
+      "124:40:pollard:0",
+      "133:40:pollard:0",
+      "142:40:pollard:0",
+      "151:40:pollard:0",
+      "160:40:pollard:0"
+    ],
+    "elague": [
+      "115:40:coppice:0?vivant"
+    ],
+    "laisse": [],
+    "libre": []
+  },
+  "L0": {
+    "essence": "quercus_robur",
+    "site": "brown_forest_soil",
+    "taille_1827": "etete"
+  },
+  "matrice": {
+    "essences": [
+      "quercus_robur",
+      "castanea_sativa",
+      "prunus_avium"
+    ],
+    "sites": [
+      "brown_forest_soil",
+      "gley_clay",
+      "sandy_podzol"
+    ],
+    "coutumes": [
+      "etete",
+      "elague",
+      "laisse"
+    ]
+  },
+  "jalons": {
+    "_note": "Années d'indice des relevés intermédiaires (jour 1-365). 1812 = 10:150, février 1827 = 25:40, 1851 = 49:150, 1917 = 115:39 (veille de l'abattage).",
+    "h1812": [
+      10,
+      150
+    ],
+    "arret_1827": [
+      25,
+      40
+    ],
+    "h1851": [
+      49,
+      150
+    ],
+    "dbh1917": [
+      115,
+      39
+    ],
+    "veille_2026": [
+      224,
+      333
+    ]
+  },
+  "lexique": {
+    "essences": {
+      "quercus_robur": {
+        "article": "un chêne",
+        "nom": "un chêne pédonculé"
+      },
+      "castanea_sativa": {
+        "article": "un châtaignier",
+        "nom": "un châtaignier"
+      },
+      "prunus_avium": {
+        "article": "un merisier",
+        "nom": "un merisier"
+      }
+    },
+    "sites": {
+      "brown_forest_soil": "le haut du talus",
+      "gley_clay": "le bas, près du ruisseau",
+      "sandy_podzol": "la lande"
+    }
+  }
+}

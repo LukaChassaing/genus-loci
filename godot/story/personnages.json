@@ -1,0 +1,54 @@
+{
+  "format": "genus-loci-personnages",
+  "version": 1,
+  "personnages": {
+    "lise": {
+      "nom": "Lise Ruaudel",
+      "expressions": [
+        "neutre",
+        "attentive",
+        "troublee"
+      ]
+    },
+    "armand": {
+      "nom": "Armand Thébault",
+      "expressions": [
+        "neutre",
+        "mefiant",
+        "emu"
+      ]
+    },
+    "perrine1801": {
+      "nom": "Perrine Gaudrel (1801)",
+      "expressions": [
+        "rieuse",
+        "serieuse",
+        "mefiante"
+      ]
+    },
+    "perrine1827": {
+      "nom": "Perrine Gaudrel (1827)",
+      "expressions": [
+        "grave",
+        "saisie",
+        "tendre"
+      ]
+    },
+    "mathurin": {
+      "nom": "Mathurin Gaudrel",
+      "expressions": [
+        "bougon",
+        "narquois",
+        "songeur"
+      ]
+    },
+    "yves": {
+      "nom": "Yves Rozé",
+      "expressions": [
+        "presse",
+        "bute",
+        "convaincu"
+      ]
+    }
+  }
+}

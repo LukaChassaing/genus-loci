@@ -1,0 +1,137 @@
+{
+  "format": "genus-loci-scene",
+  "version": 1,
+  "id": "c6_grange_nuit",
+  "titre": "La grange, la nuit",
+  "epoque": {
+    "annee": 2026,
+    "mois": 11,
+    "jour": 29,
+    "heure": "23:30"
+  },
+  "ligne": "courante",
+  "fond": "fond_2026_grange_soir",
+  "registre": "sombre",
+  "assombrir": 0.45,
+  "boite": "texture_carnet",
+  "audio": {
+    "ambiance": "amb_grange_nuit.ogg",
+    "musique": "mus_fin_tranche.ogg"
+  },
+  "incrustation": {
+    "source": "rondelles",
+    "moment": "post_2026",
+    "rect": [
+      0.3,
+      0.34,
+      0.7,
+      0.78
+    ],
+    "sol_y": 0.78,
+    "soleil": {
+      "azimut_deg": 90,
+      "hauteur_deg": 40,
+      "couleur": "#f0b060"
+    },
+    "camera": {
+      "yaw_deg": 0,
+      "pitch_deg": 0,
+      "cadrage": "souche"
+    }
+  },
+  "personnages": [
+    {
+      "id": "lise",
+      "cote": "gauche"
+    }
+  ],
+  "entree": "lieu",
+  "pi": [],
+  "noeuds": {
+    "lieu": {
+      "repliques": [
+        {
+          "qui": "lieu",
+          "texte": "La première : {rel0.nb_cernes} années, {rel0.etat_texte}. Celle-ci : {rel.nb_cernes} années, {rel.etat_texte}."
+        },
+        {
+          "qui": "lieu",
+          "poetique": true,
+          "si": [
+            "et",
+            [
+              "==",
+              "rel.etat",
+              "deracine"
+            ],
+            [
+              "vrai",
+              "ligne.est_L0"
+            ]
+          ],
+          "texte": "Tu as refait les mêmes gestes. Le bois les a reconnus."
+        },
+        {
+          "qui": "lieu",
+          "si": [
+            "vrai",
+            "story.plus_haut"
+          ],
+          "texte": "Celui-ci est monté plus haut : {rel.hauteur_m|m1} mètres contre {rel0.hauteur_m|m1}."
+        },
+        {
+          "qui": "lise",
+          "expr": "troublee",
+          "texte": "Et Perrine ? Elle a vécu la même vie, dans les deux ?"
+        },
+        {
+          "qui": "lieu",
+          "poetique": true,
+          "texte": "Le bois ne retient pas les gens. Seulement ce qu'ils lui ont fait."
+        },
+        {
+          "qui": "lieu",
+          "texte": "Les portes de ce bois, les plus proches : {rel.annees_retenues|desc|8}. Et d'autres, plus bas."
+        },
+        {
+          "qui": "lise",
+          "expr": "neutre",
+          "texte": "{rel.annees_retenues|premiere_apres_1827}. C'est par là que je redescendrai."
+        }
+      ],
+      "choix": [
+        {
+          "texte": "Comparer les deux versions",
+          "une_fois": true,
+          "effets": [
+            [
+              "special",
+              "carnet_comparer"
+            ]
+          ]
+        },
+        {
+          "texte": "Redescendre",
+          "effets": [
+            [
+              "fin"
+            ]
+          ]
+        }
+      ]
+    },
+    "apres": {
+      "repliques": [],
+      "choix": [
+        {
+          "texte": "Redescendre",
+          "effets": [
+            [
+              "fin"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "p5_descente",
+  "titre": "La descente",
+  "epoque": { "annee": 2026, "mois": 11, "jour": 29, "heure": "22:10" },
+  "ligne": "L0",
+  "fond": "fond_descente_cernes",
+  "registre": "sombre",
+  "boite": "texture_carnet",
+  "zoom_lent": true,
+  "audio": { "ambiance": "amb_brume_novembre.ogg", "musique": null },
+  "personnages": [],
+  "entree": "descente",
+  "pi": [],
+  "noeuds": {
+    "descente": {
+      "repliques": [
+        { "qui": "narration", "texte": "Les cernes défilent sous sa paume, du plus serré au plus large, comme on descend un escalier dans le noir." },
+        { "qui": "narration", "texte": "{rel.annees_retenues|desc|4}." },
+        { "qui": "narration", "texte": "Puis des années qu'elle ne sait pas nommer. Puis l'odeur de la terre retournée, et le froid." }
+      ],
+      "effets": [["scene", "c0_carton"]]
+    }
+  }
+}

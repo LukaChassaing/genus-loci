@@ -1,0 +1,164 @@
+{
+  "format": "genus-loci-scene", "version": 1,
+  "id": "c3_talus_1827",
+  "titre": "Le talus, février 1827",
+  "epoque": { "annee": 1827, "mois": 2, "jour": 9, "heure": "08:00" },
+  "ligne": "courante",
+  "fond": "fond_1827_talus_fevrier",
+  "registre": "aerien",
+  "boite": "texture_parchemin",
+  "audio": { "ambiance": "amb_hiver_1827.ogg", "musique": null },
+  "incrustation": {
+    "source": "arbre",
+    "moment": "1827",
+    "rect": [0.30, 0.06, 0.66, 0.80],
+    "sol_y": 0.76,
+    "soleil": { "azimut_deg": 160, "hauteur_deg": 18, "couleur": "#dfe4ea" },
+    "camera": { "yaw_deg": 200, "pitch_deg": 5, "cadrage": "arbre" }
+  },
+  "personnages": [ { "id": "lise", "cote": "gauche" }, { "id": "perrine1827", "cote": "droite" }, { "id": "yves", "cote": "droite" } ],
+  "entree": "entree",
+  "pi": [
+    { "id": "arbre", "etiquette": "L'arbre",
+      "zone": [[0.36, 0.10], [0.60, 0.10], [0.62, 0.78], [0.34, 0.78]],
+      "si": ["vrai", "rel.vivant_1827"], "aller": "pi_arbre" },
+    { "id": "decision", "etiquette": "Perrine et Yves",
+      "zone": [[0.70, 0.58], [0.98, 0.58], [0.98, 0.92], [0.70, 0.92]],
+      "si": ["et", ["vrai", "rel.vivant_1827"], ["faux", "ligne.taille_1827"]], "aller": "decision" },
+    { "id": "temoin", "etiquette": "Le témoin",
+      "zone": [[0.62, 0.30], [0.72, 0.30], [0.72, 0.70], [0.62, 0.70]],
+      "si": ["et", ["vrai", "ligne.taille_1827"], ["faux", "story.veut_temoin"]], "une_fois": true, "aller": "pi_temoin" },
+    { "id": "partir", "etiquette": "Passer à la serpe",
+      "zone": [[0.70, 0.58], [0.98, 0.58], [0.98, 0.92], [0.70, 0.92]],
+      "si": ["vrai", "ligne.taille_1827"], "aller": "avant" }
+  ],
+  "noeuds": {
+    "entree": {
+      "repliques": [],
+      "aiguillage": [[["vrai", "rel.vivant_1827"], "a_ouverture"], [["faux", "rel.vivant_1827"], "b_mort"]]
+    },
+    "a_ouverture": {
+      "repliques": [
+        { "qui": "narration", "texte": "Perrine regarde Lise longtemps. Elle ne recule pas." },
+        { "qui": "perrine1827", "expr": "saisie", "texte": "Vingt-cinq hivers. Et pas une ride." },
+        { "qui": "lise", "expr": "troublee", "texte": "Perrine." },
+        { "qui": "perrine1827", "expr": "saisie", "texte": "Vous savez mon nom. Moi, je n'ai jamais su le vôtre. Je vous ai cherchée, après. J'ai demandé au marché de Rennes. On m'a ri au nez." }
+      ],
+      "choix": [
+        { "texte": "« Je m'appelle Lise. »", "aller": "nom" },
+        { "texte": "« Je ne peux pas vous l'expliquer. »", "aller": "pas_expliquer" },
+        { "texte": "« Regardez-le plutôt. »", "aller": "regardez" }
+      ]
+    },
+    "nom": {
+      "repliques": [ { "qui": "perrine1827", "expr": "tendre", "texte": "Lise. C'est court, pour vingt-cinq ans d'attente." } ],
+      "effets": [["fixe", "story.nom_donne", true], ["ajoute", "story.confiance_perrine", 1]],
+      "suite": "yves"
+    },
+    "pas_expliquer": {
+      "repliques": [ { "qui": "perrine1827", "expr": "grave", "texte": "Ma mère disait qu'il y a une dame dans chaque champ, et qu'il ne faut pas la regarder trop longtemps. Je vous regarde quand même." } ],
+      "suite": "yves"
+    },
+    "regardez": {
+      "repliques": [ { "qui": "perrine1827", "expr": "grave", "texte": "Je le regarde tous les jours. C'est vous que je ne voyais plus." } ],
+      "suite": "yves"
+    },
+    "yves": {
+      "repliques": [
+        { "qui": "yves", "expr": "presse", "texte": "Mère, il fait jour depuis une heure. Si on l'étête ce matin, dans neuf hivers il donne ses premiers fagots." },
+        { "qui": "perrine1827", "expr": "grave", "texte": "Mon fils veut en faire une ragosse. Comme les autres." },
+        { "qui": "yves", "expr": "bute", "texte": "Comme les autres, oui. Les autres chauffent le four. Celui-là, il fait de l'ombre au blé." },
+        { "qui": "perrine1827", "expr": "grave", "texte": "Moi, je le voudrais droit. Un arbre de haut jet. Qu'on élague le bas, qu'on le laisse monter. On en ferait une charpente, un jour." },
+        { "qui": "yves", "expr": "bute", "texte": "Un jour. Toujours un jour. Moi, c'est cet hiver que j'ai froid." }
+      ],
+      "suite": null
+    },
+    "pi_arbre": {
+      "repliques": [
+        { "qui": "lise", "expr": "attentive", "texte": "Il fait {rel.h1827_m|m1} mètres, {rel.dbh1827_cm|n0} centimètres de diamètre à hauteur de poitrine." },
+        { "qui": "lise", "expr": "attentive", "si": [">=", "rel.vigueur1827", 0.7], "texte": "Et il est vigoureux." },
+        { "qui": "lise", "expr": "troublee", "si": ["<", "rel.vigueur1827", 0.4], "texte": "Il peine. Quelque chose lui manque." },
+        { "qui": "lise", "expr": "neutre", "si": ["==", "ligne.essence", "prunus_avium"], "texte": "On dit qu'un merisier se remet mal des grosses coupes. Je ne l'ai jamais vérifié moi-même." },
+        { "qui": "lise", "expr": "neutre", "si": ["et", ["==", "ligne.site", "gley_clay"], ["<", "rel.stress_moyen_1802_1826", 0.1]], "texte": "L'eau ne lui a jamais manqué, ici." }
+      ],
+      "effets": [["carnet", "Février 1827 : {rel.h1827_m|m1} m, {rel.dbh1827_cm|n0} cm à 1,30 m."]]
+    },
+    "decision": {
+      "repliques": [ { "qui": "perrine1827", "expr": "grave", "si": ["faux", "story.decision_vue"], "texte": "Alors ? Vous qui comptez les arbres." } ],
+      "effets": [["fixe", "story.decision_vue", true]],
+      "choix": [
+        { "texte": "« Étêtez-le. Une ragosse dure longtemps. »", "aller": "d_etete" },
+        { "texte": "« Élaguez le bas. Laissez-le monter. »", "si": [">=", "story.confiance_perrine", 2], "aller": "d_elague" },
+        { "texte": "« Élaguez le bas. Laissez-le monter. »", "si": ["<", "story.confiance_perrine", 2], "aller": "d_refus" },
+        { "texte": "« N'y touchez pas. »", "si": [">=", "story.confiance_perrine", 2], "aller": "d_laisse" },
+        { "texte": "« N'y touchez pas. »", "si": ["<", "story.confiance_perrine", 2], "aller": "d_refus" },
+        { "texte": "« Laissez-moi faire. »", "si": [">=", "story.confiance_perrine", 3], "aller": "d_libre" }
+      ]
+    },
+    "d_etete": {
+      "repliques": [
+        { "qui": "yves", "expr": "convaincu", "texte": "Enfin quelqu'un de sensé." },
+        { "qui": "perrine1827", "expr": "tendre", "texte": "Vous aussi, alors. Il sera laid, et il sera vieux." }
+      ],
+      "effets": [["ligne", "taille_1827", "etete"]],
+      "suite": "avant"
+    },
+    "d_elague": {
+      "repliques": [
+        { "qui": "perrine1827", "expr": "grave", "texte": "C'est mon talus. C'est mon gland. On l'élague." },
+        { "qui": "yves", "expr": "bute", "texte": "Et moi je ramasse des brindilles. Bien, mère." }
+      ],
+      "effets": [["ligne", "taille_1827", "elague"]],
+      "suite": "avant"
+    },
+    "d_laisse": {
+      "repliques": [
+        { "qui": "perrine1827", "expr": "grave", "texte": "Ni serpe ni scie. On verra ce qu'il fait tout seul." },
+        { "qui": "yves", "expr": "bute", "texte": "On verra surtout qu'on aura froid." }
+      ],
+      "effets": [["ligne", "taille_1827", "laisse"]],
+      "suite": "avant"
+    },
+    "d_refus": {
+      "repliques": [
+        { "qui": "yves", "expr": "presse", "texte": "Ma mère vous écoute. Moi, j'ai froid." },
+        { "qui": "perrine1827", "expr": "grave", "texte": "… Étête-le, Yves." },
+        { "qui": "carnet", "texte": "Perrine ne me connaissait pas assez pour contredire son fils. Je n'ai pas su la convaincre en 1801." }
+      ],
+      "effets": [["ligne", "taille_1827", "etete"]],
+      "suite": "avant"
+    },
+    "d_libre": {
+      "repliques": [
+        { "qui": "perrine1827", "expr": "tendre", "texte": "Tenez. C'était la serpe de mon père. Il disait qu'elle coupe mieux quand on lui parle." },
+        { "qui": "lise", "expr": "attentive", "texte": "Qu'est-ce qu'il lui disait ?" },
+        { "qui": "perrine1827", "expr": "tendre", "texte": "Des injures. Allez." }
+      ],
+      "effets": [["ligne", "taille_1827", "libre"], ["objet+", "objet_serpe"]],
+      "suite": "avant"
+    },
+    "pi_temoin": {
+      "repliques": [ { "qui": "lise", "expr": "attentive", "texte": "Je peux vous montrer ce qu'il ferait sans la serpe. Une ombre à côté de lui, qui pousse sans qu'on la touche." } ],
+      "effets": [["fixe", "story.veut_temoin", true]],
+      "suite": "avant"
+    },
+    "avant": {
+      "repliques": [],
+      "choix": [
+        { "texte": "Montrer le témoin : ce qu'il ferait sans la serpe", "si": ["faux", "story.veut_temoin"], "effets": [["fixe", "story.veut_temoin", true]], "aller": "avant" },
+        { "texte": "Prendre la serpe", "effets": [["passage", "c4_tailler_traverser"]] }
+      ]
+    },
+    "b_mort": {
+      "repliques": [
+        { "qui": "perrine1827", "expr": "grave", "texte": "Il n'a pas passé l'année {rel.annee_mort}." },
+        { "qui": "narration", "texte": "Elle montre la place sur le talus." },
+        { "qui": "perrine1827", "expr": "grave", "texte": "J'en ai semé un autre. Il n'a pas levé." },
+        { "qui": "lise", "expr": "troublee", "texte": "{rel.cause_libelle}." },
+        { "qui": "perrine1827", "expr": "grave", "texte": "Vous dites des mots de médecin. Les médecins arrivent toujours après." },
+        { "qui": "lieu", "texte": "Le bois n'a retenu que {rel.nb_cernes} années. La porte se referme." }
+      ],
+      "effets": [["scene", "c5_champ_soir"]]
+    }
+  }
+}
