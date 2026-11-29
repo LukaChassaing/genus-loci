@@ -43,7 +43,7 @@
             organ: Fruit,
             irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 107.78,  // calib : rendement [frwiki_yield_france] (outil calage.py)
+            rue_equiv_g_m2_day: 92.2,  // calib : rendement [frwiki_yield_france] (outil calage.py)
         ),
         fruits: Some((
             dureefruit_gdd: 655.0,  // proxy : tomate [solanum_lycopersicum:stics_dureefruit]

@@ -44,7 +44,7 @@
             organ: Tuber,
             irmax: 0.85,  // [stics_irmax]
             vitircarb_per_day: 0.018,  // [stics_irmax] (vitircarb)
-            rue_equiv_g_m2_day: 60.04,  // calib : rendement [dewiki_yield_germany] (outil calage.py)
+            rue_equiv_g_m2_day: 58.35,  // calib : rendement [dewiki_yield_germany] (outil calage.py)
         ),
         tuber: Some((
             soil_opt_c: (15.0, 18.0),  // [dewiki_tuber_soil_temp]

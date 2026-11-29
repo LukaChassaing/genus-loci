@@ -42,7 +42,7 @@
             organ: Pod,
             irmax: 0.5,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.02,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 103.77,  // calib : rendement [frwiki_yield_green_dwarf] (outil calage.py)
+            rue_equiv_g_m2_day: 86.01,  // calib : rendement [frwiki_yield_green_dwarf] (outil calage.py)
         ),
         frost: Some((
             tdebgel_c: -1.0,  // [frwiki_foliage_frost]

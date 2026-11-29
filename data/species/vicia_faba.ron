@@ -41,7 +41,7 @@
             organ: Pod,
             irmax: 0.5,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.02,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 28.48,  // calib : rendement [dewiki_seed_yield] (outil calage.py)
+            rue_equiv_g_m2_day: 29.96,  // calib : rendement [dewiki_seed_yield] (outil calage.py)
         ),
         frost: Some((
             tdebgel_c: -4.0,  // proxy : pois [lathyrus_oleraceus:frwiki_flower_frost], fève « bonne résistance au gel » [dewiki_vernalisation]

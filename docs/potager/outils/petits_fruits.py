@@ -112,7 +112,7 @@ S["rubus_fruticosus"] = dict(
     species="Rubus fruticosus", en="Bramble", fr="Ronce", form="BiennialCanes",
     head="Agrégat de microespèces ; tiges bisannuelles [frwiki_cane_cycle] de 3-4 m, dressées puis arquées [frwiki_cane_length], qui marcottent [dewiki_clonal].",
     blocks=dict(
-        architecture=dict(hydraulic_path_max_m=V(3.5, "calib : tiges de 3-4 m [frwiki_cane_length]"), max_shoot_length_m=V(2.5, EST)),
+        architecture=dict(hydraulic_path_max_m=V(2.8, "calib : tiges de 3-4 m [frwiki_cane_length]"), max_shoot_length_m=V(2.5, EST)),
         leaf=dict(length_cm=V(10.0, "estimé : feuille palmée à 3-5 folioles (conception §7.1)"), width_cm=V(9.0, EST), deciduous=V("false", "estimé : semi-persistant"), leaf_longevity_years=V(1.5, EST)),
         roots=dict(max_depth_m=V(0.9, "[fao56_root_depth] conv: milieu de 0,6-1,2 m")),
         reproduction=dict(first_flowering_age_years=V(1.0, "les tiges fleurissent leur 2e année"), min_wood_age_years=V(1, "fruits sur les tiges de 2e année [frwiki_cane_cycle]"),

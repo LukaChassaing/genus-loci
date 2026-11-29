@@ -41,7 +41,7 @@
             organ: Root,
             irmax: 0.75,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 108.22,  // calib : rendement [dewiki_yield] (outil calage.py)
+            rue_equiv_g_m2_day: 109.88,  // calib : rendement [dewiki_yield] (outil calage.py)
         ),
         habit: Rosette,  // estimé : port dessiné
     )),

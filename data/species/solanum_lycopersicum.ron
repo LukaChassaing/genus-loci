@@ -45,7 +45,7 @@
             organ: Fruit,
             irmax: 0.7,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 238.58,  // calib : rendement [frwiki_yield_south_europe] (outil calage.py)
+            rue_equiv_g_m2_day: 220.82,  // calib : rendement [frwiki_yield_south_europe] (outil calage.py)
         ),
         fruits: Some((
             dureefruit_gdd: 655.0,  // [stics_dureefruit]

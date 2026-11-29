@@ -42,7 +42,7 @@
             organ: Pod,
             irmax: 0.4,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.015,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 4.82,  // calib : rendement [frwiki_yield] (outil calage.py)
+            rue_equiv_g_m2_day: 4.8,  // calib : rendement [frwiki_yield] (outil calage.py)
         ),
         nitrogen: (
             demand_kg_ha: 120.0,  // estimé : proportionné au rendement, plus faible que le pois ; aucune valeur lue

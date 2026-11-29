@@ -119,7 +119,7 @@ C["allium_cepa"] = dict(
     tdmin_c=V(1.7, PROXY_TD + " [harrington_germ_min]"), tdmax_c=V(30.0, EST_TDMAX), tcxstop_c=V(35.0, EST_TCX),
     tcmin_c=V(1.7, "proxy : tdmin"), tcopt_c=V((12.0, 24.0), EST_TC), tcmax_c=V(30.0, "proxy : tdmax"),
     germ=dict(tmin_c=V(1.7, "[harrington_germ_min]"), topt_c=V(23.9, "[harrington_germ_opt]"), tmax_c=V(35.0, "[harrington_germ_max]"), days20="harrington_emergence_20c"),
-    stlevlax=V(0.55, "frac"), stlevflo=V(0.0, "pas de floraison la 1re année"), stlevdrp=V(250.0, "estimé : phase juvénile avant la bulbaison (aucune valeur lue)"),
+    stlevlax=V(0.55, "frac"), stlevflo=V(0.0, "pas de floraison la 1re année"), stlevdrp=V(1276.0, "calib : bulbaison 12-18 semaines après le semis [enwiki_bulbing_weeks] (milieu, 105 j ; outil crop_calib)"),
     induction=dict(photoperiod_h=V(14.0, "[enwiki_long_day]"), long_day=V(True, "[enwiki_long_day]")),
     stdrpmat="calib:fao56_cycle",
     kc=("fao56_kc_ini", "fao56_kc_mid", "fao56_kc_end"), p="fao56_depletion_p",
@@ -448,7 +448,7 @@ C["solanum_melongena"] = dict(
 
 C["cucurbita_pepo"] = dict(
     species="Cucurbita pepo", en="Courgette", fr="Courgette", form="MonocarpicHerb", life="Annual",
-    sowing_doy=V(121, "[fao56_cycle] conv: semis de mai de la FAO (1er mai), juste après la plage [frwiki_sowing]"),
+    sowing_doy=V(120, "[frwiki_sowing] conv: fin avril, dernier jour de la plage (la FAO sème en mai-juin [fao56_cycle])"),
     density_per_m2=V(1.0, EST_DENS + " (1 m2 par pied)"), sowing_depth_m=V(0.03, EST_DEPTH),
     tdmin_c=V(10.0, "proxy : tomate [solanum_lycopersicum:stics_tdmin] (plante de saison chaude ; aucun seuil lu pour les cucurbitacées)"), tdmax_c=V(32.0, "estimé"), tcxstop_c=V(38.0, "estimé"),
     tcmin_c=V(10.0, "proxy : tdmin"), tcopt_c=V((20.0, 30.0), EST_TC), tcmax_c=V(38.0, "estimé"),

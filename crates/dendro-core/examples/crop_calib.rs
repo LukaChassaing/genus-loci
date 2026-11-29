@@ -7,8 +7,9 @@
 //! culture laissée en place) et imprime le développement (degrés-jours STICS
 //! depuis la levée) atteint `jours cible` après le semis, et celui atteint
 //! au stade `drp` : la somme de températures qui ferait durer le cycle autant
-//! que la référence. `yield` : rendement moyen (t/ha) des cultures du
-//! jardinier par défaut (graines 1 à 5, 4 ans), pour caler `rue_equiv`.
+//! que la référence. `yield` : rendement médian (t/ha) des cultures du
+//! jardinier par défaut (graines 1 à 5, 4 ans ; médiane par graine puis
+//! médiane des graines, comme le banc), pour caler `rue_equiv`.
 //! Sortie : une ligne JSON par espèce.
 use dendro_core::{GardenAction, Genome, Simulation};
 
@@ -18,18 +19,26 @@ fn main() {
     for spec in &a[2..] {
         if mode == "yield" {
             let g = Genome::find(spec).expect("espèce");
+            // Same statistic as the bench (dendro-validate, garden.rs): per
+            // seed the median of its crops, then the median of the seeds.
+            let med = |mut v: Vec<f32>| {
+                v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                if v.is_empty() {
+                    0.0
+                } else {
+                    v[v.len() / 2]
+                }
+            };
             let mut ys = Vec::new();
             let mut cyc = Vec::new();
             for seed in 1..=5u64 {
                 let mut s = Simulation::new(g.clone(), seed);
                 s.advance_years(4);
-                for r in &s.bed().unwrap().records {
-                    ys.push(r.harvested_g_m2 / 100.0);
-                    cyc.push((r.end_day - r.sow_day) as f32);
-                }
+                let rec = &s.bed().unwrap().records;
+                ys.push(med(rec.iter().map(|r| r.harvested_g_m2 / 100.0).collect()));
+                cyc.push(med(rec.iter().map(|r| (r.end_day - r.sow_day) as f32).collect()));
             }
-            let m = |v: &[f32]| v.iter().sum::<f32>() / v.len().max(1) as f32;
-            println!("{{\"id\": \"{spec}\", \"yield\": {:.3}, \"cycle\": {:.1}, \"n\": {}}}", m(&ys), m(&cyc), ys.len());
+            println!("{{\"id\": \"{spec}\", \"yield\": {:.3}, \"cycle\": {:.1}, \"n\": {}}}", med(ys.clone()), med(cyc), ys.len());
             continue;
         }
         let mut it = spec.split(':');

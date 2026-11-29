@@ -41,7 +41,7 @@
             organ: Head,
             irmax: 1.0,  // la tête entière est récoltée (estimé)
             vitircarb_per_day: 1.0,  // estimé : sans objet (récolte de la plante entière)
-            rue_equiv_g_m2_day: 63.337,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+            rue_equiv_g_m2_day: 63.102,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
         ),
         frost: Some((
             tdebgel_c: 0.0,  // estimé : début des dégâts 1 °C au-dessus de t10

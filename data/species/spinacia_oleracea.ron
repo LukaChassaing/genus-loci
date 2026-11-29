@@ -41,7 +41,7 @@
             organ: Leaves,
             irmax: 1.0,  // rosette entière récoltée (estimé)
             vitircarb_per_day: 1.0,  // sans objet
-            rue_equiv_g_m2_day: 63.337,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+            rue_equiv_g_m2_day: 63.102,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
         ),
         habit: Rosette,  // estimé : port dessiné
     )),

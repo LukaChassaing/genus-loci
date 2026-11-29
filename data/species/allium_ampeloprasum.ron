@@ -44,7 +44,7 @@
             organ: Shank,
             irmax: 0.8,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.01,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 63.34,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
+            rue_equiv_g_m2_day: 63.1,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
         ),
         habit: Tuft,  // estimé : port dessiné
     )),

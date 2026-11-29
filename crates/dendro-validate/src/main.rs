@@ -27,6 +27,9 @@ fn bench_cfg(g: &Genome) -> (u32, u32, u32, u32) {
     match g.id.as_str() {
         "quercus_robur" => (400, 150, 100, 100),
         "prunus_avium" => (150, 70, 30, 60),
+        // A garden bed (arc « potager »): four years of the default
+        // gardener (an autumn crop is harvested the year after its sowing).
+        _ if g.crop.is_some() => (4, 1, 1, 1),
         // Shrubs and herbs of the arc « fleurs »: the run follows the
         // species' lifespan (1.4 x, rounded to 5 years, 5 to 100 years), so a
         // sage does not run for a century. The trees keep their rule.

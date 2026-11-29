@@ -42,7 +42,7 @@
             organ: Pod,
             irmax: 0.65,  // [stics_irmax]
             vitircarb_per_day: 0.022,  // [stics_irmax] (vitircarb)
-            rue_equiv_g_m2_day: 15.35,  // calib : rendement [frwiki_yield_france_2006] (outil calage.py)
+            rue_equiv_g_m2_day: 14.11,  // calib : rendement [frwiki_yield_france_2006] (outil calage.py)
         ),
         frost: Some((
             tdebgel_c: -3.5,  // [frwiki_flower_frost]

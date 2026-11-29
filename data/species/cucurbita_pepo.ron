@@ -11,7 +11,7 @@
     growth_form: Some(MonocarpicHerb),
     perennation: (life_cycle: Annual),
     crop: Some((
-        sowing_doy: 121,  // [fao56_cycle] conv: semis de mai de la FAO (1er mai), juste après la plage [frwiki_sowing]
+        sowing_doy: 120,  // [frwiki_sowing] conv: fin avril, dernier jour de la plage (la FAO sème en mai-juin [fao56_cycle])
         density_per_m2: 1.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (1 m2 par pied)
         sowing_depth_m: 0.03,  // estimé : profondeur de semis usuelle (connaissance générale)
         tdmin_c: 10.0,  // proxy : tomate [solanum_lycopersicum:stics_tdmin] (plante de saison chaude ; aucun seuil lu pour les cucurbitacées)
@@ -26,10 +26,10 @@
             tmax_c: 37.8,  // [harrington_germ_max]
             gdd: 40.0,  // estimé : aucune durée de levée lue (proxy de l'ordre du concombre)
         ),
-        stlevlax: 128.7,  // estimé : 45 % du cycle calé (indice foliaire maximal)
-        stlevflo: 85.8,  // estimé : début du remplissage de l'floraison, part du cycle (30 % du cycle calé)
-        stlevdrp: 91.5,  // estimé : début du remplissage de l'organe récolté, part du cycle (32 % du cycle calé)
-        stdrpmat: 189.0,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        stlevlax: 124.5,  // estimé : 45 % du cycle calé (indice foliaire maximal)
+        stlevflo: 83.0,  // estimé : début du remplissage de l'floraison, part du cycle (30 % du cycle calé)
+        stlevdrp: 88.5,  // estimé : début du remplissage de l'organe récolté, part du cycle (32 % du cycle calé)
+        stdrpmat: 183.0,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
         kc_ini: 0.5,  // [fao56_kc_ini]
         kc_mid: 0.95,  // [fao56_kc_mid]
         kc_end: 0.75,  // [fao56_kc_end]
@@ -41,7 +41,7 @@
             organ: Fruit,
             irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.015,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 137.684,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+            rue_equiv_g_m2_day: 125.854,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
         ),
         fruits: Some((
             dureefruit_gdd: 100.0,  // estimé : courgette cueillie jeune, une semaine après la floraison (aucune durée lue)

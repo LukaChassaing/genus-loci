@@ -43,7 +43,7 @@
             organ: Root,
             irmax: 0.75,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 80.78,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
+            rue_equiv_g_m2_day: 80.13,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
         ),
         bolting: Some((
             to_flower_gdd: 600.0,  // estimé

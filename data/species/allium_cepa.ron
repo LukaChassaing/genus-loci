@@ -30,8 +30,8 @@
         ),
         stlevlax: 1140.0,  // estimé : 55 % du cycle calé (indice foliaire maximal)
         stlevflo: 0.0,  // pas de floraison la 1re année
-        stlevdrp: 250.0,  // estimé : phase juvénile avant la bulbaison (aucune valeur lue)
-        stdrpmat: 1814.6,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        stlevdrp: 1276.0,  // calib : bulbaison 12-18 semaines après le semis [enwiki_bulbing_weeks] (milieu, 105 j ; outil crop_calib)
+        stdrpmat: 789.9,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
         induction: Some((
             photoperiod_h: Some(14.0),  // [enwiki_long_day]
             long_day: true,  // [enwiki_long_day]
@@ -47,7 +47,7 @@
             organ: Bulb,
             irmax: 0.8,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
             vitircarb_per_day: 0.015,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
-            rue_equiv_g_m2_day: 93.39,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
+            rue_equiv_g_m2_day: 107.99,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
         ),
         bolting: Some((
             to_flower_gdd: 500.0,  // estimé

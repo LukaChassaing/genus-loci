@@ -101,6 +101,9 @@ pub struct TreeRun {
     /// Length of the simulated run (years), `death_age` or the full run.
     pub run_years: u32,
     pub vent: crate::vent::RunDyn,
+    /// Garden bed (arc « potager », `dendro_core::crop`): the crops that
+    /// left the bed during the run, in order. Empty for the bud model.
+    pub crops: Vec<dendro_core::CropRecord>,
 }
 
 /// Ages at which the detailed record (mechanics, transpiration...) is
@@ -185,7 +188,50 @@ fn age_rec(sim: &Simulation, july_transp: f64) -> AgeRec {
 /// Grows one isolated tree on the reference site (default Rennes climate,
 /// default soil) for `years`, day by day, recording everything.
 pub fn run_tree(genome: &Genome, seed: u64, years: u32) -> TreeRun {
+    if genome.crop.is_some() {
+        return run_crop(genome, seed, years);
+    }
     run_tree_on(genome, seed, years, SoilProfile::default(), true)
+}
+
+/// A garden bed run by the default gardener (arc « potager »): yearly
+/// records of the largest crop height and root depth, and every crop that
+/// left the bed. Days are 0-based since the start.
+pub fn run_crop(genome: &Genome, seed: u64, years: u32) -> TreeRun {
+    let mut sim = Simulation::new(genome.clone(), seed);
+    let mut run = TreeRun { seed, run_years: years, ..Default::default() };
+    for age in 1..=years {
+        let mut y = YearRec { age, ..Default::default() };
+        for _ in 0..365 {
+            sim.advance_days(1);
+            y.season_height_m = y.season_height_m.max(sim.height_m() as f64);
+            y.root_depth_m = y.root_depth_m.max(sim.root_depth_m() as f64);
+        }
+        y.height_m = y.season_height_m;
+        run.years.push(y);
+    }
+    run.crops = sim.bed().map(|b| b.records.clone()).unwrap_or_default();
+    run
+}
+
+/// A crop sown by hand on 0-based day `sow_day` of the first year (default
+/// gardener for the rest: irrigation, harvest), the first crop record.
+pub fn crop_sown_on(genome: &Genome, seed: u64, sow_day: u32, transplant: bool) -> Option<dendro_core::CropRecord> {
+    let mut sim = Simulation::new(genome.clone(), seed);
+    // No calendar sowing: the bench sows on the requested day.
+    sim.garden(dendro_core::GardenAction::Auto(false));
+    sim.advance_days(sow_day);
+    sim.garden(dendro_core::GardenAction::Auto(true));
+    sim.sow(None, 0.0, transplant);
+    for _ in 0..(2 * 365) {
+        sim.advance_days(1);
+        if let Some(b) = sim.bed() {
+            if let Some(r) = b.records.iter().find(|r| r.sow_day == sow_day as u64) {
+                return Some(r.clone());
+            }
+        }
+    }
+    None
 }
 
 pub fn run_tree_on(genome: &Genome, seed: u64, years: u32, soil: SoilProfile, detailed: bool) -> TreeRun {
