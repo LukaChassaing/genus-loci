@@ -55,8 +55,8 @@ Machine de l'utilisateur : Radeon HD 7950 (la cible), i5-3570K ; 1280 x 720, MSA
 | Scène | Avant | Après |
 |---|---|---|
 | Chêne pédonculé, 100 ans | 199,5 images/s (5,01 ms ; GPU 4,70 ms) | 200,6 images/s (4,99 ms ; GPU 4,70 ms) |
-| Églantier, 9 ans, 7 juin (pleine floraison) | 334,3 images/s (2,99 ms ; GPU 2,70 ms) | 223,3 images/s (4,48 ms ; GPU 4,16 ms ; p99 8,2 ms) |
+| Églantier, 9 ans, 7 juin (pleine floraison ; génome final) | 286,8 images/s (3,49 ms ; GPU 2,80 ms) | 201,8 images/s (4,95 ms ; GPU 4,26 ms ; p99 12,5 ms) |
 | Sauge des prés, 4 ans, 20 mai (en fleur) | 567,3 images/s (1,76 ms) | 527,7 images/s (1,89 ms) |
 | Églantier en accéléré, 10 ans/s depuis 5 ans | — | 207,3 images/s (médiane 4,1 ms, p99 13,7 ms, aucune image > 33 ms) |
 
-Les fleurs coûtent ~1,5 ms de GPU à un églantier en pleine floraison (environ 1 000 fleurs et boutons). Tout reste très au-dessus de 60 images/s : l'imposteur pré-rendu (LOD1) de la conception n'a pas été fait.
+Les fleurs coûtent ~1,5 ms de GPU à un églantier en pleine floraison (environ 1 000 fleurs et boutons). La ligne « accéléré » a été mesurée avec la vigueur basale précédente (2,5). Tout reste très au-dessus de 60 images/s : l'imposteur pré-rendu (LOD1) de la conception n'a pas été fait.
