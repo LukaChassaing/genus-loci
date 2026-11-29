@@ -436,6 +436,11 @@ func play_passage(id: String) -> void:
 ## Fin d'un passage (passage_controller.gd) : effets de sortie, puis la scène de sortie.
 func end_passage(result: Dictionary = {}) -> void:
 	retour = result
+	if OS.get_environment("DENDRO_STORY_AUTO") == "1":
+		apply_effects((passage.get("sortie", {}) as Dictionary).get("effets", []))
+		print("[recit] passage %s terminé ; story = %s" % [passage.get("id", ""), JSON.stringify(vars)])
+		get_tree().quit(0)
+		return
 	var s: Dictionary = passage.get("sortie", {})
 	apply_effects(s.get("effets", []))
 	var dest: String = String(result.get("scene", s.get("scene", "")))
@@ -463,6 +468,8 @@ func end_semer(sim: TreeSim) -> void:
 
 ## C4, partie 2 : retour en 3D sur l'arbre de 2026 calculé, rejoué depuis la coupe.
 func play_replay() -> void:
+	if OS.get_environment("DENDRO_STORY_AUTO") == "1":
+		print("[recit] C4 : traversée calculée, état %s, hachage %s" % [releve(ligne_courante).get("etat"), releve(ligne_courante).get("hash")])
 	var p: Dictionary = passage.duplicate(true)
 	p["phase"] = "rejeu"
 	var cfg: Dictionary = {"story": p, "load": String(lignes[ligne_courante]["fichiers"].get("post_2026", ""))}
@@ -547,6 +554,19 @@ func env_route() -> bool:
 	if OS.get_environment("DENDRO_STORY_SELFTEST") == "1":
 		get_tree().change_scene_to_file.call_deferred(STORY_SCENE)
 		return true
+	var pa: String = OS.get_environment("DENDRO_STORY_PASSAGE")
+	if pa != "":
+		# DENDRO_STORY_PASSAGE=p3_chablis|c2_semer|c4_tailler_traverser : le passage en 3D, joué seul par le
+		# contrôleur (DENDRO_STORY_AUTO=1 : actions automatiques, vérifications imprimées, puis on quitte).
+		new_game()
+		_prepare_for_hook("c3_talus_1827" if pa.begins_with("c4") else ("c1_talus_1801" if pa.begins_with("c2") else "p2_champ_matin"))
+		if pa.begins_with("c2"):
+			new_line("L1")
+			ligne_choix()["essence"] = "quercus_robur"
+			ligne_choix()["site"] = "brown_forest_soil"
+			ligne_choix()["taille_1827"] = "etete"
+		(func() -> void: play_passage(pa)).call_deferred()
+		return true
 	var s: String = OS.get_environment("DENDRO_STORY")
 	if s == "":
 		return false
@@ -562,6 +582,8 @@ func _prepare_for_hook(scene_id: String) -> void:
 	compute_l0(true)
 	var ln: String = OS.get_environment("DENDRO_STORY_LINE")  # « essence,site,taille » pour L1
 	if scene_id.begins_with("c") and scene_id != "c0_carton" and scene_id != "c1_talus_1801":
+		if OS.get_environment("DENDRO_STORY_PASSAGE").begins_with("c4"):
+			scene_id = "c3_talus_1827"
 		new_line("L1")
 		var f: PackedStringArray = (ln if ln != "" else "quercus_robur,brown_forest_soil,etete").split(",")
 		ligne_choix()["essence"] = f[0]

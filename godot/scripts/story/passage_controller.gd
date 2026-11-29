@@ -29,6 +29,9 @@ var _was_alive: bool = true
 var _replay_pending: bool = false
 ## Hachages comparés (auto-test, rapport) : {attendu, obtenu}.
 var hash_check: Dictionary = {}
+## DENDRO_STORY_AUTO=1 : le contrôleur joue seul (vérification des ponts sans affichage).
+var auto: bool = OS.get_environment("DENDRO_STORY_AUTO") == "1"
+var _auto_t: float = 0.0
 
 
 func setup(main: Node3D, passage: Dictionary) -> void:
@@ -55,6 +58,12 @@ func setup(main: Node3D, passage: Dictionary) -> void:
 	for j: Dictionary in data.get("jalons", []):
 		_jalons.append({"day": int(j["annee_indice"]) * 365 + int(j["jour"]) - 1, "j": j})
 	_jalons.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
+	if bool(data.get("_jalon_mort", false)) == false and kind == "tailler_traverser":
+		var am: int = int(Story.releve(Story.ligne_courante).get("annee_mort", -1))
+		if am > 1827 and am <= 2026:
+			_jalons.append({"day": (am - 1802) * 365 + 180, "j": {"texte": "{rel.annee_mort}. L'arbre meurt ({rel.cause_libelle}).",
+				"suites": [{"si": ["vrai", "rel.rejets"], "texte": "La souche rejette."}]}})
+			_jalons.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
 	phase = String(data.get("phase", "tailler" if kind == "tailler_traverser" else ""))
 	_start.call_deferred()
 
@@ -65,6 +74,9 @@ func _start() -> void:
 			hud.set_playing(false)
 			_title.text = String(data.get("titre", "Le chablis"))
 			(host.get("mech_panel") as MechPanel).set_wind(float(Story.canon.get("G", 35.0)))
+			var v: Array = Story.canon["jalons"]["veille_2026"]
+			_stop_day = int(v[0]) * 365 + int(v[1]) - 1  # la nuit ne passe qu'une fois : le temps ne coule pas
+			host.set("advance_cap_day", _stop_day)
 		"semer":
 			_title.text = String(data.get("titre", "Semer"))
 			hud.speed_slider.value = hud.speed_slider.max_value * 0.62
@@ -75,6 +87,9 @@ func _start() -> void:
 			else:
 				hud.set_playing(false)
 				_title.text = String(data.get("titre", "Tailler, puis traverser"))
+				# Février 1827 : le temps ne coule pas pendant la taille (la coupe tombe au jour du canon).
+				var c: Array = Story.canon["jalons"]["arret_1827"]
+				_stop_day = int(c[0]) * 365 + int(c[1]) - 1
 				_setup_cut()
 	_update_cap()
 
@@ -165,6 +180,8 @@ func _observe(what: String) -> void:
 # ============================================================================================ boucle
 
 func _process(delta: float) -> void:
+	if auto:
+		_auto_step(delta)
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		if _banner_t <= 0.0:
@@ -190,6 +207,21 @@ func _process(delta: float) -> void:
 					_arrive_2026()
 			elif phase == "calcul" and Story.runner != null:
 				_progress.value = 100.0 * Story.runner.progress()
+
+
+## Jeu automatique : presse le premier bouton d'action visible toutes les 0,3 s, à vitesse maximale.
+func _auto_step(delta: float) -> void:
+	_auto_t += delta
+	if _auto_t < 0.3 or sim.is_loading():
+		return
+	_auto_t = 0.0
+	if kind != "constat" and hud.is_playing() and hud.speed_slider.value < hud.speed_slider.max_value:
+		hud.speed_slider.value = hud.speed_slider.max_value
+	for b: Node in _actions.get_children():
+		if b is Button and (b as Button).visible and not (b as Button).is_queued_for_deletion():
+			print("[recit] auto : « %s » (jour %d)" % [(b as Button).text, sim.get_days_elapsed()])
+			(b as Button).pressed.emit()
+			return
 
 
 func _update_cap() -> void:
@@ -288,7 +320,7 @@ func _finish_semer(dead: bool) -> void:
 func _setup_cut() -> void:
 	var custom: String = String(Story.ligne_choix().get("taille_1827", "laisse"))
 	var pt: PruneTool = host.get("prune_tool")
-	if bool(Story.get_var("story.veut_temoin")):
+	if Story.cond(["vrai", "story.veut_temoin"]):
 		pt.set_ghost(true)
 	_clear_actions()
 	match custom:

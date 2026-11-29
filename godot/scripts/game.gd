@@ -25,7 +25,7 @@ static func default_settings() -> Dictionary:
 
 func _ready() -> void:
 	load_settings()
-	if not is_automation():
+	if not is_automation() and OS.get_environment("DENDRO_STORY_SHOT") == "":
 		apply_window()
 
 
