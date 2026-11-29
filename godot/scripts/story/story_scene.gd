@@ -556,7 +556,11 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+var max_frame_ms: float = 0.0
+
+
 func _process(delta: float) -> void:
+	max_frame_ms = maxf(max_frame_ms, delta * 1000.0)
 	if bool(data.get("zoom_lent", false)) and _zoom_t < 1.0:
 		_zoom_t = minf(1.0, _zoom_t + delta / 30.0)
 		_layout()
@@ -732,6 +736,10 @@ func _shoot(path: String) -> void:
 	var clicks: int = int(OS.get_environment("DENDRO_STORY_CLICKS")) if OS.get_environment("DENDRO_STORY_CLICKS") != "" else 0
 	for i: int in 30:
 		await get_tree().process_frame
+	if _insert is TreeInsert:
+		var t0: int = Time.get_ticks_msec()
+		while (_insert as TreeInsert).texture == null and Time.get_ticks_msec() - t0 < 30000:
+			await get_tree().process_frame
 	for i: int in clicks:
 		_next_line()
 		for k: int in 3:
@@ -746,7 +754,7 @@ func _shoot(path: String) -> void:
 		for i: int in 240:
 			await get_tree().process_frame
 		var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0 / 240.0
-		print("[recit] scène %s : %.2f ms par image (%.0f images/s)" % [scene_id, ms, 1000.0 / ms])
+		print("[recit] scène %s : %.2f ms par image (%.0f images/s) ; image la plus longue depuis l'entrée : %.0f ms" % [scene_id, ms, 1000.0 / ms, max_frame_ms])
 	if box.visible:
 		box._text.visible_characters = -1  # révélation complète
 	for i: int in 8:

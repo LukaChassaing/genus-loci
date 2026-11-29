@@ -235,7 +235,16 @@ func show_recit() -> void:
 	var c: Button = UiStyle.button("Commencer" if not Story.has_save() else "Recommencer", 20)
 	c.name = "Recit_commencer"
 	c.custom_minimum_size = Vector2(0, 46)
-	c.pressed.connect(func() -> void: Story.start_new())
+	if Story.has_save():
+		# Recommencer efface la partie en cours : un second clic le confirme (§7.3).
+		c.pressed.connect(func() -> void:
+			if c.has_meta("confirm"):
+				Story.start_new()
+			else:
+				c.set_meta("confirm", true)
+				c.text = "Effacer la partie en cours ? Cliquer encore")
+	else:
+		c.pressed.connect(func() -> void: Story.start_new())
 	v.add_child(c)
 	menu_buttons.append(c)
 	var back: Button = UiStyle.button("Retour", 18)

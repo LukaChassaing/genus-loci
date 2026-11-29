@@ -97,6 +97,15 @@ func _render() -> void:
 	main.set("insert_cfg", {"path": path, "yaw_deg": cam.get("yaw_deg", 205.0), "pitch_deg": cam.get("pitch_deg", 4.0),
 		"sun_az": sun.get("azimut_deg", 135.0), "sun_h": sun.get("hauteur_deg", 20.0), "sun_color": sun.get("couleur", "#f1ead6")})
 	_vp.add_child(main)
+	# Le rechargement de l'arbre (rejeu de sa vie) se fait sans bloquer : on attend qu'il soit prêt.
+	var waited: int = 0
+	while not bool(main.get("insert_ready")):
+		await get_tree().process_frame
+		waited += 1
+		if waited > 3000:
+			push_warning("[recit] incrustation abandonnée : l'arbre ne s'est pas rechargé (%s)" % path)
+			_vp.queue_free()
+			return
 	build_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	# Les matériaux se compilent sur les premières images ; puis une copie, une seule.
 	for i: int in 3:
@@ -110,7 +119,7 @@ func _render() -> void:
 	_vp.queue_free()
 	_vp = null
 	ms = build_ms + float(Time.get_ticks_usec() - t1) / 1000.0
-	print("[recit] incrustation %dx%d : %.0f ms (construction %.0f ms)" % [px.x, px.y, ms, build_ms])
+	print("[recit] incrustation %dx%d : %.0f ms jusqu'à l'image, dont %.0f ms de rechargement sur le fil de la liaison (sans bloquer l'interface)" % [px.x, px.y, ms, build_ms])
 	queue_redraw()
 	rendered.emit(ms)
 

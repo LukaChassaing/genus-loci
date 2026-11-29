@@ -101,7 +101,8 @@ static func post(sim: TreeSim, canon: Dictionary, final_day: int, felled: bool, 
 			break
 	var upd: float = sim.get_uprooted().x
 	out["annee_deracinement"] = yz + int(upd) / 365 if upd >= 0.0 else -1
-	out["annee_mort"] = yz + death if death >= 0 else -1
+	# death_age (vitality.rs) est l'âge à la mort, soit l'indice de l'année de la mort + 1.
+	out["annee_mort"] = yz + death - 1 if death >= 0 else -1
 	out["rejets"] = bool(vit.get("resprouted", false)) or int(pm.get("sprouts", 0)) > 0
 	out["cause_libelle"] = String(vit.get("cause", ""))
 	out["abattu"] = felled
@@ -192,7 +193,7 @@ static func milestone(sim: TreeSim, key: String, out: Dictionary) -> void:
 				s += st[i]
 			out["stress_moyen_1802_1826"] = s / maxf(1.0, float(mini(25, st.size())))
 			var death: int = int(vit.get("death_age", -1))
-			out["annee_mort"] = int(1802 + death) if death >= 0 else -1
+			out["annee_mort"] = int(1801 + death) if death >= 0 else -1
 			out["cause_libelle"] = String(vit.get("cause", ""))
 			out["rejets"] = bool(vit.get("resprouted", false))
 			out["nb_cernes"] = sim.get_ring_widths().size()

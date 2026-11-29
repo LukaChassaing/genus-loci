@@ -14,6 +14,8 @@ const STORY_SCENE: String = "res://story.tscn"
 const DATA_DIR: String = "res://story/"
 const ROOT_DIR: String = "user://story"
 const FORMAT_PARTIE: String = "genus-loci-partie"
+## Les accroches de test et de capture jouent dans leur propre partie : jamais dans celle du joueur.
+const HOOK_PARTIE: String = "accroche"
 
 var canon: Dictionary = {}
 var objets_def: Dictionary = {}
@@ -535,11 +537,10 @@ func resume() -> void:
 	if load_game() != "":
 		start_new()
 		return
+	# La fidélité d'abord (§9, décision 10) : L0 est recalculée (2 s environ) et comparée au relevé gardé.
 	var expected: String = String(releve("L0").get("hash", ""))
-	var path: String = String(lignes.get("L0", {}).get("fichiers", {}).get("post_2026", ""))
-	var info: Dictionary = TreeSim.read_save_info(path) if path != "" else {}
-	if expected == "" or not bool(info.get("ok", false)):
-		compute_l0(true)
+	compute_l0(true)
+	if String(releve("L0").get("hash", "")) != expected:
 		add_carnet("Le moteur a changé depuis votre dernière visite : cette version de l'arbre a été recalculée.")
 	goto_scene(String(position.get("scene", "p1_nuit")), String(position.get("noeud", "")))
 
@@ -558,7 +559,7 @@ func env_route() -> bool:
 	if pa != "":
 		# DENDRO_STORY_PASSAGE=p3_chablis|c2_semer|c4_tailler_traverser : le passage en 3D, joué seul par le
 		# contrôleur (DENDRO_STORY_AUTO=1 : actions automatiques, vérifications imprimées, puis on quitte).
-		new_game()
+		new_game(HOOK_PARTIE)
 		_prepare_for_hook("c3_talus_1827" if pa.begins_with("c4") else ("c1_talus_1801" if pa.begins_with("c2") else "p2_champ_matin"))
 		if pa.begins_with("c2"):
 			new_line("L1")
@@ -570,7 +571,7 @@ func env_route() -> bool:
 	var s: String = OS.get_environment("DENDRO_STORY")
 	if s == "":
 		return false
-	new_game()
+	new_game(HOOK_PARTIE)
 	var p: PackedStringArray = s.split(":")
 	_prepare_for_hook(p[0])
 	(func() -> void: goto_scene(p[0], p[1] if p.size() > 1 else "")).call_deferred()

@@ -3,7 +3,10 @@
 //! (the 1827 gesture included, nobody plays), then classified like the game does (§3.4).
 //!
 //!   cargo run -p dendro-core --release --example story_matrix -- [--canon path] [--g 35] [--seed 1801]
-//!       [--only L0] [--scan-g 30:40] [--threshold 0.5]
+//!       [--only L0] [--scan-g 30:40] [--threshold 0.5] [--replay-check]
+//!
+//! STORY_STEM_PROBE=<years>: storms young trees until the bole snaps and prints whether that counts as
+//! a death (it must not, §3.4). STORY_TRACE=1: yearly vitality of each line on stderr.
 //!
 //! No species or soil is named here: they all come from the canon file (the CI greps the crates for
 //! species-specific code). The canon is JSON; it is read with the RON parser, which accepts the JSON
@@ -290,7 +293,8 @@ fn finish(c: &Canon, mut sim: Simulation, last: &Op, felled: bool, g: f32, thres
     kept.dedup();
     Outcome {
         state,
-        death_year: vit.death_age_years.map_or(-1, |a| yz + a as i64),
+        // `death_age_years` is the age at death: the index of the year of death + 1.
+        death_year: vit.death_age_years.map_or(-1, |a| yz + a as i64 - 1),
         resprouted: vit.resprouted,
         k1987,
         up_year: sim.uprooted().map_or(-1, |(d, _)| yz + (d / 365) as i64),
@@ -369,6 +373,28 @@ fn main() {
         }
     }
     let mut c = read_canon(&canon_path);
+    if std::env::var("STORY_STEM_PROBE").is_ok() {
+        // A broken bole (kind 0) must not count as a death (§3.4): storm young trees until one snaps.
+        for sp in &c.species {
+            for g in (30..=70).step_by(4) {
+                let profile = SoilProfile::presets().swap_remove(0);
+                let mut sim = Simulation::with_site(Genome::by_id(sp).unwrap(), c.seed, ClimateParams::default(), profile);
+                sim.advance_days(std::env::var("STORY_STEM_PROBE").unwrap().parse::<u32>().unwrap_or(40) * 365 + 200);
+                let d = sim.storm(g as f32);
+                if !d.is_empty() && !d.iter().any(|x| x.kind == DamageKind::Stem) {
+                    println!("{sp} G={g}: {:?}", d.iter().map(|x| x.kind).collect::<Vec<_>>());
+                    break;
+                }
+                if d.iter().any(|x| x.kind == DamageKind::Stem) {
+                    sim.advance_days(365);
+                    let v = sim.vitality();
+                    println!("{sp} G={g}: tronc cassé ; death_age {:?}, trunk_alive {}, alive {}, resprouted {}", v.death_age_years, sim.trunk_alive(), sim.is_alive(), v.resprouted);
+                    break;
+                }
+            }
+        }
+        return;
+    }
     if let Some(g) = g_over {
         c.g = g;
     }

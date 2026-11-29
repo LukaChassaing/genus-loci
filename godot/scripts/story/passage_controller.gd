@@ -307,7 +307,7 @@ func _finish_semer(dead: bool) -> void:
 	_done = true
 	hud.set_playing(false)
 	var d: Dictionary = sim.get_vitality()
-	var label: String = "Février 1827" if not dead else str(1802 + int(d.get("death_age", 0)))
+	var label: String = "Février 1827" if not dead else str(1801 + int(d.get("death_age", 0)))  # âge à la mort = indice de l'année + 1
 	banner(label + ("" if not dead else ". " + String(d.get("cause", ""))), 30.0)
 	_clear_actions()
 	_action("Revenir au talus", func() -> void:

@@ -2190,9 +2190,10 @@ func _ready_insert() -> void:
 	if err != "":
 		push_warning("[recit] incrustation : %s" % err)
 		return
+	# Le rejeu tourne sur le fil de la liaison : on attend image par image, la scène peinte reste vivante.
 	while sim.is_loading():
 		sim.load_poll()
-		OS.delay_msec(1)
+		await get_tree().process_frame
 	sim.load_poll()
 	env = Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
