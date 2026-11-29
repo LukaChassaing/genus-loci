@@ -1025,6 +1025,18 @@ impl ShootSystem {
         stats
     }
 
+    /// Rank of node `i` along its axis: the number of terminal links from
+    /// the axis base (0 for the first shoot of a lateral axis).
+    pub fn axis_rank(&self, i: usize) -> u32 {
+        let mut r = 0;
+        let mut j = i;
+        while j != 0 && self.nodes[j].terminal {
+            r += 1;
+            j = self.nodes[j].parent as usize;
+        }
+        r
+    }
+
     /// Build a new annual shoot from a bud of `parent`.
     #[allow(clippy::too_many_arguments)]
     fn spawn(&self, g: &Genome, pi: usize, parent: &Node, vigour: f32, terminal: bool, k: u8, year: u32, seed: u64) -> Node {
@@ -1038,8 +1050,20 @@ impl ShootSystem {
             if !a.whorled && !planar {
                 let u = parent.dir.any_perpendicular();
                 let w = parent.dir.cross(u);
-                let az = (a.phyllotaxis_deg * (k as f32 + (parent.id % 5) as f32)).to_radians()
-                    + 0.6 * (rng::unit(h(1)) - 0.5);
+                let az = if g.habit.leaves_per_node > 1 {
+                    // Opposite (decussate when the divergence is 90 deg):
+                    // the buds of a node are `leaves_per_node` evenly spaced
+                    // around the axis; successive nodes turn by
+                    // `phyllotaxis_deg`. The node rank along the axis is
+                    // counted from the axis base (it survives the LOD
+                    // extension in place, unlike `birth_year`).
+                    let m = g.habit.leaves_per_node as u32;
+                    let (pair, side) = (k as u32 / m, k as u32 % m);
+                    let rank = self.axis_rank(pi) + pair;
+                    (a.phyllotaxis_deg * rank as f32 + 360.0 * side as f32 / m as f32).to_radians() + 0.15 * (rng::unit(h(1)) - 0.5)
+                } else {
+                    (a.phyllotaxis_deg * (k as f32 + (parent.id % 5) as f32)).to_radians() + 0.6 * (rng::unit(h(1)) - 0.5)
+                };
                 let beta = a.branching_angle_deg.to_radians() * (0.85 + 0.3 * rng::unit(h(2)));
                 d = parent.dir * beta.dcos() + (u * az.dcos() + w * az.dsin()) * beta.dsin();
             } else {
@@ -1148,11 +1172,16 @@ impl ShootSystem {
         if d.y < -0.3 {
             d = Vec3::new(d.x, -0.3, d.z).normalize_or(Vec3::Y);
         }
-        let lat_buds = if order < a.max_order && metamers >= 1.0 {
+        let mut lat_buds = if order < a.max_order && metamers >= 1.0 {
             ((metamers * a.lateral_buds_per_metamer).round() as u8).clamp(1, a.lateral_buds_per_shoot)
         } else {
             0
         };
+        // Opposite leaves: buds come by whole nodes (pairs, whorls).
+        let m = g.habit.leaves_per_node;
+        if m > 1 && lat_buds > 0 {
+            lat_buds = lat_buds.div_ceil(m).saturating_mul(m);
+        }
         let r = g.wood.twig_radius_mm * 0.001;
         Node {
             id: 0,
@@ -1954,5 +1983,46 @@ mod tests {
             let (a, b) = (exp_neg(x), (-x).dexp());
             assert!((a - b).abs() <= 2e-4 * b + 1e-7, "exp(-{x}): {a} vs {b}");
         }
+    }
+
+    /// Azimuth (deg) of `d` around the vertical axis.
+    fn azimuth(d: Vec3) -> f32 {
+        d.z.atan2(d.x).to_degrees()
+    }
+
+    fn angle_diff(a: f32, b: f32) -> f32 {
+        let d = (a - b).rem_euclid(360.0);
+        d.min(360.0 - d)
+    }
+
+    /// Lot F2: opposite decussate leaves. The two buds of a node are 180 deg
+    /// apart; the pair of the next node along the axis is turned by 90 deg.
+    #[test]
+    fn opposite_decussate_pairs() {
+        // Any tree genome of the registry, made opposite.
+        let mut g = Genome::registry()[0].clone();
+        g.habit.leaves_per_node = 2;
+        g.architecture.phyllotaxis_deg = 90.0;
+        g.architecture.sinuosity_deg = 0.0;
+        g.architecture.leader_loss_probability = 0.0;
+        let mut sys = ShootSystem::new(&g);
+        let base = sys.nodes[0].clone();
+        let lat = |sys: &ShootSystem, pi: usize, k: u8| {
+            let p = sys.nodes[pi].clone();
+            azimuth(sys.spawn(&g, pi, &p, 20.0, false, k, 1, 42).dir)
+        };
+        let (a0, a1, a2) = (lat(&sys, 0, 0), lat(&sys, 0, 1), lat(&sys, 0, 2));
+        assert!((angle_diff(a0, a1) - 180.0).abs() < 10.0, "pair: {a0} {a1}");
+        assert!((angle_diff(a0, a2) - 90.0).abs() < 10.0, "next pair on the same shoot: {a0} {a2}");
+        // Next node along the axis (terminal child).
+        let mut t = sys.spawn(&g, 0, &base, 20.0, true, 0, 1, 42);
+        t.id = 1;
+        sys.nodes.push(t);
+        assert_eq!(sys.axis_rank(1), 1);
+        let (b0, b1) = (lat(&sys, 1, 0), lat(&sys, 1, 1));
+        assert!((angle_diff(b0, b1) - 180.0).abs() < 10.0, "pair of the next node: {b0} {b1}");
+        assert!((angle_diff(a0, b0) - 90.0).abs() < 10.0, "decussation: {a0} vs {b0}");
+        // Buds come by pairs.
+        assert_eq!(sys.nodes[1].lat_buds % 2, 0);
     }
 }

@@ -42,6 +42,9 @@ pub const FLOWER_TRI_BUDGET: usize = 30_000;
 
 /// Productivity of an average year (sum of daily index), used to normalise.
 const P_YEAR_REF: f32 = 100.0;
+/// Square stems (`StemSection::Square`) are drawn square up to this radius
+/// (m): the herbaceous and young shoots; older woody bases turn round.
+const SQUARE_STEM_MAX_RADIUS: f32 = 0.006;
 /// Productivity of an average summer (expansion complete -> senescence).
 const P_SUMMER_REF: f32 = 70.0;
 
@@ -1047,6 +1050,7 @@ impl Simulation {
             twig_radius: 0.006,
             twig_min_len: (0.6 * self.shoots.voxel).max(0.25),
             path_uv2: false,
+            square_max_radius: if self.genome.habit.stem_section == crate::genome::StemSection::Square { SQUARE_STEM_MAX_RADIUS } else { 0.0 },
         };
         mesh::build_tubes(&segs, WOOD_TRI_BUDGET, 0.0008, style)
     }
