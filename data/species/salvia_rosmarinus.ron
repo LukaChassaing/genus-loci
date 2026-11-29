@@ -1,0 +1,245 @@
+// Salvia rosmarinus Spenn. : romarin. Arc « fleurs, arbustes » (docs/fleurs/conception.md, docs/fleurs/especes.md).
+// Références : data/validation/salvia_rosmarinus.ron, citées [id]. Une valeur marquée « calibration » ou « estimé » n'a pas de
+// source lue : elle est déclarée dans docs/sources.md (« Arc fleurs : valeurs calibrées et estimées »).
+// Nanophanérophyte [if_life_form] persistant de 50-150 cm [if_height] ; feuilles linéaires révolutées [if_leaf_length].
+// Info Flora : encore sous Rosmarinus officinalis L. ; GBIF et WFO acceptent Salvia rosmarinus (especes.md).
+(
+    species: "Salvia rosmarinus",
+    common_name: "Rosemary",
+    common_name_fr: "Romarin",
+    category: Shrub,
+    growth_form: Some(BasitonicShrub),
+    architecture: (
+        // Calibration (port dressé).
+        apical_dominance_young: 0.55,
+        apical_dominance_mature: 0.55,
+        maturity_age_years: 2.0,
+        juvenile_phase_years: 1.0,
+        apical_dominance_branches: 0.60,
+        lateral_competition: 1.5,
+        vigour_per_light: 6.0,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.02,
+        // Calibration : pousse annuelle d'un sous-arbrisseau.
+        max_shoot_length_m: 0.35,
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.3,
+        bud_lifetime_years: 3,
+        branching_angle_deg: 40.0,
+        // Feuilles opposées décussées (Salvia, especes.md ; [salvia_pratensis:pladias_phyllotaxis]).
+        phyllotaxis_deg: 90.0,
+        max_order: 5,
+        gravitropism: 0.9,
+        lateral_gravitropism: 0.6,
+        limb_setpoint_low_deg: 40.0,
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 35.0,
+        crown_spread_ratio: 0.8,
+        phototropism: 0.1,
+        sinuosity_deg: 4.0,
+        leader_loss_probability: 0.0,
+        leader_loss_angle_deg: 0.0,
+        sag_coefficient: 0.0,
+        sag_min_radius_mm: 10.0,
+        sag_max_deg_per_year: 0.0,
+        sag_max_total_deg: 0.0,
+        sag_max_droop_deg: 0.0,
+        sag_min_inclination_deg: 90.0,
+        shedding_threshold: 0.03,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        clear_bole_fraction: 0.0,
+        clear_bole_max_m: 0.0,
+        clear_bole_limb_ratio: 0.5,
+        // Calibration : hauteur visée 0.5-1.5 m [if_height].
+        hydraulic_path_max_m: 1.3,
+        hydraulic_exponent: 2.0,
+        hydraulic_foliage_exponent: 2.0,
+    ),
+    leaf: (
+        // Feuilles linéaires de 1,4-4 cm [if_leaf_length].
+        length_cm: 2.7,
+        width_cm: 0.3,
+        lobes: 0,
+        serration: 0.5,
+        deciduous: false,
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        // Persistant [if_life_form (persistant)] : cohorte de 2 ans (estimé).
+        leaf_longevity_years: 2.0,
+        leaves_per_shoot: 6.0,
+        cluster_size_leaves: 2.0,
+        foliage_density: 2.5,
+        tip_bunching: 0.0,
+        petiole_ratio: 0.05,
+        leaf_droop: 0.2,
+        colour_spread: 0.3,
+    ),
+    pigments: (
+        // Estimé.
+        chlorophyll: 0.85,
+        carotenoids: 0.6,
+        anthocyanins: 0.05,
+        tannins: 0.6,
+    ),
+    phenology: (
+        // Calibration : débourrement de printemps à Rennes ; aucune date publiée lue.
+        chilling_requirement_days: 30.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        gdd_budburst: 60.0,
+        chill_forcing_gdd: 150.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 350.0,
+        senescence_photoperiod_h: 13.0,
+        senescence_temp_base_c: 18.0,
+        senescence_cdd: 120.0,
+        leaf_fall_days: 20.0,
+    ),
+    wood: (
+        // Base ligneuse ; densité et rigidité estimées.
+        density_kg_m3: 700.0,
+        elasticity_gpa: 5.0,
+        ring_porous: false,
+        earlywood_share: 0.5,
+        snag_years_per_m: 40.0,
+        growth_coefficient: 0.00008,
+        twig_radius_mm: 2.0,
+        max_ring_width_mm: 1.5,
+        pipe_exponent: 2.0,
+        collar_flare: 0.1,
+        root_flare: 0.2,
+        root_flare_height_radii: 1.0,
+        buttress_lobes: 0,
+    ),
+    bark: (
+        // Estimé.
+        color: (0.42, 0.38, 0.3),
+        young_color: (0.45, 0.48, 0.36),
+        old_darkening: (0.05, 0.05, 0.03),
+        lenticels: 0.0,
+        fissures: 0.4,
+        gloss: 0.1,
+    ),
+    roots: (
+        // Pivot : profondeur estimée.
+        taproot_dominance: 0.8,
+        taproot_decline_years: 30.0,
+        max_depth_m: 0.8,
+        lateral_spread: 0.3,
+        lateral_count: 4,
+        lateral_depth_m: 0.15,
+        sinker_tendency: 0.2,
+        branching_probability: 0.3,
+        max_order: 2,
+        annual_extension_m: 0.3,
+        root_shoot_ratio: 0.35,
+        fine_root_per_m: 600.0,
+    ),
+    tolerances: (
+        frost_c: -7.0,
+        // Garrigues sèches [if_habitat] (estimé).
+        drought: 0.9,
+        // Aucune valeur de lumière retenue (estimé).
+        shade: 0.15,
+    ),
+    reproduction: (
+        first_flowering_age_years: 1.0,
+        flower_display: 1.0,
+        fruit_display: 0.6,
+        // Calibration : pleine floraison visée vers le jour 8e+01 (1-based) dans [60, 120] [dewiki_flowering_main].
+        bloom_gdd: 90.0,
+        bloom_duration_gdd: 420.0,
+        // Fenêtre de démarrage dès février (floraison possible de février à décembre [enwiki_out_of_season]).
+        bloom_window_doy: (35, 200, 120),
+        min_wood_age_years: 1,
+        min_light: 0.1,
+        max_wood_radius_mm: 10.0,
+        // Estimé : part des pousses de l'année qui fleurissent.
+        flower_density: 1.0,
+        flower_cluster_cm: 6.0,
+        fruit_cluster_cm: 1.5,
+        // Bleu clair [if_corolla].
+        flower_color: (0.7, 0.78, 0.94),
+        fruit_set: 0.7,
+        flower_frost_c: -2.0,
+        fruit_ripening_days: 40.0,
+        fruit_persistence_days: 30.0,
+        fruit_color_unripe: (0.30, 0.40, 0.20),
+        fruit_color_ripe: (0.32, 0.26, 0.16),
+        // Tétrakène dans le calice persistant (Salvia, especes.md).
+        fruit_kind: Nutlets,
+        // Deux floraisons, au printemps et à l'automne [eswiki_flushes] ; écart calé sur septembre (calibration).
+        bloom_flushes_max: 2,
+        rebloom_gap_days: 135.0,
+    ),
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+    ),
+    pruning: (
+        epicormic_potential: 0.3,
+        sprout_vigour: 1.5,
+        stump_sprouting: 1.0,
+        root_suckering: 0.0,
+        compensatory_growth: 0.5,
+        woundwood_ratio: 1.0,
+        compartmentalization: 0.5,
+        decay_infection_rate: 0.02,
+        decay_axial_m_per_year: 0.1,
+        decay_radial_mm_per_year: 1.0,
+        pathogen_dormant_risk: 0.0,
+        pathogen_summer_risk: 0.0,
+        pathogen_dieback_years: 1.0,
+        reserve_in_branches: 0.1,
+        root_balance_rate: 0.6,
+        sap_bleeding: 0.0,
+        // Un pied peut vivre 35 ans [enwiki_longevity].
+        typical_lifespan_years: 35.0,
+    ),
+    habit: (
+        // Arbuste très ramifié [if_height] à quelques tiges (estimé).
+        max_stems: 5,
+        basal_shoot_rate: 0.3,
+        basal_shoot_vigour: 1.0,
+        // Feuilles opposées, tige carrée (Lamiacées ; [salvia_pratensis:pladias_phyllotaxis] ; tige carrée : connaissance générale, à sourcer).
+        leaves_per_node: 2,
+        stem_section: Square,
+        secondary_growth: true,
+    ),
+    perennation: (
+        // Phanérophyte : les pousses passent l'hiver (pas de mort hivernale).
+    ),
+    floral: (
+        // Grappes courtes axillaires de 5-10 fleurs [if_flowers_per_cluster] sur le bois de l'année précédente (estimé).
+        inflorescence: Raceme,
+        flowers_per_node: 7.0,
+        flowers_per_node_spread: 0.2,
+        flowering_nodes: 1.0,
+        inflorescence_length_cm: 2.5,
+        flower_position: LateralOnOldWood,
+        // Ouverture acropète (ABOP §3.3) ; étalement estimé.
+        flowering_sequence: Acropetal,
+        sequence_span: 0.6,
+        symmetry: Zygomorphic,
+        petal_count: 5,
+        // Corolle d'environ 1 cm [if_corolla].
+        flower_size_cm: 1.0,
+        lip_ratio: 1.3,
+        // Courbure de la lèvre supérieure : estimée.
+        upper_lip_falcate: 0.4,
+        lower_lip_lobes: 3,
+        // Levier staminal : aucune source lue ne le décrit pour le romarin (especes.md) : non supposé.
+        staminal_lever: false,
+        flower_color_secondary: Some((0.78, 0.84, 0.96)),
+        color_jitter: (0.03, 0.08, 5.0),
+        calyx_color: (0.3, 0.36, 0.22),
+        pedicel_cm: 0.2,
+        // Calice persistant des nucules : ~3 fois la nucule (estimé).
+        fruit_size_cm: 0.6,
+        fruit_elongation: 1.6,
+    ),
+)

@@ -1,0 +1,241 @@
+// Salvia officinalis L. : sauge officinale. Arc « fleurs, arbustes » (docs/fleurs/conception.md, docs/fleurs/especes.md).
+// Références : data/validation/salvia_officinalis.ron, citées [id]. Une valeur marquée « calibration » ou « estimé » n'a pas de
+// source lue : elle est déclarée dans docs/sources.md (« Arc fleurs : valeurs calibrées et estimées »).
+// Forme B : chaméphyte, sous-arbrisseau [if_life_form, pladias_growth_form] à tige ligneuse à la base [if_woody_base] ; persistant [enwiki_leaf_habit].
+(
+    species: "Salvia officinalis",
+    common_name: "Common sage",
+    common_name_fr: "Sauge officinale",
+    category: Shrub,
+    growth_form: Some(SubShrub),
+    architecture: (
+        // Calibration (port dressé).
+        apical_dominance_young: 0.55,
+        apical_dominance_mature: 0.55,
+        maturity_age_years: 2.0,
+        juvenile_phase_years: 1.0,
+        apical_dominance_branches: 0.60,
+        lateral_competition: 1.5,
+        vigour_per_light: 6.0,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.02,
+        // Calibration : pousse annuelle d'un sous-arbrisseau.
+        max_shoot_length_m: 0.21,
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.3,
+        bud_lifetime_years: 3,
+        branching_angle_deg: 40.0,
+        // Feuilles opposées décussées (Salvia, especes.md ; [salvia_pratensis:pladias_phyllotaxis]).
+        phyllotaxis_deg: 90.0,
+        max_order: 5,
+        gravitropism: 0.9,
+        lateral_gravitropism: 0.6,
+        limb_setpoint_low_deg: 40.0,
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 35.0,
+        crown_spread_ratio: 0.8,
+        phototropism: 0.1,
+        sinuosity_deg: 4.0,
+        leader_loss_probability: 0.0,
+        leader_loss_angle_deg: 0.0,
+        sag_coefficient: 0.0,
+        sag_min_radius_mm: 10.0,
+        sag_max_deg_per_year: 0.0,
+        sag_max_total_deg: 0.0,
+        sag_max_droop_deg: 0.0,
+        sag_min_inclination_deg: 90.0,
+        shedding_threshold: 0.03,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        clear_bole_fraction: 0.0,
+        clear_bole_max_m: 0.0,
+        clear_bole_limb_ratio: 0.5,
+        // Calibration : hauteur visée 0.4-0.8 m [if_height, pladias_height, dewiki_height].
+        hydraulic_path_max_m: 0.8,
+        hydraulic_exponent: 2.0,
+        hydraulic_foliage_exponent: 2.0,
+    ),
+    leaf: (
+        // Limbe de 2-7 cm [if_leaf_length].
+        length_cm: 4.5,
+        width_cm: 2.0,
+        lobes: 0,
+        serration: 0.5,
+        deciduous: false,
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        // Persistant [enwiki_leaf_habit] : cohorte de 2 ans (estimé).
+        leaf_longevity_years: 2.0,
+        leaves_per_shoot: 6.0,
+        cluster_size_leaves: 2.0,
+        foliage_density: 2.5,
+        tip_bunching: 0.0,
+        petiole_ratio: 0.3,
+        leaf_droop: 0.2,
+        colour_spread: 0.3,
+    ),
+    pigments: (
+        // Feuilles gris feutré (description lue, conception §6.1) ; pigments estimés.
+        chlorophyll: 0.6,
+        carotenoids: 0.6,
+        anthocyanins: 0.05,
+        tannins: 0.6,
+    ),
+    phenology: (
+        // Calibration : débourrement de printemps à Rennes ; aucune date publiée lue.
+        chilling_requirement_days: 30.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        gdd_budburst: 60.0,
+        chill_forcing_gdd: 150.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 350.0,
+        senescence_photoperiod_h: 13.0,
+        senescence_temp_base_c: 18.0,
+        senescence_cdd: 120.0,
+        leaf_fall_days: 20.0,
+    ),
+    wood: (
+        // Base ligneuse ; densité et rigidité estimées.
+        density_kg_m3: 700.0,
+        elasticity_gpa: 5.0,
+        ring_porous: false,
+        earlywood_share: 0.5,
+        snag_years_per_m: 40.0,
+        growth_coefficient: 0.00008,
+        twig_radius_mm: 2.0,
+        max_ring_width_mm: 1.5,
+        pipe_exponent: 2.0,
+        collar_flare: 0.1,
+        root_flare: 0.2,
+        root_flare_height_radii: 1.0,
+        buttress_lobes: 0,
+    ),
+    bark: (
+        // Estimé.
+        color: (0.42, 0.38, 0.3),
+        young_color: (0.45, 0.48, 0.36),
+        old_darkening: (0.05, 0.05, 0.03),
+        lenticels: 0.0,
+        fissures: 0.4,
+        gloss: 0.1,
+    ),
+    roots: (
+        // Pivot : profondeur estimée.
+        taproot_dominance: 0.8,
+        taproot_decline_years: 30.0,
+        max_depth_m: 0.8,
+        lateral_spread: 0.3,
+        lateral_count: 4,
+        lateral_depth_m: 0.15,
+        sinker_tendency: 0.2,
+        branching_probability: 0.3,
+        max_order: 2,
+        annual_extension_m: 0.3,
+        root_shoot_ratio: 0.35,
+        fine_root_per_m: 600.0,
+    ),
+    tolerances: (
+        frost_c: -8.0,
+        // Prés secs, rocailles [if_habitat] ; aucune valeur d'humidité retenue (estimé).
+        drought: 0.85,
+        // Aucune valeur de lumière retenue (estimé).
+        shade: 0.2,
+    ),
+    reproduction: (
+        first_flowering_age_years: 1.0,
+        flower_display: 1.0,
+        fruit_display: 0.6,
+        // Calibration : pleine floraison visée vers le jour 1e+02 (1-based) dans [121, 212] [if_flowering, dewiki_flowering].
+        bloom_gdd: 480.0,
+        bloom_duration_gdd: 420.0,
+        min_wood_age_years: 0,
+        min_light: 0.1,
+        max_wood_radius_mm: 10.0,
+        // Estimé : part des pousses de l'année qui fleurissent.
+        flower_density: 0.45,
+        flower_cluster_cm: 6.0,
+        fruit_cluster_cm: 1.5,
+        // Bleu violacé [if_corolla].
+        flower_color: (0.5, 0.44, 0.82),
+        fruit_set: 0.7,
+        flower_frost_c: -2.0,
+        fruit_ripening_days: 40.0,
+        fruit_persistence_days: 30.0,
+        fruit_color_unripe: (0.30, 0.40, 0.20),
+        fruit_color_ripe: (0.32, 0.26, 0.16),
+        // Tétrakène dans le calice persistant (Salvia, especes.md).
+        fruit_kind: Nutlets,
+    ),
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+    ),
+    pruning: (
+        epicormic_potential: 0.3,
+        sprout_vigour: 1.5,
+        stump_sprouting: 1.0,
+        root_suckering: 0.0,
+        compensatory_growth: 0.5,
+        woundwood_ratio: 1.0,
+        compartmentalization: 0.5,
+        decay_infection_rate: 0.02,
+        decay_axial_m_per_year: 0.1,
+        decay_radial_mm_per_year: 1.0,
+        pathogen_dormant_risk: 0.0,
+        pathogen_summer_risk: 0.0,
+        pathogen_dieback_years: 1.0,
+        reserve_in_branches: 0.1,
+        root_balance_rate: 0.6,
+        sap_bleeding: 0.0,
+        // Longévité du pied non trouvée (especes.md) : durée de référence du banc, estimée.
+        typical_lifespan_years: 15.0,
+    ),
+    habit: (
+        // Sous-arbrisseau à plusieurs tiges (estimé).
+        max_stems: 6,
+        basal_shoot_rate: 0.4,
+        basal_shoot_vigour: 1.0,
+        // Feuilles opposées, tige carrée (Lamiacées ; [salvia_pratensis:pladias_phyllotaxis] ; tige carrée : connaissance générale, à sourcer).
+        leaves_per_node: 2,
+        stem_section: Square,
+        secondary_growth: true,
+    ),
+    perennation: (
+        // Chaméphyte [if_life_form] : bourgeons de rénovation à 2-30 cm [salvia_officinalis:itwiki_life_form] ; les pousses
+        // fleuries sèchent chaque année au-dessus de cette hauteur (estimée).
+        perennating_bud_height_m: Some(0.15),
+    ),
+    floral: (
+        // Pseudo-épi de verticillastres [pladias_inflorescence] de 2-10 fleurs [if_flowers_per_cluster] ; nœuds et longueur estimés.
+        inflorescence: Verticillaster,
+        flowers_per_node: 6.0,
+        flowers_per_node_spread: 0.2,
+        flowering_nodes: 6.0,
+        inflorescence_length_cm: 12.0,
+        flower_position: TerminalOnCurrentShoot,
+        // Ouverture acropète (ABOP §3.3) ; étalement estimé.
+        flowering_sequence: Acropetal,
+        sequence_span: 0.6,
+        symmetry: Zygomorphic,
+        petal_count: 5,
+        // Corolle de 17-25 mm [if_corolla].
+        flower_size_cm: 2.1,
+        lip_ratio: 1.3,
+        // Lèvre supérieure presque droite (description lue, conception §6.1).
+        upper_lip_falcate: 0.3,
+        lower_lip_lobes: 3,
+        // Levier staminal : non confirmé par une source lue pour cette espèce (especes.md).
+        staminal_lever: false,
+        flower_color_secondary: Some((0.56, 0.5, 0.86)),
+        color_jitter: (0.03, 0.08, 5.0),
+        calyx_color: (0.4, 0.3, 0.42),
+        pedicel_cm: 0.2,
+        // Calice persistant des nucules : ~3 fois la nucule (estimé).
+        fruit_size_cm: 0.6,
+        fruit_elongation: 1.6,
+    ),
+)

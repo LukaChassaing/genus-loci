@@ -219,7 +219,7 @@ pub fn run_tree_on(genome: &Genome, seed: u64, years: u32, soil: SoilProfile, de
             }
             let st = sim.repro_stage();
             if arc {
-                if doy % 5 == 0 {
+                if doy.is_multiple_of(5) {
                     y.season_height_m = y.season_height_m.max(sim.height_m() as f64);
                 }
                 if st == ReproStage::Blooming && prev_stage != ReproStage::Blooming {

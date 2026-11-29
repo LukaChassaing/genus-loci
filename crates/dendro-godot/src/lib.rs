@@ -6,6 +6,8 @@ mod prune_api;
 mod save_api;
 /// Wind (« Tempête », history, sway) functions of `TreeSim`.
 mod wind_api;
+/// Arc « fleurs » functions of `TreeSim` (flower instances, floral traits, stems).
+mod flora_api;
 /// Godot surfaces encoded in Rust; mesh worker thread.
 mod surface;
 

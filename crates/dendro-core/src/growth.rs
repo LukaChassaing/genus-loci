@@ -122,6 +122,8 @@ const SKY_DIRS: [(i64, i64, f32); 13] = [
 const PAD: usize = 3;
 /// Voxel size = tree height / this (bounded): the simulation's level of detail.
 const VOXELS_PER_HEIGHT: f32 = 30.0;
+/// Longest segment (m) of a new shoot of a shrub (`ShootSystem::split_canes`).
+const CANE_SEGMENT_M: f32 = 0.35;
 /// Soft cap on shoot nodes: above it bud break gets harder (safety valve).
 const NODE_SOFT_CAP: usize = 32_000;
 
@@ -1027,6 +1029,12 @@ impl ShootSystem {
             self.nodes[i].grow_from = gf;
         }
         stats.new_shoots = new_nodes.len();
+        // Long shoots of a shrub (a basal cane of 2 m in its first year) are
+        // laid down as a chain of segments: leaves and lateral buds along
+        // the whole cane, and the cane arches (`habit.cane_arch_deg`).
+        if g.habit.stems_active() {
+            new_nodes = Self::split_canes(g, new_nodes, self.nodes.len());
+        }
         for mut n in new_nodes {
             n.id = self.next_id;
             self.next_id = self.next_id.wrapping_add(1);
@@ -1081,6 +1089,66 @@ impl ShootSystem {
         } else if y0 + out.y * length < 0.005 {
             let dy = (0.005 - y0) / length.max(1e-3);
             out = Vec3::new(out.x, 0.0, out.z).normalize_or(hz) * (1.0 - dy * dy).max(0.0).sqrt() + Vec3::Y * dy;
+        }
+        out
+    }
+
+    /// Split the new shoots longer than `CANE_SEGMENT_M` into chained
+    /// segments (`base` = index the first new node will get). The lateral
+    /// buds are shared along the chain; each segment turns towards the
+    /// horizontal by its share of `habit.cane_arch_deg` (a cane arching
+    /// over: stylised, the angle is a calibration).
+    fn split_canes(g: &Genome, new_nodes: Vec<Node>, base: usize) -> Vec<Node> {
+        // New shoots grow from existing nodes only, so a chain's first segment
+        // keeps its parent and the others point to the previous segment.
+        let mut out: Vec<Node> = Vec::with_capacity(new_nodes.len());
+        for n in new_nodes {
+            let k = (n.length / CANE_SEGMENT_M).ceil() as usize;
+            if k <= 1 {
+                out.push(n);
+                continue;
+            }
+            let seg = n.length / k as f32;
+            let arch = g.habit.cane_arch_deg.to_radians();
+            let hz = Vec3::new(n.dir.x, 0.0, n.dir.z).normalize_or(n.dir.any_perpendicular());
+            let total_buds = n.lat_buds as usize;
+            let m = g.habit.leaves_per_node.max(1) as usize;
+            let mut start = n.start;
+            let mut path = n.path_end - n.length;
+            for j in 0..k {
+                let mut s = n.clone();
+                // Bend: the share of the arch reached at the middle of the segment.
+                let t = (j as f32 + 0.5) / k as f32;
+                let a = arch * t * t;
+                let d = if a > 0.0 {
+                    let (sa, ca) = a.dsin_cos();
+                    (n.dir * ca + (hz - Vec3::Y * 0.3).normalize_or(hz) * sa).normalize_or(n.dir)
+                } else {
+                    n.dir
+                };
+                s.start = start;
+                s.dir = d;
+                s.length = seg;
+                path += seg;
+                s.path_end = path;
+                // Buds shared along the cane (by whole nodes), the most distal
+                // segments first.
+                let share = (total_buds * (j + 1) / k).saturating_sub(total_buds * j / k);
+                s.lat_buds = (share.div_ceil(m) * m).min(u8::MAX as usize) as u8;
+                if j > 0 {
+                    s.parent = (base + out.len() - 1) as u32;
+                    s.terminal = true;
+                }
+                if j + 1 < k {
+                    s.term_bud = false;
+                }
+                start += d * seg;
+                out.push(s);
+            }
+            // The terminal bud stays at the tip only.
+            if let Some(last) = out.last_mut() {
+                last.term_bud = n.term_bud;
+            }
         }
         out
     }
@@ -1247,7 +1315,8 @@ impl ShootSystem {
             * (a.sinuosity_deg.to_radians().dtan() * bend);
         // Gravitropic correction towards the set-point angle of the axis.
         let (grav, setpoint) = if order == 0 {
-            (a.gravitropism, 0.0)
+            // Stems of a multi-stemmed genet spread from the collar.
+            (a.gravitropism, if g.habit.multi_stem() { g.habit.stem_angle_deg } else { 0.0 })
         } else if order == 1 {
             let rel = (limb_base_y / self.tree_h.max(0.1)).clamp(0.0, 1.0);
             (a.lateral_gravitropism, a.limb_setpoint_low_deg + (a.limb_setpoint_high_deg - a.limb_setpoint_low_deg) * rel)

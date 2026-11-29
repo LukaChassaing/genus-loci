@@ -1,14 +1,15 @@
 // Salvia pratensis L. : sauge des prés. Arc « fleurs, arbustes » (docs/fleurs/conception.md, docs/fleurs/especes.md).
-// Références : data/validation/salvia_pratensis.ron, citées [id]. Une valeur sans renvoi est une calibration ou une
-// estimation, déclarée dans docs/sources.md (section « Arc fleurs : valeurs calibrées »).
-// Forme C : hémicryptophyte vivace [if_life_form], herbe polycarpique non clonale [pladias_growth_form] ; rosette, puis
-// hampes de 30-60 cm [if_height] qui fleurissent et meurent dans l'année [pladias_shoot_cyclicity] ; pléiocorme à pivot.
+// Références : data/validation/salvia_pratensis.ron, citées [id]. Une valeur marquée « calibration » ou « estimé » n'a pas de
+// source lue : elle est déclarée dans docs/sources.md (« Arc fleurs : valeurs calibrées et estimées »).
+// Forme C : hémicryptophyte vivace [if_life_form], polycarpique non clonale [pladias_growth_form] ; hampes de 30-60 cm [if_height].
 (
     species: "Salvia pratensis",
     common_name: "Meadow clary",
     common_name_fr: "Sauge des prés",
     category: Herb,
+    growth_form: Some(HerbaceousPerennial),
     architecture: (
+        // Calibration (port dressé).
         apical_dominance_young: 0.70,
         apical_dominance_mature: 0.70,
         maturity_age_years: 2.0,
@@ -18,13 +19,13 @@
         vigour_per_light: 6.0,
         bud_break_threshold: 1.0,
         internode_length_m: 0.03,
-        // Hampe de 30-60 cm [if_height] : une pousse de l'année.
-        max_shoot_length_m: 0.55,
+        // Calibration : la hampe florale est une pousse de l'année (~0,8 x cette longueur).
+        max_shoot_length_m: 0.56,
         lateral_buds_per_shoot: 4,
         lateral_buds_per_metamer: 0.3,
         bud_lifetime_years: 1,
         branching_angle_deg: 40.0,
-        // Feuilles opposées décussées [pladias_phyllotaxis].
+        // Feuilles opposées décussées (Salvia, especes.md ; [salvia_pratensis:pladias_phyllotaxis]).
         phyllotaxis_deg: 90.0,
         max_order: 2,
         gravitropism: 0.9,
@@ -49,12 +50,13 @@
         clear_bole_fraction: 0.0,
         clear_bole_max_m: 0.0,
         clear_bole_limb_ratio: 0.5,
-        hydraulic_path_max_m: 1.2,
+        // Calibration : hauteur visée 0.3-0.6 m [if_height].
+        hydraulic_path_max_m: 1.5,
         hydraulic_exponent: 2.0,
         hydraulic_foliage_exponent: 2.0,
     ),
     leaf: (
-        // Feuilles basales jusqu'à 15 cm [enwiki_leaf_length], cordées, ridées (conception §6.1).
+        // Feuilles basales jusqu'à 15 cm [enwiki_leaf_length].
         length_cm: 12.0,
         width_cm: 6.0,
         lobes: 0,
@@ -71,12 +73,14 @@
         colour_spread: 0.3,
     ),
     pigments: (
+        // Estimé.
         chlorophyll: 0.9,
         carotenoids: 0.6,
         anthocyanins: 0.05,
         tannins: 0.6,
     ),
     phenology: (
+        // Calibration : débourrement de printemps à Rennes ; aucune date publiée lue.
         chilling_requirement_days: 30.0,
         chill_temp_min_c: -100.0,
         chill_temp_max_c: 5.0,
@@ -92,7 +96,7 @@
         leaf_fall_days: 20.0,
     ),
     wood: (
-        // Tige herbacée : pas de bois (`habit.secondary_growth: false`) ; valeurs d'affichage et de mécanique estimées.
+        // Tige herbacée : pas de bois (habit.secondary_growth: false) ; valeurs d'affichage estimées.
         density_kg_m3: 250.0,
         elasticity_gpa: 1.5,
         ring_porous: false,
@@ -100,7 +104,7 @@
         snag_years_per_m: 5.0,
         growth_coefficient: 0.00005,
         twig_radius_mm: 2.0,
-        max_ring_width_mm: 1.0,
+        max_ring_width_mm: 1.5,
         pipe_exponent: 2.0,
         collar_flare: 0.1,
         root_flare: 0.2,
@@ -108,15 +112,16 @@
         buttress_lobes: 0,
     ),
     bark: (
-        color: (0.30, 0.36, 0.18),
-        young_color: (0.30, 0.42, 0.18),
+        // Estimé.
+        color: (0.3, 0.36, 0.18),
+        young_color: (0.3, 0.42, 0.18),
         old_darkening: (0.05, 0.05, 0.03),
         lenticels: 0.0,
         fissures: 0.0,
         gloss: 0.1,
     ),
     roots: (
-        // Pivot ligneux de 0,5-0,8 m [dewiki_taproot], plus d'1 m selon le même article [dewiki_taproot_deep].
+        // Pivot de 0,5-0,8 m [dewiki_taproot] ou plus d'1 m [dewiki_taproot_deep].
         taproot_dominance: 0.8,
         taproot_decline_years: 30.0,
         max_depth_m: 0.9,
@@ -126,27 +131,28 @@
         sinker_tendency: 0.2,
         branching_probability: 0.3,
         max_order: 2,
-        annual_extension_m: 0.35,
+        annual_extension_m: 0.6,
         root_shoot_ratio: 0.35,
         fine_root_per_m: 600.0,
     ),
     tolerances: (
         frost_c: -5.0,
-        // Prairies sèches sur calcaire [if_habitat] ; Landolt F 2 [if_moisture_landolt].
-        drought: 0.75,
-        // Plein soleil : Ellenberg L 7 [pladias_light_ellenberg].
-        shade: 0.25,
+        // Sécheresse : Landolt F 2 [if_moisture_landolt] ; conversion par nous (calibration).
+        drought: 0.77,
+        // Plein soleil : Ellenberg L 7 [pladias_light_ellenberg] ; conversion par nous (calibration).
+        shade: 0.26,
     ),
     reproduction: (
         first_flowering_age_years: 1.0,
         flower_display: 1.0,
         fruit_display: 0.6,
-        // Calibration : floraison de mai-août [if_flowering], pleine floraison vers juin à Rennes.
-        bloom_gdd: 380.0,
+        // Calibration : pleine floraison visée vers le jour 1e+02 (1-based) dans [121, 243] [if_flowering, dewiki_flowering].
+        bloom_gdd: 400.0,
         bloom_duration_gdd: 420.0,
         min_wood_age_years: 0,
         min_light: 0.1,
         max_wood_radius_mm: 10.0,
+        // Estimé : part des pousses de l'année qui fleurissent.
         flower_density: 1.0,
         flower_cluster_cm: 6.0,
         fruit_cluster_cm: 1.5,
@@ -158,8 +164,8 @@
         fruit_persistence_days: 30.0,
         fruit_color_unripe: (0.30, 0.40, 0.20),
         fruit_color_ripe: (0.32, 0.26, 0.16),
+        // Tétrakène dans le calice persistant (Salvia, especes.md).
         fruit_kind: Nutlets,
-        ploidy: 2,
     ),
     longevity: (
         decline_onset_years: 0.0,
@@ -183,28 +189,27 @@
         reserve_in_branches: 0.1,
         root_balance_rate: 0.6,
         sap_bleeding: 0.0,
-        // Longévité du pied non trouvée (especes.md) : estimation pour la durée du banc.
+        // Longévité du pied non trouvée (especes.md) : durée de référence du banc, estimée.
         typical_lifespan_years: 10.0,
     ),
     habit: (
-        // Plusieurs hampes sur le pléiocorme (estimé).
+        // Plusieurs hampes sur la souche (estimé).
         max_stems: 5,
         basal_shoot_rate: 0.9,
         basal_shoot_vigour: 1.0,
-        // Tige carrée, feuilles opposées (Lamiacées ; [pladias_phyllotaxis]).
+        // Feuilles opposées, tige carrée (Lamiacées ; [salvia_pratensis:pladias_phyllotaxis] ; tige carrée : connaissance générale, à sourcer).
         leaves_per_node: 2,
         stem_section: Square,
         secondary_growth: false,
     ),
     perennation: (
-        // Hémicryptophyte : bourgeons de rénovation au ras du sol, partie aérienne annuelle [if_life_form].
+        // Hémicryptophyte [if_life_form] : partie aérienne annuelle, bourgeons de rénovation au ras du sol.
         perennating_bud_height_m: Some(0.0),
-        // Rosette de feuilles basales (« opposite, rosulate » [pladias_phyllotaxis]).
+        // Rosette de feuilles basales (« opposite, rosulate » [pladias_phyllotaxis]) ; facteur estimé.
         rosette_internode_factor: 0.08,
     ),
     floral: (
-        // Pseudo-épi de verticillastres [pladias_inflorescence] : 6-12 verticillastres [dewiki_verticillasters]
-        // de 4-6 fleurs [enwiki_flowers_per_cluster] sur 10-30 cm [dewiki_inflorescence_length].
+        // Pseudo-épi [pladias_inflorescence] de 6-12 verticillastres [dewiki_verticillasters] de 4-6 fleurs [enwiki_flowers_per_cluster] sur 10-30 cm [dewiki_inflorescence_length].
         inflorescence: Verticillaster,
         flowers_per_node: 5.0,
         flowers_per_node_spread: 0.2,
@@ -216,18 +221,19 @@
         sequence_span: 0.6,
         symmetry: Zygomorphic,
         petal_count: 5,
-        // Corolle de 2-2,5 cm [if_corolla], lèvre supérieure en faucille [if_corolla].
-        flower_size_cm: 2.2,
+        // Corolle de 2-2,5 cm [if_corolla].
+        flower_size_cm: 2.25,
         lip_ratio: 1.3,
+        // Lèvre supérieure en faucille [if_corolla] ; courbure estimée.
         upper_lip_falcate: 0.85,
         lower_lip_lobes: 3,
         // Levier staminal [dewiki_lever].
         staminal_lever: true,
         flower_color_secondary: Some((0.42, 0.36, 0.82)),
         color_jitter: (0.03, 0.08, 5.0),
-        calyx_color: (0.30, 0.36, 0.22),
+        calyx_color: (0.3, 0.36, 0.22),
         pedicel_cm: 0.2,
-        // Nucules de 2 mm [dewiki_nutlet] dans le calice persistant : on dessine le calice (~6 mm, estimé).
+        // Calice persistant des nucules : ~3 fois la nucule (estimé).
         fruit_size_cm: 0.6,
         fruit_elongation: 1.6,
     ),

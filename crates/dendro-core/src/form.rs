@@ -71,6 +71,13 @@ pub struct HabitTraits {
     /// Leaves (and lateral buds) per node: 1 = alternate (default); 2 =
     /// opposite, decussate when `architecture.phyllotaxis_deg` is 90.
     pub leaves_per_node: u8,
+    /// Arch (deg) reached at the tip of a long new shoot of a shrub (cane):
+    /// its segments turn progressively towards the horizontal. 0 = straight.
+    pub cane_arch_deg: f32,
+    /// Gravitropic set-point (deg from the vertical) of the stems of a
+    /// multi-stemmed genet: the stems spread from the collar like a
+    /// fountain. 0 = upright (default).
+    pub stem_angle_deg: f32,
 }
 
 impl Default for HabitTraits {
@@ -87,6 +94,8 @@ impl Default for HabitTraits {
             secondary_growth: true,
             stem_section: StemSection::Round,
             leaves_per_node: 1,
+            cane_arch_deg: 0.0,
+            stem_angle_deg: 0.0,
         }
     }
 }

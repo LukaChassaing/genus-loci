@@ -210,21 +210,22 @@ fn f6_a_biennial_rosette_first_year_flowers_then_dies_the_second() {
 
 #[test]
 fn f6_a_sub_shrub_keeps_its_woody_base_and_loses_its_flowering_shoots() {
-    // A test chamaephyte (garden sage: woody base, the herbaceous parts dry
-    // every year, salvia_officinalis:itwiki_life_form).
-    let mut g = Genome::by_id("salvia_pratensis").expect("sage");
-    g.habit.secondary_growth = true;
-    g.perennation.perennating_bud_height_m = Some(0.1);
-    g.perennation.rosette_internode_factor = 1.0;
+    // Garden sage: chamaephyte with a woody base, the herbaceous flowering
+    // parts dry every year (salvia_officinalis:itwiki_life_form, if_woody_base).
+    let g = Genome::by_id("salvia_officinalis").expect("garden sage");
+    assert!(g.habit.secondary_growth && g.perennation.perennating_bud_height_m.is_some());
     let mut sim = Simulation::new(g, 8);
-    sim.advance_years(3);
-    sim.advance_days(200);
-    let summer = sim.height_m();
+    sim.advance_years(6);
+    let mut summer: f32 = 0.0;
+    for _ in 0..240 {
+        sim.advance_days(1);
+        summer = summer.max(sim.height_m());
+    }
     let rings = sim.rings().len();
-    sim.advance_days(165);
-    assert!(rings >= 3, "woody base: rings ({rings})");
-    assert!(sim.height_m() < 0.8 * summer, "flowering shoots cut back by winter ({summer:.2} -> {:.2} m)", sim.height_m());
-    assert!(sim.height_m() > 0.05 && sim.is_alive(), "the woody base remains ({:.2} m)", sim.height_m());
+    sim.advance_days(125);
+    assert!(rings >= 6, "woody base: rings ({rings})");
+    assert!(sim.cut_back_shoots() > 10 && sim.height_m() <= summer, "flowering shoots cut back by winter: {} ({summer:.2} -> {:.2} m)", sim.cut_back_shoots(), sim.height_m());
+    assert!(sim.height_m() > 0.2 && sim.is_alive(), "the woody base remains ({:.2} m)", sim.height_m());
 }
 
 // ---------------------------------------------------------------- F5

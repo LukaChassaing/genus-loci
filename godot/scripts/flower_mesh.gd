@@ -1,0 +1,610 @@
+class_name FlowerView
+extends Node3D
+## Fleurs placées par l'architecture (arc « fleurs », lot F4 ; docs/fleurs/conception.md §5).
+##
+## Le cœur exporte des instances (TreeSim.get_flower_instances : position, orientation, stade, taille, couleurs),
+## pas des maillages. Ici, une fois par espèce, des gabarits sont construits à partir des traits floraux
+## (TreeSim.get_floral_traits) :
+## * fleur actinomorphe (Rosa) : `petal_count` pétales en grille 5 × 3 (largeur, échancrure, creux), couronne
+##   d'étamines, réceptacle, sépales ;
+## * corolle bilabiée (Salvia) : calice, tube, lèvre supérieure en casque (courbure en faucille), lèvre inférieure
+##   à `lower_lip_lobes` lobes ;
+## * fruits : cynorrhodon (ellipsoïde, couronne de sépales) ou calice persistant des nucules.
+## Chaque gabarit est dessiné par une MultiMeshInstance3D ; le shader ouvre la fleur selon son stade (bouton,
+## ouverture, flétrissure) et la balance avec le vent (WindSway). Rien n'est reconstruit d'un jour à l'autre : seul
+## le tampon d'instances change.
+##
+## Niveaux de détail : la plage de visibilité de Godot s'applique au nœud entier (toute la plante), pas à chaque
+## instance. Près (< NEAR_M) : gabarits complets ; loin : gabarits simplifiés (disque de 6 triangles, octaèdre).
+## L'imposteur pré-rendu de la conception (LOD1 par SubViewport) n'est pas fait : le banc DENDRO_BENCH ne l'a pas
+## demandé (voir docs/fleurs/implementation.md, mesure de performance).
+##
+## Accroche dans main.gd : une seule ligne dans _build_tree_nodes (`add_child(FlowerView.new(self))`). Le nœud
+## lit lui-même `host.sim` (version des fleurs, espèce) et suit `host.flower_mi.visible`.
+
+const NEAR_M: float = 9.0
+const STRIDE: int = 18
+## Floats par instance du tampon MultiMesh : transformation 3D (12) + données personnalisées (4).
+const MM_STRIDE: int = 16
+
+var host: Node
+var _species: int = -1
+var _seed_age: float = -1.0
+var _ver: int = -1
+var _traits: Dictionary = {}
+var _mat: Dictionary = {}          # "flower", "fruit", "flower_far", "fruit_far" -> ShaderMaterial
+var _mmi: Dictionary = {}          # same keys -> MultiMeshInstance3D
+## Statistiques pour l'auto-test et le banc.
+var counts: Vector2i = Vector2i.ZERO     # flowers, fruits drawn
+var builds: int = 0
+
+
+func _init(owner_node: Node = null) -> void:
+	host = owner_node
+	name = "FlowerView"
+
+
+func _ready() -> void:
+	for k: String in ["flower", "fruit", "flower_far", "fruit_far"]:
+		var mi: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		mi.name = k
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mi.multimesh = mm
+		var far: bool = k.ends_with("_far")
+		if far:
+			mi.visibility_range_begin = NEAR_M
+			mi.visibility_range_begin_margin = 1.0
+		else:
+			mi.visibility_range_end = NEAR_M
+			mi.visibility_range_end_margin = 1.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		add_child(mi)
+		_mmi[k] = mi
+
+
+func _sim() -> Object:
+	return host.get("sim") if host != null else null
+
+
+## DENDRO_NO_FLORA=1 : FlowerView désactivée (mesure « avant » du banc DENDRO_BENCH).
+var _disabled: bool = OS.get_environment("DENDRO_NO_FLORA") == "1"
+
+
+func _process(_delta: float) -> void:
+	var sim: Object = _sim()
+	if sim == null or _disabled:
+		visible = false
+		return
+	var fm: Node3D = host.get("flower_mi") as Node3D
+	visible = fm == null or fm.visible
+	refresh()
+
+
+## Met à jour les instances si l'espèce ou la version des fleurs a changé (appelé chaque image, et par l'auto-test).
+func refresh(force: bool = false) -> void:
+	var sim: Object = _sim()
+	if sim == null:
+		return
+	var sp: int = sim.get_species()
+	if sp != _species:
+		_species = sp
+		_traits = sim.get_floral_traits()
+		_build_templates()
+		force = true
+	if not bool(_traits.get("architectural", false)):
+		if counts != Vector2i.ZERO:
+			_clear()
+		return
+	var v: int = sim.get_flower_version()
+	if v == _ver and not force:
+		return
+	_ver = v
+	_fill(sim.get_flower_instances())
+
+
+func _clear() -> void:
+	for k: String in _mmi:
+		(_mmi[k] as MultiMeshInstance3D).multimesh.instance_count = 0
+	counts = Vector2i.ZERO
+
+
+static func _pack(c: Color) -> float:
+	return float(int(round(clampf(c.r, 0.0, 1.0) * 255.0)) + 256 * int(round(clampf(c.g, 0.0, 1.0) * 255.0)) + 65536 * int(round(clampf(c.b, 0.0, 1.0) * 255.0)))
+
+
+func _fill(a: PackedFloat32Array) -> void:
+	var n: int = a.size() / STRIDE
+	var nf: int = 0
+	for i: int in n:
+		if a[i * STRIDE] < 0.5:
+			nf += 1
+	# Deux tampons locaux (les tableaux compactés se copient à l'affectation : on n'en réaffecte aucun).
+	var bf: PackedFloat32Array = PackedFloat32Array()
+	var bt: PackedFloat32Array = PackedFloat32Array()
+	bf.resize(nf * MM_STRIDE)
+	bt.resize((n - nf) * MM_STRIDE)
+	var kf: int = 0
+	var kt: int = 0
+	var lo: Vector3 = Vector3(1e9, 1e9, 1e9)
+	var hi: Vector3 = -lo
+	for i: int in n:
+		var o: int = i * STRIDE
+		var fruit: bool = a[o] > 0.5
+		var p: Vector3 = Vector3(a[o + 1], a[o + 2], a[o + 3])
+		var y: Vector3 = Vector3(a[o + 4], a[o + 5], a[o + 6]).normalized()
+		var ax: Vector3 = Vector3(a[o + 7], a[o + 8], a[o + 9])
+		var s: float = a[o + 11]
+		# Repère : +Y = vers où la fleur regarde, +Z = vers la pointe de l'axe porteur (la lèvre supérieure).
+		var z: Vector3 = ax - y * ax.dot(y)
+		if z.length_squared() < 1e-6:
+			z = y.cross(Vector3.RIGHT if absf(y.x) < 0.9 else Vector3.FORWARD)
+		z = z.normalized()
+		var x: Vector3 = y.cross(z)
+		var vals: Array[float] = [x.x * s, y.x * s, z.x * s, p.x, x.y * s, y.y * s, z.y * s, p.y, x.z * s, y.z * s, z.z * s, p.z,
+			a[o + 10], _pack(Color(a[o + 12], a[o + 13], a[o + 14])), _pack(Color(a[o + 15], a[o + 16], a[o + 17])), s]
+		if fruit:
+			var w: int = kt * MM_STRIDE
+			for k: int in MM_STRIDE:
+				bt[w + k] = vals[k]
+			kt += 1
+		else:
+			var w: int = kf * MM_STRIDE
+			for k: int in MM_STRIDE:
+				bf[w + k] = vals[k]
+			kf += 1
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var aabb: AABB = AABB(lo - Vector3.ONE * 0.1, (hi - lo) + Vector3.ONE * 0.2) if n > 0 else AABB()
+	for k: String in _mmi:
+		var mi: MultiMeshInstance3D = _mmi[k]
+		var mm: MultiMesh = mi.multimesh
+		var is_fruit: bool = k.begins_with("fruit")
+		mm.instance_count = 0
+		mm.instance_count = kt if is_fruit else kf
+		if mm.instance_count > 0:
+			mm.buffer = bt if is_fruit else bf
+		mi.custom_aabb = aabb
+	counts = Vector2i(kf, kt)
+	if OS.get_environment("DENDRO_CAM") == "flowers":
+		_aim(a)
+
+
+## DENDRO_CAM=flowers (captures) : vise une fleur ouverte (ou un fruit s'il n'y en a pas) sur le pourtour, à mi-hauteur
+## ; main.gd vise les cartes de fleurs, vides pour ces espèces. DENDRO_CAMDIST règle la distance (0,5 m par défaut).
+func _aim(a: PackedFloat32Array) -> void:
+	var cam: Object = host.get("cam")
+	var sim: Object = _sim()
+	if cam == null or sim == null:
+		return
+	var n: int = a.size() / STRIDE
+	var h: float = maxf(float(sim.get_height_m()), 0.1)
+	var want_fruit: bool = counts.x == 0
+	var best: Vector3 = Vector3.ZERO
+	var best_r: float = -1.0
+	var face: Vector3 = Vector3.FORWARD
+	for i: int in n:
+		var o: int = i * STRIDE
+		if (a[o] > 0.5) != want_fruit or (not want_fruit and (a[o + 10] < 0.2 or a[o + 10] > 0.7)):
+			continue
+		var p: Vector3 = Vector3(a[o + 1], a[o + 2], a[o + 3])
+		if p.y < 0.3 * h or p.y > 0.85 * h:
+			continue
+		var r: float = Vector2(p.x, p.z).length()
+		if r > best_r:
+			best_r = r
+			best = p
+			face = Vector3(a[o + 4], a[o + 5], a[o + 6])
+	if best_r < 0.0:
+		return
+	cam.set("use_override", true)
+	cam.set("override_point", best)
+	var d: String = OS.get_environment("DENDRO_CAMDIST")
+	cam.set("override_dist", float(d) if d != "" else 0.5)
+	cam.call("set_angles", atan2(face.x, face.z), clampf(asin(clampf(face.y, -1.0, 1.0)) * 0.6, -0.2, 0.6))
+
+
+# ------------------------------------------------------------------ templates
+
+func _build_templates() -> void:
+	builds += 1
+	var t: Dictionary = _traits
+	if not bool(t.get("architectural", false)):
+		return
+	var zygo: bool = String(t.get("symmetry", "")) == "zygomorphic"
+	var hip: bool = int(host.get("sim").get_fruit_kind()) == 6 if host != null else false
+	var meshes: Dictionary = {
+		"flower": _bilabiate(t) if zygo else _actinomorphic(t),
+		"fruit": _hip(t) if hip else _calyx_fruit(t),
+		"flower_far": _far_flower(zygo),
+		"fruit_far": _octahedron(float(t.get("fruit_elongation", 1.0))),
+	}
+	var modes: Dictionary = {"flower": 1 if zygo else 0, "fruit": 2, "flower_far": 3, "fruit_far": 2}
+	for k: String in meshes:
+		var mi: MultiMeshInstance3D = _mmi[k]
+		mi.multimesh.instance_count = 0
+		mi.multimesh.mesh = meshes[k]
+		var m: ShaderMaterial = ShaderMaterial.new()
+		m.shader = _shader()
+		m.set_shader_parameter("mode", modes[k])
+		m.set_shader_parameter("calyx_color", t.get("calyx_color", Color(0.3, 0.4, 0.2)))
+		m.set_shader_parameter("stamen_color", Color(0.96, 0.78, 0.18))
+		m.set_shader_parameter("zygo", zygo)
+		mi.material_override = m
+		_mat[k] = m
+
+
+## Partie du gabarit dans la couleur des sommets : r = 0 pétale / corolle (couleur 1), 0.33 lèvre inférieure ou
+## centre (couleur 2), 0.66 calice, 1 étamines ; g = paramètre radial (0 centre, 1 bout du pétale).
+static func _c(part: float, radial: float) -> Color:
+	return Color(part, radial, 0.0, 1.0)
+
+
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
+	st.set_color(ca); st.add_vertex(a)
+	st.set_color(cb); st.add_vertex(b)
+	st.set_color(cc); st.add_vertex(c)
+	st.set_color(ca); st.add_vertex(a)
+	st.set_color(cc); st.add_vertex(c)
+	st.set_color(cd); st.add_vertex(d)
+
+
+static func _finish(st: SurfaceTool) -> ArrayMesh:
+	st.generate_normals()
+	return st.commit()
+
+
+## Fleur actinomorphe de diamètre 1, tournée vers +Y.
+static func _actinomorphic(t: Dictionary) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = maxi(int(t.get("petal_count", 5)), 3)
+	var wr: float = float(t.get("petal_width_ratio", 1.0))
+	var notch: float = float(t.get("petal_notch", 0.0))
+	var cup: float = float(t.get("petal_cup", 0.3))
+	var hinge: float = 0.06
+	var nu: int = 5
+	var nv: int = 3
+	for i: int in n:
+		var phi: float = TAU * float(i) / float(n)
+		var dr: Vector3 = Vector3(cos(phi), 0.0, sin(phi))
+		var side: Vector3 = Vector3(-sin(phi), 0.0, cos(phi))
+		# Demi-largeur maximale : les pétales se recouvrent un peu (cercle de rayon ~0,3 au milieu).
+		var half: float = 0.5 * wr * TAU * 0.30 / float(n) * 1.15
+		var grid: Array = []
+		for iu: int in nu:
+			var u: float = float(iu) / float(nu - 1)
+			var row: Array = []
+			var w: float = half * pow(sin(PI * (0.12 + 0.80 * u)), 0.6) * (0.35 + 0.65 * u)
+			for iv: int in nv:
+				var v: float = float(iv) / float(nv - 1) * 2.0 - 1.0
+				var r: float = hinge + (0.5 - hinge) * u
+				# Échancrure : le milieu du bout recule.
+				r -= notch * 0.07 * u * u * (1.0 - absf(v))
+				var h: float = cup * 0.22 * u * u + 0.015 * u * absf(v) * cup
+				row.append(dr * r + side * (w * v) + Vector3.UP * h)
+			grid.append(row)
+		for iu: int in nu - 1:
+			for iv: int in nv - 1:
+				var u0: float = float(iu) / float(nu - 1)
+				var u1: float = float(iu + 1) / float(nu - 1)
+				_quad(st, grid[iu][iv], grid[iu + 1][iv], grid[iu + 1][iv + 1], grid[iu][iv + 1],
+					_c(0.0, u0), _c(0.0, u1), _c(0.0, u1), _c(0.0, u0))
+	# Réceptacle (disque vert-jaune) et couronne d'étamines.
+	var nr: int = 10
+	for k: int in nr:
+		var a0: float = TAU * float(k) / float(nr)
+		var a1: float = TAU * float(k + 1) / float(nr)
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(0.0, 0.03, 0.0))
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(cos(a1), 0.0, sin(a1)) * hinge * 1.1 + Vector3.UP * 0.02)
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(cos(a0), 0.0, sin(a0)) * hinge * 1.1 + Vector3.UP * 0.02)
+	var show: float = float(t.get("stamen_display", 0.0))
+	if show > 0.05:
+		var ns: int = 18
+		for k: int in ns:
+			var a: float = TAU * (float(k) + 0.5 * float(k % 2)) / float(ns)
+			var rr: float = hinge * (0.9 + 0.5 * float(k % 3) / 2.0)
+			var base: Vector3 = Vector3(cos(a), 0.0, sin(a)) * rr * 0.6 + Vector3.UP * 0.02
+			var top: Vector3 = Vector3(cos(a), 0.0, sin(a)) * rr * 1.6 + Vector3.UP * (0.06 + 0.05 * show)
+			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.012
+			_quad(st, base - sd, top - sd * 1.6, top + sd * 1.6, base + sd, _c(1.0, 0.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 0.0))
+	# Sépales, sous la corolle (réfléchis).
+	for i: int in 5:
+		var phi: float = TAU * (float(i) + 0.5) / 5.0
+		var dr: Vector3 = Vector3(cos(phi), 0.0, sin(phi))
+		var side: Vector3 = Vector3(-sin(phi), 0.0, cos(phi))
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(dr * 0.03 - side * 0.035 - Vector3.UP * 0.01)
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(dr * 0.03 + side * 0.035 - Vector3.UP * 0.01)
+		st.set_color(_c(0.66, 1.0)); st.add_vertex(dr * 0.30 - Vector3.UP * 0.10)
+	return _finish(st)
+
+
+## Corolle bilabiée de longueur 1 (calice compris), bouche vers +Y, lèvre supérieure vers +Z.
+static func _bilabiate(t: Dictionary) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var falc: float = float(t.get("upper_lip_falcate", 0.5))
+	var lip_ratio: float = float(t.get("lip_ratio", 1.0))
+	var lobes: int = maxi(int(t.get("lower_lip_lobes", 3)), 1)
+	var sides: int = 6
+	# Calice (cône à 5 dents) puis tube de la corolle.
+	var rings: Array = [[0.0, 0.035, 0.66], [0.30, 0.075, 0.66], [0.26, 0.05, 0.0], [0.50, 0.075, 0.0]]
+	for seg: int in [0, 2]:
+		var y0: float = rings[seg][0]
+		var r0: float = rings[seg][1]
+		var y1: float = rings[seg + 1][0]
+		var r1: float = rings[seg + 1][1]
+		var part: float = rings[seg][2]
+		for k: int in sides:
+			var a0: float = TAU * float(k) / float(sides)
+			var a1: float = TAU * float(k + 1) / float(sides)
+			var p00: Vector3 = Vector3(cos(a0) * r0, y0, sin(a0) * r0)
+			var p01: Vector3 = Vector3(cos(a1) * r0, y0, sin(a1) * r0)
+			var p10: Vector3 = Vector3(cos(a0) * r1, y1, sin(a0) * r1)
+			var p11: Vector3 = Vector3(cos(a1) * r1, y1, sin(a1) * r1)
+			_quad(st, p00, p10, p11, p01, _c(part, 0.0), _c(part, 0.3), _c(part, 0.3), _c(part, 0.0))
+	# Dents du calice.
+	for k: int in 5:
+		var a: float = TAU * float(k) / 5.0 + 0.3
+		var c: Vector3 = Vector3(cos(a), 0.0, sin(a))
+		var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.03
+		st.set_color(_c(0.66, 0.3)); st.add_vertex(c * 0.075 + Vector3.UP * 0.30 - sd)
+		st.set_color(_c(0.66, 0.3)); st.add_vertex(c * 0.075 + Vector3.UP * 0.30 + sd)
+		st.set_color(_c(0.66, 0.5)); st.add_vertex(c * 0.09 + Vector3.UP * 0.38)
+	# Lèvre supérieure : casque arqué au-dessus de la bouche, courbure en faucille.
+	var up_len: float = 0.42 * clampf(lip_ratio, 0.6, 1.6) / 1.2
+	var nseg: int = 6
+	var across: int = 3
+	var prev: Array = []
+	for i: int in nseg + 1:
+		var s: float = float(i) / float(nseg)
+		var ang: float = s * (0.6 + 1.4 * falc)      # l'arc se referme vers l'avant (faucille)
+		var spine: Vector3 = Vector3(0.0, 0.48, 0.07) + Vector3(0.0, sin(ang), -(1.0 - cos(ang))) * up_len * 0.8 + Vector3(0.0, 0.0, 0.05 * s)
+		var halfw: float = 0.085 * (1.0 - 0.55 * s * s)
+		var row: Array = []
+		for j: int in across:
+			var v: float = float(j) / float(across - 1) * 2.0 - 1.0
+			# Section en voûte : les bords descendent (casque comprimé latéralement).
+			row.append(spine + Vector3(v * halfw, 0.0, -0.06 * v * v * (1.0 - 0.5 * s)))
+		if i > 0:
+			for j: int in across - 1:
+				_quad(st, prev[j], row[j], row[j + 1], prev[j + 1], _c(0.0, s - 1.0 / nseg), _c(0.0, s), _c(0.0, s), _c(0.0, s - 1.0 / nseg))
+		prev = row
+	# Lèvre inférieure : plaque inclinée vers le bas, en lobes (le central plus grand).
+	var low_len: float = 0.36
+	var nl: int = 4
+	var nw: int = 2 * lobes + 1
+	var grid: Array = []
+	for i: int in nl + 1:
+		var s: float = float(i) / float(nl)
+		var row: Array = []
+		for j: int in nw:
+			var v: float = float(j) / float(nw - 1) * 2.0 - 1.0
+			var lobe: float = 1.0 - 0.35 * absf(sin(PI * (v + 1.0) * 0.5 * float(lobes)))
+			var reach: float = low_len * s * (0.75 + 0.25 * lobe) * (1.15 if absf(v) < 0.34 else 0.85)
+			var width: float = 0.07 + 0.16 * s
+			var droop: float = 0.55 + 0.35 * s
+			row.append(Vector3(v * width, 0.48 + reach * cos(droop) * 0.6, -0.07 - reach * sin(droop)))
+		grid.append(row)
+	for i: int in nl:
+		for j: int in nw - 1:
+			var s0: float = float(i) / float(nl)
+			var s1: float = float(i + 1) / float(nl)
+			_quad(st, grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1], _c(0.33, s0), _c(0.33, s1), _c(0.33, s1), _c(0.33, s0))
+	# Style saillant sous la pointe du casque.
+	var tip: Vector3 = prev[1] as Vector3
+	st.set_color(_c(0.0, 1.0)); st.add_vertex(tip + Vector3(-0.008, 0.0, 0.0))
+	st.set_color(_c(0.0, 1.0)); st.add_vertex(tip + Vector3(0.008, 0.0, 0.0))
+	st.set_color(_c(0.0, 1.0)); st.add_vertex(tip + Vector3(0.0, -0.04, -0.10))
+	return _finish(st)
+
+
+## Cynorrhodon de diamètre 1 et de longueur `fruit_elongation`, pendant le long de +Y depuis le pédicelle.
+static func _hip(t: Dictionary) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var el: float = clampf(float(t.get("fruit_elongation", 1.0)), 0.6, 3.0)
+	var nlat: int = 7
+	var nlon: int = 9
+	var pts: Array = []
+	for i: int in nlat + 1:
+		var th: float = PI * float(i) / float(nlat)
+		var row: Array = []
+		# Ovale un peu plus large vers le bout (forme de bouteille quand allongé).
+		var bulge: float = 1.0 + 0.12 * (el - 1.0) * sin(th - 0.4)
+		for j: int in nlon:
+			var ph: float = TAU * float(j) / float(nlon)
+			var r: float = 0.5 * sin(th) * bulge
+			row.append(Vector3(cos(ph) * r, el * 0.5 * (1.0 - cos(th)), sin(ph) * r))
+		pts.append(row)
+	for i: int in nlat:
+		for j: int in nlon:
+			var j1: int = (j + 1) % nlon
+			_quad(st, pts[i][j], pts[i + 1][j], pts[i + 1][j1], pts[i][j1], _c(0.0, 0.0), _c(0.0, 0.0), _c(0.0, 0.0), _c(0.0, 0.0))
+	# Couronne de sépales au bout (dressés si sepals_on_fruit = 1, sinon de petits moignons sombres).
+	var sep: float = float(t.get("sepals_on_fruit", 0.0))
+	var top: Vector3 = Vector3(0.0, el, 0.0)
+	for k: int in 5:
+		var a: float = TAU * float(k) / 5.0
+		var c: Vector3 = Vector3(cos(a), 0.0, sin(a))
+		var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.07
+		var length: float = 0.12 + 0.45 * sep
+		st.set_color(_c(0.33, 0.0)); st.add_vertex(top - Vector3.UP * 0.03 + c * 0.06 - sd)
+		st.set_color(_c(0.33, 0.0)); st.add_vertex(top - Vector3.UP * 0.03 + c * 0.06 + sd)
+		st.set_color(_c(0.33, 1.0)); st.add_vertex(top + Vector3.UP * length * 0.8 + c * (0.12 + 0.25 * (1.0 - sep)))
+	# Pédicelle.
+	for k: int in 3:
+		var a0: float = TAU * float(k) / 3.0
+		var a1: float = TAU * float(k + 1) / 3.0
+		var p0: Vector3 = Vector3(cos(a0), 0.0, sin(a0)) * 0.05
+		var p1: Vector3 = Vector3(cos(a1), 0.0, sin(a1)) * 0.05
+		_quad(st, p0 - Vector3.UP * 0.9, p0, p1, p1 - Vector3.UP * 0.9, _c(0.66, 0.0), _c(0.66, 0.0), _c(0.66, 0.0), _c(0.66, 0.0))
+	return _finish(st)
+
+
+## Calice persistant (tétrakène des Lamiacées) : cloche à 5 dents, diamètre 1 au bord ; la couleur 2 de l'instance.
+static func _calyx_fruit(t: Dictionary) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var el: float = clampf(float(t.get("fruit_elongation", 1.5)), 0.8, 3.0)
+	var sides: int = 6
+	for k: int in sides:
+		var a0: float = TAU * float(k) / float(sides)
+		var a1: float = TAU * float(k + 1) / float(sides)
+		var p00: Vector3 = Vector3(cos(a0), 0.0, sin(a0)) * 0.15
+		var p01: Vector3 = Vector3(cos(a1), 0.0, sin(a1)) * 0.15
+		var p10: Vector3 = Vector3(cos(a0), 0.0, sin(a0)) * 0.42 + Vector3.UP * el * 0.8
+		var p11: Vector3 = Vector3(cos(a1), 0.0, sin(a1)) * 0.42 + Vector3.UP * el * 0.8
+		_quad(st, p00, p10, p11, p01, _c(0.33, 0.0), _c(0.33, 0.8), _c(0.33, 0.8), _c(0.33, 0.0))
+	for k: int in 5:
+		var a: float = TAU * float(k) / 5.0
+		var c: Vector3 = Vector3(cos(a), 0.0, sin(a))
+		var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.12
+		st.set_color(_c(0.33, 0.8)); st.add_vertex(c * 0.42 + Vector3.UP * el * 0.8 - sd)
+		st.set_color(_c(0.33, 0.8)); st.add_vertex(c * 0.42 + Vector3.UP * el * 0.8 + sd)
+		st.set_color(_c(0.33, 1.0)); st.add_vertex(c * 0.5 + Vector3.UP * el)
+	return _finish(st)
+
+
+## Loin : trois disques de 6 triangles croisés (lisibles sous tous les angles, 18 triangles), ou deux quads croisés
+## pour une corolle bilabiée.
+static func _far_flower(zygo: bool) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if zygo:
+		_quad(st, Vector3(-0.15, 0.2, 0.0), Vector3(-0.2, 0.8, 0.0), Vector3(0.2, 0.8, 0.0), Vector3(0.15, 0.2, 0.0), _c(0.0, 0.0), _c(0.0, 1.0), _c(0.0, 1.0), _c(0.0, 0.0))
+		_quad(st, Vector3(0.0, 0.2, -0.2), Vector3(0.0, 0.8, -0.25), Vector3(0.0, 0.8, 0.2), Vector3(0.0, 0.2, 0.15), _c(0.33, 0.0), _c(0.33, 1.0), _c(0.33, 1.0), _c(0.33, 0.0))
+	else:
+		var frames: Array = [[Vector3.RIGHT, Vector3.BACK], [Vector3.RIGHT, Vector3.UP], [Vector3.UP, Vector3.BACK]]
+		for fr: Array in frames:
+			var u: Vector3 = fr[0]
+			var w: Vector3 = fr[1]
+			for k: int in 6:
+				var a0: float = TAU * float(k) / 6.0
+				var a1: float = TAU * float(k + 1) / 6.0
+				st.set_color(_c(0.33, 0.0)); st.add_vertex(Vector3.ZERO)
+				st.set_color(_c(0.0, 1.0)); st.add_vertex((u * cos(a1) + w * sin(a1)) * 0.42)
+				st.set_color(_c(0.0, 1.0)); st.add_vertex((u * cos(a0) + w * sin(a0)) * 0.42)
+	return _finish(st)
+
+
+static func _octahedron(el: float) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var e: float = clampf(el, 0.6, 3.0)
+	var top: Vector3 = Vector3(0.0, e, 0.0)
+	var bot: Vector3 = Vector3.ZERO
+	var m: Array[Vector3] = [Vector3(0.5, e * 0.5, 0.0), Vector3(0.0, e * 0.5, 0.5), Vector3(-0.5, e * 0.5, 0.0), Vector3(0.0, e * 0.5, -0.5)]
+	for k: int in 4:
+		var a: Vector3 = m[k]
+		var b: Vector3 = m[(k + 1) % 4]
+		for tri: Array in [[top, b, a], [bot, a, b]]:
+			for p: Vector3 in tri:
+				st.set_color(_c(0.0, 0.0)); st.add_vertex(p)
+	return _finish(st)
+
+
+static var _shader_cache: Shader = null
+
+
+static func _shader() -> Shader:
+	if _shader_cache != null:
+		return _shader_cache
+	var sh: Shader = Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform int mode = 0;            // 0 rose (actinomorphe), 1 sauge (bilabiée), 2 fruit, 3 fleur lointaine
+uniform bool zygo = false;
+uniform vec3 calyx_color : source_color = vec3(0.3, 0.4, 0.2);
+uniform vec3 stamen_color : source_color = vec3(0.96, 0.78, 0.18);
+varying vec3 c1;
+varying vec3 c2;
+varying float part;
+varying float radial;
+varying float wilt;
+""" + WindSway.GLSL + """
+vec3 unpack(float p) {
+	float r = mod(p, 256.0);
+	float g = mod(floor(p / 256.0), 256.0);
+	float b = floor(p / 65536.0);
+	return vec3(r, g, b) / 255.0;
+}
+void vertex() {
+	float stage = INSTANCE_CUSTOM.x;
+	c1 = unpack(INSTANCE_CUSTOM.y);
+	c2 = unpack(INSTANCE_CUSTOM.z);
+	part = COLOR.r;
+	radial = COLOR.g;
+	vec3 v = VERTEX;
+	wilt = 0.0;
+	if (mode == 0 || mode == 1 || mode == 3) {
+		// Bouton (stade -1..0) qui gonfle, ouverture (0..0,15), fleur ouverte, flétrissure (0,8..1).
+		float o = smoothstep(0.0, 0.15, stage);
+		wilt = smoothstep(0.8, 1.0, stage);
+		float sc = stage < 0.0 ? mix(0.25, 0.45, stage + 1.0) : mix(0.45, 1.0, o);
+		if (mode == 0 && part < 0.2) {
+			// Pétale : replié en bouton conique, il s'ouvre autour de sa charnière, puis retombe.
+			float r = length(v.xz);
+			float hinge = 0.06;
+			if (r > hinge) {
+				float dr = r - hinge;
+				float th = (1.0 - o) * 1.35 - wilt * 0.5;
+				float nr = hinge + dr * cos(th);
+				v.y += dr * sin(th);
+				v.xz *= nr / r;
+			}
+		} else if (mode == 0 && part > 0.9) {
+			v *= o;
+		} else if (mode == 1 && part < 0.5) {
+			// Corolle bilabiée : elle s'allonge hors du calice ; la lèvre inférieure s'abaisse en s'ouvrant.
+			if (v.y > 0.26) {
+				v.y = 0.26 + (v.y - 0.26) * mix(0.35, 1.0, o);
+			}
+			if (part > 0.2) {
+				float a = (1.0 - o) * 0.9 + wilt * 0.3;
+				vec2 hz = vec2(v.y - 0.48, v.z + 0.07);
+				float ca = cos(a);
+				float sa = sin(a);
+				vec2 rz = vec2(hz.x * ca + hz.y * sa, -hz.x * sa + hz.y * ca);
+				v.y = 0.48 + rz.x;
+				v.z = rz.y - 0.07;
+			}
+		}
+		v *= sc;
+	} else if (mode == 2) {
+		// Fruit : il grossit (stade 0..1) puis mûrit (1..2).
+		v *= mix(0.3, 1.0, clamp(stage, 0.0, 1.0));
+	}
+	vec3 o3 = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	vec3 off = wind_sway(o3) - o3;
+	VERTEX = v + inverse(mat3(MODEL_MATRIX)) * off;
+}
+void fragment() {
+	vec3 col;
+	if (mode == 2) {
+		col = part < 0.2 ? c1 : (part < 0.5 ? c2 : calyx_color);
+		ROUGHNESS = part < 0.2 ? 0.32 : 0.8;
+		SPECULAR = part < 0.2 ? 0.6 : 0.2;
+	} else {
+		if (part < 0.2) {
+			col = zygo ? mix(c1 * 0.85, c1, radial) : mix(c2, c1, smoothstep(0.02, 0.28, radial));
+		} else if (part < 0.5) {
+			col = mix(c2 * 0.9, c2, radial);
+		} else if (part < 0.8) {
+			col = calyx_color;
+		} else {
+			col = stamen_color;
+		}
+		col = mix(col, vec3(0.45, 0.34, 0.24), wilt * 0.6);
+		ROUGHNESS = 0.65;
+		SPECULAR = 0.25;
+		BACKLIGHT = col * 0.35;
+	}
+	ALBEDO = col;
+}
+"""
+	_shader_cache = sh
+	return sh

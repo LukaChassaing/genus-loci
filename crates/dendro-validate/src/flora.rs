@@ -172,7 +172,7 @@ pub fn arc_entry(sp: &SpeciesCtx, e: &Entry) -> Option<Measured> {
         "staminal_lever" => return rule(f.staminal_lever || !has(&t, &["levier", "hebel", "lever"]), format!("staminal_lever = {}", f.staminal_lever), "levier staminal"),
         "fruit_type" => {
             let ok = match r.fruit_kind {
-                FruitKind::Hip => has(&t, &["cynorrhodon", "hip", "fleshy"]),
+                FruitKind::Hip => has(&t, &["cynorrhodon", "hip", "fleshy", "charnu"]),
                 FruitKind::Nutlets => has(&t, &["sec", "dry", "nucule", "galle"]),
                 _ => false,
             };
@@ -193,6 +193,10 @@ pub fn arc_entry(sp: &SpeciesCtx, e: &Entry) -> Option<Measured> {
         "clonal_spread" => {
             let clonal = g.habit.sucker_rate > 0.0 || g.habit.layering > 0.0;
             let says_seed_only = has(&t, &["uniquement par graines", "only by seed"]);
+            // « mostly by seed, rarely vegetatively »: either reading is right.
+            if has(&t, &["rarely", "rarement"]) {
+                return rule(true, format!("drageons {} /an, marcottage {}", g.habit.sucker_rate, g.habit.layering), "multiplication végétative (rare)");
+            }
             let says_clonal = has(&t, &["stolon", "drageon", "végétativ", "vegetativ", "ausläufer", "colonie", "rhizome", "s'enracinent"]);
             return rule(if says_seed_only { !clonal } else { !says_clonal || clonal }, format!("drageons {} /an, marcottage {}", g.habit.sucker_rate, g.habit.layering), "multiplication végétative");
         }

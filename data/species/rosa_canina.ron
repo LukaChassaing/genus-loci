@@ -1,15 +1,15 @@
-// Rosa canina L. : églantier, rosier des chiens (sect. Caninae). Arc « fleurs, arbustes » (docs/fleurs/conception.md, docs/fleurs/especes.md).
-// Références : data/validation/rosa_canina.ron, citées [id]. Une valeur sans renvoi est une calibration ou une estimation,
-// déclarée dans docs/sources.md (section « Arc fleurs : valeurs calibrées »).
-// Forme A : arbuste multicaule basitone ; pousses de la base > 2 m la première année [dewiki_shoot_first_year] ;
-// 2-3 m, rarement 4 m [dewiki_height] ; drageons et stolons [dewiki_clonal].
+// Rosa canina L. : églantier (sect. Caninae). Arc « fleurs, arbustes » (docs/fleurs/conception.md, docs/fleurs/especes.md).
+// Références : data/validation/rosa_canina.ron, citées [id]. Une valeur marquée « calibration » ou « estimé » n'a pas de
+// source lue : elle est déclarée dans docs/sources.md (« Arc fleurs : valeurs calibrées et estimées »).
+// Forme A : arbuste multicaule basitone ; pousses de la base > 2 m la 1re année [dewiki_shoot_first_year] ; drageons et stolons [dewiki_clonal].
 (
     species: "Rosa canina",
     common_name: "Dog rose",
     common_name_fr: "Églantier",
     category: Shrub,
+    growth_form: Some(BasitonicShrub),
     architecture: (
-        // Calibration : dominance apicale faible (buisson décurrent, tiges arquées).
+        // Calibration (forme de buisson décurrent, tiges arquées).
         apical_dominance_young: 0.50,
         apical_dominance_mature: 0.42,
         maturity_age_years: 6.0,
@@ -19,14 +19,13 @@
         vigour_per_light: 6.0,
         bud_break_threshold: 1.0,
         internode_length_m: 0.04,
-        // Pousse annuelle maximale : la vigueur des pousses basales (`habit.basal_shoot_vigour`) la porte
-        // au-delà de 2 m [dewiki_shoot_first_year] ; une pousse ordinaire en reste loin.
-        max_shoot_length_m: 1.0,
+        // Calibration : pousse annuelle ordinaire ; les pousses basales la dépassent (habit.basal_shoot_vigour).
+        max_shoot_length_m: 0.95,
         lateral_buds_per_shoot: 6,
         lateral_buds_per_metamer: 0.35,
         bud_lifetime_years: 3,
         branching_angle_deg: 50.0,
-        // Feuilles alternes (Pladias, conception §3.1).
+        // Feuilles alternes (Rosa : connaissance générale, conception §3.1).
         phyllotaxis_deg: 144.0,
         max_order: 6,
         gravitropism: 0.30,
@@ -52,14 +51,13 @@
         clear_bole_fraction: 0.0,
         clear_bole_max_m: 0.0,
         clear_bole_limb_ratio: 0.5,
-        // Limite hydraulique : fixe la hauteur asymptotique d'une tige, 2-3 m [dewiki_height].
-        hydraulic_path_max_m: 3.2,
+        // Calibration : la limite hydraulique fixe la hauteur d'une tige, visée 2.0-3.0 m [dewiki_height].
+        hydraulic_path_max_m: 3.17,
         hydraulic_exponent: 1.5,
         hydraulic_foliage_exponent: 1.5,
     ),
     leaf: (
-        // Feuille composée de 5-7 folioles (conception §6.1, description lue) : la carte de feuille montre une
-        // feuille entière. Longueur estimée.
+        // Feuille composée : la carte montre une feuille entière. Longueur estimée.
         length_cm: 9.0,
         width_cm: 5.0,
         lobes: 0,
@@ -73,12 +71,13 @@
         tip_bunching: 0.1,
         petiole_ratio: 0.15,
         leaf_droop: 0.3,
-        spur_foliage: 0.6,
+        spur_foliage: 1.5,
         spur_max_radius_mm: 12.0,
         spur_min_light: 0.1,
         colour_spread: 0.5,
     ),
     pigments: (
+        // Estimé (couleur d'automne, aucune source).
         chlorophyll: 1.0,
         carotenoids: 0.8,
         anthocyanins: 0.35,
@@ -86,7 +85,7 @@
         anthocyanin_persistence: 0.2,
     ),
     phenology: (
-        // Calibration : débourrement précoce (mars-avril à Rennes), aucune date publiée lue.
+        // Calibration : débourrement de mars-avril à Rennes ; aucune date publiée lue.
         chilling_requirement_days: 40.0,
         chill_temp_min_c: -100.0,
         chill_temp_max_c: 5.0,
@@ -102,7 +101,7 @@
         leaf_fall_days: 25.0,
     ),
     wood: (
-        // Bois de rosier : aucune densité lue ; valeur d'arbuste estimée.
+        // Bois de rosier : aucune densité lue (estimé).
         density_kg_m3: 600.0,
         elasticity_gpa: 6.0,
         ring_porous: false,
@@ -121,14 +120,16 @@
         buttress_lobes: 0,
     ),
     bark: (
+        // Écorce : vert brun (estimé).
         color: (0.36, 0.34, 0.22),
-        young_color: (0.32, 0.42, 0.20),
+        young_color: (0.32, 0.42, 0.2),
         old_darkening: (0.10, 0.08, 0.06),
         lenticels: 0.0,
         fissures: 0.2,
         gloss: 0.2,
     ),
     roots: (
+        // Estimé (aucune profondeur lue pour les roses).
         taproot_dominance: 0.3,
         taproot_decline_years: 5.0,
         max_depth_m: 1.5,
@@ -144,40 +145,44 @@
     ),
     tolerances: (
         frost_c: -4.0,
-        drought: 0.6,
-        // Héliophile de lisière : Landolt L 3 [if_light_landolt], Ellenberg L 7 [pladias_light_ellenberg].
-        shade: 0.35,
+        // Sécheresse : Landolt F 2,5 [if_moisture_landolt] ; conversion par nous (calibration).
+        drought: 0.68,
+        // Ombre : Ellenberg L 7 [pladias_light_ellenberg] ; conversion par nous (calibration).
+        shade: 0.26,
     ),
     reproduction: (
         first_flowering_age_years: 3.0,
         flower_display: 1.0,
         fruit_display: 1.0,
-        // Calibration sur la floraison de juin [if_flowering, dewiki_flowering] à Rennes.
-        bloom_gdd: 660.0,
+        // Calibration : pleine floraison visée vers le jour 2e+02 (1-based) dans [152, 181] [if_flowering, dewiki_flowering].
+        bloom_gdd: 700.0,
         bloom_duration_gdd: 220.0,
         // Fleurs sur les rameaux latéraux du bois de 2 ans (forme A, conception §2.3).
         min_wood_age_years: 1,
         min_light: 0.2,
         max_wood_radius_mm: 14.0,
+        // Estimé : part des rameaux qui fleurissent (aucun nombre de fleurs par pied publié).
         flower_density: 0.6,
         flower_cluster_cm: 12.0,
         fruit_cluster_cm: 5.0,
         // Rose pâle [if_flower_colour].
-        flower_color: (0.96, 0.78, 0.82),
+        flower_color: (0.94, 0.66, 0.75),
         fruit_set: 0.55,
         flower_frost_c: -2.5,
-        // Mûr en septembre-octobre [enwiki_hip_maturity] : de la fin juin à la fin septembre.
+        // Calibration : maturité en automne ; persistance estimée.
         fruit_ripening_days: 95.0,
         fruit_persistence_days: 220.0,
         fruit_color_unripe: (0.40, 0.55, 0.20),
-        fruit_color_ripe: (0.78, 0.10, 0.06),
+        // Cynorrhodon rouge (description lue, conception §6.1) ; teinte estimée.
+        fruit_color_ripe: (0.78, 0.1, 0.06),
         fruit_kind: Hip,
-        // Une seule floraison par an [dewiki_flushes].
+        // Une seule floraison (roses sauvages non remontantes ; Iwata et al. 2012, conception §3.1 ; [dewiki_flushes]).
         bloom_flushes_max: 1,
         // Le cynorrhodon reste souvent jusqu'au printemps [dewiki_fruit_winter] ; part estimée.
         fruit_overwinter: 0.8,
-        // Pentaploïde, 2n = 35 [if_2n] ; méiose canina [herklotz_canina_meiosis].
+        // 2n = 35 [if_2n], x = 7 chez Rosa : 5-ploïde.
         ploidy: 5,
+        // Méiose canina des Caninae pentaploïdes [rosa_canina:herklotz_canina_meiosis] (laboratoire seulement).
         meiosis_kind: Canina,
     ),
     longevity: (
@@ -212,11 +217,11 @@
         reserve_in_branches: 0.3,
         root_balance_rate: 0.4,
         sap_bleeding: 0.0,
-        // Le genet vit jusqu'à 300 ans [dewiki_longevity] ; le banc simule un genet, voir docs/sources.md.
+        // Le genet vit jusqu'à 300 ans [dewiki_longevity] : 40 ans est la durée de référence du banc (calibration), pas une longévité.
         typical_lifespan_years: 40.0,
     ),
     habit: (
-        // Genet multicaule (forme A, conception §2.3) : nombre de tiges non publié, estimé.
+        // Genet multicaule (forme A, conception §2.3) : nombre de tiges et taux de rénovation estimés.
         max_stems: 8,
         basal_shoot_rate: 0.45,
         basal_shoot_vigour: 2.5,
@@ -224,19 +229,24 @@
         // Drageons et stolons [dewiki_clonal] : taux et distance estimés.
         sucker_rate: 0.08,
         sucker_distance_m: 0.6,
+        // Tiges arquées qui s'écartent du collet (description lue, conception §6.1) : angles estimés.
+        cane_arch_deg: 70.0,
+        stem_angle_deg: 30.0,
     ),
     perennation: (
-        // Durée de vie d'une tige : aucune source lue (especes.md) ; estimation.
+        // Durée de vie d'une tige : aucune source lue (especes.md) ; estimé.
         stem_lifespan_years: 12.0,
     ),
     floral: (
-        // Corymbe [pladias_inflorescence] de quelques fleurs, actinomorphe à 5 pétales [frwiki_flower_diameter].
+        // Corymbe [pladias_inflorescence] ; fleurs par corymbe non publiées (estimé).
         inflorescence: Corymb,
         flowers_per_node: 3.0,
-        flowers_per_node_spread: 0.6,
+        flowers_per_node_spread: 0.5,
         flower_position: LateralOnOldWood,
+        // Ouverture : la fleur centrale du corymbe d'abord (estimé).
         flowering_sequence: Acropetal,
         sequence_span: 0.35,
+        // 5 pétales, actinomorphe (Rosa, especes.md ; [rosa_canina:frwiki_flower_diameter]).
         petal_count: 5,
         symmetry: Actinomorphic,
         // 3,5-4,5 cm [dewiki_flower_diameter].
@@ -245,14 +255,16 @@
         petal_notch: 0.35,
         petal_cup: 0.25,
         stamen_display: 0.9,
-        flower_color_secondary: Some((0.98, 0.94, 0.80)),
+        flower_color_secondary: Some((0.98, 0.94, 0.8)),
+        // Variation entre pieds en OKLCH (estimé, conception §3.2).
         color_jitter: (0.04, 0.10, 6.0),
         pedicel_cm: 2.0,
-        // Cynorrhodon ovale de 1,5-2 cm [enwiki_hip_length] : diamètre ~1,2 cm, allongement 1,4 (estimé).
+        // Cynorrhodon ovale de 1,5-2 cm [enwiki_hip_length] : diamètre et allongement estimés.
         fruit_size_cm: 1.25,
         fruit_elongation: 1.4,
-        // Sépales réfléchis puis caducs (description lue, conception §6.1).
+        // Sépales caducs sur le fruit (estimé).
         sepals_on_fruit: 0.0,
+        fruit_pendent: 0.0,
         calyx_color: (0.30, 0.40, 0.18),
     ),
 )

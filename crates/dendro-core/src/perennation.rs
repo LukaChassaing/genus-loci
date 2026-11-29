@@ -50,6 +50,8 @@ pub(crate) struct PerennationState {
     /// Aerial parts renewed (hemicryptophyte) or flowering shoots cut back
     /// (chamaephyte), since germination.
     pub renewals: u32,
+    /// Flowering shoots cut back by the winter (chamaephyte), since germination.
+    pub cut_back: u32,
 }
 
 impl Simulation {
@@ -122,7 +124,7 @@ impl Simulation {
             if h <= HEMICRYPTOPHYTE_MAX_H {
                 self.renew_aerial_part(year);
             } else {
-                self.cut_back_flowering_shoots(h);
+                p.cut_back += self.cut_back_flowering_shoots(h, year);
             }
             p.renewals += 1;
         }
@@ -155,34 +157,49 @@ impl Simulation {
         self.flower_version += 1;
     }
 
-    /// Chamaephyte: the shoots that flowered this year die back above `h`
-    /// (a shoot starting below `h` keeps its lower part and its buds).
-    fn cut_back_flowering_shoots(&mut self, h: f32) {
+    /// Chamaephyte: the flowering part of the shoots that flowered this year
+    /// dies back (the last `inflorescence_length_cm` of the shoot), never
+    /// below `h`; the rest of the shoot lignifies and keeps its buds.
+    fn cut_back_flowering_shoots(&mut self, h: f32, year: u32) -> u32 {
         let ids = self.flowering_shoot_ids();
+        let renewal = self.genome.habit.leaves_per_node.max(1);
+        let infl = (self.genome.floral.inflorescence_length_cm * 0.01).max(0.02);
         let mut removed = false;
+        let mut cut = 0;
         for id in ids {
             let Some(i) = self.shoots.index_of(id) else { continue };
             let n = &self.shoots.nodes[i];
             if i == 0 || n.parent == NONE || n.end(1.0).y <= h {
                 continue;
             }
-            if n.start.y >= h || n.dir.y < 0.1 {
+            let floor = if n.dir.y > 0.1 { ((h - n.start.y) / n.dir.y).max(0.0) } else { 0.0 };
+            let keep = (n.length - infl).max(floor);
+            if keep <= 0.01 {
                 self.shoots.remove_subtree(i, false);
-            } else {
-                let keep = ((h - n.start.y) / n.dir.y).clamp(0.01, n.length);
+            } else if keep < n.length {
                 let nd = &mut self.shoots.nodes[i];
                 nd.path_end -= nd.length - keep;
                 nd.length = keep;
                 nd.grow_from = nd.grow_from.min(keep);
                 nd.term_bud = false;
+                // Renewal buds of the woody part below the dead flowering part.
+                nd.lat_buds = nd.lat_buds.max(renewal);
+                nd.bud_year = year;
             }
             removed = true;
+            cut += 1;
         }
         if removed {
             self.wood_version += 1;
             self.leaf_version += 1;
             self.flower_version += 1;
         }
+        cut
+    }
+
+    /// Flowering shoots cut back by the winter since germination (chamaephyte).
+    pub fn cut_back_shoots(&self) -> u32 {
+        self.peren.as_ref().map_or(0, |p| p.cut_back)
     }
 
     /// Death of the genet (monocarpic plant after fruiting, annual): every

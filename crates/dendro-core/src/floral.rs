@@ -30,7 +30,8 @@
 //!   winter (`fruit_overwinter`).
 //! * **Colour**: the flower colour of the genome, varied per individual in
 //!   OKLCH (Ottosson 2020, « A perceptual color space for image
-//!   processing », bottosson.github.io/posts/oklab, read) by
+//!   processing », bottosson.github.io/posts/oklab, cited, not re-read
+//!   for this work: matrices as published there, round trip tested) by
 //!   `color_jitter` (stream `S_COLOR`); frost-killed flowers brown.
 //!
 //! Calibration: the counts of inflorescences per shoot (one per bearing
@@ -229,15 +230,17 @@ impl Simulation {
                         if draw(n.id, 10 + k as u64) >= r.flower_density.min(1.0) {
                             continue;
                         }
-                        // A short flowering lateral, turned out and up.
+                        // A flowering lateral, turned out (away from the plant's
+                        // axis, where the light is) and up.
                         let along = n.start + n.dir * (len * (0.2 + 0.8 * draw(n.id, 30 + k as u64)));
                         let az = std::f32::consts::TAU * draw(n.id, 50 + k as u64);
                         let u = n.dir.any_perpendicular();
                         let w = n.dir.cross(u);
                         let (s, c) = az.dsin_cos();
                         let side = u * c + w * s;
-                        let d = (side * 0.7 + Vec3::Y * 0.8 + n.dir * 0.3).normalize_or(Vec3::Y);
-                        let shoot = 0.04 + 0.10 * draw(n.id, 70 + k as u64);
+                        let outward = Vec3::new(along.x, 0.0, along.z).normalize_or(side);
+                        let d = (side * 0.4 + outward * 0.6 + Vec3::Y * 0.7).normalize_or(Vec3::Y);
+                        let shoot = 0.10 + 0.18 * draw(n.id, 70 + k as u64);
                         let tip = along + d * shoot;
                         out.push(Inflo { base: tip - d * len_inf.min(shoot * 0.8), tip, key: rng::hash(self.seed, S_FLORAL, n.id as u64, 100 + k as u64), node: n.id });
                     }
@@ -319,7 +322,8 @@ impl Simulation {
             };
             match f.inflorescence {
                 Inflorescence::Cluster | Inflorescence::Solitary => {
-                    slots.push((inf.tip, (ax + Vec3::Y * 0.6).normalize_or(Vec3::Y), 0.0));
+                    let outward = Vec3::new(inf.tip.x, 0.0, inf.tip.z).normalize_or(ax);
+                    slots.push((inf.tip, (ax * 0.6 + Vec3::Y * 0.3 + outward * 0.6).normalize_or(Vec3::Y), 0.0));
                 }
                 Inflorescence::Corymb => {
                     let n = (f.flowers_per_node * (1.0 + f.flowers_per_node_spread * (2.0 * u(3) - 1.0))).round().max(1.0) as usize;
@@ -329,7 +333,9 @@ impl Simulation {
                         let rr = if k == 0 { 0.0 } else { ped * (0.6 + 0.4 * u(10 + k as u64)) };
                         let side = around(az0 + std::f32::consts::TAU * k as f32 / (n.max(2) - 1) as f32);
                         let p = inf.tip + side * rr * 0.8 + ax * ped * 0.3 * (1.0 - rr / ped.max(1e-3));
-                        let face = (Vec3::Y + ax * 0.4 + side * (0.5 * rr / ped.max(1e-3))).normalize_or(Vec3::Y);
+                        // Turned out, towards the light outside the bush.
+                        let outward = Vec3::new(p.x, 0.0, p.z).normalize_or(side);
+                        let face = (Vec3::Y * 0.5 + outward * 0.7 + ax * 0.3 + side * (0.4 * rr / ped.max(1e-3))).normalize_or(Vec3::Y);
                         slots.push((p, face, if k == 0 { 0.0 } else { 0.5 + 0.5 * u(40 + k as u64) }));
                     }
                 }

@@ -121,8 +121,15 @@ Vérification : `cargo test -p dendro-validate` ; rapport complet :
 
 ## Observables ajoutés pour l'arc « fleurs, arbustes » (roses et sauges, 2026-11-29)
 
-27 fichiers `rosa_*.ron` et `salvia_*.ron`, écrits **avant** les génomes (`data/species/` n'en a pas encore) : le banc
-ne les lit qu'avec `--check`. Conception : `docs/fleurs/conception.md` ; fiches : `docs/fleurs/especes.md`.
+27 fichiers `rosa_*.ron` et `salvia_*.ron`, écrits avant les génomes ; depuis le lot F8 (2026-11-29) chaque espèce a
+son génome `data/species/<id>.ron` et le banc les juge (`crates/dendro-validate/src/flora.rs` : hauteur maximale de
+l'année, organes en paramètres, catégories en règles ; valeurs indicatrices, caryologie, étages et pollinisation
+déclarés non modélisés). Conception : `docs/fleurs/conception.md` ; fiches : `docs/fleurs/especes.md` ; ce qui est
+fait : `docs/fleurs/implementation.md`.
+
+Deux longévités séparées (décision du 2026-11-29) : `longevity_years` est celle du **genet** (mort de la plante) ;
+`stem_longevity_years` (`years`) est réservé à la durée de vie d'une **tige** d'un genet multicaule (âges à la mort des
+tiges, `Simulation::stem_report`) ; aucune entrée publiée n'existe encore pour lui.
 
 - Forme et cycle : `life_form_raunkiaer` (`category` : phanérophyte, nanophanérophyte, chaméphyte, hémicryptophyte,
   thérophyte), `growth_form` (`category`), `life_cycle` (`category` : annuelle, bisannuelle, vivace monocarpique ou
