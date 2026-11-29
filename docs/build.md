@@ -93,3 +93,16 @@ La preuve est le job `determinism-compare` : il n'a pas pu être exécuté sous 
 ### Règle pour les contributeurs
 
 Dans `dendro-core/src`, jamais de `.sin()`, `.cos()`, `.exp()`, `.ln()`, `.powf()`, `.powi()`... bruts : importer `crate::fmath::DMath` et utiliser `.dsin()`, `.dcos()`, `.dexp()`, `.dln()`, `.dpowf()`, `.dpowi()`. N'ajouter une nouvelle fonction qu'en l'enveloppant dans `fmath.rs` (libm) ; ne jamais itérer sur un `HashMap`/`HashSet`, ne pas utiliser de FMA/fast-math ni `target-cpu=native`, ne jamais comparer un test à un hachage d'état figé.
+
+## Récit (« Genus Loci : la Mémoire du bois »)
+
+Données dans `godot/story/` (JSON), code dans `godot/scripts/story/`, conception dans `docs/jeu/conception.md`, matrice du moteur dans `docs/jeu/matrice.md`, faits à sourcer dans `docs/jeu/a_sourcer.md`.
+
+```bash
+DENDRO_STORY_SELFTEST=1 godot --headless --path godot     # linter, fidélité, déterminisme, 5 parcours : « STORY ALL PASSED »
+DENDRO_STORY_PASSAGE=c4_tailler_traverser DENDRO_STORY_AUTO=1 godot --headless --path godot   # un passage 3D joué seul (p3_chablis, c2_semer, c4_…) ; imprime les hachages comparés
+DENDRO_STORY=p2_champ_matin DENDRO_STORY_SHOT=/abs/p2.png godot --path godot   # capture (DENDRO_STORY_CLICKS=n, DENDRO_STORY_HOVER=<pi>, DENDRO_STORY_FPS=1, DENDRO_STORY_LINE=essence,site,taille)
+cargo run -p dendro-core --release --example story_matrix -- --replay-check --scan-g 30:40   # la matrice du lot 0
+```
+
+Les parties sont dans `user://story/<partie>/` (`etat.json`, les `.ron` des lignes et le cache des incrustations), à part des sauvegardes du bac à sable.

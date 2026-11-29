@@ -1746,6 +1746,13 @@ Points encore à faire :
 
 Les images sont générées avec Midjourney sur le compte du propriétaire, en version 8.2 (version courante au 2026-11-29). Les paramètres de §5.3 écrits pour la V7 sont adaptés au moment de générer, et l'adaptation est consignée dans `godot/art/recit/LISEZMOI.md`.
 
+### État de la mise en œuvre (2026-11-29)
+
+- **Fait** : lots 0, 1, 2, 3, 5 (textes de la tranche) et 6 (`DENDRO_STORY_SELFTEST`). L'entrée « Récit » est en tête de l'écran titre.
+- **Écarts au document** : graine 27 et non 1801, geste d'étêtage `raise:2.4` + `top:2.5` (lot 0) ; la rafale de la nuit est présentée comme une entrée de fiction, non comme une mesure de Rennes ; les choix de graine et de lieu de C1 se font par le dialogue (les PI de terrain restent des observations), parce que les personnages ne sont pas peints dans les fonds ; `rel.sol_sature` lit la part des racines en couches saturées ; la page des portes de C6 liste les huit plus récentes.
+- **Incrustation** : le premier rendu coûte 1,5 à 3 s (le rechargement d'un `.ron` rejoue toute la vie de l'arbre), puis l'image est mise en cache dans la partie et relue en quelques millisecondes ; la cible de 150 ms n'est tenue qu'à partir du cache.
+- **Reste** : lot 4 fini (images livrées ; portraits non détourés, posés en médaillon), lot 7 (son, texte instantané dans les Options), mode carotte de `RingView`, sources des faits listés dans `docs/jeu/a_sourcer.md`, relecture en gallo.
+
 ---
 
 ## Annexe : liste de contrôle de fidélité, à relire avant chaque texte

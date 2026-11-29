@@ -17,6 +17,7 @@ var build_ms: float = -1.0
 var texture: Texture2D
 var _tex_rect: TextureRect
 var _vp: SubViewport
+var _foot: Vector2 = Vector2(-1, -1)
 
 
 func configure(p: String, incrustation: Dictionary) -> void:
@@ -39,7 +40,45 @@ func _ready() -> void:
 	add_child(_tex_rect)
 	if DisplayServer.get_name() == "headless" or path == "":
 		return
+	# Une incrustation déjà rendue pour ce fichier et cette taille : relue sur disque, sans rien recalculer.
+	var t0: int = Time.get_ticks_usec()
+	var cp: String = cache_path()
+	if FileAccess.file_exists(cp):
+		var img: Image = Image.load_from_file(cp)
+		if img != null and not img.is_empty():
+			_place(img)
+			ms = float(Time.get_ticks_usec() - t0) / 1000.0
+			print("[recit] incrustation relue du cache : %.1f ms" % ms)
+			queue_redraw()
+			rendered.emit(ms)
+			return
 	_render.call_deferred()
+
+
+## Pose l'image : recadrée sur ce qui est peint (Image.get_used_rect), mise à l'échelle dans le cadre, le bas de
+## l'arbre (collet ou galette racinaire) sur la ligne de sol du tableau (`sol_y` de la scène).
+func _place(img: Image) -> void:
+	var used: Rect2i = img.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		return
+	var crop: Image = img.get_region(used)
+	texture = ImageTexture.create_from_image(crop)
+	_tex_rect.texture = texture
+	_tex_rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_tex_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	var r: Array = inc.get("rect", [0.0, 0.0, 1.0, 1.0])
+	var sol: float = clampf((float(inc.get("sol_y", r[3])) - float(r[1])) / maxf(0.01, float(r[3]) - float(r[1])), 0.2, 1.0) * size.y
+	var k: float = minf(size.x / float(used.size.x), sol / float(used.size.y))
+	var w: Vector2 = Vector2(used.size) * k
+	_tex_rect.size = w
+	_tex_rect.position = Vector2((size.x - w.x) * 0.5, sol - w.y)
+	_foot = Vector2(size.x * 0.5, sol)
+
+
+## Le cache d'une incrustation : à côté des .ron de la partie, clé = contenu du .ron, cadrage, taille.
+func cache_path() -> String:
+	var key: String = "%s|%s|%dx%d" % [FileAccess.get_md5(path), JSON.stringify(inc), int(size.x), int(size.y)]
+	return path.get_base_dir().path_join("incrustation_%s.png" % key.md5_text().substr(0, 12))
 
 
 func _render() -> void:
@@ -64,8 +103,10 @@ func _render() -> void:
 		await RenderingServer.frame_post_draw
 	var t1: int = Time.get_ticks_usec()
 	var img: Image = _vp.get_texture().get_image()
-	texture = ImageTexture.create_from_image(img)
-	_tex_rect.texture = texture
+	if OS.get_environment("DENDRO_STORY_INSERT_DUMP") != "":
+		img.save_png(OS.get_environment("DENDRO_STORY_INSERT_DUMP"))
+	img.save_png(cache_path())
+	_place(img)
 	_vp.queue_free()
 	_vp = null
 	ms = build_ms + float(Time.get_ticks_usec() - t1) / 1000.0
@@ -80,7 +121,7 @@ func _draw() -> void:
 	# Ombre portée : une ellipse floue au pied, poussée à l'opposé du soleil.
 	var sun: Dictionary = inc.get("soleil", {})
 	var az: float = deg_to_rad(float(sun.get("azimut_deg", 135.0)))
-	var c: Vector2 = Vector2(size.x * 0.5 - cos(az) * size.x * 0.08, size.y * 0.93)
+	var c: Vector2 = (_foot if _foot.x >= 0.0 else Vector2(size.x * 0.5, size.y * 0.93)) - Vector2(cos(az) * size.x * 0.08, 0.0)
 	for i: int in 6:
 		var k: float = 1.0 - float(i) / 6.0
 		var r: Vector2 = Vector2(size.x * (0.16 + 0.05 * i), size.y * (0.02 + 0.007 * i))

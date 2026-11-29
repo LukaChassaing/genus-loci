@@ -11,8 +11,8 @@
   "incrustation": {
     "source": "arbre",
     "moment": "post_2026",
-    "rect": [0.06, 0.30, 0.56, 0.86],
-    "sol_y": 0.80,
+    "rect": [0.04, 0.34, 0.60, 0.74],
+    "sol_y": 0.68,
     "soleil": { "azimut_deg": 135, "hauteur_deg": 12, "couleur": "#f1ead6" },
     "camera": { "yaw_deg": 205, "pitch_deg": 6, "cadrage": "couche" }
   },

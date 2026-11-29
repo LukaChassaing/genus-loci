@@ -35,9 +35,14 @@ void fragment() {
 	if (v3.r + v3.g + v3.b < best) { best = v3.r + v3.g + v3.b; col = m2 / n; }
 	mean = m3.rgb / n; v3 = abs(s3 / n - mean * mean);
 	if (v3.r + v3.g + v3.b < best) { best = v3.r + v3.g + v3.b; col = m3 / n; }
-	vec3 rgb = col.a > 0.001 ? col.rgb / col.a : vec3(0.0);
+	// Les rameaux fins (un ou deux pixels) ne doivent pas disparaître dans la moyenne : l'alpha garde le plus
+	// couvrant du secteur choisi et du texel d'origine.
+	vec4 c0 = texture(TEXTURE, UV);
+	col.a = max(col.a, c0.a);
+	vec3 rgb = col.a > 0.001 ? (m0.a + m1.a + m2.a + m3.a > 0.0 ? col.rgb / max(col.a, 0.001) : c0.rgb) : vec3(0.0);
+	if (c0.a > 0.5 && dot(abs(rgb - c0.rgb), vec3(1.0)) > 0.6) { rgb = c0.rgb; }
 	float l = dot(rgb, vec3(0.299, 0.587, 0.114));
 	rgb = mix(vec3(l), rgb, saturation);
 	rgb = mix(rgb, rgb * tint.rgb * 1.08, tint_amount);
-	COLOR = vec4(rgb, smoothstep(0.05, 0.6, col.a)) * COLOR;
+	COLOR = vec4(rgb, smoothstep(0.02, 0.35, col.a)) * COLOR;
 }

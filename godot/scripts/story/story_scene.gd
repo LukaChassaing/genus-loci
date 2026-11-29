@@ -227,6 +227,7 @@ func _build_lieu() -> void:
 	_lieu.bbcode_enabled = true
 	_lieu.fit_content = true
 	_lieu.scroll_active = false
+	_lieu.custom_minimum_size = Vector2(560, 0)
 	_lieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lieu.add_theme_font_override("normal_font", StoryFonts.body(400, true))
 	_lieu.add_theme_font_size_override("normal_font_size", 26)
@@ -253,6 +254,7 @@ func _build_book() -> void:
 	_book_text.bbcode_enabled = true
 	_book_text.fit_content = true
 	_book_text.scroll_active = false
+	_book_text.custom_minimum_size = Vector2(620, 0)
 	_book_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_book_text.add_theme_font_override("normal_font", StoryFonts.cursive())
 	_book_text.add_theme_font_override("italics_font", StoryFonts.body(400, true))
@@ -357,6 +359,7 @@ func _layout() -> void:
 			_rings[i].position = Vector2(_insert.size.x * float(i) / n, 0)
 			_rings[i].size = Vector2(_insert.size.x / n, _insert.size.y)
 	var bw: float = minf(vs.x - 40.0, 980.0)
+	box.custom_minimum_size = Vector2(bw, 0)
 	box.size = Vector2(bw, 0)
 	box.position = Vector2((vs.x - bw) * 0.5, vs.y - box.get_combined_minimum_size().y - 18.0)
 	box.reset_size()
@@ -724,6 +727,8 @@ func _comparison() -> String:
 # ============================================================================================ capture
 
 func _shoot(path: String) -> void:
+	if OS.get_environment("DENDRO_VSYNC") == "0":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var clicks: int = int(OS.get_environment("DENDRO_STORY_CLICKS")) if OS.get_environment("DENDRO_STORY_CLICKS") != "" else 0
 	for i: int in 30:
 		await get_tree().process_frame
@@ -735,8 +740,15 @@ func _shoot(path: String) -> void:
 	if hv != "":
 		pois.hovered = hv
 		pois.queue_redraw()
+	if OS.get_environment("DENDRO_STORY_FPS") == "1":
+		# Coût d'une image de la scène peinte (sans vsync : DENDRO_VSYNC=0 est conseillé).
+		var t0: int = Time.get_ticks_usec()
+		for i: int in 240:
+			await get_tree().process_frame
+		var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0 / 240.0
+		print("[recit] scène %s : %.2f ms par image (%.0f images/s)" % [scene_id, ms, 1000.0 / ms])
 	if box.visible:
-		box.click()  # révélation complète
+		box._text.visible_characters = -1  # révélation complète
 	for i: int in 8:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

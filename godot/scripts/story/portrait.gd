@@ -30,7 +30,7 @@ var _fade_t: float = 1.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(150, 200)
+	custom_minimum_size = Vector2(116, 156)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tex = TextureRect.new()
 	_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -2199,14 +2199,14 @@ func _ready_insert() -> void:
 	env.background_color = Color(0, 0, 0, 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(insert_cfg.get("sun_color", "#f1ead6")).darkened(0.25)
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight3D.new()
 	sun.light_color = Color(insert_cfg.get("sun_color", "#f1ead6"))
-	sun.light_energy = 1.3
+	sun.light_energy = 1.0
 	sun.shadow_enabled = false
 	sun.rotation_degrees = Vector3(-float(insert_cfg.get("sun_h", 20.0)), float(insert_cfg.get("sun_az", 135.0)), 0.0)
 	add_child(sun)
@@ -2222,7 +2222,7 @@ func _ready_insert() -> void:
 		_root_plate.visible = _fallen
 	# Feuillage du jour sauvegardé ; écorce selon le diamètre.
 	var age_t: float = smoothstep(8.0, 90.0, sim.get_trunk_diameter_cm())
-	bark_mat.albedo_color = Color(1.0, 1.0, 1.0).lerp(Color(0.68, 0.64, 0.60), age_t)
+	bark_mat.albedo_color = Color(0.78, 0.74, 0.70).lerp(Color(0.52, 0.48, 0.44), age_t)
 	WindSway.sync_bark(bark_shader, bark_mat)
 	var aabb: AABB = AABB()
 	for mi: MeshInstance3D in [wood_mi, leaf_mi]:
@@ -2239,7 +2239,7 @@ func _ready_insert() -> void:
 	var pitch: float = deg_to_rad(float(insert_cfg.get("pitch_deg", 4.0)))
 	var centre: Vector3 = aabb.get_center()
 	var radius: float = maxf(aabb.size.length() * 0.5, 0.5)
-	var dist: float = radius / tan(deg_to_rad(c3.fov * 0.5)) * 1.05
+	var dist: float = radius / tan(deg_to_rad(c3.fov * 0.5)) * 0.82
 	var dir: Vector3 = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	add_child(c3)
 	c3.look_at_from_position(centre + dir * dist, centre, Vector3.UP)

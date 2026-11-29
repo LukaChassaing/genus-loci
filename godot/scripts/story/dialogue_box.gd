@@ -44,7 +44,7 @@ func _init() -> void:
 	_text.bbcode_enabled = true
 	_text.fit_content = true
 	_text.scroll_active = false
-	_text.custom_minimum_size = Vector2(0, 84)
+	_text.custom_minimum_size = Vector2(560, 84)
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	_text.add_theme_color_override("default_color", UiStyle.PAPER_INK)
 	_text.add_theme_font_size_override("normal_font_size", TEXT_SIZE)
@@ -60,6 +60,8 @@ func _init() -> void:
 	v.add_child(_hint)
 	_right = StoryPortrait.new()
 	h.add_child(_right)
+	_left.visible = false
+	_right.visible = false
 
 
 func set_paper(art: String) -> void:
@@ -95,6 +97,7 @@ func show_line(rep: Dictionary, who_name: String, side: String, portrait: String
 	var t: String = String(rep.get("texte", ""))
 	var italic: bool = qui in ["carnet", "narration"]
 	_text.text = ("[i]%s[/i]" % t) if italic else t
+	_text.visible = true
 	_total = _text.get_total_character_count()
 	_reveal = float(_total) if instant else 0.0
 	_text.visible_characters = -1 if instant else 0
@@ -111,6 +114,9 @@ func show_choices(list: Array) -> void:
 	_clear_choices()
 	_waiting_choice = true
 	_hint.visible = false
+	if _text.text == "":
+		_text.visible = false
+		_name.visible = false
 	for c: Dictionary in list:
 		var b: Button = Button.new()
 		b.text = "— " + String(c["texte"])
@@ -123,13 +129,14 @@ func show_choices(list: Array) -> void:
 		b.add_theme_color_override("font_hover_color", Color(0.55, 0.20, 0.05))
 		b.add_theme_color_override("font_focus_color", Color(0.55, 0.20, 0.05))
 		b.add_theme_color_override("font_disabled_color", Color(0.36, 0.32, 0.26))
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(600, 0)
 		if bool(c.get("barre", false)):
 			# Échafaudage implicite (A6) : visible, barré d'une encre pâle, avec l'indice ; pas cliquable.
 			var r: RichTextLabel = RichTextLabel.new()
 			r.bbcode_enabled = true
 			r.fit_content = true
 			r.scroll_active = false
+			r.custom_minimum_size = Vector2(600, 0)
 			r.add_theme_font_override("normal_font", StoryFonts.body())
 			r.add_theme_font_override("italics_font", StoryFonts.body(400, true))
 			r.add_theme_font_size_override("normal_font_size", 18)
