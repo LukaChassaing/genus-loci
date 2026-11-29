@@ -27,6 +27,7 @@
 pub mod climate;
 pub mod flux;
 pub mod fmath;
+pub mod form;
 pub mod genome;
 mod growth;
 mod math;
@@ -46,6 +47,7 @@ pub mod wind;
 
 pub use climate::{ClimateParams, Weather};
 pub use flux::{Compartment, Flow, FlowUnit, FluxBudget, FluxGeometry, FluxPolyline, FluxSnapshot, GasSite, GasSiteKind};
+pub use genome::{FloralTraits, FlowerPosition, FloweringSequence, HabitTraits, Inflorescence, LifeCycle, MeiosisKind, PerennationTraits, StemSection, Symmetry};
 pub use genome::{FruitKind, LeafType, MechanicsTraits, MycorrhizaType, SpeciesCategory, SymbiosisTraits};
 pub use genome::{
     Architecture, BarkTraits, BioticTraits, Genome, GenomeError, LeafTraits, LongevityTraits, PhenologyTraits, Pigments, ReproductionTraits, RootTraits,

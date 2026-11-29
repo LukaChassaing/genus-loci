@@ -356,7 +356,9 @@ impl Reproduction {
             ReproStage::Waiting => {
                 // Same chilling penalty (degC.day) as budburst.
                 let req = r.bloom_gdd + g.phenology.chill_penalty_gdd(self.chill);
-                if self.mature && (((40..200).contains(&doy) && phen.gdd >= req) || doy == 170) {
+                // Onset window (genome; default 40..200, forced on day 170).
+                let (w0, w1, wf) = r.bloom_window_doy;
+                if self.mature && (((w0..w1).contains(&doy) && phen.gdd >= req) || doy == wf) {
                     self.stage = ReproStage::Blooming;
                     self.gdd_onset = phen.gdd;
                     self.bloom = 0.0;

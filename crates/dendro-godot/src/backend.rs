@@ -503,6 +503,8 @@ impl Backend {
             dendro_core::FruitKind::ConePendent => 3,
             dendro_core::FruitKind::ConeErect => 4,
             dendro_core::FruitKind::Aril => 5,
+            dendro_core::FruitKind::Hip => 6,
+            dendro_core::FruitKind::Nutlets => 7,
         }
     }
 
