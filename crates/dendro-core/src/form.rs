@@ -84,6 +84,10 @@ pub struct HabitTraits {
     /// Read only when `self_support < 1`.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub support_height_m: f32,
+    /// The stolons of the suckers run on the ground surface (runners of a
+    /// strawberry, form F) instead of under it (default `false`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub runners: bool,
 }
 
 fn is_zero(x: &f32) -> bool {
@@ -107,6 +111,7 @@ impl Default for HabitTraits {
             cane_arch_deg: 0.0,
             stem_angle_deg: 0.0,
             support_height_m: 0.0,
+            runners: false,
         }
     }
 }

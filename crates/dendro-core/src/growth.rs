@@ -1069,7 +1069,7 @@ impl ShootSystem {
                 // The stem reached the wire: the cane runs along it.
                 return along;
             }
-            if parent.dir.y.abs() < 0.35 && y0 < sh + 0.05 {
+            if parent.dir.y.abs() < 0.35 && y0 < sh + 0.6 {
                 // Shoots from the cane on the wire: lifted between the wires.
                 return (d * 0.25 + Vec3::Y * 0.75).normalize_or(Vec3::Y);
             }

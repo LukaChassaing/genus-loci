@@ -12,6 +12,22 @@ fn main() {
     let g = Genome::find(id).expect("espèce inconnue");
     let t = g.crop.clone().expect("pas de bloc crop");
     println!("{id}: levée à 10 °C {:?} j, à 20 °C {:?} j", crop::emergence_days_at(&t, 10.0), crop::emergence_days_at(&t, 20.0));
+    if let Ok(d) = std::env::var("CROP_DUMP") {
+        let d: u32 = d.parse().expect("jour");
+        let mut s = Simulation::new(g.clone(), seed);
+        s.advance_days(d);
+        let pl = s.bed_plants(400);
+        let pr = s.bed_produce(3000);
+        let b = s.bed().unwrap();
+        if let Some(c) = &b.crop {
+            println!("jour {d}: organe {:.0} g/m2, {} cohortes, dev {:.0}, h {:.2} m", c.organ, c.fruits.len(), c.dev, c.height_m);
+        }
+        println!("{} plantes (r {:.2} m, h {:.2} m), {} organes", pl.len(), pl.first().map_or(0.0, |p| p.radius_m), pl.first().map_or(0.0, |p| p.height_m), pr.len());
+        for o in pr.iter().take(12) {
+            println!("  pos ({:.2}, {:.2}, {:.2}) L {:.3} D {:.3} mat {:.2} sous terre {}", o.pos[0], o.pos[1], o.pos[2], o.length_m, o.diameter_m, o.maturity, o.underground);
+        }
+        return;
+    }
     let mut s = Simulation::new(g, seed);
     let mut hmax: f32 = 0.0;
     for _ in 0..years * 365 {
@@ -50,3 +66,7 @@ fn main() {
         s.soil_temperatures().iter().take(4).collect::<Vec<_>>()
     );
 }
+
+/// `CROP_DUMP=<jour>` : décrit les plantes et organes dessinés ce jour-là (graine 1).
+#[allow(dead_code)]
+fn dump_day() {}

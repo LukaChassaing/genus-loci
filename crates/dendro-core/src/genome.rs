@@ -420,6 +420,11 @@ pub struct LeafTraits {
     pub width_cm: f32,
     /// Number of lobes, both sides (informational: for the leaf texture).
     pub lobes: u8,
+    /// The lobes are palmate (grapevine, currants: from the base, like a
+    /// maple) rather than pinnate (oak). Renderer only; `false` (default)
+    /// for every tree file.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub palmate: bool,
     /// Margin serration 0..1 (0 = entire or lobed margin, 1 = coarsely,
     /// doubly serrate). Informational: for the leaf texture.
     #[serde(default)]

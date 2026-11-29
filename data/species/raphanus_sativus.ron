@@ -52,6 +52,7 @@
         colour_ramp: [(0.0, (0.95, 0.85, 0.85)), (1.0, (0.85, 0.1, 0.22))],
         leaf_color: (0.3, 0.52, 0.2),
         per_plant: 1.0,
+        leaf_kind: Lobed,
         underground: true,
     ),
 )

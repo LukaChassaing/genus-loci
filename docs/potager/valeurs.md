@@ -614,7 +614,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | Espèce | Champ | Valeur | Provenance |
 |---|---|---|---|
 | fragaria_ananassa | `architecture.internode_length_m` | 0.01 | estimé |
-| fragaria_ananassa | `architecture.max_shoot_length_m` | 0.15 | estimé : hampes et pétioles courts |
+| fragaria_ananassa | `architecture.max_shoot_length_m` | 0.25 | estimé : hampes et pétioles |
 | fragaria_ananassa | `architecture.max_order` | 3 | estimé |
 | fragaria_ananassa | `architecture.gravitropism` | 0.2 | estimé |
 | fragaria_ananassa | `architecture.sag_coefficient` | 2.0 | estimé |
@@ -651,14 +651,14 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | fragaria_ananassa | `habit.max_stems` | 6 | estimé : couronnes de la touffe |
 | fragaria_ananassa | `habit.basal_shoot_rate` | 0.5 | estimé |
 | fragaria_ananassa | `habit.basal_shoot_vigour` | 1.0 | estimé |
-| fragaria_ananassa | `habit.sucker_rate` | 1.5 | estimé : stolons par an [bbch_stolons] (aucun nombre lu) |
+| fragaria_ananassa | `habit.sucker_rate` | 4.0 | estimé : stolons par an [bbch_stolons] (aucun nombre lu) |
 | fragaria_ananassa | `habit.sucker_distance_m` | 0.35 | estimé : longueur d'un stolon |
 | fragaria_ananassa | `habit.cane_arch_deg` | 0.0 | estimé |
 | fragaria_ananassa | `habit.stem_angle_deg` | 55.0 | estimé : pétioles étalés en rosette |
+| fragaria_ananassa | `habit.runners` | true | stolons aériens qui s'enracinent : plantes filles [bbch_stolons] |
 | fragaria_ananassa | `habit.secondary_growth` | false | herbacée |
 | fragaria_ananassa | `perennation.stem_lifespan_years` | 3.0 | estimé |
-| fragaria_ananassa | `perennation.perennating_bud_height_m` | Some(0.0) | couronne au ras du sol (hémicryptophyte) |
-| fragaria_ananassa | `perennation.rosette_internode_factor` | 0.2 | rosette (forme F) |
+| fragaria_ananassa | `perennation.rosette_internode_factor` | 0.6 | calib : rosette (forme F) assez haute pour un couvert de 0,2 m [fao56_height] ; couronne persistante : la mort hivernale des feuilles n'est pas simulée, pour garder stolons et plantes filles (simplification) |
 | fragaria_ananassa | `floral.inflorescence` | Corymb | cyme de fleurs blanches (description, conception §7.1) |
 | fragaria_ananassa | `floral.flowers_per_node` | 5.0 | estimé |
 | fragaria_ananassa | `floral.flower_position` | TerminalOnCurrentShoot | hampe de l'année |
@@ -677,6 +677,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | ribes_nigrum | `leaf.width_cm` | 6.5 | estimé |
 | ribes_nigrum | `leaf.lobes` | 5 | feuille lobée |
 | ribes_nigrum | `leaf.serration` | 0.6 | estimé |
+| ribes_nigrum | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
 | ribes_nigrum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | ribes_nigrum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
 | ribes_nigrum | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
@@ -711,6 +712,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | ribes_rubrum | `leaf.width_cm` | 6.5 | estimé |
 | ribes_rubrum | `leaf.lobes` | 5 | feuille lobée |
 | ribes_rubrum | `leaf.serration` | 0.6 | estimé |
+| ribes_rubrum | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
 | ribes_rubrum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | ribes_rubrum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
 | ribes_rubrum | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
@@ -744,6 +746,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | ribes_uva_crispa | `leaf.width_cm` | 6.5 | estimé |
 | ribes_uva_crispa | `leaf.lobes` | 5 | feuille lobée |
 | ribes_uva_crispa | `leaf.serration` | 0.6 | estimé |
+| ribes_uva_crispa | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
 | ribes_uva_crispa | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | ribes_uva_crispa | `reproduction.first_flowering_age_years` | 2.0 | estimé |
 | ribes_uva_crispa | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
@@ -776,6 +779,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | rubus_fruticosus | `leaf.length_cm` | 10.0 | estimé : feuille palmée à 3-5 folioles (conception §7.1) |
 | rubus_fruticosus | `leaf.width_cm` | 9.0 | estimé |
 | rubus_fruticosus | `leaf.deciduous` | false | estimé : semi-persistant |
+| rubus_fruticosus | `leaf.leaf_longevity_years` | 1.5 | estimé |
 | rubus_fruticosus | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | rubus_fruticosus | `reproduction.first_flowering_age_years` | 1.0 | les tiges fleurissent leur 2e année |
 | rubus_fruticosus | `reproduction.bloom_gdd` | 750.0 | estimé |
@@ -928,6 +932,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | vitis_vinifera | `leaf.width_cm` | 14.0 | estimé |
 | vitis_vinifera | `leaf.lobes` | 5 | feuille à 5 lobes |
 | vitis_vinifera | `leaf.serration` | 0.7 | estimé |
+| vitis_vinifera | `leaf.palmate` | true | lobes palmés (conception §7.1) |
 | vitis_vinifera | `phenology.gdd_base_c` | 10.0 | [stics_tdmin] |
 | vitis_vinifera | `phenology.gdd_budburst` | 80.0 | estimé : débourrement d'avril |
 | vitis_vinifera | `phenology.leaf_expansion_gdd` | 280.0 | [stics_lev_flo_cultivars] conv: milieu de 254-306 °C·j (débourrement-floraison) |
@@ -973,8 +978,8 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 
 | Espèce | Champ | Valeur | Provenance |
 |---|---|---|---|
-| fragaria_ananassa | `architecture.internode_length_m` | 0.01 | estimé |
-| fragaria_ananassa | `architecture.max_shoot_length_m` | 0.15 | estimé : hampes et pétioles courts |
+| fragaria_ananassa | `architecture.internode_length_m` | 0.05 | calib : hauteur du couvert 0,2 m [fao56_height] |
+| fragaria_ananassa | `architecture.max_shoot_length_m` | 0.25 | estimé : hampes et pétioles |
 | fragaria_ananassa | `architecture.max_order` | 3 | estimé |
 | fragaria_ananassa | `architecture.gravitropism` | 0.2 | estimé |
 | fragaria_ananassa | `architecture.sag_coefficient` | 2.0 | estimé |
@@ -1011,14 +1016,14 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | fragaria_ananassa | `habit.max_stems` | 6 | estimé : couronnes de la touffe |
 | fragaria_ananassa | `habit.basal_shoot_rate` | 0.5 | estimé |
 | fragaria_ananassa | `habit.basal_shoot_vigour` | 1.0 | estimé |
-| fragaria_ananassa | `habit.sucker_rate` | 1.5 | estimé : stolons par an [bbch_stolons] (aucun nombre lu) |
+| fragaria_ananassa | `habit.sucker_rate` | 4.0 | estimé : stolons par an [bbch_stolons] (aucun nombre lu) |
 | fragaria_ananassa | `habit.sucker_distance_m` | 0.35 | estimé : longueur d'un stolon |
 | fragaria_ananassa | `habit.cane_arch_deg` | 0.0 | estimé |
 | fragaria_ananassa | `habit.stem_angle_deg` | 55.0 | estimé : pétioles étalés en rosette |
+| fragaria_ananassa | `habit.runners` | true | stolons aériens qui s'enracinent : plantes filles [bbch_stolons] |
 | fragaria_ananassa | `habit.secondary_growth` | false | herbacée |
 | fragaria_ananassa | `perennation.stem_lifespan_years` | 3.0 | estimé |
-| fragaria_ananassa | `perennation.perennating_bud_height_m` | Some(0.0) | couronne au ras du sol (hémicryptophyte) |
-| fragaria_ananassa | `perennation.rosette_internode_factor` | 0.2 | rosette (forme F) |
+| fragaria_ananassa | `perennation.rosette_internode_factor` | 0.6 | calib : rosette (forme F) assez haute pour un couvert de 0,2 m [fao56_height] ; couronne persistante : la mort hivernale des feuilles n'est pas simulée, pour garder stolons et plantes filles (simplification) |
 | fragaria_ananassa | `floral.inflorescence` | Corymb | cyme de fleurs blanches (description, conception §7.1) |
 | fragaria_ananassa | `floral.flowers_per_node` | 5.0 | estimé |
 | fragaria_ananassa | `floral.flower_position` | TerminalOnCurrentShoot | hampe de l'année |
@@ -1037,6 +1042,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | ribes_nigrum | `leaf.width_cm` | 6.5 | estimé |
 | ribes_nigrum | `leaf.lobes` | 5 | feuille lobée |
 | ribes_nigrum | `leaf.serration` | 0.6 | estimé |
+| ribes_nigrum | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
 | ribes_nigrum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | ribes_nigrum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
 | ribes_nigrum | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
@@ -1071,6 +1077,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | ribes_rubrum | `leaf.width_cm` | 6.5 | estimé |
 | ribes_rubrum | `leaf.lobes` | 5 | feuille lobée |
 | ribes_rubrum | `leaf.serration` | 0.6 | estimé |
+| ribes_rubrum | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
 | ribes_rubrum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | ribes_rubrum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
 | ribes_rubrum | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
@@ -1104,6 +1111,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | ribes_uva_crispa | `leaf.width_cm` | 6.5 | estimé |
 | ribes_uva_crispa | `leaf.lobes` | 5 | feuille lobée |
 | ribes_uva_crispa | `leaf.serration` | 0.6 | estimé |
+| ribes_uva_crispa | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
 | ribes_uva_crispa | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | ribes_uva_crispa | `reproduction.first_flowering_age_years` | 2.0 | estimé |
 | ribes_uva_crispa | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
@@ -1136,6 +1144,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | rubus_fruticosus | `leaf.length_cm` | 10.0 | estimé : feuille palmée à 3-5 folioles (conception §7.1) |
 | rubus_fruticosus | `leaf.width_cm` | 9.0 | estimé |
 | rubus_fruticosus | `leaf.deciduous` | false | estimé : semi-persistant |
+| rubus_fruticosus | `leaf.leaf_longevity_years` | 1.5 | estimé |
 | rubus_fruticosus | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
 | rubus_fruticosus | `reproduction.first_flowering_age_years` | 1.0 | les tiges fleurissent leur 2e année |
 | rubus_fruticosus | `reproduction.bloom_gdd` | 750.0 | estimé |
@@ -1288,6 +1297,7 @@ Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier 
 | vitis_vinifera | `leaf.width_cm` | 14.0 | estimé |
 | vitis_vinifera | `leaf.lobes` | 5 | feuille à 5 lobes |
 | vitis_vinifera | `leaf.serration` | 0.7 | estimé |
+| vitis_vinifera | `leaf.palmate` | true | lobes palmés (conception §7.1) |
 | vitis_vinifera | `phenology.gdd_base_c` | 10.0 | [stics_tdmin] |
 | vitis_vinifera | `phenology.gdd_budburst` | 80.0 | estimé : débourrement d'avril |
 | vitis_vinifera | `phenology.leaf_expansion_gdd` | 280.0 | [stics_lev_flo_cultivars] conv: milieu de 254-306 °C·j (débourrement-floraison) |

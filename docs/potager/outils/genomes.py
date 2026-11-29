@@ -56,7 +56,7 @@ C["lactuca_sativa"] = dict(
     harvest=dict(organ="Head", irmax=V(1.0, "la tête entière est récoltée (estimé)"), vitircarb_per_day=V(1.0, "estimé : sans objet (récolte de la plante entière)"), rue="est"),
     frost=dict(tdebgel_c=V(0.0, "estimé : début des dégâts 1 °C au-dessus de t10"), t10_c=V(-1.0, "[stics_frost_juv]"), t90_c=V(-4.0, "[stics_frost_juv]"), tletale_c=V(-5.0, "[stics_tletale]")),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Head", size_cm=(18.0, 22.0), surface="Smooth", ramp=[(0.0, (0.62, 0.80, 0.36)), (1.0, (0.46, 0.72, 0.26))], leaf=(0.45, 0.70, 0.28), per_plant=1.0),
+    leaf_kind="Simple", produce=dict(shape="Head", size_cm=(14.0, 18.0), surface="Smooth", ramp=[(0.0, (0.55, 0.75, 0.32)), (1.0, (0.74, 0.86, 0.42))], leaf=(0.30, 0.52, 0.18), per_plant=1.0),
 )
 
 C["spinacia_oleracea"] = dict(
@@ -72,7 +72,7 @@ C["spinacia_oleracea"] = dict(
     root_depth_max_m=V(0.4, "[fao56_root_depth] conv: milieu de 0,3-0,5 m"), height_max_m=V(0.3, "[fao56_height]"), cover_max=V(0.9, EST_COVER),
     harvest=dict(organ="Leaves", irmax=V(1.0, "rosette entière récoltée (estimé)"), vitircarb_per_day=V(1.0, "sans objet"), rue="est"),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Head", size_cm=(10.0, 20.0), surface="Glossy", ramp=[(0.0, (0.30, 0.55, 0.20)), (1.0, (0.20, 0.42, 0.16))], leaf=(0.20, 0.42, 0.16), per_plant=1.0),
+    leaf_kind="Simple", produce=dict(shape="Head", size_cm=(10.0, 20.0), surface="Glossy", ramp=[(0.0, (0.30, 0.55, 0.20)), (1.0, (0.20, 0.42, 0.16))], leaf=(0.20, 0.42, 0.16), per_plant=1.0),
 )
 
 C["brassica_oleracea"] = dict(
@@ -90,7 +90,7 @@ C["brassica_oleracea"] = dict(
     root_depth_max_m=V(0.65, "[fao56_root_depth] conv: milieu de 0,5-0,8 m"), height_max_m=V(0.4, "[fao56_height]"), cover_max=V(0.95, EST_COVER),
     harvest=dict(organ="Head", irmax=V(0.6, EST_IR), vitircarb_per_day=V(0.012, EST_IR), rue="est"),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Head", size_cm=(16.0, 18.0), surface="Bloom", ramp=[(0.0, (0.55, 0.70, 0.50)), (1.0, (0.62, 0.76, 0.58))], leaf=(0.42, 0.58, 0.46), per_plant=1.0),
+    leaf_kind="Lobed", produce=dict(shape="Head", size_cm=(16.0, 18.0), surface="Bloom", ramp=[(0.0, (0.55, 0.70, 0.50)), (1.0, (0.62, 0.76, 0.58))], leaf=(0.42, 0.58, 0.46), per_plant=1.0),
 )
 
 C["allium_ampeloprasum"] = dict(
@@ -108,7 +108,7 @@ C["allium_ampeloprasum"] = dict(
     root_depth_max_m=V(0.45, "proxy : oignon [allium_cepa:fao56_root_depth] conv: milieu de 0,3-0,6 m"), height_max_m=V(0.7, "[dewiki_height] conv: milieu de 60-80 cm"), cover_max=V(0.6, EST_COVER + " (feuillage dressé)"),
     harvest=dict(organ="Shank", irmax=V(0.8, EST_IR), vitircarb_per_day=V(0.01, EST_IR), rue="calib:frwiki_yield_france_2017"),
     habit=V("Tuft", EST_HAB),
-    produce=dict(shape="Elongated", size_cm=(25.0, 3.0), surface="Smooth", ramp=[(0.0, (0.90, 0.93, 0.85)), (1.0, (0.94, 0.95, 0.88))], leaf=(0.32, 0.48, 0.42), per_plant=1.0),
+    leaf_kind="Strap", produce=dict(shape="Elongated", size_cm=(25.0, 3.0), surface="Smooth", ramp=[(0.0, (0.90, 0.93, 0.85)), (1.0, (0.94, 0.95, 0.88))], leaf=(0.32, 0.48, 0.42), per_plant=1.0),
 )
 
 C["allium_cepa"] = dict(
@@ -129,7 +129,7 @@ C["allium_cepa"] = dict(
     vernalisation_after_gdd=V(400.0, "estimé : phase juvénile avant que le froid compte"),
     bolting=dict(to_flower_gdd=V(500.0, "estimé"), to_seed_gdd=V(600.0, "estimé"), stalk_height_m=V(1.0, "estimé : hampe florale")),
     habit=V("Tuft", EST_HAB),
-    produce=dict(shape="Bulb", size_cm=(6.0, 7.0), surface="Glossy", ramp=[(0.0, (0.90, 0.88, 0.70)), (1.0, (0.72, 0.48, 0.20))], leaf=(0.34, 0.50, 0.40), per_plant=1.0),
+    leaf_kind="Strap", produce=dict(shape="Bulb", size_cm=(6.0, 7.0), surface="Glossy", ramp=[(0.0, (0.90, 0.88, 0.70)), (1.0, (0.72, 0.48, 0.20))], leaf=(0.34, 0.50, 0.40), per_plant=1.0),
 )
 
 C["allium_sativum"] = dict(
@@ -147,7 +147,7 @@ C["allium_sativum"] = dict(
     root_depth_max_m="fao_mid", height_max_m=V(0.3, "[fao56_height]"), cover_max=V(0.4, EST_COVER + " (feuilles étroites)"),
     harvest=dict(organ="Bulb", irmax=V(0.7, EST_IR), vitircarb_per_day=V(0.015, EST_IR), rue="est"),
     habit=V("Tuft", EST_HAB),
-    produce=dict(shape="Bulb", size_cm=(4.5, 5.5), surface="Smooth", ramp=[(0.0, (0.92, 0.90, 0.84)), (1.0, (0.95, 0.92, 0.86))], leaf=(0.36, 0.52, 0.40), per_plant=1.0),
+    leaf_kind="Strap", produce=dict(shape="Bulb", size_cm=(4.5, 5.5), surface="Smooth", ramp=[(0.0, (0.92, 0.90, 0.84)), (1.0, (0.95, 0.92, 0.86))], leaf=(0.36, 0.52, 0.40), per_plant=1.0),
 )
 
 C["petroselinum_crispum"] = dict(
@@ -164,7 +164,7 @@ C["petroselinum_crispum"] = dict(
     harvest=dict(organ="Leaves", irmax=V(0.8, "estimé : part des feuilles coupées"), vitircarb_per_day=V(1.0, "sans objet"), rue="est"),
     frost=dict(tdebgel_c=V(-4.0, "estimé"), t10_c=V(-6.0, "[frwiki_frost] (gelées prolongées sous -6 °C)"), t90_c=V(-10.0, "estimé"), tletale_c=V(-12.0, "estimé")),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Head", size_cm=(15.0, 20.0), surface="Smooth", ramp=[(0.0, (0.25, 0.50, 0.18)), (1.0, (0.20, 0.45, 0.15))], leaf=(0.22, 0.46, 0.16), per_plant=1.0),
+    leaf_kind="Feathery", produce=dict(shape="Head", size_cm=(15.0, 20.0), surface="Smooth", ramp=[(0.0, (0.25, 0.50, 0.18)), (1.0, (0.20, 0.45, 0.15))], leaf=(0.22, 0.46, 0.16), per_plant=1.0),
 )
 
 C["ocimum_basilicum"] = dict(
@@ -182,7 +182,7 @@ C["ocimum_basilicum"] = dict(
     harvest=dict(organ="Leaves", irmax=V(0.6, "estimé"), vitircarb_per_day=V(1.0, "sans objet"), rue="est"),
     frost=FROST_TOMATO,
     habit=V("Upright", EST_HAB),
-    produce=dict(shape="Head", size_cm=(8.0, 10.0), surface="Glossy", ramp=[(0.0, (0.35, 0.62, 0.25)), (1.0, (0.30, 0.58, 0.22))], leaf=(0.30, 0.58, 0.22), per_plant=1.0),
+    leaf_kind="Simple", produce=dict(shape="Head", size_cm=(8.0, 10.0), surface="Glossy", ramp=[(0.0, (0.35, 0.62, 0.25)), (1.0, (0.30, 0.58, 0.22))], leaf=(0.30, 0.58, 0.22), per_plant=1.0),
 )
 
 # ---------------------------------------------------------------- racines
@@ -206,7 +206,7 @@ C["daucus_carota"] = dict(
     vernalisation_after_gdd=V(600.0, "estimé : phase juvénile [dewiki_vernalisation] (« après la phase juvénile », durée non lue)"),
     bolting=dict(to_flower_gdd=V(600.0, "estimé"), to_seed_gdd=V(700.0, "estimé"), stalk_height_m=V(1.2, "estimé : hampe florale")),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Taproot", size_cm=(18.0, 3.5), surface="Smooth", ramp=[(0.0, (0.95, 0.70, 0.35)), (1.0, (0.93, 0.47, 0.10))], leaf=(0.25, 0.50, 0.18), per_plant=1.0, underground=True),
+    leaf_kind="Feathery", produce=dict(shape="Taproot", size_cm=(18.0, 3.5), surface="Smooth", ramp=[(0.0, (0.95, 0.70, 0.35)), (1.0, (0.93, 0.47, 0.10))], leaf=(0.25, 0.50, 0.18), per_plant=1.0, underground=True),
 )
 
 C["beta_vulgaris"] = dict(
@@ -223,7 +223,7 @@ C["beta_vulgaris"] = dict(
     root_depth_max_m="fao_mid", height_max_m=V(0.4, "[fao56_height]"), cover_max=V(0.85, EST_COVER),
     harvest=dict(organ="Root", irmax=V(0.6, EST_IR), vitircarb_per_day=V(0.012, EST_IR), rue="est"),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Sphere", size_cm=(7.0, 7.0), surface="Smooth", ramp=[(0.0, (0.60, 0.20, 0.30)), (1.0, (0.42, 0.05, 0.16))], leaf=(0.25, 0.42, 0.20), per_plant=1.0, underground=True),
+    leaf_kind="Simple", produce=dict(shape="Sphere", size_cm=(7.0, 7.0), surface="Smooth", ramp=[(0.0, (0.60, 0.20, 0.30)), (1.0, (0.42, 0.05, 0.16))], leaf=(0.25, 0.42, 0.20), per_plant=1.0, underground=True),
 )
 
 C["raphanus_sativus"] = dict(
@@ -239,7 +239,7 @@ C["raphanus_sativus"] = dict(
     root_depth_max_m="fao_mid", height_max_m=V(0.3, "[fao56_height]"), cover_max=V(0.8, EST_COVER),
     harvest=dict(organ="Root", irmax=V(0.5, EST_IR), vitircarb_per_day=V(0.03, EST_IR), rue="est"),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Sphere", size_cm=(2.5, 2.5), surface="Glossy", ramp=[(0.0, (0.95, 0.85, 0.85)), (1.0, (0.85, 0.10, 0.22))], leaf=(0.30, 0.52, 0.20), per_plant=1.0, underground=True),
+    leaf_kind="Lobed", produce=dict(shape="Sphere", size_cm=(2.5, 2.5), surface="Glossy", ramp=[(0.0, (0.95, 0.85, 0.85)), (1.0, (0.85, 0.10, 0.22))], leaf=(0.30, 0.52, 0.20), per_plant=1.0, underground=True),
 )
 
 C["pastinaca_sativa"] = dict(
@@ -255,7 +255,7 @@ C["pastinaca_sativa"] = dict(
     root_depth_max_m="fao_mid", height_max_m=V(0.4, "[fao56_height]"), cover_max=V(0.85, EST_COVER),
     harvest=dict(organ="Root", irmax=V(0.75, EST_IR), vitircarb_per_day=V(0.012, EST_IR), rue="calib:dewiki_yield"),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Taproot", size_cm=(25.0, 5.0), surface="Smooth", ramp=[(0.0, (0.95, 0.93, 0.82)), (1.0, (0.92, 0.88, 0.70))], leaf=(0.30, 0.50, 0.22), per_plant=1.0, underground=True),
+    leaf_kind="Pinnate", produce=dict(shape="Taproot", size_cm=(25.0, 5.0), surface="Smooth", ramp=[(0.0, (0.95, 0.93, 0.82)), (1.0, (0.92, 0.88, 0.70))], leaf=(0.30, 0.50, 0.22), per_plant=1.0, underground=True),
 )
 
 C["brassica_rapa"] = dict(
@@ -272,7 +272,7 @@ C["brassica_rapa"] = dict(
     root_depth_max_m="fao_mid", height_max_m=V(0.6, "[fao56_height]"), cover_max=V(0.85, EST_COVER),
     harvest=dict(organ="Root", irmax=V(0.6, EST_IR), vitircarb_per_day=V(0.015, EST_IR), rue="est"),
     habit=V("Rosette", EST_HAB),
-    produce=dict(shape="Ellipsoid", size_cm=(6.0, 8.0), surface="Smooth", ramp=[(0.0, (0.96, 0.95, 0.92)), (1.0, (0.70, 0.40, 0.62))], leaf=(0.30, 0.50, 0.22), per_plant=1.0, underground=True),
+    leaf_kind="Lobed", produce=dict(shape="Ellipsoid", size_cm=(6.0, 8.0), surface="Smooth", ramp=[(0.0, (0.96, 0.95, 0.92)), (1.0, (0.70, 0.40, 0.62))], leaf=(0.30, 0.50, 0.22), per_plant=1.0, underground=True),
 )
 
 C["solanum_tuberosum"] = dict(
@@ -291,7 +291,7 @@ C["solanum_tuberosum"] = dict(
     tuber=dict(soil_opt_c=V((15.0, 18.0), "[dewiki_tuber_soil_temp]"), soil_limits_c=V((10.0, 30.0), "proxy : limites de croissance de la plante [dewiki_growth_limits]")),
     frost=FROST_TOMATO,
     habit=V("Bush", EST_HAB),
-    produce=dict(shape="Tuber", size_cm=(7.0, 5.0), surface="Smooth", ramp=[(0.0, (0.90, 0.85, 0.70)), (1.0, (0.80, 0.68, 0.46))], leaf=(0.28, 0.45, 0.20), per_plant=8.0, underground=True),
+    leaf_kind="Pinnate", produce=dict(shape="Tuber", size_cm=(7.0, 5.0), surface="Smooth", ramp=[(0.0, (0.90, 0.85, 0.70)), (1.0, (0.80, 0.68, 0.46))], leaf=(0.28, 0.45, 0.20), per_plant=8.0, underground=True),
 )
 
 # ---------------------------------------------------------------- légumineuses
@@ -315,7 +315,7 @@ C["lathyrus_oleraceus"] = dict(
     nitrogen=dict(demand_kg_ha=V(250.0, "[frwiki_n_need]"), residue_share=V(0.3, "estimé : part de l'azote laissée par les pailles et racines"),
                   fixation=dict(FIX, tempnod_c=V((0.0, 15.0, 25.0, 35.0), "[stics_tempnod]"), start_gdd=V(150.0, "estimé : nodosités actives après la levée"), end_gdd=V(1100.0, "estimé : sénescence des nodosités au remplissage"))),
     habit=V("Tendril", EST_HAB),
-    produce=dict(shape="Pod", size_cm=(8.0, 1.5), surface="Smooth", ramp=[(0.0, (0.55, 0.78, 0.35)), (1.0, (0.62, 0.70, 0.36))], leaf=(0.42, 0.58, 0.40), per_plant=4.0),
+    leaf_kind="Pinnate", produce=dict(shape="Pod", size_cm=(8.0, 1.5), surface="Smooth", ramp=[(0.0, (0.55, 0.78, 0.35)), (1.0, (0.62, 0.70, 0.36))], leaf=(0.42, 0.58, 0.40), per_plant=4.0),
 )
 
 C["phaseolus_vulgaris"] = dict(
@@ -336,7 +336,7 @@ C["phaseolus_vulgaris"] = dict(
                   fixation=dict(FIX, tempnod_c=V((10.0, 25.0, 30.0, 38.0), "[frwiki_nodule_temp] (plateau 25-30 °C) ; bornes estimées"), start_gdd=V(100.0, "estimé"), end_gdd=V(700.0, "estimé"))),
     twining_trigger_temp_c=V(30.0, "[frwiki_twining_trigger]"),
     habit=V("Bush", EST_HAB),
-    produce=dict(shape="Pod", size_cm=(12.0, 0.9), surface="Smooth", ramp=[(0.0, (0.45, 0.70, 0.30)), (1.0, (0.40, 0.66, 0.26))], leaf=(0.30, 0.52, 0.22), per_plant=10.0),
+    leaf_kind="Trifoliate", produce=dict(shape="Pod", size_cm=(12.0, 0.9), surface="Smooth", ramp=[(0.0, (0.45, 0.70, 0.30)), (1.0, (0.40, 0.66, 0.26))], leaf=(0.30, 0.52, 0.22), per_plant=10.0),
 )
 
 C["vicia_faba"] = dict(
@@ -355,7 +355,7 @@ C["vicia_faba"] = dict(
     nitrogen=dict(demand_kg_ha=V(250.0, "proxy : pois [lathyrus_oleraceus:frwiki_n_need]"), residue_share=V(0.45, "calib : reliquat jusqu'à 125 kg N/ha [dewiki_n_residual] (borne haute)"),
                   fixation=dict(FIX, tempnod_c=V((0.0, 15.0, 25.0, 35.0), "proxy : pois [lathyrus_oleraceus:stics_tempnod]"), start_gdd=V(150.0, "estimé"), end_gdd=V(1200.0, "estimé"))),
     habit=V("Upright", EST_HAB),
-    produce=dict(shape="Pod", size_cm=(15.0, 2.2), surface="Hairy", ramp=[(0.0, (0.45, 0.68, 0.32)), (1.0, (0.35, 0.50, 0.25))], leaf=(0.42, 0.55, 0.45), per_plant=6.0),
+    leaf_kind="Pinnate", produce=dict(shape="Pod", size_cm=(15.0, 2.2), surface="Hairy", ramp=[(0.0, (0.45, 0.68, 0.32)), (1.0, (0.35, 0.50, 0.25))], leaf=(0.42, 0.55, 0.45), per_plant=6.0),
 )
 
 C["vicia_lens"] = dict(
@@ -374,7 +374,7 @@ C["vicia_lens"] = dict(
     nitrogen=dict(demand_kg_ha=V(120.0, "estimé : proportionné au rendement, plus faible que le pois ; aucune valeur lue"), residue_share=V(0.3, "estimé"),
                   fixation=dict(FIX, tempnod_c=V((0.0, 15.0, 25.0, 35.0), "proxy : pois [lathyrus_oleraceus:stics_tempnod]"), start_gdd=V(150.0, "estimé"), end_gdd=V(1100.0, "estimé"))),
     habit=V("Tendril", EST_HAB),
-    produce=dict(shape="Pod", size_cm=(1.5, 0.8), surface="Smooth", ramp=[(0.0, (0.55, 0.72, 0.38)), (1.0, (0.70, 0.62, 0.40))], leaf=(0.40, 0.56, 0.38), per_plant=10.0),
+    leaf_kind="Pinnate", produce=dict(shape="Pod", size_cm=(1.5, 0.8), surface="Smooth", ramp=[(0.0, (0.55, 0.72, 0.38)), (1.0, (0.70, 0.62, 0.40))], leaf=(0.40, 0.56, 0.38), per_plant=10.0),
 )
 
 # ---------------------------------------------------------------- fruits
@@ -404,7 +404,7 @@ C["solanum_lycopersicum"] = dict(
                   nbinflo=V(6.0, "[stics_nbinflo]"), afruitpot=V(0.4, "[stics_nbinflo] (afruitpot)")),
     frost=dict(tdebgel_c=V(0.0, "[stics_frost_veg] (tdebgel)"), t10_c=V(0.0, "[stics_frost_veg]"), t90_c=V(-4.0, "[stics_frost_veg]"), tletale_c=V(-5.0, "[stics_tletale]"), flowers_c=V((0.0, -3.0), "[stics_frost_veg] (tgelflo10, tgelflo90)")),
     habit=V("Sympodial", EST_HAB),
-    produce=dict(shape="Sphere", size_cm=(5.0, 6.0), surface="Glossy", ramp=[(0.0, (0.35, 0.60, 0.20)), (0.7, (0.55, 0.65, 0.25)), (0.85, (0.95, 0.55, 0.12)), (1.0, (0.85, 0.12, 0.08))], leaf=(0.25, 0.45, 0.18), per_plant=1.0),
+    leaf_kind="Pinnate", produce=dict(shape="Sphere", size_cm=(5.0, 6.0), surface="Glossy", ramp=[(0.0, (0.35, 0.60, 0.20)), (0.7, (0.55, 0.65, 0.25)), (0.85, (0.95, 0.55, 0.12)), (1.0, (0.85, 0.12, 0.08))], leaf=(0.25, 0.45, 0.18), per_plant=1.0),
 )
 
 C["capsicum_annuum"] = dict(
@@ -424,7 +424,7 @@ C["capsicum_annuum"] = dict(
                   ab_night=V(24.0, "[dewiki_flower_drop_night]")),
     frost=FROST_TOMATO,
     habit=V("Upright", EST_HAB),
-    produce=dict(shape="Ribbed", lobes=4, size_cm=(9.0, 8.0), surface="Glossy", ramp=[(0.0, (0.20, 0.50, 0.15)), (0.8, (0.18, 0.45, 0.12)), (0.9, (0.55, 0.25, 0.08)), (1.0, (0.80, 0.08, 0.06))], leaf=(0.22, 0.45, 0.16), per_plant=1.0),
+    leaf_kind="Simple", produce=dict(shape="Ribbed", lobes=4, size_cm=(9.0, 8.0), surface="Glossy", ramp=[(0.0, (0.20, 0.50, 0.15)), (0.8, (0.18, 0.45, 0.12)), (0.9, (0.55, 0.25, 0.08)), (1.0, (0.80, 0.08, 0.06))], leaf=(0.22, 0.45, 0.16), per_plant=1.0),
 )
 
 C["solanum_melongena"] = dict(
@@ -443,7 +443,7 @@ C["solanum_melongena"] = dict(
     fruits=fruits(655.0, "proxy : tomate [solanum_lycopersicum:stics_dureefruit]", 250.0, "estimé : aubergine moyenne (aucune masse lue)", (18.0, 30.0), EST_TC),
     frost=FROST_TOMATO,
     habit=V("Upright", EST_HAB),
-    produce=dict(shape="Elongated", size_cm=(18.0, 7.0), surface="Glossy", ramp=[(0.0, (0.55, 0.40, 0.60)), (1.0, (0.20, 0.06, 0.22))], leaf=(0.30, 0.42, 0.26), per_plant=1.0),
+    leaf_kind="Simple", produce=dict(shape="Elongated", size_cm=(18.0, 7.0), surface="Glossy", ramp=[(0.0, (0.55, 0.40, 0.60)), (1.0, (0.20, 0.06, 0.22))], leaf=(0.30, 0.42, 0.26), per_plant=1.0),
 )
 
 C["cucurbita_pepo"] = dict(
@@ -462,7 +462,7 @@ C["cucurbita_pepo"] = dict(
                   nbinflo=V(3.0, "estimé"), afruitpot=V(0.02, "estimé")),
     frost=FROST_TOMATO,
     habit=V("Bush", EST_HAB),
-    produce=dict(shape="Elongated", size_cm=(20.0, 5.0), surface="Glossy", ramp=[(0.0, (0.30, 0.50, 0.20)), (1.0, (0.12, 0.30, 0.10))], leaf=(0.28, 0.48, 0.22), per_plant=1.0),
+    leaf_kind="Lobed", produce=dict(shape="Elongated", size_cm=(20.0, 5.0), surface="Glossy", ramp=[(0.0, (0.30, 0.50, 0.20)), (1.0, (0.12, 0.30, 0.10))], leaf=(0.28, 0.48, 0.22), per_plant=1.0),
 )
 
 C["cucurbita_maxima"] = dict(
@@ -481,7 +481,7 @@ C["cucurbita_maxima"] = dict(
                   nbinflo=V(2.0, "estimé"), afruitpot=V(0.004, "estimé : un à deux potirons par pied (connaissance générale)"), nboite=V(3, "estimé")),
     frost=FROST_TOMATO,
     habit=V("Trailing", EST_HAB),
-    produce=dict(shape="Ribbed", lobes=10, size_cm=(18.0, 28.0), surface="Smooth", ramp=[(0.0, (0.40, 0.55, 0.25)), (0.6, (0.70, 0.62, 0.25)), (1.0, (0.90, 0.45, 0.08))], leaf=(0.30, 0.48, 0.22), per_plant=1.0),
+    leaf_kind="Lobed", produce=dict(shape="Ribbed", lobes=10, size_cm=(18.0, 28.0), surface="Smooth", ramp=[(0.0, (0.40, 0.55, 0.25)), (0.6, (0.70, 0.62, 0.25)), (1.0, (0.90, 0.45, 0.08))], leaf=(0.30, 0.48, 0.22), per_plant=1.0),
 )
 
 C["cucumis_sativus"] = dict(
@@ -500,7 +500,7 @@ C["cucumis_sativus"] = dict(
     fruits=fruits(150.0, "estimé : concombre cueilli vert (aucune durée lue)", 300.0, "estimé : concombre de 25 cm", (18.0, 30.0), EST_TC, nbinflo=V(4.0, "estimé"), afruitpot=V(0.02, "estimé")),
     frost=FROST_TOMATO,
     habit=V("Tendril", EST_HAB),
-    produce=dict(shape="Elongated", size_cm=(22.0, 4.5), surface="Smooth", ramp=[(0.0, (0.40, 0.62, 0.25)), (1.0, (0.18, 0.40, 0.12))], leaf=(0.28, 0.50, 0.22), per_plant=1.0),
+    leaf_kind="Lobed", produce=dict(shape="Elongated", size_cm=(22.0, 4.5), surface="Smooth", ramp=[(0.0, (0.40, 0.62, 0.25)), (1.0, (0.18, 0.40, 0.12))], leaf=(0.28, 0.50, 0.22), per_plant=1.0),
 )
 
 C["cucumis_melo"] = dict(
@@ -521,7 +521,7 @@ C["cucumis_melo"] = dict(
                   nbinflo=V(2.0, "estimé"), afruitpot=V(0.01, "estimé : deux à trois melons par pied (connaissance générale)"), nboite=V(4, "estimé")),
     frost=FROST_TOMATO,
     habit=V("Trailing", EST_HAB),
-    produce=dict(shape="Sphere", size_cm=(14.0, 14.0), surface="Netted", ramp=[(0.0, (0.45, 0.58, 0.30)), (0.8, (0.60, 0.65, 0.38)), (1.0, (0.85, 0.78, 0.48))], leaf=(0.30, 0.50, 0.22), per_plant=1.0),
+    leaf_kind="Lobed", produce=dict(shape="Sphere", size_cm=(14.0, 14.0), surface="Netted", ramp=[(0.0, (0.45, 0.58, 0.30)), (0.8, (0.60, 0.65, 0.38)), (1.0, (0.85, 0.78, 0.48))], leaf=(0.30, 0.50, 0.22), per_plant=1.0),
 )
 
 
@@ -739,7 +739,7 @@ if __name__ == "__main__":
         shape = p["shape"] + (f"(lobes: {p['lobes']})" if "lobes" in p else "")
         ramp = ", ".join(f"({fmt(float(m))}, {fmt(c)})" for m, c in p["ramp"])
         out += [f"    produce: (  // {EST_RENDER}", f"        shape: {shape},", f"        size_cm: {fmt(p['size_cm'])},", f"        surface: {p['surface']},",
-                f"        colour_ramp: [{ramp}],", f"        leaf_color: {fmt(p['leaf'])},", f"        per_plant: {fmt(float(p['per_plant']))},"]
+                f"        colour_ramp: [{ramp}],", f"        leaf_color: {fmt(p['leaf'])},", f"        per_plant: {fmt(float(p['per_plant']))},", f"        leaf_kind: {d['leaf_kind']},"]
         if p.get("underground"):
             out.append("        underground: true,")
         out += ["    ),", ")", ""]

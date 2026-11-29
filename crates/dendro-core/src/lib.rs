@@ -51,7 +51,7 @@ pub mod vitality;
 pub mod wind;
 
 pub use climate::{ClimateParams, Weather};
-pub use crop::{BedState, CropEnd, CropHabit, CropRecord, CropState, CropTraits, GardenAction, HarvestOrgan, PlantInstance, ProduceInstance, ProduceShape, ProduceSurface, ProduceTraits, SoilPhTraits};
+pub use crop::{BedState, CropEnd, CropHabit, CropRecord, CropState, CropTraits, GardenAction, HarvestOrgan, LeafKind, PlantInstance, ProduceInstance, ProduceShape, ProduceSurface, ProduceTraits, SoilPhTraits};
 pub use stems::StemReport;
 pub use floral::{FlowerInstance, FlowerKind, MAX_FLOWER_INSTANCES};
 pub use flux::{Compartment, Flow, FlowUnit, FluxBudget, FluxGeometry, FluxPolyline, FluxSnapshot, GasSite, GasSiteKind};

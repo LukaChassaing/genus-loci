@@ -304,6 +304,11 @@ impl TreeSim {
     fn get_leaf_lobes(&self) -> i32 {
         self.backend.leaf_lobes()
     }
+    /// Palmately lobed blades (grapevine, currants) rather than pinnate oak lobes.
+    #[func]
+    fn get_leaf_palmate(&self) -> bool {
+        self.backend.leaf_palmate()
+    }
     /// Leaf margin serration 0..1.
     #[func]
     fn get_leaf_serration(&self) -> f32 {

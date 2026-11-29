@@ -18,10 +18,12 @@ const BARK_SIZE: int = 256
 ## by `serration` (wild cherry). `length_m` / `width_m` set the blade aspect ratio.
 static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, length_m: float = 0.10,
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
-		droop: float = 0.15) -> ImageTexture:
+		droop: float = 0.15, palmate: bool = false) -> ImageTexture:
 	var n: int = LEAF_SIZE
 	var cfg: Dictionary = {"lobed": lobes > 0, "serr": serration, "half_w": 0.34, "bend": 0.0, "veins": 5.0,
-		"pet": clampf(petiole, 0.02, 0.6)}
+		"pet": clampf(petiole, 0.02, 0.6), "palmate": palmate and lobes > 0, "nlobes": maxi(lobes, 3)}
+	if palmate and lobes > 0:
+		cfg["half_w"] = 0.5
 	if lobes <= 0:
 		cfg["half_w"] = clampf(0.6 * width_m / maxf(length_m, 0.01), 0.18, 0.40)
 		cfg["veins"] = 8.0
@@ -208,7 +210,18 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 			else:
 				var tb: float = t
 				var hw: float
-				if lobed:
+				if bool(cfg.get("palmate", false)):
+					# Palmately lobed (grapevine, currants): lobes radiating from the base of the blade, a sinus at the
+					# petiole; polar outline around a point 40 % up the blade.
+					var q2: Vector2 = Vector2(s, tb - 0.4)
+					var rho: float = q2.length()
+					var phi: float = atan2(q2.x, q2.y)
+					var nl2: float = float(cfg["nlobes"])
+					var rr: float = 0.42 * (0.62 + 0.38 * pow(absf(cos(0.5 * nl2 * phi)), 0.7)) * (1.0 - 0.55 * pow(absf(phi) / PI, 6.0))
+					var saw2: float = absf(fposmod(phi * 9.0, 1.0) - 0.5) * 2.0
+					rr *= 1.0 - serr * 0.05 * (1.0 - saw2)
+					hw = rr - rho + absf(s)
+				elif lobed:
 					var env: float = sin(PI * pow(tb, 1.35))
 					var lobe: float = 0.52 + 0.48 * pow(absf(sin(PI * (4.6 * tb + 0.35))), 0.55)
 					hw = half_w * pow(env, 0.85) * lobe

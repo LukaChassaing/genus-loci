@@ -284,17 +284,18 @@ func _apply_species_look() -> void:
 	var fis: float = sim.get_bark_fissures()
 	var lent: float = sim.get_bark_lenticels()
 	var lobes: int = sim.get_leaf_lobes()
+	var palmate: bool = sim.get_leaf_palmate()
 	var serr: float = sim.get_leaf_serration()
 	var arr: Vector4 = sim.get_leaf_arrangement()  # leaves per shoot, tip bunching, petiole ratio, droop
 	var leaf_type: int = sim.get_leaf_type()  # 0 broad, 1 needle, 2 scale
 	var fruit_kind: int = sim.get_fruit_kind()
 	if fruit_kind == 0 and sim.get_fruit_cluster_cm() >= 5.0:
 		fruit_kind = 100  # large fleshy fruit (apple, pear): one fruit per card
-	var key: String = "%d|%.2f|%.2f|%.2f|%.3f|%.3f|%s|%d|%.1f" % [lobes, serr, fis, lent, sim.get_leaf_length_m(),
-		sim.get_leaf_width_m(), arr, leaf_type, sim.get_leaf_cluster_size()]
+	var key: String = "%d|%.2f|%.2f|%.2f|%.3f|%.3f|%s|%d|%.1f|%s" % [lobes, serr, fis, lent, sim.get_leaf_length_m(),
+		sim.get_leaf_width_m(), arr, leaf_type, sim.get_leaf_cluster_size(), palmate]
 	if not _tex_cache.has(key):
 		var t0: int = Time.get_ticks_msec()
-		var oak_leaf_look: bool = lobes > 0 and arr.is_equal_approx(Vector4(7.0, 0.75, 0.06, 0.15))
+		var oak_leaf_look: bool = lobes > 0 and not palmate and arr.is_equal_approx(Vector4(7.0, 0.75, 0.06, 0.15))
 		if oak_leaf_look and absf(fis - 0.85) < 0.01 and lent < 0.01 and leaf_type == 0:
 			_tex_cache[key] = {"leaf": _oak_leaf, "bark": _oak_bark}  # the startup oak textures
 		elif leaf_type != 0:
@@ -307,7 +308,7 @@ func _apply_species_look() -> void:
 		else:
 			_tex_cache[key] = {
 			"leaf": ProcTextures.make_leaf_cluster_texture(lobes, serr, sim.get_leaf_length_m(), sim.get_leaf_width_m(),
-				arr.x, arr.y, arr.z, arr.w),
+				arr.x, arr.y, arr.z, arr.w, palmate),
 			"bark": ProcTextures.make_bark_textures(fis, lent),
 			}
 		print("[dendro] species textures generated in %d ms" % (Time.get_ticks_msec() - t0))

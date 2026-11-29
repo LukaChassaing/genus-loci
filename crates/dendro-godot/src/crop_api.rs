@@ -125,6 +125,17 @@ impl TreeSim {
         d.set("underground", p.underground);
         d.set("leaf_color", color(p.leaf_color));
         d.set("ripe_color", color(p.colour_at(1.0)));
+        d.set(
+            "leaf_kind",
+            match p.leaf_kind {
+                dendro_core::LeafKind::Simple => "simple",
+                dendro_core::LeafKind::Lobed => "lobed",
+                dendro_core::LeafKind::Pinnate => "pinnate",
+                dendro_core::LeafKind::Trifoliate => "trifoliate",
+                dendro_core::LeafKind::Strap => "strap",
+                dendro_core::LeafKind::Feathery => "feathery",
+            },
+        );
         if let Some(c) = &g.crop {
             d.set("habit", habit_name(c.habit));
             d.set("organ", organ_name(c.harvest.organ));

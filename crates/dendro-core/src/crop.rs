@@ -470,6 +470,24 @@ pub enum ProduceSurface {
     Achenes,
 }
 
+/// Leaf form of the plants of a bed (drawing only).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LeafKind {
+    /// Undivided blade (lettuce, spinach, pepper, basil).
+    #[default]
+    Simple,
+    /// Palmately lobed (cucurbits, cabbage, radish, turnip).
+    Lobed,
+    /// Pinnate, leaflets on a rachis (tomato, potato, pea, faba bean).
+    Pinnate,
+    /// Three leaflets (bean).
+    Trifoliate,
+    /// Long narrow strap or tube (leek, onion, garlic).
+    Strap,
+    /// Finely divided (carrot, parsley).
+    Feathery,
+}
+
 /// How a fruit or vegetable is drawn (genome block `produce`, read by the
 /// front end only; conception §5.2 and §6.1). Neutral default: nothing
 /// drawn.
@@ -489,6 +507,8 @@ pub struct ProduceTraits {
     /// Organs per plant drawn (tubers per plant, fruits of a cluster):
     /// drawing only (no published count was read: estimated).
     pub per_plant: f32,
+    /// Leaf form of the plants (drawing).
+    pub leaf_kind: LeafKind,
 }
 
 impl Default for ProduceTraits {
@@ -501,6 +521,7 @@ impl Default for ProduceTraits {
             underground: false,
             leaf_color: [0.25, 0.45, 0.18],
             per_plant: 1.0,
+            leaf_kind: LeafKind::Simple,
         }
     }
 }
@@ -1470,21 +1491,38 @@ pub fn produce_instances(bed: &BedState, g: &Genome, seed: u64, plants: &[PlantI
             let whole = per_plant.floor() as usize + (rng::unit(rng::hash(seed, S_FRUIT, key, ci as u64)) < per_plant.fract()) as usize;
             let m = (f.age / dur).clamp(0.0, 1.0);
             let scale = (f.mass / ft.mass_g.max(1e-3)).clamp(0.02, 1.0).dpowf(1.0 / 3.0);
+            let n_coh = c.fruits.len().max(1) as f32;
             for (pi, pl) in plants.iter().enumerate() {
+                // One truss (cluster) per cohort and plant: on a staked or
+                // climbing stem the oldest trusses are the lowest (they
+                // develop upwards); on a bush the fruits hang under the
+                // leaves near the base; a trailing plant lays them on the
+                // ground along its runners.
+                let ht = rng::hash(seed, S_FRUIT, key ^ ((ci as u64) << 32), pi as u64);
                 for k in 0..whole.min(12) {
+                    // At most six fruits per truss; a cohort spans several
+                    // trusses one above the other, at alternate sides.
+                    let tr = (k / 6) as f32;
+                    let truss_a = (ci as f32 * 2.0 + tr) * 2.4 + rng::unit(ht) * 0.6;
+                    let truss_y = pl.height_m * (0.15 + 0.65 * (ci as f32 + tr * 0.5) / (n_coh + 0.5)).min(0.85 * pl.height_m.max(0.1));
                     if out.len() >= max {
                         return out;
                     }
                     let h = rng::hash(seed, S_FRUIT, key ^ ((ci as u64) << 32), (pi * 16 + k) as u64);
-                    let a = rng::unit(h) * std::f32::consts::TAU;
-                    let rr = pl.radius_m * (0.3 + 0.6 * rng::unit(rng::mix(h)));
-                    let y = match t.habit {
-                        CropHabit::Trailing | CropHabit::Bush => 0.5 * dia_full * scale,
-                        _ => pl.height_m * (0.2 + 0.6 * rng::unit(rng::mix(h ^ 9))),
+                    let (a, rr, y) = match t.habit {
+                        CropHabit::Trailing => (rng::unit(h) * std::f32::consts::TAU, pl.radius_m * (0.35 + 0.55 * rng::unit(rng::mix(h))), 0.5 * dia_full * scale),
+                        CropHabit::Bush => (rng::unit(h) * std::f32::consts::TAU, pl.radius_m * (0.15 + 0.35 * rng::unit(rng::mix(h))), (0.5 * dia_full * scale).max(0.15 * pl.height_m)),
+                        _ => {
+                            // A hanging truss: the fruits around a point 8-14 cm
+                            // from the stem, the lower ones further down.
+                            let j = rng::unit(rng::mix(h)) - 0.5;
+                            let kk = (k % 6) as f32;
+                            (truss_a + 0.6 * j, 0.08 + 0.06 * rng::unit(rng::mix(h ^ 7)), truss_y - 0.035 * kk - 0.03 * rng::unit(rng::mix(h ^ 11)))
+                        }
                     };
                     let v = 0.9 + 0.2 * rng::unit(rng::mix(h ^ 3));
                     out.push(ProduceInstance {
-                        pos: [pl.x + rr * a.dcos(), y, pl.z + rr * a.dsin()],
+                        pos: [pl.x + rr * a.dcos(), y.max(0.5 * dia_full * scale), pl.z + rr * a.dsin()],
                         length_m: len_full * scale * v,
                         diameter_m: dia_full * scale * v,
                         maturity: m,
@@ -1507,7 +1545,7 @@ pub fn produce_instances(bed: &BedState, g: &Genome, seed: u64, plants: &[PlantI
     let n_per = p.per_plant.max(1.0);
     // Full-size mass of one organ: a solid of the drawn size at the
     // density of water (drawing only).
-    let full_g = 1000.0 * 1.0e6 * std::f32::consts::FRAC_PI_6 * len_full * dia_full * dia_full / 1.0e6;
+    let full_g = 1.0e6 * std::f32::consts::FRAC_PI_6 * len_full * dia_full * dia_full;
     let ripe = c.mat_day.is_some();
     for (pi, pl) in plants.iter().enumerate() {
         for k in 0..(n_per as usize).min(20) {

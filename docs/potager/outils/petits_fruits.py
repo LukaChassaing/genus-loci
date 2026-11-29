@@ -57,7 +57,7 @@ S["fragaria_ananassa"] = dict(
     vern=dict(tfroid_c=V(3.0, "[stics_tfroid]"), ampfroid_c=V(4.0, "[stics_tfroid] (ampfroid 4 °C)"), jvc_days=V(30.0, "[stics_jvc]")),
     blocks=dict(
         architecture=dict(hydraulic_path_max_m=V(0.25, "calib : hauteur du couvert 0,2 m [fao56_height] (0,4 m dans STICS [stics_hautmax])"),
-                          max_shoot_length_m=V(0.15, "estimé : hampes et pétioles courts"), internode_length_m=V(0.01, EST),
+                          max_shoot_length_m=V(0.25, "estimé : hampes et pétioles"), internode_length_m=V(0.05, "calib : hauteur du couvert 0,2 m [fao56_height]"),
                           max_order=V(3, EST), gravitropism=V(0.2, EST), sag_coefficient=V(2.0, EST)),
         leaf=dict(length_cm=V(7.0, "estimé : foliole et pétiole d'une feuille trifoliée"), width_cm=V(6.0, EST), lobes=V(0, EST), serration=V(0.8, "feuilles dentées (description, conception §7.1)"),
                   deciduous=V("false", "estimé : rosette en partie persistante en hiver"), leaf_longevity_years=V(1.5, EST)),
@@ -71,9 +71,10 @@ S["fragaria_ananassa"] = dict(
                           fruit_kind=V("Fleshy", "faux-fruit charnu (réceptacle), akènes en surface"), fruit_overwinter=V(0.0, "pas de fruit en hiver")),
         pruning=dict(typical_lifespan_years=V(4.0, "estimé : une plantation est renouvelée tous les 3-4 ans (durée du banc, pas une longévité)")),
         habit=dict(max_stems=V(6, "estimé : couronnes de la touffe"), basal_shoot_rate=V(0.5, EST), basal_shoot_vigour=V(1.0, EST),
-                   sucker_rate=V(1.5, "estimé : stolons par an [bbch_stolons] (aucun nombre lu)"), sucker_distance_m=V(0.35, "estimé : longueur d'un stolon"),
+                   sucker_rate=V(4.0, "estimé : stolons par an [bbch_stolons] (aucun nombre lu)"), sucker_distance_m=V(0.35, "estimé : longueur d'un stolon"),
+                   runners=V("true", "stolons aériens qui s'enracinent : plantes filles [bbch_stolons]"),
                    secondary_growth=V("false", "herbacée"), cane_arch_deg=V(0.0, EST), stem_angle_deg=V(55.0, "estimé : pétioles étalés en rosette")),
-        perennation=dict(perennating_bud_height_m=V("Some(0.0)", "couronne au ras du sol (hémicryptophyte)"), rosette_internode_factor=V(0.2, "rosette (forme F)"), stem_lifespan_years=V(3.0, EST)),
+        perennation=dict(rosette_internode_factor=V(0.6, "calib : rosette (forme F) assez haute pour un couvert de 0,2 m [fao56_height] ; couronne persistante : la mort hivernale des feuilles n'est pas simulée, pour garder stolons et plantes filles (simplification)"), stem_lifespan_years=V(3.0, EST)),
         floral=dict(inflorescence=V("Corymb", "cyme de fleurs blanches (description, conception §7.1)"), flowers_per_node=V(5.0, EST), flower_position=V("TerminalOnCurrentShoot", "hampe de l'année"),
                     petal_count=V(5, "cinq pétales (conception §7.1)"), flower_size_cm=V(2.5, EST), flower_color_secondary=V("Some((0.98, 0.85, 0.20))", "cœur jaune (conception §7.1)"),
                     fruit_size_cm=V(3.0, "estimé : fraise de 3 cm"), fruit_elongation=V(1.25, "fraise conique (conception §7.1)"), sepals_on_fruit=V(1.0, "calice vert persistant"), fruit_pendent=V(0.8, EST),
@@ -112,7 +113,7 @@ S["rubus_fruticosus"] = dict(
     head="Agrégat de microespèces ; tiges bisannuelles [frwiki_cane_cycle] de 3-4 m, dressées puis arquées [frwiki_cane_length], qui marcottent [dewiki_clonal].",
     blocks=dict(
         architecture=dict(hydraulic_path_max_m=V(3.5, "calib : tiges de 3-4 m [frwiki_cane_length]"), max_shoot_length_m=V(2.5, EST)),
-        leaf=dict(length_cm=V(10.0, "estimé : feuille palmée à 3-5 folioles (conception §7.1)"), width_cm=V(9.0, EST), deciduous=V("false", "estimé : semi-persistant")),
+        leaf=dict(length_cm=V(10.0, "estimé : feuille palmée à 3-5 folioles (conception §7.1)"), width_cm=V(9.0, EST), deciduous=V("false", "estimé : semi-persistant"), leaf_longevity_years=V(1.5, EST)),
         roots=dict(max_depth_m=V(0.9, "[fao56_root_depth] conv: milieu de 0,6-1,2 m")),
         reproduction=dict(first_flowering_age_years=V(1.0, "les tiges fleurissent leur 2e année"), min_wood_age_years=V(1, "fruits sur les tiges de 2e année [frwiki_cane_cycle]"),
                           flower_color=V("(0.97, 0.90, 0.92)", "fleurs blanches à rose pâle (conception §7.1)"), fruit_ripening_days=V(55.0, EST),
@@ -137,7 +138,8 @@ RIBES_COMMON = dict(
     pruning=dict(typical_lifespan_years=V(20.0, "estimé : durée du banc, pas une longévité")),
     habit=dict(max_stems=V(10, EST), basal_shoot_rate=V(0.5, EST), basal_shoot_vigour=V(1.8, EST), sucker_rate=V(0.0, "ne drageonne pas (estimé)"), cane_arch_deg=V(30.0, EST), stem_angle_deg=V(20.0, EST)),
     perennation=dict(stem_lifespan_years=V(6.0, "estimé : renouvellement des vieilles tiges")),
-    leaf=dict(length_cm=V(6.0, "feuilles lobées « en feuille d'érable » (conception §7.1) ; taille estimée"), width_cm=V(6.5, EST), lobes=V(5, "feuille lobée"), serration=V(0.6, EST)),
+    leaf=dict(length_cm=V(6.0, "feuilles lobées « en feuille d'érable » (conception §7.1) ; taille estimée"), width_cm=V(6.5, EST), lobes=V(5, "feuille lobée"), serration=V(0.6, EST),
+              palmate=V("true", "lobes palmés « en feuille d'érable » (conception §7.1)")),
 )
 
 S["ribes_rubrum"] = dict(
@@ -177,7 +179,8 @@ S["vitis_vinifera"] = dict(
     blocks=dict(
         architecture=dict(hydraulic_path_max_m=V(4.0, "calib : hauteur palissée 1,5-2 m [fao56_height]"), max_shoot_length_m=V(1.5, "estimé : sarments de l'année"), internode_length_m=V(0.08, EST),
                           max_order=V(4, EST), apical_dominance_young=V(0.6, EST)),
-        leaf=dict(length_cm=V(14.0, "feuille palmatilobée dentée (conception §7.1) ; taille estimée"), width_cm=V(14.0, EST), lobes=V(5, "feuille à 5 lobes"), serration=V(0.7, EST)),
+        leaf=dict(length_cm=V(14.0, "feuille palmatilobée dentée (conception §7.1) ; taille estimée"), width_cm=V(14.0, EST), lobes=V(5, "feuille à 5 lobes"), serration=V(0.7, EST),
+                  palmate=V("true", "lobes palmés (conception §7.1)")),
         phenology=dict(gdd_base_c=V(10.0, "[stics_tdmin]"), gdd_budburst=V(80.0, "estimé : débourrement d'avril"), leaf_expansion_gdd=V(280.0, "[stics_lev_flo_cultivars] conv: milieu de 254-306 °C·j (débourrement-floraison)")),
         wood=dict(density_kg_m3=V(600.0, PROXY)),
         roots=dict(max_depth_m=V(1.5, "[fao56_root_depth] conv: milieu de 1-2 m (2-5 m selon [frwiki_root_depth])"), lateral_spread=V(2.0, EST)),

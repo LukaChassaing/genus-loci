@@ -52,6 +52,7 @@
         colour_ramp: [(0.0, (0.95, 0.93, 0.82)), (1.0, (0.92, 0.88, 0.7))],
         leaf_color: (0.3, 0.5, 0.22),
         per_plant: 1.0,
+        leaf_kind: Pinnate,
         underground: true,
     ),
 )

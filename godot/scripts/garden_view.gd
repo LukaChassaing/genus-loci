@@ -32,6 +32,7 @@ var _stake_mi: MultiMeshInstance3D
 var _produce_mi: MultiMeshInstance3D
 var _root_mi: MultiMeshInstance3D
 var _nodule_mi: MultiMeshInstance3D
+var _stolon_mi: MultiMeshInstance3D
 var _soil_mi: MeshInstance3D
 var _edge_mi: MeshInstance3D
 var _mulch_mi: MeshInstance3D
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_produce_mi = _mmi("produce", true)
 	_root_mi = _mmi("roots", false)
 	_nodule_mi = _mmi("nodules", false)
+	_stolon_mi = _mmi("stolons", false)
 	_soil_mi = MeshInstance3D.new()
 	_soil_mi.name = "bed_soil"
 	add_child(_soil_mi)
@@ -83,6 +85,10 @@ func _process(_delta: float) -> void:
 		visible = false
 		return
 	refresh()
+	# Sol transparent (coupe, calque Sol) : la terre de la planche s'efface aussi, on voit les organes souterrains.
+	var soil: Object = host.get("soil")
+	if soil != null and _soil_mi != null:
+		_soil_mi.visible = float(soil.get("opacity")) > 0.5 and OS.get_environment("DENDRO_CAM") != "bedcut"
 
 
 ## Met à jour la planche si l'espèce ou l'état a changé (chaque image ; appelé aussi par l'auto-test).
@@ -112,7 +118,7 @@ func refresh(force: bool = false) -> void:
 
 
 func _clear() -> void:
-	for mi: MultiMeshInstance3D in [_plant_mi, _stake_mi, _produce_mi, _root_mi, _nodule_mi]:
+	for mi: MultiMeshInstance3D in [_plant_mi, _stake_mi, _produce_mi, _root_mi, _nodule_mi, _stolon_mi]:
 		mi.multimesh.instance_count = 0
 	counts = Vector3i.ZERO
 
@@ -136,7 +142,12 @@ func _fill(sim: Object) -> void:
 	sm.instance_count = n if staked else 0
 	var rm: MultiMesh = _root_mi.multimesh
 	rm.instance_count = 0
-	rm.instance_count = n
+	# Racines : un éventail par plante, au plus une quarantaine (planches denses) ; aucun pour une racine charnue
+	# (le pivot est l'organe dessiné).
+	var taproot: bool = String(_traits.get("shape", "")) == "taproot"
+	var root_step: int = maxi(1, int(ceil(float(n) / 40.0)))
+	var n_roots: int = 0 if taproot else (n + root_step - 1) / root_step
+	rm.instance_count = n_roots
 	var depth: float = float(info.get("root_depth_m", 0.0))
 	var nod: int = int(info.get("nodules", 0))
 	var km: MultiMesh = _nodule_mi.multimesh
@@ -166,8 +177,9 @@ func _fill(sim: Object) -> void:
 				sh = maxf(sh, 2.0)
 			sm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(1.0, sh, 1.0)), Vector3(x + 0.05, 0.0, z)))
 			sm.set_instance_color(i, Color(0.55, 0.42, 0.28))
-		rm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw * 1.7).scaled(Vector3(maxf(r * 0.6, 0.04), maxf(depth, 0.03), maxf(r * 0.6, 0.04))), Vector3(x, 0.0, z)))
-		rm.set_instance_color(i, ROOT_COLOR)
+		if not taproot and i % root_step == 0 and i / root_step < n_roots:
+			rm.set_instance_transform(i / root_step, Transform3D(Basis(Vector3.UP, yaw * 1.7).scaled(Vector3(maxf(r * 0.6, 0.04), maxf(depth, 0.03), maxf(r * 0.6, 0.04))), Vector3(x, 0.0, z)))
+			rm.set_instance_color(i / root_step, ROOT_COLOR)
 		# Nodosités : petites sphères roses le long des racines (positions fixes par plante).
 		for k: int in nod:
 			var a: float = float((i * 37 + k * 101) % 360) * PI / 180.0
@@ -192,10 +204,30 @@ func _fill(sim: Object) -> void:
 		var b: Basis = Basis(Vector3.UP, yaw2) * Basis(Vector3.RIGHT, tilt)
 		pm.set_instance_transform(i, Transform3D(b.scaled(Vector3(dia, length, dia)), p))
 		pm.set_instance_color(i, Color(pr[o + 6], pr[o + 7], pr[o + 8]))
+	# Stolons : un tubercule est relié au pied le plus proche par un stolon (tige souterraine).
+	var stol: MultiMesh = _stolon_mi.multimesh
+	stol.instance_count = 0
+	if String(_traits.get("shape", "")) == "tuber" and n > 0:
+		stol.instance_count = m
+		for i: int in m:
+			var o: int = i * PRODUCE_STRIDE
+			var tp: Vector3 = Vector3(pr[o], pr[o + 1], pr[o + 2])
+			var best: Vector3 = Vector3(pl[0], -0.04, pl[1])
+			for j: int in n:
+				var q: Vector3 = Vector3(pl[j * PLANT_STRIDE], -0.04, pl[j * PLANT_STRIDE + 1])
+				if q.distance_squared_to(tp) < best.distance_squared_to(tp):
+					best = q
+			var dv: Vector3 = tp - best
+			var len: float = maxf(dv.length(), 0.01)
+			var yb: Vector3 = dv / len
+			var xb: Vector3 = yb.cross(Vector3.FORWARD if absf(yb.z) < 0.9 else Vector3.RIGHT).normalized()
+			var zb: Vector3 = xb.cross(yb)
+			stol.set_instance_transform(i, Transform3D(Basis(xb, yb * len, zb), best))
+			stol.set_instance_color(i, Color(0.88, 0.84, 0.72))
 	counts = Vector3i(n, m, k_nod)
 	_mulch_mi.visible = float(info.get("mulch", 0.0)) > 0.05
 	var aabb: AABB = AABB(Vector3(-1.0, -1.6, -1.6), Vector3(2.0, 4.0, 3.2))
-	for mi: MultiMeshInstance3D in [_plant_mi, _stake_mi, _produce_mi, _root_mi, _nodule_mi]:
+	for mi: MultiMeshInstance3D in [_plant_mi, _stake_mi, _produce_mi, _root_mi, _nodule_mi, _stolon_mi]:
 		mi.custom_aabb = aabb
 	var cam_env: String = OS.get_environment("DENDRO_CAM")
 	if cam_env in ["bed", "bedcut", "produce"]:
@@ -212,12 +244,13 @@ func _aim(mode: String, pr: PackedFloat32Array, m: int) -> void:
 	cam.set("use_override", true)
 	if mode == "bed":
 		cam.set("override_point", Vector3(0.0, clampf(0.35 * h, 0.08, 0.6), 0.0))
-		cam.set("override_dist", float(d) if d != "" else clampf(2.2 + h, 2.4, 4.5))
-		cam.call("set_angles", 0.55, 0.42)
+		cam.set("override_dist", float(d) if d != "" else clampf(2.6 + 1.2 * h, 2.9, 5.0))
+		cam.call("set_angles", 0.55, 0.30)
 	elif mode == "bedcut":
+		# Face au coin découpé du bloc de sol (OrbitCamera.wedge_dir), un peu au-dessus du sol.
 		cam.set("override_point", Vector3(0.0, -0.12, 0.0))
-		cam.set("override_dist", float(d) if d != "" else 1.9)
-		cam.call("set_angles", 0.35, 0.12)
+		cam.set("override_dist", float(d) if d != "" else 2.3)
+		cam.call("set_angles", float(cam.get("wedge_dir")), 0.32)
 	else:
 		# Un organe mûr (ou le plus mûr) au bord de la planche, pas sous terre.
 		var best: int = -1
@@ -242,7 +275,7 @@ func _aim(mode: String, pr: PackedFloat32Array, m: int) -> void:
 func _build_templates() -> void:
 	builds += 1
 	var habit: String = String(_traits.get("habit", "upright"))
-	_plant_mi.multimesh.mesh = _plant_mesh(habit)
+	_plant_mi.multimesh.mesh = _plant_mesh(habit, String(_traits.get("leaf_kind", "simple")))
 	_plant_mi.material_override = _vc_material(0.85, true)
 	_stake_mi.multimesh.mesh = _cylinder(0.008, 1.0, 5, Color(0.55, 0.42, 0.28))
 	_stake_mi.material_override = _vc_material(0.9, false)
@@ -254,6 +287,8 @@ func _build_templates() -> void:
 	_root_mi.material_override = _vc_material(0.95, false)
 	_nodule_mi.multimesh.mesh = _sphere(6, 4)
 	_nodule_mi.material_override = _vc_material(0.6, false)
+	_stolon_mi.multimesh.mesh = _cylinder(0.004, 1.0, 4, Color(1, 1, 1))
+	_stolon_mi.material_override = _vc_material(0.9, false)
 	var w: float = float(_traits.get("bed_width_m", 1.2))
 	var l: float = float(_traits.get("bed_length_m", 2.4))
 	var soil_box: BoxMesh = BoxMesh.new()
@@ -279,63 +314,140 @@ func _build_templates() -> void:
 	_mulch_mi.material_override = mm2
 
 
+## Stade de la culture en place pour la barre du haut (traduction du code BBCH du cœur, `crop::bbch`).
+static func stage_text(info: Dictionary, organ: String = "") -> String:
+	if not info.has("bbch"):
+		return "planche vide"
+	var b: int = int(info["bbch"])
+	if b >= 41 and b <= 48:
+		return {"head": "pommaison", "leaves": "feuillage, cueillette", "root": "racine en formation", "tuber": "tubérisation",
+			"bulb": "bulbaison", "shank": "fût en formation"}.get(organ, "organe récolté en formation")
+	if b < 9:
+		return "semis, en germination"
+	if b < 20:
+		return "levée, jeunes feuilles"
+	if b < 40:
+		return "feuillage"
+	if b < 49:
+		return "organe récolté en formation"
+	if b == 49:
+		return "à récolter"
+	if b < 60:
+		return "montée en graine"
+	if b < 70:
+		return "floraison"
+	if b < 89:
+		return "gousses" if organ == "pod" else "fruits"
+	return "mûr"
+
+
 static func _vc_material(rough: float, two_sided: bool) -> StandardMaterial3D:
 	var m: StandardMaterial3D = StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
 	m.roughness = rough
 	if two_sided:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
 
 
-## Feuille : un limbe courbé (quad subdivisé) de la base `b` vers la direction `dir`, longueur `len`, largeur `wid`,
-## courbure `bend` (retombée du bout). Ajoute ses triangles à `st`.
+## Feuille : un limbe elliptique (6 segments) plié le long de la nervure, de la base `b` vers `dir`, longueur `len`,
+## largeur `wid`, retombée du bout `bend`. Ajoute ses triangles à `st`.
 static func _blade(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: float, bend: float, col: Color) -> void:
 	var side: Vector3 = dir.cross(Vector3.UP)
 	if side.length_squared() < 1e-6:
 		side = Vector3.RIGHT
 	side = side.normalized()
-	var seg: int = 4
+	var up: Vector3 = side.cross(dir).normalized()
+	if up.y < 0.0:
+		up = -up
+	var seg: int = 6
+	var prev_c: Vector3 = b
 	var prev_l: Vector3 = b
 	var prev_r: Vector3 = b
 	for s: int in range(1, seg + 1):
 		var t: float = float(s) / float(seg)
-		var w: float = wid * sin(PI * minf(t * 0.95 + 0.05, 1.0)) * 0.5
+		var w: float = wid * 0.5 * pow(sin(PI * minf(t * 0.92 + 0.08, 1.0)), 0.8)
 		var c: Vector3 = b + dir * (len * t) + Vector3.DOWN * (bend * len * t * t)
-		var lft: Vector3 = c - side * w
-		var rgt: Vector3 = c + side * w
-		var nrm: Vector3 = (dir.cross(side)).normalized()
-		if nrm.y < 0.0:
-			nrm = -nrm
-		var shade: Color = col.darkened(0.15 * (1.0 - t))
-		for v: Vector3 in [prev_l, lft, rgt, prev_l, rgt, prev_r]:
+		# Pli le long de la nervure : les bords sous la nervure.
+		var lft: Vector3 = c - side * w - up * (0.22 * w)
+		var rgt: Vector3 = c + side * w - up * (0.22 * w)
+		var shade: Color = col.darkened(0.18 * (1.0 - t))
+		var nl: Vector3 = (up + side * 0.35).normalized()
+		var nr: Vector3 = (up - side * 0.35).normalized()
+		for v: Array in [[prev_c, up], [lft, nl], [c, up], [prev_c, up], [prev_l, nl], [lft, nl],
+				[prev_c, up], [c, up], [rgt, nr], [prev_c, up], [rgt, nr], [prev_r, nr]]:
 			st.set_color(shade)
-			st.set_normal(nrm)
-			st.add_vertex(v)
+			st.set_normal(v[1])
+			st.add_vertex(v[0])
+		prev_c = c
 		prev_l = lft
 		prev_r = rgt
+
+
+## Feuille selon sa forme (`leaf_kind` du génome) : simple, lobée (palmée), pennée, trifoliée, ruban, finement divisée.
+static func _leaf(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: float, bend: float, kind: String, col: Color) -> void:
+	var side: Vector3 = dir.cross(Vector3.UP)
+	if side.length_squared() < 1e-6:
+		side = Vector3.RIGHT
+	side = side.normalized()
+	var stem_c: Color = Color(0.85, 0.9, 0.75)
+	match kind:
+		"pinnate", "feathery":
+			# Rachis et folioles opposées, la terminale au bout.
+			var pairs: int = 3 if kind == "pinnate" else 6
+			var tip: Vector3 = b + dir * len + Vector3.DOWN * (bend * len)
+			_stem(st, b, tip, 0.006, stem_c)
+			for k: int in pairs:
+				var t: float = 0.25 + 0.7 * float(k) / float(pairs)
+				var p: Vector3 = b.lerp(tip, t)
+				var ll: float = len * (0.34 if kind == "pinnate" else 0.2) * (1.1 - 0.4 * t)
+				var ww: float = wid * (0.42 if kind == "pinnate" else 0.1)
+				for sgn: float in [-1.0, 1.0]:
+					var d: Vector3 = (dir * 0.45 + side * sgn).normalized()
+					_blade(st, p, d, ll, ww, bend * 0.5, col)
+			_blade(st, tip, dir, len * (0.3 if kind == "pinnate" else 0.18), wid * (0.45 if kind == "pinnate" else 0.1), bend * 0.5, col)
+		"trifoliate":
+			var p2: Vector3 = b + dir * (len * 0.35)
+			_stem(st, b, p2, 0.006, stem_c)
+			_blade(st, p2, dir, len * 0.65, wid * 0.75, bend, col)
+			for sgn: float in [-1.0, 1.0]:
+				_blade(st, p2, (dir + side * sgn * 0.9).normalized(), len * 0.5, wid * 0.65, bend, col)
+		"lobed":
+			# Limbe palmé : cinq lobes en éventail au bout du pétiole.
+			var p3: Vector3 = b + dir * (len * 0.3)
+			_stem(st, b, p3, 0.008, stem_c)
+			for k: int in 5:
+				var a: float = (float(k) - 2.0) * 0.5
+				var d3: Vector3 = (dir * cos(a) + side * sin(a)).normalized()
+				_blade(st, p3, d3, len * (0.62 - 0.08 * absf(float(k) - 2.0)), wid * 0.5, bend, col)
+		"strap":
+			_blade(st, b, dir, len, wid * 0.25, bend, col)
+		_:
+			_blade(st, b, dir, len, wid, bend, col)
 
 
 static func _stem(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color) -> void:
 	var d: Vector3 = (b - a)
 	if d.length() < 1e-5:
 		return
-	var u: Vector3 = d.normalized().cross(Vector3.FORWARD if absf(d.normalized().y) > 0.9 else Vector3.UP).normalized()
-	var v: Vector3 = d.normalized().cross(u).normalized()
-	var k: int = 4
+	var dn: Vector3 = d.normalized()
+	var u: Vector3 = dn.cross(Vector3.FORWARD if absf(dn.y) > 0.9 else Vector3.UP).normalized()
+	var v: Vector3 = dn.cross(u).normalized()
+	var k: int = 5
 	for i: int in k:
 		var a0: float = TAU * float(i) / float(k)
 		var a1: float = TAU * float(i + 1) / float(k)
 		var o0: Vector3 = (u * cos(a0) + v * sin(a0)) * r
 		var o1: Vector3 = (u * cos(a1) + v * sin(a1)) * r
-		for p: Vector3 in [a + o0, b + o0, b + o1, a + o0, b + o1, a + o1]:
+		for p: Array in [[a + o0, o0], [b + o0, o0], [b + o1, o1], [a + o0, o0], [b + o1, o1], [a + o1, o1]]:
 			st.set_color(col)
-			st.set_normal((p - a - d.normalized() * (p - a).dot(d.normalized())).normalized())
-			st.add_vertex(p)
+			st.set_normal((p[1] as Vector3).normalized())
+			st.add_vertex(p[0])
 
 
-## Gabarit d'une plante de hauteur 1 et de rayon 1 (mis à l'échelle par instance) selon le port.
-static func _plant_mesh(habit: String) -> ArrayMesh:
+## Gabarit d'une plante de hauteur 1 et de rayon 1 (mis à l'échelle par instance) selon le port et la forme des feuilles.
+static func _plant_mesh(habit: String, kind: String = "simple") -> ArrayMesh:
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var g: Color = Color(1, 1, 1)
@@ -344,37 +456,43 @@ static func _plant_mesh(habit: String) -> ArrayMesh:
 		"rosette":
 			# Feuilles radiales en deux couronnes, les intérieures plus dressées.
 			for ring: int in 2:
-				var nl: int = 9 if ring == 0 else 6
+				var nl: int = 9 if ring == 0 else 7
 				for i: int in nl:
 					var a: float = TAU * (float(i) + 0.5 * ring) / float(nl)
-					var up: float = 0.35 if ring == 0 else 0.9
+					var up: float = 0.35 if ring == 0 else 1.1
 					var dir: Vector3 = Vector3(cos(a), up, sin(a)).normalized()
-					_blade(st, Vector3(0, 0.02, 0), dir, 1.05 if ring == 0 else 0.75, 0.55, 0.25 if ring == 0 else 0.1, g)
+					var l: float = 1.0 if ring == 0 else 0.8
+					if kind == "feathery" or kind == "pinnate":
+						dir = Vector3(0.9 * cos(a), 1.0, 0.9 * sin(a)).normalized()
+						l = 1.1 if ring == 0 else 0.9
+						if ring == 0 and i % 2 == 1:
+							continue
+					_leaf(st, Vector3(0, 0.02, 0), dir, l, 0.6 if ring == 0 else 0.45, 0.25 if ring == 0 else 0.08, kind, g)
 		"tuft":
 			for i: int in 7:
 				var a: float = TAU * float(i) / 7.0
-				var dir: Vector3 = Vector3(0.18 * cos(a), 1.0, 0.18 * sin(a)).normalized()
-				_blade(st, Vector3(0, 0.0, 0), dir, 1.0, 0.09, 0.08, g)
+				var dir: Vector3 = Vector3(0.22 * cos(a), 1.0, 0.22 * sin(a)).normalized()
+				_blade(st, Vector3(0, 0.0, 0), dir, 1.0, 0.12, 0.12 + 0.05 * float(i % 3), g)
 		"sympodial":
-			# Tige en zigzag tuteurée, feuilles composées alternes.
+			# Tige en zigzag tuteurée, une feuille composée par nœud, alternes.
 			var p: Vector3 = Vector3.ZERO
-			for s: int in 6:
-				var q: Vector3 = p + Vector3(0.08 * (1 if s % 2 == 0 else -1), 1.0 / 6.0, 0.0)
-				_stem(st, p, q, 0.012, stem_c)
+			for s: int in 9:
+				var q: Vector3 = p + Vector3(0.06 * (1 if s % 2 == 0 else -1), 1.0 / 9.0, 0.0)
+				_stem(st, p, q, 0.014, stem_c)
 				var a: float = float(s) * 2.4
-				_blade(st, q, Vector3(cos(a), 0.15, sin(a)).normalized(), 0.9, 0.5, 0.3, g)
+				_leaf(st, q, Vector3(cos(a), 0.1, sin(a)).normalized(), 1.0 - 0.04 * float(s), 0.9, 0.35, kind, g)
 				p = q
 		"twining", "tendril":
 			# Tige en hélice autour de la rame, feuilles écartées.
 			var turns: float = 3.0 if habit == "twining" else 1.5
 			var prev: Vector3 = Vector3(0.05, 0, 0)
-			for s: int in range(1, 13):
-				var t: float = float(s) / 12.0
+			for s: int in range(1, 15):
+				var t: float = float(s) / 14.0
 				var a: float = TAU * turns * t
-				var q: Vector3 = Vector3(0.05 + 0.04 * cos(a), t, 0.04 * sin(a))
-				_stem(st, prev, q, 0.008, stem_c)
+				var q: Vector3 = Vector3(0.05 + 0.05 * cos(a), t, 0.05 * sin(a))
+				_stem(st, prev, q, 0.009, stem_c)
 				if s % 2 == 0:
-					_blade(st, q, Vector3(cos(a + 1.2), 0.2, sin(a + 1.2)).normalized(), 0.6, 0.45, 0.2, g)
+					_leaf(st, q, Vector3(cos(a + 1.2), 0.15, sin(a + 1.2)).normalized(), 0.75, 0.8, 0.25, kind, g)
 				prev = q
 		"trailing":
 			# Coureurs au sol, grandes feuilles dressées sur pétioles.
@@ -384,21 +502,24 @@ static func _plant_mesh(habit: String) -> ArrayMesh:
 				_stem(st, Vector3(0, 0.02, 0), d * 1.0 + Vector3(0, 0.02, 0), 0.015, stem_c)
 				for k: int in 3:
 					var b: Vector3 = d * (0.3 + 0.3 * k) + Vector3(0, 0.02, 0)
-					_blade(st, b, (Vector3(0, 1, 0) + d * 0.3).normalized(), 0.55, 0.6, 0.35, g)
+					_leaf(st, b, (Vector3(0, 1, 0) + d * 0.5).normalized(), 0.7, 0.9, 0.3, kind, g)
 		"bush":
-			for i: int in 5:
-				var a: float = TAU * float(i) / 5.0
-				var top: Vector3 = Vector3(0.35 * cos(a), 0.75, 0.35 * sin(a))
-				_stem(st, Vector3.ZERO, top, 0.01, stem_c)
-				_blade(st, top, Vector3(cos(a), 0.35, sin(a)).normalized(), 0.75, 0.5, 0.25, g)
-				_blade(st, top * 0.6, Vector3(cos(a + 1.0), 0.2, sin(a + 1.0)).normalized(), 0.6, 0.45, 0.25, g)
+			# Touffe de tiges feuillées sur toute leur longueur.
+			for i: int in 6:
+				var a: float = TAU * float(i) / 6.0
+				var top: Vector3 = Vector3(0.4 * cos(a), 0.85, 0.4 * sin(a))
+				_stem(st, Vector3.ZERO, top, 0.012, stem_c)
+				for k: int in 3:
+					var t: float = 0.4 + 0.3 * float(k)
+					var aa: float = a + 1.1 * float(k)
+					_leaf(st, top * t, Vector3(cos(aa), 0.3, sin(aa)).normalized(), 0.7 - 0.1 * float(k), 0.75, 0.3, kind, g)
 		_:
-			# Dressé : tige centrale, feuilles alternes sur quatre niveaux.
-			_stem(st, Vector3.ZERO, Vector3(0, 1.0, 0), 0.012, stem_c)
-			for s: int in 6:
-				var t: float = 0.2 + 0.15 * float(s)
+			# Dressé : tige centrale, feuilles alternes sur six niveaux.
+			_stem(st, Vector3.ZERO, Vector3(0, 1.0, 0), 0.014, stem_c)
+			for s: int in 7:
+				var t: float = 0.15 + 0.12 * float(s)
 				var a: float = float(s) * 2.4
-				_blade(st, Vector3(0, t, 0), Vector3(cos(a), 0.3, sin(a)).normalized(), 0.8 * (1.1 - 0.5 * t), 0.4, 0.25, g)
+				_leaf(st, Vector3(0, t, 0), Vector3(cos(a), 0.3, sin(a)).normalized(), 0.85 * (1.15 - 0.5 * t), 0.7, 0.3, kind, g)
 	return st.commit()
 
 
@@ -414,10 +535,12 @@ static func _root_fan() -> ArrayMesh:
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c: Color = Color(1, 1, 1)
-	_stem(st, Vector3.ZERO, Vector3(0, -1.0, 0), 0.02, c)
-	for i: int in 5:
-		var a: float = TAU * float(i) / 5.0
-		_stem(st, Vector3(0, -0.05, 0), Vector3(cos(a), -0.7, sin(a)), 0.012, c)
+	_stem(st, Vector3.ZERO, Vector3(0, -1.0, 0), 0.012, c)
+	for i: int in 6:
+		var a: float = TAU * float(i) / 6.0
+		var mid: Vector3 = Vector3(0.55 * cos(a), -0.3, 0.55 * sin(a))
+		_stem(st, Vector3(0, -0.03, 0), mid, 0.008, c)
+		_stem(st, mid, Vector3(0.8 * cos(a + 0.3), -0.75, 0.8 * sin(a + 0.3)), 0.006, c)
 	return st.commit()
 
 
@@ -459,7 +582,7 @@ static func produce_mesh(shape: String, lobes: int = 0, seg: int = 10, rings: in
 			var rr: float = 0.35 * (1.0 - 0.7 * t)
 			_ball(st, Vector3(rr * cos(a), 0.45 - t * 0.9, rr * sin(a)), 0.16, Color(1, 1, 1))
 		return st.commit()
-	var layers: int = 3 if shape == "head" else 1
+	var layers: int = 1
 	for layer: int in layers:
 		var scale: float = 1.0 - 0.18 * float(layer)
 		var pts: Array = []
@@ -482,8 +605,11 @@ static func produce_mesh(shape: String, lobes: int = 0, seg: int = 10, rings: in
 				var p10: Vector3 = pts[j][i + 1]
 				var p01: Vector3 = pts[j + 1][i]
 				var p11: Vector3 = pts[j + 1][i + 1]
-				for p: Vector3 in [p00, p01, p11, p00, p11, p10]:
-					var n: Vector3 = Vector3(p.x, 0.0, p.z).normalized() if Vector3(p.x, 0.0, p.z).length() > 1e-4 else Vector3(0, signf(p.y), 0)
+				# Sens trigonométrique vu de l'extérieur (faces avant dehors) ; normale : direction depuis le centre,
+				# aplatie le long de l'axe pour un organe allongé.
+				for p: Vector3 in [p00, p11, p01, p00, p10, p11]:
+					var n: Vector3 = Vector3(p.x, p.y * 0.6, p.z)
+					n = n.normalized() if n.length() > 1e-5 else Vector3(0, signf(p.y), 0)
 					st.set_color(Color(1, 1, 1).darkened(0.12 * float(layer)))
 					st.set_normal(n)
 					st.add_vertex(p)

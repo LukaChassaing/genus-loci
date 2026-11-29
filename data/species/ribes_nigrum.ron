@@ -69,6 +69,7 @@
         spur_max_radius_mm: 12.0,  // proxy
         spur_min_light: 0.1,  // proxy
         colour_spread: 0.5,  // proxy
+        palmate: true,  // lobes palmés « en feuille d'érable » (conception §7.1)
     ),
     pigments: (
         chlorophyll: 1.0,  // proxy

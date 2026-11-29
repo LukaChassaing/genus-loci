@@ -69,6 +69,7 @@
         spur_max_radius_mm: 12.0,  // proxy
         spur_min_light: 0.1,  // proxy
         colour_spread: 0.5,  // proxy
+        leaf_longevity_years: 1.5,  // estimé
     ),
     pigments: (
         chlorophyll: 1.0,  // proxy

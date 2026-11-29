@@ -18,8 +18,8 @@
         lateral_competition: 1.4,  // proxy
         vigour_per_light: 6.0,  // proxy
         bud_break_threshold: 1.0,  // proxy
-        internode_length_m: 0.01,  // estimé
-        max_shoot_length_m: 0.15,  // estimé : hampes et pétioles courts
+        internode_length_m: 0.05,  // calib : hauteur du couvert 0,2 m [fao56_height]
+        max_shoot_length_m: 0.25,  // estimé : hampes et pétioles
         lateral_buds_per_shoot: 6,  // proxy
         lateral_buds_per_metamer: 0.35,  // proxy
         bud_lifetime_years: 3,  // proxy
@@ -200,16 +200,16 @@
         basal_shoot_rate: 0.5,  // estimé
         basal_shoot_vigour: 1.0,  // estimé
         basal_renewal_light: 0.35,  // proxy
-        sucker_rate: 1.5,  // estimé : stolons par an [bbch_stolons] (aucun nombre lu)
+        sucker_rate: 4.0,  // estimé : stolons par an [bbch_stolons] (aucun nombre lu)
         sucker_distance_m: 0.35,  // estimé : longueur d'un stolon
         cane_arch_deg: 0.0,  // estimé
         stem_angle_deg: 55.0,  // estimé : pétioles étalés en rosette
+        runners: true,  // stolons aériens qui s'enracinent : plantes filles [bbch_stolons]
         secondary_growth: false,  // herbacée
     ),
     perennation: (
         stem_lifespan_years: 3.0,  // estimé
-        perennating_bud_height_m: Some(0.0),  // couronne au ras du sol (hémicryptophyte)
-        rosette_internode_factor: 0.2,  // rosette (forme F)
+        rosette_internode_factor: 0.6,  // calib : rosette (forme F) assez haute pour un couvert de 0,2 m [fao56_height] ; couronne persistante : la mort hivernale des feuilles n'est pas simulée, pour garder stolons et plantes filles (simplification)
     ),
     floral: (
         inflorescence: Corymb,  // cyme de fleurs blanches (description, conception §7.1)

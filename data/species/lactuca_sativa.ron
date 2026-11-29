@@ -53,10 +53,11 @@
     )),
     produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
         shape: Head,
-        size_cm: (18.0, 22.0),
+        size_cm: (14.0, 18.0),
         surface: Smooth,
-        colour_ramp: [(0.0, (0.62, 0.8, 0.36)), (1.0, (0.46, 0.72, 0.26))],
-        leaf_color: (0.45, 0.7, 0.28),
+        colour_ramp: [(0.0, (0.55, 0.75, 0.32)), (1.0, (0.74, 0.86, 0.42))],
+        leaf_color: (0.3, 0.52, 0.18),
         per_plant: 1.0,
+        leaf_kind: Simple,
     ),
 )
