@@ -311,7 +311,27 @@ pub(crate) struct Reproduction {
     /// species that bear every year.
     pub crop: f32,
     seed: u64,
+    /// Flushes started this year (0 before the first bloom).
+    pub flush: u8,
+    /// Size of the current flush relative to a full one (1 for the first;
+    /// `rebloom_after_cut` for a rebloom after the faded spikes were cut).
+    pub flush_scale: f32,
+    /// A cut of the faded flowering shoots asked for a rebloom of this size
+    /// (applied on the next daily step); 0 = none.
+    pub pending_rebloom: f32,
+    /// Share 0..1 of a crop still hanging over winter (`fruit_overwinter`),
+    /// and its value on January 1 (it falls to 0 by `WINTER_FRUIT_END`).
+    pub winter_fruit: f32,
+    winter_fruit0: f32,
+    /// Flowering held back (vernalisation not reached, `crate::perennation`);
+    /// always false for the trees.
+    pub hold: bool,
 }
+
+/// Day of the year (0-based) by which the fruits kept over winter are gone
+/// (eaten, fallen): the end of April. Estimated: the sources only say
+/// « until spring » (`rosa_canina:dewiki_fruit_winter`).
+const WINTER_FRUIT_END: f32 = 120.0;
 
 impl Reproduction {
     pub fn new(first_age: f32, seed: u64) -> Self {
@@ -326,6 +346,25 @@ impl Reproduction {
             fruit_days: 0.0,
             frost_loss: 0.0,
             first_age,
+            flush: 0,
+            flush_scale: 1.0,
+            pending_rebloom: 0.0,
+            winter_fruit: 0.0,
+            winter_fruit0: 0.0,
+            hold: false,
+        }
+    }
+
+    /// Age (years) of first flowering of this individual.
+    pub fn first_age(&self) -> f32 {
+        self.first_age
+    }
+
+    /// Ask for a rebloom of relative size `share` (a cut of the faded
+    /// flowering shoots, `ReproductionTraits::rebloom_after_cut`).
+    pub fn request_rebloom(&mut self, share: f32) {
+        if self.mature && matches!(self.stage, ReproStage::Fruiting | ReproStage::Done) && share > 0.0 {
+            self.pending_rebloom = share.min(1.0);
         }
     }
 
@@ -333,6 +372,16 @@ impl Reproduction {
     pub fn step(&mut self, w: &Weather, doy: u32, age: f32, phen: &Phenology, g: &Genome) {
         let r = &g.reproduction;
         if doy == 0 {
+            // Fruits kept over winter (rose hips): the share still on the
+            // plant on December 31, ripe.
+            if r.fruit_overwinter > 0.0 {
+                let left = if self.stage == ReproStage::Fruiting { self.fruit_remaining(r) * self.crop * (1.0 - self.frost_loss) } else { 0.0 };
+                self.winter_fruit0 = (left * r.fruit_overwinter).clamp(0.0, 1.0);
+                self.winter_fruit = self.winter_fruit0;
+            }
+            self.flush = 0;
+            self.flush_scale = 1.0;
+            self.pending_rebloom = 0.0;
             self.stage = ReproStage::Waiting;
             let was_crop = self.mature && self.crop >= 1.0;
             self.mature = age + 0.5 >= self.first_age;
@@ -352,14 +401,43 @@ impl Reproduction {
         if phen.phase == Phase::Dormant {
             self.chill = phen.chill_days();
         }
+        if self.winter_fruit0 > 0.0 {
+            self.winter_fruit = self.winter_fruit0 * (1.0 - doy as f32 / WINTER_FRUIT_END).max(0.0);
+            if self.winter_fruit <= 0.0 {
+                self.winter_fruit0 = 0.0;
+            }
+        }
+        // Later flushes: a rebloom after a cut, or the next flush of a
+        // species flowering several times a year (`bloom_flushes_max`), once
+        // `rebloom_gap_days` have passed since the end of the last one and
+        // while the onset window is open.
+        if matches!(self.stage, ReproStage::Fruiting | ReproStage::Done) && self.mature {
+            let (_, w1, _) = r.bloom_window_doy;
+            let next = if self.pending_rebloom > 0.0 {
+                Some(std::mem::replace(&mut self.pending_rebloom, 0.0))
+            } else if self.flush < r.bloom_flushes_max && self.fruit_days >= r.rebloom_gap_days && doy < w1.max(300) {
+                Some(1.0)
+            } else {
+                None
+            };
+            if let Some(scale) = next {
+                self.stage = ReproStage::Blooming;
+                self.flush = self.flush.saturating_add(1);
+                self.flush_scale = scale;
+                self.gdd_onset = phen.gdd;
+                self.bloom = 0.0;
+                self.frost_loss = 0.0;
+            }
+        }
         match self.stage {
             ReproStage::Waiting => {
                 // Same chilling penalty (degC.day) as budburst.
                 let req = r.bloom_gdd + g.phenology.chill_penalty_gdd(self.chill);
                 // Onset window (genome; default 40..200, forced on day 170).
                 let (w0, w1, wf) = r.bloom_window_doy;
-                if self.mature && (((w0..w1).contains(&doy) && phen.gdd >= req) || doy == wf) {
+                if self.mature && !self.hold && (((w0..w1).contains(&doy) && phen.gdd >= req) || doy == wf) {
                     self.stage = ReproStage::Blooming;
+                    self.flush = 1;
                     self.gdd_onset = phen.gdd;
                     self.bloom = 0.0;
                 }
@@ -397,7 +475,7 @@ impl Reproduction {
             return 0.0;
         }
         let b = self.bloom;
-        smoothstep(b / 0.3) * (1.0 - smoothstep((b - 0.55) / 0.45)) * self.crop
+        smoothstep(b / 0.3) * (1.0 - smoothstep((b - 0.55) / 0.45)) * self.crop * self.flush_scale
     }
 
     /// Fruit presence 0..1 (swelling, then removal), before frost loss and

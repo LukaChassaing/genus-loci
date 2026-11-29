@@ -7,7 +7,8 @@
 
 use crate::fmath::DMath;
 pub use crate::form::{
-    FloralTraits, FlowerPosition, FloweringSequence, HabitTraits, Inflorescence, LifeCycle, PerennationTraits, StemSection, Symmetry,
+    FloralTraits, FlowerPosition, FloweringSequence, GrowthForm, HabitTraits, Inflorescence, LifeCycle, PerennationTraits, StemSection, Symmetry,
+    VernalisationTraits,
 };
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -121,6 +122,14 @@ pub struct Genome {
     /// [`FloralTraits`]). Neutral default: the former blossom cards.
     #[serde(default, skip_serializing_if = "FloralTraits::is_neutral")]
     pub floral: FloralTraits,
+    /// Vernalisation requirement before flowering (STICS form, common block
+    /// with the vegetable-garden arc; see [`VernalisationTraits`]). `None`:
+    /// no requirement (every tree).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vernalisation: Option<VernalisationTraits>,
+    /// Growth form label (A-E, later F-I; see [`GrowthForm`]). No effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub growth_form: Option<GrowthForm>,
 }
 
 /// Above-ground architecture (bud/shoot model, after Palubicki et al. 2009,

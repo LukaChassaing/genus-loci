@@ -135,9 +135,6 @@ pub struct PerennationTraits {
     /// Internode factor of the rosette before bolting (1 = no rosette,
     /// default; ~0.05 = leaves pressed to the ground).
     pub rosette_internode_factor: f32,
-    /// Chill days (<= `phenology.chill_temp_max_c`) needed before the
-    /// flowering stem bolts (vernalisation). 0 = none.
-    pub bolting_chill_days: f32,
     /// Mean lifespan (years) of one stem of a multi-stemmed genet; past it
     /// the stem dies (stochastic, `crate::stems`). 0 = no age limit
     /// (default; stems die of shade and of the carbon balance only).
@@ -153,7 +150,6 @@ impl Default for PerennationTraits {
             life_cycle: LifeCycle::Polycarpic,
             perennating_bud_height_m: None,
             rosette_internode_factor: 1.0,
-            bolting_chill_days: 0.0,
             stem_lifespan_years: 0.0,
             stems_die_after_fruiting: false,
         }
@@ -171,7 +167,7 @@ impl PerennationTraits {
     }
     /// Code of `crate::perennation` has something to do.
     pub fn active(&self) -> bool {
-        self.life_cycle != LifeCycle::Polycarpic || self.perennating_bud_height_m.is_some() || self.rosette() || self.bolting_chill_days > 0.0
+        self.life_cycle != LifeCycle::Polycarpic || self.perennating_bud_height_m.is_some() || self.rosette() || self.stem_lifespan_years > 0.0 || self.stems_die_after_fruiting
     }
 }
 
@@ -342,5 +338,85 @@ impl FloralTraits {
     /// instead of the blossom cards.
     pub fn architectural(&self) -> bool {
         self.inflorescence != Inflorescence::Cluster
+    }
+}
+
+/// Vernalisation, in the form of STICS (Beaudoin et al. 2023, *STICS
+/// soil-crop model*, Quae, Eq. 3.4, read by the vegetable-garden arc,
+/// docs/potager/conception.md §3.3): a day of mean temperature `T` is worth
+/// `jvi = max(1 - ((tfroid - T) / ampfroid)^2, 0)` vernalising days; the
+/// sum since germination gives `rfv = (sum - jvcmini) / (jvc - jvcmini)`,
+/// bounded to 0..1. Common block of the two arcs: it replaces the
+/// `bolting_chill_days` proposed in docs/fleurs/conception.md §4.2. Here a
+/// plant that needs vernalisation flowers only once `rfv` reaches 1 (clary
+/// sage; later cabbages and leeks). `None` (default) = no requirement.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct VernalisationTraits {
+    /// Optimal vernalising temperature (degC).
+    pub tfroid_c: f32,
+    /// Half-width of the vernalising range (degC).
+    pub ampfroid_c: f32,
+    /// Vernalising days needed (`jvc`).
+    pub jvc_days: f32,
+    /// Vernalising days below which nothing happens (`jvcmini`).
+    #[serde(default)]
+    pub jvcmini_days: f32,
+}
+
+impl VernalisationTraits {
+    /// Vernalising value of a day of mean temperature `t` (STICS Eq. 3.4).
+    pub fn day_value(&self, t: f32) -> f32 {
+        let x = (self.tfroid_c - t) / self.ampfroid_c.max(1e-3);
+        (1.0 - x * x).max(0.0)
+    }
+    /// Vernalisation progress `rfv` (0..1) after `sum` vernalising days.
+    pub fn progress(&self, sum: f32) -> f32 {
+        if self.jvc_days <= 0.0 {
+            return 1.0;
+        }
+        ((sum - self.jvcmini_days) / (self.jvc_days - self.jvcmini_days).max(1e-3)).clamp(0.0, 1.0)
+    }
+}
+
+/// Growth form of the species: a **label** (docs/fleurs/conception.md §2.3,
+/// forms A-E; docs/potager/conception.md §2 and §9.2 add F-I). No code
+/// reads it: a form is only a combination of traits. Non-exhaustive, so the
+/// forms of the vegetable-garden arc can be added without breaking any
+/// species file or caller.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GrowthForm {
+    /// A. Basitonic multi-stemmed shrub.
+    BasitonicShrub,
+    /// B. Sub-shrub (chamaephyte).
+    SubShrub,
+    /// C. Herbaceous perennial (hemicryptophyte).
+    HerbaceousPerennial,
+    /// D. Biennial, monocarpic or annual herb.
+    MonocarpicHerb,
+    /// E. Scrambler or climber without support.
+    Scrambler,
+}
+
+impl GrowthForm {
+    /// Letter of the common nomenclature (A-E here, F-I for the garden).
+    pub fn letter(self) -> char {
+        match self {
+            GrowthForm::BasitonicShrub => 'A',
+            GrowthForm::SubShrub => 'B',
+            GrowthForm::HerbaceousPerennial => 'C',
+            GrowthForm::MonocarpicHerb => 'D',
+            GrowthForm::Scrambler => 'E',
+        }
+    }
+    /// French label.
+    pub fn label_fr(self) -> &'static str {
+        match self {
+            GrowthForm::BasitonicShrub => "arbuste multicaule basitone",
+            GrowthForm::SubShrub => "sous-arbrisseau (chaméphyte)",
+            GrowthForm::HerbaceousPerennial => "vivace herbacée (hémicryptophyte)",
+            GrowthForm::MonocarpicHerb => "bisannuelle ou monocarpique",
+            GrowthForm::Scrambler => "sarmenteux sans support",
+        }
     }
 }

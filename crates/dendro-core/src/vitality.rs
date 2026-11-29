@@ -155,6 +155,9 @@ pub enum DeathCause {
     /// Killed by a cambium-feeding bark beetle in a crisis year (hosts
     /// only, `BioticTraits`); the trunk stands as a snag.
     BarkBeetle,
+    /// A monocarpic plant (or an annual) died after fruiting, as its life
+    /// cycle says (`crate::perennation`).
+    Monocarpic,
 }
 
 impl DeathCause {
@@ -168,6 +171,7 @@ impl DeathCause {
             DeathCause::Starvation => "réserves épuisées",
             DeathCause::Uprooted => "déracinement",
             DeathCause::BarkBeetle => "scolytes (attaque d'un arbre affaibli)",
+            DeathCause::Monocarpic => "fin du cycle de vie (après la fructification)",
         }
     }
 }

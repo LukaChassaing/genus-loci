@@ -29,6 +29,22 @@ pub struct YearRec {
     pub bloom_days: u32,
     pub ripe: Option<u32>,
     pub flower_frost_loss: f64,
+    /// Arc « fleurs » only (`arc_species`): largest height during the year
+    /// (a herb has no aerial part in winter), flushes of flowers, and the
+    /// stems of the genet read in late October. 0 for the trees.
+    pub season_height_m: f64,
+    pub flushes: u32,
+    pub stems: u32,
+    pub stem_basal_mm: f64,
+    pub longest_new_stem_m: f64,
+    pub reach_m: f64,
+}
+
+/// A shrub or herb of the arc « fleurs »: a genome with a growth form,
+/// perennation or flowers other than a tree's (docs/fleurs/conception.md).
+/// The bench reads a few more things for them; the trees are read as before.
+pub fn arc_species(g: &Genome) -> bool {
+    !g.habit.is_neutral() || !g.perennation.is_neutral() || g.floral.architectural() || g.vernalisation.is_some()
 }
 
 /// Detailed measurements at selected ages.
@@ -179,6 +195,7 @@ pub fn run_tree_on(genome: &Genome, seed: u64, years: u32, soil: SoilProfile, de
     let mut run = TreeRun { seed, ..Default::default() };
     let mut prev_dbh = 0.0f64;
     let mut july_acc: BTreeMap<u32, (f64, u32)> = BTreeMap::new();
+    let arc = arc_species(genome);
     for age in 1..=years {
         let mut y = YearRec { age, ..Default::default() };
         let (mut prev_phase, mut prev_stage) = (sim.phase(), sim.repro_stage());
@@ -201,8 +218,23 @@ pub fn run_tree_on(genome: &Genome, seed: u64, years: u32, soil: SoilProfile, de
                 prev_phase = ph;
             }
             let st = sim.repro_stage();
+            if arc {
+                if doy % 5 == 0 {
+                    y.season_height_m = y.season_height_m.max(sim.height_m() as f64);
+                }
+                if st == ReproStage::Blooming && prev_stage != ReproStage::Blooming {
+                    y.flushes += 1;
+                }
+                if doy == 300 {
+                    let r = sim.stem_report();
+                    y.stems = r.living;
+                    y.stem_basal_mm = r.max_basal_diameter_mm as f64;
+                    y.longest_new_stem_m = r.longest_new_stem_m as f64;
+                    y.reach_m = r.reach_m as f64;
+                }
+            }
             if st == ReproStage::Blooming {
-                if prev_stage != ReproStage::Blooming {
+                if prev_stage != ReproStage::Blooming && y.bloom_start.is_none() {
                     y.bloom_start = Some(doy);
                 }
                 if y.bloom_full.is_none() && sim.bloom_progress() >= 0.3 {

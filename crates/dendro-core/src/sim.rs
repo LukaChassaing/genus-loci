@@ -142,7 +142,7 @@ pub struct Simulation {
     reported_version: u64,
     leaf_key: u64,
     flower_key: u64,
-    repro: Reproduction,
+    pub(crate) repro: Reproduction,
     /// Pruning state: intervention log, wounds, reserves (see `crate::pruning`).
     pub(crate) prune: crate::pruning::PruneState,
     /// Carbon status, ageing and death (see `crate::vitality`).
@@ -153,6 +153,12 @@ pub struct Simulation {
     pub(crate) wind_cache: crate::wind::WindCache,
     /// Collar area increment (m2) of this season's earlywood.
     pending_collar: f32,
+    /// Multi-stemmed genet (`crate::stems`): `None` for a tree; hashed only
+    /// when present.
+    pub(crate) stool: Option<crate::stems::StoolState>,
+    /// Perennation (`crate::perennation`): `None` for a tree; hashed only
+    /// when present.
+    pub(crate) peren: Option<crate::perennation::PerennationState>,
 }
 
 impl Simulation {
@@ -219,6 +225,8 @@ impl Simulation {
             wind: crate::wind::WindState::default(),
             wind_cache: crate::wind::WindCache::default(),
             pending_collar: 0.0,
+            stool: if genome.habit.stems_active() { Some(crate::stems::StoolState::default()) } else { None },
+            peren: if Simulation::perennation_wanted(&genome) { Some(crate::perennation::PerennationState::default()) } else { None },
             genome,
             seed,
         }
@@ -297,13 +305,21 @@ impl Simulation {
             PhenoEvent::Budburst => self.on_budburst(year),
             PhenoEvent::ExpansionComplete => self.on_expansion_complete(year),
             PhenoEvent::SenescenceStart => self.on_senescence(year),
-            PhenoEvent::LeafFallComplete => self.on_leaf_fall(),
+            PhenoEvent::LeafFallComplete => {
+                self.on_leaf_fall();
+                if self.peren.is_some() {
+                    self.perennation_season_end(year);
+                }
+            }
             PhenoEvent::None => {}
         }
         // The day's strongest gust against the tree (crate::wind).
         self.wind_day();
         let age = self.day as f32 / DAYS_PER_YEAR as f32;
         self.repro.step(&w, doy, age, &self.phen, &self.genome);
+        if self.peren.is_some() {
+            self.perennation_daily(w.temp_c);
+        }
         // Shoot extension in 5 visible steps.
         let ext_q = (self.phen.shoot_ext * 5.0).floor() / 5.0;
         if ext_q > self.shoots.ext {
@@ -358,6 +374,13 @@ impl Simulation {
         } else {
             0
         };
+        // Flowers placed by the architecture open one by one: the key also
+        // follows the bloom progress (only for those species).
+        let fkey = if fkey != 0 && self.genome.floral.architectural() {
+            fkey ^ (((self.repro.bloom * 40.0).round() as u64) << 56) ^ (((self.repro.winter_fruit * 20.0).round() as u64) << 50)
+        } else {
+            fkey
+        };
         if fkey != self.flower_key {
             self.flower_key = fkey;
             self.flower_version += 1;
@@ -387,6 +410,12 @@ impl Simulation {
         }
         if self.prune.active {
             vigour *= self.prune_flush_vigour();
+        }
+        if self.peren.is_some() {
+            self.shoots.rosette_mode = self.rosette_mode(year);
+        }
+        if self.stool.is_some() {
+            self.stems_before_flush(year);
         }
         let fs = self.shoots.flush(&self.genome, year, age, vigour, self.seed);
         self.prune.last_new_shoots = fs.new_shoots as u32;
@@ -445,7 +474,8 @@ impl Simulation {
         let a0 = self.shoots.nodes[mi].area;
         let max_dr = w.max_ring_width_mm * 0.001 * share * 1.5;
         let wind = self.wind_stress_now();
-        let collar = self.shoots.thicken(&self.genome, factor, max_dr, &wind);
+        // Herbaceous stems (`habit.secondary_growth: false`) do not thicken.
+        let collar = if self.genome.habit.secondary_growth { self.shoots.thicken(&self.genome, factor, max_dr, &wind) } else { 0.0 };
         // The yearly wind acclimation demand of the new structure
         // (crate::wind).
         self.wind_yearly_screen();
@@ -492,7 +522,7 @@ impl Simulation {
         let a0 = self.shoots.nodes[mi].area;
         let max_dr = w.max_ring_width_mm * 0.001 * (1.0 - share) * 1.5;
         let wind = self.wind_stress_now();
-        let collar = self.shoots.thicken(&self.genome, factor, max_dr, &wind);
+        let collar = if self.genome.habit.secondary_growth { self.shoots.thicken(&self.genome, factor, max_dr, &wind) } else { 0.0 };
         let late = rings::width_mm(a0, self.shoots.nodes[mi].area);
         self.roots.thicken(collar);
         self.shoots.sag(&self.genome);
@@ -507,8 +537,12 @@ impl Simulation {
         self.stress_prev = if self.stress_days > 0.0 { self.stress_sum / self.stress_days } else { 0.0 };
         self.vitality_yearly(year, p_summer, self.pending_collar + collar);
         self.pending_collar = 0.0;
-        // A dead trunk lays no ring (sprouts of a stool are new stems).
-        if !trunk_alive {
+        if self.stool.is_some() {
+            self.stems_season_end(year);
+        }
+        // A dead trunk lays no ring (sprouts of a stool are new stems), nor
+        // does a herbaceous stem.
+        if !trunk_alive || !self.genome.habit.secondary_growth {
             self.wood_version += 1;
             self.root_version += 1;
             return;
@@ -693,7 +727,12 @@ impl Simulation {
         if r.fruit_display <= 0.0 || !self.trunk_alive() {
             return 0.0;
         }
-        self.repro.fruit_amount(r) * (1.0 - self.repro.frost_loss) * r.fruit_display.min(1.0)
+        let f = self.repro.fruit_amount(r) * (1.0 - self.repro.frost_loss) * r.fruit_display.min(1.0);
+        // Fruits kept over winter (`fruit_overwinter`; 0 for every tree).
+        if self.repro.winter_fruit > 0.0 {
+            return f.max(self.repro.winter_fruit * r.fruit_display.min(1.0));
+        }
+        f
     }
 
     /// Monotonic bloom progress 0..1 this year (0 before bloom onset, 1 once
@@ -1480,6 +1519,11 @@ impl Simulation {
     /// At most [`FLOWER_TRI_BUDGET`] triangles.
     pub fn flower_mesh(&self) -> MeshData {
         use crate::math::Vec3;
+        // Flowers placed by the architecture are drawn from
+        // `flower_instances` (crate::floral), not as blossom cards.
+        if self.genome.floral.architectural() {
+            return MeshData::default();
+        }
         let fl_amount = self.flower_density();
         let fr_amount = self.fruit_density();
         if fl_amount <= 0.0 && fr_amount <= 0.0 {

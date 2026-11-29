@@ -262,6 +262,12 @@ fn species_entry_seeded(sp: &SpeciesCtx, cx: &Ctx, e: &Entry) -> Measured {
 }
 
 fn species_entry_raw(sp: &SpeciesCtx, cx: &Ctx, e: &Entry) -> Measured {
+    // Shrubs and herbs of the arc « fleurs » first (the trees never go there).
+    if crate::measure::arc_species(&sp.genome) {
+        if let Some(m) = crate::flora::arc_entry(sp, e) {
+            return m;
+        }
+    }
     let mat = sp.mature_age;
     let id = e.id.as_str();
     let q = e.quantity.as_str();

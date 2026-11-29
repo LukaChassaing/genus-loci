@@ -25,6 +25,7 @@
 //! `(seed, entity, year)`; the simulation is single-threaded.
 
 pub mod climate;
+pub mod floral;
 pub mod flux;
 pub mod fmath;
 pub mod form;
@@ -33,6 +34,7 @@ mod growth;
 mod math;
 pub mod mechanics;
 pub mod mesh;
+pub mod perennation;
 pub mod phenology;
 pub mod pruning;
 pub mod rings;
@@ -40,14 +42,17 @@ mod rng;
 mod roots;
 pub mod save;
 mod sim;
+pub mod stems;
 pub mod soil;
 pub mod tempgen;
 pub mod vitality;
 pub mod wind;
 
 pub use climate::{ClimateParams, Weather};
+pub use stems::StemReport;
+pub use floral::{FlowerInstance, FlowerKind, MAX_FLOWER_INSTANCES};
 pub use flux::{Compartment, Flow, FlowUnit, FluxBudget, FluxGeometry, FluxPolyline, FluxSnapshot, GasSite, GasSiteKind};
-pub use genome::{FloralTraits, FlowerPosition, FloweringSequence, HabitTraits, Inflorescence, LifeCycle, MeiosisKind, PerennationTraits, StemSection, Symmetry};
+pub use genome::{FloralTraits, FlowerPosition, FloweringSequence, GrowthForm, HabitTraits, VernalisationTraits, Inflorescence, LifeCycle, MeiosisKind, PerennationTraits, StemSection, Symmetry};
 pub use genome::{FruitKind, LeafType, MechanicsTraits, MycorrhizaType, SpeciesCategory, SymbiosisTraits};
 pub use genome::{
     Architecture, BarkTraits, BioticTraits, Genome, GenomeError, LeafTraits, LongevityTraits, PhenologyTraits, Pigments, ReproductionTraits, RootTraits,

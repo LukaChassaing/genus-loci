@@ -296,7 +296,9 @@ fn trees() -> &'static Vec<SpeciesTrees> {
         // envelope (mechanics.rs, `CROWN_WOOD_LEAF_CAP`).
         Genome::builtin()
             .into_iter()
-            .filter(|g| !g.leaf.evergreen())
+            // Trees only: shrubs and herbs (arc « fleurs ») have no trunk to
+            // speak of.
+            .filter(|g| !g.leaf.evergreen() && !matches!(g.category, dendro_core::SpeciesCategory::Shrub | dendro_core::SpeciesCategory::Herb))
             .map(|g| {
                 let mut at60 = Vec::new();
                 let mut at150 = Vec::new();
