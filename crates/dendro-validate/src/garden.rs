@@ -70,8 +70,8 @@ fn temp_in(t: &str) -> Option<f32> {
     let v: f32 = num.replace(',', ".").parse().ok()?;
     // « 20-30 °C » : the lower bound is the number before the dash.
     let before = head.trim_end().strip_suffix(&num).unwrap_or("");
-    if before.ends_with('-') {
-        let lo: String = before[..before.len() - 1].chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<Vec<_>>().into_iter().rev().collect();
+    if let Some(b) = before.strip_suffix('-') {
+        let lo: String = b.chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<Vec<_>>().into_iter().rev().collect();
         if let Ok(lo) = lo.parse::<f32>() {
             return Some(0.5 * (lo + v));
         }
@@ -126,7 +126,7 @@ pub fn garden_entry(sp: &SpeciesCtx, e: &Entry) -> Option<Measured> {
     let g = &sp.genome;
     if g.crop.is_some() {
         let m = crop_entry(sp, g, e);
-        return Some(if calibrated_ids(&g.id).iter().any(|i| *i == e.id) && m.comparable() { m.calib() } else { m });
+        return Some(if calibrated_ids(&g.id).contains(&e.id) && m.comparable() { m.calib() } else { m });
     }
     if g.category == SpeciesCategory::SmallFruit {
         return small_fruit_entry(sp, g, e);
