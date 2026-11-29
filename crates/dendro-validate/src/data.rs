@@ -67,7 +67,7 @@ pub const READ_KINDS: &[&str] = &["full", "abstract", "table", "via_wikipedia", 
 /// Units in use in the reference files. A new unit must be added here (and
 /// its meaning made clear in FORMAT.md) so that a typo is caught.
 pub const KNOWN_UNITS: &[&str] = &[
-    "-", "%", "% crown mass", "0-5 scale", "Ellenberg F (1-12)", "Ellenberg L (1-9)", "Landolt F (1-5)", "Landolt L (1-5)", "GPa", "Hz", "L/day", "L/day/m2", "MJ/m2/yr", "MPa", "bendings/day",
+    "-", "%", "degC.day", "kg/ha", "t/ha", "% crown mass", "0-5 scale", "Ellenberg F (1-12)", "Ellenberg L (1-9)", "Landolt F (1-5)", "Landolt L (1-5)", "GPa", "Hz", "L/day", "L/day/m2", "MJ/m2/yr", "MPa", "bendings/day",
     "category", "cm", "cm DBH", "cm/yr", "contestation", "d", "day of year", "days", "days/yr", "degC", "deg", "doy", "flushes", "fraction",
     "fraction of plots", "fraction of sample trees", "g", "g/m2", "g/m2/yr", "h/yr", "hours", "kNm", "kg/m3", "l/day", "m", "m/s", "m2/ha", "m2/m2", "m3",
     "m3/ha", "m3/ha/yr", "%/yr", "mm", "mm/day", "mm/yr", "pH", "qualitative", "ratio", "relation (pente non obtenue)", "relation qualitative",
