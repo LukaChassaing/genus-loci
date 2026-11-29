@@ -430,6 +430,12 @@ impl Simulation {
         if decline < 1.0 {
             vigour *= decline;
         }
+        // Soil pH out of the species' range (`Genome::soil_ph`, lime-induced
+        // chlorosis of the ericaceous plants): the flush is weak too
+        // (stylised; `None` for every tree).
+        if let Some(k) = self.ph_factor {
+            vigour *= k.max(0.05);
+        }
         if self.prune.active {
             vigour *= self.prune_flush_vigour();
         }

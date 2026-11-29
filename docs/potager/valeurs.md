@@ -606,3 +606,368 @@ Fichier généré par `docs/potager/outils/genomes.py` (ne pas éditer à la mai
 | vicia_lens | `start_gdd` | 150.0 | estimé | estimé |
 | vicia_lens | `end_gdd` | 1100.0 | estimé | estimé |
 | vicia_lens | `inhibition_n_kg_ha` | 100.0 | estimé | estimé : azote minéral qui inhibe la fixation (fxn, forme stylisée) |
+
+## Petits fruits (modèle par bourgeons, gabarit églantier)
+
+Valeurs changées par rapport au gabarit (les autres sont « proxy : églantier »).
+
+| Espèce | Champ | Valeur | Provenance |
+|---|---|---|---|
+| fragaria_ananassa | `architecture.internode_length_m` | 0.05 | calib : hauteur du couvert 0,2 m [fao56_height] |
+| fragaria_ananassa | `architecture.max_shoot_length_m` | 0.25 | estimé : hampes et pétioles |
+| fragaria_ananassa | `architecture.max_order` | 3 | estimé |
+| fragaria_ananassa | `architecture.gravitropism` | 0.2 | estimé |
+| fragaria_ananassa | `architecture.sag_coefficient` | 2.0 | estimé |
+| fragaria_ananassa | `architecture.hydraulic_path_max_m` | 0.25 | calib : hauteur du couvert 0,2 m [fao56_height] (0,4 m dans STICS [stics_hautmax]) |
+| fragaria_ananassa | `leaf.length_cm` | 7.0 | estimé : foliole et pétiole d'une feuille trifoliée |
+| fragaria_ananassa | `leaf.width_cm` | 6.0 | estimé |
+| fragaria_ananassa | `leaf.lobes` | 0 | estimé |
+| fragaria_ananassa | `leaf.serration` | 0.8 | feuilles dentées (description, conception §7.1) |
+| fragaria_ananassa | `leaf.deciduous` | false | estimé : rosette en partie persistante en hiver |
+| fragaria_ananassa | `leaf.leaf_longevity_years` | 1.5 | estimé |
+| fragaria_ananassa | `phenology.gdd_base_c` | 7.0 | [stics_tdmin] |
+| fragaria_ananassa | `phenology.gdd_budburst` | 60.0 | estimé |
+| fragaria_ananassa | `phenology.leaf_expansion_gdd` | 150.0 | estimé |
+| fragaria_ananassa | `roots.taproot_dominance` | 0.1 | estimé : racines fasciculées |
+| fragaria_ananassa | `roots.max_depth_m` | 0.25 | [fao56_root_depth] conv: milieu de 0,2-0,3 m |
+| fragaria_ananassa | `roots.lateral_spread` | 0.3 | estimé |
+| fragaria_ananassa | `roots.lateral_depth_m` | 0.15 | estimé |
+| fragaria_ananassa | `tolerances.frost_c` | -15.0 | [stics_tletale] |
+| fragaria_ananassa | `tolerances.drought` | 0.2 | estimé : p = 0,20, la plus faible réserve du potager [fao56_depletion_p] |
+| fragaria_ananassa | `tolerances.shade` | 0.3 | estimé |
+| fragaria_ananassa | `reproduction.first_flowering_age_years` | 1.0 | estimé : fleurit l'année après la plantation |
+| fragaria_ananassa | `reproduction.bloom_gdd` | 250.0 | estimé |
+| fragaria_ananassa | `reproduction.bloom_duration_gdd` | 250.0 | estimé |
+| fragaria_ananassa | `reproduction.min_wood_age_years` | 0 | fleurs sur la pousse de l'année (hampe florale) |
+| fragaria_ananassa | `reproduction.flower_color` | (0.97, 0.96, 0.92) | fleurs blanches (description, conception §7.1) |
+| fragaria_ananassa | `reproduction.flower_frost_c` | -2.0 | [stics_tgelflo] (10 % de dégâts) |
+| fragaria_ananassa | `reproduction.fruit_ripening_days` | 30.0 | estimé |
+| fragaria_ananassa | `reproduction.fruit_persistence_days` | 15.0 | estimé |
+| fragaria_ananassa | `reproduction.fruit_color_unripe` | (0.85, 0.88, 0.70) | estimé |
+| fragaria_ananassa | `reproduction.fruit_color_ripe` | (0.82, 0.08, 0.10) | fraise rouge (description, conception §7.1) |
+| fragaria_ananassa | `reproduction.fruit_kind` | Fleshy | faux-fruit charnu (réceptacle), akènes en surface |
+| fragaria_ananassa | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| fragaria_ananassa | `pruning.typical_lifespan_years` | 4.0 | estimé : une plantation est renouvelée tous les 3-4 ans (durée du banc, pas une longévité) |
+| fragaria_ananassa | `habit.max_stems` | 6 | estimé : couronnes de la touffe |
+| fragaria_ananassa | `habit.basal_shoot_rate` | 0.5 | estimé |
+| fragaria_ananassa | `habit.basal_shoot_vigour` | 1.0 | estimé |
+| fragaria_ananassa | `habit.sucker_rate` | 4.0 | estimé : stolons par an [bbch_stolons] (aucun nombre lu) |
+| fragaria_ananassa | `habit.sucker_distance_m` | 0.35 | estimé : longueur d'un stolon |
+| fragaria_ananassa | `habit.cane_arch_deg` | 0.0 | estimé |
+| fragaria_ananassa | `habit.stem_angle_deg` | 55.0 | estimé : pétioles étalés en rosette |
+| fragaria_ananassa | `habit.runners` | true | stolons aériens qui s'enracinent : plantes filles [bbch_stolons] |
+| fragaria_ananassa | `habit.secondary_growth` | false | herbacée |
+| fragaria_ananassa | `perennation.stem_lifespan_years` | 3.0 | estimé |
+| fragaria_ananassa | `perennation.rosette_internode_factor` | 0.6 | calib : rosette (forme F) assez haute pour un couvert de 0,2 m [fao56_height] ; couronne persistante : la mort hivernale des feuilles n'est pas simulée, pour garder stolons et plantes filles (simplification) |
+| fragaria_ananassa | `floral.inflorescence` | Corymb | cyme de fleurs blanches (description, conception §7.1) |
+| fragaria_ananassa | `floral.flowers_per_node` | 5.0 | estimé |
+| fragaria_ananassa | `floral.flower_position` | TerminalOnCurrentShoot | hampe de l'année |
+| fragaria_ananassa | `floral.petal_count` | 5 | cinq pétales (conception §7.1) |
+| fragaria_ananassa | `floral.flower_size_cm` | 2.5 | estimé |
+| fragaria_ananassa | `floral.flower_color_secondary` | Some((0.98, 0.85, 0.20)) | cœur jaune (conception §7.1) |
+| fragaria_ananassa | `floral.pedicel_cm` | 4.0 | estimé |
+| fragaria_ananassa | `floral.fruit_size_cm` | 3.0 | estimé : fraise de 3 cm |
+| fragaria_ananassa | `floral.fruit_elongation` | 1.25 | fraise conique (conception §7.1) |
+| fragaria_ananassa | `floral.sepals_on_fruit` | 1.0 | calice vert persistant |
+| fragaria_ananassa | `floral.fruit_pendent` | 0.8 | estimé |
+| fragaria_ananassa | `floral.calyx_color` | (0.25, 0.48, 0.18) | estimé |
+| ribes_nigrum | `architecture.max_shoot_length_m` | 0.7 | estimé |
+| ribes_nigrum | `architecture.hydraulic_path_max_m` | 2.0 | calib : hauteur 1,5 m [fao56_height] |
+| ribes_nigrum | `leaf.length_cm` | 6.0 | feuilles lobées « en feuille d'érable » (conception §7.1) ; taille estimée |
+| ribes_nigrum | `leaf.width_cm` | 6.5 | estimé |
+| ribes_nigrum | `leaf.lobes` | 5 | feuille lobée |
+| ribes_nigrum | `leaf.serration` | 0.6 | estimé |
+| ribes_nigrum | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
+| ribes_nigrum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
+| ribes_nigrum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
+| ribes_nigrum | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
+| ribes_nigrum | `reproduction.min_wood_age_years` | 1 | grappes sur le bois de 2 ans et plus (estimé) |
+| ribes_nigrum | `reproduction.flower_color` | (0.62, 0.52, 0.50) | fleurs en clochette vert pourpré (conception §7.1) |
+| ribes_nigrum | `reproduction.flower_frost_c` | -1.9 | [enwiki_flower_frost] |
+| ribes_nigrum | `reproduction.fruit_ripening_days` | 75.0 | estimé |
+| ribes_nigrum | `reproduction.fruit_color_unripe` | (0.55, 0.70, 0.40) | estimé |
+| ribes_nigrum | `reproduction.fruit_color_ripe` | (0.06, 0.05, 0.10) | cassis noir brillant (conception §7.1) |
+| ribes_nigrum | `reproduction.fruit_kind` | Fleshy | baie |
+| ribes_nigrum | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| ribes_nigrum | `pruning.typical_lifespan_years` | 20.0 | estimé : durée du banc, pas une longévité |
+| ribes_nigrum | `habit.max_stems` | 10 | estimé |
+| ribes_nigrum | `habit.basal_shoot_rate` | 0.5 | estimé |
+| ribes_nigrum | `habit.basal_shoot_vigour` | 1.8 | estimé |
+| ribes_nigrum | `habit.sucker_rate` | 0.0 | ne drageonne pas (estimé) |
+| ribes_nigrum | `habit.cane_arch_deg` | 30.0 | estimé |
+| ribes_nigrum | `habit.stem_angle_deg` | 20.0 | estimé |
+| ribes_nigrum | `perennation.stem_lifespan_years` | 6.0 | estimé : renouvellement des vieilles tiges |
+| ribes_nigrum | `floral.inflorescence` | Raceme | grappe pendante courte (conception §7.1) |
+| ribes_nigrum | `floral.flowers_per_node` | 6.0 | estimé |
+| ribes_nigrum | `floral.petal_count` | 5 | estimé |
+| ribes_nigrum | `floral.flower_size_cm` | 0.8 | estimé |
+| ribes_nigrum | `floral.flower_color_secondary` | Some((0.55, 0.60, 0.35)) | estimé |
+| ribes_nigrum | `floral.fruit_size_cm` | 1.0 | estimé |
+| ribes_nigrum | `floral.fruit_elongation` | 1.0 | baie ronde |
+| ribes_nigrum | `floral.sepals_on_fruit` | 0.3 | estimé |
+| ribes_nigrum | `floral.fruit_pendent` | 1.0 | grappes pendantes |
+| ribes_rubrum | `architecture.max_shoot_length_m` | 0.7 | estimé |
+| ribes_rubrum | `architecture.hydraulic_path_max_m` | 2.0 | calib : hauteur 1,5 m [fao56_height] |
+| ribes_rubrum | `leaf.length_cm` | 6.0 | feuilles lobées « en feuille d'érable » (conception §7.1) ; taille estimée |
+| ribes_rubrum | `leaf.width_cm` | 6.5 | estimé |
+| ribes_rubrum | `leaf.lobes` | 5 | feuille lobée |
+| ribes_rubrum | `leaf.serration` | 0.6 | estimé |
+| ribes_rubrum | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
+| ribes_rubrum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
+| ribes_rubrum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
+| ribes_rubrum | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
+| ribes_rubrum | `reproduction.min_wood_age_years` | 1 | grappes sur le bois de 2 ans et plus (estimé) |
+| ribes_rubrum | `reproduction.flower_color` | (0.80, 0.82, 0.55) | petites fleurs verdâtres (conception §7.1) |
+| ribes_rubrum | `reproduction.fruit_ripening_days` | 75.0 | estimé |
+| ribes_rubrum | `reproduction.fruit_color_unripe` | (0.75, 0.85, 0.55) | estimé |
+| ribes_rubrum | `reproduction.fruit_color_ripe` | (0.85, 0.08, 0.12) | groseilles rouges translucides (conception §7.1) |
+| ribes_rubrum | `reproduction.fruit_kind` | Fleshy | baie |
+| ribes_rubrum | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| ribes_rubrum | `pruning.typical_lifespan_years` | 20.0 | estimé : durée du banc, pas une longévité |
+| ribes_rubrum | `habit.max_stems` | 10 | estimé |
+| ribes_rubrum | `habit.basal_shoot_rate` | 0.5 | estimé |
+| ribes_rubrum | `habit.basal_shoot_vigour` | 1.8 | estimé |
+| ribes_rubrum | `habit.sucker_rate` | 0.0 | ne drageonne pas (estimé) |
+| ribes_rubrum | `habit.cane_arch_deg` | 30.0 | estimé |
+| ribes_rubrum | `habit.stem_angle_deg` | 20.0 | estimé |
+| ribes_rubrum | `perennation.stem_lifespan_years` | 6.0 | estimé : renouvellement des vieilles tiges |
+| ribes_rubrum | `floral.inflorescence` | Raceme | grappe pendante (conception §7.1) |
+| ribes_rubrum | `floral.flowers_per_node` | 10.0 | estimé |
+| ribes_rubrum | `floral.petal_count` | 5 | estimé |
+| ribes_rubrum | `floral.flower_size_cm` | 0.6 | estimé |
+| ribes_rubrum | `floral.flower_color_secondary` | Some((0.70, 0.60, 0.40)) | estimé |
+| ribes_rubrum | `floral.fruit_size_cm` | 0.9 | estimé |
+| ribes_rubrum | `floral.fruit_elongation` | 1.0 | baie ronde |
+| ribes_rubrum | `floral.sepals_on_fruit` | 0.2 | estimé |
+| ribes_rubrum | `floral.fruit_pendent` | 1.0 | grappes pendantes |
+| ribes_uva_crispa | `architecture.max_shoot_length_m` | 0.7 | estimé |
+| ribes_uva_crispa | `architecture.hydraulic_path_max_m` | 2.0 | calib : hauteur 1,5 m [fao56_height] |
+| ribes_uva_crispa | `leaf.length_cm` | 6.0 | feuilles lobées « en feuille d'érable » (conception §7.1) ; taille estimée |
+| ribes_uva_crispa | `leaf.width_cm` | 6.5 | estimé |
+| ribes_uva_crispa | `leaf.lobes` | 5 | feuille lobée |
+| ribes_uva_crispa | `leaf.serration` | 0.6 | estimé |
+| ribes_uva_crispa | `leaf.palmate` | true | lobes palmés « en feuille d'érable » (conception §7.1) |
+| ribes_uva_crispa | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
+| ribes_uva_crispa | `reproduction.first_flowering_age_years` | 2.0 | estimé |
+| ribes_uva_crispa | `reproduction.bloom_gdd` | 250.0 | estimé : floraison précoce (avril) |
+| ribes_uva_crispa | `reproduction.min_wood_age_years` | 1 | grappes sur le bois de 2 ans et plus (estimé) |
+| ribes_uva_crispa | `reproduction.flower_color` | (0.75, 0.45, 0.40) | petite fleur rougeâtre penchée (conception §7.1) |
+| ribes_uva_crispa | `reproduction.fruit_ripening_days` | 75.0 | estimé |
+| ribes_uva_crispa | `reproduction.fruit_color_unripe` | (0.60, 0.78, 0.45) | estimé |
+| ribes_uva_crispa | `reproduction.fruit_color_ripe` | (0.72, 0.85, 0.50) | grosse baie verte translucide veinée (conception §7.1) |
+| ribes_uva_crispa | `reproduction.fruit_kind` | Fleshy | baie |
+| ribes_uva_crispa | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| ribes_uva_crispa | `pruning.typical_lifespan_years` | 20.0 | estimé : durée du banc, pas une longévité |
+| ribes_uva_crispa | `habit.max_stems` | 10 | estimé |
+| ribes_uva_crispa | `habit.basal_shoot_rate` | 0.5 | estimé |
+| ribes_uva_crispa | `habit.basal_shoot_vigour` | 1.8 | estimé |
+| ribes_uva_crispa | `habit.sucker_rate` | 0.0 | ne drageonne pas (estimé) |
+| ribes_uva_crispa | `habit.cane_arch_deg` | 30.0 | estimé |
+| ribes_uva_crispa | `habit.stem_angle_deg` | 20.0 | estimé |
+| ribes_uva_crispa | `perennation.stem_lifespan_years` | 6.0 | estimé : renouvellement des vieilles tiges |
+| ribes_uva_crispa | `floral.inflorescence` | Solitary | fleur isolée (conception §7.1) |
+| ribes_uva_crispa | `floral.flowers_per_node` | 1.5 | estimé |
+| ribes_uva_crispa | `floral.petal_count` | 5 | estimé |
+| ribes_uva_crispa | `floral.flower_size_cm` | 0.9 | estimé |
+| ribes_uva_crispa | `floral.flower_color_secondary` | Some((0.85, 0.80, 0.55)) | estimé |
+| ribes_uva_crispa | `floral.fruit_size_cm` | 2.0 | estimé : grosse baie |
+| ribes_uva_crispa | `floral.fruit_elongation` | 1.15 | estimé |
+| ribes_uva_crispa | `floral.sepals_on_fruit` | 0.5 | estimé |
+| ribes_uva_crispa | `floral.fruit_pendent` | 1.0 | estimé |
+| rubus_fruticosus | `architecture.max_shoot_length_m` | 2.5 | estimé |
+| rubus_fruticosus | `architecture.hydraulic_path_max_m` | 2.8 | calib : tiges de 3-4 m [frwiki_cane_length] |
+| rubus_fruticosus | `leaf.length_cm` | 10.0 | estimé : feuille palmée à 3-5 folioles (conception §7.1) |
+| rubus_fruticosus | `leaf.width_cm` | 9.0 | estimé |
+| rubus_fruticosus | `leaf.deciduous` | false | estimé : semi-persistant |
+| rubus_fruticosus | `leaf.leaf_longevity_years` | 1.5 | estimé |
+| rubus_fruticosus | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
+| rubus_fruticosus | `reproduction.first_flowering_age_years` | 1.0 | les tiges fleurissent leur 2e année |
+| rubus_fruticosus | `reproduction.bloom_gdd` | 750.0 | estimé |
+| rubus_fruticosus | `reproduction.min_wood_age_years` | 1 | fruits sur les tiges de 2e année [frwiki_cane_cycle] |
+| rubus_fruticosus | `reproduction.flower_color` | (0.97, 0.90, 0.92) | fleurs blanches à rose pâle (conception §7.1) |
+| rubus_fruticosus | `reproduction.fruit_ripening_days` | 55.0 | estimé |
+| rubus_fruticosus | `reproduction.fruit_color_unripe` | (0.55, 0.12, 0.15) | mûre rouge avant d'être noire (conception §7.1) |
+| rubus_fruticosus | `reproduction.fruit_color_ripe` | (0.08, 0.05, 0.10) | mûre noire brillante |
+| rubus_fruticosus | `reproduction.fruit_kind` | Fleshy | polydrupe |
+| rubus_fruticosus | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| rubus_fruticosus | `pruning.typical_lifespan_years` | 15.0 | estimé : durée du banc, pas une longévité |
+| rubus_fruticosus | `habit.max_stems` | 12 | estimé |
+| rubus_fruticosus | `habit.basal_shoot_rate` | 0.7 | estimé |
+| rubus_fruticosus | `habit.basal_shoot_vigour` | 3.0 | estimé |
+| rubus_fruticosus | `habit.sucker_rate` | 0.6 | estimé, de l'ordre de 3 drageons par m2 [frwiki_suckers] |
+| rubus_fruticosus | `habit.sucker_distance_m` | 0.8 | estimé |
+| rubus_fruticosus | `habit.cane_arch_deg` | 80.0 | tiges arquées [frwiki_cane_length] |
+| rubus_fruticosus | `habit.stem_angle_deg` | 25.0 | estimé |
+| rubus_fruticosus | `habit.self_support` | 0.15 | calib : tiges qui s'arquent au-delà de 1-2 m (cf. rosier des champs, arc fleurs) |
+| rubus_fruticosus | `habit.layering` | 0.5 | marcottage des tiges arquées [dewiki_clonal] (taux estimé) |
+| rubus_fruticosus | `perennation.stem_lifespan_years` | 2.0 | tiges bisannuelles [frwiki_cane_cycle] |
+| rubus_fruticosus | `perennation.stems_die_after_fruiting` | true | la tige meurt après fructification |
+| rubus_fruticosus | `floral.inflorescence` | Panicle | grappes de fleurs (conception §7.1) |
+| rubus_fruticosus | `floral.flowers_per_node` | 6.0 | estimé |
+| rubus_fruticosus | `floral.petal_count` | 5 | Rosaceae |
+| rubus_fruticosus | `floral.flower_size_cm` | 2.5 | estimé |
+| rubus_fruticosus | `floral.flower_color_secondary` | Some((0.98, 0.93, 0.95)) | estimé |
+| rubus_fruticosus | `floral.fruit_size_cm` | 1.8 | estimé |
+| rubus_fruticosus | `floral.fruit_elongation` | 1.2 | estimé |
+| rubus_fruticosus | `floral.sepals_on_fruit` | 0.3 | estimé |
+| rubus_fruticosus | `floral.fruit_pendent` | 0.5 | estimé |
+| rubus_idaeus | `architecture.max_shoot_length_m` | 1.2 | estimé |
+| rubus_idaeus | `architecture.max_order` | 3 | estimé |
+| rubus_idaeus | `architecture.hydraulic_path_max_m` | 2.0 | calib : hauteur 1,5 m [fao56_height] (catégorie FAO « Berries (bushes) ») |
+| rubus_idaeus | `leaf.length_cm` | 12.0 | estimé : feuille pennée de 3-5 folioles, blanche dessous (conception §7.1) |
+| rubus_idaeus | `leaf.width_cm` | 8.0 | estimé |
+| rubus_idaeus | `leaf.lobes` | 0 | estimé |
+| rubus_idaeus | `leaf.serration` | 0.8 | estimé |
+| rubus_idaeus | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
+| rubus_idaeus | `tolerances.frost_c` | -4.0 | proxy : églantier (data/species/rosa_canina.ron, gabarit calé par l'arc fleurs) |
+| rubus_idaeus | `reproduction.first_flowering_age_years` | 1.0 | les tiges fleurissent leur 2e année |
+| rubus_idaeus | `reproduction.bloom_gdd` | 600.0 | estimé |
+| rubus_idaeus | `reproduction.min_wood_age_years` | 1 | fruits sur les tiges de 2e année [enwiki_fruiting_canes] |
+| rubus_idaeus | `reproduction.flower_color` | (0.97, 0.96, 0.92) | petites fleurs blanches (conception §7.1) |
+| rubus_idaeus | `reproduction.fruit_ripening_days` | 45.0 | estimé |
+| rubus_idaeus | `reproduction.fruit_color_unripe` | (0.80, 0.85, 0.65) | estimé |
+| rubus_idaeus | `reproduction.fruit_color_ripe` | (0.80, 0.10, 0.22) | framboise rouge (conception §7.1) |
+| rubus_idaeus | `reproduction.fruit_kind` | Fleshy | polydrupe |
+| rubus_idaeus | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| rubus_idaeus | `pruning.typical_lifespan_years` | 12.0 | estimé : durée du banc (plantation), pas une longévité |
+| rubus_idaeus | `habit.max_stems` | 12 | estimé |
+| rubus_idaeus | `habit.basal_shoot_rate` | 0.8 | estimé : primocanes de l'année |
+| rubus_idaeus | `habit.basal_shoot_vigour` | 2.5 | estimé |
+| rubus_idaeus | `habit.sucker_rate` | 0.5 | estimé : drageonnant (non chiffré, especes.md) |
+| rubus_idaeus | `habit.sucker_distance_m` | 0.5 | estimé |
+| rubus_idaeus | `habit.cane_arch_deg` | 20.0 | estimé |
+| rubus_idaeus | `habit.stem_angle_deg` | 10.0 | tiges dressées |
+| rubus_idaeus | `perennation.stem_lifespan_years` | 2.0 | tiges bisannuelles [enwiki_fruiting_canes] |
+| rubus_idaeus | `perennation.stems_die_after_fruiting` | true | la floricane meurt après la récolte |
+| rubus_idaeus | `floral.inflorescence` | Raceme | estimé |
+| rubus_idaeus | `floral.flowers_per_node` | 4.0 | estimé |
+| rubus_idaeus | `floral.petal_count` | 5 | Rosaceae |
+| rubus_idaeus | `floral.flower_size_cm` | 1.2 | petites fleurs (conception §7.1) |
+| rubus_idaeus | `floral.flower_color_secondary` | Some((0.95, 0.95, 0.85)) | estimé |
+| rubus_idaeus | `floral.fruit_size_cm` | 1.8 | estimé |
+| rubus_idaeus | `floral.fruit_elongation` | 1.1 | estimé |
+| rubus_idaeus | `floral.sepals_on_fruit` | 0.5 | estimé |
+| rubus_idaeus | `floral.fruit_pendent` | 0.6 | estimé |
+| vaccinium_corymbosum | `architecture.max_shoot_length_m` | 0.7 | estimé |
+| vaccinium_corymbosum | `architecture.hydraulic_path_max_m` | 2.0 | calib : hauteur 1,5 m [fao56_height] |
+| vaccinium_corymbosum | `leaf.length_cm` | 6.0 | feuilles elliptiques (conception §7.1) ; taille estimée |
+| vaccinium_corymbosum | `leaf.width_cm` | 3.0 | estimé |
+| vaccinium_corymbosum | `leaf.lobes` | 0 | estimé |
+| vaccinium_corymbosum | `leaf.serration` | 0.1 | estimé |
+| vaccinium_corymbosum | `phenology.chilling_requirement_days` | 60.0 | estimé : besoin de froid élevé (> 800 h [enwiki_chilling], non converti en jours par une source) |
+| vaccinium_corymbosum | `roots.max_depth_m` | 0.9 | [fao56_root_depth] conv: milieu de 0,6-1,2 m |
+| vaccinium_corymbosum | `tolerances.frost_c` | -4.0 | proxy : églantier (data/species/rosa_canina.ron, gabarit calé par l'arc fleurs) |
+| vaccinium_corymbosum | `reproduction.first_flowering_age_years` | 2.0 | estimé |
+| vaccinium_corymbosum | `reproduction.min_wood_age_years` | 1 | estimé |
+| vaccinium_corymbosum | `reproduction.flower_color` | (0.96, 0.95, 0.92) | fleurs blanches en grelot (conception §7.1) |
+| vaccinium_corymbosum | `reproduction.fruit_ripening_days` | 70.0 | estimé |
+| vaccinium_corymbosum | `reproduction.fruit_color_unripe` | (0.65, 0.75, 0.50) | estimé |
+| vaccinium_corymbosum | `reproduction.fruit_color_ripe` | (0.35, 0.45, 0.70) | grosses baies bleu clair pruinées (conception §7.1) |
+| vaccinium_corymbosum | `reproduction.fruit_kind` | Fleshy | baie |
+| vaccinium_corymbosum | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| vaccinium_corymbosum | `symbiosis.mycorrhiza` | Ericoid | estimé : mycorhize éricoïde des Éricacées (comme la myrtille [vaccinium_myrtillus:dewiki_mycorrhiza]) |
+| vaccinium_corymbosum | `pruning.typical_lifespan_years` | 25.0 | estimé : durée du banc, pas une longévité |
+| vaccinium_corymbosum | `habit.max_stems` | 8 | estimé |
+| vaccinium_corymbosum | `habit.basal_shoot_rate` | 0.4 | estimé |
+| vaccinium_corymbosum | `habit.basal_shoot_vigour` | 1.8 | estimé |
+| vaccinium_corymbosum | `habit.sucker_rate` | 0.0 | estimé |
+| vaccinium_corymbosum | `habit.cane_arch_deg` | 15.0 | estimé |
+| vaccinium_corymbosum | `habit.stem_angle_deg` | 15.0 | estimé |
+| vaccinium_corymbosum | `perennation.stem_lifespan_years` | 8.0 | estimé |
+| vaccinium_corymbosum | `floral.inflorescence` | Raceme | grappes de fleurs (conception §7.1) |
+| vaccinium_corymbosum | `floral.flowers_per_node` | 8.0 | estimé |
+| vaccinium_corymbosum | `floral.petal_count` | 5 | estimé |
+| vaccinium_corymbosum | `floral.flower_size_cm` | 0.9 | estimé |
+| vaccinium_corymbosum | `floral.flower_color_secondary` | Some((0.95, 0.90, 0.88)) | estimé |
+| vaccinium_corymbosum | `floral.fruit_size_cm` | 1.4 | estimé : grosses baies |
+| vaccinium_corymbosum | `floral.fruit_elongation` | 0.9 | estimé |
+| vaccinium_corymbosum | `floral.sepals_on_fruit` | 0.4 | couronne du calice |
+| vaccinium_corymbosum | `floral.fruit_pendent` | 0.5 | estimé |
+| vaccinium_myrtillus | `architecture.internode_length_m` | 0.012 | estimé |
+| vaccinium_myrtillus | `architecture.max_shoot_length_m` | 0.15 | estimé |
+| vaccinium_myrtillus | `architecture.max_order` | 4 | estimé |
+| vaccinium_myrtillus | `architecture.hydraulic_path_max_m` | 0.45 | calib : 10-60 cm [dewiki_height] |
+| vaccinium_myrtillus | `leaf.length_cm` | 2.5 | petites feuilles ovales finement dentées (conception §7.1) ; taille estimée |
+| vaccinium_myrtillus | `leaf.width_cm` | 1.4 | estimé |
+| vaccinium_myrtillus | `leaf.lobes` | 0 | estimé |
+| vaccinium_myrtillus | `leaf.serration` | 0.4 | estimé |
+| vaccinium_myrtillus | `roots.max_depth_m` | 0.6 | [dewiki_root_depth] (jusqu'à 1 m) ; estimé |
+| vaccinium_myrtillus | `roots.lateral_spread` | 0.8 | estimé |
+| vaccinium_myrtillus | `tolerances.frost_c` | -6.0 | estimé |
+| vaccinium_myrtillus | `tolerances.shade` | 0.5 | estimé : sous-bois clair (L = 2 [dewiki_landolt_r]) |
+| vaccinium_myrtillus | `reproduction.first_flowering_age_years` | 2.0 | estimé |
+| vaccinium_myrtillus | `reproduction.bloom_gdd` | 200.0 | calib : floraison avril-mai [enwiki_flowering] |
+| vaccinium_myrtillus | `reproduction.min_wood_age_years` | 1 | estimé |
+| vaccinium_myrtillus | `reproduction.flower_color` | (0.92, 0.70, 0.72) | fleurs en grelot rosées (conception §7.1) |
+| vaccinium_myrtillus | `reproduction.fruit_ripening_days` | 70.0 | calib : baies de juillet-septembre [dewiki_fruit] |
+| vaccinium_myrtillus | `reproduction.fruit_color_unripe` | (0.65, 0.75, 0.50) | estimé |
+| vaccinium_myrtillus | `reproduction.fruit_color_ripe` | (0.15, 0.18, 0.35) | baie bleu-noir pruinée (conception §7.1) |
+| vaccinium_myrtillus | `reproduction.fruit_kind` | Fleshy | baie |
+| vaccinium_myrtillus | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| vaccinium_myrtillus | `symbiosis.mycorrhiza` | Ericoid | mycorhize [dewiki_mycorrhiza] (éricoïde chez les Éricacées) |
+| vaccinium_myrtillus | `pruning.typical_lifespan_years` | 25.0 | un pied vit jusqu'à 30 ans [dewiki_longevity] ; durée du banc |
+| vaccinium_myrtillus | `habit.max_stems` | 14 | estimé |
+| vaccinium_myrtillus | `habit.basal_shoot_rate` | 0.5 | estimé |
+| vaccinium_myrtillus | `habit.basal_shoot_vigour` | 1.2 | estimé |
+| vaccinium_myrtillus | `habit.sucker_rate` | 0.8 | rhizomes traçants [dewiki_clonal] (taux estimé) |
+| vaccinium_myrtillus | `habit.sucker_distance_m` | 0.3 | estimé |
+| vaccinium_myrtillus | `habit.cane_arch_deg` | 10.0 | estimé |
+| vaccinium_myrtillus | `habit.stem_angle_deg` | 15.0 | estimé |
+| vaccinium_myrtillus | `perennation.stem_lifespan_years` | 6.0 | estimé |
+| vaccinium_myrtillus | `floral.inflorescence` | Solitary | fleurs isolées penchées (conception §7.1) |
+| vaccinium_myrtillus | `floral.flowers_per_node` | 1.0 | estimé |
+| vaccinium_myrtillus | `floral.petal_count` | 5 | estimé |
+| vaccinium_myrtillus | `floral.flower_size_cm` | 0.6 | estimé |
+| vaccinium_myrtillus | `floral.flower_color_secondary` | Some((0.85, 0.55, 0.60)) | estimé |
+| vaccinium_myrtillus | `floral.fruit_size_cm` | 0.8 | au plus 1 cm [dewiki_fruit_diameter] |
+| vaccinium_myrtillus | `floral.fruit_elongation` | 1.0 | baie ronde |
+| vaccinium_myrtillus | `floral.sepals_on_fruit` | 0.4 | couronne du calice |
+| vaccinium_myrtillus | `floral.fruit_pendent` | 0.7 | estimé |
+| vitis_vinifera | `architecture.apical_dominance_young` | 0.6 | estimé |
+| vitis_vinifera | `architecture.internode_length_m` | 0.08 | estimé |
+| vitis_vinifera | `architecture.max_shoot_length_m` | 1.5 | estimé : sarments de l'année |
+| vitis_vinifera | `architecture.max_order` | 4 | estimé |
+| vitis_vinifera | `architecture.hydraulic_path_max_m` | 4.0 | calib : hauteur palissée 1,5-2 m [fao56_height] |
+| vitis_vinifera | `leaf.length_cm` | 14.0 | feuille palmatilobée dentée (conception §7.1) ; taille estimée |
+| vitis_vinifera | `leaf.width_cm` | 14.0 | estimé |
+| vitis_vinifera | `leaf.lobes` | 5 | feuille à 5 lobes |
+| vitis_vinifera | `leaf.serration` | 0.7 | estimé |
+| vitis_vinifera | `leaf.palmate` | true | lobes palmés (conception §7.1) |
+| vitis_vinifera | `phenology.gdd_base_c` | 10.0 | [stics_tdmin] |
+| vitis_vinifera | `phenology.gdd_budburst` | 80.0 | estimé : débourrement d'avril |
+| vitis_vinifera | `phenology.leaf_expansion_gdd` | 280.0 | [stics_lev_flo_cultivars] conv: milieu de 254-306 °C·j (débourrement-floraison) |
+| vitis_vinifera | `wood.density_kg_m3` | 600.0 | proxy : églantier (data/species/rosa_canina.ron, gabarit calé par l'arc fleurs) |
+| vitis_vinifera | `roots.max_depth_m` | 1.5 | [fao56_root_depth] conv: milieu de 1-2 m (2-5 m selon [frwiki_root_depth]) |
+| vitis_vinifera | `roots.lateral_spread` | 2.0 | estimé |
+| vitis_vinifera | `tolerances.frost_c` | -2.0 | [stics_frost_veg] (10 % du feuillage) |
+| vitis_vinifera | `reproduction.first_flowering_age_years` | 3.0 | estimé : jeune vigne |
+| vitis_vinifera | `reproduction.bloom_gdd` | 280.0 | [stics_lev_flo_cultivars] conv: milieu, base 10 °C |
+| vitis_vinifera | `reproduction.bloom_duration_gdd` | 80.0 | estimé |
+| vitis_vinifera | `reproduction.min_wood_age_years` | 0 | grappes sur les sarments de l'année |
+| vitis_vinifera | `reproduction.flower_color` | (0.75, 0.80, 0.55) | petites fleurs verdâtres (conception §7.1) |
+| vitis_vinifera | `reproduction.flower_frost_c` | -2.0 | [stics_frost_veg] |
+| vitis_vinifera | `reproduction.fruit_ripening_days` | 100.0 | estimé : de la floraison à la vendange (cycle 180-210 j [fao56_cycle, fao56_cycle_wine]) |
+| vitis_vinifera | `reproduction.fruit_persistence_days` | 30.0 | estimé |
+| vitis_vinifera | `reproduction.fruit_color_unripe` | (0.45, 0.62, 0.30) | estimé |
+| vitis_vinifera | `reproduction.fruit_color_ripe` | (0.22, 0.10, 0.25) | raisin noir pruiné (conception §7.1) |
+| vitis_vinifera | `reproduction.fruit_kind` | Fleshy | baie |
+| vitis_vinifera | `reproduction.fruit_overwinter` | 0.0 | pas de fruit en hiver |
+| vitis_vinifera | `pruning.typical_lifespan_years` | 30.0 | estimé : durée du banc, pas une longévité |
+| vitis_vinifera | `habit.max_stems` | 1 | un cep |
+| vitis_vinifera | `habit.basal_shoot_rate` | 0.0 | estimé |
+| vitis_vinifera | `habit.sucker_rate` | 0.0 | estimé |
+| vitis_vinifera | `habit.cane_arch_deg` | 0.0 | estimé |
+| vitis_vinifera | `habit.stem_angle_deg` | 0.0 | estimé |
+| vitis_vinifera | `habit.self_support` | 0.1 | liane : ne se tient pas seule |
+| vitis_vinifera | `habit.support_height_m` | 0.8 | estimé : fil porteur d'une taille Guyot (aucune hauteur lue) |
+| vitis_vinifera | `perennation.stem_lifespan_years` | 60.0 | estimé : le cep vit des décennies |
+| vitis_vinifera | `floral.inflorescence` | Panicle | grappe (thyrse) opposée à une feuille (conception §7.1) |
+| vitis_vinifera | `floral.flowers_per_node` | 30.0 | estimé |
+| vitis_vinifera | `floral.flower_position` | TerminalOnCurrentShoot | grappes sur les sarments de l'année |
+| vitis_vinifera | `floral.petal_count` | 5 | estimé |
+| vitis_vinifera | `floral.flower_size_cm` | 0.3 | fleurs minuscules |
+| vitis_vinifera | `floral.flower_color_secondary` | Some((0.80, 0.82, 0.55)) | estimé |
+| vitis_vinifera | `floral.fruit_size_cm` | 1.4 | estimé |
+| vitis_vinifera | `floral.fruit_elongation` | 1.0 | baie ronde |
+| vitis_vinifera | `floral.sepals_on_fruit` | 0.0 | estimé |
+| vitis_vinifera | `floral.fruit_pendent` | 1.0 | grappes pendantes |
