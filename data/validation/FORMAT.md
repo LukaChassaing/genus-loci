@@ -118,3 +118,39 @@ change ni la bande ni la règle de verdict (médiane, censure). Utilisé, avec l
 
 Vérification : `cargo test -p dendro-validate` ; rapport complet :
 `cargo run --release -p dendro-validate -- --seeds 5 --out docs/validation/report.md`.
+
+## Observables ajoutés pour l'arc « fleurs, arbustes » (roses et sauges, 2026-11-29)
+
+27 fichiers `rosa_*.ron` et `salvia_*.ron`, écrits **avant** les génomes (`data/species/` n'en a pas encore) : le banc
+ne les lit qu'avec `--check`. Conception : `docs/fleurs/conception.md` ; fiches : `docs/fleurs/especes.md`.
+
+- Forme et cycle : `life_form_raunkiaer` (`category` : phanérophyte, nanophanérophyte, chaméphyte, hémicryptophyte,
+  thérophyte), `growth_form` (`category`), `life_cycle` (`category` : annuelle, bisannuelle, vivace monocarpique ou
+  polycarpique), `shoot_cyclicity` (`category` : pousses monocycliques, Pladias), `clonal_spread` (`category` : drageons,
+  stolons, marcottage), `leaf_habit` (`category` : caduc, persistant), `phyllotaxis` (`category`).
+- Fleur et inflorescence : `inflorescence_type` (`category`), `flower_colour` (`category`, jamais une mesure spectrale),
+  `flower_structure` (`category`), `pollination_syndrome` (`category`), `staminal_lever` (`category`, mécanisme de levier
+  des Salvia), `corolla_length_mm` (`mm`), `petal_length_mm` (`mm`), `inflorescence_length_cm` (`cm`),
+  `verticillasters_per_inflorescence` (`-`), `flowering_flushes_per_year` (`-` : 1 = non remontant), `flowering_season`
+  (`category`, floraison hors des mois habituels).
+- Fruit : `fruit_type` (`category`), `fruit_length_cm` (`cm`, longueur du cynorrhodon ; `fruit_diameter_cm` existe),
+  `nutlet_length_mm` (`mm`, nucule des Lamiacées), `fruit_persistence_winter` (`category`).
+- Feuille : `leaf_colour`, `leaf_indument` (`category`).
+- Caryologie et station : `chromosome_number_2n` (`-`, nombre ; une plage quand plusieurs cytotypes),
+  `elevation_belt` (`category` : étages et milieux).
+- Indicateurs écologiques, trois **unités nouvelles** (à ajouter à `KNOWN_UNITS` ; d'ici là
+  `cargo test -p dendro-validate` échoue sur ces fichiers et `--check` les signale) : `Landolt L (1-5)` et
+  `Landolt F (1-5)` (Info Flora, Landolt et al. 2010 ; « 2+ » noté 2,5), `Ellenberg F (1-12)` (Pladias, humidité).
+  L'unité `Ellenberg L (1-9)` existait. Ils sont portés par deux observables **nouveaux**, `light_indicator` et
+  `moisture_indicator`, et non par `shade_tolerance` / `drought_tolerance` : `eval.rs` relie ces deux-là aux
+  paramètres 0-1 du génome (`tolerances.shade`, `tolerances.drought`), ce qui serait faux ici (indice de station, et
+  sens inverse pour l'humidité : une valeur basse veut dire une station sèche, donc une espèce tolérante).
+- Sol : `soil_ph_range` (unité `pH`, existante) tiré de la valeur de réaction R de Landolt via la légende d'Info Flora
+  (R 3 = « pH 4.5-7.5 », R 4 = « pH 5.5-8.5 ») : la plage de la classe, pas une mesure.
+- Convention des dates : un mois publié devient la plage de jours de l'année de son premier à son dernier jour
+  (année non bissextile, jour 1 = 1er janvier) ; la conversion est écrite dans `conditions.extra`.
+- Sources : Info Flora (Flora Helvetica 2018 et Landolt et al. 2010, `primary`, `read: "full"`), Pladias
+  (`primary`, `read: "table"`, export PDF ; certains exports sont en tchèque, traduits par nous et signalés),
+  Wikipédia de, en, fr, es, it (`wikipedia`, `read: "full"`, révision datée dans `source`), un résumé d'article
+  (`read: "abstract"`). Flora iberica, Euro+Med, POWO, Tela Botanica (Baseflor) ont refusé l'accès automatique
+  (403 ou « Access denied ») : aucune valeur n'en vient.
