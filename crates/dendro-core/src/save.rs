@@ -29,6 +29,7 @@
 //! ```
 
 use crate::climate::ClimateParams;
+use crate::crop::GardenAction;
 use crate::genome::Genome;
 use crate::pruning::{Action, CutSpec, LogEvent};
 use crate::sim::Simulation;
@@ -38,7 +39,7 @@ use std::fmt;
 use std::path::Path;
 
 /// Version of the save format written by this build.
-pub const SAVE_VERSION: u32 = 2;
+pub const SAVE_VERSION: u32 = 3;
 /// Oldest version this build still reads.
 pub const SAVE_VERSION_MIN: u32 = 1;
 
@@ -92,7 +93,7 @@ pub struct SpeciesRef {
 }
 
 /// One intervention of the log, in the file's own (stable) vocabulary.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SavedAction {
     /// Cut of node `node` (stable id) at `t` along it, flush or at the collar.
     Cut { node: u32, t: f32, flush: bool },
@@ -100,10 +101,20 @@ pub enum SavedAction {
     Drought(bool),
     /// A storm asked for by the player: gust at 10 m (m/s). Format v2.
     Storm { gust_ms: f32 },
+    /// Gardener (format v3): sowing (species id, plants/m2, transplant).
+    Sow { species: String, density: f32, transplant: bool },
+    /// Gardener (v3): harvest, pull out the crop.
+    Harvest,
+    Clear,
+    /// Gardener (v3): irrigation (mm), mulch cover 0..1, stakes, default gardener.
+    Water { mm: f32 },
+    Mulch { cover: f32 },
+    Stake(bool),
+    AutoGardener(bool),
 }
 
 /// A logged intervention: applied at the start of day `day`.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SavedEvent {
     pub day: u64,
     pub action: SavedAction,
@@ -115,6 +126,18 @@ impl From<&LogEvent> for SavedEvent {
             Action::Cut(c) => SavedAction::Cut { node: c.node_id, t: c.t, flush: c.flush },
             Action::Drought(on) => SavedAction::Drought(on),
             Action::Storm(g) => SavedAction::Storm { gust_ms: g },
+            Action::Garden(a) => match a {
+                GardenAction::Sow { species, density, transplant } => {
+                    let id = Genome::registry().iter().find(|g| crate::crop::species_key(&g.id) == species).map(|g| g.id.clone()).unwrap_or_default();
+                    SavedAction::Sow { species: id, density, transplant }
+                }
+                GardenAction::Harvest => SavedAction::Harvest,
+                GardenAction::Clear => SavedAction::Clear,
+                GardenAction::Water(mm) => SavedAction::Water { mm },
+                GardenAction::Mulch(c) => SavedAction::Mulch { cover: c },
+                GardenAction::Stake(b) => SavedAction::Stake(b),
+                GardenAction::Auto(b) => SavedAction::AutoGardener(b),
+            },
         };
         SavedEvent { day: e.day, action }
     }
@@ -126,6 +149,15 @@ impl From<&SavedEvent> for LogEvent {
             SavedAction::Cut { node, t, flush } => Action::Cut(CutSpec { node_id: node, t, flush }),
             SavedAction::Drought(on) => Action::Drought(on),
             SavedAction::Storm { gust_ms } => Action::Storm(gust_ms),
+            SavedAction::Sow { ref species, density, transplant } => {
+                Action::Garden(GardenAction::Sow { species: if species.is_empty() { 0 } else { crate::crop::species_key(species) }, density, transplant })
+            }
+            SavedAction::Harvest => Action::Garden(GardenAction::Harvest),
+            SavedAction::Clear => Action::Garden(GardenAction::Clear),
+            SavedAction::Water { mm } => Action::Garden(GardenAction::Water(mm)),
+            SavedAction::Mulch { cover } => Action::Garden(GardenAction::Mulch(cover)),
+            SavedAction::Stake(b) => Action::Garden(GardenAction::Stake(b)),
+            SavedAction::AutoGardener(b) => Action::Garden(GardenAction::Auto(b)),
         };
         LogEvent { day: e.day, action }
     }
@@ -475,6 +507,10 @@ impl Simulation {
         }
         if let Some(p) = &self.peren {
             let _ = write!(h, "|peren {p:?}");
+        }
+        // Garden bed (crate::crop): only on a simulation of a crop genome.
+        if let Some(b) = &self.bed {
+            let _ = write!(h, "|bed {}", b.hash_text());
         }
         h.0
     }

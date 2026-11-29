@@ -1,0 +1,70 @@
+// Solanum tuberosum : pomme de terre. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/solanum_tuberosum.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Solanum tuberosum",
+    common_name: "Potato",
+    common_name_fr: "Pomme de terre",
+    category: Vegetable,
+    growth_form: Some(StorageOrgan),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 91,  // [fao56_cycle] conv: plantation d'avril de la FAO (1er avril), dans la plage [civam_transplanting]
+        density_per_m2: 4.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (75 x 33 cm)
+        sowing_depth_m: 0.08,  // estimé : profondeur de semis usuelle (connaissance générale) (tubercule de semence)
+        tdmin_c: 2.0,  // [stics_tdmin]
+        tdmax_c: 25.0,  // [stics_tdmax]
+        tcxstop_c: 30.0,  // proxy : arrêt de croissance au-delà de 30 °C [dewiki_growth_limits]
+        tcmin_c: 3.0,  // [stics_tcmin]
+        tcopt_c: (18.0, 20.0),  // [dewiki_growth_temp_opt]
+        tcmax_c: 30.0,  // [stics_tcmin] (tcmax)
+        germination: (
+            tmin_c: 2.0,  // proxy : base de développement [stics_tdmin] (croissance des germes ; planter en sol à 8 °C au moins [dewiki_planting_soil_temp])
+            topt_c: 18.0,  // proxy : optimum de croissance [dewiki_growth_temp_opt]
+            tmax_c: 30.0,  // [dewiki_growth_limits]
+            gdd: 150.0,  // estimé : levée des tubercules de semence (aucune durée lue)
+        ),
+        stlevlax: 938.0,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 0.0,  // floraison non simulée
+        stlevdrp: 450.0,  // [stics_lev_drp]
+        stdrpmat: 1412.7,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        induction: Some((
+            max_night_c: Some(15.0),  // [dewiki_tuber_night_temp]
+        )),
+        kc_ini: 0.5,  // [fao56_kc_ini]
+        kc_mid: 1.15,  // [fao56_kc_mid]
+        kc_end: 0.75,  // [fao56_kc_end]
+        depletion_p: 0.35,  // [fao56_depletion_p]
+        root_depth_max_m: 0.5,  // [fao56_root_depth] conv: milieu de 0.4-0.6 m
+        height_max_m: 0.6,  // [fao56_height]
+        cover_max: 0.95,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Tuber,
+            irmax: 0.85,  // [stics_irmax]
+            vitircarb_per_day: 0.018,  // [stics_irmax] (vitircarb)
+            rue_equiv_g_m2_day: 60.04,  // calib : rendement [dewiki_yield_germany] (outil calage.py)
+        ),
+        tuber: Some((
+            soil_opt_c: (15.0, 18.0),  // [dewiki_tuber_soil_temp]
+            soil_limits_c: (10.0, 30.0),  // proxy : limites de croissance de la plante [dewiki_growth_limits]
+        )),
+        frost: Some((
+            tdebgel_c: 0.0,  // proxy : tomate [solanum_lycopersicum:stics_frost_veg]
+            t10_c: 0.0,  // proxy : tomate
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate [solanum_lycopersicum:stics_tletale]
+        )),
+        habit: Bush,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Tuber,
+        size_cm: (7.0, 5.0),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.9, 0.85, 0.7)), (1.0, (0.8, 0.68, 0.46))],
+        leaf_color: (0.28, 0.45, 0.2),
+        per_plant: 8.0,
+        underground: true,
+    ),
+)

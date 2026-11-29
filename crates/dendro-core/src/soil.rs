@@ -100,6 +100,10 @@ pub struct Horizon {
     /// heterogeneous supplies of nutrients", New Phytol 162:9-24,
     /// doi:10.1111/j.1469-8137.2004.01015.x).
     pub nutrient_index: f32,
+    /// Soil reaction (pH, water) of the horizon; `None` = not given (read
+    /// only by a genome with a `soil_ph` response: every tree ignores it).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ph: Option<f32>,
 }
 
 impl Horizon {
@@ -317,9 +321,27 @@ pub(crate) struct Layer {
     wet_sum: f32,
     /// Root water uptake from this layer on the last simulated day (mm).
     pub uptake: f32,
+    /// Water that left the layer downwards on the last simulated day (mm):
+    /// read by the nitrogen leaching of a garden bed (`crate::soil_extra`)
+    /// only; written for every column, read by nothing else.
+    pub drained: f32,
+}
+
+/// Evaporative demand of one day: the trees' partition (BILJOU, below), or
+/// explicit soil-evaporation and transpiration demands (a garden bed,
+/// FAO-56 `ETc = Kc ETo`, see `crate::crop`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Demand {
+    Tree { pet: f32, leaf: f32 },
+    Crop { e_soil: f32, t_pot: f32 },
 }
 
 impl Layer {
+    /// Water held by the layer (mm).
+    #[inline]
+    pub fn water_mm(&self) -> f32 {
+        self.water
+    }
     #[inline]
     pub fn rew(&self) -> f32 {
         ((self.water - self.wp) / (self.fc - self.wp).max(1e-3)).clamp(0.0, 1.0)
@@ -440,6 +462,7 @@ impl SoilColumn {
                     season_wet: if below_table { 1.0 } else { 0.0 },
                     wet_sum: 0.0,
                     uptake: 0.0,
+                    drained: 0.0,
                 }
             })
             .collect();
@@ -470,9 +493,21 @@ impl SoilColumn {
     /// area 0..1 of full summer canopy. Returns rooted-profile REW and
     /// anoxic root fraction.
     pub fn step(&mut self, precip: f32, pet: f32, leaf: f32, season: bool) -> WaterDay {
+        self.step_inner(precip, Demand::Tree { pet, leaf }, season)
+    }
+
+    /// Daily water balance of a garden bed: same cascade, evaporation and
+    /// uptake as [`Self::step`], with the soil-evaporation and
+    /// transpiration demands (mm) given by the crop (`crate::crop`).
+    pub fn step_crop(&mut self, precip: f32, e_soil: f32, t_pot: f32, season: bool) -> WaterDay {
+        self.step_inner(precip, Demand::Crop { e_soil, t_pot }, season)
+    }
+
+    fn step_inner(&mut self, precip: f32, demand: Demand, season: bool) -> WaterDay {
         // 1. Infiltration and drainage cascade (one pass, top-down).
         let mut carry = precip * 0.9; // ~10 % interception loss
         for l in self.layers.iter_mut() {
+            l.drained = 0.0;
             if l.below_table {
                 // Water reaching the table is lost to groundwater flow.
                 carry = 0.0;
@@ -490,6 +525,7 @@ impl SoilColumn {
                 l.water -= d;
                 carry += d;
             }
+            l.drained = carry;
         }
         // Calibration: drainage, capillary-rise rate (~2 mm/day) and the leak
         // through bedrock fissures (1.5 mm/day) below are stylised, chosen for
@@ -527,8 +563,13 @@ impl SoilColumn {
         // linearly with the water of the upper layer. Calibration: the
         // canopy is taken at LAI 6 when fully leafed (their r = 0.75 case);
         // leafless winter wood shades the ground by ~30 %.
-        let lai = 6.0 * leaf;
-        let e_soil = pet * 0.7 * (-0.5 * lai).dexp();
+        let e_soil = match demand {
+            Demand::Tree { pet, leaf } => {
+                let lai = 6.0 * leaf;
+                pet * 0.7 * (-0.5 * lai).dexp()
+            }
+            Demand::Crop { e_soil, .. } => e_soil,
+        };
         let mut want = e_soil;
         for l in self.layers.iter_mut() {
             if l.top >= 0.15 || want <= 0.0 {
@@ -544,7 +585,10 @@ impl SoilColumn {
         // LAI >= 6 (0.125 x LAI below; here the leaf-out fraction stands for
         // the seasonal LAI), reduced linearly below REWc (~0.4).
         let rew = self.rooted_rew();
-        let t_pot = pet * 0.75 * leaf;
+        let t_pot = match demand {
+            Demand::Tree { pet, leaf } => pet * 0.75 * leaf,
+            Demand::Crop { t_pot, .. } => t_pot,
+        };
         let t_act = t_pot * (rew / self.rew_critical.max(0.05)).min(1.0);
         let mut wsum = 0.0;
         for l in &self.layers {

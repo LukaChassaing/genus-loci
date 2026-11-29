@@ -1,0 +1,59 @@
+// Brassica oleracea : chou cabus. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/brassica_oleracea.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Génome du groupe Capitata (chou cabus) : un génome par groupe de cultivars (décision du 2026-11-29) ; les autres groupes sont à faire.
+(
+    species: "Brassica oleracea",
+    common_name: "Cabbage (headed group)",
+    common_name_fr: "Chou cabus",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Monocarpic(min_age_years: 1.0)),  // bisannuelle : graines la 2e année (cycle de vie des fiches)
+    crop: Some((
+        sowing_doy: 121,  // [civam_transplanting] conv: plantation au 1er mai, dans la plage mars-août
+        transplant: true,  // [civam_transplanting]
+        transplant_dev_gdd: 0.0,  // le développement est compté depuis la plantation
+        density_per_m2: 2.8,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (60 x 60 cm)
+        sowing_depth_m: 0.02,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 4.4,  // proxy : température minimale de germination (Harrington), faute de seuil de développement publié [harrington_germ_min]
+        tdmax_c: 24.0,  // [enwiki_growth_temp] conv: borne haute de la meilleure croissance
+        tcxstop_c: 30.0,  // estimé : arrêt du développement 6 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 4.0,  // [enwiki_growth_temp]
+        tcopt_c: (12.0, 20.0),  // estimé : plateau de croissance (aucun optimum lu) dans la plage 4-24 °C [enwiki_growth_temp]
+        tcmax_c: 24.0,  // [enwiki_growth_temp]
+        germination: (
+            tmin_c: 4.4,  // [harrington_germ_min]
+            topt_c: 29.4,  // proxy : optimum de germination du navet (Brassica rapa), absent pour le chou
+            tmax_c: 37.8,  // [harrington_germ_max]
+            gdd: 93.6,  // calib : levée en 6 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 1143.5,  // estimé : 55 % du cycle calé (indice foliaire maximal)
+        stlevflo: 0.0,  // pas de floraison la 1re année
+        stlevdrp: 935.6,  // estimé : début du remplissage de l'organe récolté, part du cycle (45 % du cycle calé)
+        stdrpmat: 1135.3,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.7,  // [fao56_kc_ini]
+        kc_mid: 1.05,  // [fao56_kc_mid]
+        kc_end: 0.95,  // [fao56_kc_end]
+        depletion_p: 0.45,  // [fao56_depletion_p]
+        root_depth_max_m: 0.65,  // [fao56_root_depth] conv: milieu de 0,5-0,8 m
+        height_max_m: 0.4,  // [fao56_height]
+        cover_max: 0.95,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Head,
+            irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 63.337,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        habit: Rosette,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Head,
+        size_cm: (16.0, 18.0),
+        surface: Bloom,
+        colour_ramp: [(0.0, (0.55, 0.7, 0.5)), (1.0, (0.62, 0.76, 0.58))],
+        leaf_color: (0.42, 0.58, 0.46),
+        per_plant: 1.0,
+    ),
+)

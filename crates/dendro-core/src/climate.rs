@@ -322,6 +322,18 @@ pub fn photoperiod_h(latitude_deg: f32, doy: u32) -> f32 {
     24.0 * h / std::f32::consts::PI
 }
 
+/// Day length (h) to the civil twilight (sun 6 deg below the horizon): the
+/// definition of STICS (Beaudoin et al. 2023, §3.3.3), 50-70 minutes longer
+/// than [`photoperiod_h`] at mid-latitudes. Same formula, other angle; the
+/// trees keep [`photoperiod_h`].
+pub fn photoperiod_civil_h(latitude_deg: f32, doy: u32) -> f32 {
+    let decl = 23.44_f32.to_radians() * (TAU * (284.0 + doy as f32 + 1.0) / 365.0).dsin();
+    let lat = latitude_deg.to_radians();
+    let c = ((-6.0_f32).to_radians().dsin() - lat.dsin() * decl.dsin()) / (lat.dcos() * decl.dcos());
+    let h = c.clamp(-1.0, 1.0).dacos();
+    24.0 * h / std::f32::consts::PI
+}
+
 /// Daily extraterrestrial radiation Ra (MJ m-2 day-1) at a latitude and
 /// 0-based day of year: FAO-56 (Allen et al. 1998) eq. 21, with eq. 23
 /// (inverse relative Earth-Sun distance), eq. 24 (declination) and eq. 25

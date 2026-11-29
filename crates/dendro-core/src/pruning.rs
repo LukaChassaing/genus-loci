@@ -289,6 +289,8 @@ pub enum Action {
     /// A storm asked for by the player: a gust of this speed (m/s at 10 m)
     /// tests the tree at the start of the day (`crate::wind`).
     Storm(f32),
+    /// An action of the gardener on a bed (`crate::crop`).
+    Garden(crate::crop::GardenAction),
 }
 
 /// A logged intervention, applied at the start of day `day` (days since
@@ -724,6 +726,7 @@ impl Simulation {
                 }
                 Action::Drought(on) => self.drought = on,
                 Action::Storm(gust) => self.apply_storm(gust),
+                Action::Garden(a) => self.apply_garden(a),
             }
         }
         if self.prune.light_dirty {
@@ -1678,8 +1681,12 @@ impl Simulation {
             .collect()
     }
 
-    /// Is the tree alive (some foliage or a bud on living wood)?
+    /// Is the tree alive (some foliage or a bud on living wood)? A garden
+    /// bed is always "alive" (crops come and go on it).
     pub fn is_alive(&self) -> bool {
+        if self.bed.is_some() {
+            return true;
+        }
         !self.prune.dead && self.shoots.nodes.iter().any(|n| !n.is_snag() && (n.leafy || n.old_leaf > 0.0 || n.term_bud || n.lat_buds > 0))
     }
 

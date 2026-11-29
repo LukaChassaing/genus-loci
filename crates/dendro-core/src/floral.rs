@@ -133,6 +133,28 @@ pub fn oklch_shift(c: [f32; 3], d: [f32; 3]) -> [f32; 3] {
     oklab_to_srgb([(l + d[0]).clamp(0.0, 1.0), ch * chh, ch * sh])
 }
 
+/// Interpolation of two sRGB colours in OKLCH (lightness, chroma, hue by
+/// the shorter way): the maturation ramps of fruits (`crate::crop`).
+pub fn mix_oklch(c0: [f32; 3], c1: [f32; 3], t: f32) -> [f32; 3] {
+    let [l0, a0, b0] = srgb_to_oklab(c0);
+    let [l1, a1, b1] = srgb_to_oklab(c1);
+    let (ch0, ch1) = ((a0 * a0 + b0 * b0).sqrt(), (a1 * a1 + b1 * b1).sqrt());
+    let (h0, h1) = (b0.datan2(a0), b1.datan2(a1));
+    let mut dh = h1 - h0;
+    let pi = std::f32::consts::PI;
+    if dh > pi {
+        dh -= 2.0 * pi;
+    } else if dh < -pi {
+        dh += 2.0 * pi;
+    }
+    // A grey end keeps the hue of the other end.
+    let h = if ch0 < 1e-3 { h1 } else if ch1 < 1e-3 { h0 } else { h0 + dh * t };
+    let l = l0 + (l1 - l0) * t;
+    let ch = ch0 + (ch1 - ch0) * t;
+    let (sh, chh) = h.dsin_cos();
+    oklab_to_srgb([l.clamp(0.0, 1.0), ch * chh, ch * sh])
+}
+
 fn mix3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
     [0, 1, 2].map(|k| a[k] + (b[k] - a[k]) * t)
 }

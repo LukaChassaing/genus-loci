@@ -143,7 +143,9 @@ fn unknown_version_fails_cleanly() {
     let text = SaveFile::capture(&s, "x", 0).to_ron().replacen(&format!("version: {SAVE_VERSION}"), "version: 99", 1);
     assert_eq!(SaveFile::from_ron(&text), Err(SaveError::UnsupportedVersion(99)));
     // A future format with fields this build does not know still reports the version.
-    assert_eq!(SaveFile::from_ron("(version: 3, tree: (dna: \"ACGT\"))"), Err(SaveError::UnsupportedVersion(3)));
+    // (The garden actions of the arc « potager » made v3 the current format: the future one is v4.)
+    let next = SAVE_VERSION + 1;
+    assert_eq!(SaveFile::from_ron(&format!("(version: {next}, tree: (dna: \"ACGT\"))")), Err(SaveError::UnsupportedVersion(next)));
     assert!(SaveError::UnsupportedVersion(99).to_string().contains("v99"));
 }
 

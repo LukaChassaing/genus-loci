@@ -580,6 +580,7 @@ impl Backend {
             dendro_core::MycorrhizaType::None => 0.0,
             dendro_core::MycorrhizaType::Arbuscular => 1.0,
             dendro_core::MycorrhizaType::Ecto => 2.0,
+            dendro_core::MycorrhizaType::Ericoid => 3.0,
         };
         vec![
             ("crown_area_m2", f.crown_area_m2),
@@ -688,6 +689,15 @@ impl Backend {
         self.checkpoint_before_event();
         self.mechanics_stale();
         self.sim.storm(gust).len()
+    }
+
+    /// A gardener's action on a bed now: logged, rewindable like a cut.
+    pub fn garden(&mut self, a: dendro_core::GardenAction) -> bool {
+        if self.sim.bed().is_none() {
+            return false;
+        }
+        self.checkpoint_before_event();
+        self.sim.garden(a)
     }
 
     /// Sway parameters of the tree for the shader, recomputed once per year and when the foliage

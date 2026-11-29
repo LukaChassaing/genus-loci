@@ -1,0 +1,241 @@
+// Rubus fruticosus : ronce. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md) ; modèle par bourgeons.
+// Références : data/validation/rubus_fruticosus.ron, citées [id]. Fichier généré par docs/potager/outils/petits_fruits.py.
+// Gabarit : l'églantier (data/species/rosa_canina.ron) ; une valeur sans commentaire propre est « proxy : églantier (data/species/rosa_canina.ron, gabarit calé par l'arc fleurs) ».
+// Agrégat de microespèces ; tiges bisannuelles [frwiki_cane_cycle] de 3-4 m, dressées puis arquées [frwiki_cane_length], qui marcottent [dewiki_clonal].
+(
+    species: "Rubus fruticosus",
+    common_name: "Bramble",
+    common_name_fr: "Ronce",
+    category: SmallFruit,
+    growth_form: Some(BiennialCanes),
+    architecture: (
+        apical_dominance_young: 0.50,  // proxy
+        apical_dominance_mature: 0.42,  // proxy
+        maturity_age_years: 6.0,  // proxy
+        juvenile_phase_years: 2.0,  // proxy
+        apical_dominance_branches: 0.45,  // proxy
+        lateral_competition: 1.4,  // proxy
+        vigour_per_light: 6.0,  // proxy
+        bud_break_threshold: 1.0,  // proxy
+        internode_length_m: 0.04,  // proxy
+        max_shoot_length_m: 2.5,  // estimé
+        lateral_buds_per_shoot: 6,  // proxy
+        lateral_buds_per_metamer: 0.35,  // proxy
+        bud_lifetime_years: 3,  // proxy
+        branching_angle_deg: 50.0,  // proxy
+        phyllotaxis_deg: 144.0,  // proxy
+        max_order: 6,  // proxy
+        gravitropism: 0.30,  // proxy
+        lateral_gravitropism: 0.25,  // proxy
+        limb_setpoint_low_deg: 70.0,  // proxy
+        limb_setpoint_high_deg: 60.0,  // proxy
+        twig_setpoint_deg: 75.0,  // proxy
+        crown_spread_ratio: 1.3,  // proxy
+        phototropism: 0.15,  // proxy
+        sinuosity_deg: 7.0,  // proxy
+        leader_loss_probability: 0.15,  // proxy
+        leader_loss_angle_deg: 25.0,  // proxy
+        sag_coefficient: 9.0,  // proxy
+        sag_min_radius_mm: 4.0,  // proxy
+        sag_max_deg_per_year: 4.0,  // proxy
+        sag_max_total_deg: 30.0,  // proxy
+        sag_max_droop_deg: 25.0,  // proxy
+        sag_min_inclination_deg: 20.0,  // proxy
+        shedding_threshold: 0.06,  // proxy
+        shade_survival_years: 2,  // proxy
+        shedding_mean_threshold: 0.03,  // proxy
+        clear_bole_fraction: 0.0,  // proxy
+        clear_bole_max_m: 0.0,  // proxy
+        clear_bole_limb_ratio: 0.5,  // proxy
+        hydraulic_path_max_m: 3.5,  // calib : tiges de 3-4 m [frwiki_cane_length]
+        hydraulic_exponent: 1.5,  // proxy
+        hydraulic_foliage_exponent: 1.5,  // proxy
+    ),
+    leaf: (
+        length_cm: 10.0,  // estimé : feuille palmée à 3-5 folioles (conception §7.1)
+        width_cm: 9.0,  // estimé
+        lobes: 0,  // proxy
+        serration: 0.7,  // proxy
+        deciduous: false,  // estimé : semi-persistant
+        marcescence: 0.0,  // proxy
+        marcescence_max_age_years: 1.0,  // proxy
+        leaves_per_shoot: 8.0,  // proxy
+        cluster_size_leaves: 2.5,  // proxy
+        foliage_density: 3.0,  // proxy
+        tip_bunching: 0.1,  // proxy
+        petiole_ratio: 0.15,  // proxy
+        leaf_droop: 0.3,  // proxy
+        spur_foliage: 1.5,  // proxy
+        spur_max_radius_mm: 12.0,  // proxy
+        spur_min_light: 0.1,  // proxy
+        colour_spread: 0.5,  // proxy
+    ),
+    pigments: (
+        chlorophyll: 1.0,  // proxy
+        carotenoids: 0.8,  // proxy
+        anthocyanins: 0.35,  // proxy
+        tannins: 0.4,  // proxy
+        anthocyanin_persistence: 0.2,  // proxy
+    ),
+    phenology: (
+        chilling_requirement_days: 40.0,  // proxy
+        chill_temp_min_c: -100.0,  // proxy
+        chill_temp_max_c: 5.0,  // proxy
+        gdd_base_c: 5.0,  // proxy
+        gdd_budburst: 110.0,  // proxy
+        chill_forcing_gdd: 150.0,  // proxy
+        forcing_start_doy: 31,  // proxy
+        chill_start_doy: 304,  // proxy
+        leaf_expansion_gdd: 220.0,  // proxy
+        senescence_photoperiod_h: 12.0,  // proxy
+        senescence_temp_base_c: 17.0,  // proxy
+        senescence_cdd: 160.0,  // proxy
+        leaf_fall_days: 25.0,  // proxy
+    ),
+    wood: (
+        density_kg_m3: 600.0,  // proxy
+        elasticity_gpa: 6.0,  // proxy
+        ring_porous: false,  // proxy
+        earlywood_share: 0.45,  // proxy
+        ring_contrast: 0.3,  // proxy
+        snag_years_per_m: 60.0,  // proxy
+        growth_coefficient: 0.00010,  // proxy
+        twig_radius_mm: 2.5,  // proxy
+        max_ring_width_mm: 3.0,  // proxy
+        pipe_exponent: 2.2,  // proxy
+        limb_draw_boost: 1.0,  // proxy
+        bark_irregularity: 0.0,  // proxy
+        collar_flare: 0.15,  // proxy
+        root_flare: 0.15,  // proxy
+        root_flare_height_radii: 1.0,  // proxy
+        buttress_lobes: 0,  // proxy
+    ),
+    bark: (
+        color: (0.36, 0.34, 0.22),  // proxy
+        young_color: (0.32, 0.42, 0.2),  // proxy
+        old_darkening: (0.10, 0.08, 0.06),  // proxy
+        lenticels: 0.0,  // proxy
+        fissures: 0.2,  // proxy
+        gloss: 0.2,  // proxy
+    ),
+    roots: (
+        taproot_dominance: 0.3,  // proxy
+        taproot_decline_years: 5.0,  // proxy
+        max_depth_m: 0.9,  // [fao56_root_depth] conv: milieu de 0,6-1,2 m
+        lateral_spread: 1.5,  // proxy
+        lateral_count: 7,  // proxy
+        lateral_depth_m: 0.35,  // proxy
+        sinker_tendency: 0.2,  // proxy
+        branching_probability: 0.35,  // proxy
+        max_order: 3,  // proxy
+        annual_extension_m: 0.5,  // proxy
+        root_shoot_ratio: 0.3,  // proxy
+        fine_root_per_m: 800.0,  // proxy
+    ),
+    tolerances: (
+        frost_c: -4.0,  // proxy
+        drought: 0.68,  // proxy
+        shade: 0.26,  // proxy
+    ),
+    reproduction: (
+        first_flowering_age_years: 1.0,  // les tiges fleurissent leur 2e année
+        flower_display: 1.0,  // proxy
+        fruit_display: 1.0,  // proxy
+        bloom_gdd: 750.0,  // estimé
+        bloom_duration_gdd: 220.0,  // proxy
+        min_wood_age_years: 1,  // fruits sur les tiges de 2e année [frwiki_cane_cycle]
+        min_light: 0.2,  // proxy
+        max_wood_radius_mm: 14.0,  // proxy
+        flower_density: 0.6,  // proxy
+        flower_cluster_cm: 12.0,  // proxy
+        fruit_cluster_cm: 5.0,  // proxy
+        flower_color: (0.97, 0.90, 0.92),  // fleurs blanches à rose pâle (conception §7.1)
+        fruit_set: 0.55,  // proxy
+        flower_frost_c: -2.5,  // proxy
+        fruit_ripening_days: 55.0,  // estimé
+        fruit_persistence_days: 220.0,  // proxy
+        fruit_color_unripe: (0.55, 0.12, 0.15),  // mûre rouge avant d'être noire (conception §7.1)
+        fruit_color_ripe: (0.08, 0.05, 0.10),  // mûre noire brillante
+        fruit_kind: Fleshy,  // polydrupe
+        bloom_flushes_max: 1,  // proxy
+        fruit_overwinter: 0.0,  // pas de fruit en hiver
+    ),
+    longevity: (
+        decline_onset_years: 0.0,  // proxy
+        decline_years: 50.0,  // proxy
+        decline_min_vigour: 0.3,  // proxy
+        maintenance_per_m: 0.0,  // proxy
+    ),
+    symbiosis: (
+        mycorrhiza: Arbuscular,  // proxy
+        carbon_cost: 0.1,  // proxy
+        phosphorus_share: 0.5,  // proxy
+        nitrogen_share: 0.2,  // proxy
+        water_share: 0.05,  // proxy
+        hyphal_reach_m: 0.1,  // proxy
+    ),
+    pruning: (
+        epicormic_potential: 0.8,  // proxy
+        sprout_vigour: 2.5,  // proxy
+        stump_sprouting: 1.0,  // proxy
+        root_suckering: 0.6,  // proxy
+        compensatory_growth: 0.6,  // proxy
+        woundwood_ratio: 1.4,  // proxy
+        compartmentalization: 0.5,  // proxy
+        decay_infection_rate: 0.05,  // proxy
+        decay_axial_m_per_year: 0.1,  // proxy
+        decay_radial_mm_per_year: 3.0,  // proxy
+        pathogen_dormant_risk: 0.1,  // proxy
+        pathogen_summer_risk: 0.05,  // proxy
+        pathogen_dieback_years: 3.0,  // proxy
+        reserve_in_branches: 0.3,  // proxy
+        root_balance_rate: 0.4,  // proxy
+        sap_bleeding: 0.0,  // proxy
+        typical_lifespan_years: 15.0,  // estimé : durée du banc, pas une longévité
+    ),
+    habit: (
+        max_stems: 12,  // estimé
+        basal_shoot_rate: 0.7,  // estimé
+        basal_shoot_vigour: 3.0,  // estimé
+        basal_renewal_light: 0.35,  // proxy
+        sucker_rate: 0.6,  // estimé, de l'ordre de 3 drageons par m2 [frwiki_suckers]
+        sucker_distance_m: 0.8,  // estimé
+        cane_arch_deg: 80.0,  // tiges arquées [frwiki_cane_length]
+        stem_angle_deg: 25.0,  // estimé
+        self_support: 0.15,  // calib : tiges qui s'arquent au-delà de 1-2 m (cf. rosier des champs, arc fleurs)
+        layering: 0.5,  // marcottage des tiges arquées [dewiki_clonal] (taux estimé)
+    ),
+    perennation: (
+        stem_lifespan_years: 2.0,  // tiges bisannuelles [frwiki_cane_cycle]
+        stems_die_after_fruiting: true,  // la tige meurt après fructification
+    ),
+    floral: (
+        inflorescence: Panicle,  // grappes de fleurs (conception §7.1)
+        flowers_per_node: 6.0,  // estimé
+        flowers_per_node_spread: 0.5,  // proxy
+        flower_position: LateralOnOldWood,  // proxy
+        flowering_sequence: Acropetal,  // proxy
+        sequence_span: 0.35,  // proxy
+        petal_count: 5,  // Rosaceae
+        symmetry: Actinomorphic,  // proxy
+        flower_size_cm: 2.5,  // estimé
+        petal_width_ratio: 1.05,  // proxy
+        petal_notch: 0.35,  // proxy
+        petal_cup: 0.25,  // proxy
+        stamen_display: 0.9,  // proxy
+        flower_color_secondary: Some((0.98, 0.93, 0.95)),  // estimé
+        color_jitter: (0.04, 0.10, 6.0),  // proxy
+        pedicel_cm: 2.0,  // proxy
+        fruit_size_cm: 1.8,  // estimé
+        fruit_elongation: 1.2,  // estimé
+        sepals_on_fruit: 0.3,  // estimé
+        fruit_pendent: 0.5,  // estimé
+        calyx_color: (0.30, 0.40, 0.18),  // proxy
+    ),
+    produce: (  // estimé : forme, taille et couleurs dessinées (conception §7.1)
+        shape: Bunch,
+        size_cm: (2.0, 1.7),
+        surface: Glossy,
+        colour_ramp: [(0.0, (0.45, 0.62, 0.3)), (0.5, (0.65, 0.1, 0.12)), (1.0, (0.08, 0.05, 0.1))],
+    ),
+)

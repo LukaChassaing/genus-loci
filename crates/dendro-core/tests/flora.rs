@@ -5,7 +5,10 @@ use dendro_core::{FloralTraits, Genome, HabitTraits, PerennationTraits, Reproduc
 
 /// The trees: every registry species outside the arc's categories.
 fn trees() -> Vec<Genome> {
-    Genome::builtin().into_iter().filter(|g| !matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb)).collect()
+    Genome::builtin()
+        .into_iter()
+        .filter(|g| !matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb | SpeciesCategory::Vegetable | SpeciesCategory::SmallFruit))
+        .collect()
 }
 
 // ---------------------------------------------------------------- F1
@@ -50,7 +53,8 @@ fn f1_categories_shrub_and_herb_come_after_the_trees() {
     let reg = Genome::registry();
     let first_new = reg.iter().position(|g| matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb)).unwrap_or(reg.len());
     assert!(reg[..first_new].iter().all(|g| !matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb)));
-    assert!(reg[first_new..].iter().all(|g| matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb)));
+    // After them: the arc « potager » (vegetables, small fruits), never a tree.
+    assert!(reg[first_new..].iter().all(|g| !matches!(g.category, SpeciesCategory::Broadleaf | SpeciesCategory::FruitTree | SpeciesCategory::Conifer)));
     assert_eq!(SpeciesCategory::Shrub.label_fr(), "Arbustes et arbrisseaux");
     assert_eq!(SpeciesCategory::Herb.label_fr(), "Fleurs et herbacées");
 }

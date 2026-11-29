@@ -1,0 +1,240 @@
+// Vitis vinifera : vigne. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md) ; modèle par bourgeons.
+// Références : data/validation/vitis_vinifera.ron, citées [id]. Fichier généré par docs/potager/outils/petits_fruits.py.
+// Gabarit : l'églantier (data/species/rosa_canina.ron) ; une valeur sans commentaire propre est « proxy : églantier (data/species/rosa_canina.ron, gabarit calé par l'arc fleurs) ».
+// Forme H : liane à vrilles palissée (taille Guyot : un geste du joueur, pruning.rs) ; support = fil à 0,8 m (estimé).
+(
+    species: "Vitis vinifera",
+    common_name: "Grapevine",
+    common_name_fr: "Vigne",
+    category: SmallFruit,
+    growth_form: Some(TendrilClimber),
+    architecture: (
+        apical_dominance_young: 0.6,  // estimé
+        apical_dominance_mature: 0.42,  // proxy
+        maturity_age_years: 6.0,  // proxy
+        juvenile_phase_years: 2.0,  // proxy
+        apical_dominance_branches: 0.45,  // proxy
+        lateral_competition: 1.4,  // proxy
+        vigour_per_light: 6.0,  // proxy
+        bud_break_threshold: 1.0,  // proxy
+        internode_length_m: 0.08,  // estimé
+        max_shoot_length_m: 1.5,  // estimé : sarments de l'année
+        lateral_buds_per_shoot: 6,  // proxy
+        lateral_buds_per_metamer: 0.35,  // proxy
+        bud_lifetime_years: 3,  // proxy
+        branching_angle_deg: 50.0,  // proxy
+        phyllotaxis_deg: 144.0,  // proxy
+        max_order: 4,  // estimé
+        gravitropism: 0.30,  // proxy
+        lateral_gravitropism: 0.25,  // proxy
+        limb_setpoint_low_deg: 70.0,  // proxy
+        limb_setpoint_high_deg: 60.0,  // proxy
+        twig_setpoint_deg: 75.0,  // proxy
+        crown_spread_ratio: 1.3,  // proxy
+        phototropism: 0.15,  // proxy
+        sinuosity_deg: 7.0,  // proxy
+        leader_loss_probability: 0.15,  // proxy
+        leader_loss_angle_deg: 25.0,  // proxy
+        sag_coefficient: 9.0,  // proxy
+        sag_min_radius_mm: 4.0,  // proxy
+        sag_max_deg_per_year: 4.0,  // proxy
+        sag_max_total_deg: 30.0,  // proxy
+        sag_max_droop_deg: 25.0,  // proxy
+        sag_min_inclination_deg: 20.0,  // proxy
+        shedding_threshold: 0.06,  // proxy
+        shade_survival_years: 2,  // proxy
+        shedding_mean_threshold: 0.03,  // proxy
+        clear_bole_fraction: 0.0,  // proxy
+        clear_bole_max_m: 0.0,  // proxy
+        clear_bole_limb_ratio: 0.5,  // proxy
+        hydraulic_path_max_m: 4.0,  // calib : hauteur palissée 1,5-2 m [fao56_height]
+        hydraulic_exponent: 1.5,  // proxy
+        hydraulic_foliage_exponent: 1.5,  // proxy
+    ),
+    leaf: (
+        length_cm: 14.0,  // feuille palmatilobée dentée (conception §7.1) ; taille estimée
+        width_cm: 14.0,  // estimé
+        lobes: 5,  // feuille à 5 lobes
+        serration: 0.7,  // estimé
+        deciduous: true,  // proxy
+        marcescence: 0.0,  // proxy
+        marcescence_max_age_years: 1.0,  // proxy
+        leaves_per_shoot: 8.0,  // proxy
+        cluster_size_leaves: 2.5,  // proxy
+        foliage_density: 3.0,  // proxy
+        tip_bunching: 0.1,  // proxy
+        petiole_ratio: 0.15,  // proxy
+        leaf_droop: 0.3,  // proxy
+        spur_foliage: 1.5,  // proxy
+        spur_max_radius_mm: 12.0,  // proxy
+        spur_min_light: 0.1,  // proxy
+        colour_spread: 0.5,  // proxy
+    ),
+    pigments: (
+        chlorophyll: 1.0,  // proxy
+        carotenoids: 0.8,  // proxy
+        anthocyanins: 0.35,  // proxy
+        tannins: 0.4,  // proxy
+        anthocyanin_persistence: 0.2,  // proxy
+    ),
+    phenology: (
+        chilling_requirement_days: 40.0,  // proxy
+        chill_temp_min_c: -100.0,  // proxy
+        chill_temp_max_c: 5.0,  // proxy
+        gdd_base_c: 10.0,  // [stics_tdmin]
+        gdd_budburst: 80.0,  // estimé : débourrement d'avril
+        chill_forcing_gdd: 150.0,  // proxy
+        forcing_start_doy: 31,  // proxy
+        chill_start_doy: 304,  // proxy
+        leaf_expansion_gdd: 280.0,  // [stics_lev_flo_cultivars] conv: milieu de 254-306 °C·j (débourrement-floraison)
+        senescence_photoperiod_h: 12.0,  // proxy
+        senescence_temp_base_c: 17.0,  // proxy
+        senescence_cdd: 160.0,  // proxy
+        leaf_fall_days: 25.0,  // proxy
+    ),
+    wood: (
+        density_kg_m3: 600.0,  // proxy : églantier (data/species/rosa_canina.ron, gabarit calé par l'arc fleurs)
+        elasticity_gpa: 6.0,  // proxy
+        ring_porous: false,  // proxy
+        earlywood_share: 0.45,  // proxy
+        ring_contrast: 0.3,  // proxy
+        snag_years_per_m: 60.0,  // proxy
+        growth_coefficient: 0.00010,  // proxy
+        twig_radius_mm: 2.5,  // proxy
+        max_ring_width_mm: 3.0,  // proxy
+        pipe_exponent: 2.2,  // proxy
+        limb_draw_boost: 1.0,  // proxy
+        bark_irregularity: 0.0,  // proxy
+        collar_flare: 0.15,  // proxy
+        root_flare: 0.15,  // proxy
+        root_flare_height_radii: 1.0,  // proxy
+        buttress_lobes: 0,  // proxy
+    ),
+    bark: (
+        color: (0.36, 0.34, 0.22),  // proxy
+        young_color: (0.32, 0.42, 0.2),  // proxy
+        old_darkening: (0.10, 0.08, 0.06),  // proxy
+        lenticels: 0.0,  // proxy
+        fissures: 0.2,  // proxy
+        gloss: 0.2,  // proxy
+    ),
+    roots: (
+        taproot_dominance: 0.3,  // proxy
+        taproot_decline_years: 5.0,  // proxy
+        max_depth_m: 1.5,  // [fao56_root_depth] conv: milieu de 1-2 m (2-5 m selon [frwiki_root_depth])
+        lateral_spread: 2.0,  // estimé
+        lateral_count: 7,  // proxy
+        lateral_depth_m: 0.35,  // proxy
+        sinker_tendency: 0.2,  // proxy
+        branching_probability: 0.35,  // proxy
+        max_order: 3,  // proxy
+        annual_extension_m: 0.5,  // proxy
+        root_shoot_ratio: 0.3,  // proxy
+        fine_root_per_m: 800.0,  // proxy
+    ),
+    tolerances: (
+        frost_c: -2.0,  // [stics_frost_veg] (10 % du feuillage)
+        drought: 0.68,  // proxy
+        shade: 0.26,  // proxy
+    ),
+    reproduction: (
+        first_flowering_age_years: 3.0,  // estimé : jeune vigne
+        flower_display: 1.0,  // proxy
+        fruit_display: 1.0,  // proxy
+        bloom_gdd: 280.0,  // [stics_lev_flo_cultivars] conv: milieu, base 10 °C
+        bloom_duration_gdd: 80.0,  // estimé
+        min_wood_age_years: 0,  // grappes sur les sarments de l'année
+        min_light: 0.2,  // proxy
+        max_wood_radius_mm: 14.0,  // proxy
+        flower_density: 0.6,  // proxy
+        flower_cluster_cm: 12.0,  // proxy
+        fruit_cluster_cm: 5.0,  // proxy
+        flower_color: (0.75, 0.80, 0.55),  // petites fleurs verdâtres (conception §7.1)
+        fruit_set: 0.55,  // proxy
+        flower_frost_c: -2.0,  // [stics_frost_veg]
+        fruit_ripening_days: 100.0,  // estimé : de la floraison à la vendange (cycle 180-210 j [fao56_cycle, fao56_cycle_wine])
+        fruit_persistence_days: 30.0,  // estimé
+        fruit_color_unripe: (0.45, 0.62, 0.30),  // estimé
+        fruit_color_ripe: (0.22, 0.10, 0.25),  // raisin noir pruiné (conception §7.1)
+        fruit_kind: Fleshy,  // baie
+        bloom_flushes_max: 1,  // proxy
+        fruit_overwinter: 0.0,  // pas de fruit en hiver
+    ),
+    longevity: (
+        decline_onset_years: 0.0,  // proxy
+        decline_years: 50.0,  // proxy
+        decline_min_vigour: 0.3,  // proxy
+        maintenance_per_m: 0.0,  // proxy
+    ),
+    symbiosis: (
+        mycorrhiza: Arbuscular,  // proxy
+        carbon_cost: 0.1,  // proxy
+        phosphorus_share: 0.5,  // proxy
+        nitrogen_share: 0.2,  // proxy
+        water_share: 0.05,  // proxy
+        hyphal_reach_m: 0.1,  // proxy
+    ),
+    pruning: (
+        epicormic_potential: 0.8,  // proxy
+        sprout_vigour: 2.5,  // proxy
+        stump_sprouting: 1.0,  // proxy
+        root_suckering: 0.6,  // proxy
+        compensatory_growth: 0.6,  // proxy
+        woundwood_ratio: 1.4,  // proxy
+        compartmentalization: 0.5,  // proxy
+        decay_infection_rate: 0.05,  // proxy
+        decay_axial_m_per_year: 0.1,  // proxy
+        decay_radial_mm_per_year: 3.0,  // proxy
+        pathogen_dormant_risk: 0.1,  // proxy
+        pathogen_summer_risk: 0.05,  // proxy
+        pathogen_dieback_years: 3.0,  // proxy
+        reserve_in_branches: 0.3,  // proxy
+        root_balance_rate: 0.4,  // proxy
+        sap_bleeding: 0.0,  // proxy
+        typical_lifespan_years: 30.0,  // estimé : durée du banc, pas une longévité
+    ),
+    habit: (
+        max_stems: 1,  // un cep
+        basal_shoot_rate: 0.0,  // estimé
+        basal_shoot_vigour: 3.0,  // proxy
+        basal_renewal_light: 0.35,  // proxy
+        sucker_rate: 0.0,  // estimé
+        sucker_distance_m: 0.6,  // proxy
+        cane_arch_deg: 0.0,  // estimé
+        stem_angle_deg: 0.0,  // estimé
+        self_support: 0.1,  // liane : ne se tient pas seule
+        support_height_m: 0.8,  // estimé : fil porteur d'une taille Guyot (aucune hauteur lue)
+    ),
+    perennation: (
+        stem_lifespan_years: 60.0,  // estimé : le cep vit des décennies
+    ),
+    floral: (
+        inflorescence: Panicle,  // grappe (thyrse) opposée à une feuille (conception §7.1)
+        flowers_per_node: 30.0,  // estimé
+        flowers_per_node_spread: 0.5,  // proxy
+        flower_position: TerminalOnCurrentShoot,  // grappes sur les sarments de l'année
+        flowering_sequence: Acropetal,  // proxy
+        sequence_span: 0.35,  // proxy
+        petal_count: 5,  // estimé
+        symmetry: Actinomorphic,  // proxy
+        flower_size_cm: 0.3,  // fleurs minuscules
+        petal_width_ratio: 1.05,  // proxy
+        petal_notch: 0.35,  // proxy
+        petal_cup: 0.25,  // proxy
+        stamen_display: 0.9,  // proxy
+        flower_color_secondary: Some((0.80, 0.82, 0.55)),  // estimé
+        color_jitter: (0.04, 0.10, 6.0),  // proxy
+        pedicel_cm: 2.0,  // proxy
+        fruit_size_cm: 1.4,  // estimé
+        fruit_elongation: 1.0,  // baie ronde
+        sepals_on_fruit: 0.0,  // estimé
+        fruit_pendent: 1.0,  // grappes pendantes
+        calyx_color: (0.30, 0.40, 0.18),  // proxy
+    ),
+    produce: (  // estimé : forme, taille et couleurs dessinées (conception §7.1)
+        shape: Bunch,
+        size_cm: (16.0, 1.4),
+        surface: Bloom,
+        colour_ramp: [(0.0, (0.45, 0.62, 0.3)), (0.7, (0.45, 0.55, 0.3)), (0.8, (0.45, 0.2, 0.3)), (1.0, (0.22, 0.1, 0.25))],
+    ),
+)

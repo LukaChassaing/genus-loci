@@ -78,6 +78,16 @@ pub struct HabitTraits {
     /// multi-stemmed genet: the stems spread from the collar like a
     /// fountain. 0 = upright (default).
     pub stem_angle_deg: f32,
+    /// Height (m) of the wire of a trellis or the top of a stake the stems
+    /// of a non self-supporting plant are trained on (vegetable-garden arc,
+    /// form H: grapevine on a Guyot trellis); 0 = no support (default).
+    /// Read only when `self_support < 1`.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub support_height_m: f32,
+}
+
+fn is_zero(x: &f32) -> bool {
+    *x == 0.0
 }
 
 impl Default for HabitTraits {
@@ -96,6 +106,7 @@ impl Default for HabitTraits {
             leaves_per_node: 1,
             cane_arch_deg: 0.0,
             stem_angle_deg: 0.0,
+            support_height_m: 0.0,
         }
     }
 }
@@ -405,6 +416,16 @@ pub enum GrowthForm {
     MonocarpicHerb,
     /// E. Scrambler or climber without support.
     Scrambler,
+    /// F. Stoloniferous rosette (vegetable-garden arc: runners that root
+    /// and become clonal daughter plants).
+    StoloniferousRosette,
+    /// G. Biennial canes (first-year primocanes, fruiting floricanes).
+    BiennialCanes,
+    /// H. Tendril climber on a support (trellis, stake).
+    TendrilClimber,
+    /// I. Underground storage organ (taproot, tuber, bulb, shank): a trait
+    /// added to an annual or biennial on the canopy model (`crate::crop`).
+    StorageOrgan,
 }
 
 impl GrowthForm {
@@ -416,6 +437,10 @@ impl GrowthForm {
             GrowthForm::HerbaceousPerennial => 'C',
             GrowthForm::MonocarpicHerb => 'D',
             GrowthForm::Scrambler => 'E',
+            GrowthForm::StoloniferousRosette => 'F',
+            GrowthForm::BiennialCanes => 'G',
+            GrowthForm::TendrilClimber => 'H',
+            GrowthForm::StorageOrgan => 'I',
         }
     }
     /// French label.
@@ -426,6 +451,10 @@ impl GrowthForm {
             GrowthForm::HerbaceousPerennial => "vivace herbacée (hémicryptophyte)",
             GrowthForm::MonocarpicHerb => "bisannuelle ou monocarpique",
             GrowthForm::Scrambler => "sarmenteux sans support",
+            GrowthForm::StoloniferousRosette => "rosette stolonifère",
+            GrowthForm::BiennialCanes => "tiges bisannuelles (cannes)",
+            GrowthForm::TendrilClimber => "liane à vrilles sur support",
+            GrowthForm::StorageOrgan => "organe de réserve souterrain",
         }
     }
 }

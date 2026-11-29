@@ -1054,6 +1054,26 @@ impl ShootSystem {
     /// the horizontal (fully at twice `L_c`), and a shoot starting at the
     /// ground stays on it (stylised: no contact mechanics, no support).
     fn unsupported_dir(&self, g: &Genome, pi: usize, parent: &Node, d: Vec3, length: f32) -> Vec3 {
+        // Trained on a support (`habit.support_height_m`, form H): tied to
+        // the stake up to the wire, along the wire, the shoots of the year
+        // lifted above it (vertical shoot positioning); stylised training,
+        // no contact mechanics.
+        let sh = g.habit.support_height_m;
+        if sh > 0.0 {
+            let y0 = parent.end(1.0).y;
+            if y0 < sh - 0.02 {
+                return (d * 0.15 + Vec3::Y * 0.85).normalize_or(Vec3::Y);
+            }
+            let along = Vec3::new(if d.x >= 0.0 { 1.0 } else { -1.0 }, 0.0, 0.0);
+            if parent.order == 0 && parent.dir.y > 0.5 {
+                // The stem reached the wire: the cane runs along it.
+                return along;
+            }
+            if parent.dir.y.abs() < 0.35 && y0 < sh + 0.05 {
+                // Shoots from the cane on the wire: lifted between the wires.
+                return (d * 0.25 + Vec3::Y * 0.75).normalize_or(Vec3::Y);
+            }
+        }
         // Base of the stem that carries the shoot: the load of every shoot
         // rests on it (walk down to a node of the collar or of the ground).
         let mut b = pi;

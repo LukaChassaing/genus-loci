@@ -8,6 +8,8 @@ mod save_api;
 mod wind_api;
 /// Arc « fleurs » functions of `TreeSim` (flower instances, floral traits, stems).
 mod flora_api;
+/// Arc « potager » functions of `TreeSim` (garden bed instances, state, gardener's actions).
+mod crop_api;
 /// Godot surfaces encoded in Rust; mesh worker thread.
 mod surface;
 
