@@ -425,3 +425,7 @@ Ordre recommandé : F1 → F2 → F3 → F4 (on voit des fleurs) → F6 (sauges 
 5. **Érable, frêne et noisetier** : passer aux feuilles opposées et au genet multicaule changerait leurs hachages. Lot à part, ou on n'y touche pas.
 6. **Sources payantes ou inaccessibles** : *Flora Gallica*, *Flora of Great Britain and Ireland*, Flora iberica, TRY, BiolFlor. Faut-il un accès (bibliothèque, export de données) pour combler les manques (tiges, biomasse, nombre de fleurs) ?
 7. **Unités nouvelles** : accepter les trois échelles d'indicateurs (Landolt L, Landolt F, Ellenberg F) dans `KNOWN_UNITS`, ou ne garder que la lumière d'Ellenberg et retirer les autres entrées.
+
+## Décisions prises (2026-11-29) et mise en œuvre
+
+Le propriétaire a tranché les points du §8 : noms d'espèces de `especes.md` gardés (synonymes notés dans les RON) ; planches Midjourney en illustrations de fiche à côté des planches par code ; deux longévités, du genet et de la tige ; unités de Landolt et d'Ellenberg acceptées ; érable, frêne et noisetier inchangés ; durée du banc adaptée à la longévité. Avec l'arc potager : bloc commun `vernalisation` (STICS) à la place de `bolting_chill_days`, et nomenclature des formes extensible (A-E ici, F-I au potager). Les lots F1 à F8 sont faits : voir `docs/fleurs/implementation.md` ; écarts au banc dans `docs/sources.md`, « Écarts connus ».

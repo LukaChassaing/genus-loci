@@ -171,6 +171,9 @@ pub(crate) struct TubeStyle {
     pub twig_min_len: f32,
     /// Fill `MeshData::uv2` with (path length from the collar, radius).
     pub path_uv2: bool,
+    /// Axes thinner than this (m) are drawn with 4 sides (square stems of
+    /// the Lamiaceae, `HabitTraits::stem_section`); 0 disables (default).
+    pub square_max_radius: f32,
 }
 
 const NONE: u32 = u32::MAX;
@@ -300,6 +303,9 @@ pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, 
             continue;
         }
         let mut radial = radial_segments(r0);
+        if r0 < style.square_max_radius {
+            radial = 4;
+        }
         if root_axis && style.buttress_lobes > 0 {
             radial = radial.max(6 * style.buttress_lobes as usize).min(36);
         }

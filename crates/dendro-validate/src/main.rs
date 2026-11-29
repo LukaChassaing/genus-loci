@@ -27,6 +27,15 @@ fn bench_cfg(g: &Genome) -> (u32, u32, u32, u32) {
     match g.id.as_str() {
         "quercus_robur" => (400, 150, 100, 100),
         "prunus_avium" => (150, 70, 30, 60),
+        // Shrubs and herbs of the arc « fleurs »: the run follows the
+        // species' lifespan (1.4 x, rounded to 5 years, 5 to 100 years), so a
+        // sage does not run for a century. The trees keep their rule.
+        _ if dendro_validate::measure::arc_species(g) => {
+            let life = g.pruning.typical_lifespan_years.max(1.0);
+            let years = (((1.4 * life / 5.0).round() as u32) * 5).clamp(5, 100);
+            let mature = ((0.6 * life).round() as u32).clamp(2, years);
+            (years, mature, mature, mature)
+        }
         _ => {
             let life = g.pruning.typical_lifespan_years.max(50.0);
             let years = ((1.4 * life / 50.0).round() as u32 * 50).clamp(100, 400);

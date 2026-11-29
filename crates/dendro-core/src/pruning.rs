@@ -876,6 +876,12 @@ impl Simulation {
         let year = self.year();
         let doy = self.day_of_year();
         let kind = if natural && plan.kind != CutKind::WindBreak { CutKind::Natural } else { plan.kind };
+        // Cutting back the faded flowering shoots in summer brings a new
+        // flush (`rebloom_after_cut`, 0 for every tree; Salvia nemorosa).
+        let rebloom = self.genome.reproduction.rebloom_after_cut;
+        if rebloom > 0.0 && !natural && (120..250).contains(&doy) {
+            self.repro.request_rebloom(rebloom);
+        }
         // A stem cut or broken below breast height: new stems follow.
         if plan.stem && plan.point.y < crate::wind::ACCLIMATION_REFERENCE_HEIGHT_M {
             self.stem_replaced();

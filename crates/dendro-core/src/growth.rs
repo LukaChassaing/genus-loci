@@ -122,6 +122,8 @@ const SKY_DIRS: [(i64, i64, f32); 13] = [
 const PAD: usize = 3;
 /// Voxel size = tree height / this (bounded): the simulation's level of detail.
 const VOXELS_PER_HEIGHT: f32 = 30.0;
+/// Longest segment (m) of a new shoot of a shrub (`ShootSystem::split_canes`).
+const CANE_SEGMENT_M: f32 = 0.35;
 /// Soft cap on shoot nodes: above it bud break gets harder (safety valve).
 const NODE_SOFT_CAP: usize = 32_000;
 
@@ -345,6 +347,13 @@ pub(crate) struct ShootSystem {
     /// sapwood that supplies the foliage scales with it. Numerator of the
     /// maintenance cost (see `crate::vitality`).
     pub sap_demand: f32,
+    /// Rosette of a herb at this flush (`crate::perennation`): 0 none (every
+    /// tree), 1 every collar shoot is a rosette leaf, 2 every other one bolts.
+    pub rosette_mode: u8,
+    /// Ids of the nodes in the ground that send up stems (the stolon of a
+    /// sucker, the rooting point of a layered stem; `crate::stems`). Empty
+    /// for every tree.
+    pub ground_ids: Vec<u32>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -396,7 +405,7 @@ impl ShootSystem {
             dead: false,
             old_leaf: 0.0,
         };
-        ShootSystem { nodes: vec![seedling], next_id: 1, ext: 1.0, voxel: 0.1, break_boost: 1.0, tree_h: 0.03, grid: Vec::new(), foliage_path: 0.0, sap_demand: 0.0 }
+        ShootSystem { nodes: vec![seedling], next_id: 1, ext: 1.0, voxel: 0.1, break_boost: 1.0, tree_h: 0.03, grid: Vec::new(), foliage_path: 0.0, sap_demand: 0.0, rosette_mode: 0, ground_ids: Vec::new() }
     }
 
     /// Basipetal sums of bud light (main/lateral) and of leafy-shoot light.
@@ -956,7 +965,10 @@ impl ShootSystem {
             let n = &self.nodes[i];
             if n.lat_buds > 0 && n.s_lat > 0.0 {
                 let share = n.v_lat * pow_k(n.light, kc) / n.s_lat;
-                let (nid, nbuds, sprout, host) = (n.id, n.lat_buds, n.sprout, n.wounded);
+                // The collar of a multi-stemmed genet feeds its basal shoots
+                // from the stock's reserves, as a cut host feeds its sprouts.
+                let host = n.wounded || (g.habit.stems_active() && (i == 0 || n.start.y < -0.01 || n.end(1.0).y < 0.02));
+                let (nid, nbuds, sprout) = (n.id, n.lat_buds, n.sprout);
                 let mut broken = 0u8;
                 for k in 0..nbuds {
                     let jitter = 0.85 + 0.3 * rng::unit(rng::hash(seed, S_BUD, nid as u64, (year as u64) << 8 | k as u64));
@@ -981,7 +993,8 @@ impl ShootSystem {
                         // over the axis (oak's subterminal bud cluster), with
                         // only an elbow-sized deviation instead of the full
                         // branching angle.
-                        let relay = !has_term[i];
+                        // A rosette leaf never continues the axis.
+                        let relay = !has_term[i] && !(i == 0 && self.rosette_leaf(k));
                         has_term[i] = true;
                         let node = &self.nodes[i];
                         new_nodes.push(self.spawn(g, i, node, v, relay, k, year, seed));
@@ -1016,6 +1029,12 @@ impl ShootSystem {
             self.nodes[i].grow_from = gf;
         }
         stats.new_shoots = new_nodes.len();
+        // Long shoots of a shrub (a basal cane of 2 m in its first year) are
+        // laid down as a chain of segments: leaves and lateral buds along
+        // the whole cane, and the cane arches (`habit.cane_arch_deg`).
+        if g.habit.stems_active() {
+            new_nodes = Self::split_canes(g, new_nodes, self.nodes.len());
+        }
         for mut n in new_nodes {
             n.id = self.next_id;
             self.next_id = self.next_id.wrapping_add(1);
@@ -1025,21 +1044,211 @@ impl ShootSystem {
         stats
     }
 
+    /// Direction of a new shoot of a stem that is not self-supporting.
+    ///
+    /// Critical length of a vertical column under its own weight (Greenhill
+    /// 1881, read through the mechanics of `crate::mechanics`):
+    /// `L_c = 0.792 (E / (rho g))^(1/3) D^(2/3)`, with the green wood
+    /// stiffness and density of the genome and the basal diameter `D` of the
+    /// stem; scaled by `self_support`. Past it the shoot is turned towards
+    /// the horizontal (fully at twice `L_c`), and a shoot starting at the
+    /// ground stays on it (stylised: no contact mechanics, no support).
+    fn unsupported_dir(&self, g: &Genome, pi: usize, parent: &Node, d: Vec3, length: f32) -> Vec3 {
+        // Base of the stem that carries the shoot: the load of every shoot
+        // rests on it (walk down to a node of the collar or of the ground).
+        let mut b = pi;
+        while b != 0 {
+            let p = self.nodes[b].parent as usize;
+            if p == 0 || self.ground_ids.contains(&self.nodes[p].id) {
+                break;
+            }
+            b = p;
+        }
+        let (len, dia) = if b == 0 {
+            (0.5 * length, 2.0 * g.wood.twig_radius_mm * 0.001)
+        } else {
+            let base = &self.nodes[b];
+            // Length carried at the middle of the new shoot (an annual shoot
+            // is one lumped unit: it leans as a whole).
+            ((parent.path_end - (base.path_end - base.length)).max(0.0) + 0.5 * length, 2.0 * base.radius().max(1e-4))
+        };
+        let e = g.wood.elasticity_gpa.max(0.1) * 1e9;
+        let rho = g.mechanics.green_density_kg_m3.max(100.0);
+        let lc = g.habit.self_support.max(0.01) * 0.792 * (e / (rho * 9.81)).dpowf(1.0 / 3.0) * dia.dpowf(2.0 / 3.0);
+        let tilt = ((len - lc) / (0.5 * lc).max(0.05)).clamp(0.0, 1.0);
+        let hz = Vec3::new(d.x, 0.0, d.z).normalize_or(parent.dir.any_perpendicular());
+        let mut out = d;
+        if tilt > 0.0 {
+            let down = (hz - Vec3::Y * 0.35).normalize_or(hz);
+            out = (d * (1.0 - tilt) + down * tilt).normalize_or(hz);
+        }
+        // On the ground: run along it, never into it.
+        let y0 = parent.end(1.0).y;
+        if y0 < 0.03 && out.y < 0.0 {
+            out = Vec3::new(out.x, 0.0, out.z).normalize_or(hz);
+        } else if y0 + out.y * length < 0.005 {
+            let dy = (0.005 - y0) / length.max(1e-3);
+            out = Vec3::new(out.x, 0.0, out.z).normalize_or(hz) * (1.0 - dy * dy).max(0.0).sqrt() + Vec3::Y * dy;
+        }
+        out
+    }
+
+    /// Split the new shoots longer than `CANE_SEGMENT_M` into chained
+    /// segments (`base` = index the first new node will get). The lateral
+    /// buds are shared along the chain; each segment turns towards the
+    /// horizontal by its share of `habit.cane_arch_deg` (a cane arching
+    /// over: stylised, the angle is a calibration).
+    fn split_canes(g: &Genome, new_nodes: Vec<Node>, base: usize) -> Vec<Node> {
+        // New shoots grow from existing nodes only, so a chain's first segment
+        // keeps its parent and the others point to the previous segment.
+        let mut out: Vec<Node> = Vec::with_capacity(new_nodes.len());
+        for n in new_nodes {
+            let k = (n.length / CANE_SEGMENT_M).ceil() as usize;
+            if k <= 1 {
+                out.push(n);
+                continue;
+            }
+            let seg = n.length / k as f32;
+            let arch = g.habit.cane_arch_deg.to_radians();
+            let hz = Vec3::new(n.dir.x, 0.0, n.dir.z).normalize_or(n.dir.any_perpendicular());
+            let total_buds = n.lat_buds as usize;
+            let m = g.habit.leaves_per_node.max(1) as usize;
+            let mut start = n.start;
+            let mut path = n.path_end - n.length;
+            for j in 0..k {
+                let mut s = n.clone();
+                // Bend: the share of the arch reached at the middle of the segment.
+                let t = (j as f32 + 0.5) / k as f32;
+                let a = arch * t * t;
+                let d = if a > 0.0 {
+                    let (sa, ca) = a.dsin_cos();
+                    (n.dir * ca + (hz - Vec3::Y * 0.3).normalize_or(hz) * sa).normalize_or(n.dir)
+                } else {
+                    n.dir
+                };
+                s.start = start;
+                s.dir = d;
+                s.length = seg;
+                path += seg;
+                s.path_end = path;
+                // Buds shared along the cane (by whole nodes), the most distal
+                // segments first.
+                let share = (total_buds * (j + 1) / k).saturating_sub(total_buds * j / k);
+                s.lat_buds = (share.div_ceil(m) * m).min(u8::MAX as usize) as u8;
+                if j > 0 {
+                    s.parent = (base + out.len() - 1) as u32;
+                    s.terminal = true;
+                }
+                if j + 1 < k {
+                    s.term_bud = false;
+                }
+                start += d * seg;
+                out.push(s);
+            }
+            // The terminal bud stays at the tip only.
+            if let Some(last) = out.last_mut() {
+                last.term_bud = n.term_bud;
+            }
+        }
+        out
+    }
+
+    /// Append a node built outside the flush (a sucker's underground stolon,
+    /// `crate::stems`) with a fresh id; returns its index.
+    pub fn push_node(&mut self, mut n: Node) -> usize {
+        n.id = self.next_id;
+        self.next_id = self.next_id.wrapping_add(1);
+        self.nodes.push(n);
+        self.nodes.len() - 1
+    }
+
+    /// The subtree of `root` dies standing (dead wood that breaks off later,
+    /// as a retrenched bough).
+    pub fn kill_subtree(&mut self, root: usize, year: u32) {
+        let n = self.nodes.len();
+        let mut inside = vec![false; n];
+        inside[root] = true;
+        for i in root..n {
+            if i > root {
+                let p = self.nodes[i].parent as usize;
+                if p >= n || !inside[p] {
+                    continue;
+                }
+                inside[i] = true;
+            }
+            let nd = &mut self.nodes[i];
+            if !nd.is_snag() {
+                nd.snag_since = year;
+            }
+            nd.leafy = false;
+            nd.old_leaf = 0.0;
+            nd.term_bud = false;
+            nd.lat_buds = 0;
+            nd.sprout = 0.0;
+        }
+    }
+
+    /// Lateral bud `k` of the collar makes a rosette leaf at this flush.
+    pub fn rosette_leaf(&self, k: u8) -> bool {
+        match self.rosette_mode {
+            1 => true,
+            2 => k % 2 == 1,
+            _ => false,
+        }
+    }
+
+    /// Rank of node `i` along its axis: the number of terminal links from
+    /// the axis base (0 for the first shoot of a lateral axis).
+    pub fn axis_rank(&self, i: usize) -> u32 {
+        let mut r = 0;
+        let mut j = i;
+        while j != 0 && self.nodes[j].terminal {
+            r += 1;
+            j = self.nodes[j].parent as usize;
+        }
+        r
+    }
+
     /// Build a new annual shoot from a bud of `parent`.
     #[allow(clippy::too_many_arguments)]
     fn spawn(&self, g: &Genome, pi: usize, parent: &Node, vigour: f32, terminal: bool, k: u8, year: u32, seed: u64) -> Node {
         let a = &g.architecture;
         let key = (parent.id as u64) << 12 | (k as u64) << 1 | terminal as u64;
         let h = |s: u64| rng::hash(seed, S_SHOOT, key, (year as u64) << 4 | s);
-        let order = if terminal { parent.order } else { parent.order.saturating_add(1) };
+        // Arc « fleurs » (crate::stems, crate::perennation): a shoot of the
+        // collar (or of a sucker / layer lying at the ground) is a new stem,
+        // an order-0 axis; a rosette leaf is a short shoot spread flat.
+        // (the collar, or an underground node: the stolon of a sucker, the
+        // rooting point of a layered stem)
+        let at_ground = g.habit.stems_active() && !terminal && (pi == 0 || self.ground_ids.contains(&parent.id));
+        let rosette = pi == 0 && self.rosette_leaf(k);
+        let order = if terminal {
+            parent.order
+        } else if at_ground && !rosette {
+            0
+        } else {
+            parent.order.saturating_add(1)
+        };
         let mut d = parent.dir;
         if !terminal {
             let planar = parent.order > 0 && a.lateral_planarity > 0.0;
             if !a.whorled && !planar {
                 let u = parent.dir.any_perpendicular();
                 let w = parent.dir.cross(u);
-                let az = (a.phyllotaxis_deg * (k as f32 + (parent.id % 5) as f32)).to_radians()
-                    + 0.6 * (rng::unit(h(1)) - 0.5);
+                let az = if g.habit.leaves_per_node > 1 {
+                    // Opposite (decussate when the divergence is 90 deg):
+                    // the buds of a node are `leaves_per_node` evenly spaced
+                    // around the axis; successive nodes turn by
+                    // `phyllotaxis_deg`. The node rank along the axis is
+                    // counted from the axis base (it survives the LOD
+                    // extension in place, unlike `birth_year`).
+                    let m = g.habit.leaves_per_node as u32;
+                    let (pair, side) = (k as u32 / m, k as u32 % m);
+                    let rank = self.axis_rank(pi) + pair;
+                    (a.phyllotaxis_deg * rank as f32 + 360.0 * side as f32 / m as f32).to_radians() + 0.15 * (rng::unit(h(1)) - 0.5)
+                } else {
+                    (a.phyllotaxis_deg * (k as f32 + (parent.id % 5) as f32)).to_radians() + 0.6 * (rng::unit(h(1)) - 0.5)
+                };
                 let beta = a.branching_angle_deg.to_radians() * (0.85 + 0.3 * rng::unit(h(2)));
                 d = parent.dir * beta.dcos() + (u * az.dcos() + w * az.dsin()) * beta.dsin();
             } else {
@@ -1106,7 +1315,8 @@ impl ShootSystem {
             * (a.sinuosity_deg.to_radians().dtan() * bend);
         // Gravitropic correction towards the set-point angle of the axis.
         let (grav, setpoint) = if order == 0 {
-            (a.gravitropism, 0.0)
+            // Stems of a multi-stemmed genet spread from the collar.
+            (a.gravitropism, if g.habit.multi_stem() { g.habit.stem_angle_deg } else { 0.0 })
         } else if order == 1 {
             let rel = (limb_base_y / self.tree_h.max(0.1)).clamp(0.0, 1.0);
             (a.lateral_gravitropism, a.limb_setpoint_low_deg + (a.limb_setpoint_high_deg - a.limb_setpoint_low_deg) * rel)
@@ -1148,12 +1358,33 @@ impl ShootSystem {
         if d.y < -0.3 {
             d = Vec3::new(d.x, -0.3, d.z).normalize_or(Vec3::Y);
         }
-        let lat_buds = if order < a.max_order && metamers >= 1.0 {
+        // Stems that are not self-supporting (`habit.self_support < 1`, lot
+        // F7): beyond the critical length the axis arches over, then runs
+        // along the ground.
+        if g.habit.self_support < 1.0 {
+            d = self.unsupported_dir(g, pi, parent, d, length);
+        }
+        let mut lat_buds = if order < a.max_order && metamers >= 1.0 {
             ((metamers * a.lateral_buds_per_metamer).round() as u8).clamp(1, a.lateral_buds_per_shoot)
         } else {
             0
         };
+        // Opposite leaves: buds come by whole nodes (pairs, whorls).
+        let m = g.habit.leaves_per_node;
+        if m > 1 && lat_buds > 0 {
+            lat_buds = lat_buds.div_ceil(m).saturating_mul(m);
+        }
         let r = g.wood.twig_radius_mm * 0.001;
+        let (mut length, mut lat_buds, mut term_bud) = (length, lat_buds, true);
+        if rosette {
+            // Rosette leaf: flat (75 deg from the vertical), short, determinate.
+            let hz = Vec3::new(d.x, 0.0, d.z).normalize_or(Vec3::new(1.0, 0.0, 0.0));
+            let (s, c) = 75f32.to_radians().dsin_cos();
+            d = (hz * s + Vec3::Y * c).normalize_or(Vec3::Y);
+            length = (length * g.perennation.rosette_internode_factor).max(0.01);
+            lat_buds = 0;
+            term_bud = false;
+        }
         Node {
             id: 0,
             parent: pi as u32,
@@ -1169,7 +1400,7 @@ impl ShootSystem {
             unit_years: 1,
             terminal,
             leafy: true,
-            term_bud: true,
+            term_bud,
             lat_buds,
             birth_year: year,
             starve: 0,
@@ -1954,5 +2185,46 @@ mod tests {
             let (a, b) = (exp_neg(x), (-x).dexp());
             assert!((a - b).abs() <= 2e-4 * b + 1e-7, "exp(-{x}): {a} vs {b}");
         }
+    }
+
+    /// Azimuth (deg) of `d` around the vertical axis.
+    fn azimuth(d: Vec3) -> f32 {
+        d.z.datan2(d.x).to_degrees()
+    }
+
+    fn angle_diff(a: f32, b: f32) -> f32 {
+        let d = (a - b).rem_euclid(360.0);
+        d.min(360.0 - d)
+    }
+
+    /// Lot F2: opposite decussate leaves. The two buds of a node are 180 deg
+    /// apart; the pair of the next node along the axis is turned by 90 deg.
+    #[test]
+    fn opposite_decussate_pairs() {
+        // Any tree genome of the registry, made opposite.
+        let mut g = Genome::registry()[0].clone();
+        g.habit.leaves_per_node = 2;
+        g.architecture.phyllotaxis_deg = 90.0;
+        g.architecture.sinuosity_deg = 0.0;
+        g.architecture.leader_loss_probability = 0.0;
+        let mut sys = ShootSystem::new(&g);
+        let base = sys.nodes[0].clone();
+        let lat = |sys: &ShootSystem, pi: usize, k: u8| {
+            let p = sys.nodes[pi].clone();
+            azimuth(sys.spawn(&g, pi, &p, 20.0, false, k, 1, 42).dir)
+        };
+        let (a0, a1, a2) = (lat(&sys, 0, 0), lat(&sys, 0, 1), lat(&sys, 0, 2));
+        assert!((angle_diff(a0, a1) - 180.0).abs() < 10.0, "pair: {a0} {a1}");
+        assert!((angle_diff(a0, a2) - 90.0).abs() < 10.0, "next pair on the same shoot: {a0} {a2}");
+        // Next node along the axis (terminal child).
+        let mut t = sys.spawn(&g, 0, &base, 20.0, true, 0, 1, 42);
+        t.id = 1;
+        sys.nodes.push(t);
+        assert_eq!(sys.axis_rank(1), 1);
+        let (b0, b1) = (lat(&sys, 1, 0), lat(&sys, 1, 1));
+        assert!((angle_diff(b0, b1) - 180.0).abs() < 10.0, "pair of the next node: {b0} {b1}");
+        assert!((angle_diff(a0, b0) - 90.0).abs() < 10.0, "decussation: {a0} vs {b0}");
+        // Buds come by pairs.
+        assert_eq!(sys.nodes[1].lat_buds % 2, 0);
     }
 }

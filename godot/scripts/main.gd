@@ -434,6 +434,8 @@ func _build_tree_nodes() -> void:
 	flower_mi.material_override = flower_mat
 	flower_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(flower_mi)
+	# Arc « fleurs » : fleurs placées par l'architecture (seule accroche de main.gd, voir flower_mesh.gd).
+	add_child(FlowerView.new(self))
 	flux = RootFlux.new(bark_tex)
 	add_child(flux)
 	root_mi = MeshInstance3D.new()
@@ -2013,6 +2015,8 @@ func _run_selftest() -> void:
 	var ids: PackedStringArray = sim.get_species_ids()
 	var bad: Array[String] = []
 	for i: int in n_sp:
+		if cats[i] == "Arbustes et arbrisseaux" or cats[i] == "Fleurs et herbacées":
+			continue  # arc « fleurs » : vérifiés selon leur forme de vie par FloraSelftest (une bisannuelle est morte à 6 ans)
 		sim.set_species(i)
 		_apply_seed(3)
 		_advance_days_direct(6.0 * 365.0 + 190.0)

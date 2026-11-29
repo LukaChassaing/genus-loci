@@ -24,6 +24,9 @@ var _back: Button
 var _seg: Segmented
 var _title_lbl: Label
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Illustration shown instead of a drawn plate (`set_species`), and its TreeSim species index (-1 = none).
+var illustration: Texture2D = null
+var illustration_species: int = -1
 
 
 ## Hand-drawn plates exist for these registry ids only (index = plate number, the `species` of the drawing code).
@@ -46,7 +49,17 @@ static func plate_of(tree_index: int) -> int:
 
 
 static func has_plate(tree_index: int) -> bool:
-	return plate_of(tree_index) >= 0
+	return plate_of(tree_index) >= 0 or illustration_path(tree_index) != ""
+
+
+## Illustration de fiche facultative (Midjourney, arc « fleurs ») : `res://art/fleurs/planche_<id>.webp` si le fichier
+## existe, sinon "". Elle s'affiche quand l'espèce n'a pas de planche dessinée par le code.
+static func illustration_path(tree_index: int) -> String:
+	var ids: PackedStringArray = _registry().get_species_ids()
+	if tree_index < 0 or tree_index >= ids.size():
+		return ""
+	var path: String = "res://art/fleurs/planche_%s.webp" % ids[tree_index]
+	return path if ResourceLoader.exists(path) else ""
 
 
 ## Static species facts (kept modest and verifiable). `i` = TreeSim species index. Species without a
@@ -119,13 +132,25 @@ func _ready() -> void:
 	_apply_species()
 
 
-## Shows the plate of TreeSim species `i` (the oak's when that species has no plate yet).
+## Shows the plate of TreeSim species `i`: its drawn plate, else its illustration (`illustration_path`), else the oak's.
 func set_species(i: int) -> void:
+	var path: String = illustration_path(i) if plate_of(i) < 0 else ""
+	illustration = load(path) as Texture2D if path != "" else null
+	illustration_species = i if illustration != null else -1
+	if _seg != null:
+		_seg.visible = illustration == null
+	if illustration != null:
+		queue_redraw()
+		return
 	_show_plate(maxi(plate_of(i), 0))
 
 
 ## Shows plate number `p` (0 oak, 1 cherry).
 func _show_plate(p: int) -> void:
+	illustration = null
+	illustration_species = -1
+	if _seg != null:
+		_seg.visible = true
 	species = clampi(p, 0, PLATE_IDS.size() - 1)
 	if _seg != null:
 		_seg.select(species)
@@ -145,7 +170,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			closed.emit()
 			get_viewport().set_input_as_handled()
 		elif k == KEY_LEFT or k == KEY_RIGHT:
-			_show_plate(1 - species)
+			if illustration == null:
+				_show_plate(1 - species)
 			get_viewport().set_input_as_handled()
 
 
@@ -418,6 +444,9 @@ func _draw() -> void:
 	for k: int in 14:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-float(k) * size.x * 0.012), Color(0, 0, 0, 0.05), false, size.x * 0.012)
 	_shapes()
+	if illustration != null:
+		_draw_illustration()
+		return
 	var d: Dictionary = species_data(_ts.find_species(PLATE_IDS[species]))
 	_paper()
 	_frame()
@@ -1156,3 +1185,29 @@ func _draw_facts(d: Dictionary, box: Rect2) -> void:
 		y += 12.0 + 19.0 * float(lines)
 		draw_line(Vector2(box.position.x + 20.0, y - 15.0), Vector2(box.end.x - 20.0, y - 15.0), Color(SEPIA, 0.22), 0.7, true)
 		y += 9.0
+
+
+## Illustration de fiche (2:3) sur le papier de la planche, à gauche ; à droite, le nom, le nom latin, la catégorie
+## et une phrase qui renvoie aux sources. Rien d'autre n'est affirmé (pas de fait non sourcé).
+func _draw_illustration() -> void:
+	_paper()
+	_frame()
+	var d: Dictionary = species_data(illustration_species)
+	var box: Rect2 = Rect2(110, 70, 500, 750)
+	var ts: Vector2 = illustration.get_size()
+	var k: float = minf(box.size.x / maxf(ts.x, 1.0), box.size.y / maxf(ts.y, 1.0))
+	var sz: Vector2 = ts * k
+	var r: Rect2 = Rect2(box.position + (box.size - sz) * 0.5, sz)
+	draw_rect(r.grow(6.0), Color(SEPIA, 0.35), false, 1.5)
+	draw_texture_rect(illustration, r, false)
+	var x: float = 700.0
+	_txt(String(d["title"]), Vector2(x, 210), 44, SEPIA, pf(600))
+	_txt(String(d["latin"]), Vector2(x, 262), 30, SEPIA_MID, pf(400, true))
+	_txt(String(d["family"]), Vector2(x, 306), 20, SEPIA_MID, pf(400, false, 1))
+	var lines: PackedStringArray = PackedStringArray([
+		"Illustration de fiche (peinture), à côté du modèle simulé.",
+		"Les traits du génome et leurs sources :",
+		"docs/species/%s.md, data/validation/%s.ron." % [String(d["id"]), String(d["id"])],
+	])
+	for i: int in lines.size():
+		_txt(lines[i], Vector2(x, 380 + 34 * i), 20, SEPIA, pf(400))

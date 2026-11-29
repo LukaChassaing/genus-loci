@@ -3,7 +3,14 @@
 //! carry a unique id and latin name, and grow without panicking. Messages
 //! say what to fix in the file (see docs/species/ADDING_A_SPECIES.md).
 
-use dendro_core::{Genome, Simulation};
+use dendro_core::{Genome, LifeCycle, Simulation, SpeciesCategory};
+
+/// Shrubs and herbs of the arc « fleurs » (docs/fleurs/conception.md):
+/// several stems, herbaceous parts, rosettes, monocarpic life cycles. The
+/// tree claims below do not apply to them as such.
+fn arc_species(g: &Genome) -> bool {
+    matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb)
+}
 
 #[test]
 fn every_species_file_parses_with_unique_names() {
@@ -49,10 +56,22 @@ fn every_species_grows_for_a_few_years() {
         .map(|g| {
             std::thread::spawn(move || {
                 let id = g.id.clone();
+                let arc = arc_species(&g);
+                let (woody, monocarpic) = (g.habit.secondary_growth, g.perennation.life_cycle != LifeCycle::Polycarpic);
                 let mut s = Simulation::new(g, 7);
-                s.advance_years(8);
+                if !arc {
+                    s.advance_years(8);
+                    let (h, d) = (s.height_m(), s.dbh_cm());
+                    let ok = s.is_alive() && h > 0.5 && h < 20.0 && s.rings().len() == 8 && !s.wood_mesh().positions.is_empty();
+                    return (id, ok, h, d);
+                }
+                // Shrub or herb: read in July of its 2nd year (a herb has no
+                // aerial part in winter; a biennial may be gone by year 8),
+                // rings only on woody stems.
+                s.advance_days(365 + 200);
                 let (h, d) = (s.height_m(), s.dbh_cm());
-                let ok = s.is_alive() && h > 0.5 && h < 20.0 && s.rings().len() == 8 && !s.wood_mesh().positions.is_empty();
+                let rings_ok = if woody { s.rings().len() == 1 } else { s.rings().is_empty() };
+                let ok = (s.is_alive() || monocarpic) && h > 0.05 && h < 8.0 && rings_ok && !s.wood_mesh().positions.is_empty();
                 (id, ok, h, d)
             })
         })
@@ -73,8 +92,11 @@ fn every_species_builds_leaf_and_wood_meshes() {
         .map(|g| {
             std::thread::spawn(move || {
                 let id = g.id.clone();
+                let monocarpic = g.perennation.life_cycle != LifeCycle::Polycarpic;
                 let mut s = Simulation::new(g, 7);
-                s.advance_days(365 * 12 + 200);
+                // A monocarpic plant is read in its first summer (it dies
+                // after it has fruited).
+                s.advance_days(if monocarpic { 200 } else { 365 * 12 + 200 });
                 (id, s.leaf_mesh().positions.len(), s.wood_mesh().positions.len())
             })
         })

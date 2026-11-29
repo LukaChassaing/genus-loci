@@ -61,7 +61,7 @@ static func run(host: Node, check: Callable) -> void:
 		else:
 			n_items += 1
 	check.call("setup: lists every registry species", n_items == n_sp and n_sp >= 4, "%d items, %d species" % [n_items, n_sp])
-	check.call("setup: grouped by category (headers)", n_sep >= 2 and n_sep <= 3, "%d headers" % n_sep)
+	check.call("setup: grouped by category (headers)", n_sep >= 2 and n_sep <= 5, "%d headers" % n_sep)
 	check.call("setup: default species is the oak", setup.species == reg.find_species("quercus_robur"))
 	var ci: int = setup.species_menu.get_item_index(cherry_i)
 	check.call("setup: species named from the core", setup.species_menu.get_item_text(ci) == "Merisier", setup.species_menu.get_item_text(ci))
@@ -221,6 +221,7 @@ static func run(host: Node, check: Callable) -> void:
 		await tree.process_frame
 
 	await HudSelftest.run(host, check)  # interface refondue : panneaux, Expert, calques, contrastes, polices
+	await FloraSelftest.run(host, check)  # arc « fleurs » : FlowerView, catégories, planches illustrées
 
 
 static func _leaf_ok() -> bool:

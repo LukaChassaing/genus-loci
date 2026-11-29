@@ -6,6 +6,7 @@
 
 pub mod data;
 pub mod eval;
+pub mod flora;
 pub mod measure;
 pub mod notes;
 pub mod report;

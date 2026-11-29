@@ -6,6 +6,10 @@
 //! changing code. Units are given in each field's doc comment.
 
 use crate::fmath::DMath;
+pub use crate::form::{
+    FloralTraits, FlowerPosition, FloweringSequence, GrowthForm, HabitTraits, Inflorescence, LifeCycle, PerennationTraits, StemSection, Symmetry,
+    VernalisationTraits,
+};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -30,6 +34,12 @@ pub enum SpeciesCategory {
     FruitTree,
     /// Conifer (« résineux »).
     Conifer,
+    /// Shrub, sub-shrub, climber without support (« arbustes et
+    /// arbrisseaux »: roses, rosemary, garden sage).
+    Shrub,
+    /// Herbaceous plant: perennial, biennial or annual (« fleurs et
+    /// herbacées »: meadow clary, clary sage).
+    Herb,
 }
 
 impl SpeciesCategory {
@@ -39,6 +49,8 @@ impl SpeciesCategory {
             SpeciesCategory::Broadleaf => "Feuillus",
             SpeciesCategory::FruitTree => "Fruitiers",
             SpeciesCategory::Conifer => "Résineux",
+            SpeciesCategory::Shrub => "Arbustes et arbrisseaux",
+            SpeciesCategory::Herb => "Fleurs et herbacées",
         }
     }
 }
@@ -94,6 +106,30 @@ pub struct Genome {
     /// for which no rate was found).
     #[serde(default)]
     pub biotic: BioticTraits,
+    /// Growth form beyond the single-stemmed tree: several stems on one
+    /// genet, suckers, layering, non self-supporting stems, opposite leaves,
+    /// square stems, herbaceous stems (see [`HabitTraits`];
+    /// docs/fleurs/conception.md §2, §4). Neutral default: a tree.
+    #[serde(default, skip_serializing_if = "HabitTraits::is_neutral")]
+    pub habit: HabitTraits,
+    /// Life cycle and renewal: polycarpic / monocarpic / annual, renewal
+    /// buds and winter dieback of the shoots, rosette and bolting, lifespan
+    /// of one stem (see [`PerennationTraits`]). Neutral default: a tree.
+    #[serde(default, skip_serializing_if = "PerennationTraits::is_neutral")]
+    pub perennation: PerennationTraits,
+    /// Flowers described by the architecture: inflorescence, position,
+    /// opening flower by flower, flower shape and colours (see
+    /// [`FloralTraits`]). Neutral default: the former blossom cards.
+    #[serde(default, skip_serializing_if = "FloralTraits::is_neutral")]
+    pub floral: FloralTraits,
+    /// Vernalisation requirement before flowering (STICS form, common block
+    /// with the vegetable-garden arc; see [`VernalisationTraits`]). `None`:
+    /// no requirement (every tree).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vernalisation: Option<VernalisationTraits>,
+    /// Growth form label (A-E, later F-I; see [`GrowthForm`]). No effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub growth_form: Option<GrowthForm>,
 }
 
 /// Above-ground architecture (bud/shoot model, after Palubicki et al. 2009,
@@ -805,6 +841,80 @@ pub struct ReproductionTraits {
     /// Flower and fruit amount of a non-crop year, relative (0..1).
     #[serde(default = "off_year_default")]
     pub off_year_crop: f32,
+    /// Window of bloom onset, 0-based days of the year: onset is possible
+    /// from `.0` (inclusive) to `.1` (exclusive) once the forcing sum is
+    /// reached, and forced on day `.2` (gameplay safeguard: a mature plant
+    /// always flowers). Default (40, 200, 170) = the former hard-coded
+    /// window; late-summer flowerers (sages of July-September) need a later
+    /// one (docs/fleurs/conception.md §3.3).
+    #[serde(default = "bloom_window_default", skip_serializing_if = "is_bloom_window_default")]
+    pub bloom_window_doy: (u32, u32, u32),
+    /// Flowering flushes per year (1 = once, all wild roses; 2 = spring and
+    /// autumn, rosemary in Spain). Neutral default 1.
+    #[serde(default = "one_u8", skip_serializing_if = "is_one_u8")]
+    pub bloom_flushes_max: u8,
+    /// Days from the end of one flush's petal fall to the onset of the next
+    /// (read only when `bloom_flushes_max > 1`). Calibration.
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub rebloom_gap_days: f32,
+    /// Share 0..1 of a full flush that a cut of the faded flowering shoots
+    /// (« rabattage des hampes ») brings back in the same season (*Salvia
+    /// nemorosa*). 0 = no rebloom after a cut (default).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub rebloom_after_cut: f32,
+    /// Share 0..1 of the fruits still on the plant on December 31 that are
+    /// kept over winter (rose hips stay on the bush until spring). 0 = every
+    /// fruit is gone by the end of the year (default, the former rule).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub fruit_overwinter: f32,
+    /// Ploidy level (x). Informational (future breeding lab, M6).
+    #[serde(default = "two_u8", skip_serializing_if = "is_two_u8")]
+    pub ploidy: u8,
+    /// Meiosis type (future breeding lab, M6; no effect on growth).
+    #[serde(default, skip_serializing_if = "MeiosisKind::is_regular")]
+    pub meiosis_kind: MeiosisKind,
+}
+
+fn bloom_window_default() -> (u32, u32, u32) {
+    (40, 200, 170)
+}
+
+fn is_bloom_window_default(w: &(u32, u32, u32)) -> bool {
+    *w == bloom_window_default()
+}
+
+fn two_u8() -> u8 {
+    2
+}
+
+fn is_two_u8(v: &u8) -> bool {
+    *v == 2
+}
+
+fn is_one_u8(v: &u8) -> bool {
+    *v == 1
+}
+
+fn is_zero_f32(v: &f32) -> bool {
+    *v == 0.0
+}
+
+/// Meiosis of the species (read only by the future breeding lab).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MeiosisKind {
+    /// Ordinary meiosis (default).
+    #[default]
+    Regular,
+    /// Unbalanced meiosis of the pentaploid *Caninae* roses: 7 bivalents
+    /// pass through both parents, the 21 univalents through the mother only
+    /// (Herklotz et al. 2025, see `data/validation/rosa_canina.ron`).
+    Canina,
+}
+
+impl MeiosisKind {
+    fn is_regular(&self) -> bool {
+        *self == MeiosisKind::Regular
+    }
 }
 
 fn off_year_default() -> f32 {
@@ -827,6 +937,12 @@ pub enum FruitKind {
     ConeErect,
     /// Fleshy aril (Taxus).
     Aril,
+    /// Rose hip (« cynorrhodon »): a fleshy hypanthium holding achenes,
+    /// often crowned by the sepals.
+    Hip,
+    /// Four nutlets at the bottom of the persistent calyx (Lamiaceae
+    /// « tétrakène »): the calyx is what shows.
+    Nutlets,
 }
 
 impl Default for ReproductionTraits {
@@ -855,6 +971,13 @@ impl Default for ReproductionTraits {
             fruit_mass_g: 0.0,
             crop_interval_years: 1.0,
             off_year_crop: off_year_default(),
+            bloom_window_doy: bloom_window_default(),
+            bloom_flushes_max: 1,
+            rebloom_gap_days: 0.0,
+            rebloom_after_cut: 0.0,
+            fruit_overwinter: 0.0,
+            ploidy: 2,
+            meiosis_kind: MeiosisKind::Regular,
         }
     }
 }

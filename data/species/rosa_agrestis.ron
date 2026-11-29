@@ -1,0 +1,268 @@
+// Rosa agrestis Savi : rosier des haies (sect. Caninae). Arc « fleurs, arbustes » (docs/fleurs/conception.md, docs/fleurs/especes.md).
+// Références : data/validation/rosa_agrestis.ron, citées [id]. Une valeur marquée « calibration » ou « estimé » n'a pas de
+// source lue : elle est déclarée dans docs/sources.md (« Arc fleurs : valeurs calibrées et estimées »).
+// Forme A : plus de 2 m [dewiki_height], jusqu'à 3 m [eswiki_height] ; 1-1,5 m en Tchéquie [pladias_height].
+(
+    species: "Rosa agrestis",
+    common_name: "Small-leaved sweet briar",
+    common_name_fr: "Rosier des haies",
+    category: Shrub,
+    growth_form: Some(BasitonicShrub),
+    architecture: (
+        // Calibration (forme de buisson décurrent, tiges arquées).
+        apical_dominance_young: 0.50,
+        apical_dominance_mature: 0.42,
+        maturity_age_years: 6.0,
+        juvenile_phase_years: 2.0,
+        apical_dominance_branches: 0.45,
+        lateral_competition: 1.4,
+        vigour_per_light: 6.0,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.04,
+        // Calibration : pousse annuelle ordinaire ; les pousses basales la dépassent (habit.basal_shoot_vigour).
+        max_shoot_length_m: 0.67,
+        lateral_buds_per_shoot: 6,
+        lateral_buds_per_metamer: 0.35,
+        bud_lifetime_years: 3,
+        branching_angle_deg: 50.0,
+        // Feuilles alternes (Rosa : connaissance générale, conception §3.1).
+        phyllotaxis_deg: 144.0,
+        max_order: 6,
+        gravitropism: 0.30,
+        lateral_gravitropism: 0.25,
+        limb_setpoint_low_deg: 70.0,
+        limb_setpoint_high_deg: 60.0,
+        twig_setpoint_deg: 75.0,
+        crown_spread_ratio: 1.3,
+        phototropism: 0.15,
+        sinuosity_deg: 7.0,
+        leader_loss_probability: 0.15,
+        leader_loss_angle_deg: 25.0,
+        // Tiges arquées : affaissement plus fort que chez un arbre (calibration).
+        sag_coefficient: 9.0,
+        sag_min_radius_mm: 4.0,
+        sag_max_deg_per_year: 4.0,
+        sag_max_total_deg: 30.0,
+        sag_max_droop_deg: 25.0,
+        sag_min_inclination_deg: 20.0,
+        shedding_threshold: 0.06,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.03,
+        clear_bole_fraction: 0.0,
+        clear_bole_max_m: 0.0,
+        clear_bole_limb_ratio: 0.5,
+        // Calibration : la limite hydraulique fixe la hauteur d'une tige, visée 1.0-2.5 m [pladias_height, dewiki_height].
+        hydraulic_path_max_m: 2.24,
+        hydraulic_exponent: 1.5,
+        hydraulic_foliage_exponent: 1.5,
+    ),
+    leaf: (
+        // Feuille composée : la carte montre une feuille entière. Longueur estimée.
+        length_cm: 9.0,
+        width_cm: 5.0,
+        lobes: 0,
+        serration: 0.7,
+        deciduous: true,
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        leaves_per_shoot: 8.0,
+        cluster_size_leaves: 2.5,
+        foliage_density: 3.0,
+        tip_bunching: 0.1,
+        petiole_ratio: 0.15,
+        leaf_droop: 0.3,
+        spur_foliage: 1.5,
+        spur_max_radius_mm: 12.0,
+        spur_min_light: 0.1,
+        colour_spread: 0.5,
+    ),
+    pigments: (
+        // Estimé (couleur d'automne, aucune source).
+        chlorophyll: 1.0,
+        carotenoids: 0.8,
+        anthocyanins: 0.35,
+        tannins: 0.4,
+        anthocyanin_persistence: 0.2,
+    ),
+    phenology: (
+        // Calibration : débourrement de mars-avril à Rennes ; aucune date publiée lue.
+        chilling_requirement_days: 40.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        gdd_budburst: 110.0,
+        chill_forcing_gdd: 150.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 220.0,
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 160.0,
+        leaf_fall_days: 25.0,
+    ),
+    wood: (
+        // Bois de rosier : aucune densité lue (estimé).
+        density_kg_m3: 600.0,
+        elasticity_gpa: 6.0,
+        ring_porous: false,
+        earlywood_share: 0.45,
+        ring_contrast: 0.3,
+        snag_years_per_m: 60.0,
+        growth_coefficient: 0.00010,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 3.0,
+        pipe_exponent: 2.2,
+        limb_draw_boost: 1.0,
+        bark_irregularity: 0.0,
+        collar_flare: 0.15,
+        root_flare: 0.15,
+        root_flare_height_radii: 1.0,
+        buttress_lobes: 0,
+    ),
+    bark: (
+        // Écorce : vert brun (estimé).
+        color: (0.36, 0.34, 0.22),
+        young_color: (0.32, 0.42, 0.2),
+        old_darkening: (0.10, 0.08, 0.06),
+        lenticels: 0.0,
+        fissures: 0.2,
+        gloss: 0.2,
+    ),
+    roots: (
+        // Estimé (aucune profondeur lue pour les roses).
+        taproot_dominance: 0.3,
+        taproot_decline_years: 5.0,
+        max_depth_m: 1.5,
+        lateral_spread: 1.5,
+        lateral_count: 7,
+        lateral_depth_m: 0.35,
+        sinker_tendency: 0.2,
+        branching_probability: 0.35,
+        max_order: 3,
+        annual_extension_m: 0.5,
+        root_shoot_ratio: 0.3,
+        fine_root_per_m: 800.0,
+    ),
+    tolerances: (
+        frost_c: -4.0,
+        // Sécheresse : Landolt F 2,5 [if_moisture_landolt] ; conversion par nous (calibration).
+        drought: 0.68,
+        // Ellenberg L 8 [pladias_light_ellenberg] ; conversion par nous (calibration).
+        shade: 0.18,
+    ),
+    reproduction: (
+        first_flowering_age_years: 3.0,
+        flower_display: 1.0,
+        fruit_display: 1.0,
+        // Calibration : pleine floraison visée vers le jour 2e+02 (1-based) dans [152, 212] [if_flowering].
+        bloom_gdd: 805.0,
+        bloom_duration_gdd: 220.0,
+        // Fleurs sur les rameaux latéraux du bois de 2 ans (forme A, conception §2.3).
+        min_wood_age_years: 1,
+        min_light: 0.2,
+        max_wood_radius_mm: 14.0,
+        // Estimé : part des rameaux qui fleurissent (aucun nombre de fleurs par pied publié).
+        flower_density: 0.6,
+        flower_cluster_cm: 12.0,
+        fruit_cluster_cm: 5.0,
+        // Blanc rosé ou blanc [if_flower_colour].
+        flower_color: (0.98, 0.92, 0.92),
+        fruit_set: 0.55,
+        flower_frost_c: -2.5,
+        // Calibration : maturité en automne ; persistance estimée.
+        fruit_ripening_days: 95.0,
+        fruit_persistence_days: 60.0,
+        fruit_color_unripe: (0.40, 0.55, 0.20),
+        // Rouge [eswiki_hip_length].
+        fruit_color_ripe: (0.8, 0.14, 0.08),
+        fruit_kind: Hip,
+        // Une seule floraison (roses sauvages non remontantes ; Iwata et al. 2012, conception §3.1).
+        bloom_flushes_max: 1,
+        // 2n = 42 [if_2n], x = 7 chez Rosa : 6-ploïde.
+        ploidy: 6,
+        // Méiose canina des Caninae pentaploïdes [rosa_canina:herklotz_canina_meiosis] (laboratoire seulement).
+        meiosis_kind: Canina,
+    ),
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        maintenance_per_m: 0.0,
+    ),
+    symbiosis: (
+        // Mycorhize arbusculaire : non lue pour cette espèce, comme R. canina [rosa_canina:dewiki_mycorrhiza] (estimé).
+        mycorrhiza: Arbuscular,
+        carbon_cost: 0.1,
+        phosphorus_share: 0.5,
+        nitrogen_share: 0.2,
+        water_share: 0.05,
+        hyphal_reach_m: 0.1,
+    ),
+    pruning: (
+        epicormic_potential: 0.8,
+        sprout_vigour: 2.5,
+        stump_sprouting: 1.0,
+        root_suckering: 0.3,
+        compensatory_growth: 0.6,
+        woundwood_ratio: 1.4,
+        compartmentalization: 0.5,
+        decay_infection_rate: 0.05,
+        decay_axial_m_per_year: 0.1,
+        decay_radial_mm_per_year: 3.0,
+        pathogen_dormant_risk: 0.1,
+        pathogen_summer_risk: 0.05,
+        pathogen_dieback_years: 3.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.4,
+        sap_bleeding: 0.0,
+        // Longévité non trouvée (especes.md) : durée de référence du banc, estimée.
+        typical_lifespan_years: 40.0,
+    ),
+    habit: (
+        // Genet multicaule (forme A, conception §2.3) : nombre de tiges et taux de rénovation estimés.
+        max_stems: 8,
+        basal_shoot_rate: 0.45,
+        basal_shoot_vigour: 1.8,
+        basal_renewal_light: 0.35,
+        // Multiplication par graines seulement [pladias_clonal].
+        sucker_rate: 0.0,
+        sucker_distance_m: 0.0,
+        // Tiges arquées qui s'écartent du collet (description lue, conception §6.1) : angles estimés.
+        cane_arch_deg: 70.0,
+        stem_angle_deg: 30.0,
+    ),
+    perennation: (
+        // Durée de vie d'une tige : aucune source lue (especes.md) ; estimé.
+        stem_lifespan_years: 12.0,
+    ),
+    floral: (
+        // Corymbe [pladias_inflorescence] ; nombre de fleurs estimé.
+        inflorescence: Corymb,
+        flowers_per_node: 3.0,
+        flowers_per_node_spread: 0.5,
+        flower_position: LateralOnOldWood,
+        // Ouverture : la fleur centrale du corymbe d'abord (estimé).
+        flowering_sequence: Acropetal,
+        sequence_span: 0.35,
+        // 5 pétales, actinomorphe (Rosa, especes.md ; [rosa_canina:frwiki_flower_diameter]).
+        petal_count: 5,
+        symmetry: Actinomorphic,
+        // 2-4 cm [frwiki_flower_diameter].
+        flower_size_cm: 3.0,
+        petal_width_ratio: 1.05,
+        petal_notch: 0.35,
+        petal_cup: 0.25,
+        stamen_display: 0.9,
+        flower_color_secondary: Some((0.98, 0.94, 0.8)),
+        // Variation entre pieds en OKLCH (estimé, conception §3.2).
+        color_jitter: (0.04, 0.10, 6.0),
+        pedicel_cm: 2.0,
+        // 10-15 mm, oblong-ovoïde [eswiki_hip_length].
+        fruit_size_cm: 0.9,
+        fruit_elongation: 1.4,
+        // Sépales caducs sur le fruit (estimé).
+        sepals_on_fruit: 0.0,
+        fruit_pendent: 0.0,
+        calyx_color: (0.30, 0.40, 0.18),
+    ),
+)

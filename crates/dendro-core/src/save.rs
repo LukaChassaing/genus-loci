@@ -468,6 +468,14 @@ impl Simulation {
             self.vit,
             self.wind,
         );
+        // State of the arc « fleurs » (crate::stems, crate::perennation):
+        // only when present, so the trees hash as before.
+        if let Some(s) = &self.stool {
+            let _ = write!(h, "|stool {s:?} {:?}", self.shoots.ground_ids);
+        }
+        if let Some(p) = &self.peren {
+            let _ = write!(h, "|peren {p:?}");
+        }
         h.0
     }
 }

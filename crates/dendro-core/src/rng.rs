@@ -67,3 +67,15 @@ pub(crate) const S_LEAF: u64 = 30;
 pub(crate) const S_FLOWER: u64 = 31;
 /// Crop years (masting, alternate bearing), see `phenology::Reproduction`.
 pub(crate) const S_CROP: u64 = 32;
+// Arc « fleurs » (docs/fleurs/conception.md §4.1, rule 4): new streams,
+// drawn only when their trait is active (40 is `pruning::S_PRUNE`).
+/// Which shoots flower and where each flower sits (`crate::floral`).
+pub(crate) const S_FLORAL: u64 = 50;
+/// Colour variation of an individual in OKLCH (`crate::floral`).
+pub(crate) const S_COLOR: u64 = 51;
+/// Basal renewal and stem deaths of a multi-stemmed genet (`crate::stems`).
+pub(crate) const S_STEMS: u64 = 52;
+/// Suckers and stolons placed away from the collar (`crate::stems`).
+pub(crate) const S_SUCKER: u64 = 53;
+/// Layering of stems lying on the ground (`crate::stems`).
+pub(crate) const S_LAYER: u64 = 54;
