@@ -16,7 +16,7 @@ Statuts :
 - Toujours le bloc de style et le `--sref` de `godot/art/recit/LISEZMOI.md` : peinture à l'huile empâtée, couteau, palette terre. Jamais de génération sans `--sref`, même pour gagner en lisibilité.
 - Les planches de référence validées sont listées en tête de `docs/jeu/seed_master.md`. Des copies locales sont dans `godot/art/recit/v2/references/`.
 
-## 2. Le plan du site, vu de dessus [proposition]
+## 2. Le plan du site, vu de dessus [validé le 2026-11-30]
 
 Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
 
@@ -39,7 +39,7 @@ Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré
                  S  ← caméra A, dans le champ, à ~150 m au sud
 ```
 
-## 3. Les caméras fixes [proposition]
+## 3. Les caméras fixes [validé le 2026-11-30]
 
 Une série vue de la même caméra se lit comme un accéléré : seul le temps change. Toute planche de lieu déclare sa caméra ; une caméra non listée ici doit être ajoutée au canon avant de produire.
 
@@ -60,7 +60,7 @@ La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle)
 - **Règle de visibilité (bloquante)** : depuis l'intérieur, sauf au bord (caméra C), **on ne voit jamais le grand dôme comme une sphère ou une bulle posée dans le paysage.** Depuis le centre, il est au-dessus : une résille dans le ciel, et la Flèche qui y monte. Sa silhouette entière n'apparaît que de l'extérieur (caméra D) ou de très loin. La planche de 2100 qui le montre comme une boule à droite du cadre est fausse.
 - **La Flèche** est fine, blanche, et monte jusqu'à la résille : elle sort toujours **par le haut du cadre**. On ne voit jamais sa pointe sous le ciel, sauf en caméra D.
 
-### Le petit dôme (2050) [proposition]
+### Le petit dôme (2050) [validé le 2026-11-30]
 - **Forme** : une hémisphère de verre à **résille hexagonale**, de la même famille que le grand dôme (même architecte : BIOSEEED), avec des alvéoles bien plus grandes à l'échelle de l'objet. Jamais une bulle lisse, jamais un cylindre, jamais une serre à pignons.
 - **Taille** : environ **2 fois la hauteur de l'Arbre** et **3 fois la largeur de sa couronne** (de l'ordre de 60 m de haut et 100 m de diamètre). L'Arbre est **entièrement dessous**, avec un vide franc entre la couronne et le verre, sur les côtés comme au-dessus, comme un objet sous une cloche.
 - **Base** : posé au sol, sur un anneau bas de bâtiments blancs du labo (2 ou 3 étages). La maison n'existe plus.
