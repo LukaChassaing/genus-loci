@@ -26,8 +26,8 @@ Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré
   - la ferme regarde le sud ;
   - l'Arbre est à **l'est** de la maison ;
   - la Flèche est au **nord-est** de l'Arbre, donc derrière lui et un peu à droite dans la caméra A (§3).
-- **La chute de la Flèche (la brèche, ~2950)** : elle tombe vers le nord, **à l'opposé de l'Arbre**. Le sommet du dôme se déchire à la verticale de la Flèche, donc à 300 m de l'Arbre. La déchirure fait **une centaine de mètres de diamètre** [validé le 2026-12-01] ; ses décombres écrasent une partie du centre de contrôle, autour du pied de la Flèche, qui brûle ensuite. Le sable tombe en colonne au centre et s'étale ; le petit dôme retient ce qui tombe à côté de lui. Aucune planche ne montre la Flèche tombée sur l'Arbre ou sur le petit dôme.
-- **Hauteur du grand dôme** : **environ 5 km** au centre [validé le 2026-12-01]. **Rayon** : plusieurs kilomètres, encore **[ouvert]** (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
+- **La chute de la Flèche (la brèche, ~2950)** : elle tombe vers le nord, **à l'opposé de l'Arbre** [proposition du 2026-12-01 : seule sa partie haute tombe, le fût massif reste debout, décapité, cf. `seed_master.md` §2.10]. Le sommet du dôme se déchire à la verticale de la Flèche, donc à 300 m de l'Arbre. La déchirure fait **une centaine de mètres de diamètre** [validé le 2026-12-01] ; ses décombres écrasent une partie du centre de contrôle, autour du pied de la Flèche, qui brûle ensuite. Le sable tombe en colonne au centre et s'étale ; le petit dôme retient ce qui tombe à côté de lui. Aucune planche ne montre la Flèche tombée sur l'Arbre ou sur le petit dôme.
+- **Grand dôme** [validé le 2026-12-01] : **calotte surbaissée**, environ **5 km** de haut au centre et **100 km** de diamètre ; pente au bord d'une dizaine de degrés. Portée seulement par la Flèche (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
 
 ```
                  N
@@ -61,7 +61,7 @@ La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle)
 ### Le grand dôme (validé par `ref_dome`)
 - Voûte **à résille hexagonale**, à peine visible, très haute ; la Flèche au centre.
 - **Règle de visibilité (bloquante)** : depuis l'intérieur, sauf au bord (caméra C), **on ne voit jamais le grand dôme comme une sphère ou une bulle posée dans le paysage.** Depuis le centre, il est au-dessus : une résille dans le ciel, et la Flèche qui y monte. Sa silhouette entière n'apparaît que de l'extérieur (caméra D) ou de très loin. La planche de 2100 qui le montre comme une boule à droite du cadre est fausse.
-- **La Flèche** est fine, blanche, et monte jusqu'à la résille : elle sort toujours **par le haut du cadre**. On ne voit jamais sa pointe sous le ciel, sauf en caméra D.
+- **La Flèche** est **massive** [validé le 2026-12-01 ; elle abrite le centre de contrôle, les réserves de graines, l'énergie et la gestion du ciel], blanche, et monte jusqu'à la résille : elle sort toujours **par le haut du cadre**. On ne voit jamais sa pointe sous le ciel, sauf en caméra D.
 
 ### Le petit dôme (2050) [validé le 2026-11-30]
 - **Forme** : une hémisphère de verre à **résille hexagonale**, de la même famille que le grand dôme (même architecte : BIOSEEED), avec des alvéoles bien plus grandes à l'échelle de l'objet. Jamais une bulle lisse, jamais un cylindre, jamais une serre à pignons.
