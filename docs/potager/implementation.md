@@ -74,6 +74,16 @@ Les génomes des cultures n'écrivent pas les blocs d'arbre (architecture, feuil
 - Dessin des grappes de raisin et des fruits des petits fruits : ils restent ceux de l'arc fleurs (un fruit par instance) ; le fraisier et la vigne restent des silhouettes du modèle par bourgeons (voir « Écarts connus »).
 - Semis d'automne par le jardinier par défaut (une seule culture par an, au jour du génome) ; la montée en graine de la laitue et de l'épinard (aucun seuil lu).
 
-## Performance
+## Performance (2026-11-30, machine de l'utilisateur : i5-3570K, Radeon HD 7950)
 
-(Voir la section remplie après mesure, plus bas.)
+Banc `DENDRO_BENCH=8 DENDRO_STATIC=1 DENDRO_VSYNC=0`, 1280 x 720, MSAA 2, mi-juillet ; « sans » = `DENDRO_NO_POTAGER=1` (la planche n'est pas dessinée). Le propriétaire utilisait la machine pendant la mesure (processus en priorité basse) : chiffres indicatifs.
+
+| Scène | Sans | Avec |
+|---|---|---|
+| Chêne pédonculé, 100 ans (référence) | 198,9 images/s (5,03 ms ; GPU 4,78 ms) | — |
+| Tomates (3 pieds tuteurés, ~130 fruits) | 522,8 images/s (1,91 ms) | 502,6 images/s (1,99 ms ; GPU 1,76 ms) |
+| Carottes (230 pieds, feuillage divisé) | 463,9 images/s (2,16 ms) | 250,3 images/s (4,00 ms ; GPU 3,74 ms ; p99 4,9 ms) |
+| Haricots (72 pieds, nodosités) | — | 351,0 images/s (2,85 ms) |
+| Vigne palissée, 6 ans (modèle par bourgeons) | — | 470,3 images/s (2,13 ms) |
+
+La planche la plus chère (carottes, avant allègement des pinnules : 7,2 ms) coûte maintenant ~1,9 ms de GPU. Le critère P5 (« 60 images/s avec 10 planches et 6 pérennes ») n'est pas mesurable tel quel : le jeu montre une simulation à la fois. Par addition, dix planches de carottes (le pire cas) feraient ~20 ms de GPU, soit environ 45 images/s : sous la cible ; une planche moyenne (tomates, haricots) coûte 0,2 à 1 ms. Le cœur : `performance_garden_10_years` (20 planches x 10 ans) tourne en 0,32 s (seuil 2 s).

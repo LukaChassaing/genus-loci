@@ -353,7 +353,7 @@ static func _vc_material(rough: float, two_sided: bool) -> StandardMaterial3D:
 
 ## Feuille : un limbe elliptique (6 segments) plié le long de la nervure, de la base `b` vers `dir`, longueur `len`,
 ## largeur `wid`, retombée du bout `bend`. Ajoute ses triangles à `st`.
-static func _blade(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: float, bend: float, col: Color) -> void:
+static func _blade(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: float, bend: float, col: Color, seg: int = 6) -> void:
 	var side: Vector3 = dir.cross(Vector3.UP)
 	if side.length_squared() < 1e-6:
 		side = Vector3.RIGHT
@@ -361,7 +361,6 @@ static func _blade(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: f
 	var up: Vector3 = side.cross(dir).normalized()
 	if up.y < 0.0:
 		up = -up
-	var seg: int = 6
 	var prev_c: Vector3 = b
 	var prev_l: Vector3 = b
 	var prev_r: Vector3 = b
@@ -395,7 +394,10 @@ static func _leaf(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: fl
 	match kind:
 		"pinnate", "feathery":
 			# Rachis et folioles opposées, la terminale au bout.
-			var pairs: int = 3 if kind == "pinnate" else 6
+			# Feuille finement divisée : des pinnules étroites à 2 segments (coût : une planche de carottes compte
+			# plus de 200 pieds).
+			var pairs: int = 3 if kind == "pinnate" else 5
+			var bseg: int = 6 if kind == "pinnate" else 2
 			var tip: Vector3 = b + dir * len + Vector3.DOWN * (bend * len)
 			_stem(st, b, tip, 0.006, stem_c)
 			for k: int in pairs:
@@ -405,8 +407,8 @@ static func _leaf(st: SurfaceTool, b: Vector3, dir: Vector3, len: float, wid: fl
 				var ww: float = wid * (0.42 if kind == "pinnate" else 0.1)
 				for sgn: float in [-1.0, 1.0]:
 					var d: Vector3 = (dir * 0.45 + side * sgn).normalized()
-					_blade(st, p, d, ll, ww, bend * 0.5, col)
-			_blade(st, tip, dir, len * (0.3 if kind == "pinnate" else 0.18), wid * (0.45 if kind == "pinnate" else 0.1), bend * 0.5, col)
+					_blade(st, p, d, ll, ww, bend * 0.5, col, bseg)
+			_blade(st, tip, dir, len * (0.3 if kind == "pinnate" else 0.18), wid * (0.45 if kind == "pinnate" else 0.1), bend * 0.5, col, bseg)
 		"trifoliate":
 			var p2: Vector3 = b + dir * (len * 0.35)
 			_stem(st, b, p2, 0.006, stem_c)
