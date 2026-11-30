@@ -31,6 +31,9 @@ Pour chaque planche, écris une fiche :
 - Commence par l'URL de la référence de cadrage de la caméra (image prompt) ; ensuite, la description de la scène, dans l'ordre de la fiche ; ensuite, le bloc de style **mot pour mot** ; enfin, les paramètres.
 - Paramètres de base : `--ar 16:9 --stylize 250 --sref <style> <dôme si présent> --sw 150 --iw <0,5 à 1,5>`.
 - Toujours un `--no` : `text, letters, words, logo, signature, watermark, frame, photorealism, photograph`, plus les interdits de l'époque (par ex. `tractor, machinery, vehicle` avant 1900 ; `farmhouse, house, red roof` après 2050 ; `snow, mountains` pour le dehors).
+- **Longueur** : garde le prompt complet (URL et paramètres compris) **sous 1400 caractères**. Au-delà d'environ 1450, Midjourney le résume et le bloc de style n'est plus passé mot pour mot (essai du 2026-11-30). Vérifie le prompt réellement exécuté dans la réponse de `/api/submit-jobs`.
+- **Maquette** : téléversement possible par un `DataTransfer` sur l'`input[type=file]` du panneau d'images. Seule, elle donne un rendu en aplat vectoriel ; la retenir comme base de composition, puis repartir d'un rendu peint.
+- **Retouche** : quand une candidate est juste sauf une zone (labo mal placé, par exemple), préfère la retouche par zone de l'éditeur Midjourney à une nouvelle génération complète.
 - Leçons apprises :
   - un `--iw` ≥ 1,5 recopie aussi les objets de la référence : compense avec des `--no` ;
   - pour l'Arbre sous le petit dôme, écris « like a giant bell jar placed over the whole tree, the glass dome much taller and wider than the tree, clear empty space between the crown and the glass » ;

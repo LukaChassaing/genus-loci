@@ -45,13 +45,16 @@ Une série vue de la même caméra se lit comme un accéléré : seul le temps c
 
 | Caméra | Lieu, point de vue | Époques | Référence de cadrage |
 |---|---|---|---|
-| **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, derrière elle. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2100 | la planche validée de 1950 (`ref_ferme_1950`) |
+| **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, derrière elle. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2040 | la planche validée de 1950 (`ref_ferme_1950`) |
+| **A', la ferme, reculée** [validé le 2026-11-30] | même axe et même côté que A, mais **reculée** (de l'ordre de 300 m) pour que le petit dôme tienne en entier. Le petit dôme, posé sur l'horizon, occupe environ 40 % de la largeur du cadre, à droite du centre, sommet vers 60 % de la hauteur de l'image ; ciel au-dessus. Le bâtiment du labo, à la place de la maison, est à gauche du dôme ; un anneau bas du labo entoure sa base. L'Arbre est au centre du dôme, environ la moitié de sa hauteur. | 2050 → 2100 | maquette d'échelle à produire, puis la première 2050 conforme |
 | **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; le petit dôme est un point clair à son pied. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
 | **C, depuis le bord** | du haut d'une arcologie près du bord du grand dôme, vers le centre. | 2100 → 2950 | `ref_dome` (validée) |
 | **D, le dehors** | au sol dans le désert, face au grand dôme. Seule vue où l'on voit sa silhouette entière. | 2100 → 2950 | à produire |
 | **E, sous le petit dôme** | à l'intérieur du labo, au niveau du sol, face à l'Arbre. | 2050 → 2950 | à produire |
 
-La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle). Le gland germe **à l'emplacement de l'Arbre**, à distance de la maison ; cette distance (quelques dizaines de mètres : une cour et un bout de pré, comme sur `ref_ferme_1950`) se retrouve sur toutes les planches de la caméra A [validé : « garde cette distance »].
+Pourquoi A' : avec les rapports du §4, le petit dôme ne tient pas dans le cadrage de 1950 (il sortirait par le haut et par la droite) ; essai du 2026-11-30, 48 candidates refusées. Le propriétaire a choisi de reculer la caméra plutôt que de réduire le dôme.
+
+La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle). Le gland germe **à l'emplacement de l'Arbre**, à distance de la maison ; cette distance (quelques dizaines de mètres : une cour et un bout de pré, comme sur `ref_ferme_1950`) se retrouve sur toutes les planches des caméras A et A' [validé : « garde cette distance »].
 
 ## 4. Les dômes
 
