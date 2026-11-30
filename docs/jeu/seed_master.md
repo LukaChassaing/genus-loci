@@ -81,7 +81,7 @@ Une trentaine de générations séparent le fondateur des héros : il est devenu
 - **Conséquence pour la direction artistique** : le présent est net, froid, chiffré, en lumière de serre ; le passé est texturé, odorant, sale, vivant. Chaque descente est un choc des sens.
 
 ### 2.5 Le paysage sous le dôme
-- **Serres géantes scellées** : bras robotisés, lumière pilotée, nutrition au goutte-à-goutte, pollinisation par drones. Les cultures sont enfermées dans des modules opaques ; même ceux qui y travaillent ne les voient pas. Tout est hors-sol et dépend de MASTER.
+- **Serres géantes scellées** : bras robotisés, lumière pilotée, nutrition au goutte-à-goutte, pollinisation par drones. Les cultures sont des lignées d'élite de MASTER, toutes identiques, alignées à perte de vue. Tout est hors-sol et dépend de MASTER.
 - **Champs à perte de vue** sous un **ciel piloté** : le ciel est littéralement le plafond du dôme, et MASTER y fabrique le climat. Il n'y a plus de saisons.
 - **Les pollinisateurs ont disparu.** Ils avaient décliné dehors avant la catastrophe, et ceux qu'on a fait entrer n'ont pas survécu au monde clos. Il y a un précédent réel : dans Biosphere 2, une serre close construite en Arizona au début des années 1990, les pollinisateurs sont morts **[à sourcer]**. Pour les gens de l'an 3000, qu'un insecte ait fait ce travail paraît irréel. Des vergers sont déjà pollinisés à la main aujourd'hui dans certaines régions de Chine **[à sourcer]**.
 
@@ -133,10 +133,10 @@ Le joueur choisit **Carl** ou **Line**, frère et sœur. Personnalité et appare
 
 | | Line | Carl |
 |---|---|---|
-| Métier | **technicienne des serres scellées** : elle répare les machines des grandes serres (conduites de nutriments, bras, capteurs). Les cultures sont enfermées dans des modules opaques ; elle passe sa vie à quelques mètres des plantes sans jamais en voir une. Elle sait rallumer un terminal de MASTER. Après la brèche, elle assiste à la mort des serres, et ses réparations ne servent plus à rien. | **soignant** dans un service de la Grande Faim. BIOSEEED fabriquait les médicaments et il n'y en a plus ; après la brèche, son service déborde. |
+| Métier | **technicienne des serres scellées** : elle répare les machines des grandes serres (conduites de nutriments, bras, capteurs). Elle voit les plantes tous les jours, mais seulement les lignées « parfaites » de MASTER, toutes identiques. Elle sait rallumer un terminal de MASTER. Après la brèche, elle assiste à la mort des serres, et ses réparations ne servent plus à rien. | **soignant** dans un service de la Grande Faim. BIOSEEED fabriquait les médicaments et il n'y en a plus ; après la brèche, son service déborde. |
 | Calibre | Extra | Extra |
 | Personnalité | précise, ambitieuse, rationnelle ; croit au système parce qu'il l'a choisie ; sait aimer mais pas le dire | chaleureux, à l'écoute, charmeur ; lit les gens et croit sincèrement les protéger |
-| Arc | passer des machines au vivant | celui qui soignait les corps voit le sien s'effacer |
+| Arc | passer des plantes parfaites au vivant | celui qui soignait les corps voit le sien s'effacer |
 | Axes de départ | Raison forte, Cœur moyen | Cœur fort, Raison moyenne |
 
 À eux deux, ils sont les mains d'un système qui ne tient plus : Line répare les machines qui nourrissaient le monde, Carl soigne les gens qu'elles ne nourrissent plus.
@@ -385,3 +385,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - L'étude de l'Arbre dans le terminal vient **plus tard dans l'histoire**.
 - **Linnéa devient Line** : plus simple à prononcer, et le clin d'œil à Linné reste.
 - **Le Mementus** désigne l'appareil du programme *Genus Loci* (sur le modèle de l'Animus d'*Assassin's Creed*).
+- **Line voit les plantes** dans les serres (plus simple) : des lignées d'élite de MASTER, toutes identiques.
