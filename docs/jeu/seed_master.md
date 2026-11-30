@@ -24,6 +24,8 @@ Support de discussion illustré (chronologie, héros, embranchements, planches M
 
 Les autres planches de l'artefact ont été refaites le 2026-11-30 à partir de ces références et restent à valider.
 
+Règles de cohérence relevées par le propriétaire : la maison de la ferme est la même de 1650 à 2040 ; le gland de 1650 germe à quelque distance de la maison (garder cette distance) ; à partir de 2050, le chêne est **entièrement sous** le petit dôme, comme sous une cloche ; l'Arbre de 2950 est colossal.
+
 ---
 
 ## 1. Pitch
