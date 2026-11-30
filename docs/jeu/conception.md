@@ -1,5 +1,7 @@
 # *Genus Loci : la Mémoire du bois*, document de conception
 
+> **Version 1, remplacée pour le récit (2026-11-30).** Le monde, l'époque, les lieux réels, le protagoniste et les enjeux de ce document sont remplacés par [`seed_master.md`](seed_master.md) (*Genus Loci : Seed Master*, monde fictif, XXVe siècle). Restent valables : le rejeu déterministe, la voix qui ne dit que ce que le bois sait, la bible artistique du passé (§5), le format des scènes (§6), l'architecture dans `godot/` (§7). La tranche jouable décrite ici sert de prototype de la mécanique.
+
 Date : 2026-11-29. Statut : proposition du directeur créatif, à valider par le propriétaire (décisions ouvertes en fin de document, §9).
 Titre de travail : **« Genus Loci : la Mémoire du bois »** (le nom définitif est une décision ouverte).
 

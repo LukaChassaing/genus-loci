@@ -1,6 +1,7 @@
 # Suivi des faits du récit à sourcer
 
 Date : 2026-11-29. Règle : aucun texte livré n'affirme comme vrai un fait marqué **[à sourcer]** dans `docs/jeu/conception.md` tant que `docs/sources.md` ne le couvre pas. Pour chacun, ce que le jeu en fait aujourd'hui.
+Les faits réels cités par la conception v2 (`seed_master.md`) sont listés dans sa section 10 ; ils suivent la même règle.
 
 | Fait (conception) | Où | Traitement dans les données (`godot/story/`) |
 |---|---|---|
