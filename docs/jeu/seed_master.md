@@ -151,7 +151,7 @@ Rejetés pour la cause et la forme : un dôme continental ; une maladie des plan
 
 **Principe du monde** : en l'an 3000, les machines mesurent tout ; les humains ne restent que là où la machine ne sait pas faire. Après la brèche, il en faut d'un coup beaucoup plus.
 
-**Le duo : une qui descend, un qui veille (validé le 2026-12-01).** Il n'y a plus de choix de héros. **C'est toujours le même qui descend**, ce qui est plus simple : **Line** [proposition, puisque garder un corps en vie est le métier de Carl]. Le Mementus projette un esprit et laisse le corps inerte dans le présent : il faut quelqu'un pour le garder en vie, et c'est le métier de Carl. Line rallume et règle la machine, puis part ; Carl veille sur son corps, au présent. [proposition] Au présent, le joueur joue les deux et passe de l'un à l'autre ; dans le passé, il ne joue que Line.
+**Le duo : une qui descend, un qui veille (validé le 2026-12-01).** Il n'y a plus de choix de héros. **C'est toujours le même qui descend**, ce qui est plus simple : **Line** (validé le 2026-12-01), puisque garder un corps en vie est le métier de Carl. Le Mementus projette un esprit et laisse le corps inerte dans le présent : il faut quelqu'un pour le garder en vie, et c'est le métier de Carl. Line rallume et règle la machine, puis part ; Carl veille sur son corps, au présent. [proposition] Au présent, le joueur joue les deux et passe de l'un à l'autre ; dans le passé, il ne joue que Line.
 
 | | Line | Carl |
 |---|---|---|
