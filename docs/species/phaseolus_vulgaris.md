@@ -36,5 +36,5 @@ Haricot vert nain par défaut ; port volubile si 30 °C au stade de la première
 
 ## Banc
 
-Verdicts (5 graines) : 6 conforme, 1 hors plage, 11 indicatif, 3 non comparable, 5 non modélisé.
+Verdicts (5 graines) : 7 conforme, 11 indicatif, 3 non comparable, 5 non modélisé.
 Détail dans `docs/validation/report.md` ; écarts dans `docs/sources.md`, « Écarts connus » (arc potager).

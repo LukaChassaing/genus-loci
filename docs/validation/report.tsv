@@ -1881,6 +1881,572 @@ salvia_verticillata	dewiki_height	height_m	conforme	0.39374884963035583	0.400	-0
 salvia_verticillata	dewiki_corolla	corolla_length_mm	conforme	12.5	0.400	0.0000
 salvia_verticillata	dewiki_nutlet	nutlet_length_mm	non modélisé		0.400	
 salvia_verticillata	dewiki_altitude	max_altitude_m	non modélisé		0.400	
+allium_sativum	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+allium_sativum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+allium_sativum	fao56_kc_end	crop_kc_end	indicatif	0.699999988079071	0.800	-0.0000
+allium_sativum	fao56_height	height_m	indicatif	0.30000001192092896	0.800	0.0000
+allium_sativum	fao56_root_depth	root_depth_m	conforme	0.4000000059604645	0.800	0.0000
+allium_sativum	fao56_depletion_p	depletion_fraction_p	indicatif	0.30000001192092896	0.800	0.0000
+allium_sativum	enwiki_cloves	cloves_per_bulb	non modélisé		0.200	
+allium_sativum	enwiki_scape	height_m	non modélisé		0.200	
+allium_sativum	civam_sowing	sowing_doy	non modélisé		0.600	
+allium_sativum	civam_harvest	harvest_doy	conforme	154	0.600	0.1324
+allium_sativum	frwiki_native_range	native_range	non modélisé		0.200	
+solanum_melongena	fao56_kc_ini	crop_kc_ini	indicatif	0.6000000238418579	0.800	0.0000
+solanum_melongena	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+solanum_melongena	fao56_kc_end	crop_kc_end	indicatif	0.8999999761581421	0.800	-0.0000
+solanum_melongena	fao56_height	height_m	indicatif	0.800000011920929	0.800	0.0000
+solanum_melongena	fao56_root_depth	root_depth_m	conforme	0.949999988079071	0.800	-0.0000
+solanum_melongena	fao56_depletion_p	depletion_fraction_p	indicatif	0.44999998807907104	0.800	-0.0000
+solanum_melongena	absence_fao56_cycle	crop_cycle_days	entrée d'absence		0.800	
+solanum_melongena	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+solanum_melongena	harrington_germ_opt	germination_temp_opt_c	conforme	29.399999618530273	0.600	-0.0000
+solanum_melongena	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+solanum_melongena	harrington_emergence_20c	emergence_days	indicatif	9	0.600	0.1250
+solanum_melongena	frwiki_growth_temp_range	growth_temp_range_c	conforme		0.200	
+solanum_melongena	frwiki_germination_opt	germination_temp_opt_c	conforme	29.399999618530273	0.200	0.1760
+solanum_melongena	frwiki_transplant_min_temp	transplant_min_temp_c	non modélisé		0.200	
+solanum_melongena	frwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+solanum_melongena	frwiki_yield_france	yield_t_ha	indicatif	25.05298828125	0.200	0.0021
+solanum_melongena	enwiki_sowing_lead	sowing_to_transplant_days	non modélisé		0.200	
+solanum_melongena	civam_transplanting	transplanting_doy	conforme		0.600	
+solanum_melongena	civam_harvest	harvest_doy	conforme	260	0.600	0.0700
+solanum_melongena	frwiki_native_range	native_range	non modélisé		0.200	
+ocimum_basilicum	frwiki_height	height_m	conforme	0.4000000059604645	0.200	0.0000
+ocimum_basilicum	dewiki_height	height_m	conforme	0.4000000059604645	0.200	-0.0244
+ocimum_basilicum	dewiki_life_cycle	life_cycle	conforme		0.200	
+ocimum_basilicum	enwiki_germination_opt	germination_temp_opt_c	conforme	36.79999923706055	0.200	0.0014
+ocimum_basilicum	enwiki_germination_min	germination_temp_min_c	conforme	11.5	0.200	0.0000
+ocimum_basilicum	dewiki_growth_min	base_temp_growth_c	conforme		0.200	
+ocimum_basilicum	dewiki_soil_ph	soil_ph_range	non modélisé		0.200	
+ocimum_basilicum	frwiki_transplanting	transplanting_doy	conforme		0.200	
+ocimum_basilicum	enwiki_native_range	native_range	non modélisé		0.200	
+beta_vulgaris	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+beta_vulgaris	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+beta_vulgaris	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+beta_vulgaris	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+beta_vulgaris	fao56_root_depth	root_depth_m	conforme	0.800000011920929	0.800	0.0000
+beta_vulgaris	fao56_depletion_p	depletion_fraction_p	indicatif	0.5	0.800	0.0000
+beta_vulgaris	fao56_cycle	crop_cycle_days	indicatif	76	0.800	0.0857
+beta_vulgaris	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+beta_vulgaris	harrington_germ_opt	germination_temp_opt_c	conforme	29.399999618530273	0.600	-0.0000
+beta_vulgaris	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+beta_vulgaris	harrington_emergence_10c	emergence_days	indicatif	17	0.600	0.0000
+beta_vulgaris	harrington_emergence_20c	emergence_days	indicatif	6	0.600	0.0000
+beta_vulgaris	stics_tdmin	base_temp_development_c	indicatif	3	0.600	0.0000
+beta_vulgaris	stics_tcmin	base_temp_growth_c	conforme		0.600	
+beta_vulgaris	civam_sowing	sowing_doy	conforme		0.600	
+beta_vulgaris	civam_harvest	harvest_doy	conforme	176	0.600	-0.2757
+beta_vulgaris	enwiki_native_range	native_range	non modélisé		0.200	
+daucus_carota	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+daucus_carota	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+daucus_carota	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+daucus_carota	fao56_height	height_m	indicatif	0.30000001192092896	0.800	0.0000
+daucus_carota	fao56_root_depth	root_depth_m	conforme	0.75	0.800	0.0000
+daucus_carota	fao56_depletion_p	depletion_fraction_p	indicatif	0.3499999940395355	0.800	-0.0000
+daucus_carota	fao56_cycle	crop_cycle_days	indicatif	183	0.800	0.2200
+daucus_carota	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+daucus_carota	harrington_germ_opt	germination_temp_opt_c	conforme	26.700000762939453	0.600	0.0000
+daucus_carota	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+daucus_carota	harrington_emergence_10c	emergence_days	indicatif	20	0.600	0.1765
+daucus_carota	harrington_emergence_20c	emergence_days	indicatif	7	0.600	0.0000
+daucus_carota	frwiki_growth_temp_opt	growth_temp_opt_c	conforme		0.200	
+daucus_carota	dewiki_vernalisation	vernalisation_temp_range_c	conforme		0.200	
+daucus_carota	frwiki_yield_france_2017	yield_t_ha	indicatif	44.6995751953125	0.200	-0.0000
+daucus_carota	enwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+daucus_carota	dewiki_soil_ph	soil_ph_range	non modélisé		0.200	
+daucus_carota	civam_sowing	sowing_doy	conforme		0.600	
+daucus_carota	civam_harvest	harvest_doy	conforme	226	0.600	-0.1257
+daucus_carota	frwiki_native_range	native_range	non modélisé		0.200	
+brassica_oleracea	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+brassica_oleracea	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+brassica_oleracea	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+brassica_oleracea	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+brassica_oleracea	fao56_root_depth	root_depth_m	conforme	0.6499999761581421	0.800	-0.0000
+brassica_oleracea	fao56_depletion_p	depletion_fraction_p	indicatif	0.44999998807907104	0.800	-0.0000
+brassica_oleracea	fao56_cycle	crop_cycle_days	indicatif	281	0.800	0.7030
+brassica_oleracea	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+brassica_oleracea	harrington_germ_max	germination_temp_max_c	indicatif	37.79999923706055	0.600	-0.0000
+brassica_oleracea	harrington_emergence_10c	emergence_days	indicatif	17	0.600	0.1333
+brassica_oleracea	harrington_emergence_20c	emergence_days	indicatif	6	0.600	0.0000
+brassica_oleracea	agreste_bretagne_cauliflower_yield_2023	yield_t_ha	indicatif	36.98066650390625	1.000	1.6605
+brassica_oleracea	frwiki_life_cycle	life_cycle	conforme		0.200	
+brassica_oleracea	enwiki_root_top	root_fraction_top_30cm	non modélisé		0.200	
+brassica_oleracea	enwiki_root_max	root_depth_m	limite	0.6499999761581421	0.200	-0.6750
+brassica_oleracea	enwiki_growth_temp	growth_temp_opt_c	conforme		0.200	
+brassica_oleracea	enwiki_emergence	emergence_days	conforme	5	0.200	0.0000
+brassica_oleracea	enwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+brassica_oleracea	civam_transplanting	transplanting_doy	conforme		0.600	
+brassica_oleracea	civam_harvest	harvest_doy	conforme	294	0.600	0.0173
+brassica_oleracea	enwiki_native_range	native_range	non modélisé		0.200	
+cucumis_sativus	fao56_kc_ini	crop_kc_ini	indicatif	0.6000000238418579	0.800	0.0000
+cucumis_sativus	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+cucumis_sativus	fao56_kc_end	crop_kc_end	indicatif	0.75	0.800	0.0000
+cucumis_sativus	fao56_height	height_m	indicatif	1.5	0.800	4.0000
+cucumis_sativus	fao56_root_depth	root_depth_m	conforme	0.949999988079071	0.800	-0.0000
+cucumis_sativus	fao56_depletion_p	depletion_fraction_p	indicatif	0.5	0.800	0.0000
+cucumis_sativus	fao56_cycle	crop_cycle_days	indicatif	99	0.800	-0.0571
+cucumis_sativus	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+cucumis_sativus	harrington_germ_opt	germination_temp_opt_c	conforme	35	0.600	0.0000
+cucumis_sativus	harrington_germ_max	germination_temp_max_c	indicatif	40.599998474121094	0.600	-0.0000
+cucumis_sativus	harrington_emergence_20c	emergence_days	indicatif	7	0.600	0.1667
+cucumis_sativus	frwiki_yield_france_2017	yield_t_ha	non comparable	19.508001708984374	0.200	-0.9145
+cucumis_sativus	dewiki_yield_usa_2023	yield_t_ha	indicatif	19.508001708984374	0.200	-0.0001
+cucumis_sativus	civam_transplanting	transplanting_doy	conforme		0.600	
+cucumis_sativus	civam_harvest	harvest_doy	conforme	207	0.600	-0.0901
+cucumis_sativus	frwiki_native_range	native_range	non modélisé		0.200	
+cucurbita_pepo	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+cucurbita_pepo	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+cucurbita_pepo	fao56_kc_end	crop_kc_end	indicatif	0.75	0.800	0.0000
+cucurbita_pepo	fao56_height	height_m	indicatif	0.30000001192092896	0.800	0.0000
+cucurbita_pepo	fao56_root_depth	root_depth_m	conforme	0.800000011920929	0.800	0.0000
+cucurbita_pepo	fao56_depletion_p	depletion_fraction_p	indicatif	0.5	0.800	0.0000
+cucurbita_pepo	fao56_cycle	crop_cycle_days	indicatif	86	0.800	-0.0444
+cucurbita_pepo	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+cucurbita_pepo	harrington_germ_opt	germination_temp_opt_c	conforme	35	0.600	0.0000
+cucurbita_pepo	harrington_germ_max	germination_temp_max_c	indicatif	37.79999923706055	0.600	-0.0000
+cucurbita_pepo	frwiki_sowing	sowing_doy	conforme		0.200	
+cucurbita_pepo	frwiki_native_range	native_range	non modélisé		0.200	
+spinacia_oleracea	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+spinacia_oleracea	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+spinacia_oleracea	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+spinacia_oleracea	fao56_height	height_m	indicatif	0.30000001192092896	0.800	0.0000
+spinacia_oleracea	fao56_root_depth	root_depth_m	conforme	0.4000000059604645	0.800	0.0000
+spinacia_oleracea	fao56_depletion_p	depletion_fraction_p	indicatif	0.20000000298023224	0.800	0.0000
+spinacia_oleracea	fao56_cycle	crop_cycle_days	indicatif	128	0.800	0.2800
+spinacia_oleracea	harrington_germ_min	germination_temp_min_c	indicatif	1.7000000476837158	0.600	0.0000
+spinacia_oleracea	harrington_germ_opt	germination_temp_opt_c	conforme	21.100000381469727	0.600	0.0000
+spinacia_oleracea	harrington_germ_max	germination_temp_max_c	indicatif	29.399999618530273	0.600	-0.0000
+spinacia_oleracea	harrington_emergence_10c	emergence_days	indicatif	14	0.600	0.1667
+spinacia_oleracea	harrington_emergence_20c	emergence_days	indicatif	6	0.600	0.0000
+spinacia_oleracea	enwiki_life_cycle	life_cycle	conforme		0.200	
+spinacia_oleracea	enwiki_height	height_m	limite	0.30000001192092896	0.200	0.0000
+spinacia_oleracea	civam_sowing	sowing_doy	conforme		0.600	
+spinacia_oleracea	civam_sowing_autumn	sowing_doy	non comparable		0.600	
+spinacia_oleracea	civam_harvest	harvest_doy	conforme	151	0.600	0.1103
+spinacia_oleracea	civam_harvest_autumn	harvest_doy	conforme	267	0.600	-0.1232
+spinacia_oleracea	frwiki_native_range	native_range	non modélisé		0.200	
+vicia_faba	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+vicia_faba	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+vicia_faba	fao56_kc_end	crop_kc_end	indicatif	1.100000023841858	0.800	0.0000
+vicia_faba	fao56_height	height_m	indicatif	0.800000011920929	0.800	0.0000
+vicia_faba	fao56_root_depth	root_depth_m	conforme	0.6000000238418579	0.800	0.0000
+vicia_faba	fao56_depletion_p	depletion_fraction_p	indicatif	0.44999998807907104	0.800	-0.0000
+vicia_faba	fao56_cycle	crop_cycle_days	indicatif	77	0.800	-0.1444
+vicia_faba	fao56_cycle_autumn	crop_cycle_days	indicatif	161	0.800	-0.0800
+vicia_faba	dewiki_germination_min	germination_temp_min_c	conforme	2.5	0.200	0.0000
+vicia_faba	dewiki_vernalisation	vernalisation_need	non modélisé		0.200	
+vicia_faba	dewiki_n_residual	n_residual_after_crop	conforme	112.5	0.200	-0.1000
+vicia_faba	dewiki_seed_yield	yield_t_ha	conforme	3.239632873535156	0.200	-0.2377
+vicia_faba	frwiki_growth_temp_opt	growth_temp_opt_c	conforme		0.200	
+vicia_faba	enwiki_sowing_italy	sowing_doy	conforme		0.200	
+vicia_faba	enwiki_native_range	native_range	non modélisé		0.200	
+phaseolus_vulgaris	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+phaseolus_vulgaris	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+phaseolus_vulgaris	fao56_kc_end	crop_kc_end	indicatif	0.8999999761581421	0.800	-0.0000
+phaseolus_vulgaris	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+phaseolus_vulgaris	fao56_kc_end_dry	crop_kc_end	non comparable	0.8999999761581421	0.800	1.5714
+phaseolus_vulgaris	fao56_root_depth	root_depth_m	conforme	0.6000000238418579	0.800	0.0000
+phaseolus_vulgaris	fao56_depletion_p	depletion_fraction_p	indicatif	0.44999998807907104	0.800	-0.0000
+phaseolus_vulgaris	fao56_cycle	crop_cycle_days	indicatif	186	0.800	1.0667
+phaseolus_vulgaris	fao56_cycle_dry	crop_cycle_days	indicatif	97	0.800	-0.1182
+phaseolus_vulgaris	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+phaseolus_vulgaris	harrington_germ_opt	germination_temp_opt_c	conforme	26.700000762939453	0.600	0.0000
+phaseolus_vulgaris	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+phaseolus_vulgaris	harrington_emergence_20c	emergence_days	indicatif	11	0.600	0.0000
+phaseolus_vulgaris	frwiki_twining_trigger	twining_trigger_temp_c	indicatif	30	0.200	0.0000
+phaseolus_vulgaris	frwiki_nodule_temp	n_fixation_temp_c	conforme		0.200	
+phaseolus_vulgaris	frwiki_foliage_frost	frost_damage_temp_c	indicatif	-1	0.200	0.0000
+phaseolus_vulgaris	frwiki_sowing_temp	sowing_min_temp_c	non modélisé		0.200	
+phaseolus_vulgaris	frwiki_heat_abortion	flower_abortion_temp_c	non modélisé		0.200	
+phaseolus_vulgaris	frwiki_harvest_green	sowing_to_harvest_days	conforme	94	0.200	1.3500
+phaseolus_vulgaris	frwiki_harvest_dry	sowing_to_harvest_days	non comparable	94	0.200	0.1394
+phaseolus_vulgaris	frwiki_yield_green_dwarf	yield_t_ha	conforme	7.4829644775390625	0.200	-0.0023
+phaseolus_vulgaris	frwiki_yield_green_pole	yield_t_ha	non comparable	7.4829644775390625	0.200	-0.5011
+phaseolus_vulgaris	frwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+phaseolus_vulgaris	civam_sowing	sowing_doy	conforme		0.600	
+phaseolus_vulgaris	civam_harvest	harvest_doy	conforme	229	0.600	0.0776
+phaseolus_vulgaris	frwiki_native_range	native_range	non modélisé		0.200	
+lactuca_sativa	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+lactuca_sativa	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+lactuca_sativa	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+lactuca_sativa	fao56_height	height_m	indicatif	0.30000001192092896	0.800	0.0000
+lactuca_sativa	fao56_root_depth	root_depth_m	conforme	0.4000000059604645	0.800	0.0000
+lactuca_sativa	fao56_depletion_p	depletion_fraction_p	indicatif	0.30000001192092896	0.800	0.0000
+lactuca_sativa	fao56_cycle	crop_cycle_days	indicatif	74	0.800	-0.0133
+lactuca_sativa	fao56_cycle_feb	crop_cycle_days	indicatif	108	0.800	-0.2286
+lactuca_sativa	harrington_germ_min	germination_temp_min_c	indicatif	1.7000000476837158	0.600	0.0000
+lactuca_sativa	harrington_germ_opt	germination_temp_opt_c	conforme	23.899999618530273	0.600	-0.0000
+lactuca_sativa	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+lactuca_sativa	harrington_emergence_10c	emergence_days	indicatif	7	0.600	0.0000
+lactuca_sativa	harrington_emergence_20c	emergence_days	indicatif	4	0.600	0.3333
+lactuca_sativa	stics_tdmin	base_temp_development_c	indicatif	3.5	0.600	0.0000
+lactuca_sativa	stics_tdmax	max_temp_development_c	indicatif	30	0.600	0.0000
+lactuca_sativa	stics_lev_lax	thermal_time_stage	indicatif	356	0.600	0.0000
+lactuca_sativa	stics_frost_juv	frost_damage_temp_c	conforme		0.600	
+lactuca_sativa	stics_tletale	frost_lethal_c	indicatif	-5	0.600	0.0000
+lactuca_sativa	stics_hautmax	height_m	indicatif	0.30000001192092896	0.600	0.5000
+lactuca_sativa	dewiki_bolting_height	height_m	non modélisé		0.200	
+lactuca_sativa	enwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+lactuca_sativa	civam_sowing	sowing_doy	conforme		0.600	
+lactuca_sativa	civam_harvest	harvest_doy	conforme	166	0.600	-0.1574
+lactuca_sativa	enwiki_native_range	native_range	non modélisé		0.200	
+vicia_lens	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+vicia_lens	fao56_kc_end	crop_kc_end	indicatif	0.30000001192092896	0.800	0.0000
+vicia_lens	fao56_height	height_m	indicatif	0.5	0.800	0.0000
+vicia_lens	fao56_kc_ini	crop_kc_ini	indicatif	0.4000000059604645	0.800	0.0000
+vicia_lens	fao56_root_depth	root_depth_m	conforme	0.699999988079071	0.800	-0.0000
+vicia_lens	fao56_depletion_p	depletion_fraction_p	indicatif	0.5	0.800	0.0000
+vicia_lens	fao56_cycle	crop_cycle_days	indicatif	149	0.800	-0.0067
+vicia_lens	frwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+vicia_lens	frwiki_yield	yield_t_ha	indicatif	1.4012846374511718	0.200	0.0009
+vicia_lens	frwiki_yield_record	yield_t_ha	limite	1.4012846374511718	0.200	-0.6108
+vicia_lens	frwiki_native_range	native_range	non modélisé		0.200	
+cucumis_melo	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+cucumis_melo	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+cucumis_melo	fao56_kc_end	crop_kc_end	indicatif	0.75	0.800	0.0000
+cucumis_melo	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+cucumis_melo	fao56_root_depth	root_depth_m	conforme	1.149999976158142	0.800	-0.0000
+cucumis_melo	fao56_depletion_p	depletion_fraction_p	indicatif	0.4000000059604645	0.800	0.0000
+cucumis_melo	fao56_cycle	crop_cycle_days	indicatif	120	0.800	0.0000
+cucumis_melo	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+cucumis_melo	harrington_germ_opt	germination_temp_opt_c	conforme	32.20000076293945	0.600	0.0000
+cucumis_melo	harrington_germ_max	germination_temp_max_c	indicatif	37.79999923706055	0.600	-0.0000
+cucumis_melo	harrington_emergence_20c	emergence_days	indicatif	9	0.600	0.1250
+cucumis_melo	frwiki_yield_france_2024	yield_t_ha	indicatif	20.7896142578125	0.200	-0.0882
+cucumis_melo	dewiki_winter_melon_mass	fruit_mass_g	non comparable	1200	0.200	-0.4667
+cucumis_melo	frwiki_native_range	native_range	non modélisé		0.200	
+brassica_rapa	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+brassica_rapa	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+brassica_rapa	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+brassica_rapa	fao56_height	height_m	indicatif	0.6000000238418579	0.800	0.0000
+brassica_rapa	fao56_root_depth	root_depth_m	conforme	0.75	0.800	0.0000
+brassica_rapa	fao56_depletion_p	depletion_fraction_p	indicatif	0.5	0.800	0.0000
+brassica_rapa	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+brassica_rapa	harrington_germ_opt	germination_temp_opt_c	conforme	29.399999618530273	0.600	-0.0000
+brassica_rapa	harrington_germ_max	germination_temp_max_c	indicatif	40.599998474121094	0.600	-0.0000
+brassica_rapa	harrington_emergence_10c	emergence_days	indicatif	6	0.600	0.2000
+brassica_rapa	harrington_emergence_20c	emergence_days	indicatif	2	0.600	0.0000
+brassica_rapa	dewiki_sowing_to_harvest	sowing_to_harvest_days	conforme	75	0.200	0.0000
+brassica_rapa	frwiki_native_range	native_range	non modélisé		0.200	
+allium_cepa	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+allium_cepa	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+allium_cepa	fao56_kc_end	crop_kc_end	indicatif	0.75	0.800	0.0000
+allium_cepa	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+allium_cepa	fao56_root_depth	root_depth_m	conforme	0.44999998807907104	0.800	-0.0000
+allium_cepa	fao56_depletion_p	depletion_fraction_p	indicatif	0.30000001192092896	0.800	0.0000
+allium_cepa	fao56_cycle	crop_cycle_days	indicatif	149	0.800	-0.0067
+allium_cepa	harrington_germ_min	germination_temp_min_c	indicatif	1.7000000476837158	0.600	0.0000
+allium_cepa	harrington_germ_opt	germination_temp_opt_c	conforme	23.899999618530273	0.600	-0.0000
+allium_cepa	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+allium_cepa	harrington_emergence_10c	emergence_days	indicatif	12	0.600	-0.0769
+allium_cepa	harrington_emergence_20c	emergence_days	indicatif	5	0.600	0.0000
+allium_cepa	enwiki_long_day	bulbing_photoperiod_h	conforme	14	0.200	0.0000
+allium_cepa	enwiki_intermediate_day	bulbing_photoperiod_h	non comparable	14	0.200	0.1200
+allium_cepa	enwiki_short_day	bulbing_photoperiod_h	non comparable	14	0.200	0.2174
+allium_cepa	enwiki_bulbing_weeks	sowing_to_bulbing_days	conforme	105	0.200	0.0000
+allium_cepa	dewiki_vernalisation	vernalisation_temp_c	indicatif	6	0.200	0.0000
+allium_cepa	dewiki_sowing	sowing_doy	conforme		0.200	
+allium_cepa	frwiki_yield_france_2017	yield_t_ha	indicatif	36.80244140625	0.200	0.0001
+allium_cepa	frwiki_life_cycle	life_cycle	conforme		0.200	
+allium_cepa	civam_sowing	sowing_doy	conforme		0.600	
+allium_cepa	civam_harvest	harvest_doy	conforme	243	0.600	0.2304
+allium_cepa	frwiki_native_range	native_range	non modélisé		0.200	
+pastinaca_sativa	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+pastinaca_sativa	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+pastinaca_sativa	fao56_kc_end	crop_kc_end	indicatif	0.949999988079071	0.800	-0.0000
+pastinaca_sativa	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+pastinaca_sativa	fao56_root_depth	root_depth_m	conforme	0.75	0.800	0.0000
+pastinaca_sativa	fao56_depletion_p	depletion_fraction_p	indicatif	0.4000000059604645	0.800	0.0000
+pastinaca_sativa	harrington_germ_min	germination_temp_min_c	indicatif	1.7000000476837158	0.600	0.0000
+pastinaca_sativa	harrington_germ_opt	germination_temp_opt_c	conforme	18.299999237060547	0.600	-0.0000
+pastinaca_sativa	harrington_germ_max	germination_temp_max_c	indicatif	29.399999618530273	0.600	-0.0000
+pastinaca_sativa	harrington_emergence_10c	emergence_days	indicatif	28	0.600	0.0370
+pastinaca_sativa	harrington_emergence_20c	emergence_days	indicatif	14	0.600	0.0000
+pastinaca_sativa	frwiki_life_cycle	life_cycle	conforme		0.200	
+pastinaca_sativa	frwiki_sowing	sowing_doy	conforme		0.200	
+pastinaca_sativa	frwiki_yield	yield_t_ha	conforme	45.001162109375	0.200	0.0589
+pastinaca_sativa	dewiki_yield	yield_t_ha	indicatif	45.001162109375	0.200	0.0000
+pastinaca_sativa	dewiki_root_mass	storage_organ_mass_g	conforme	180.00465393066406	0.200	-0.7231
+pastinaca_sativa	dewiki_germination_days	emergence_days	hors plage	27	0.200	0.5429
+pastinaca_sativa	dewiki_soil_ph	soil_ph_range	non modélisé		0.200	
+pastinaca_sativa	civam_sowing	sowing_doy	conforme		0.600	
+pastinaca_sativa	civam_harvest	harvest_doy	limite	196	0.600	-0.3218
+pastinaca_sativa	frwiki_native_range	native_range	non modélisé		0.200	
+petroselinum_crispum	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+petroselinum_crispum	harrington_germ_opt	germination_temp_opt_c	conforme	23.899999618530273	0.600	-0.0000
+petroselinum_crispum	harrington_germ_max	germination_temp_max_c	indicatif	32.20000076293945	0.600	0.0000
+petroselinum_crispum	harrington_emergence_10c	emergence_days	indicatif	39	0.600	0.3448
+petroselinum_crispum	harrington_emergence_20c	emergence_days	indicatif	14	0.600	0.0000
+petroselinum_crispum	frwiki_frost	frost_damage_temp_c	indicatif	-4	0.200	0.3333
+petroselinum_crispum	enwiki_life_cycle	life_cycle	conforme		0.200	
+petroselinum_crispum	dewiki_height	height_m	non modélisé		0.200	
+petroselinum_crispum	civam_sowing	sowing_doy	conforme		0.600	
+petroselinum_crispum	civam_harvest	harvest_doy	conforme	185	0.600	0.0109
+petroselinum_crispum	enwiki_native_range	native_range	non modélisé		0.200	
+allium_ampeloprasum	dewiki_life_cycle	life_cycle	conforme		0.200	
+allium_ampeloprasum	dewiki_height	height_m	conforme	0.699999988079071	0.200	-0.0000
+allium_ampeloprasum	dewiki_sowing	sowing_doy	non modélisé		0.200	
+allium_ampeloprasum	dewiki_transplanting	transplanting_doy	conforme		0.200	
+allium_ampeloprasum	dewiki_yield_winter	yield_t_ha	indicatif	31.90093505859375	0.200	0.2760
+allium_ampeloprasum	frwiki_yield_france_2017	yield_t_ha	indicatif	31.90093505859375	0.200	0.0000
+allium_ampeloprasum	frwiki_planting_to_harvest	planting_to_harvest_days	conforme	190	0.200	0.0556
+allium_ampeloprasum	civam_sowing	sowing_doy	non modélisé		0.600	
+allium_ampeloprasum	civam_transplanting	transplanting_doy	conforme		0.600	
+allium_ampeloprasum	civam_harvest	harvest_doy	conforme	328	0.600	0.1349
+allium_ampeloprasum	civam_harvest_winter	harvest_doy	non comparable	328	0.600	9.9333
+allium_ampeloprasum	frwiki_native_range	native_range	non modélisé		0.200	
+lathyrus_oleraceus	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+lathyrus_oleraceus	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+lathyrus_oleraceus	fao56_kc_end	crop_kc_end	indicatif	1.100000023841858	0.800	0.0000
+lathyrus_oleraceus	fao56_height	height_m	indicatif	0.5	0.800	0.0000
+lathyrus_oleraceus	fao56_root_depth	root_depth_m	conforme	0.800000011920929	0.800	0.0000
+lathyrus_oleraceus	fao56_depletion_p	depletion_fraction_p	indicatif	0.3499999940395355	0.800	-0.0000
+lathyrus_oleraceus	fao56_cycle	crop_cycle_days	indicatif	88	0.800	-0.0222
+lathyrus_oleraceus	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+lathyrus_oleraceus	harrington_germ_opt	germination_temp_opt_c	conforme	23.899999618530273	0.600	-0.0000
+lathyrus_oleraceus	harrington_germ_max	germination_temp_max_c	indicatif	29.399999618530273	0.600	-0.0000
+lathyrus_oleraceus	harrington_emergence_10c	emergence_days	indicatif	20	0.600	0.5385
+lathyrus_oleraceus	harrington_emergence_20c	emergence_days	indicatif	7	0.600	0.0000
+lathyrus_oleraceus	stics_tdmin	base_temp_development_c	indicatif	0	0.600	
+lathyrus_oleraceus	stics_tdmax	max_temp_development_c	indicatif	25	0.600	0.0000
+lathyrus_oleraceus	stics_lev_flo	thermal_time_stage	indicatif	684	0.600	0.0000
+lathyrus_oleraceus	stics_irmax	harvest_index_max	indicatif	0.6499999761581421	0.600	-0.0000
+lathyrus_oleraceus	stics_tgelflo	frost_damage_temp_c	conforme		0.600	
+lathyrus_oleraceus	stics_tletale	frost_lethal_c	indicatif	-25	0.600	0.0000
+lathyrus_oleraceus	stics_tempnod	n_fixation_temp_c	conforme		0.600	
+lathyrus_oleraceus	stics_hautmax	height_m	indicatif	0.5	0.600	-0.2308
+lathyrus_oleraceus	frwiki_germination_min	germination_temp_min_c	indicatif	4.400000095367432	0.200	-0.1200
+lathyrus_oleraceus	frwiki_flower_frost	frost_damage_temp_c	indicatif	-3.5	0.200	0.0000
+lathyrus_oleraceus	frwiki_growth_temp_opt	growth_temp_opt_c	conforme		0.200	
+lathyrus_oleraceus	frwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+lathyrus_oleraceus	frwiki_n_fixation_share	n_fixation_share	indicatif	0.6532930731773376	0.200	-0.0667
+lathyrus_oleraceus	frwiki_n_need	crop_n_demand	indicatif	250	0.200	0.0000
+lathyrus_oleraceus	frwiki_yield_france_2006	yield_t_ha	indicatif	4.4018075561523435	0.200	0.0004
+lathyrus_oleraceus	frwiki_yield_petits_pois	yield_t_ha	non comparable	4.4018075561523435	0.200	-0.1997
+lathyrus_oleraceus	enwiki_sowing_soil_temp	sowing_min_temp_c	non modélisé		0.200	
+lathyrus_oleraceus	civam_sowing	sowing_doy	conforme		0.600	
+lathyrus_oleraceus	civam_harvest	harvest_doy	conforme	212	0.600	-0.0024
+lathyrus_oleraceus	frwiki_native_range	native_range	non modélisé		0.200	
+capsicum_annuum	fao56_kc_ini	crop_kc_ini	indicatif	0.6000000238418579	0.800	0.0000
+capsicum_annuum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+capsicum_annuum	fao56_kc_end	crop_kc_end	indicatif	0.8999999761581421	0.800	-0.0000
+capsicum_annuum	fao56_height	height_m	indicatif	0.699999988079071	0.800	-0.0000
+capsicum_annuum	fao56_root_depth	root_depth_m	conforme	0.75	0.800	0.0000
+capsicum_annuum	fao56_depletion_p	depletion_fraction_p	indicatif	0.30000001192092896	0.800	0.0000
+capsicum_annuum	fao56_cycle	crop_cycle_days	indicatif	153	0.800	0.2240
+capsicum_annuum	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+capsicum_annuum	harrington_germ_opt	germination_temp_opt_c	conforme	29.399999618530273	0.600	-0.0000
+capsicum_annuum	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+capsicum_annuum	harrington_emergence_20c	emergence_days	indicatif	12	0.600	0.0000
+capsicum_annuum	dewiki_fruit_set_temp	fruit_set_temp_c	conforme		0.200	
+capsicum_annuum	dewiki_flower_formation_temp	flower_formation_temp_opt_c	non modélisé		0.200	
+capsicum_annuum	dewiki_flower_drop_night	flower_abortion_temp_c	indicatif	24	0.200	0.0000
+capsicum_annuum	civam_transplanting	transplanting_doy	conforme		0.600	
+capsicum_annuum	civam_harvest	harvest_doy	conforme	260	0.600	0.0700
+capsicum_annuum	frwiki_native_range	native_range	non modélisé		0.200	
+solanum_tuberosum	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+solanum_tuberosum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+solanum_tuberosum	fao56_kc_end	crop_kc_end	indicatif	0.75	0.800	0.0000
+solanum_tuberosum	fao56_height	height_m	indicatif	0.6000000238418579	0.800	0.0000
+solanum_tuberosum	fao56_root_depth	root_depth_m	conforme	0.5	0.800	0.0000
+solanum_tuberosum	fao56_depletion_p	depletion_fraction_p	indicatif	0.3499999940395355	0.800	-0.0000
+solanum_tuberosum	fao56_cycle	crop_cycle_days	indicatif	144	0.800	-0.0069
+solanum_tuberosum	fao56_cycle_continental	crop_cycle_days	indicatif	129	0.800	-0.0077
+solanum_tuberosum	stics_tdmin	base_temp_development_c	indicatif	2	0.600	0.0000
+solanum_tuberosum	stics_tdmax	max_temp_development_c	indicatif	25	0.600	0.0000
+solanum_tuberosum	stics_tcmin	base_temp_growth_c	conforme		0.600	
+solanum_tuberosum	stics_lev_drp	thermal_time_stage	indicatif	450	0.600	0.0000
+solanum_tuberosum	stics_irmax	harvest_index_max	indicatif	0.8500000238418579	0.600	0.0000
+solanum_tuberosum	stics_hautmax	height_m	indicatif	0.6000000238418579	0.600	0.0000
+solanum_tuberosum	frwiki_root_depth	root_depth_m	conforme	0.5	0.200	-0.3750
+solanum_tuberosum	dewiki_growth_temp_opt	growth_temp_opt_c	conforme		0.200	
+solanum_tuberosum	dewiki_tuber_night_temp	tuberisation_max_night_temp_c	indicatif	15	0.200	0.0000
+solanum_tuberosum	dewiki_tuber_soil_temp	tuber_growth_soil_temp_c	conforme		0.200	
+solanum_tuberosum	dewiki_growth_limits	growth_temp_range_c	hors plage		0.200	
+solanum_tuberosum	dewiki_planting_soil_temp	planting_min_soil_temp_c	non modélisé		0.200	
+solanum_tuberosum	dewiki_maturity_groups	crop_cycle_days	conforme	146	0.200	0.0815
+solanum_tuberosum	dewiki_soil_ph	soil_ph_range	non modélisé		0.200	
+solanum_tuberosum	dewiki_yield_germany	yield_t_ha	indicatif	39.00421875	0.200	0.0001
+solanum_tuberosum	frwiki_yield_europe_2024	yield_t_ha	indicatif	39.00421875	0.200	0.5447
+solanum_tuberosum	bbch_tuber_initiation	bbch_stage_definition	conforme		0.800	
+solanum_tuberosum	civam_transplanting	transplanting_doy	conforme		0.600	
+solanum_tuberosum	civam_harvest	harvest_doy	conforme	237	0.600	0.0395
+solanum_tuberosum	frwiki_native_range	native_range	non modélisé		0.200	
+solanum_tuberosum	dewiki_yield_germany_2023	yield_t_ha	indicatif	39.00421875	0.200	-0.1095
+cucurbita_maxima	fao56_kc_ini	crop_kc_ini	indicatif	0.5	0.800	0.0000
+cucurbita_maxima	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+cucurbita_maxima	fao56_kc_end	crop_kc_end	indicatif	0.800000011920929	0.800	0.0000
+cucurbita_maxima	fao56_height	height_m	indicatif	0.4000000059604645	0.800	0.0000
+cucurbita_maxima	fao56_root_depth	root_depth_m	conforme	1.25	0.800	0.0000
+cucurbita_maxima	fao56_depletion_p	depletion_fraction_p	indicatif	0.3499999940395355	0.800	-0.0000
+cucurbita_maxima	fao56_cycle	crop_cycle_days	indicatif	111	0.800	-0.0750
+cucurbita_maxima	harrington_germ_min	germination_temp_min_c	indicatif	15.600000381469727	0.600	0.0000
+cucurbita_maxima	harrington_germ_opt	germination_temp_opt_c	limite	32.20000076293945	0.600	0.2083
+cucurbita_maxima	harrington_germ_max	germination_temp_max_c	indicatif	37.79999923706055	0.600	-0.0000
+cucurbita_maxima	frwiki_fruit_mass	fruit_mass_g	non comparable	5000	0.200	-0.9750
+cucurbita_maxima	dewiki_record_fruit	fruit_mass_g	non comparable	5000	0.200	-0.9919
+cucurbita_maxima	enwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+cucurbita_maxima	frwiki_native_range	native_range	non modélisé		0.200	
+raphanus_sativus	fao56_kc_ini	crop_kc_ini	indicatif	0.699999988079071	0.800	-0.0000
+raphanus_sativus	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+raphanus_sativus	fao56_kc_end	crop_kc_end	indicatif	0.8500000238418579	0.800	0.0000
+raphanus_sativus	fao56_height	height_m	indicatif	0.30000001192092896	0.800	0.0000
+raphanus_sativus	fao56_root_depth	root_depth_m	conforme	0.4000000059604645	0.800	0.0000
+raphanus_sativus	fao56_depletion_p	depletion_fraction_p	indicatif	0.30000001192092896	0.800	0.0000
+raphanus_sativus	fao56_cycle	crop_cycle_days	indicatif	39	0.800	0.1143
+raphanus_sativus	harrington_germ_min	germination_temp_min_c	indicatif	4.400000095367432	0.600	0.0000
+raphanus_sativus	harrington_germ_opt	germination_temp_opt_c	conforme	29.399999618530273	0.600	-0.0000
+raphanus_sativus	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+raphanus_sativus	harrington_emergence_10c	emergence_days	indicatif	12	0.600	0.0909
+raphanus_sativus	harrington_emergence_20c	emergence_days	indicatif	4	0.600	0.0000
+raphanus_sativus	enwiki_growth_temp_opt	growth_temp_opt_c	conforme		0.200	
+raphanus_sativus	enwiki_soil_ph	soil_ph_range	non modélisé		0.200	
+raphanus_sativus	civam_sowing	sowing_doy	conforme		0.600	
+raphanus_sativus	civam_sowing_autumn	sowing_doy	non comparable		0.600	
+raphanus_sativus	civam_harvest	harvest_doy	conforme	111	0.600	-0.0826
+raphanus_sativus	civam_harvest_autumn	harvest_doy	limite	226	0.600	-0.2180
+raphanus_sativus	frwiki_native_range	native_range	non modélisé		0.200	
+solanum_lycopersicum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+solanum_lycopersicum	fao56_kc_end	crop_kc_end	conforme	0.800000011920929	0.800	0.0000
+solanum_lycopersicum	fao56_height	height_m	non comparable	1.5	0.800	1.5000
+solanum_lycopersicum	fao56_kc_ini	crop_kc_ini	indicatif	0.6000000238418579	0.800	0.0000
+solanum_lycopersicum	fao56_kc_mid_staked	crop_kc_mid	indicatif	1.2000000476837158	0.800	0.0000
+solanum_lycopersicum	fao56_root_depth	root_depth_m	conforme	1.100000023841858	0.800	0.0000
+solanum_lycopersicum	fao56_depletion_p	depletion_fraction_p	indicatif	0.4000000059604645	0.800	0.0000
+solanum_lycopersicum	fao56_cycle	crop_cycle_days	indicatif	162	0.800	0.1172
+solanum_lycopersicum	stics_tdmin	base_temp_development_c	indicatif	10	0.600	0.0000
+solanum_lycopersicum	stics_tdmax	max_temp_development_c	indicatif	30	0.600	0.0000
+solanum_lycopersicum	stics_tcmin	base_temp_growth_c	conforme		0.600	
+solanum_lycopersicum	stics_lev_flo	thermal_time_stage	indicatif	270	0.600	0.0000
+solanum_lycopersicum	harrington_germ_min	germination_temp_min_c	indicatif	10	0.600	0.0000
+solanum_lycopersicum	harrington_germ_opt	germination_temp_opt_c	conforme	29.399999618530273	0.600	-0.0000
+solanum_lycopersicum	harrington_germ_max	germination_temp_max_c	indicatif	35	0.600	0.0000
+solanum_lycopersicum	harrington_emergence_10c	emergence_days	hors plage		0.600	
+solanum_lycopersicum	harrington_emergence_20c	emergence_days	indicatif	8	0.600	0.0000
+solanum_lycopersicum	stics_dureefruit	fruit_growth_thermal_time	indicatif	655	0.600	0.0000
+solanum_lycopersicum	stics_frost_veg	frost_damage_temp_c	conforme		0.600	
+solanum_lycopersicum	stics_tletale	frost_lethal_c	indicatif	-5	0.600	0.0000
+solanum_lycopersicum	stics_nbinflo	inflorescences_per_plant	indicatif	6	0.600	0.0000
+solanum_lycopersicum	agreste_bretagne_yield_2023	yield_t_ha	indicatif	67.0921044921875	1.000	-0.7576
+solanum_lycopersicum	frwiki_growth_temp_opt	growth_temp_opt_c	conforme		0.200	
+solanum_lycopersicum	frwiki_cold_damage	cold_damage_temp_c	non modélisé		0.200	
+solanum_lycopersicum	frwiki_transplanting	transplanting_doy	conforme		0.200	
+solanum_lycopersicum	frwiki_yield_france_2017	yield_t_ha	non comparable	67.0921044921875	0.200	-0.5778
+solanum_lycopersicum	frwiki_yield_south_europe	yield_t_ha	conforme	67.0921044921875	0.200	-0.0415
+solanum_lycopersicum	civam_transplanting	transplanting_doy	conforme		0.600	
+solanum_lycopersicum	civam_harvest	harvest_doy	conforme	243	0.600	0.0681
+solanum_lycopersicum	frwiki_native_range	native_range	non modélisé		0.200	
+ribes_nigrum	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+ribes_nigrum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+ribes_nigrum	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+ribes_nigrum	fao56_height	height_m	indicatif	1.738331913948059	0.800	0.1589
+ribes_nigrum	fao56_root_depth	root_depth_m	limite	0.5213280320167542	0.800	-0.4207
+ribes_nigrum	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+ribes_nigrum	enwiki_flower_frost	frost_damage_temp_c	indicatif	-1.899999976158142	0.200	0.0000
+ribes_nigrum	frwiki_flower_frost	frost_damage_temp_c	indicatif	-1.899999976158142	0.200	0.0500
+ribes_nigrum	enwiki_soil_ph	soil_ph_range	conforme		0.200	
+ribes_nigrum	enwiki_native_range	native_range	non modélisé		0.200	
+fragaria_ananassa	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+fragaria_ananassa	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+fragaria_ananassa	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+fragaria_ananassa	fao56_height	height_m	indicatif	0.06720902025699615	0.800	-0.6640
+fragaria_ananassa	fao56_root_depth	root_depth_m	hors plage	0.13747161626815796	0.800	-0.4501
+fragaria_ananassa	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+fragaria_ananassa	stics_tdmin	base_temp_development_c	indicatif	7	0.600	0.0000
+fragaria_ananassa	stics_tdmax	max_temp_development_c	non modélisé		0.600	
+fragaria_ananassa	stics_photoperiod	photoperiod_threshold_h	non modélisé		0.600	
+fragaria_ananassa	stics_jvc	vernalisation_days_required	indicatif	30	0.600	0.0000
+fragaria_ananassa	stics_tfroid	vernalisation_opt_temp_c	indicatif	3	0.600	0.0000
+fragaria_ananassa	stics_tgelflo	frost_damage_temp_c	conforme	-2	0.600	0.4286
+fragaria_ananassa	stics_tletale	frost_lethal_c	non modélisé		0.600	
+fragaria_ananassa	stics_hautmax	height_m	indicatif	0.06720902025699615	0.600	-0.8320
+fragaria_ananassa	stics_nbinflo	inflorescences_per_plant	non modélisé		0.600	
+fragaria_ananassa	frwiki_short_day_induction	flower_induction_photoperiod_h	non modélisé		0.200	
+fragaria_ananassa	frwiki_long_day_induction	flower_induction_photoperiod_h	non modélisé		0.200	
+fragaria_ananassa	frwiki_heat_inhibition	flower_inhibition_temp_c	non modélisé		0.200	
+fragaria_ananassa	dewiki_planting_to_harvest	planting_to_harvest_days	non modélisé		0.200	
+fragaria_ananassa	dewiki_yield_elsanta	yield_t_ha	non modélisé		0.200	
+fragaria_ananassa	dewiki_soil_ph	soil_ph_range	conforme		0.200	
+fragaria_ananassa	bbch_stolons	clonal_spread	conforme		0.800	
+fragaria_ananassa	enwiki_native_range	native_range	non modélisé		0.200	
+rubus_idaeus	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+rubus_idaeus	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+rubus_idaeus	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+rubus_idaeus	fao56_height	height_m	indicatif	1.9891432523727417	0.800	0.3261
+rubus_idaeus	fao56_root_depth	root_depth_m	hors plage	0.26766905188560486	0.800	-0.7026
+rubus_idaeus	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+rubus_idaeus	enwiki_soil_ph	soil_ph_range	conforme		0.200	
+rubus_idaeus	enwiki_fruiting_canes	fruiting_cane_age	conforme		0.200	
+rubus_idaeus	dewiki_yield_germany_2024	yield_t_ha	non modélisé		0.200	
+rubus_idaeus	frwiki_native_range	native_range	non modélisé		0.200	
+ribes_uva_crispa	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+ribes_uva_crispa	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+ribes_uva_crispa	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+ribes_uva_crispa	fao56_height	height_m	indicatif	1.738331913948059	0.800	0.1589
+ribes_uva_crispa	fao56_root_depth	root_depth_m	limite	0.5213280320167542	0.800	-0.4207
+ribes_uva_crispa	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+ribes_uva_crispa	absence_native_range	native_range	entrée d'absence		0.200	
+ribes_rubrum	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+ribes_rubrum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+ribes_rubrum	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+ribes_rubrum	fao56_height	height_m	indicatif	1.738331913948059	0.800	0.1589
+ribes_rubrum	fao56_root_depth	root_depth_m	limite	0.5213280320167542	0.800	-0.4207
+ribes_rubrum	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+ribes_rubrum	enwiki_native_range	native_range	non modélisé		0.200	
+vaccinium_myrtillus	dewiki_height	height_m	conforme	0.2694251537322998	0.200	-0.2302
+vaccinium_myrtillus	dewiki_root_depth	root_depth_m	limite	0.2957580089569092	0.200	-0.7042
+vaccinium_myrtillus	dewiki_longevity	longevity_years	hors plage	35	0.200	0.1667
+vaccinium_myrtillus	dewiki_clonal	clonal_spread	conforme		0.200	
+vaccinium_myrtillus	enwiki_flowering	flowering_doy	conforme	106.9090909090909	0.200	-0.1165
+vaccinium_myrtillus	dewiki_fruit	fruit_maturity_doy	conforme	196.6969696969697	0.200	-0.1354
+vaccinium_myrtillus	dewiki_fruit_diameter	fruit_diameter_cm	conforme	0.800000011920929	0.200	-0.2000
+vaccinium_myrtillus	dewiki_mycorrhiza	mycorrhiza_type	non mesurable		0.200	
+vaccinium_myrtillus	dewiki_landolt_r	soil_reaction_indicator	conforme		0.200	
+vaccinium_myrtillus	dewiki_altitude	max_altitude_m	non modélisé		0.200	
+vaccinium_myrtillus	enwiki_native_range	native_range	non modélisé		0.200	
+vaccinium_corymbosum	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+vaccinium_corymbosum	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+vaccinium_corymbosum	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+vaccinium_corymbosum	fao56_height	height_m	indicatif	1.5226444005966187	0.800	0.0151
+vaccinium_corymbosum	fao56_root_depth	root_depth_m	limite	0.4793922007083893	0.800	-0.4673
+vaccinium_corymbosum	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+vaccinium_corymbosum	enwiki_chilling	chilling_hours	non modélisé		0.200	
+vaccinium_corymbosum	enwiki_soil_ph	soil_ph_range	conforme		0.200	
+vaccinium_corymbosum	frwiki_winter_hardiness	winter_hardiness_c	non modélisé		0.200	
+vaccinium_corymbosum	enwiki_native_range	native_range	non modélisé		0.200	
+rubus_fruticosus	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+rubus_fruticosus	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+rubus_fruticosus	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+rubus_fruticosus	fao56_height	height_m	indicatif	0.029999999329447746	0.800	-0.9800
+rubus_fruticosus	fao56_root_depth	root_depth_m	limite	0.512361466884613	0.800	-0.4307
+rubus_fruticosus	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+rubus_fruticosus	frwiki_cane_length	cane_length_m	hors plage	4.859790325164795	0.200	0.3885
+rubus_fruticosus	frwiki_cane_cycle	shoot_lifespan	conforme		0.200	
+rubus_fruticosus	frwiki_suckers	sucker_density_per_m2	non modélisé		0.200	
+rubus_fruticosus	dewiki_clonal	clonal_spread	conforme		0.200	
+rubus_fruticosus	dewiki_yield_switzerland_2020	yield_t_ha	non modélisé		0.200	
+rubus_fruticosus	frwiki_native_range	native_range	non modélisé		0.200	
+vitis_vinifera	fao56_kc_ini	crop_kc_ini	non modélisé		0.800	
+vitis_vinifera	fao56_kc_mid	crop_kc_mid	non modélisé		0.800	
+vitis_vinifera	fao56_kc_end	crop_kc_end	non modélisé		0.800	
+vitis_vinifera	fao56_height	height_m	conforme	1.928055763244629	0.800	0.1017
+vitis_vinifera	fao56_kc_mid_table_grape	crop_kc_mid	non modélisé		0.800	
+vitis_vinifera	fao56_root_depth	root_depth_m	limite	0.8076695799827576	0.800	-0.4616
+vitis_vinifera	fao56_depletion_p	depletion_fraction_p	non modélisé		0.800	
+vitis_vinifera	fao56_cycle	crop_cycle_days	non modélisé		0.800	
+vitis_vinifera	fao56_cycle_wine	crop_cycle_days	non modélisé		0.800	
+vitis_vinifera	stics_tdmin	base_temp_development_c	indicatif	10	0.600	0.0000
+vitis_vinifera	stics_tdmax	max_temp_development_c	non modélisé		0.600	
+vitis_vinifera	stics_jvc_cultivars	dormancy_chilling_requirement	non modélisé		0.600	
+vitis_vinifera	stics_lev_flo_cultivars	thermal_time_stage	non comparable	280	0.600	-0.0004
+vitis_vinifera	stics_frost_veg	frost_damage_temp_c	conforme	-2	0.600	0.4286
+vitis_vinifera	stics_tletale	frost_lethal_c	non modélisé		0.600	
+vitis_vinifera	stics_nbinflo	inflorescences_per_plant	non modélisé		0.600	
+vitis_vinifera	frwiki_root_depth	root_depth_m	hors plage	0.8076695799827576	0.200	-0.7692
+vitis_vinifera	frwiki_root_depth_record	root_depth_m	limite	0.8076695799827576	0.200	-0.9462
+vitis_vinifera	enwiki_anthocyanin_temp	anthocyanin_opt_temp_c	non modélisé		0.200	
+vitis_vinifera	frwiki_native_range	native_range	non modélisé		0.200	
 physics	rennes_temp_mean_annual	temp_mean_c	indicatif	12.432086338386348	1.000	0.0026
 physics	rennes_temp_mean_jan	temp_mean_c	indicatif	6.311021106666134	1.000	0.0179
 physics	rennes_temp_mean_jul	temp_mean_c	indicatif	19.273652413698933	1.000	0.0038

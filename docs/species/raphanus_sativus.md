@@ -31,5 +31,5 @@ Modèle de couvert d'une planche (`crop.rs`), forme I. organe de réserve souter
 
 ## Banc
 
-Verdicts (5 graines) : 5 conforme, 1 hors plage, 9 indicatif, 1 non comparable, 3 non modélisé.
+Verdicts (5 graines) : 5 conforme, 1 limite, 9 indicatif, 1 non comparable, 3 non modélisé.
 Détail dans `docs/validation/report.md` ; écarts dans `docs/sources.md`, « Écarts connus » (arc potager).

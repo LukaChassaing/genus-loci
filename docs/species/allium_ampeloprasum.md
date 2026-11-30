@@ -33,5 +33,5 @@ Groupe Porrum (poireau) ; synonyme d'usage : Allium porrum L.
 
 ## Banc
 
-Verdicts (5 graines) : 6 conforme, 1 hors plage, 2 indicatif, 3 non modélisé.
+Verdicts (5 graines) : 6 conforme, 2 indicatif, 1 non comparable, 3 non modélisé.
 Détail dans `docs/validation/report.md` ; écarts dans `docs/sources.md`, « Écarts connus » (arc potager).
