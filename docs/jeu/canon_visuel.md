@@ -1,0 +1,117 @@
+# Canon visuel des planches de *Genus Loci : Seed Master*
+
+Date : 2026-11-30. Ce document fixe la géométrie que **toutes** les planches doivent respecter : le plan du site, les caméras, les échelles et la forme des dômes. L'agent `controle-planches` (`.claude/agents/controle-planches.md`) l'applique et refuse toute planche qui le contredit.
+
+Pourquoi ce document : d'une planche à l'autre, le dôme changeait de forme, rien n'était placé au même endroit et l'arbre changeait d'échelle (constat du propriétaire, 2026-11-30). Midjourney ne retient pas une géométrie d'une image à l'autre. Il faut donc écrire la géométrie une fois pour toutes, et la vérifier sur chaque image.
+
+Statuts :
+- **[validé]** : décidé par le propriétaire ;
+- **[sourcé]** : fait réel, avec sa source dans `docs/sources.md` ;
+- **[proposition]** : choix de conception, à valider par le propriétaire avant de produire en série.
+
+---
+
+## 1. Le style (validé)
+
+- Toujours le bloc de style et le `--sref` de `godot/art/recit/LISEZMOI.md` : peinture à l'huile empâtée, couteau, palette terre. Jamais de génération sans `--sref`, même pour gagner en lisibilité.
+- Les planches de référence validées sont listées en tête de `docs/jeu/seed_master.md`. Des copies locales sont dans `godot/art/recit/v2/references/`.
+
+## 2. Le plan du site, vu de dessus [proposition]
+
+Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
+
+- **Le centre du grand dôme est la Flèche.** Elle porte le sommet, à la verticale de son pied.
+- **L'Arbre et son petit dôme sont au pied de la Flèche, à environ 300 m** (de l'ordre de trois diamètres du petit dôme). Le complexe de BIOSEEED les relie.
+- **Orientation fixe** (pour garder la même scène d'une planche à l'autre) :
+  - la ferme regarde le sud ;
+  - l'Arbre est à **l'est** de la maison ;
+  - la Flèche est au **nord-est** de l'Arbre, donc derrière lui et un peu à droite dans la caméra A (§3).
+- **La chute de la Flèche (la brèche, ~2950)** : elle tombe vers le nord, **à l'opposé de l'Arbre**. Le sommet du dôme se déchire à la verticale de la Flèche, donc à 300 m de l'Arbre. Le sable tombe en colonne au centre et s'étale ; le petit dôme retient ce qui tombe à côté de lui. Aucune planche ne montre la Flèche tombée sur l'Arbre ou sur le petit dôme.
+- **Rayon du grand dôme** : plusieurs kilomètres, encore **[ouvert]** (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
+
+```
+                 N
+       (Flèche, centre du grand dôme)
+                 ▲
+                 |  ~300 m
+   maison(1650-2040) — quelques dizaines de m — Arbre (petit dôme dès 2050)
+   puis bâtiment du labo à sa place
+                 S  ← caméra A, dans le champ, à ~150 m au sud
+```
+
+## 3. Les caméras fixes [proposition]
+
+Une série vue de la même caméra se lit comme un accéléré : seul le temps change. Toute planche de lieu déclare sa caméra ; une caméra non listée ici doit être ajoutée au canon avant de produire.
+
+| Caméra | Lieu, point de vue | Époques | Référence de cadrage |
+|---|---|---|---|
+| **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, derrière elle. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2100 | la planche validée de 1950 (`ref_ferme_1950`) |
+| **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; le petit dôme est un point clair à son pied. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
+| **C, depuis le bord** | du haut d'une arcologie près du bord du grand dôme, vers le centre. | 2100 → 2950 | `ref_dome` (validée) |
+| **D, le dehors** | au sol dans le désert, face au grand dôme. Seule vue où l'on voit sa silhouette entière. | 2100 → 2950 | à produire |
+| **E, sous le petit dôme** | à l'intérieur du labo, au niveau du sol, face à l'Arbre. | 2050 → 2950 | à produire |
+
+La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle). Le gland germe **à l'emplacement de l'Arbre**, à distance de la maison ; cette distance (quelques dizaines de mètres : une cour et un bout de pré, comme sur `ref_ferme_1950`) se retrouve sur toutes les planches de la caméra A [validé : « garde cette distance »].
+
+## 4. Les dômes
+
+### Le grand dôme (validé par `ref_dome`)
+- Voûte **à résille hexagonale**, à peine visible, très haute ; la Flèche au centre.
+- **Règle de visibilité (bloquante)** : depuis l'intérieur, sauf au bord (caméra C), **on ne voit jamais le grand dôme comme une sphère ou une bulle posée dans le paysage.** Depuis le centre, il est au-dessus : une résille dans le ciel, et la Flèche qui y monte. Sa silhouette entière n'apparaît que de l'extérieur (caméra D) ou de très loin. La planche de 2100 qui le montre comme une boule à droite du cadre est fausse.
+- **La Flèche** est fine, blanche, et monte jusqu'à la résille : elle sort toujours **par le haut du cadre**. On ne voit jamais sa pointe sous le ciel, sauf en caméra D.
+
+### Le petit dôme (2050) [proposition]
+- **Forme** : une hémisphère de verre à **résille hexagonale**, de la même famille que le grand dôme (même architecte : BIOSEEED), avec des alvéoles bien plus grandes à l'échelle de l'objet. Jamais une bulle lisse, jamais un cylindre, jamais une serre à pignons.
+- **Taille** : environ **2 fois la hauteur de l'Arbre** et **3 fois la largeur de sa couronne** (de l'ordre de 60 m de haut et 100 m de diamètre). L'Arbre est **entièrement dessous**, avec un vide franc entre la couronne et le verre, sur les côtés comme au-dessus, comme un objet sous une cloche.
+- **Base** : posé au sol, sur un anneau bas de bâtiments blancs du labo (2 ou 3 étages). La maison n'existe plus.
+
+## 5. Les échelles
+
+Midjourney ne comprend pas les mètres. On vérifie donc des **rapports** entre éléments visibles, estimés à l'œil sur l'image.
+
+### L'Arbre d'époque en époque [sourcé, sauf la dernière ligne]
+Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. Au-delà, prolongement de son propre modèle (accroissement en surface constant, ~80 cm²/an), qui donne une borne haute. Hauteur et diamètre des plus vieux chênes : Eaton et al. (2016), *European Atlas of Forest Tree Species*. Les deux sont dans `docs/sources.md`.
+
+| Année | Âge | Diamètre du tronc | Tronc / homme (1,75 m) | Hauteur | Arbre / maison |
+|---|---|---|---|---|---|
+| 1650 | gland | — | — | plantule | — |
+| 1870 | 220 ans | ~1,3 m | ~0,75 | ~30 m | ~3 |
+| 1950 | 300 ans | ~1,6 m | ~0,9 | ~30 m | ~3 (`ref_ferme_1950`, mesuré : 195 px contre 66 px) |
+| 2040-2050 | 390-400 ans | ~1,9 m | ~1,1 | ~30 m | ~3 (puis Arbre / bâtiment du labo ~3) |
+| 2100 | 450 ans | ~2,0 m | ~1,2 | ~30 m | — |
+| 2250 | 600 ans | ~2,4 m | ~1,4 | ~28 m | — |
+| 2600 | 950 ans | ~3 m | ~1,7 | ~25 m | — |
+| 2950 | 1300 ans | ~3,5-4 m, creux, contreforts | ≥ 2 | ~25 m, plus large que haut | — |
+
+- **Règle de monotonie (bloquante)** : d'une planche à l'autre, l'Arbre ne rapetisse jamais, ni en diamètre de tronc, ni en largeur de couronne. 1950 est le plancher de toutes les planches postérieures.
+- La hauteur plafonne vers 30 m puis baisse un peu : les vieux chênes retranchent leur couronne (`growth.rs`, déjà sourcé). **L'impression de masse vient du tronc et de la largeur**, pas de la hauteur.
+- **2950 [fantaisie assumée, validée]** : un chêne de 1300 ans est au-delà de ce que l'Atlas donne pour les plus vieux (plus de 1000 ans possibles, 3-4 m de diamètre). On reste dans ces diamètres, mais on pousse l'allure : tronc creux, couronne cassée et reconstituée de nombreuses tiges (réitération), racines-contreforts énormes.
+
+### Les autres rapports
+- **La maison** (1650 → 2040) : la même ferme, un étage et des combles, toit de tuiles rouges, mur clair, telle que `ref_ferme_1950` [validé]. Faîtage de l'ordre de 9-10 m (convention de dessin, pas un fait).
+- **Le bâtiment du labo** (2050 →) : à la place de la maison, à gauche de l'Arbre dans la caméra A, blanc, bas, de la même hauteur que la maison : l'Arbre fait environ 3 fois sa hauteur.
+- **Un personnage au pied de l'Arbre** : environ 1/17 de sa hauteur.
+
+## 6. Ce qui ne doit jamais apparaître
+
+- Neige, montagnes enneigées, eau libre à perte de vue dans le dehors (c'est un désert).
+- Plafond plat en disque ; dôme lisse sans résille ; dôme en bulle posée dans le paysage (sauf caméra D).
+- L'Arbre **à côté** du petit dôme, ou qui le touche ou le traverse.
+- Un second grand arbre près de l'Arbre après 2050 (tous les autres ont été abattus, §4.3 de `seed_master.md`).
+- Un tracteur ou une machine recopiés d'une référence dans une époque où ils n'existent pas (avant 1900).
+- Texte, lettres, logo (en particulier aucun logo BIOSEEED avant la vérification juridique).
+
+## 7. Grille de contrôle d'une planche
+
+Chaque critère est noté **OK**, **KO** ou **N/A**. Une seule note KO sur un critère bloquant (★) suffit à refuser la planche.
+
+1. ★ Style peint conforme à la référence (pas de rendu photographique).
+2. ★ Caméra déclarée respectée (cadrage, côté de la maison et de l'Arbre, hauteur d'horizon).
+3. ★ Éléments présents et absents conformes à l'époque (maison, labo, dômes, Flèche, tracteur).
+4. ★ Rapport tronc / homme ou Arbre / maison dans la plage du §5 (±30 %), et monotonie respectée par rapport aux planches voisines.
+5. ★ Petit dôme : résille hexagonale, Arbre entièrement dessous, vide franc, rapports du §4.
+6. ★ Grand dôme : règle de visibilité du §4 ; Flèche qui sort par le haut du cadre.
+7. Lumière et saison cohérentes avec la scène (nuit de la brèche, poussière après 2950).
+8. Aucun élément du §6.
+
+Une planche refusée n'est jamais présentée comme candidate, même « faute de mieux ». On reformule, on régénère, ou on signale l'échec.

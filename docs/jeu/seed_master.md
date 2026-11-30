@@ -24,6 +24,8 @@ Support de discussion illustré (chronologie, héros, embranchements, planches M
 
 Les autres planches de l'artefact ont été refaites le 2026-11-30 à partir de ces références et restent à valider.
 
+**Géométrie des planches** : plan du site, caméras fixes, dômes et échelles de l'Arbre sont fixés dans `docs/jeu/canon_visuel.md` ; l'agent `controle-planches` l'applique à chaque planche (décision du propriétaire, 2026-11-30, après une série incohérente : toutes les planches non validées sont à reprendre).
+
 Règles de cohérence relevées par le propriétaire : la maison de la ferme est la même de 1650 à 2040 ; le gland de 1650 germe à quelque distance de la maison (garder cette distance) ; à partir de 2050, le chêne est **entièrement sous** le petit dôme, comme sous une cloche ; l'Arbre de 2950 est colossal.
 
 ---
@@ -127,7 +129,7 @@ Référence d'ambiance : *Le Drame de l'an 3000* d'Aimé Blanc (1946), où les m
 ### 2.9 Le dôme et le dehors (validé le 2026-11-30)
 - **Un dôme dans le dôme** (décision du 2026-11-30) : le premier, petit, est bâti vers 2050 autour de l'Arbre, à la place de la maison de la ferme, au centre du premier complexe de BIOSEEED ; le second, immense, vers 2100, est centré sur lui.
 - **Le grand dôme** couvre **la dernière région fertile** de la planète, un grand bassin : immense, mais pas un continent. Il culmine à plusieurs kilomètres au centre [ordre de grandeur à fixer]. On assume une démesure d'ingénierie, sans prétendre qu'on saurait le construire.
-- **La Flèche** : la tour centrale qui porte le sommet du dôme et abrite le cœur de MASTER.
+- **La Flèche** : la tour centrale qui porte le sommet du dôme et abrite le cœur de MASTER. [proposition, `canon_visuel.md` §2] Le centre du grand dôme est donc la Flèche, et non l'Arbre : l'Arbre et son petit dôme sont à son pied, à quelque 300 m ; à la brèche, elle tombe à l'opposé de l'Arbre.
 - **Image de référence** (choisie par le propriétaire le 2026-11-30 : « ce qui représente le mieux mon imaginaire du dôme et de son envergure ») : arcologies et champs sous une voûte hexagonale à peine visible, la Flèche au centre. Midjourney : `https://cdn.midjourney.com/edb5041b-ebb0-4e37-9752-4637aa142044/0_1.png`. Toutes les planches gardent le style peint de référence (`godot/art/recit/LISEZMOI.md`).
 - **Le dehors** : un **désert aride, battu par des tempêtes de poussière**, sous une chaleur mortelle. « Irrespirable » au sens de la poussière et de la chaleur, pas d'un air chimiquement empoisonné : rendre l'atmosphère de toute la planète chimiquement irrespirable ne serait pas crédible. Les tempêtes de poussière peuvent rendre l'air dangereux à respirer **[à sourcer]**.
 - **Le seul vivant connu est sous le dôme.** Règle absolue, sans mystère sur l'extérieur : le mur est plus net, l'enjeu maximal.
