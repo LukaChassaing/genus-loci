@@ -37,11 +37,11 @@ Règles de cohérence relevées par le propriétaire : la maison de la ferme est
 ### Le titre
 - **BIOSEEED MASTER** se prononce comme *biocide master*. Le monde de l'an 3000 n'entend pas le jeu de mots ; le joueur l'entend dès le début.
 - ***Genus Loci* est le nom du programme de BIOSEEED pour descendre dans le passé et en revenir** (décision du 2026-11-30, qui remplace « le nom du don »). Il se lit à trois niveaux :
-  - *genus*, la lignée, et aussi le « genre » des botanistes ;
+  - *genus*, le « genre » des botanistes, et aussi l'origine ;
   - *loci*, les lieux, et aussi, en génétique, les emplacements des gènes sur le chromosome ;
   - l'écho de *genius loci*, l'esprit du lieu.
 
-  Le programme lit la lignée inscrite dans un lieu (l'Arbre) et dans des gènes (ses loci anormaux, §4.5).
+  Le programme exploite la mémoire inscrite dans un lieu (les cernes de l'Arbre) grâce à des gènes (ses loci uniques, §4.4).
 - **Le titre oppose deux programmes de BIOSEEED** : MASTER mesure, *Genus Loci* se souvient. On simule avec l'un, on paie avec l'autre (§5.1).
 
 ### La thèse
@@ -92,7 +92,7 @@ Une trentaine de générations séparent le fondateur des héros : il est devenu
 - [proposition] **Il naît aux portes de l'Arche** : vers 2100, il a fallu trier qui entrait sous le dôme. Les « Extra » descendent des admis.
 - Chaque citoyen a un **calibre**, mesuré par les capteurs de l'arcologie (peau, symétrie, marqueurs biologiques, régularité nutritionnelle) : **Extra, Catégorie I, Catégorie II**. Le calibre ouvre les étages, les emplois, les rations, les rencontres.
 - Les **Hors-Calibre** vivent aux marges du dôme, là où le climat est mal tenu.
-- Le Calibre est un système de la société ; il ne fait plus partie du coût du don (§4.4). La « honte » des marques a été abandonnée.
+- Le Calibre est un système de la société ; il ne fait plus partie du coût des descentes (§4.6). La « honte » des marques a été abandonnée.
 
 ### 2.4 La Grande Faim
 - **Deux noms** : à l'écran, « Défaillance de rendement systémique (DRS) », le lent déclin d'avant la brèche ; dans la rue, **« la Grande Faim »**, ce qui arrive après, en quelques semaines.
@@ -161,61 +161,60 @@ Le joueur choisit **Carl** ou **Line**, frère et sœur. Personnalité et appare
 
 À eux deux, ils sont les mains d'un système qui ne tient plus : Line répare les machines qui nourrissaient le monde, Carl soigne les gens qu'elles ne nourrissent plus.
 
-**Le paradoxe a un visage** : celui ou celle qu'on ne joue pas reste dans le présent et est le premier touché par le paradoxe de lignée (§4.4).
+**Le paradoxe a un visage** : celui ou celle qu'on ne joue pas reste dans le présent et est le premier touché par le paradoxe (§4.6).
 
 Rejetés : pour Line, calibreuse en station (trier des légumes n'est plus un métier humain en l'an 3000), goûteuse, gardienne du Catalogue, signataire de conformité, répartitrice des rations ; pour Carl, calibreur ou inspecteur du Calibre.
 
 ---
 
-## 4. Le don et le programme *Genus Loci*
+## 4. La mémoire des cernes et le programme *Genus Loci*
 
-### 4.1 Ce qu'il est
-Le héros peut **descendre dans la mémoire de ses ancêtres par le bois** : en touchant un bois qui a des cernes, il vit l'année que ces cernes ont gardée, dans la vie d'un ancêtre présent ce jour-là. Il y est présent, il parle, il peut convaincre et agir avec les gens. Le « don » est une **compatibilité héritée** : seule la lignée peut se synchroniser avec la mémoire de l'Arbre. Le programme *Genus Loci* de BIOSEEED en est l'explication technique (§4.5).
+Refonte du 2026-11-30 (soir). Le don hérité et la compatibilité de lignée sont abandonnés, jugés trop farfelus : n'importe qui ne descend pas par son sang, c'est **l'Arbre qui est le vecteur**, et *Genus Loci* n'est que le programme qui en exploite la mémoire.
 
-### 4.2 La découverte : par l'Arbre [proposition, remplace la bêche et l'écharde]
-La version précédente (une bêche de contrebande et une écharde) a été jugée trop alambiquée. Le don est lié à l'Arbre et se découvre par concours de circonstances.
+### 4.1 Ce que le bois garde (validé le 2026-11-30)
+- **La part vraie** : un arbre garde dans ses cernes la mémoire des années qu'il a vécues. La largeur du cerne dit la sécheresse ou l'année humide ; un cerne de gel garde un froid tardif ; une cicatrice garde un feu ou une blessure ; le bois de réaction (bois de tension chez le chêne) garde le vent qui l'a couché. La datation se fait à l'année près (interdatation) **[à sourcer : dendroclimatologie, cernes de gel, bois de tension du chêne]**. Le moteur calcule déjà ces cernes (`rings.rs`) : le passé que l'on parcourt est fait de vraie simulation.
+- **La part fantastique commence ici** : le cerne en formation garde aussi **l'empreinte de celui qui pose la main sur l'arbre**.
+- [proposition] Un cerne se lit par saison : bois de printemps, bois d'été ; l'hiver n'est pas du bois, c'est le trait entre deux cernes, quand l'arbre dort. Une empreinte se date donc à la saison près.
 
-1. **La brèche** ouvre le jeu : le sable tombe du ciel, les serres meurent, la Grande Faim arrive en quelques semaines.
-2. **Le motif.** La Grande Faim touche le frère ou la sœur qu'on ne joue pas. Si on joue Carl, le soignant n'a rien à donner à sa propre sœur ; si on joue Line, c'est son frère, qui a soigné tout le monde, qui dépérit. Le héros cherche une solution, illégale : une rumeur dit que les anciens labos de BIOSEEED gardaient des réserves de semences, et il y en a un sur l'ancienne ferme de la famille [ouvert : comment ils l'apprennent].
-3. **L'acte I** : atteindre le labo. C'est une lutte viscérale contre la faim dans un monde qu'on croyait invulnérable : jauge de faim, corps qui parle (mains qui tremblent, vertiges), marché noir, sable qui tombe, délation.
-4. **La solution rationnelle échoue.** La réserve est là, mais les graines sont mortes : elles ne germent plus depuis des siècles. MASTER se rallume à moitié sur un terminal de secours (c'est Line qui sait le faire, ou Carl qui la regarde faire) : il peut simuler, mais il n'a plus rien à planter.
-5. **Le concours de circonstances.** L'Arbre est enfermé au cœur du bâtiment ; personne ne l'a touché depuis des générations, et c'est désormais le seul être vivant de la région. Trois variantes :
-   - a. le sol cède et le héros se rattrape à une racine ;
-   - b. le sable crève une verrière et le héros s'abrite contre le tronc ;
-   - c. épuisé, il s'adosse au tronc sans y penser.
+### 4.2 La descente (validé le 2026-11-30)
+- **On ne descend que là où quelqu'un a touché l'Arbre.** Chaque contact est une porte : la paysanne qui tasse la terre sur le gland en 1650, des enfants qui grimpent, des initiales gravées, un fermier qui s'adosse au tronc pendant la moisson, le fondateur de BIOSEEED en 2050. L'enquête de chaque époque : qui a touché l'Arbre, et pourquoi.
+- **Le héros habite le corps de celui qui a touché l'Arbre**, sur le modèle de l'Animus d'*Assassin's Creed*. Il vit le moment depuis cette personne.
+- **Une empreinte = une seule influence.** Le héros peut tenter d'influencer **un** choix de cette personne, **une fois dans sa vie**. L'influence peut réussir ou échouer (persuasion, §5.2) ; une empreinte utilisée est consommée.
+- [ouvert] **Peut-on créer une porte ?** Par exemple, amener quelqu'un à revenir toucher l'Arbre une autre année.
+- [proposition] **Les années sans contact sont muettes.** Sous le petit dôme (dès 2050), presque plus personne ne touche l'Arbre : ces siècles sont presque fermés, réguliers « comme un code-barres ». Le verre coupe le présent du passé.
+- [proposition] **La portée est celle du lieu** : la mémoire de l'Arbre couvre son ombre et ses racines (*genius loci*). Les descentes se jouent sur la ferme, autour de lui, et la zone jouable grandit avec l'Arbre (quelques mètres en 1650 ; la cour, la maison et le pré en 1950).
+- [proposition] **Seul le vivant s'écrit.** Agir dans le passé exige d'écrire dans le cambium vivant ; le bois mort (une poutre, un meuble) ne se lit que comme un film, sans pouvoir agir. C'est pour ça que l'Arbre, dernier vieux bois vivant, est la seule porte.
 
-   Recommandation : **c**, le geste le plus banal pour la découverte la plus grande.
-6. **Ce qui reste** : il ne restait plus de graines ni de savoir ; il reste un arbre vivant. L'ironie : le héros descend pour sauver son frère ou sa sœur, alors que le paradoxe de lignée touche cette personne en premier.
+### 4.3 La découverte : un fabuleux hasard (validé le 2026-11-30)
+La main sur le tronc est abandonnée. **C'est par un fabuleux hasard que Line ou Carl redémarrent le Mementus**, dans le labo où ils cherchaient autre chose (la réserve de semences, §4.2 de la version précédente : la Grande Faim, l'acte I, les graines mortes). [ouvert : la forme exacte du hasard]
 
-### 4.3 L'Arbre, seule porte
-- Le don ne marche qu'avec du bois qui a assez de cernes pour remonter loin, et il n'en reste pas d'autre : **l'Arbre est la seule porte**, et après la brèche le seul arbre vivant. Il permet de remonter jusqu'au **point de bascule**, quand la diversité génétique des plantes était à son plus haut.
-- **Son allure** : un chêne colossal et unique, trapu, au tronc creux de plusieurs mètres de large, aux racines-contreforts énormes, la couronne cassée et reconstituée par de nombreuses tiges repartant de la souche. Il écrase tout ce qui l'entoure (demande du propriétaire, 2026-11-30 : « nettement plus massif »).
-- **Son âge** : environ 1300 ans en 2950. Pour un chêne seul, c'est exceptionnel **[à sourcer : âge des plus vieux chênes]**. Il est pleinement crédible s'il a été cassé et a chaque fois **réitéré** : une chandelle ou une trogne repartie de souche, comme le moteur sait déjà le faire (un tronc cassé n'est pas une mort). Précédent réel d'un chêne clonal très ancien : un clone de *Quercus palmeri* en Californie, estimé à plus de 13 000 ans (May et al., 2009, *PLoS ONE*) **[à vérifier]**.
-- **Le seul arbre du dôme** : tous les autres ont été abattus pour faire de la place. Le fondateur l'a gardé, sous le premier dôme, au cœur de son laboratoire, là où se dressait la maison de la ferme [ouvert : pourquoi ; piste : ses cernes sont une archive de climat sur des siècles, et MASTER s'est calibré dessus].
-- [proposition] **Des cernes sans saisons** : un chêne a besoin d'hiver (levée de dormance) **[à sourcer]**. Sous un dôme sans saisons, MASTER a dû maintenir un faux hiver dans son secteur, ou l'Arbre aurait dépéri. Ses cernes postérieurs à 2100 sont réguliers comme un code-barres : le passé sous le dôme est lisible, mais plat.
-- [proposition] **Un détail vrai devenu mécanique** : un chêne très âgé est presque toujours creux, son cœur (ses premières années) a pourri **[à sourcer]**. Pour atteindre les années les plus anciennes, il faut retrouver dans les archives du labo une carotte de sondage prélevée quand le cœur était sain.
+Déroulé conservé : la brèche ; la Grande Faim touche le frère ou la sœur qu'on ne joue pas ; l'acte I pour atteindre le labo ; la réserve est morte ; il ne reste qu'un arbre vivant, et une machine qui se rallume.
 
-### 4.4 Le coût : l'effacement (validé le 2026-11-30)
+### 4.4 L'Arbre, seule porte
+- **Son allure** : un chêne colossal et unique, trapu, au tronc creux de plusieurs mètres de large, aux racines-contreforts énormes, la couronne cassée et reconstituée par de nombreuses tiges repartant de la souche. Il écrase tout ce qui l'entoure (demande du propriétaire, 2026-11-30 : « nettement plus massif »). Géométrie des planches : `docs/jeu/canon_visuel.md`.
+- **Son âge** : environ 1300 ans en 2950. Pour un chêne seul, c'est exceptionnel **[à sourcer : âge des plus vieux chênes]**. Il est pleinement crédible s'il a été cassé et a chaque fois **réitéré** : une chandelle ou une trogne repartie de souche, comme le moteur sait déjà le faire. Précédent réel d'un chêne clonal très ancien : un clone de *Quercus palmeri* en Californie, estimé à plus de 13 000 ans (May et al., 2009, *PLoS ONE*) **[à vérifier]**.
+- **Pourquoi il a été gardé (validé le 2026-11-30)** : **ses gènes qui permettent d'enregistrer les souvenirs sont uniques** [fantaisie assumée]. Le premier complexe (vers 2050) séquence tout ce qui pousse sur la ferme ; le génome du chêne porte des **loci sans équivalent**. On le juge unique, on l'épargne, et on bâtit autour de lui le premier dôme et le laboratoire. S'y ajoute la vraie science : ses cernes sont une archive de climat, et MASTER s'est calibré dessus.
+- **Le seul arbre du dôme** : tous les autres ont été abattus pour faire de la place.
+- [proposition] **Des cernes sans saisons** : un chêne a besoin d'hiver (levée de dormance) **[à sourcer]**. Sous le dôme, MASTER a dû maintenir un faux hiver dans son secteur.
+- [proposition] **Le cœur creux** : un chêne très âgé a presque toujours le cœur pourri **[à sourcer]**. Pour atteindre les années les plus anciennes, il faut retrouver dans les archives du labo une carotte prélevée quand le cœur était sain.
+
+### 4.5 Le programme *Genus Loci* et le Mementus (validé le 2026-11-30)
+- ***Genus Loci*** est le programme de BIOSEEED qui exploite la mémoire des cernes pour remonter le temps. **L'Arbre est le vecteur**, le programme n'est que l'outil.
+- **Le Mementus** lit cette mémoire à partir d'une **carotte de sondage**, prélevée avec une tarière de Pressler, l'outil réel des dendrologues qui extrait un cylindre de bois sans abattre l'arbre **[à sourcer]**. Il affiche pour chaque cerne le climat de l'année et ses empreintes ; il projette le héros dans le corps de celui qui a laissé l'empreinte.
+- [proposition] **Lire, c'est écrire** : chaque descente inscrit un peu du héros dans le bois. C'est la version technique de « la mémoire contre la mémoire », et l'effacement (§4.6) en est la conséquence physique.
+- [proposition] **Pourquoi le labo a été abandonné** : les premiers sujets de test se sont effacés ; le programme a été arrêté et le labo scellé.
+- **L'étude de l'Arbre vient plus tard dans l'histoire** [ouvert : quand et comment]. Le héros charge une carotte dans le terminal : le génome du chêne s'affiche, et ses loci de mémoire **n'ont pas l'apparence des autres** (sans nom, instables, d'une autre couleur). [proposition] Chaque locus décodé ouvre quelque chose : des cernes plus anciens, une meilleure maîtrise des descentes, un coût plus faible.
+
+### 4.6 Le coût : l'effacement (validé le 2026-11-30)
 **Le vrai arc est « la mémoire contre la mémoire » : ce que tu ramènes du passé, tu le paies de ce que tu y laisses.**
 
 1. **L'effacement.** À chaque descente, le héros laisse dans le passé un souvenir et une part de sa substance. Son corps devient progressivement éthéré, en filigrane, fantomatique : d'abord le bout des doigts, puis les mains, enfin le visage. Jusqu'à disparaître complètement si l'on va au bout. Les souvenirs cédés ne reviennent jamais.
-2. [proposition] **Les souvenirs sont plantés, pas détruits.** Le souvenir cédé est laissé à un ancêtre. Exemple : le héros cède la berceuse de sa mère ; au retour, elle est devenue une tradition de la famille, transmise depuis trois siècles. Il l'entend dans le présent sans savoir que c'était la sienne ; le joueur, lui, le sait.
-3. [proposition] **Une jauge à double sens** : plus le héros s'efface au présent, plus il est solide dans le passé. Au présent, on le remarque de moins en moins et les capteurs ne le voient plus (un coût, et un atout pour se faufiler). Dans le passé, les ancêtres le voient et l'entendent de mieux en mieux.
-4. **Le paradoxe de lignée.** Chaque ancêtre est un maillon de la naissance du héros. Les actes des ancêtres, changés par ses conseils, peuvent défaire les hasards qui l'ont fait naître. À chaque retour : un portrait qui change, un parent qui n'a jamais existé, un nom qui disparaît des registres. Le frère ou la sœur qu'on ne joue pas est le premier touché. [proposition] L'effacement peut se lire de deux façons, le prix du don ou le paradoxe qui commence ; le jeu ne tranche pas.
-- **Règle de jouabilité** : aucun de ces coûts ne fait perdre la partie ; le joueur paie en conséquences de récit, choisies et visibles. Les grands gestes coûtent beaucoup, les gestes simples peu.
+2. [proposition] **Les souvenirs sont plantés, pas détruits.** Le souvenir cédé reste chez la personne qu'on a habitée. Exemple : le héros cède la berceuse de sa mère ; au retour, elle est devenue une tradition de la ferme, transmise depuis trois siècles.
+3. [proposition] **Une jauge à double sens** : plus le héros s'efface au présent, plus son influence pèse dans le passé.
+4. **Le paradoxe** (revu le 2026-11-30 : plus de lignée). Changer le passé change le présent, par enchaînement de causes. [proposition] Le frère ou la sœur qu'on ne joue pas reste le premier touché : un portrait qui change, un nom qui disparaît des registres.
+- **Règle de jouabilité** : aucun de ces coûts ne fait perdre la partie ; le joueur paie en conséquences de récit, choisies et visibles.
 
-Abandonnés : les marques d'écorce, la honte et la chute de calibre comme coût du don.
-
-### 4.5 L'explication technique : le programme *Genus Loci* (validé le 2026-11-30)
-Une raison « rationnelle » au retour dans le passé, sur le modèle de l'Animus d'*Assassin's Creed* (une machine qui fait revivre la mémoire d'ancêtres). Chez nous, la mémoire est dans le bois, et des gènes l'expliquent. C'est la part de fantaisie assumée du jeu ; tout le reste de la génétique reste sourcé.
-
-- **Pourquoi BIOSEEED a gardé l'Arbre.** Le premier complexe (vers 2050) séquence tout ce qui pousse sur les terres de la ferme. Le génome du chêne contient des **loci sans équivalent** dans aucune autre espèce connue. On le juge unique, on l'épargne, et on bâtit autour de lui le premier dôme et le laboratoire. Vers 2100, quand tout ce qui entre dans l'Arche est séquencé, il reste le seul de son espèce. S'y ajoute la vraie science : ses cernes sont une archive de climat (dendroclimatologie), et MASTER s'est calibré dessus.
-- **Ce que font ces loci** [fantaisie assumée] : ils font du bois une archive qui garde, en plus du climat, l'empreinte de ceux qui ont vécu près de l'Arbre.
-- **Le Mementus** (nom validé le 2026-11-30 ; ex-« lecteur ») : l'appareil du programme *Genus Loci* lit cette mémoire à partir d'une **carotte de sondage**, prélevée avec une tarière de Pressler, l'outil réel des dendrologues qui extrait un cylindre de bois sans abattre l'arbre **[à sourcer]**. Il exige une **compatibilité génétique** : il ne se synchronise qu'avec un descendant des ancêtres qui ont vécu près de l'Arbre. C'est pour ça que seule la lignée peut descendre.
-- **Pour lire le bois, il faut y écrire** [proposition] : chaque lecture échange une part de la mémoire du lecteur contre celle du bois. C'est la version technique de « la mémoire contre la mémoire » (§4.4). Les souvenirs plantés chez les ancêtres sont cette écriture, et c'est elle qui permet d'agir sur le passé au lieu de seulement le revoir. L'effacement en est la conséquence physique.
-- **Pourquoi le labo a été abandonné** [proposition] : les premiers sujets de test se sont effacés ; le programme a été arrêté et le labo scellé. Les héros trouvent dans les archives les dossiers de ceux qui ont disparu avant eux (piste pour la voix, §8).
-- **Le premier contact reste un concours de circonstances** (§4.2) : en s'adossant au tronc, le héros a une vision brève et involontaire ; la compatibilité se manifeste avant qu'il ne comprenne quoi que ce soit.
-- **L'étude de l'Arbre vient plus tard dans l'histoire** (décision du propriétaire) [ouvert : quand et comment]. Le héros charge une carotte de l'Arbre dans le terminal : le génome du chêne s'affiche, et ses loci anormaux **n'ont pas l'apparence des autres** (sans nom, instables, d'une autre couleur que ceux de MASTER). Chaque locus décodé ouvre quelque chose [proposition] : des cernes plus anciens, donc des époques plus lointaines ; une meilleure maîtrise des descentes ; un coût plus faible.
+Abandonnés : les marques d'écorce, la honte et la chute de calibre comme coût ; le don hérité et la compatibilité de lignée ; la découverte par la main sur le tronc ; « des voix dans les cernes » (les sujets effacés qui vivraient dans l'Arbre).
 
 ---
 
@@ -224,18 +223,18 @@ Une raison « rationnelle » au retour dans le passé, sur le modèle de l'Animu
 ### 5.1 La boucle
 1. **Présent** (point & click peint) : explorer, enquêter, survivre à la faim, sous le sablier.
 2. **Simuler, dans la console de MASTER** [proposition, idée du propriétaire] : avant de descendre, le héros teste son conseil dans MASTER. Il sème, accélère le temps, regarde pousser sur cinquante ans. Les vues du simulateur (planches, banc, croissance accélérée) sont la console de MASTER : la machine qui a fait le monde clos sert à le réparer. Simuler ne coûte rien, mais MASTER a des **angles morts** : ce qui a été oublié, il ne peut pas le prévoir (§5.3). Il affiche désormais ce qu'il ignore, comme les « Écarts connus » de notre moteur.
-3. **Descente** : vivre un moment de la vie d'un ancêtre (dialogues, choix, persuasion), puis jouer les gestes en 3D sur la vraie plante simulée. Descendre coûte (§4.4) : on a le choix entre se fier au modèle gratuit et payer pour le vrai.
+3. **Descente** : habiter celui qui a touché l'Arbre et tenter d'influencer un de ses choix (dialogues, persuasion), puis jouer les gestes en 3D sur la vraie plante simulée. Descendre coûte (§4.6) : on a le choix entre se fier au modèle gratuit et payer pour le vrai.
 4. **Rejeu** : le moteur fait passer les décennies, sans tricherie. Mêmes gestes, même monde.
 5. **Retour** : le présent est changé (lignées entrées sous le dôme, graines, ce que MASTER a appris, factions, famille). **Le passé nourrit littéralement le présent** : la faim baisse ou monte selon ce qu'on y a fait.
 
 **Le cœur du jeu : les graines et les gestes d'entretien** : semer, garder les graines, sélectionner, greffer, tailler, planter une haie, ne pas drainer un pré. **Enjeu concret** : ramener des variétés anciennes **résistantes à la sécheresse**, capables de tenir dans un dôme qui s'assèche. Le moteur du potager simule déjà le stress hydrique (méthode FAO-56) et peut juger sans tricher si une graine ramenée tiendra.
 
-**Frontière à tenir** : le bois est réel, la console est un modèle. Le passé n'est jamais révélé comme une simulation de MASTER : ce retournement annulerait le coût du don. Une ambiguïté plus fine reste permise (MASTER prédit des choses qui arrivent vraiment).
+**Frontière à tenir** : le bois est réel, la console est un modèle. Le passé n'est jamais révélé comme une simulation de MASTER : ce retournement annulerait le coût des descentes. Une ambiguïté plus fine reste permise (MASTER prédit des choses qui arrivent vraiment).
 
 ### 5.2 Convaincre : trois axes, simples
 - **Raison** et **Cœur** sont innés ; **la Main s'apprend**.
 - Trois crans par axe : faible, moyen, fort.
-- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Line sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste auprès d'un ancêtre.
+- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Line sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste dans le corps de celui qu'on habite.
 - **Céder un souvenir fait descendre Raison ou Cœur d'un cran**, selon le souvenir.
 - **Chaque époque croit à une façon de convaincre** : un paysan regarde si tu sais tenir l'outil (Main), un fondateur d'entreprise n'écoute que les données (Raison). Le choix du héros rend certaines époques plus faciles que d'autres.
 - [proposition] **L'effacement joue aussi** : plus le héros s'efface, mieux il est entendu dans le passé et moins il l'est au présent.
@@ -278,16 +277,16 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 ## 6. Structure
 
 - **Un seul jeu complet**, en plusieurs chapitres [ouvert : combien]. Équipe : le propriétaire et Claude ; pas de contrainte de temps.
-- **Un chapitre = un ancêtre et un point de bascule.** [proposition] Sept chapitres :
+- **Un chapitre = une empreinte (souvent celle d'un ancêtre de la ferme) et un point de bascule.** [proposition] Sept chapitres :
 
-| Chapitre | Époque | Ancêtre | Point de bascule |
+| Chapitre | Époque | Qui a touché l'Arbre | Point de bascule |
 |---|---|---|---|
 | I | vers 1870 | la semeuse (Perrine de la v1, transposée) | diversité maximale : quelles graines garder, et comment |
 | II | vers 1950 | un descendant | hybrides et engrais |
 | III | vers 2050 | une agronome de la famille, et le jeune fondateur | **la maison est rasée** : le premier complexe de BIOSEEED et le premier dôme sont bâtis autour de l'Arbre [proposition] |
 | IV | vers 2100 | **le fondateur de BIOSEEED** | **l'Arche** : ce qui entre sous le dôme (lignées, plantes, insectes) et qui entre. Le vrai point de bascule du jeu, son cœur moral. |
-| V | vers 2250 | un ancêtre de l'âge du dôme | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
-| VI | vers 2600 | un ancêtre de l'âge du dôme | la dernière réserve de semences hors de BIOSEEED est détruite [ouvert] |
+| V | vers 2250 | quelqu'un de l'âge du dôme [ouvert : qui touche encore l'Arbre sous le petit dôme ?] | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
+| VI | vers 2600 | quelqu'un de l'âge du dôme | la dernière réserve de semences hors de BIOSEEED est détruite [ouvert] |
 | VII | vers 2950 | le héros | le présent, sous le sablier |
 
 - **Réutilisation de la tranche v1** : le bocage, la tempête, Perrine, la serpe et la rondelle comme carte des chapitres deviennent le matériau du chapitre I, sans nom de lieu réel. La date passe de 1801 à la période de diversité maximale [ouvert].
@@ -311,21 +310,20 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 **Tranché** : *Genus Loci* est le programme de BIOSEEED pour descendre et remonter (§1, §4.5). Ce n'est plus une entité à part.
 
 Le propriétaire veut consacrer une discussion à part au reste : « c'est un bon morceau à ne pas rater ». Questions à trancher :
-- **Le don a-t-il une voix ?** La voix qui ne dit que ce que le bois sait (v1, §1, point 4) peut être celle du don ; elle choisit ce qu'elle dit. [proposition] Les héros ne sont peut-être pas les premiers : des ancêtres auraient eu le don et se seraient effacés dans le bois, et la voix serait la leur.
-- **Ce que le don veut**, s'il veut quelque chose : se souvenir, être transmis, s'éteindre ?
+- **L'Arbre a-t-il une voix ?** La voix qui ne dit que ce que le bois sait (v1, §1, point 4) peut être celle de l'Arbre. Rejeté le 2026-11-30 : les voix des sujets effacés dans les cernes.
+- **Ce que l'Arbre veut**, s'il veut quelque chose : se souvenir, être transmis, s'éteindre ?
 - **Le couple MASTER et *Genus Loci*** : l'un mesure, l'autre se souvient. Les fins peuvent jouer sur leur rapport.
-- **Les fins**, toutes jugées par la simulation. Pistes évoquées : redémarrer MASTER nourri des savoirs retrouvés, le laisser mort et rendre le savoir aux gens, le transformer en gardien de la diversité ; pour le héros, exister encore ou s'effacer dans un monde guéri. [proposition] Un héros entièrement effacé ne meurt pas : il rejoint la voix du don, dans l'Arbre.
+- **Les fins**, toutes jugées par la simulation. Pistes évoquées : redémarrer MASTER nourri des savoirs retrouvés, le laisser mort et rendre le savoir aux gens, le transformer en gardien de la diversité ; pour le héros, exister encore ou s'effacer dans un monde guéri.
 
 ---
 
 ## 9. Points encore ouverts
 
-1. Ce que veut le don, s'il a une voix, et les fins (§8).
+1. Ce que veut l'Arbre, s'il a une voix, et les fins (§8).
 2. Le nombre et le découpage des chapitres (§6).
-3. La découverte du don : variante a, b ou c, et comment les héros apprennent l'existence du labo (§4.2).
+3. La forme du « fabuleux hasard » qui redémarre le Mementus, et comment les héros apprennent l'existence du labo (§4.3). Peut-on créer une porte (§4.2) ?
 4. Le nom de la catastrophe d'avant le dôme, et l'ordre de grandeur du dôme (§2.1, §2.9).
-5. Pourquoi le fondateur a gardé l'Arbre (§4.3).
-6. Le nom de la ferme de la lignée.
+6. Le nom de la ferme.
 7. L'ordre de naissance de Carl et Line.
 8. Le lieu de base du joueur dans le présent (Jardin des Oubliées autour de l'Arbre ?).
 9. Vérification juridique des noms BIOSEEED et Mementus avant la sortie.
@@ -340,17 +338,17 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 | Environ 75 % de la diversité génétique des cultures perdue au XXe siècle (FAO) | §2.1 |
 | Concentration du marché mondial des semences | §2.1 |
 | Dérive génétique et appauvrissement dans une population close | §1 (le mur) |
-| Durée de vie des semences en banque de graines | §1 (le mur), §4.2 |
+| Durée de vie des semences en banque de graines | §1 (le mur), §4.3 |
 | Normes de commercialisation des fruits : catégories Extra, I, II | §2.3 |
 | Biosphere 2 : mort des pollinisateurs dans une serre close | §2.5 |
 | Pollinisation manuelle de vergers en Chine | §2.5 |
 | Brevets sur les semences, catalogues officiels de variétés | §2.6 |
 | Tempêtes de poussière dangereuses pour la respiration | §2.9 |
 | Tolérance des chênes à la sécheresse, enracinement profond | §2.10 |
-| Besoin de froid (levée de dormance) des chênes | §4.3 |
-| Les très vieux chênes sont souvent creux ; longévité des chênes | §4.3, §7 |
-| Clone de *Quercus palmeri* estimé à plus de 13 000 ans (May et al., 2009) | §4.3 |
-| La dendroclimatologie reconstruit le climat à partir des cernes | §4.3 |
+| Besoin de froid (levée de dormance) des chênes | §4.4 |
+| Les très vieux chênes sont souvent creux ; longévité des chênes | §4.4, §7 |
+| Clone de *Quercus palmeri* estimé à plus de 13 000 ans (May et al., 2009) | §4.4 |
+| La dendroclimatologie reconstruit le climat à partir des cernes ; cernes de gel ; bois de tension du chêne | §4.1, §4.4 |
 | Lien entre odorat et mémoire | §5.3 |
 | Tarière de Pressler (carotte de sondage sans abattre l'arbre) | §4.5 |
 | Gènes de la couleur des fleurs et des fruits (MYB10 chez le pommier) | §5.5 |
@@ -409,3 +407,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **Line voit les plantes** dans les serres (plus simple) : des lignées d'élite de MASTER, toutes identiques.
 - **La maison de la ferme ne change pas** au fil des siècles (planches de 1650 à 2040 : la même maison) ; la bascule est sa démolition vers 2050 pour faire le centre du premier complexe de BIOSEEED.
 - **Un dôme dans le dôme** : un premier petit dôme autour de l'Arbre vers 2050, le second, immense, vers 2100.
+- **Refonte du don (2026-11-30, soir)** : le don hérité est jugé trop farfelu. Les cernes gardent le climat (vrai) et, part fantastique, l'empreinte de qui pose la main sur l'Arbre ; *Genus Loci* exploite cette donnée par le Mementus, l'Arbre est le vecteur. Le héros habite le corps de celui qui a touché l'Arbre (comme l'Animus) et peut influencer **un** de ses choix, une fois dans sa vie, avec succès ou échec. Line ou Carl redémarrent la machine par un fabuleux hasard (la main sur le tronc est abandonnée). L'Arbre a été gardé parce que ses gènes qui enregistrent les souvenirs sont uniques. Rejetés : les voix des effacés dans les cernes. Ouvert : créer une porte.
