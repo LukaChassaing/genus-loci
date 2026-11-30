@@ -26,8 +26,8 @@ Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré
   - la ferme regarde le sud ;
   - l'Arbre est à **l'est** de la maison ;
   - la Flèche est au **nord-est** de l'Arbre, donc derrière lui et un peu à droite dans la caméra A (§3).
-- **La chute de la Flèche (la brèche, ~2950)** : elle tombe vers le nord, **à l'opposé de l'Arbre**. Le sommet du dôme se déchire à la verticale de la Flèche, donc à 300 m de l'Arbre. Le sable tombe en colonne au centre et s'étale ; le petit dôme retient ce qui tombe à côté de lui. Aucune planche ne montre la Flèche tombée sur l'Arbre ou sur le petit dôme.
-- **Rayon du grand dôme** : plusieurs kilomètres, encore **[ouvert]** (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
+- **La chute de la Flèche (la brèche, ~2950)** : elle tombe vers le nord, **à l'opposé de l'Arbre**. Le sommet du dôme se déchire à la verticale de la Flèche, donc à 300 m de l'Arbre. La déchirure fait **une centaine de mètres de diamètre** [validé le 2026-12-01] ; ses décombres écrasent une partie du centre de contrôle, autour du pied de la Flèche, qui brûle ensuite. Le sable tombe en colonne au centre et s'étale ; le petit dôme retient ce qui tombe à côté de lui. Aucune planche ne montre la Flèche tombée sur l'Arbre ou sur le petit dôme.
+- **Hauteur du grand dôme** : **environ 5 km** au centre [validé le 2026-12-01]. **Rayon** : plusieurs kilomètres, encore **[ouvert]** (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
 
 ```
                  N
