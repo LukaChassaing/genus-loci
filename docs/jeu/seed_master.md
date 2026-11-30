@@ -127,11 +127,11 @@ Rejetés pour la cause et la forme : un dôme continental ; une maladie des plan
 
 ## 3. Les héros
 
-Le joueur choisit **Carl** ou **Linnéa**, frère et sœur. Personnalité et apparence sont fixes ; l'ordre de naissance est fixe aussi [ouvert : lequel est l'aîné]. À eux deux, ils forment le nom de **Carl Linnaeus** (Linné), qui a nommé et classé le vivant ; eux ne l'ont jamais vu. Le clin d'œil doit se comprendre même sans y prêter attention.
+Le joueur choisit **Carl** ou **Line**, frère et sœur. Personnalité et apparence sont fixes ; l'ordre de naissance est fixe aussi [ouvert : lequel est l'aîné]. À eux deux, ils forment le nom de **Carl Linnaeus** (Linné), qui a nommé et classé le vivant ; eux ne l'ont jamais vu. Le clin d'œil doit se comprendre même sans y prêter attention.
 
 **Principe du monde** : en l'an 3000, les machines mesurent tout ; les humains ne restent que là où la machine ne sait pas faire. Après la brèche, il en faut d'un coup beaucoup plus.
 
-| | Linnéa | Carl |
+| | Line | Carl |
 |---|---|---|
 | Métier | **technicienne des serres scellées** : elle répare les machines des grandes serres (conduites de nutriments, bras, capteurs). Les cultures sont enfermées dans des modules opaques ; elle passe sa vie à quelques mètres des plantes sans jamais en voir une. Elle sait rallumer un terminal de MASTER. Après la brèche, elle assiste à la mort des serres, et ses réparations ne servent plus à rien. | **soignant** dans un service de la Grande Faim. BIOSEEED fabriquait les médicaments et il n'y en a plus ; après la brèche, son service déborde. |
 | Calibre | Extra | Extra |
@@ -139,11 +139,11 @@ Le joueur choisit **Carl** ou **Linnéa**, frère et sœur. Personnalité et app
 | Arc | passer des machines au vivant | celui qui soignait les corps voit le sien s'effacer |
 | Axes de départ | Raison forte, Cœur moyen | Cœur fort, Raison moyenne |
 
-À eux deux, ils sont les mains d'un système qui ne tient plus : Linnéa répare les machines qui nourrissaient le monde, Carl soigne les gens qu'elles ne nourrissent plus.
+À eux deux, ils sont les mains d'un système qui ne tient plus : Line répare les machines qui nourrissaient le monde, Carl soigne les gens qu'elles ne nourrissent plus.
 
 **Le paradoxe a un visage** : celui ou celle qu'on ne joue pas reste dans le présent et est le premier touché par le paradoxe de lignée (§4.4).
 
-Rejetés : pour Linnéa, calibreuse en station (trier des légumes n'est plus un métier humain en l'an 3000), goûteuse, gardienne du Catalogue, signataire de conformité, répartitrice des rations ; pour Carl, calibreur ou inspecteur du Calibre.
+Rejetés : pour Line, calibreuse en station (trier des légumes n'est plus un métier humain en l'an 3000), goûteuse, gardienne du Catalogue, signataire de conformité, répartitrice des rations ; pour Carl, calibreur ou inspecteur du Calibre.
 
 ---
 
@@ -156,9 +156,9 @@ Le héros peut **descendre dans la mémoire de ses ancêtres par le bois** : en 
 La version précédente (une bêche de contrebande et une écharde) a été jugée trop alambiquée. Le don est lié à l'Arbre et se découvre par concours de circonstances.
 
 1. **La brèche** ouvre le jeu : le sable tombe du ciel, les serres meurent, la Grande Faim arrive en quelques semaines.
-2. **Le motif.** La Grande Faim touche le frère ou la sœur qu'on ne joue pas. Si on joue Carl, le soignant n'a rien à donner à sa propre sœur ; si on joue Linnéa, c'est son frère, qui a soigné tout le monde, qui dépérit. Le héros cherche une solution, illégale : une rumeur dit que les anciens labos de BIOSEEED gardaient des réserves de semences, et il y en a un sur l'ancienne ferme de la famille [ouvert : comment ils l'apprennent].
+2. **Le motif.** La Grande Faim touche le frère ou la sœur qu'on ne joue pas. Si on joue Carl, le soignant n'a rien à donner à sa propre sœur ; si on joue Line, c'est son frère, qui a soigné tout le monde, qui dépérit. Le héros cherche une solution, illégale : une rumeur dit que les anciens labos de BIOSEEED gardaient des réserves de semences, et il y en a un sur l'ancienne ferme de la famille [ouvert : comment ils l'apprennent].
 3. **L'acte I** : atteindre le labo. C'est une lutte viscérale contre la faim dans un monde qu'on croyait invulnérable : jauge de faim, corps qui parle (mains qui tremblent, vertiges), marché noir, sable qui tombe, délation.
-4. **La solution rationnelle échoue.** La réserve est là, mais les graines sont mortes : elles ne germent plus depuis des siècles. MASTER se rallume à moitié sur un terminal de secours (c'est Linnéa qui sait le faire, ou Carl qui la regarde faire) : il peut simuler, mais il n'a plus rien à planter.
+4. **La solution rationnelle échoue.** La réserve est là, mais les graines sont mortes : elles ne germent plus depuis des siècles. MASTER se rallume à moitié sur un terminal de secours (c'est Line qui sait le faire, ou Carl qui la regarde faire) : il peut simuler, mais il n'a plus rien à planter.
 5. **Le concours de circonstances.** L'Arbre est enfermé au cœur du bâtiment ; personne ne l'a touché depuis des générations, et c'est désormais le seul être vivant de la région. Trois variantes :
    - a. le sol cède et le héros se rattrape à une racine ;
    - b. le sable crève une verrière et le héros s'abrite contre le tronc ;
@@ -214,7 +214,7 @@ Une raison « rationnelle » au retour dans le passé, sur le modèle de l'Animu
 ### 5.2 Convaincre : trois axes, simples
 - **Raison** et **Cœur** sont innés ; **la Main s'apprend**.
 - Trois crans par axe : faible, moyen, fort.
-- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Linnéa sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste auprès d'un ancêtre.
+- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Line sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste auprès d'un ancêtre.
 - **Céder un souvenir fait descendre Raison ou Cœur d'un cran**, selon le souvenir.
 - **Chaque époque croit à une façon de convaincre** : un paysan regarde si tu sais tenir l'outil (Main), un fondateur d'entreprise n'écoute que les données (Raison). Le choix du héros rend certaines époques plus faciles que d'autres.
 - [proposition] **L'effacement joue aussi** : plus le héros s'efface, mieux il est entendu dans le passé et moins il l'est au présent.
@@ -247,7 +247,7 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 | Serre (plus tard) | les exotiques [à repenser : le dehors étant mort, elles ne peuvent venir que du passé] |
 
 ### 5.5 Le terminal de MASTER et les gènes (validé le 2026-11-30)
-- **Des manipulations « à l'ancienne »** sur un terminal de ce qui reste de MASTER : vieux, en ligne de commande, lent. Linnéa sait s'en servir.
+- **Des manipulations « à l'ancienne »** sur un terminal de ce qui reste de MASTER : vieux, en ligne de commande, lent. Line sait s'en servir.
 - **La plante « parfaite »** : le terminal contient les lignées d'élite sélectionnées par MASTER. Le joueur y bouge un gène et le simulateur fait pousser la plante : les fleurs d'un fruitier passent du blanc au rose, par exemple. C'est la mécanique d'étude des gènes, et le tutoriel du terminal.
 - [proposition] **Une seule version par locus** : sur chaque locus, la lignée de MASTER n'a qu'une version du gène ; les autres s'affichent grisées, « perdues ». Elles n'existent plus que dans le passé, et les graines ramenées des descentes les débloquent. La quête devient concrète : retrouver des versions de gènes, puis les tester dans le terminal.
 - **Rigueur** : le moteur porte des **traits** (blocs des génomes `data/species/*.ron`, dont la couleur des fleurs) ; l'interface n'affiche le nom d'un vrai gène que s'il est sourcé (par exemple MYB10 pour la couleur rouge chez le pommier **[à sourcer]**). Seuls les loci anormaux de l'Arbre sont de la fantaisie, et ils sont présentés différemment (§4.5).
@@ -305,7 +305,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 4. Le nom de la catastrophe d'avant le dôme, et l'ordre de grandeur du dôme (§2.1, §2.9).
 5. Pourquoi le fondateur a gardé l'Arbre (§4.3).
 6. Le nom de la ferme de la lignée.
-7. L'ordre de naissance de Carl et Linnéa.
+7. L'ordre de naissance de Carl et Line.
 8. Le lieu de base du joueur dans le présent (Jardin des Oubliées autour de l'Arbre ?).
 9. Vérification juridique du nom BIOSEEED avant la sortie.
 10. Peintures du présent : une série sert de support de discussion (artefact du 2026-11-30) ; les peintures définitives viendront une fois la conception stabilisée. Ne pas graver BIOSEEED dans un logo avant la vérification juridique.
@@ -366,14 +366,14 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - Calibre Extra / I / II / Hors-Calibre validé.
 - Axes Raison / Cœur / Main validés en principe, à garder simples.
 - Nom de la corporation : BIOSEEED (« biocide master » avec MASTER), le triple E ayant un sens.
-- Prénoms : Carl et Linnéa.
+- Prénoms : Carl et Line.
 - Les passages dans le simulateur deviennent la console de MASTER (idée du propriétaire).
 - ***Genus Loci* est le don** ; la question de l'entité est résolue. (Remplacé le même jour : *Genus Loci* est le programme de BIOSEEED.)
 - La découverte par la bêche et l'écharde est abandonnée, jugée alambiquée : le don se découvre au contact de l'Arbre, dans le labo, par concours de circonstances, alors que le héros y cherche une autre solution.
 - Présent au **XXXe siècle** (vers 2950) : le XXVe siècle était trop proche pour un vrai mur (contre-exemple : *Idiocratie*). Notre calendrier est gardé.
 - Référence d'ambiance : *Le Drame de l'an 3000* (Aimé Blanc, 1946).
 - Nom de la corporation confirmé : **BIOSEEED** ; les graphies BIO-SE3D et BIOSE³D ont été envisagées et écartées.
-- Métiers : **Linnéa, technicienne des serres scellées** ; **Carl, soignant** dans un service de la Grande Faim. Trier des légumes n'est plus un métier humain en l'an 3000.
+- Métiers : **Line, technicienne des serres scellées** ; **Carl, soignant** dans un service de la Grande Faim. Trier des légumes n'est plus un métier humain en l'an 3000.
 - Le futur « qui aurait oublié » ne convainc pas : **le dôme** remplace l'oubli par un enfermement. Vers 2100, une partie du monde est mise sous un dôme pour se protéger ; ce qui devait la confiner est ce qui reste, le dehors est réduit à néant. Ça explique le ciel piloté, les monocultures, le rendement à outrance et les manquements éthiques.
 - Le dôme est très grand mais pas continental ; la brèche est **au centre**, un **accident venu de l'intérieur**, impossible à réparer si haut ; dehors, un **désert aride à l'air irrespirable** ; le seul vivant est sous le dôme. L'histoire commence avec la brèche et la panne du système, ce qui explique qu'il ne reste qu'un arbre.
 - Rejetés : la Rouille (maladie des plantes), MASTER qui ouvre lui-même le dôme, la pandémie, le dôme continental.
@@ -383,3 +383,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **Une raison technique au retour dans le temps**, à la manière de l'Animus d'*Assassin's Creed* : des gènes de l'Arbre, uniques, expliquent qu'on l'ait gardé et que le retour soit possible ; ils apparaissent différemment des autres dans l'interface (un peu de fantaisie assumée).
 - ***Genus Loci* devient le nom du programme de BIOSEEED pour descendre et remonter.**
 - L'étude de l'Arbre dans le terminal vient **plus tard dans l'histoire**.
+- **Linnéa devient Line** : plus simple à prononcer, et le clin d'œil à Linné reste.
