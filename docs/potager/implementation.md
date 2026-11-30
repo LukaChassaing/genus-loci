@@ -71,7 +71,7 @@ Les génomes des cultures n'écrivent pas les blocs d'arbre (architecture, feuil
 - Association céréale-légumineuse (conception §4, P6) : une planche ne porte qu'une culture ; la rotation est faite et testée.
 - Interface du jardinier dans le HUD (semer une autre espèce, arroser, pailler) : les actions existent dans le cœur et l'API Godot (`garden_action`), sans boutons ; les boutons « Cernes », « Mécanique », « Taille » restent affichés pour une planche (sans effet utile).
 - Imposteur pré-rendu (LOD1) : la mesure ne le demande pas (voir Performance).
-- Dessin des grappes de raisin et des fruits des petits fruits : ils restent ceux de l'arc fleurs (un fruit par instance) ; le fraisier et la vigne restent des silhouettes du modèle par bourgeons (voir « Écarts connus »).
+- Les fruits en grappe des petits fruits sont dessinés en grappes de baies (`flower_mesh.gd`, `_bunch_fruit`) mais gardent le matériau des fruits de l'arc fleurs ; le fraisier et la vigne restent des silhouettes du modèle par bourgeons (voir « Écarts connus »).
 - Semis d'automne par le jardinier par défaut (une seule culture par an, au jour du génome) ; la montée en graine de la laitue et de l'épinard (aucun seuil lu).
 
 ## Performance (2026-11-30, machine de l'utilisateur : i5-3570K, Radeon HD 7950)

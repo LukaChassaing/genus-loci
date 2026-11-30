@@ -1648,8 +1648,8 @@ impl crate::sim::Simulation {
         let day = self.day;
         let Some(bed) = self.bed.as_mut() else { return };
         match a {
-            GardenAction::Sow { species, density, transplant } => {
-                let g = if species == 0 { Some(self.genome.clone()) } else { Genome::registry().iter().find(|g| species_key(&g.id) == species).cloned() };
+            GardenAction::Sow { species: key, density, transplant } => {
+                let g = if key == 0 { Some(self.genome.clone()) } else { Genome::registry().iter().find(|g| species_key(&g.id) == key).cloned() };
                 if let Some(spec) = g.as_ref().and_then(CropSpec::of) {
                     bed.sow(spec, day, density, transplant, &mut self.soil);
                 }
@@ -1678,8 +1678,8 @@ impl crate::sim::Simulation {
     }
 
     /// Sow (or plant) a species by id on this bed (`None` = own species).
-    pub fn sow(&mut self, species: Option<&str>, density: f32, transplant: bool) -> bool {
-        let key = match species {
+    pub fn sow(&mut self, id: Option<&str>, density: f32, transplant: bool) -> bool {
+        let key = match id {
             None => 0,
             Some(id) if id == self.genome.id => 0,
             Some(id) => match Genome::find(id).filter(|g| g.crop.is_some()) {
@@ -1713,7 +1713,7 @@ impl crate::sim::Simulation {
         let plants = plant_instances(b, self.seed, 400);
         // The crop in place may be another species (rotation).
         let g = match b.crop.as_ref() {
-            Some(c) if c.species != self.genome.id => Genome::by_id(&c.species).unwrap_or_else(|| self.genome.clone()),
+            Some(c) if !c.species.eq(&self.genome.id) => Genome::by_id(&c.species).unwrap_or_else(|| self.genome.clone()),
             _ => self.genome.clone(),
         };
         produce_instances(b, &g, self.seed, &plants, max)
