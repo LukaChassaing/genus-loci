@@ -15,7 +15,7 @@ Support de discussion illustré (chronologie, héros, embranchements, planches M
 | Sujet | URL Midjourney | Rôle |
 |---|---|---|
 | Style (champ au matin) | `https://cdn.midjourney.com/f6105580-7662-4a72-986c-419529c95021/0_3.png` | `--sref` de toutes les planches |
-| Le dôme et son envergure | `https://cdn.midjourney.com/edb5041b-ebb0-4e37-9752-4637aa142044/0_1.png` | `--sref` du présent, image prompt des vues du dôme |
+| Le dôme et son envergure | `godot/art/recit/v2/references/ref_dome.jpg` (retouche du propriétaire, 2026-12-01, Flèche massive ; à téléverser sur Midjourney avant usage). Base d'origine : `https://cdn.midjourney.com/edb5041b-ebb0-4e37-9752-4637aa142044/0_1.png`, Flèche trop fine | `--sref` du présent, image prompt des vues du dôme |
 | La ferme et le chêne, vers 1950 | `https://cdn.midjourney.com/c5486023-ee92-4b93-8c8c-b4e1b3545905/0_2.png` | image prompt des scènes de la ferme (1650 à 2100) |
 | Line | `https://cdn.midjourney.com/02e7288e-fa90-4791-9938-1c382aac60f9/0_3.png` | image prompt de Line |
 | Carl | `https://cdn.midjourney.com/891305e8-52b1-4b40-abc6-772835a4f8df/0_1.png` | image prompt de Carl |
@@ -135,7 +135,7 @@ Référence d'ambiance : *Le Drame de l'an 3000* d'Aimé Blanc (1946), où les m
   - le **système d'alimentation en énergie** (pompes, lumière, serres) ;
   - le **système de gestion du ciel** (lumière, climat, résille).
 
-  **Une base de l'ordre de 1 km de large**, qui s'affine vers le haut (validé le 2026-12-01) ; l'image de référence ci-dessous la montre trop fine, à épaissir. Le centre du grand dôme est la Flèche, et non l'Arbre : l'Arbre et son petit dôme sont à son pied, à quelque 300 m (`canon_visuel.md` §2). Tout étant en un seul point, un seul accident peut tout faire tomber (§2.10).
+  **Un socle en terrasses d'environ 4 km**, qui abrite le centre de contrôle, et **un fût de 1,5 à 2,5 km de large** qui s'affine en aiguilles (validé le 2026-12-01, d'après l'image retouchée par le propriétaire). Le centre du grand dôme est la Flèche, et non l'Arbre : l'Arbre et son petit dôme sont à son pied, à quelque 300 m (`canon_visuel.md` §2). Tout étant en un seul point, un seul accident peut tout faire tomber (§2.10).
 - **Image de référence** (choisie par le propriétaire le 2026-11-30 : « ce qui représente le mieux mon imaginaire du dôme et de son envergure ») : arcologies et champs sous une voûte hexagonale à peine visible, la Flèche au centre. Midjourney : `https://cdn.midjourney.com/edb5041b-ebb0-4e37-9752-4637aa142044/0_1.png`. Toutes les planches gardent le style peint de référence (`godot/art/recit/LISEZMOI.md`).
 - **Le dehors** : un **désert aride, battu par des tempêtes de poussière**, sous une chaleur mortelle. « Irrespirable » au sens de la poussière et de la chaleur, pas d'un air chimiquement empoisonné : rendre l'atmosphère de toute la planète chimiquement irrespirable ne serait pas crédible. Les tempêtes de poussière peuvent rendre l'air dangereux à respirer **[à sourcer]**.
 - **Le seul vivant connu est sous le dôme.** Règle absolue, sans mystère sur l'extérieur : le mur est plus net, l'enjeu maximal.
@@ -439,3 +439,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **La Flèche massive et la calotte (2026-12-01)** : grand dôme en calotte surbaissée, environ 5 km de haut et 100 km de diamètre ; une seule Flèche massive, sans pilier secondaire, qui est à la fois centre de contrôle, réserve de graines, système d'énergie et gestion du ciel. Proposition : la Flèche décapitée, le fût debout.
 - **Le départ et l'acte I (2026-12-01)** : pas de visage précis à sauver, c'est tout le service de Carl qui ne tient plus. Line sait vaguement que le centre de contrôle stocke des connaissances ; elle y va et demande à Carl de l'accompagner, il accepte à contrecœur. Acte I : trajet vers le centre, ruines, accès au petit dôme, recherches, désespoir, activation du système.
 - **La Flèche, plus massive (2026-12-01)** : base de l'ordre de 1 km de large, qui s'affine vers le haut ; l'image de référence du dôme, où elle fait environ 300 m, est à retoucher. L'estimation sur cette image confirme 5 km de haut et une calotte dont on ne voit qu'une partie.
+- **Nouvelle référence du dôme (2026-12-01)** : le propriétaire a retouché l'image pour une Flèche massive : socle en terrasses d'environ 4 km, fût de 1,5 à 2,5 km, aiguilles. Elle remplace l'ancienne (`references/ref_dome.jpg`).
