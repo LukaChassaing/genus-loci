@@ -19,7 +19,7 @@ Support de discussion illustré (chronologie, héros, embranchements, planches M
 | La ferme et le chêne, vers 1950 | `https://cdn.midjourney.com/c5486023-ee92-4b93-8c8c-b4e1b3545905/0_2.png` | image prompt des scènes de la ferme (1650 à 2100) |
 | Line | `https://cdn.midjourney.com/02e7288e-fa90-4791-9938-1c382aac60f9/0_3.png` | image prompt de Line |
 | Carl | `https://cdn.midjourney.com/891305e8-52b1-4b40-abc6-772835a4f8df/0_1.png` | image prompt de Carl |
-| Le service de soins | `https://cdn.midjourney.com/bc84a5c0-f698-4229-9105-9924724f9081/0_1.png` | décor de Carl |
+| Le service de soins | `https://cdn.midjourney.com/bc84a5c0-f698-4229-9105-9924724f9081/0_1.png` | lieu du présent : le service de la Grande Faim |
 | L'effacement (les mains) | `https://cdn.midjourney.com/5eef059d-fae7-4b0e-907d-2a8ddb8d87c0/0_3.png` | motif de l'effacement |
 
 Les autres planches de l'artefact ont été refaites le 2026-11-30 à partir de ces références et restent à valider.
@@ -32,7 +32,7 @@ Règles de cohérence relevées par le propriétaire : la maison de la ferme est
 
 ## 1. Pitch
 
-> Vers 2100, pour sauver la dernière région fertile d'un monde devenu désert, l'Alliance BIOSEEED l'a couverte d'un dôme immense. Ça devait durer une génération. Huit siècles et demi plus tard, le dôme est tout ce qui reste de vivant. Puis le cœur de MASTER prend feu, la tour qui portait le sommet s'effondre, et du sable se met à tomber du centre du ciel. Les serres meurent en quelques semaines. Une technicienne des serres et son frère, soignant sans remèdes, cherchent une réserve de semences dans un laboratoire abandonné de BIOSEEED. Ils n'y trouvent que des graines mortes et un chêne de treize siècles, le dernier arbre. En le touchant, ils découvrent qu'ils peuvent descendre dans la mémoire de leurs ancêtres par le bois : c'est ce que cherchait *Genus Loci*, le programme abandonné de BIOSEEED. Chaque graine qu'ils ramènent du passé, ils la paient d'une part d'eux-mêmes qu'ils y laissent, jusqu'à s'effacer.
+> Vers 2100, pour sauver la dernière région fertile d'un monde devenu désert, l'Alliance BIOSEEED l'a couverte d'un dôme immense. Ça devait durer une génération. Huit siècles et demi plus tard, le dôme est tout ce qui reste de vivant. Puis le cœur de MASTER prend feu, la tour qui portait le sommet s'effondre, et du sable se met à tomber du centre du ciel. Les serres meurent en quelques semaines. Un frère et une sœur, techniciens des serres, cherchent une réserve de semences dans un laboratoire abandonné de BIOSEEED. Ils n'y trouvent que des graines mortes et un chêne de treize siècles, le dernier arbre, dont les cernes gardent l'empreinte de chaque main qui l'a touché. En cherchant « graine » dans le vieux catalogue, ils rallument par hasard la machine de *Genus Loci*, le programme abandonné de BIOSEEED, qui permet d'habiter ceux qui ont touché l'Arbre. Chaque graine qu'ils ramènent du passé, ils la paient d'une part d'eux-mêmes qu'ils y laissent, jusqu'à s'effacer.
 
 ### Le titre
 - **BIOSEEED MASTER** se prononce comme *biocide master*. Le monde de l'an 3000 n'entend pas le jeu de mots ; le joueur l'entend dès le début.
@@ -151,19 +151,21 @@ Le joueur choisit **Carl** ou **Line**, frère et sœur. Personnalité et appare
 
 **Principe du monde** : en l'an 3000, les machines mesurent tout ; les humains ne restent que là où la machine ne sait pas faire. Après la brèche, il en faut d'un coup beaucoup plus.
 
+**Même métier, même lieu (validé le 2026-12-01)** : Line et Carl sont tous deux **techniciens des serres scellées**, dans la même équipe. Ils réparent les machines des grandes serres (conduites de nutriments, bras, capteurs). Ils voient les plantes tous les jours, mais seulement les lignées « parfaites » de MASTER, toutes identiques. Ils savent rallumer un terminal de MASTER. Après la brèche, ils assistent à la mort des serres, et leurs réparations ne servent plus à rien. La trame est la même quel que soit le héros choisi : **le choix ne change que des nuances** (personnalité, axes de départ, regard sur les époques, répliques).
+
 | | Line | Carl |
 |---|---|---|
-| Métier | **technicienne des serres scellées** : elle répare les machines des grandes serres (conduites de nutriments, bras, capteurs). Elle voit les plantes tous les jours, mais seulement les lignées « parfaites » de MASTER, toutes identiques. Elle sait rallumer un terminal de MASTER. Après la brèche, elle assiste à la mort des serres, et ses réparations ne servent plus à rien. | **soignant** dans un service de la Grande Faim. BIOSEEED fabriquait les médicaments et il n'y en a plus ; après la brèche, son service déborde. |
 | Calibre | Extra | Extra |
 | Personnalité | précise, ambitieuse, rationnelle ; croit au système parce qu'il l'a choisie ; sait aimer mais pas le dire | chaleureux, à l'écoute, charmeur ; lit les gens et croit sincèrement les protéger |
-| Arc | passer des plantes parfaites au vivant | celui qui soignait les corps voit le sien s'effacer |
+| Arc | passer des plantes parfaites au vivant | celui qui retient les visages voit le sien s'effacer |
+| Nuance au travail | elle diagnostique la machine | il connaît chaque membre de l'équipe, et les gens lui parlent |
 | Axes de départ | Raison forte, Cœur moyen | Cœur fort, Raison moyenne |
 
-À eux deux, ils sont les mains d'un système qui ne tient plus : Line répare les machines qui nourrissaient le monde, Carl soigne les gens qu'elles ne nourrissent plus.
+À eux deux, ils sont les mains d'un système qui ne tient plus : ils réparent les machines qui nourrissaient le monde.
 
 **Le paradoxe a un visage** : celui ou celle qu'on ne joue pas reste dans le présent et est le premier touché par le paradoxe (§4.6).
 
-Rejetés : pour Line, calibreuse en station (trier des légumes n'est plus un métier humain en l'an 3000), goûteuse, gardienne du Catalogue, signataire de conformité, répartitrice des rations ; pour Carl, calibreur ou inspecteur du Calibre.
+Rejetés : deux métiers différents (Line aux serres, Carl soignant dans un service de la Grande Faim), abandonnés le 2026-12-01 pour simplifier la trame ; le service de soins reste un lieu du présent. Pour Line, calibreuse en station (trier des légumes n'est plus un métier humain en l'an 3000), goûteuse, gardienne du Catalogue, signataire de conformité, répartitrice des rations ; pour Carl, calibreur ou inspecteur du Calibre.
 
 ---
 
@@ -185,10 +187,16 @@ Refonte du 2026-11-30 (soir). Le don hérité et la compatibilité de lignée so
 - [proposition] **La portée est celle du lieu** : la mémoire de l'Arbre couvre son ombre et ses racines (*genius loci*). Les descentes se jouent sur la ferme, autour de lui, et la zone jouable grandit avec l'Arbre (quelques mètres en 1650 ; la cour, la maison et le pré en 1950).
 - [proposition] **Seul le vivant s'écrit.** Agir dans le passé exige d'écrire dans le cambium vivant ; le bois mort (une poutre, un meuble) ne se lit que comme un film, sans pouvoir agir. C'est pour ça que l'Arbre, dernier vieux bois vivant, est la seule porte.
 
-### 4.3 La découverte : un fabuleux hasard (validé le 2026-11-30)
-La main sur le tronc est abandonnée. **C'est par un fabuleux hasard que Line ou Carl redémarrent le Mementus**, dans le labo où ils cherchaient autre chose (la réserve de semences, §4.2 de la version précédente : la Grande Faim, l'acte I, les graines mortes). [ouvert : la forme exacte du hasard]
+### 4.3 La découverte : un fabuleux hasard (validé le 2026-12-01)
+La main sur le tronc est abandonnée. **C'est par un fabuleux hasard que le héros redémarre le Mementus**, dans le labo où il cherchait autre chose. Le déroulé est le même pour Line et pour Carl (§3).
 
-Déroulé conservé : la brèche ; la Grande Faim touche le frère ou la sœur qu'on ne joue pas ; l'acte I pour atteindre le labo ; la réserve est morte ; il ne reste qu'un arbre vivant, et une machine qui se rallume.
+- **Ce qu'il cherche** : après la brèche, la Grande Faim touche le frère ou la sœur qu'on ne joue pas. Une rumeur parle d'une **réserve de semences** dans le vieux labo scellé, au pied de l'Arbre. L'acte I consiste à l'atteindre. La réserve est morte.
+- **Pourquoi la machine marche encore** : la réserve était sur une alimentation de secours, puisqu'elle devait conserver des graines pendant des siècles.
+- **Le mot « graine »** : le héros rallume le terminal de la réserve et lance une recherche avec le seul mot qu'il a, « graine ». En 2950, c'est un mot à moitié perdu (§2.8) : dans les serres, on dit « lot », « intrant », « lignée ». Le vieux catalogue ne trouve qu'une entrée vivante : **« gland, 1650, échantillon unique »**. C'est l'Arbre lui-même, classé comme une graine. Le système charge l'échantillon, la carotte d'archive, dans l'appareil associé : le Mementus. Il ne restait qu'une seule semence vivante dans toute la réserve, et elle mesure trente mètres.
+- [proposition] **Le geste** : en 2950, tous les terminaux s'ouvrent par la paume, un geste que les techniciens font cent fois par jour. Pour valider le chargement, le héros pose la main sur le lecteur, comme toujours, et la machine le projette. L'Arbre enregistre les mains, la machine lit les mains, le héros entre par la sienne.
+- [proposition] **Le prologue** : la carotte chargée est celle de 1650. La première empreinte est celle de la paysanne qui tasse la terre sur le gland. Le héros habite son corps quelques secondes, les mains dans la terre froide, puis la machine décroche. Le joueur voit l'origine de tout, apprend la règle et touche de la terre, ce que personne n'a fait depuis des siècles.
+
+Pistes écartées : une session de test restée ouverte depuis l'arrêt du programme (le premier saut serait choisi par quelqu'un du passé) ; le courant du labo détourné pour sauver une serre (l'action ne se passe pas au labo).
 
 ### 4.4 L'Arbre, seule porte
 - **Son allure** : un chêne colossal et unique, trapu, au tronc creux de plusieurs mètres de large, aux racines-contreforts énormes, la couronne cassée et reconstituée par de nombreuses tiges repartant de la souche. Il écrase tout ce qui l'entoure (demande du propriétaire, 2026-11-30 : « nettement plus massif »). Géométrie des planches : `docs/jeu/canon_visuel.md`.
@@ -234,7 +242,7 @@ Abandonnés : les marques d'écorce, la honte et la chute de calibre comme coût
 ### 5.2 Convaincre : trois axes, simples
 - **Raison** et **Cœur** sont innés ; **la Main s'apprend**.
 - Trois crans par axe : faible, moyen, fort.
-- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Line sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste dans le corps de celui qu'on habite.
+- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Les héros savent réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste dans le corps de celui qu'on habite.
 - **Céder un souvenir fait descendre Raison ou Cœur d'un cran**, selon le souvenir.
 - **Chaque époque croit à une façon de convaincre** : un paysan regarde si tu sais tenir l'outil (Main), un fondateur d'entreprise n'écoute que les données (Raison). Le choix du héros rend certaines époques plus faciles que d'autres.
 - [proposition] **L'effacement joue aussi** : plus le héros s'efface, mieux il est entendu dans le passé et moins il l'est au présent.
@@ -249,7 +257,7 @@ Les plantes jugées « sans intérêt » par BIOSEEED, et laissées hors du dôm
 | Famille | Exemples | Lore | Effet en jeu |
 |---|---|---|---|
 | **Mellifères** | sauges, romarin, lavande, trèfle | les pollinisateurs ont disparu, tout est pollinisé par assistance, et les drones sont tombés avec MASTER | sauver les mellifères (et les insectes avec elles) garde les pollinisateurs en vie à travers les siècles ; la première abeille du présent est une créature de légende. **Débloque la multiplication des lignées pollinisées par les insectes** (verrou de la quête principale). |
-| **Médicinales** | sauge officinale, romarin, camomille | BIOSEEED produisait aussi les médicaments ; sa chute coupe les soins | seuls remèdes du présent : soigner son frère ou sa sœur, soigner les autres, négocier avec les factions. Carl est celui qui sait à quoi elles servent. |
+| **Médicinales** | sauge officinale, romarin, camomille | BIOSEEED produisait aussi les médicaments ; sa chute coupe les soins | seuls remèdes du présent : soigner son frère ou sa sœur, soigner les autres, négocier avec les factions. Personne ne sait plus à quoi elles servent : il faut l'apprendre dans le passé. |
 | **De haie** | églantier, aubépine, prunellier | abri des auxiliaires, coupe-vent, eau retenue | **résilience** : la maladie, les ravageurs et le sable avancent moins vite |
 | **Parfumées** | roses anciennes, sauge sclarée, chèvrefeuille | souvent multipliées par bouture, de main en main : une variété perdue l'est pour toujours | **trophées**, les plus dures à récupérer (quêtes sur plusieurs époques) ; **ancre** : une parfumée protège un souvenir choisi de l'effacement ; chaque parfumée possédée réduit le prix des descentes. Lien odeur et mémoire **[à sourcer]**. |
 
@@ -267,7 +275,7 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 | Serre (plus tard) | les exotiques [à repenser : le dehors étant mort, elles ne peuvent venir que du passé] |
 
 ### 5.5 Le terminal de MASTER et les gènes (validé le 2026-11-30)
-- **Des manipulations « à l'ancienne »** sur un terminal de ce qui reste de MASTER : vieux, en ligne de commande, lent. Line sait s'en servir.
+- **Des manipulations « à l'ancienne »** sur un terminal de ce qui reste de MASTER : vieux, en ligne de commande, lent. Les héros savent s'en servir.
 - **La plante « parfaite »** : le terminal contient les lignées d'élite sélectionnées par MASTER. Le joueur y bouge un gène et le simulateur fait pousser la plante : les fleurs d'un fruitier passent du blanc au rose, par exemple. C'est la mécanique d'étude des gènes, et le tutoriel du terminal.
 - [proposition] **Une seule version par locus** : sur chaque locus, la lignée de MASTER n'a qu'une version du gène ; les autres s'affichent grisées, « perdues ». Elles n'existent plus que dans le passé, et les graines ramenées des descentes les débloquent. La quête devient concrète : retrouver des versions de gènes, puis les tester dans le terminal.
 - **Rigueur** : le moteur porte des **traits** (blocs des génomes `data/species/*.ron`, dont la couleur des fleurs) ; l'interface n'affiche le nom d'un vrai gène que s'il est sourcé (par exemple MYB10 pour la couleur rouge chez le pommier **[à sourcer]**). Seuls les loci anormaux de l'Arbre sont de la fantaisie, et ils sont présentés différemment (§4.5).
@@ -321,7 +329,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 
 1. Ce que veut l'Arbre, s'il a une voix, et les fins (§8).
 2. Le nombre et le découpage des chapitres (§6).
-3. La forme du « fabuleux hasard » qui redémarre le Mementus, et comment les héros apprennent l'existence du labo (§4.3). Peut-on créer une porte (§4.2) ?
+3. Peut-on créer une porte (§4.2) ?
 4. Le nom de la catastrophe d'avant le dôme, et l'ordre de grandeur du dôme (§2.1, §2.9).
 6. Le nom de la ferme.
 7. L'ordre de naissance de Carl et Line.
@@ -408,3 +416,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **La maison de la ferme ne change pas** au fil des siècles (planches de 1650 à 2040 : la même maison) ; la bascule est sa démolition vers 2050 pour faire le centre du premier complexe de BIOSEEED.
 - **Un dôme dans le dôme** : un premier petit dôme autour de l'Arbre vers 2050, le second, immense, vers 2100.
 - **Refonte du don (2026-11-30, soir)** : le don hérité est jugé trop farfelu. Les cernes gardent le climat (vrai) et, part fantastique, l'empreinte de qui pose la main sur l'Arbre ; *Genus Loci* exploite cette donnée par le Mementus, l'Arbre est le vecteur. Le héros habite le corps de celui qui a touché l'Arbre (comme l'Animus) et peut influencer **un** de ses choix, une fois dans sa vie, avec succès ou échec. Line ou Carl redémarrent la machine par un fabuleux hasard (la main sur le tronc est abandonnée). L'Arbre a été gardé parce que ses gènes qui enregistrent les souvenirs sont uniques. Rejetés : les voix des effacés dans les cernes. Ouvert : créer une porte.
+- **Même métier pour les deux héros, et forme du hasard (2026-12-01)** : Line et Carl sont tous deux techniciens des serres scellées, dans la même équipe ; le choix du héros ne change que des nuances. Le fabuleux hasard : venu au labo pour la réserve de semences, le héros cherche « graine », mot à moitié perdu, et le catalogue ne trouve que « gland, 1650, échantillon unique », l'Arbre ; la carotte se charge dans le Mementus. Propositions : la paume sur le lecteur, le prologue de 1650. Écartés : Carl soignant ; la session restée ouverte ; le courant détourné.
