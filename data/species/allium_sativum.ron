@@ -1,0 +1,60 @@
+// Allium sativum : ail. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/allium_sativum.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Multiplication par caïeux : plantés comme des plants (la germination n'est pas simulée).
+(
+    species: "Allium sativum",
+    common_name: "Garlic",
+    common_name_fr: "Ail",
+    category: Vegetable,
+    growth_form: Some(StorageOrgan),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 305,  // [civam_sowing] conv: 1er novembre, dans la plage octobre-novembre
+        transplant: true,  // caïeux plantés : la levée n'est pas simulée (simplification)
+        transplant_dev_gdd: 0.0,  // le développement est compté depuis la plantation
+        density_per_m2: 25.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (25 x 15 cm)
+        sowing_depth_m: 0.04,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 1.7,  // proxy : oignon [allium_cepa:harrington_germ_min]
+        tdmax_c: 30.0,  // estimé : tdmax de la laitue et de la tomate dans STICS (30 °C), aucune valeur lue pour l'espèce
+        tcxstop_c: 35.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 1.7,  // proxy : tdmin
+        tcopt_c: (10.0, 22.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 30.0,  // proxy : tdmax
+        germination: (
+            tmin_c: 1.7,  // proxy : oignon
+            topt_c: 23.9,  // proxy : oignon
+            tmax_c: 35.0,  // proxy : oignon
+            gdd: 91.5,  // proxy : oignon
+        ),
+        stlevlax: 880.3,  // estimé : 55 % du cycle calé (indice foliaire maximal)
+        stlevflo: 0.0,  // hampe non simulée
+        stlevdrp: 720.3,  // estimé : début du remplissage de l'organe récolté, part du cycle (45 % du cycle calé)
+        stdrpmat: 877.1,  // calib : cycle du semis à la récolte calé sur [civam_harvest] (210 j, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.7,  // [fao56_kc_ini]
+        kc_mid: 1.0,  // [fao56_kc_mid]
+        kc_end: 0.7,  // [fao56_kc_end]
+        depletion_p: 0.3,  // [fao56_depletion_p]
+        root_depth_max_m: 0.4,  // [fao56_root_depth] conv: milieu de 0.3-0.5 m
+        height_max_m: 0.3,  // [fao56_height]
+        cover_max: 0.4,  // estimé : couverture du sol du couvert complet (feuilles étroites)
+        harvest: (
+            organ: Bulb,
+            irmax: 0.7,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.015,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 107.986,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        habit: Tuft,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Bulb,
+        size_cm: (4.5, 5.5),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.92, 0.9, 0.84)), (1.0, (0.95, 0.92, 0.86))],
+        leaf_color: (0.36, 0.52, 0.4),
+        per_plant: 1.0,
+        leaf_kind: Strap,
+    ),
+)

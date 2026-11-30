@@ -9,7 +9,13 @@ use dendro_core::{Genome, LifeCycle, Simulation, SpeciesCategory};
 /// several stems, herbaceous parts, rosettes, monocarpic life cycles. The
 /// tree claims below do not apply to them as such.
 fn arc_species(g: &Genome) -> bool {
-    matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb)
+    matches!(g.category, SpeciesCategory::Shrub | SpeciesCategory::Herb | SpeciesCategory::SmallFruit)
+}
+
+/// Annuals and biennials of the arc « potager » on the canopy model
+/// (`crop` block): a bed, no tree mesh (docs/potager/conception.md §3.11).
+fn crop_species(g: &Genome) -> bool {
+    g.crop.is_some()
 }
 
 #[test]
@@ -22,7 +28,8 @@ fn every_species_file_parses_with_unique_names() {
         assert!(!g.common_name_fr.trim().is_empty(), "data/species/{}.ron: common_name_fr is empty (menu label)", g.id);
         assert!(!g.species.trim().is_empty(), "data/species/{}.ron: species (latin binomial) is empty", g.id);
         // The file name is the latin binomial in snake case.
-        let want = g.species.to_lowercase().replace([' ', '-'], "_");
+        // A hybrid's sign (« Fragaria × ananassa ») is not in the file name.
+        let want = g.species.to_lowercase().replace("× ", "").replace([' ', '-'], "_");
         assert_eq!(g.id, want, "data/species/{}.ron: name the file after `species: \"{}\"` ({want}.ron)", g.id, g.species);
         // Round trip (the save format can embed a genome).
         assert_eq!(&Genome::from_ron(&g.to_ron()).unwrap(), g, "data/species/{}.ron: RON round trip", g.id);
@@ -57,6 +64,16 @@ fn every_species_grows_for_a_few_years() {
             std::thread::spawn(move || {
                 let id = g.id.clone();
                 let arc = arc_species(&g);
+                if crop_species(&g) {
+                    // A bed: crops sown and harvested by the default gardener
+                    // (3 years: an autumn crop is harvested the year after its
+                    // sowing, and a winter frost may kill one).
+                    let mut s = Simulation::new(g, 7);
+                    s.advance_years(3);
+                    let b = s.bed().expect("bed");
+                    let ok = !b.records.is_empty() && b.records.iter().any(|r| r.harvested_g_m2 > 0.0) && s.wood_mesh().positions.is_empty();
+                    return (id, ok, b.records.iter().map(|r| r.max_height_m).fold(0.0, f32::max), 0.0);
+                }
                 let (woody, monocarpic) = (g.habit.secondary_growth, g.perennation.life_cycle != LifeCycle::Polycarpic);
                 let mut s = Simulation::new(g, 7);
                 if !arc {
@@ -92,6 +109,13 @@ fn every_species_builds_leaf_and_wood_meshes() {
         .map(|g| {
             std::thread::spawn(move || {
                 let id = g.id.clone();
+                if crop_species(&g) {
+                    // A bed draws instances, not meshes (crate::crop).
+                    let mut s = Simulation::new(g, 7);
+                    s.advance_days(365 + 200);
+                    let n = s.bed_plants(400).len();
+                    return (id, n.max(1), n.max(1));
+                }
                 let monocarpic = g.perennation.life_cycle != LifeCycle::Polycarpic;
                 let mut s = Simulation::new(g, 7);
                 // A monocarpic plant is read in its first summer (it dies

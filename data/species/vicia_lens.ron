@@ -1,0 +1,69 @@
+// Vicia lens : lentille. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/vicia_lens.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Synonyme d'usage : Lens culinaris Medik.
+(
+    species: "Vicia lens",
+    common_name: "Lentil",
+    common_name_fr: "Lentille",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 91,  // [fao56_cycle] conv: semis d'avril de la FAO
+        density_per_m2: 150.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.03,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 0.0,  // proxy : pois [lathyrus_oleraceus:stics_tdmin]
+        tdmax_c: 25.0,  // proxy : pois
+        tcxstop_c: 30.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 0.0,  // proxy : pois
+        tcopt_c: (15.0, 22.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 30.0,  // estimé
+        germination: (
+            tmin_c: 4.4,  // proxy : pois [lathyrus_oleraceus:harrington_germ_min]
+            topt_c: 23.9,  // proxy : pois
+            tmax_c: 29.4,  // proxy : pois
+            gdd: 130.0,  // proxy : pois (calage du pois)
+        ),
+        stlevlax: 1090.6,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 1090.6,  // estimé : début du remplissage de l'floraison, part du cycle (50 % du cycle calé)
+        stlevdrp: 1308.7,  // estimé : début du remplissage de l'organe récolté, part du cycle (60 % du cycle calé)
+        stdrpmat: 862.9,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.4,  // [fao56_kc_ini]
+        kc_mid: 1.1,  // [fao56_kc_mid]
+        kc_end: 0.3,  // [fao56_kc_end]
+        depletion_p: 0.5,  // [fao56_depletion_p]
+        root_depth_max_m: 0.7,  // [fao56_root_depth] conv: milieu de 0.6-0.8 m
+        height_max_m: 0.5,  // [fao56_height]
+        cover_max: 0.8,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Pod,
+            irmax: 0.4,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.015,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 4.8,  // calib : rendement [frwiki_yield] (outil calage.py)
+        ),
+        nitrogen: (
+            demand_kg_ha: 120.0,  // estimé : proportionné au rendement, plus faible que le pois ; aucune valeur lue
+            residue_share: 0.3,  // estimé
+            fixation: Some((
+                fixmax_kg_ha_day: 5.0,  // estimé : fixation journalière maximale (aucune valeur STICS lue)
+                tempnod_c: (0.0, 15.0, 25.0, 35.0),  // proxy : pois [lathyrus_oleraceus:stics_tempnod]
+                start_gdd: 150.0,  // estimé
+                end_gdd: 1100.0,  // estimé
+                inhibition_n_kg_ha: 100.0,  // estimé : azote minéral qui inhibe la fixation (fxn, forme stylisée)
+            )),
+        ),
+        habit: Tendril,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Pod,
+        size_cm: (1.5, 0.8),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.55, 0.72, 0.38)), (1.0, (0.7, 0.62, 0.4))],
+        leaf_color: (0.4, 0.56, 0.38),
+        per_plant: 10.0,
+        leaf_kind: Pinnate,
+    ),
+)

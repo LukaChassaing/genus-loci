@@ -464,6 +464,10 @@ impl Backend {
         self.sim.genome().leaf.lobes as i32
     }
 
+    pub fn leaf_palmate(&self) -> bool {
+        self.sim.genome().leaf.palmate
+    }
+
     pub fn leaf_serration(&self) -> f32 {
         self.sim.genome().leaf.serration
     }
@@ -541,6 +545,16 @@ impl Backend {
     /// Root envelope for the soil display: `[r_max, then sectors x bins max depths]` (see
     /// `Simulation::root_envelope`), with `r_max` = root spread + 0.5 m (fine-root reach).
     pub fn root_envelope(&self, sectors: usize, bins: usize) -> Vec<f32> {
+        // A garden bed: a soil body that holds the whole bed (half diagonal + a margin), as deep
+        // as the crop's roots (at least 0.35 m, so the storage organs show in the cut).
+        if let Some(b) = self.sim.bed() {
+            let half = 0.5 * (dendro_core::crop::BED_WIDTH_M.powi(2) + dendro_core::crop::BED_LENGTH_M.powi(2)).sqrt();
+            let r_max = half + 0.25;
+            let d = b.crop.as_ref().map_or(0.0, |c| c.root_depth_m).max(0.35);
+            let mut v = vec![r_max];
+            v.extend(std::iter::repeat_n(d, sectors * bins));
+            return v;
+        }
         let r_max = self.sim.root_spread_m() + 0.5;
         let mut v = vec![r_max];
         v.extend(self.sim.root_envelope(sectors, bins, r_max));
@@ -580,6 +594,7 @@ impl Backend {
             dendro_core::MycorrhizaType::None => 0.0,
             dendro_core::MycorrhizaType::Arbuscular => 1.0,
             dendro_core::MycorrhizaType::Ecto => 2.0,
+            dendro_core::MycorrhizaType::Ericoid => 3.0,
         };
         vec![
             ("crown_area_m2", f.crown_area_m2),
@@ -688,6 +703,15 @@ impl Backend {
         self.checkpoint_before_event();
         self.mechanics_stale();
         self.sim.storm(gust).len()
+    }
+
+    /// A gardener's action on a bed now: logged, rewindable like a cut.
+    pub fn garden(&mut self, a: dendro_core::GardenAction) -> bool {
+        if self.sim.bed().is_none() {
+            return false;
+        }
+        self.checkpoint_before_event();
+        self.sim.garden(a)
     }
 
     /// Sway parameters of the tree for the shader, recomputed once per year and when the foliage

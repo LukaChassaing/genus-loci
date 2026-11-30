@@ -997,6 +997,9 @@ func update_from(sim: TreeSim, delta: float = 0.0) -> void:
 	var ever: bool = sim.get_evergreen()
 	var season: String = (SEASONS_SHORT_EVERGREEN if ever else SEASONS_SHORT)[ph] if alive else "tronc mort"
 	_ident.text = "· %s ans · %s, an %d · %s" % [UiStyle.num(age, 1), date_text(doy), year, season]
+	if sim.is_bed():
+		# Arc « potager » : une planche n'a ni âge d'arbre ni phase de feuillage ; le stade de la culture en place.
+		_ident.text = "· planche · %s, an %d · %s" % [date_text(doy), year, GardenView.stage_text(sim.get_bed_info(), String(sim.get_produce_traits().get("organ", "")))]
 	_ident.tooltip_text = "Âge %s ans · %s de l'année %d · %s" % [UiStyle.num(age, 1), date_text(doy), year,
 		(PHASES_EVERGREEN if ever else PHASES)[ph] if alive else "tronc mort"]
 	var water: float = sim.get_soil_water()

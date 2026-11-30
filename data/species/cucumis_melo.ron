@@ -1,0 +1,74 @@
+// Cucumis melo : melon. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/cucumis_melo.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Rendement non calé : le rendement français [frwiki_yield_france_2024] vient surtout du Sud-Ouest et du Sud-Est ; en Bretagne, sans abri, la saison est trop courte (efficience proxy, écart consigné).
+(
+    species: "Cucumis melo",
+    common_name: "Melon",
+    common_name_fr: "Melon",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 135,  // [fao56_cycle] conv: plantation de mai de la FAO (mi-mai) ; aucune date française lue
+        transplant: true,  // estimé : planté (plants élevés sous abri)
+        transplant_dev_gdd: 0.0,  // le développement est compté depuis la plantation
+        density_per_m2: 1.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.02,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 10.0,  // proxy : courgette (tomate)
+        tdmax_c: 32.0,  // estimé
+        tcxstop_c: 38.0,  // estimé
+        tcmin_c: 10.0,  // proxy : tdmin
+        tcopt_c: (22.0, 30.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 38.0,  // estimé
+        germination: (
+            tmin_c: 15.6,  // [harrington_germ_min]
+            topt_c: 32.2,  // [harrington_germ_opt]
+            tmax_c: 37.8,  // [harrington_germ_max]
+            gdd: 35.2,  // calib : levée en 8 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 425.8,  // estimé : 45 % du cycle calé (indice foliaire maximal)
+        stlevflo: 331.2,  // estimé : début du remplissage de l'floraison, part du cycle (35 % du cycle calé)
+        stlevdrp: 359.6,  // estimé : début du remplissage de l'organe récolté, part du cycle (38 % du cycle calé)
+        stdrpmat: 580.7,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.5,  // [fao56_kc_ini]
+        kc_mid: 1.05,  // [fao56_kc_mid]
+        kc_end: 0.75,  // [fao56_kc_end]
+        depletion_p: 0.4,  // [fao56_depletion_p]
+        root_depth_max_m: 1.15,  // [fao56_root_depth] conv: milieu de 0.8-1.5 m
+        height_max_m: 0.4,  // [fao56_height]
+        cover_max: 0.85,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Fruit,
+            irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 125.854,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        fruits: Some((
+            dureefruit_gdd: 450.0,  // estimé : du fruit noué au melon mûr (aucune durée lue)
+            nboite: 4,  // estimé
+            afruitpot: 0.01,  // estimé : deux à trois melons par pied (connaissance générale)
+            nbinflo: 2.0,  // estimé
+            mass_g: 1200.0,  // estimé : melon charentais ; le melon d'hiver pèse 1,5-3 kg [dewiki_winter_melon_mass]
+            set_temp_c: (18.0, 32.0),  // estimé : plateau de croissance (aucun optimum lu)
+        )),
+        frost: Some((
+            tdebgel_c: 0.0,  // proxy : tomate [solanum_lycopersicum:stics_frost_veg]
+            t10_c: 0.0,  // proxy : tomate
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate [solanum_lycopersicum:stics_tletale]
+        )),
+        habit: Trailing,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Sphere,
+        size_cm: (14.0, 14.0),
+        surface: Netted,
+        colour_ramp: [(0.0, (0.45, 0.58, 0.3)), (0.8, (0.6, 0.65, 0.38)), (1.0, (0.85, 0.78, 0.48))],
+        leaf_color: (0.3, 0.5, 0.22),
+        per_plant: 1.0,
+        leaf_kind: Lobed,
+    ),
+)

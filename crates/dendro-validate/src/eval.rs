@@ -262,6 +262,11 @@ fn species_entry_seeded(sp: &SpeciesCtx, cx: &Ctx, e: &Entry) -> Measured {
 }
 
 fn species_entry_raw(sp: &SpeciesCtx, cx: &Ctx, e: &Entry) -> Measured {
+    // Arc « potager » first: crops on a bed, then the potager observables of
+    // the small fruits (the trees and the flowers never go there).
+    if let Some(m) = crate::garden::garden_entry(sp, e) {
+        return m;
+    }
     // Shrubs and herbs of the arc « fleurs » first (the trees never go there).
     if crate::measure::arc_species(&sp.genome) {
         if let Some(m) = crate::flora::arc_entry(sp, e) {

@@ -1,0 +1,74 @@
+// Capsicum annuum : poivron. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/capsicum_annuum.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Capsicum annuum",
+    common_name: "Sweet pepper",
+    common_name_fr: "Poivron",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 152,  // [civam_transplanting] conv: plantation au 1er juin
+        transplant: true,  // [civam_transplanting]
+        transplant_dev_gdd: 0.0,  // le développement est compté depuis la plantation
+        density_per_m2: 3.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.01,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 10.0,  // proxy : tomate [solanum_lycopersicum:stics_tdmin]
+        tdmax_c: 30.0,  // proxy : tomate
+        tcxstop_c: 35.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 10.0,  // proxy : tomate
+        tcopt_c: (16.0, 28.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 33.0,  // proxy : tomate
+        germination: (
+            tmin_c: 15.6,  // [harrington_germ_min]
+            topt_c: 29.4,  // [harrington_germ_opt]
+            tmax_c: 35.0,  // [harrington_germ_max]
+            gdd: 52.8,  // calib : levée en 12 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 499.8,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 270.0,  // proxy : tomate [solanum_lycopersicum:stics_lev_flo]
+        stlevdrp: 300.0,  // proxy : tomate
+        stdrpmat: 694.8,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.6,  // [fao56_kc_ini]
+        kc_mid: 1.05,  // [fao56_kc_mid]
+        kc_end: 0.9,  // [fao56_kc_end]
+        depletion_p: 0.3,  // [fao56_depletion_p]
+        root_depth_max_m: 0.75,  // [fao56_root_depth] conv: milieu de 0.5-1.0 m
+        height_max_m: 0.7,  // [fao56_height]
+        cover_max: 0.8,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Fruit,
+            irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 125.854,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        fruits: Some((
+            dureefruit_gdd: 655.0,  // proxy : tomate [solanum_lycopersicum:stics_dureefruit]
+            nboite: 6,  // estimé : nombre de compartiments
+            afruitpot: 0.4,  // proxy : tomate (afruitpot 0,4) [solanum_lycopersicum:stics_nbinflo]
+            nbinflo: 6.0,  // proxy : tomate [solanum_lycopersicum:stics_nbinflo]
+            mass_g: 150.0,  // estimé : poivron carré (aucune masse lue)
+            set_temp_c: (16.0, 32.0),  // [dewiki_fruit_set_temp]
+            abortion_night_c: Some(24.0),  // [dewiki_flower_drop_night]
+        )),
+        frost: Some((
+            tdebgel_c: 0.0,  // proxy : tomate [solanum_lycopersicum:stics_frost_veg]
+            t10_c: 0.0,  // proxy : tomate
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate [solanum_lycopersicum:stics_tletale]
+        )),
+        habit: Upright,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Ribbed(lobes: 4),
+        size_cm: (9.0, 8.0),
+        surface: Glossy,
+        colour_ramp: [(0.0, (0.2, 0.5, 0.15)), (0.8, (0.18, 0.45, 0.12)), (0.9, (0.55, 0.25, 0.08)), (1.0, (0.8, 0.08, 0.06))],
+        leaf_color: (0.22, 0.45, 0.16),
+        per_plant: 1.0,
+        leaf_kind: Simple,
+    ),
+)

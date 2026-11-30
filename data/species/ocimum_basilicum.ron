@@ -1,0 +1,65 @@
+// Ocimum basilicum : basilic. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/ocimum_basilicum.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Ocimum basilicum",
+    common_name: "Basil",
+    common_name_fr: "Basilic",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 146,  // [frwiki_transplanting] conv: milieu de la plage 21-31 mai
+        transplant: true,  // [frwiki_transplanting]
+        transplant_dev_gdd: 0.0,  // le développement est compté depuis la plantation
+        density_per_m2: 16.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (25 x 25 cm)
+        sowing_depth_m: 0.005,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 12.0,  // proxy : seuil de croissance [dewiki_growth_min]
+        tdmax_c: 30.0,  // estimé : tdmax de la laitue et de la tomate dans STICS (30 °C), aucune valeur lue pour l'espèce
+        tcxstop_c: 38.0,  // estimé
+        tcmin_c: 12.0,  // [dewiki_growth_min]
+        tcopt_c: (20.0, 30.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 38.0,  // estimé
+        germination: (
+            tmin_c: 11.5,  // [enwiki_germination_min] conv: milieu de 9,8-13,2 °C
+            topt_c: 36.8,  // [enwiki_germination_opt] conv: milieu de 34,5-39 °C
+            tmax_c: 42.0,  // estimé
+            gdd: 80.0,  // estimé : aucune durée de levée lue
+        ),
+        stlevlax: 300.0,  // estimé : 60 % du cycle calé (indice foliaire maximal)
+        stlevflo: 0.0,  // pincé avant floraison (non simulée)
+        stlevdrp: 0.0,  // feuilles récoltées
+        stdrpmat: 500.0,  // estimé : aucune durée de cycle lue
+        kc_ini: 0.7,  // proxy : [lactuca_sativa:fao56_kc_ini]
+        kc_mid: 1.0,  // proxy : [lactuca_sativa:fao56_kc_mid]
+        kc_end: 0.95,  // proxy : [lactuca_sativa:fao56_kc_end]
+        depletion_p: 0.3,  // proxy : [lactuca_sativa:fao56_depletion_p]
+        root_depth_max_m: 0.4,  // proxy : laitue
+        height_max_m: 0.4,  // [frwiki_height] conv: milieu de 20-60 cm
+        cover_max: 0.8,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Leaves,
+            irmax: 0.6,  // estimé
+            vitircarb_per_day: 1.0,  // sans objet
+            rue_equiv_g_m2_day: 63.102,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        frost: Some((
+            tdebgel_c: 0.0,  // proxy : tomate [solanum_lycopersicum:stics_frost_veg]
+            t10_c: 0.0,  // proxy : tomate
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate [solanum_lycopersicum:stics_tletale]
+        )),
+        habit: Upright,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Head,
+        size_cm: (8.0, 10.0),
+        surface: Glossy,
+        colour_ramp: [(0.0, (0.35, 0.62, 0.25)), (1.0, (0.3, 0.58, 0.22))],
+        leaf_color: (0.3, 0.58, 0.22),
+        per_plant: 1.0,
+        leaf_kind: Simple,
+    ),
+)

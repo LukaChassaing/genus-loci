@@ -1,0 +1,76 @@
+// Solanum lycopersicum : tomate. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/solanum_lycopersicum.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Tomate indéterminée de plein champ, tuteurée.
+(
+    species: "Solanum lycopersicum",
+    common_name: "Tomato",
+    common_name_fr: "Tomate",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 121,  // [frwiki_transplanting] et [civam_transplanting] conv: plantation au 1er mai
+        transplant: true,  // [frwiki_transplanting]
+        transplant_dev_gdd: 0.0,  // STICS compte depuis la plantation (ilev) [stics_lev_flo]
+        density_per_m2: 2.5,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (80 x 50 cm)
+        sowing_depth_m: 0.01,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 10.0,  // [stics_tdmin]
+        tdmax_c: 30.0,  // [stics_tdmax]
+        tcxstop_c: 35.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 10.0,  // [stics_tcmin]
+        tcopt_c: (15.0, 25.0),  // [frwiki_growth_temp_opt]
+        tcmax_c: 33.0,  // [stics_tcmin] (tcmax)
+        germination: (
+            tmin_c: 10.0,  // [harrington_germ_min]
+            topt_c: 29.4,  // [harrington_germ_opt]
+            tmax_c: 35.0,  // [harrington_germ_max]
+            gdd: 80.0,  // calib : levée en 8 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 538.6,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 270.0,  // [stics_lev_flo]
+        stlevdrp: 300.0,  // [stics_lev_flo] (stlevdrp 300)
+        stdrpmat: 771.7,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.6,  // [fao56_kc_ini]
+        kc_mid: 1.15,  // [fao56_kc_mid]
+        kc_end: 0.8,  // [fao56_kc_end] conv: milieu de 0.7-0.9
+        kc_mid_staked: Some(1.2),  // [fao56_kc_mid_staked]
+        depletion_p: 0.4,  // [fao56_depletion_p]
+        root_depth_max_m: 1.1,  // [fao56_root_depth] conv: milieu de 0.7-1.5 m
+        height_max_m: 1.5,  // [fao56_kc_mid_staked] (tuteurs de 1,5-2 m ; la FAO donne 0,6 m sans tuteur [fao56_height])
+        cover_max: 0.85,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Fruit,
+            irmax: 0.7,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 220.82,  // calib : rendement [frwiki_yield_south_europe] (outil calage.py)
+        ),
+        fruits: Some((
+            dureefruit_gdd: 655.0,  // [stics_dureefruit]
+            nboite: 6,  // estimé : nombre de compartiments
+            afruitpot: 0.4,  // [stics_nbinflo] (afruitpot)
+            nbinflo: 6.0,  // [stics_nbinflo]
+            mass_g: 100.0,  // estimé : tomate ronde moyenne (aucune masse lue)
+            set_temp_c: (15.0, 25.0),  // proxy : optimum de croissance [frwiki_growth_temp_opt]
+        )),
+        frost: Some((
+            tdebgel_c: 0.0,  // [stics_frost_veg] (tdebgel)
+            t10_c: 0.0,  // [stics_frost_veg]
+            t90_c: -4.0,  // [stics_frost_veg]
+            tletale_c: -5.0,  // [stics_tletale]
+            flowers_c: Some((0.0, -3.0)),  // [stics_frost_veg] (tgelflo10, tgelflo90)
+        )),
+        habit: Sympodial,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Sphere,
+        size_cm: (5.0, 6.0),
+        surface: Glossy,
+        colour_ramp: [(0.0, (0.35, 0.6, 0.2)), (0.7, (0.55, 0.65, 0.25)), (0.85, (0.95, 0.55, 0.12)), (1.0, (0.85, 0.12, 0.08))],
+        leaf_color: (0.25, 0.45, 0.18),
+        per_plant: 1.0,
+        leaf_kind: Pinnate,
+    ),
+)

@@ -8,6 +8,8 @@ mod save_api;
 mod wind_api;
 /// Arc « fleurs » functions of `TreeSim` (flower instances, floral traits, stems).
 mod flora_api;
+/// Arc « potager » functions of `TreeSim` (garden bed instances, state, gardener's actions).
+mod crop_api;
 /// Godot surfaces encoded in Rust; mesh worker thread.
 mod surface;
 
@@ -301,6 +303,11 @@ impl TreeSim {
     #[func]
     fn get_leaf_lobes(&self) -> i32 {
         self.backend.leaf_lobes()
+    }
+    /// Palmately lobed blades (grapevine, currants) rather than pinnate oak lobes.
+    #[func]
+    fn get_leaf_palmate(&self) -> bool {
+        self.backend.leaf_palmate()
     }
     /// Leaf margin serration 0..1.
     #[func]

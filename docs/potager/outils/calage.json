@@ -1,0 +1,123 @@
+{
+ "allium_ampeloprasum": {
+  "dev_drp": 772.2,
+  "rue": 63.102,
+  "total": 2537.9
+ },
+ "allium_cepa": {
+  "dev_drp": 1282.8,
+  "rue": 107.986,
+  "total": 2072.7
+ },
+ "allium_sativum": {
+  "dev_drp": 723.5,
+  "rue": 107.986,
+  "total": 1600.6
+ },
+ "beta_vulgaris": {
+  "dev_drp": 212.9,
+  "rue": 95.007,
+  "total": 688.9
+ },
+ "brassica_oleracea": {
+  "dev_drp": 943.8,
+  "rue": 63.102,
+  "total": 2079.1
+ },
+ "brassica_rapa": {
+  "dev_drp": 200.8,
+  "rue": 95.007,
+  "total": 648.5
+ },
+ "capsicum_annuum": {
+  "dev_drp": 304.8,
+  "rue": 125.854,
+  "total": 999.6
+ },
+ "cucumis_melo": {
+  "dev_drp": 365.6,
+  "rue": 125.854,
+  "total": 946.3
+ },
+ "cucumis_sativus": {
+  "dev_drp": 283.1,
+  "rue": 64.544,
+  "total": 874.6
+ },
+ "cucurbita_maxima": {
+  "dev_drp": 287.2,
+  "rue": 125.854,
+  "total": 740.5
+ },
+ "cucurbita_pepo": {
+  "dev_drp": 93.6,
+  "rue": 125.854,
+  "total": 276.6
+ },
+ "daucus_carota": {
+  "dev_drp": 461.0,
+  "rue": 80.134,
+  "total": 1515.8
+ },
+ "lactuca_sativa": {
+  "dev_drp": 7.7,
+  "rue": 63.102,
+  "total": 704.1
+ },
+ "lathyrus_oleraceus": {
+  "dev_drp": 791.7,
+  "rue": 14.106,
+  "total": 1326.2
+ },
+ "ocimum_basilicum": {
+  "rue": 63.102
+ },
+ "pastinaca_sativa": {
+  "dev_drp": 382.4,
+  "rue": 109.88,
+  "total": 1248.9
+ },
+ "petroselinum_crispum": {
+  "rue": 63.102
+ },
+ "phaseolus_vulgaris": {
+  "dev_drp": 210.3,
+  "rue": 86.01,
+  "total": 372.9
+ },
+ "raphanus_sativus": {
+  "dev_drp": 47.1,
+  "rue": 95.007,
+  "total": 146.6
+ },
+ "solanum_lycopersicum": {
+  "dev_drp": 305.6,
+  "rue": 220.821,
+  "total": 1077.3
+ },
+ "solanum_melongena": {
+  "dev_drp": 304.8,
+  "rue": 92.197,
+  "total": 979.4
+ },
+ "solanum_tuberosum": {
+  "dev_drp": 463.2,
+  "rue": 58.348,
+  "total": 1875.9
+ },
+ "spinacia_oleracea": {
+  "dev_drp": 8.2,
+  "rue": 63.102,
+  "total": 776.3
+ },
+ "vicia_faba": {
+  "dev_drp": 604.8,
+  "rue": 29.965,
+  "total": 922.6
+ },
+ "vicia_lens": {
+  "dev_drp": 1318.3,
+  "rue": 4.798,
+  "total": 2181.2
+ }
+}

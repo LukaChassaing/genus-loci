@@ -1,0 +1,73 @@
+// Solanum melongena : aubergine. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/solanum_melongena.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Solanum melongena",
+    common_name: "Aubergine",
+    common_name_fr: "Aubergine",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 152,  // [civam_transplanting] conv: plantation au 1er juin ; minimale à 10 °C [frwiki_transplant_min_temp]
+        transplant: true,  // [civam_transplanting]
+        transplant_dev_gdd: 0.0,  // le développement est compté depuis la plantation
+        density_per_m2: 2.5,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.01,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 10.0,  // [frwiki_growth_temp_range] (plage de croissance dès 10-12 °C)
+        tdmax_c: 30.0,  // proxy : tomate
+        tcxstop_c: 35.0,  // [frwiki_growth_temp_range] (32-35 °C)
+        tcmin_c: 10.0,  // [frwiki_growth_temp_range]
+        tcopt_c: (22.0, 30.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 35.0,  // [frwiki_growth_temp_range]
+        germination: (
+            tmin_c: 15.6,  // [harrington_germ_min]
+            topt_c: 29.4,  // [harrington_germ_opt]
+            tmax_c: 35.0,  // [harrington_germ_max]
+            gdd: 35.2,  // calib : levée en 8 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 489.7,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 270.0,  // proxy : tomate [solanum_lycopersicum:stics_lev_flo]
+        stlevdrp: 300.0,  // proxy : tomate
+        stdrpmat: 674.6,  // calib : cycle du semis à la récolte calé sur [civam_harvest] (121 j, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.6,  // [fao56_kc_ini]
+        kc_mid: 1.05,  // [fao56_kc_mid]
+        kc_end: 0.9,  // [fao56_kc_end]
+        depletion_p: 0.45,  // [fao56_depletion_p]
+        root_depth_max_m: 0.95,  // [fao56_root_depth] conv: milieu de 0.7-1.2 m
+        height_max_m: 0.8,  // [fao56_height]
+        cover_max: 0.8,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Fruit,
+            irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 92.2,  // calib : rendement [frwiki_yield_france] (outil calage.py)
+        ),
+        fruits: Some((
+            dureefruit_gdd: 655.0,  // proxy : tomate [solanum_lycopersicum:stics_dureefruit]
+            nboite: 6,  // estimé : nombre de compartiments
+            afruitpot: 0.4,  // proxy : tomate (afruitpot 0,4) [solanum_lycopersicum:stics_nbinflo]
+            nbinflo: 6.0,  // proxy : tomate [solanum_lycopersicum:stics_nbinflo]
+            mass_g: 250.0,  // estimé : aubergine moyenne (aucune masse lue)
+            set_temp_c: (18.0, 30.0),  // estimé : plateau de croissance (aucun optimum lu)
+        )),
+        frost: Some((
+            tdebgel_c: 0.0,  // proxy : tomate [solanum_lycopersicum:stics_frost_veg]
+            t10_c: 0.0,  // proxy : tomate
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate [solanum_lycopersicum:stics_tletale]
+        )),
+        habit: Upright,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Elongated,
+        size_cm: (18.0, 7.0),
+        surface: Glossy,
+        colour_ramp: [(0.0, (0.55, 0.4, 0.6)), (1.0, (0.2, 0.06, 0.22))],
+        leaf_color: (0.3, 0.42, 0.26),
+        per_plant: 1.0,
+        leaf_kind: Simple,
+    ),
+)

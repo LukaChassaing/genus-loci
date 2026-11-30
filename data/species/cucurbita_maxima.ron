@@ -1,0 +1,71 @@
+// Cucurbita maxima : potiron. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/cucurbita_maxima.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Cucurbita maxima",
+    common_name: "Winter squash",
+    common_name_fr: "Potiron",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 152,  // [fao56_cycle] conv: semis de juin de la FAO (1er juin) ; aucune date française lue
+        density_per_m2: 0.5,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (2 m2 par pied)
+        sowing_depth_m: 0.03,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 10.0,  // proxy : courgette (tomate)
+        tdmax_c: 32.0,  // estimé
+        tcxstop_c: 38.0,  // estimé
+        tcmin_c: 10.0,  // proxy : tdmin
+        tcopt_c: (20.0, 30.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 38.0,  // estimé
+        germination: (
+            tmin_c: 15.6,  // [harrington_germ_min]
+            topt_c: 32.2,  // [harrington_germ_opt] (borne haute de la plage optimale)
+            tmax_c: 37.8,  // [harrington_germ_max]
+            gdd: 40.0,  // estimé : proxy courgette
+        ),
+        stlevlax: 333.2,  // estimé : 45 % du cycle calé (indice foliaire maximal)
+        stlevflo: 259.2,  // estimé : début du remplissage de l'floraison, part du cycle (35 % du cycle calé)
+        stlevdrp: 281.4,  // estimé : début du remplissage de l'organe récolté, part du cycle (38 % du cycle calé)
+        stdrpmat: 453.3,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.5,  // [fao56_kc_ini]
+        kc_mid: 1.0,  // [fao56_kc_mid]
+        kc_end: 0.8,  // [fao56_kc_end]
+        depletion_p: 0.35,  // [fao56_depletion_p]
+        root_depth_max_m: 1.25,  // [fao56_root_depth] conv: milieu de 1.0-1.5 m
+        height_max_m: 0.4,  // [fao56_height]
+        cover_max: 0.95,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Fruit,
+            irmax: 0.6,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.012,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 125.854,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        fruits: Some((
+            dureefruit_gdd: 400.0,  // estimé : fruit de garde mûri sur pied (aucune durée lue)
+            nboite: 3,  // estimé
+            afruitpot: 0.004,  // estimé : un à deux potirons par pied (connaissance générale)
+            nbinflo: 2.0,  // estimé
+            mass_g: 5000.0,  // estimé : potiron de 5 kg, dans la plage « < 1 kg à > 200 kg » [frwiki_fruit_mass]
+            set_temp_c: (18.0, 30.0),  // estimé : plateau de croissance (aucun optimum lu)
+        )),
+        frost: Some((
+            tdebgel_c: 0.0,  // proxy : tomate [solanum_lycopersicum:stics_frost_veg]
+            t10_c: 0.0,  // proxy : tomate
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate [solanum_lycopersicum:stics_tletale]
+        )),
+        habit: Trailing,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Ribbed(lobes: 10),
+        size_cm: (18.0, 28.0),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.4, 0.55, 0.25)), (0.6, (0.7, 0.62, 0.25)), (1.0, (0.9, 0.45, 0.08))],
+        leaf_color: (0.3, 0.48, 0.22),
+        per_plant: 1.0,
+        leaf_kind: Lobed,
+    ),
+)

@@ -200,8 +200,13 @@ impl Simulation {
             }
         }
         if h.sucker_rate > 0.0 && h.sucker_distance_m > 0.0 && stems.len() < 2 * h.max_stems.max(1) as usize && year > 0 {
-            let u = |k: u64| rng::unit(rng::hash(self.seed, S_SUCKER, year as u64, k));
-            if u(0) < h.sucker_rate {
+            // A rate above 1 gives several suckers (or runners) a year: the
+            // whole part, plus one with the probability of the fraction. For
+            // a rate below 1 this is the single draw `u(0) < rate` (the roses).
+            let whole = h.sucker_rate.floor() as u64;
+            let n = whole + (rng::unit(rng::hash(self.seed, S_SUCKER, year as u64, 0)) < h.sucker_rate.fract()) as u64;
+            for j in 0..n {
+                let u = |k: u64| rng::unit(rng::hash(self.seed, S_SUCKER, year as u64, k + 3 * j));
                 let az = std::f32::consts::TAU * u(1);
                 let dist = h.sucker_distance_m * (0.6 + 0.8 * u(2));
                 let (s, c) = az.dsin_cos();
@@ -209,7 +214,9 @@ impl Simulation {
                 let mut n = self.shoots.nodes[0].clone();
                 let r = self.genome.wood.twig_radius_mm * 0.001;
                 n.parent = 0;
-                n.start = Vec3::new(0.0, -STOLON_DEPTH_M, 0.0);
+                // A runner (strawberry, form F) lies on the ground; a sucker's
+                // stolon runs under it.
+                n.start = Vec3::new(0.0, if h.runners { 0.004 } else { -STOLON_DEPTH_M }, 0.0);
                 n.dir = dir;
                 n.length = dist;
                 n.grow_from = dist;

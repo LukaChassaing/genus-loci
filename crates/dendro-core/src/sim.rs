@@ -106,8 +106,8 @@ pub struct ShapeMetrics {
 pub struct Simulation {
     pub(crate) genome: Genome,
     pub(crate) seed: u64,
-    climate: Climate,
-    soil: SoilColumn,
+    pub(crate) climate: Climate,
+    pub(crate) soil: SoilColumn,
     /// Mean water stress of the last completed season (0..1).
     pub(crate) stress_prev: f32,
     /// Root-weighted soil hypoxia summed since the last budburst, and its
@@ -125,7 +125,7 @@ pub struct Simulation {
     pub(crate) drought: bool,
     drought_in_season: bool,
     pub(crate) today: Weather,
-    water_factor: f32,
+    pub(crate) water_factor: f32,
     p_year: f32,
     p_summer: f32,
     pub(crate) p_prev: f32,
@@ -159,6 +159,13 @@ pub struct Simulation {
     /// Perennation (`crate::perennation`): `None` for a tree; hashed only
     /// when present.
     pub(crate) peren: Option<crate::perennation::PerennationState>,
+    /// Garden bed (`crate::crop`): `Some` only for a genome with a `crop`
+    /// block (an annual or biennial vegetable on the canopy model); hashed
+    /// only when present. The bud model does not run on a bed.
+    pub(crate) bed: Option<crate::crop::BedState>,
+    /// Soil pH factor of the nutrient availability (`Genome::soil_ph`),
+    /// refreshed with the roots; `None` for every genome without it.
+    pub(crate) ph_factor: Option<f32>,
 }
 
 impl Simulation {
@@ -186,6 +193,7 @@ impl Simulation {
         soil.track_hypoxia = genome.roots.hypoxia_sensitivity > 0.0;
         soil.hypoxia_afp = genome.roots.hypoxia_air_porosity;
         soil.rew_critical = rew_critical(&genome);
+        let bed = if genome.crop.is_some() { Some(crate::crop::BedState::new(&soil)) } else { None };
         Simulation {
             climate: Climate::new(climate, seed),
             soil,
@@ -227,6 +235,8 @@ impl Simulation {
             pending_collar: 0.0,
             stool: if genome.habit.stems_active() { Some(crate::stems::StoolState::default()) } else { None },
             peren: if Simulation::perennation_wanted(&genome) { Some(crate::perennation::PerennationState::default()) } else { None },
+            bed,
+            ph_factor: None,
             genome,
             seed,
         }
@@ -278,6 +288,13 @@ impl Simulation {
         }
         let w = self.climate.day(year, doy, self.drought);
         self.today = w;
+        // A garden bed: the canopy model of `crate::crop` instead of the
+        // bud model (no tree code below runs for it).
+        if self.bed.is_some() {
+            self.bed_day(year, doy, &w);
+            self.day += 1;
+            return;
+        }
 
         // Water balance of the layered soil.
         let leaf = self.phen.leaf_area(self.genome.leaf.retained_share());
@@ -334,6 +351,11 @@ impl Simulation {
         // mildly (stylised: poor sand ~ -25 %).
         let f_nut = (0.6 + 0.5 * self.fertility).min(1.0);
         let p_day = leaf * f_t * self.water_factor * f_nut * (w.photoperiod_h / 14.0);
+        // Soil pH response (`Genome::soil_ph`; `None` for every tree).
+        let p_day = match self.ph_factor {
+            Some(k) => p_day * k,
+            None => p_day,
+        };
         self.p_year += p_day;
         if self.in_summer {
             self.p_summer += p_day;
@@ -407,6 +429,12 @@ impl Simulation {
         let decline = self.growth_capacity(age);
         if decline < 1.0 {
             vigour *= decline;
+        }
+        // Soil pH out of the species' range (`Genome::soil_ph`, lime-induced
+        // chlorosis of the ericaceous plants): the flush is weak too
+        // (stylised; `None` for every tree).
+        if let Some(k) = self.ph_factor {
+            vigour *= k.max(0.05);
         }
         if self.prune.active {
             vigour *= self.prune_flush_vigour();
@@ -503,6 +531,9 @@ impl Simulation {
         }
         if lsum > 0.0 {
             self.fertility = nsum / lsum;
+        }
+        if let Some(ph) = self.genome.soil_ph.clone() {
+            self.ph_factor = Some(self.rooted_ph_factor(&ph));
         }
         self.wood_version += 1;
         self.root_version += 1;
@@ -614,8 +645,11 @@ impl Simulation {
         Season::from_doy(self.day_of_year())
     }
 
-    /// Tree height (m).
+    /// Tree height (m); on a garden bed, the height of the crop in place.
     pub fn height_m(&self) -> f32 {
+        if let Some(b) = &self.bed {
+            return b.crop.as_ref().map_or(0.0, |c| c.height_m);
+        }
         self.shoots.height()
     }
 
@@ -643,8 +677,11 @@ impl Simulation {
         self.shoots.crown_radius()
     }
 
-    /// Maximum rooting depth (m, positive).
+    /// Maximum rooting depth (m, positive); on a bed, the crop's.
     pub fn root_depth_m(&self) -> f32 {
+        if let Some(b) = &self.bed {
+            return b.crop.as_ref().map_or(0.0, |c| c.root_depth_m);
+        }
         self.roots.depth()
     }
 
@@ -981,6 +1018,10 @@ impl Simulation {
     }
 
     fn wood_mesh_with(&self, tint: Option<&[[f32; 4]]>) -> MeshData {
+        // A garden bed draws its plants from `crate::crop` instances.
+        if self.bed.is_some() {
+            return MeshData::default();
+        }
         let year = self.year();
         let ext = self.shoots.ext;
         let nodes = &self.shoots.nodes;
@@ -1096,6 +1137,9 @@ impl Simulation {
 
     /// Root system (below y = 0).
     pub fn root_mesh(&self) -> MeshData {
+        if self.bed.is_some() {
+            return MeshData::default();
+        }
         // Keep thick shallow roots under the surface: sink each tube centre
         // to at least ~its radius below y = 0 (except the collar ring).
         let sink = |p: crate::math::Vec3, r: f32| crate::math::Vec3::new(p.x, p.y.min(-1.1 * r), p.z);
@@ -1137,6 +1181,9 @@ impl Simulation {
     /// vertex colour alpha is 0.5 here (1.0 on structural roots) so a
     /// renderer can style the two classes differently.
     pub fn fine_root_mesh(&self) -> MeshData {
+        if self.bed.is_some() {
+            return MeshData::default();
+        }
         use crate::math::Vec3;
         let rt = &self.genome.roots;
         let cand: Vec<(usize, f32)> = self
@@ -1211,6 +1258,9 @@ impl Simulation {
     /// per cluster (`colour_spread`): sunlit clusters first, whole boughs
     /// varying together, and the first to turn are the first to fall.
     pub fn leaf_mesh(&self) -> MeshData {
+        if self.bed.is_some() {
+            return MeshData::default();
+        }
         use crate::math::Vec3;
         let phase = self.phen.phase;
         let dormant = phase == Phase::Dormant;
@@ -1528,6 +1578,9 @@ impl Simulation {
     /// clusters are the subset of flower clusters that set fruit, hanging.
     /// At most [`FLOWER_TRI_BUDGET`] triangles.
     pub fn flower_mesh(&self) -> MeshData {
+        if self.bed.is_some() {
+            return MeshData::default();
+        }
         use crate::math::Vec3;
         // Flowers placed by the architecture are drawn from
         // `flower_instances` (crate::floral), not as blossom cards.

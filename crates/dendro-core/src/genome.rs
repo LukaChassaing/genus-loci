@@ -40,6 +40,12 @@ pub enum SpeciesCategory {
     /// Herbaceous plant: perennial, biennial or annual (« fleurs et
     /// herbacées »: meadow clary, clary sage).
     Herb,
+    /// Vegetable or culinary herb grown on a garden bed (« légumes et
+    /// aromatiques »): the canopy model of `crate::crop`.
+    Vegetable,
+    /// Small fruit (« petits fruits »): strawberry, cane fruits, currants,
+    /// blueberries, grapevine, on the bud model.
+    SmallFruit,
 }
 
 impl SpeciesCategory {
@@ -51,6 +57,8 @@ impl SpeciesCategory {
             SpeciesCategory::Conifer => "Résineux",
             SpeciesCategory::Shrub => "Arbustes et arbrisseaux",
             SpeciesCategory::Herb => "Fleurs et herbacées",
+            SpeciesCategory::Vegetable => "Légumes et aromatiques",
+            SpeciesCategory::SmallFruit => "Petits fruits",
         }
     }
 }
@@ -72,15 +80,22 @@ pub struct Genome {
     /// Menu group (feuillu / fruitier / résineux). No effect on growth.
     #[serde(default)]
     pub category: SpeciesCategory,
+    #[serde(default = "inert_architecture")]
     pub architecture: Architecture,
+    #[serde(default = "inert_leaf")]
     pub leaf: LeafTraits,
+    #[serde(default = "inert_pigments")]
     pub pigments: Pigments,
+    #[serde(default = "inert_phenology")]
     pub phenology: PhenologyTraits,
+    #[serde(default = "inert_wood")]
     pub wood: WoodTraits,
     /// Bark appearance (renderer only).
     #[serde(default)]
     pub bark: BarkTraits,
+    #[serde(default = "inert_roots")]
     pub roots: RootTraits,
+    #[serde(default = "inert_tolerances")]
     pub tolerances: Tolerances,
     /// Flowering and fruiting.
     #[serde(default)]
@@ -127,9 +142,59 @@ pub struct Genome {
     /// no requirement (every tree).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vernalisation: Option<VernalisationTraits>,
-    /// Growth form label (A-E, later F-I; see [`GrowthForm`]). No effect.
+    /// Growth form label (A-I; see [`GrowthForm`]). No effect.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub growth_form: Option<GrowthForm>,
+    /// Canopy model of an annual or biennial vegetable grown on a bed (see
+    /// [`crate::crop`]; docs/potager/conception.md §3, §5.2). `None`
+    /// (default): the plant grows on the bud model (every tree, shrub,
+    /// herb and small fruit).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crop: Option<crate::crop::CropTraits>,
+    /// Drawing of the fruits and vegetables (front end only; see
+    /// [`crate::crop::ProduceTraits`]). Neutral default: nothing drawn.
+    #[serde(default, skip_serializing_if = "crate::crop::ProduceTraits::is_neutral")]
+    pub produce: crate::crop::ProduceTraits,
+    /// Response to the soil pH (`Horizon::ph`): a factor of the nutrient
+    /// availability (see [`crate::crop::SoilPhTraits`]). `None` (default):
+    /// no response (every tree).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_ph: Option<crate::crop::SoilPhTraits>,
+}
+
+/// The oak genome, parsed once: source of the **inert** blocks of a genome
+/// on the canopy model (below).
+fn oak_blocks() -> &'static Genome {
+    static OAK: std::sync::OnceLock<Genome> = std::sync::OnceLock::new();
+    OAK.get_or_init(|| ron::from_str(QUERCUS_ROBUR_RON).expect("data/species/quercus_robur.ron"))
+}
+
+// Defaults of the tree blocks (architecture, leaf, pigments, phenology,
+// wood, roots, tolerances) for a genome that has a `crop` block and does
+// not write them: the crop model never reads them (the bud model does not
+// run on a bed, `crate::crop`), so they are **inert placeholders**, the
+// oak's values (data/species/quercus_robur.ron), not data about the
+// vegetable. Every tree and shrub file writes its own blocks.
+fn inert_architecture() -> Architecture {
+    oak_blocks().architecture.clone()
+}
+fn inert_leaf() -> LeafTraits {
+    oak_blocks().leaf.clone()
+}
+fn inert_pigments() -> Pigments {
+    oak_blocks().pigments.clone()
+}
+fn inert_phenology() -> PhenologyTraits {
+    oak_blocks().phenology.clone()
+}
+fn inert_wood() -> WoodTraits {
+    oak_blocks().wood.clone()
+}
+fn inert_roots() -> RootTraits {
+    oak_blocks().roots.clone()
+}
+fn inert_tolerances() -> Tolerances {
+    oak_blocks().tolerances.clone()
 }
 
 /// Above-ground architecture (bud/shoot model, after Palubicki et al. 2009,
@@ -355,6 +420,11 @@ pub struct LeafTraits {
     pub width_cm: f32,
     /// Number of lobes, both sides (informational: for the leaf texture).
     pub lobes: u8,
+    /// The lobes are palmate (grapevine, currants: from the base, like a
+    /// maple) rather than pinnate (oak). Renderer only; `false` (default)
+    /// for every tree file.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub palmate: bool,
     /// Margin serration 0..1 (0 = entire or lobed margin, 1 = coarsely,
     /// doubly serrate). Informational: for the leaf texture.
     #[serde(default)]
@@ -1070,6 +1140,9 @@ pub enum MycorrhizaType {
     /// Ectomycorrhiza (fungal mantle and Hartig net around root tips;
     /// extramatrical mycelium, sometimes rhizomorphs).
     Ecto,
+    /// Ericoid mycorrhiza of the Ericaceae (hyphal coils in the cells of
+    /// the hair roots; vegetable-garden arc: bilberry, blueberry).
+    Ericoid,
 }
 
 /// Root symbiosis traits (see [`crate::flux`]). Defaults are neutral (no

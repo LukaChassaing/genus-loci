@@ -164,7 +164,10 @@ tiges, `Simulation::stem_report`) ; aucune entrée publiée n'existe encore pour
 
 ## Observables ajoutés pour l'arc « fruits et légumes » (potager, 2026-11-29)
 
-34 fichiers, 566 entrées, écrits **avant** les génomes (le banc ne les lit qu'avec `--check`). Conception :
+34 fichiers, 566 entrées, écrits **avant** les génomes. Depuis le lot P8 (2026-11-29), chaque espèce a son génome
+`data/species/<id>.ron` et le banc les juge (`crates/dendro-validate/src/garden.rs` : cultures de planche lues sur quatre ans de
+jardinier par défaut, cycles FAO d'un autre mois et récoltes d'automne re-simulés à la date de la source, levées à température
+de sol constante ; petits fruits par `flora.rs` et le tableau générique). Ce qui est fait : `docs/potager/implementation.md`. Conception :
 `docs/potager/conception.md` ; fiches : `docs/potager/especes.md`. Les observables de l'arc fleurs sont réutilisés quand ils
 conviennent (`life_cycle`, `clonal_spread`, `flowering_doy`, `fruit_maturity_doy`, `fruit_diameter_cm`, `soil_ph_range`,
 `height_m`, `root_depth_m`, `chilling_hours`, `longevity_years`, `max_altitude_m`, `mycorrhiza_type`).

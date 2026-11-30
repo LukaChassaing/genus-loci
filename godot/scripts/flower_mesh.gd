@@ -217,7 +217,7 @@ func _build_templates() -> void:
 	var hip: bool = int(host.get("sim").get_fruit_kind()) == 6 if host != null else false
 	var meshes: Dictionary = {
 		"flower": _bilabiate(t) if zygo else _actinomorphic(t),
-		"fruit": _hip(t) if hip else _calyx_fruit(t),
+		"fruit": _hip(t) if hip else (_bunch_fruit() if _is_bunch() else _calyx_fruit(t)),
 		"flower_far": _far_flower(zygo),
 		"fruit_far": _octahedron(float(t.get("fruit_elongation", 1.0))),
 	}
@@ -238,6 +238,31 @@ func _build_templates() -> void:
 
 ## Partie du gabarit dans la couleur des sommets : r = 0 pétale / corolle (couleur 1), 0.33 lèvre inférieure ou
 ## centre (couleur 2), 0.66 calice, 1 étamines ; g = paramètre radial (0 centre, 1 bout du pétale).
+## Arc « potager » : les fruits en grappe (raisin, groseilles, framboise vue de près) sont dessinés comme une grappe
+## de baies (`produce.shape = Bunch`) au lieu d'un fruit isolé ; unité = une baie.
+func _is_bunch() -> bool:
+	var sim: Object = host.get("sim") if host != null else null
+	return sim != null and String(sim.get_produce_traits().get("shape", "")) == "bunch"
+
+
+func _bunch_fruit() -> ArrayMesh:
+	var pt: Dictionary = host.get("sim").get_produce_traits()
+	var berry: float = maxf(float(pt.get("diameter_cm", 1.0)), 0.1)
+	var ly: float = clampf(float(pt.get("length_cm", 3.0)) / berry, 1.0, 12.0)
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Baies d'une unité (une baie = la taille du fruit instancié) sur un axe conique qui part du point d'attache (+Y,
+	# le sens de « facing » d'un fruit pendant) ; le pédoncule en couleur de calice.
+	var n: int = clampi(int(ly * 3.0), 6, 40)
+	for k: int in n:
+		var t: float = (float(k) + 0.5) / float(n)
+		var a: float = float(k) * 2.4
+		var rr: float = 0.22 * ly * (1.0 - 0.75 * t)
+		GardenView._ball(st, Vector3(rr * cos(a), t * ly * 0.9, rr * sin(a)), 0.5, _c(0.0, 0.5))
+	st.generate_normals()
+	return st.commit()
+
+
 static func _c(part: float, radial: float) -> Color:
 	return Color(part, radial, 0.0, 1.0)
 

@@ -1,0 +1,75 @@
+// Lathyrus oleraceus : pois. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/lathyrus_oleraceus.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Synonyme d'usage : Pisum sativum L. (FAO, STICS, BBCH).
+(
+    species: "Lathyrus oleraceus",
+    common_name: "Pea",
+    common_name_fr: "Pois",
+    category: Vegetable,
+    growth_form: Some(TendrilClimber),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 121,  // [fao56_cycle] conv: semis de mai de la FAO (1er mai), dans la plage [civam_sowing], sol à 10 °C au moins [enwiki_sowing_soil_temp]
+        density_per_m2: 80.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.04,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 0.0,  // [stics_tdmin]
+        tdmax_c: 25.0,  // [stics_tdmax]
+        tcxstop_c: 30.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 0.0,  // proxy : tdmin
+        tcopt_c: (15.0, 19.0),  // [frwiki_growth_temp_opt]
+        tcmax_c: 27.0,  // [frwiki_growth_temp_opt] (végétation entravée au-delà de 27 °C)
+        germination: (
+            tmin_c: 4.4,  // [harrington_germ_min]
+            topt_c: 23.9,  // [harrington_germ_opt]
+            tmax_c: 29.4,  // [harrington_germ_max]
+            gdd: 109.2,  // calib : levée en 7 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 729.4,  // estimé : 55 % du cycle calé (indice foliaire maximal)
+        stlevflo: 684.0,  // [stics_lev_flo]
+        stlevdrp: 780.0,  // estimé : début du remplissage des graines 100 °C·j après la floraison
+        stdrpmat: 534.5,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.5,  // [fao56_kc_ini]
+        kc_mid: 1.15,  // [fao56_kc_mid]
+        kc_end: 1.1,  // [fao56_kc_end]
+        depletion_p: 0.35,  // [fao56_depletion_p]
+        root_depth_max_m: 0.8,  // [fao56_root_depth] conv: milieu de 0.6-1.0 m
+        height_max_m: 0.5,  // [fao56_height]
+        cover_max: 0.9,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Pod,
+            irmax: 0.65,  // [stics_irmax]
+            vitircarb_per_day: 0.022,  // [stics_irmax] (vitircarb)
+            rue_equiv_g_m2_day: 14.11,  // calib : rendement [frwiki_yield_france_2006] (outil calage.py)
+        ),
+        frost: Some((
+            tdebgel_c: -3.5,  // [frwiki_flower_frost]
+            t10_c: -4.5,  // [stics_tgelflo]
+            t90_c: -6.5,  // [stics_tgelflo]
+            tletale_c: -25.0,  // [stics_tletale]
+        )),
+        nitrogen: (
+            demand_kg_ha: 250.0,  // [frwiki_n_need]
+            residue_share: 0.3,  // estimé : part de l'azote laissée par les pailles et racines
+            fixation: Some((
+                fixmax_kg_ha_day: 5.0,  // estimé : fixation journalière maximale (aucune valeur STICS lue)
+                tempnod_c: (0.0, 15.0, 25.0, 35.0),  // [stics_tempnod]
+                start_gdd: 150.0,  // estimé : nodosités actives après la levée
+                end_gdd: 1100.0,  // estimé : sénescence des nodosités au remplissage
+                inhibition_n_kg_ha: 100.0,  // estimé : azote minéral qui inhibe la fixation (fxn, forme stylisée)
+            )),
+        ),
+        habit: Tendril,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Pod,
+        size_cm: (8.0, 1.5),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.55, 0.78, 0.35)), (1.0, (0.62, 0.7, 0.36))],
+        leaf_color: (0.42, 0.58, 0.4),
+        per_plant: 4.0,
+        leaf_kind: Pinnate,
+    ),
+)

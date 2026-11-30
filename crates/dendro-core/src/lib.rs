@@ -25,6 +25,7 @@
 //! `(seed, entity, year)`; the simulation is single-threaded.
 
 pub mod climate;
+pub mod crop;
 pub mod floral;
 pub mod flux;
 pub mod fmath;
@@ -44,11 +45,13 @@ pub mod save;
 mod sim;
 pub mod stems;
 pub mod soil;
+pub mod soil_extra;
 pub mod tempgen;
 pub mod vitality;
 pub mod wind;
 
 pub use climate::{ClimateParams, Weather};
+pub use crop::{BedState, CropEnd, CropHabit, CropRecord, CropState, CropTraits, GardenAction, HarvestOrgan, LeafKind, PlantInstance, ProduceInstance, ProduceShape, ProduceSurface, ProduceTraits, SoilPhTraits};
 pub use stems::StemReport;
 pub use floral::{FlowerInstance, FlowerKind, MAX_FLOWER_INSTANCES};
 pub use flux::{Compartment, Flow, FlowUnit, FluxBudget, FluxGeometry, FluxPolyline, FluxSnapshot, GasSite, GasSiteKind};

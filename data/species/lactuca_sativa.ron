@@ -1,0 +1,63 @@
+// Lactuca sativa : laitue. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/lactuca_sativa.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Lactuca sativa",
+    common_name: "Lettuce",
+    common_name_fr: "Laitue",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 91,  // [fao56_cycle] conv: semis d'avril de la FAO (1er avril), dans la plage [civam_sowing]
+        density_per_m2: 11.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (30 x 30 cm)
+        sowing_depth_m: 0.01,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 3.5,  // [stics_tdmin]
+        tdmax_c: 30.0,  // [stics_tdmax]
+        tcxstop_c: 35.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 3.5,  // proxy : tdmin [stics_tdmin]
+        tcopt_c: (12.0, 22.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 30.0,  // proxy : tdmax [stics_tdmax]
+        germination: (
+            tmin_c: 1.7,  // [harrington_germ_min]
+            topt_c: 23.9,  // [harrington_germ_opt]
+            tmax_c: 35.0,  // [harrington_germ_max]
+            gdd: 54.9,  // calib : levée en 3 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 356.0,  // [stics_lev_lax]
+        stlevflo: 0.0,  // pas de floraison dans le cycle récolté
+        stlevdrp: 0.0,  // organe récolté : la plante entière, depuis la levée
+        stdrpmat: 696.4,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.7,  // [fao56_kc_ini]
+        kc_mid: 1.0,  // [fao56_kc_mid]
+        kc_end: 0.95,  // [fao56_kc_end]
+        depletion_p: 0.3,  // [fao56_depletion_p]
+        root_depth_max_m: 0.4,  // [fao56_root_depth] conv: milieu de 0,3-0,5 m
+        height_max_m: 0.3,  // [fao56_height]
+        cover_max: 0.9,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Head,
+            irmax: 1.0,  // la tête entière est récoltée (estimé)
+            vitircarb_per_day: 1.0,  // estimé : sans objet (récolte de la plante entière)
+            rue_equiv_g_m2_day: 63.102,  // proxy : moyenne des efficiences calées des espèces au même organe récolté (feuilles et pommes : le poireau) ; aucun rendement lu pour l'espèce (outil calage.py)
+        ),
+        frost: Some((
+            tdebgel_c: 0.0,  // estimé : début des dégâts 1 °C au-dessus de t10
+            t10_c: -1.0,  // [stics_frost_juv]
+            t90_c: -4.0,  // [stics_frost_juv]
+            tletale_c: -5.0,  // [stics_tletale]
+        )),
+        habit: Rosette,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Head,
+        size_cm: (14.0, 18.0),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.55, 0.75, 0.32)), (1.0, (0.74, 0.86, 0.42))],
+        leaf_color: (0.3, 0.52, 0.18),
+        per_plant: 1.0,
+        leaf_kind: Simple,
+    ),
+)

@@ -1,0 +1,69 @@
+// Allium cepa : oignon. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/allium_cepa.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Type de jours longs (oignons européens) : bulbaison après 14 h de jour [enwiki_long_day].
+(
+    species: "Allium cepa",
+    common_name: "Onion",
+    common_name_fr: "Oignon",
+    category: Vegetable,
+    growth_form: Some(StorageOrgan),
+    perennation: (life_cycle: Monocarpic(min_age_years: 1.0)),  // bisannuelle : graines la 2e année (cycle de vie des fiches)
+    vernalisation: Some((tfroid_c: 6.0, ampfroid_c: 4.0, jvc_days: 14.0)),  // tfroid_c [dewiki_vernalisation] ; ampfroid_c estimé : demi-amplitude de la plage vernalisante ; jvc_days [dewiki_vernalisation] conv: « au moins deux semaines »
+    crop: Some((
+        sowing_doy: 91,  // [fao56_cycle] conv: semis d'avril de la FAO, dans les plages [dewiki_sowing] et [civam_sowing]
+        density_per_m2: 40.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue (25 x 10 cm)
+        sowing_depth_m: 0.01,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 1.7,  // proxy : température minimale de germination (Harrington), faute de seuil de développement publié [harrington_germ_min]
+        tdmax_c: 30.0,  // estimé : tdmax de la laitue et de la tomate dans STICS (30 °C), aucune valeur lue pour l'espèce
+        tcxstop_c: 35.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 1.7,  // proxy : tdmin
+        tcopt_c: (12.0, 24.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 30.0,  // proxy : tdmax
+        germination: (
+            tmin_c: 1.7,  // [harrington_germ_min]
+            topt_c: 23.9,  // [harrington_germ_opt]
+            tmax_c: 35.0,  // [harrington_germ_max]
+            gdd: 91.5,  // calib : levée en 5 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 1140.0,  // estimé : 55 % du cycle calé (indice foliaire maximal)
+        stlevflo: 0.0,  // pas de floraison la 1re année
+        stlevdrp: 1276.0,  // calib : bulbaison 12-18 semaines après le semis [enwiki_bulbing_weeks] (milieu, 105 j ; outil crop_calib)
+        stdrpmat: 789.9,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        induction: Some((
+            photoperiod_h: Some(14.0),  // [enwiki_long_day]
+            long_day: true,  // [enwiki_long_day]
+        )),
+        kc_ini: 0.7,  // [fao56_kc_ini]
+        kc_mid: 1.05,  // [fao56_kc_mid]
+        kc_end: 0.75,  // [fao56_kc_end]
+        depletion_p: 0.3,  // [fao56_depletion_p]
+        root_depth_max_m: 0.45,  // [fao56_root_depth] conv: milieu de 0.3-0.6 m
+        height_max_m: 0.4,  // [fao56_height]
+        cover_max: 0.5,  // estimé : couverture du sol du couvert complet (feuilles tubulaires)
+        harvest: (
+            organ: Bulb,
+            irmax: 0.8,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.015,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 107.99,  // calib : rendement [frwiki_yield_france_2017] (outil calage.py)
+        ),
+        bolting: Some((
+            to_flower_gdd: 500.0,  // estimé
+            to_seed_gdd: 600.0,  // estimé
+            stalk_height_m: 1.0,  // estimé : hampe florale
+        )),
+        vernalisation_after_gdd: 400.0,  // estimé : phase juvénile avant que le froid compte
+        habit: Tuft,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Bulb,
+        size_cm: (6.0, 7.0),
+        surface: Glossy,
+        colour_ramp: [(0.0, (0.9, 0.88, 0.7)), (1.0, (0.72, 0.48, 0.2))],
+        leaf_color: (0.34, 0.5, 0.4),
+        per_plant: 1.0,
+        leaf_kind: Strap,
+    ),
+)

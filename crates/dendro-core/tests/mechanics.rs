@@ -298,7 +298,13 @@ fn trees() -> &'static Vec<SpeciesTrees> {
             .into_iter()
             // Trees only: shrubs and herbs (arc « fleurs ») have no trunk to
             // speak of.
-            .filter(|g| !g.leaf.evergreen() && !matches!(g.category, dendro_core::SpeciesCategory::Shrub | dendro_core::SpeciesCategory::Herb))
+            .filter(|g| {
+                !g.leaf.evergreen()
+                    && !matches!(
+                        g.category,
+                        dendro_core::SpeciesCategory::Shrub | dendro_core::SpeciesCategory::Herb | dendro_core::SpeciesCategory::Vegetable | dendro_core::SpeciesCategory::SmallFruit
+                    )
+            })
             .map(|g| {
                 let mut at60 = Vec::new();
                 let mut at150 = Vec::new();

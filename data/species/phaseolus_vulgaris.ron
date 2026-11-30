@@ -1,0 +1,76 @@
+// Phaseolus vulgaris : haricot. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/phaseolus_vulgaris.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+// Haricot vert nain par défaut ; port volubile si 30 °C au stade de la première feuille trifoliolée [frwiki_twining_trigger].
+(
+    species: "Phaseolus vulgaris",
+    common_name: "Common bean",
+    common_name_fr: "Haricot",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 135,  // [frwiki_sowing_temp] conv: mi-mai, dans la plage [civam_sowing]
+        density_per_m2: 25.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.03,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 10.0,  // estimé : base de développement des légumineuses de saison chaude (aucune valeur STICS lue)
+        tdmax_c: 30.0,  // estimé : tdmax de la laitue et de la tomate dans STICS (30 °C), aucune valeur lue pour l'espèce
+        tcxstop_c: 35.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 10.0,  // proxy : tdmin
+        tcopt_c: (18.0, 28.0),  // estimé : plateau de croissance (aucun optimum lu)
+        tcmax_c: 35.0,  // estimé
+        germination: (
+            tmin_c: 15.6,  // [harrington_germ_min]
+            topt_c: 26.7,  // [harrington_germ_opt]
+            tmax_c: 35.0,  // [harrington_germ_max]
+            gdd: 48.4,  // calib : levée en 11 j à 20 °C [harrington_emergence_20c] : (min(20, topt) - tmin) x jours
+        ),
+        stlevlax: 186.4,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 167.8,  // estimé : début du remplissage de l'floraison, part du cycle (45 % du cycle calé)
+        stlevdrp: 205.1,  // estimé : début du remplissage de l'organe récolté, part du cycle (55 % du cycle calé)
+        stdrpmat: 162.6,  // calib : cycle du semis à la récolte calé sur [fao56_cycle] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.5,  // [fao56_kc_ini]
+        kc_mid: 1.05,  // [fao56_kc_mid]
+        kc_end: 0.9,  // [fao56_kc_end]
+        depletion_p: 0.45,  // [fao56_depletion_p]
+        root_depth_max_m: 0.6,  // [fao56_root_depth] conv: milieu de 0.5-0.7 m
+        height_max_m: 0.4,  // [fao56_height]
+        cover_max: 0.85,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Pod,
+            irmax: 0.5,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.02,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 86.01,  // calib : rendement [frwiki_yield_green_dwarf] (outil calage.py)
+        ),
+        frost: Some((
+            tdebgel_c: -1.0,  // [frwiki_foliage_frost]
+            t10_c: -1.5,  // estimé
+            t90_c: -4.0,  // proxy : tomate
+            tletale_c: -5.0,  // proxy : tomate
+        )),
+        nitrogen: (
+            demand_kg_ha: 150.0,  // estimé : besoin plus faible que le pois (rendement plus faible) ; aucune valeur lue
+            residue_share: 0.3,  // estimé
+            fixation: Some((
+                fixmax_kg_ha_day: 5.0,  // estimé : fixation journalière maximale (aucune valeur STICS lue)
+                tempnod_c: (10.0, 25.0, 30.0, 38.0),  // [frwiki_nodule_temp] (plateau 25-30 °C) ; bornes estimées
+                start_gdd: 100.0,  // estimé
+                end_gdd: 700.0,  // estimé
+                inhibition_n_kg_ha: 100.0,  // estimé : azote minéral qui inhibe la fixation (fxn, forme stylisée)
+            )),
+        ),
+        twining_trigger_temp_c: Some(30.0),  // [frwiki_twining_trigger]
+        habit: Bush,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Pod,
+        size_cm: (12.0, 0.9),
+        surface: Smooth,
+        colour_ramp: [(0.0, (0.45, 0.7, 0.3)), (1.0, (0.4, 0.66, 0.26))],
+        leaf_color: (0.3, 0.52, 0.22),
+        per_plant: 10.0,
+        leaf_kind: Trifoliate,
+    ),
+)

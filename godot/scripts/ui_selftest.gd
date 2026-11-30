@@ -61,7 +61,7 @@ static func run(host: Node, check: Callable) -> void:
 		else:
 			n_items += 1
 	check.call("setup: lists every registry species", n_items == n_sp and n_sp >= 4, "%d items, %d species" % [n_items, n_sp])
-	check.call("setup: grouped by category (headers)", n_sep >= 2 and n_sep <= 5, "%d headers" % n_sep)
+	check.call("setup: grouped by category (headers)", n_sep >= 2 and n_sep <= 7, "%d headers" % n_sep)
 	check.call("setup: default species is the oak", setup.species == reg.find_species("quercus_robur"))
 	var ci: int = setup.species_menu.get_item_index(cherry_i)
 	check.call("setup: species named from the core", setup.species_menu.get_item_text(ci) == "Merisier", setup.species_menu.get_item_text(ci))
@@ -222,6 +222,7 @@ static func run(host: Node, check: Callable) -> void:
 
 	await HudSelftest.run(host, check)  # interface refondue : panneaux, Expert, calques, contrastes, polices
 	await FloraSelftest.run(host, check)  # arc « fleurs » : FlowerView, catégories, planches illustrées
+	await GardenSelftest.run(host, check)  # arc « potager » : planches, fruits, coupe du sol, petits fruits, illustrations
 
 
 static func _leaf_ok() -> bool:
@@ -258,7 +259,7 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	var err: String = a.save_to(path, "Merisier d'essai", SaveFlow.now_unix())
 	check.call("save: written", err == "" and FileAccess.file_exists(path), err)
 	var text: String = FileAccess.get_file_as_string(path)
-	check.call("save: versioned RON recipe", text.contains("version: 2") and text.contains("Prunus avium") and text.contains("Drought(true)"),
+	check.call("save: versioned RON recipe", text.contains("version: 3") and text.contains("Prunus avium") and text.contains("Drought(true)"),
 		"%d bytes, %d cuts" % [text.length(), cuts])
 	var b: TreeSim = TreeSim.new()
 	var t0: int = Time.get_ticks_msec()
@@ -298,7 +299,7 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	sb.queue_free()
 	var bad: String = dir.path_join("futur.ron")
 	var fw: FileAccess = FileAccess.open(bad, FileAccess.WRITE)
-	fw.store_string(text.replace("version: 2", "version: 99"))
+	fw.store_string(text.replace("version: 3", "version: 99"))
 	fw.close()
 	var c: TreeSim = TreeSim.new()
 	var e3: String = c.begin_load(bad)

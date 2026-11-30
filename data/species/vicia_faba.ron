@@ -1,0 +1,74 @@
+// Vicia faba : fève. Arc « fruits et légumes » (docs/potager/conception.md, docs/potager/especes.md).
+// Modèle de couvert d'une planche (bloc crop, crates/dendro-core/src/crop.rs). Références : data/validation/vicia_faba.ron, citées [id].
+// Fichier généré par docs/potager/outils/genomes.py : chaque valeur porte sa provenance (lu, conversion, calibration, proxy, estimé) ;
+// les blocs d'arbre (architecture, feuille, bois...) sont absents : le modèle de couvert ne les lit pas (genome.rs, blocs inertes).
+// Les paramètres STICS sont des valeurs calées d'un modèle, jamais des mesures.
+(
+    species: "Vicia faba",
+    common_name: "Broad bean",
+    common_name_fr: "Fève",
+    category: Vegetable,
+    growth_form: Some(MonocarpicHerb),
+    perennation: (life_cycle: Annual),
+    crop: Some((
+        sowing_doy: 306,  // [enwiki_sowing_italy] et [fao56_cycle_autumn] (semis de novembre)
+        density_per_m2: 20.0,  // estimé : densité de plantation usuelle au jardin (connaissance générale), aucune source lue
+        sowing_depth_m: 0.05,  // estimé : profondeur de semis usuelle (connaissance générale)
+        tdmin_c: 2.5,  // proxy : germination dès 2-3 °C [dewiki_germination_min]
+        tdmax_c: 25.0,  // proxy : pois [lathyrus_oleraceus:stics_tdmax]
+        tcxstop_c: 30.0,  // estimé : arrêt du développement 5 °C au-dessus de tdmax (aucune valeur lue)
+        tcmin_c: 2.5,  // proxy : tdmin
+        tcopt_c: (15.0, 22.0),  // [frwiki_growth_temp_opt] (autour de 20 °C)
+        tcmax_c: 30.0,  // estimé
+        germination: (
+            tmin_c: 2.5,  // [dewiki_germination_min] conv: milieu de 2-3 °C
+            topt_c: 20.0,  // estimé
+            tmax_c: 30.0,  // estimé
+            gdd: 150.0,  // estimé : aucune durée de levée lue
+        ),
+        stlevlax: 461.3,  // estimé : 50 % du cycle calé (indice foliaire maximal)
+        stlevflo: 507.4,  // estimé : début du remplissage de l'floraison, part du cycle (55 % du cycle calé)
+        stlevdrp: 599.7,  // estimé : début du remplissage de l'organe récolté, part du cycle (65 % du cycle calé)
+        stdrpmat: 317.8,  // calib : cycle du semis à la récolte calé sur [fao56_cycle_autumn] (durée de l'entrée, climat de Rennes ; outil crop_calib)
+        kc_ini: 0.5,  // [fao56_kc_ini]
+        kc_mid: 1.15,  // [fao56_kc_mid]
+        kc_end: 1.1,  // [fao56_kc_end]
+        depletion_p: 0.45,  // [fao56_depletion_p]
+        root_depth_max_m: 0.6,  // [fao56_root_depth] conv: milieu de 0.5-0.7 m
+        height_max_m: 0.8,  // [fao56_height]
+        cover_max: 0.9,  // estimé : couverture du sol du couvert complet
+        harvest: (
+            organ: Pod,
+            irmax: 0.5,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            vitircarb_per_day: 0.02,  // estimé : indice de récolte et sa vitesse (aucune valeur STICS lue pour l'espèce)
+            rue_equiv_g_m2_day: 29.96,  // calib : rendement [dewiki_seed_yield] (outil calage.py)
+        ),
+        frost: Some((
+            tdebgel_c: -4.0,  // proxy : pois [lathyrus_oleraceus:frwiki_flower_frost], fève « bonne résistance au gel » [dewiki_vernalisation]
+            t10_c: -5.0,  // proxy : pois
+            t90_c: -8.0,  // estimé
+            tletale_c: -15.0,  // estimé
+        )),
+        nitrogen: (
+            demand_kg_ha: 250.0,  // proxy : pois [lathyrus_oleraceus:frwiki_n_need]
+            residue_share: 0.45,  // calib : reliquat jusqu'à 125 kg N/ha [dewiki_n_residual] (borne haute)
+            fixation: Some((
+                fixmax_kg_ha_day: 5.0,  // estimé : fixation journalière maximale (aucune valeur STICS lue)
+                tempnod_c: (0.0, 15.0, 25.0, 35.0),  // proxy : pois [lathyrus_oleraceus:stics_tempnod]
+                start_gdd: 150.0,  // estimé
+                end_gdd: 1200.0,  // estimé
+                inhibition_n_kg_ha: 100.0,  // estimé : azote minéral qui inhibe la fixation (fxn, forme stylisée)
+            )),
+        ),
+        habit: Upright,  // estimé : port dessiné
+    )),
+    produce: (  // estimé : forme, taille et couleurs dessinées (connaissance botanique générale, conception §7.1)
+        shape: Pod,
+        size_cm: (15.0, 2.2),
+        surface: Hairy,
+        colour_ramp: [(0.0, (0.45, 0.68, 0.32)), (1.0, (0.35, 0.5, 0.25))],
+        leaf_color: (0.42, 0.55, 0.45),
+        per_plant: 6.0,
+        leaf_kind: Pinnate,
+    ),
+)
