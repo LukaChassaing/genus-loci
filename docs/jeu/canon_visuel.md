@@ -21,7 +21,7 @@ Statuts :
 Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
 
 - **Le centre du grand dôme est la Flèche.** Elle porte le sommet, à la verticale de son pied.
-- **L'Arbre et son petit dôme sont au pied de la Flèche, à environ 300 m** (de l'ordre de trois diamètres du petit dôme). Le complexe de BIOSEEED les relie.
+- **L'Arbre et son petit dôme sont au pied de la Flèche, à environ 300 m** (de l'ordre de trois diamètres du petit dôme). Le complexe de BIOSEEED les relie. En caméra A', par convention de dessin, la Flèche est rapprochée (vers 125 m, au nord-nord-est) pour rester dans le cadre.
 - **Orientation fixe** (pour garder la même scène d'une planche à l'autre) :
   - la ferme regarde le sud ;
   - l'Arbre est à **l'est** de la maison ;
@@ -46,7 +46,7 @@ Une série vue de la même caméra se lit comme un accéléré : seul le temps c
 | Caméra | Lieu, point de vue | Époques | Référence de cadrage |
 |---|---|---|---|
 | **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, derrière elle. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2040 | la planche validée de 1950 (`ref_ferme_1950`) |
-| **A', la ferme, reculée** [validé le 2026-11-30] | même axe et même côté que A, mais **reculée** (de l'ordre de 300 m) pour que le petit dôme tienne en entier. Le petit dôme, posé sur l'horizon, occupe environ 40 % de la largeur du cadre, à droite du centre, sommet vers 60 % de la hauteur de l'image ; ciel au-dessus. Le bâtiment du labo, à la place de la maison, est à gauche du dôme ; un anneau bas du labo entoure sa base. L'Arbre est au centre du dôme, environ la moitié de sa hauteur. | 2050 → 2100 | maquette d'échelle à produire, puis la première 2050 conforme |
+| **A', la ferme, reculée** [validé le 2026-11-30] | même axe et même côté que A, mais **reculée** (de l'ordre de 300 m) pour que le petit dôme tienne en entier. Le petit dôme, posé sur l'horizon, occupe environ 40 % de la largeur du cadre, à droite du centre, sommet vers 60 % de la hauteur de l'image ; ciel au-dessus. Le bâtiment du labo, à la place de la maison, est à gauche du dôme ; un anneau bas du labo entoure sa base. L'Arbre est au centre du dôme, **0,55 à 0,6 de sa hauteur**, couronne large et basse (plus large que haute), tronc épais et court bien lisible au-dessus de l'anneau : on doit lire un chêne de 400 ans, pas un jeune arbre rond (demande du propriétaire, 2026-11-30). La Flèche, convention de dessin en A' : vers 0,85-0,9 de la largeur du cadre, bien à droite du dôme. | 2050 → 2100 | maquette d'échelle à produire, puis la première 2050 conforme |
 | **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; le petit dôme est un point clair à son pied. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
 | **C, depuis le bord** | du haut d'une arcologie près du bord du grand dôme, vers le centre. | 2100 → 2950 | `ref_dome` (validée) |
 | **D, le dehors** | au sol dans le désert, face au grand dôme. Seule vue où l'on voit sa silhouette entière. | 2100 → 2950 | à produire |
