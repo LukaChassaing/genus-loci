@@ -10,6 +10,20 @@ Mêmes conventions de marques que la v1 : **[à sourcer]** pour un fait réel ci
 
 Support de discussion illustré (chronologie, héros, embranchements, planches Midjourney) : artefact « Genus Loci : Seed Master », https://claude.ai/artifact/68jLGBAyLaNmRPLFcQ3C26 (privé).
 
+**Planches de référence validées par le propriétaire (2026-11-30)**, à donner en image prompt ou en `--sref` pour garder la cohérence (style, ferme, dôme, personnages) :
+
+| Sujet | URL Midjourney | Rôle |
+|---|---|---|
+| Style (champ au matin) | `https://cdn.midjourney.com/f6105580-7662-4a72-986c-419529c95021/0_3.png` | `--sref` de toutes les planches |
+| Le dôme et son envergure | `https://cdn.midjourney.com/edb5041b-ebb0-4e37-9752-4637aa142044/0_1.png` | `--sref` du présent, image prompt des vues du dôme |
+| La ferme et le chêne, vers 1950 | `https://cdn.midjourney.com/c5486023-ee92-4b93-8c8c-b4e1b3545905/0_2.png` | image prompt des scènes de la ferme (1650 à 2100) |
+| Line | `https://cdn.midjourney.com/02e7288e-fa90-4791-9938-1c382aac60f9/0_3.png` | image prompt de Line |
+| Carl | `https://cdn.midjourney.com/891305e8-52b1-4b40-abc6-772835a4f8df/0_1.png` | image prompt de Carl |
+| Le service de soins | `https://cdn.midjourney.com/bc84a5c0-f698-4229-9105-9924724f9081/0_1.png` | décor de Carl |
+| L'effacement (les mains) | `https://cdn.midjourney.com/5eef059d-fae7-4b0e-907d-2a8ddb8d87c0/0_3.png` | motif de l'effacement |
+
+Les autres planches de l'artefact ont été refaites le 2026-11-30 à partir de ces références et restent à valider.
+
 ---
 
 ## 1. Pitch
