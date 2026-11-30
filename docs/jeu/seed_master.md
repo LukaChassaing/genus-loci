@@ -190,7 +190,7 @@ Une raison « rationnelle » au retour dans le passé, sur le modèle de l'Animu
 
 - **Pourquoi BIOSEEED a gardé l'Arbre.** Vers 2100, tout ce qui entrait dans l'Arche était séquencé. Le génome du chêne contenait des **loci sans équivalent** dans aucune autre espèce connue. On l'a jugé unique, on l'a épargné, et on a bâti un laboratoire autour de lui. S'y ajoute la vraie science : ses cernes sont une archive de climat (dendroclimatologie), et MASTER s'est calibré dessus.
 - **Ce que font ces loci** [fantaisie assumée] : ils font du bois une archive qui garde, en plus du climat, l'empreinte de ceux qui ont vécu près de l'Arbre.
-- **Le lecteur** [proposition] : l'appareil de *Genus Loci* lit cette mémoire à partir d'une **carotte de sondage**, prélevée avec une tarière de Pressler, l'outil réel des dendrologues qui extrait un cylindre de bois sans abattre l'arbre **[à sourcer]**. Il exige une **compatibilité génétique** : il ne se synchronise qu'avec un descendant des ancêtres qui ont vécu près de l'Arbre. C'est pour ça que seule la lignée peut descendre.
+- **Le Mementus** (nom validé le 2026-11-30 ; ex-« lecteur ») : l'appareil du programme *Genus Loci* lit cette mémoire à partir d'une **carotte de sondage**, prélevée avec une tarière de Pressler, l'outil réel des dendrologues qui extrait un cylindre de bois sans abattre l'arbre **[à sourcer]**. Il exige une **compatibilité génétique** : il ne se synchronise qu'avec un descendant des ancêtres qui ont vécu près de l'Arbre. C'est pour ça que seule la lignée peut descendre.
 - **Pour lire le bois, il faut y écrire** [proposition] : chaque lecture échange une part de la mémoire du lecteur contre celle du bois. C'est la version technique de « la mémoire contre la mémoire » (§4.4). Les souvenirs plantés chez les ancêtres sont cette écriture, et c'est elle qui permet d'agir sur le passé au lieu de seulement le revoir. L'effacement en est la conséquence physique.
 - **Pourquoi le labo a été abandonné** [proposition] : les premiers sujets de test se sont effacés ; le programme a été arrêté et le labo scellé. Les héros trouvent dans les archives les dossiers de ceux qui ont disparu avant eux (piste pour la voix, §8).
 - **Le premier contact reste un concours de circonstances** (§4.2) : en s'adossant au tronc, le héros a une vision brève et involontaire ; la compatibilité se manifeste avant qu'il ne comprenne quoi que ce soit.
@@ -307,7 +307,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 6. Le nom de la ferme de la lignée.
 7. L'ordre de naissance de Carl et Line.
 8. Le lieu de base du joueur dans le présent (Jardin des Oubliées autour de l'Arbre ?).
-9. Vérification juridique du nom BIOSEEED avant la sortie.
+9. Vérification juridique des noms BIOSEEED et Mementus avant la sortie.
 10. Peintures du présent : une série sert de support de discussion (artefact du 2026-11-30) ; les peintures définitives viendront une fois la conception stabilisée. Ne pas graver BIOSEEED dans un logo avant la vérification juridique.
 
 ---
@@ -384,3 +384,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - ***Genus Loci* devient le nom du programme de BIOSEEED pour descendre et remonter.**
 - L'étude de l'Arbre dans le terminal vient **plus tard dans l'histoire**.
 - **Linnéa devient Line** : plus simple à prononcer, et le clin d'œil à Linné reste.
+- **Le Mementus** désigne l'appareil du programme *Genus Loci* (sur le modèle de l'Animus d'*Assassin's Creed*).
