@@ -14,17 +14,17 @@ Support de discussion illustré (chronologie, héros, embranchements, planches M
 
 ## 1. Pitch
 
-> Vers 2100, pour sauver la dernière région fertile d'un monde devenu désert, l'Alliance BIOSEEED l'a couverte d'un dôme immense. Ça devait durer une génération. Huit siècles et demi plus tard, le dôme est tout ce qui reste de vivant. Puis le cœur de MASTER prend feu, la tour qui portait le sommet s'effondre, et du sable se met à tomber du centre du ciel. Les serres meurent en quelques semaines. Une technicienne des serres et son frère, soignant sans remèdes, cherchent une réserve de semences dans un laboratoire abandonné de BIOSEEED. Ils n'y trouvent que des graines mortes et un chêne de treize siècles, le dernier arbre. En le touchant, ils découvrent un don, *Genus Loci* : descendre dans la mémoire de leurs aïeux par le bois. Chaque graine qu'ils ramènent du passé, ils la paient d'une part d'eux-mêmes qu'ils y laissent, jusqu'à s'effacer.
+> Vers 2100, pour sauver la dernière région fertile d'un monde devenu désert, l'Alliance BIOSEEED l'a couverte d'un dôme immense. Ça devait durer une génération. Huit siècles et demi plus tard, le dôme est tout ce qui reste de vivant. Puis le cœur de MASTER prend feu, la tour qui portait le sommet s'effondre, et du sable se met à tomber du centre du ciel. Les serres meurent en quelques semaines. Une technicienne des serres et son frère, soignant sans remèdes, cherchent une réserve de semences dans un laboratoire abandonné de BIOSEEED. Ils n'y trouvent que des graines mortes et un chêne de treize siècles, le dernier arbre. En le touchant, ils découvrent qu'ils peuvent descendre dans la mémoire de leurs ancêtres par le bois : c'est ce que cherchait *Genus Loci*, le programme abandonné de BIOSEEED. Chaque graine qu'ils ramènent du passé, ils la paient d'une part d'eux-mêmes qu'ils y laissent, jusqu'à s'effacer.
 
 ### Le titre
 - **BIOSEEED MASTER** se prononce comme *biocide master*. Le monde de l'an 3000 n'entend pas le jeu de mots ; le joueur l'entend dès le début.
-- ***Genus Loci* est le nom du don** (décision du 2026-11-30). Il se lit à trois niveaux :
+- ***Genus Loci* est le nom du programme de BIOSEEED pour descendre dans le passé et en revenir** (décision du 2026-11-30, qui remplace « le nom du don »). Il se lit à trois niveaux :
   - *genus*, la lignée, et aussi le « genre » des botanistes ;
   - *loci*, les lieux, et aussi, en génétique, les emplacements des gènes sur le chromosome ;
   - l'écho de *genius loci*, l'esprit du lieu.
 
-  Le don lit la lignée inscrite dans les lieux et dans les gènes.
-- **Le titre oppose deux façons de connaître** : MASTER mesure, *Genus Loci* se souvient. On simule avec l'un, on paie avec l'autre (§5.1).
+  Le programme lit la lignée inscrite dans un lieu (l'Arbre) et dans des gènes (ses loci anormaux, §4.5).
+- **Le titre oppose deux programmes de BIOSEEED** : MASTER mesure, *Genus Loci* se souvient. On simule avec l'un, on paie avec l'autre (§5.1).
 
 ### La thèse
 **Ce que l'optimisation a jugé « sans intérêt » était ce qui faisait tenir le vivant** : la diversité des lignées, les haies, les insectes, les plantes médicinales et parfumées, les gestes des paysans. Le monde est mort de son uniformité ; l'Arche qui l'a sauvé a recommencé la même erreur en vase clos pendant huit siècles et demi. Le jeu le fait vivre au joueur, et la simulation le juge : rien n'y est affirmé que le moteur ne puisse montrer.
@@ -50,14 +50,14 @@ Le jeu garde notre calendrier (décision du propriétaire), mais le monde reste 
 |---|---|
 | vers 1650 | Un gland germe sur une ferme de la lignée des héros : **l'Arbre**. |
 | 1850-1950 | La diversité des cultures est à son plus haut : chaque vallée a ses blés, ses poiriers, ses haricots ; chaque ferme garde ses graines. Environ 75 % de la diversité génétique des cultures aurait été perdue au XXe siècle **[à sourcer : FAO]**. |
-| 2000-2080 | Grande consolidation : semenciers, chimistes, laboratoires pharmaceutiques et distributeurs fusionnent au nom de la démographie et de la sécurité alimentaire. Naissance de l'**Alliance BIOSEEED**, **fondée par un aïeul des héros**, et de son système **MASTER**. Concentration réelle du marché des semences **[à sourcer]** ; aucune entreprise réelle n'est nommée dans le jeu. |
+| 2000-2080 | Grande consolidation : semenciers, chimistes, laboratoires pharmaceutiques et distributeurs fusionnent au nom de la démographie et de la sécurité alimentaire. Naissance de l'**Alliance BIOSEEED**, **fondée par un ancêtre des héros**, et de son système **MASTER**. Concentration réelle du marché des semences **[à sourcer]** ; aucune entreprise réelle n'est nommée dans le jeu. |
 | 2060-2100 | **La catastrophe** : le climat se dérègle, les terres se dessèchent une à une, l'agriculture s'effondre, puis viennent les famines et les guerres. Le monde devient un désert [nom de la catastrophe : ouvert, sur le modèle du double nom de la Grande Faim]. |
 | vers 2100 | **L'Arche** : BIOSEEED couvre d'un dôme la dernière région fertile, pour la protéger le temps que le climat se rétablisse. Le fondateur décide **ce qui entre** (lignées, plantes, insectes) **et qui entre**. Le climat ne s'est jamais rétabli. |
 | 2100-2920 | **L'âge du dôme** : arcologies, serres géantes, champs sans fin sous un ciel piloté par MASTER. Chaque mètre carré doit nourrir un nombre fixe de gens. Les derniers jardins, les dernières haies et les dernières réserves de semences hors de BIOSEEED disparaissent ; les mots du vivant se perdent (§2.8). |
 | à partir de 2920 environ | **La DRS** : les rendements baissent lentement, c'est l'usure d'un monde clos. On en parle en pourcentages, et ça ne fait pas encore peur. |
 | vers 2950 | **La brèche** (§2.10) : le cœur de MASTER prend feu, la Flèche s'effondre, le sommet du dôme se déchire. Les serres meurent en quelques semaines : **la Grande Faim**. Début du jeu. |
 
-Une trentaine de générations séparent le fondateur des héros : il est devenu un mythe, une statue et un nom sur des façades. [proposition] Les héros ne savent pas qu'il est leur aïeul, et l'apprendre est une révélation du récit.
+Une trentaine de générations séparent le fondateur des héros : il est devenu un mythe, une statue et un nom sur des façades. [proposition] Les héros ne savent pas qu'il est leur ancêtre, et l'apprendre est une révélation du récit.
 
 ### 2.2 L'Alliance BIOSEEED
 - **Sigle** : **BIO**logical **S**ystems for **E**fficient, **E**quitable and **E**nduring **D**evelopment. Devise en français : **« Efficience, Équité, Éternité »**, gravée partout.
@@ -65,7 +65,7 @@ Une trentaine de générations séparent le fondateur des héros : il est devenu
 - **Monopole** : nourriture **et** médicaments. Sa chute coupe les deux.
 - **MASTER** : le système, l'IA qui a conseillé l'humanité puis piloté le dôme (climat, cultures, rations). **Son biais** : il a appris sur des archives qui ne gardaient que les gagnants (rendements, lignées d'élite, champs mesurés). Les savoirs qui ne s'écrivaient pas (haies, variétés locales, graines gardées, taille, mélanges) n'y figuraient pas. C'est un biais du survivant : MASTER a optimisé un monde dont il ne voyait que la moitié.
 - **Le coupable est la métrique, pas l'outil** : MASTER simulait juste, mais il ne cherchait que le rendement. Les héros se servent du même moteur avec un autre objectif (§5.1).
-- **La clé de la boucle temporelle** : si les aïeux gardent, notent et transmettent autre chose, MASTER apprend autre chose, d'autres lignées entrent sous le dôme, et tout le présent change.
+- **La clé de la boucle temporelle** : si les ancêtres gardent, notent et transmettent autre chose, MASTER apprend autre chose, d'autres lignées entrent sous le dôme, et tout le présent change.
 - **Juridique** : « Bioseed » est le nom d'un semencier réel (Inde, groupe DCM Shriram) et une marque déposée aux États-Unis. L'orthographe à trois E et le sigle propre au jeu nous en distinguent ; à faire vérifier par un spécialiste des marques avant la sortie commerciale.
 
 ### 2.3 Le Calibre
@@ -147,10 +147,10 @@ Rejetés : pour Linnéa, calibreuse en station (trier des légumes n'est plus un
 
 ---
 
-## 4. Le don : *Genus Loci*
+## 4. Le don et le programme *Genus Loci*
 
 ### 4.1 Ce qu'il est
-Le héros peut **descendre dans la mémoire de ses aïeux par le bois** : en touchant un bois qui a des cernes, il vit l'année que ces cernes ont gardée, dans la vie d'un aïeul présent ce jour-là. Il y est présent, il parle, il peut convaincre et agir avec les gens. C'est un **don**, fantastique, réservé à la lignée.
+Le héros peut **descendre dans la mémoire de ses ancêtres par le bois** : en touchant un bois qui a des cernes, il vit l'année que ces cernes ont gardée, dans la vie d'un ancêtre présent ce jour-là. Il y est présent, il parle, il peut convaincre et agir avec les gens. Le « don » est une **compatibilité héritée** : seule la lignée peut se synchroniser avec la mémoire de l'Arbre. Le programme *Genus Loci* de BIOSEEED en est l'explication technique (§4.5).
 
 ### 4.2 La découverte : par l'Arbre [proposition, remplace la bêche et l'écharde]
 La version précédente (une bêche de contrebande et une écharde) a été jugée trop alambiquée. Le don est lié à l'Arbre et se découvre par concours de circonstances.
@@ -178,12 +178,23 @@ La version précédente (une bêche de contrebande et une écharde) a été jug�
 **Le vrai arc est « la mémoire contre la mémoire » : ce que tu ramènes du passé, tu le paies de ce que tu y laisses.**
 
 1. **L'effacement.** À chaque descente, le héros laisse dans le passé un souvenir et une part de sa substance. Son corps devient progressivement éthéré, en filigrane, fantomatique : d'abord le bout des doigts, puis les mains, enfin le visage. Jusqu'à disparaître complètement si l'on va au bout. Les souvenirs cédés ne reviennent jamais.
-2. [proposition] **Les souvenirs sont plantés, pas détruits.** Le souvenir cédé est laissé à un aïeul. Exemple : le héros cède la berceuse de sa mère ; au retour, elle est devenue une tradition de la famille, transmise depuis trois siècles. Il l'entend dans le présent sans savoir que c'était la sienne ; le joueur, lui, le sait.
-3. [proposition] **Une jauge à double sens** : plus le héros s'efface au présent, plus il est solide dans le passé. Au présent, on le remarque de moins en moins et les capteurs ne le voient plus (un coût, et un atout pour se faufiler). Dans le passé, les aïeux le voient et l'entendent de mieux en mieux.
-4. **Le paradoxe de lignée.** Chaque aïeul est un maillon de la naissance du héros. Les actes des aïeux, changés par ses conseils, peuvent défaire les hasards qui l'ont fait naître. À chaque retour : un portrait qui change, un parent qui n'a jamais existé, un nom qui disparaît des registres. Le frère ou la sœur qu'on ne joue pas est le premier touché. [proposition] L'effacement peut se lire de deux façons, le prix du don ou le paradoxe qui commence ; le jeu ne tranche pas.
+2. [proposition] **Les souvenirs sont plantés, pas détruits.** Le souvenir cédé est laissé à un ancêtre. Exemple : le héros cède la berceuse de sa mère ; au retour, elle est devenue une tradition de la famille, transmise depuis trois siècles. Il l'entend dans le présent sans savoir que c'était la sienne ; le joueur, lui, le sait.
+3. [proposition] **Une jauge à double sens** : plus le héros s'efface au présent, plus il est solide dans le passé. Au présent, on le remarque de moins en moins et les capteurs ne le voient plus (un coût, et un atout pour se faufiler). Dans le passé, les ancêtres le voient et l'entendent de mieux en mieux.
+4. **Le paradoxe de lignée.** Chaque ancêtre est un maillon de la naissance du héros. Les actes des ancêtres, changés par ses conseils, peuvent défaire les hasards qui l'ont fait naître. À chaque retour : un portrait qui change, un parent qui n'a jamais existé, un nom qui disparaît des registres. Le frère ou la sœur qu'on ne joue pas est le premier touché. [proposition] L'effacement peut se lire de deux façons, le prix du don ou le paradoxe qui commence ; le jeu ne tranche pas.
 - **Règle de jouabilité** : aucun de ces coûts ne fait perdre la partie ; le joueur paie en conséquences de récit, choisies et visibles. Les grands gestes coûtent beaucoup, les gestes simples peu.
 
 Abandonnés : les marques d'écorce, la honte et la chute de calibre comme coût du don.
+
+### 4.5 L'explication technique : le programme *Genus Loci* (validé le 2026-11-30)
+Une raison « rationnelle » au retour dans le passé, sur le modèle de l'Animus d'*Assassin's Creed* (une machine qui fait revivre la mémoire d'ancêtres). Chez nous, la mémoire est dans le bois, et des gènes l'expliquent. C'est la part de fantaisie assumée du jeu ; tout le reste de la génétique reste sourcé.
+
+- **Pourquoi BIOSEEED a gardé l'Arbre.** Vers 2100, tout ce qui entrait dans l'Arche était séquencé. Le génome du chêne contenait des **loci sans équivalent** dans aucune autre espèce connue. On l'a jugé unique, on l'a épargné, et on a bâti un laboratoire autour de lui. S'y ajoute la vraie science : ses cernes sont une archive de climat (dendroclimatologie), et MASTER s'est calibré dessus.
+- **Ce que font ces loci** [fantaisie assumée] : ils font du bois une archive qui garde, en plus du climat, l'empreinte de ceux qui ont vécu près de l'Arbre.
+- **Le lecteur** [proposition] : l'appareil de *Genus Loci* lit cette mémoire à partir d'une **carotte de sondage**, prélevée avec une tarière de Pressler, l'outil réel des dendrologues qui extrait un cylindre de bois sans abattre l'arbre **[à sourcer]**. Il exige une **compatibilité génétique** : il ne se synchronise qu'avec un descendant des ancêtres qui ont vécu près de l'Arbre. C'est pour ça que seule la lignée peut descendre.
+- **Pour lire le bois, il faut y écrire** [proposition] : chaque lecture échange une part de la mémoire du lecteur contre celle du bois. C'est la version technique de « la mémoire contre la mémoire » (§4.4). Les souvenirs plantés chez les ancêtres sont cette écriture, et c'est elle qui permet d'agir sur le passé au lieu de seulement le revoir. L'effacement en est la conséquence physique.
+- **Pourquoi le labo a été abandonné** [proposition] : les premiers sujets de test se sont effacés ; le programme a été arrêté et le labo scellé. Les héros trouvent dans les archives les dossiers de ceux qui ont disparu avant eux (piste pour la voix, §8).
+- **Le premier contact reste un concours de circonstances** (§4.2) : en s'adossant au tronc, le héros a une vision brève et involontaire ; la compatibilité se manifeste avant qu'il ne comprenne quoi que ce soit.
+- **L'étude de l'Arbre vient plus tard dans l'histoire** (décision du propriétaire) [ouvert : quand et comment]. Le héros charge une carotte de l'Arbre dans le terminal : le génome du chêne s'affiche, et ses loci anormaux **n'ont pas l'apparence des autres** (sans nom, instables, d'une autre couleur que ceux de MASTER). Chaque locus décodé ouvre quelque chose [proposition] : des cernes plus anciens, donc des époques plus lointaines ; une meilleure maîtrise des descentes ; un coût plus faible.
 
 ---
 
@@ -192,7 +203,7 @@ Abandonnés : les marques d'écorce, la honte et la chute de calibre comme coût
 ### 5.1 La boucle
 1. **Présent** (point & click peint) : explorer, enquêter, survivre à la faim, sous le sablier.
 2. **Simuler, dans la console de MASTER** [proposition, idée du propriétaire] : avant de descendre, le héros teste son conseil dans MASTER. Il sème, accélère le temps, regarde pousser sur cinquante ans. Les vues du simulateur (planches, banc, croissance accélérée) sont la console de MASTER : la machine qui a fait le monde clos sert à le réparer. Simuler ne coûte rien, mais MASTER a des **angles morts** : ce qui a été oublié, il ne peut pas le prévoir (§5.3). Il affiche désormais ce qu'il ignore, comme les « Écarts connus » de notre moteur.
-3. **Descente** : vivre un moment de la vie d'un aïeul (dialogues, choix, persuasion), puis jouer les gestes en 3D sur la vraie plante simulée. Descendre coûte (§4.4) : on a le choix entre se fier au modèle gratuit et payer pour le vrai.
+3. **Descente** : vivre un moment de la vie d'un ancêtre (dialogues, choix, persuasion), puis jouer les gestes en 3D sur la vraie plante simulée. Descendre coûte (§4.4) : on a le choix entre se fier au modèle gratuit et payer pour le vrai.
 4. **Rejeu** : le moteur fait passer les décennies, sans tricherie. Mêmes gestes, même monde.
 5. **Retour** : le présent est changé (lignées entrées sous le dôme, graines, ce que MASTER a appris, factions, famille). **Le passé nourrit littéralement le présent** : la faim baisse ou monte selon ce qu'on y a fait.
 
@@ -203,7 +214,7 @@ Abandonnés : les marques d'écorce, la honte et la chute de calibre comme coût
 ### 5.2 Convaincre : trois axes, simples
 - **Raison** et **Cœur** sont innés ; **la Main s'apprend**.
 - Trois crans par axe : faible, moyen, fort.
-- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Linnéa sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste auprès d'un aïeul.
+- **La Main part faible pour les deux héros** : personne en l'an 3000 ne sait tenir un outil de culture. Linnéa sait réparer une machine, pas tenir une bêche. La Main monte quand on apprend un geste auprès d'un ancêtre.
 - **Céder un souvenir fait descendre Raison ou Cœur d'un cran**, selon le souvenir.
 - **Chaque époque croit à une façon de convaincre** : un paysan regarde si tu sais tenir l'outil (Main), un fondateur d'entreprise n'écoute que les données (Raison). Le choix du héros rend certaines époques plus faciles que d'autres.
 - [proposition] **L'effacement joue aussi** : plus le héros s'efface, mieux il est entendu dans le passé et moins il l'est au présent.
@@ -224,7 +235,7 @@ Les plantes jugées « sans intérêt » par BIOSEEED, et laissées hors du dôm
 
 **Le double sens** : le héros paie le monde en couleur avec ses souvenirs. Voir refleurir autour de l'Arbre un rosier qu'on ne se rappelle plus avoir aimé est un piètre échange. Les parfumées sont la seule façon de garder ce qui compte le plus.
 
-Rejeté : les « souvenirs greffés » des aïeux à la place des siens (idée du porte-greffe).
+Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idée du porte-greffe).
 
 ### 5.4 Répartition des arcs du simulateur
 
@@ -235,21 +246,27 @@ Rejeté : les « souvenirs greffés » des aïeux à la place des siens (idée d
 | Fleurs | les Oubliées : quêtes annexes, couleurs du futur, résilience |
 | Serre (plus tard) | les exotiques [à repenser : le dehors étant mort, elles ne peuvent venir que du passé] |
 
+### 5.5 Le terminal de MASTER et les gènes (validé le 2026-11-30)
+- **Des manipulations « à l'ancienne »** sur un terminal de ce qui reste de MASTER : vieux, en ligne de commande, lent. Linnéa sait s'en servir.
+- **La plante « parfaite »** : le terminal contient les lignées d'élite sélectionnées par MASTER. Le joueur y bouge un gène et le simulateur fait pousser la plante : les fleurs d'un fruitier passent du blanc au rose, par exemple. C'est la mécanique d'étude des gènes, et le tutoriel du terminal.
+- [proposition] **Une seule version par locus** : sur chaque locus, la lignée de MASTER n'a qu'une version du gène ; les autres s'affichent grisées, « perdues ». Elles n'existent plus que dans le passé, et les graines ramenées des descentes les débloquent. La quête devient concrète : retrouver des versions de gènes, puis les tester dans le terminal.
+- **Rigueur** : le moteur porte des **traits** (blocs des génomes `data/species/*.ron`, dont la couleur des fleurs) ; l'interface n'affiche le nom d'un vrai gène que s'il est sourcé (par exemple MYB10 pour la couleur rouge chez le pommier **[à sourcer]**). Seuls les loci anormaux de l'Arbre sont de la fantaisie, et ils sont présentés différemment (§4.5).
+
 ---
 
 ## 6. Structure
 
 - **Un seul jeu complet**, en plusieurs chapitres [ouvert : combien]. Équipe : le propriétaire et Claude ; pas de contrainte de temps.
-- **Un chapitre = un aïeul et un point de bascule.** [proposition] Sept chapitres :
+- **Un chapitre = un ancêtre et un point de bascule.** [proposition] Sept chapitres :
 
-| Chapitre | Époque | Aïeul·e | Point de bascule |
+| Chapitre | Époque | Ancêtre | Point de bascule |
 |---|---|---|---|
 | I | vers 1870 | la semeuse (Perrine de la v1, transposée) | diversité maximale : quelles graines garder, et comment |
 | II | vers 1950 | un descendant | hybrides et engrais |
 | III | vers 2040 | une agronome de la famille | la ferme passe à la famille du futur fondateur |
 | IV | vers 2100 | **le fondateur de BIOSEEED** | **l'Arche** : ce qui entre sous le dôme (lignées, plantes, insectes) et qui entre. Le vrai point de bascule du jeu, son cœur moral. |
-| V | vers 2250 | un aïeul de l'âge du dôme | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
-| VI | vers 2600 | un aïeul de l'âge du dôme | la dernière réserve de semences hors de BIOSEEED est détruite [ouvert] |
+| V | vers 2250 | un ancêtre de l'âge du dôme | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
+| VI | vers 2600 | un ancêtre de l'âge du dôme | la dernière réserve de semences hors de BIOSEEED est détruite [ouvert] |
 | VII | vers 2950 | le héros | le présent, sous le sablier |
 
 - **Réutilisation de la tranche v1** : le bocage, la tempête, Perrine, la serpe et la rondelle comme carte des chapitres deviennent le matériau du chapitre I, sans nom de lieu réel. La date passe de 1801 à la période de diversité maximale [ouvert].
@@ -270,10 +287,10 @@ Rejeté : les « souvenirs greffés » des aïeux à la place des siens (idée d
 
 ## 8. *Genus Loci* et les fins [à creuser avec soin]
 
-**Tranché** : *Genus Loci* est le don (§1, §4). Ce n'est plus une entité à part.
+**Tranché** : *Genus Loci* est le programme de BIOSEEED pour descendre et remonter (§1, §4.5). Ce n'est plus une entité à part.
 
 Le propriétaire veut consacrer une discussion à part au reste : « c'est un bon morceau à ne pas rater ». Questions à trancher :
-- **Le don a-t-il une voix ?** La voix qui ne dit que ce que le bois sait (v1, §1, point 4) peut être celle du don ; elle choisit ce qu'elle dit. [proposition] Les héros ne sont peut-être pas les premiers : des aïeux auraient eu le don et se seraient effacés dans le bois, et la voix serait la leur.
+- **Le don a-t-il une voix ?** La voix qui ne dit que ce que le bois sait (v1, §1, point 4) peut être celle du don ; elle choisit ce qu'elle dit. [proposition] Les héros ne sont peut-être pas les premiers : des ancêtres auraient eu le don et se seraient effacés dans le bois, et la voix serait la leur.
 - **Ce que le don veut**, s'il veut quelque chose : se souvenir, être transmis, s'éteindre ?
 - **Le couple MASTER et *Genus Loci*** : l'un mesure, l'autre se souvient. Les fins peuvent jouer sur leur rapport.
 - **Les fins**, toutes jugées par la simulation. Pistes évoquées : redémarrer MASTER nourri des savoirs retrouvés, le laisser mort et rendre le savoir aux gens, le transformer en gardien de la diversité ; pour le héros, exister encore ou s'effacer dans un monde guéri. [proposition] Un héros entièrement effacé ne meurt pas : il rejoint la voix du don, dans l'Arbre.
@@ -314,6 +331,8 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 | Clone de *Quercus palmeri* estimé à plus de 13 000 ans (May et al., 2009) | §4.3 |
 | La dendroclimatologie reconstruit le climat à partir des cernes | §4.3 |
 | Lien entre odorat et mémoire | §5.3 |
+| Tarière de Pressler (carotte de sondage sans abattre l'arbre) | §4.5 |
+| Gènes de la couleur des fleurs et des fruits (MYB10 chez le pommier) | §5.5 |
 | Sauges mellifères ; *Salvia* de *salvare* ; sirop de cynorrhodon au Royaume-Uni pendant la Seconde Guerre mondiale | §5.3 |
 | L'arrachage des haies favorise l'érosion | §5.3 |
 | Précédents réels de vulnérabilité par uniformité : famine irlandaise, banane Gros Michel, helminthosporiose du maïs en 1970 | §1 (thèse) |
@@ -326,12 +345,12 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - Pas de lieux réels (Rennes, Bretagne) : un monde fictif, plus simple à vendre et plus ouvert.
 - Garder la descente dans le passé par les cernes, le paradoxe de boucle temporelle et la rencontre avec la semeuse ; l'enjeu « sauver un arbre du vent » est trop faible.
 - *Genus Loci : Seed Master* est le nom de l'ensemble (arbres, fruits, légumes, fleurs, tout scénario botanique) et le titre du jeu.
-- Le paradoxe personnel (l'aïeul·e) est validé ; le pouvoir de remonter le temps est un don du héros.
+- Le paradoxe personnel (l'ancêtre) est validé ; le pouvoir de remonter le temps est un don du héros.
 - Présent au XXVe siècle, futur proche de notre époque, utopie biomoderne au goût amer ; l'hyper-optimisation mène à une impasse génétique. (Remplacé le 2026-11-30 par le XXXe siècle.)
 - SEED MASTER : corporation, monopole agroalimentaire et pharmaceutique, labo, système et IA ; elle a « acheté le monde » par alliances, rachats et fusions, et l'a rasé en monocultures.
 - Le don ne peut pas servir tout de suite faute d'arbre ; la porte est un arbre de plusieurs siècles autour duquel un labo désaffecté a été bâti. (Revu le 2026-11-30 : le don se découvre à l'Arbre.)
 - « Alliance » et « MASTER » validés ; « le Silence » rejeté.
-- Le fondateur de l'Alliance est un aïeul du héros.
+- Le fondateur de l'Alliance est un ancêtre du héros.
 - Deux héros au choix, un homme et une femme, à personnalité et apparence fixes.
 - Révélation du don par contact avec du bois de chêne dans un monde de composites.
 - Les fleurs deviennent les plantes oubliées qui recolorent le futur.
@@ -339,7 +358,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 **2026-11-30**
 - Un frère et une sœur, pas de variante aîné/cadet selon le héros ; l'autre est directement touché par le paradoxe.
 - Acte I : une lutte viscérale contre la faim ; les factions en couche supplémentaire.
-- Coût du don : « la mémoire contre la mémoire » et le paradoxe de lignée par les actes des aïeux.
+- Coût du don : « la mémoire contre la mémoire » et le paradoxe de lignée par les actes des ancêtres.
 - Les Oubliées doivent avoir un vrai effet de jeu ; lore des mellifères (pollinisateurs disparus), médicinales (BIOSEEED faisait les médicaments), parfumées (trophées, mémoire, dégâts réduits).
 - Un seul jeu complet en plusieurs chapitres ; pas de contrainte de temps ; équipe de deux.
 - Double nom du mal : « Défaillance de rendement systémique (DRS) » et « la Grande Faim ».
@@ -349,7 +368,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - Nom de la corporation : BIOSEEED (« biocide master » avec MASTER), le triple E ayant un sens.
 - Prénoms : Carl et Linnéa.
 - Les passages dans le simulateur deviennent la console de MASTER (idée du propriétaire).
-- ***Genus Loci* est le don** ; la question de l'entité est résolue.
+- ***Genus Loci* est le don** ; la question de l'entité est résolue. (Remplacé le même jour : *Genus Loci* est le programme de BIOSEEED.)
 - La découverte par la bêche et l'écharde est abandonnée, jugée alambiquée : le don se découvre au contact de l'Arbre, dans le labo, par concours de circonstances, alors que le héros y cherche une autre solution.
 - Présent au **XXXe siècle** (vers 2950) : le XXVe siècle était trop proche pour un vrai mur (contre-exemple : *Idiocratie*). Notre calendrier est gardé.
 - Référence d'ambiance : *Le Drame de l'an 3000* (Aimé Blanc, 1946).
@@ -359,3 +378,8 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - Le dôme est très grand mais pas continental ; la brèche est **au centre**, un **accident venu de l'intérieur**, impossible à réparer si haut ; dehors, un **désert aride à l'air irrespirable** ; le seul vivant est sous le dôme. L'histoire commence avec la brèche et la panne du système, ce qui explique qu'il ne reste qu'un arbre.
 - Rejetés : la Rouille (maladie des plantes), MASTER qui ouvre lui-même le dôme, la pandémie, le dôme continental.
 - **L'effacement** remplace les marques d'écorce et la honte : le corps devient progressivement éthéré, en filigrane, fantomatique. Le vrai arc est « la mémoire contre la mémoire » : en ramenant du passé, on y laisse une part de soi, jusqu'à disparaître complètement.
+- Le terme « aïeul » est remplacé par **ancêtre** (« souche », « ascendant » et « porte-graine » écartés).
+- **Le terminal de MASTER** : des manipulations « à l'ancienne » pour étudier les gènes à partir d'une plante « parfaite » sélectionnée par MASTER (bouger un gène, voir les fleurs d'un fruitier devenir blanches ou roses).
+- **Une raison technique au retour dans le temps**, à la manière de l'Animus d'*Assassin's Creed* : des gènes de l'Arbre, uniques, expliquent qu'on l'ait gardé et que le retour soit possible ; ils apparaissent différemment des autres dans l'interface (un peu de fantaisie assumée).
+- ***Genus Loci* devient le nom du programme de BIOSEEED pour descendre et remonter.**
+- L'étude de l'Arbre dans le terminal vient **plus tard dans l'histoire**.
