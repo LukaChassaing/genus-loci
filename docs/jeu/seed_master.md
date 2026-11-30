@@ -110,6 +110,7 @@ Référence d'ambiance : *Le Drame de l'an 3000* d'Aimé Blanc (1946), où les m
 ### 2.9 Le dôme et le dehors (validé le 2026-11-30)
 - **Le dôme** couvre **la dernière région fertile** de la planète, un grand bassin : immense, mais pas un continent. Il culmine à plusieurs kilomètres au centre [ordre de grandeur à fixer]. On assume une démesure d'ingénierie, sans prétendre qu'on saurait le construire.
 - **La Flèche** : la tour centrale qui porte le sommet du dôme et abrite le cœur de MASTER.
+- **Image de référence** (choisie par le propriétaire le 2026-11-30 : « ce qui représente le mieux mon imaginaire du dôme et de son envergure ») : arcologies et champs sous une voûte hexagonale à peine visible, la Flèche au centre. Midjourney : `https://cdn.midjourney.com/edb5041b-ebb0-4e37-9752-4637aa142044/0_1.png`. Toutes les planches gardent le style peint de référence (`godot/art/recit/LISEZMOI.md`).
 - **Le dehors** : un **désert aride, battu par des tempêtes de poussière**, sous une chaleur mortelle. « Irrespirable » au sens de la poussière et de la chaleur, pas d'un air chimiquement empoisonné : rendre l'atmosphère de toute la planète chimiquement irrespirable ne serait pas crédible. Les tempêtes de poussière peuvent rendre l'air dangereux à respirer **[à sourcer]**.
 - **Le seul vivant connu est sous le dôme.** Règle absolue, sans mystère sur l'extérieur : le mur est plus net, l'enjeu maximal.
 
