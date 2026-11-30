@@ -324,4 +324,5 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - La découverte par la bêche et l'écharde est abandonnée, jugée alambiquée : le don se découvre au contact de l'Arbre, dans le labo, par concours de circonstances, alors que le héros y cherche une autre solution.
 - Présent au **XXXe siècle** (vers 2950) : le XXVe siècle était trop proche pour un vrai mur (contre-exemple : *Idiocratie*). Notre calendrier est gardé.
 - Référence d'ambiance : *Le Drame de l'an 3000* (Aimé Blanc, 1946).
+- Nom de la corporation confirmé : **BIOSEEED** ; les graphies BIO-SE3D et BIOSE³D ont été envisagées et écartées.
 - Métiers : **Linnéa, technicienne des serres scellées** ; **Carl, soignant** dans un service de la Grande Faim. Trier des légumes n'est plus un métier humain en l'an 3000.
