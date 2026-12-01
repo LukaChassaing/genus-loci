@@ -22,15 +22,17 @@ La couleur dit l'époque, **progressivement** : le passé lointain est chaud et 
 
 Repères mesurés (convention de dessin, pas un fait) avec `godot/art/recit/v2/outils/etalonne.py` : chaleur = moyenne R − moyenne B ; contraste = écart des luminances entre 5 % et 95 % ; saturation moyenne (TSV).
 
-| Époque | Planche | Chaleur | Contraste | Saturation |
-|---|---|---|---|---|
-| 1650 | `ref_gland_1650` | ~41 | ~177 | ~0,46 |
-| 1870 | `ref_ferme_1870` | ~56 | ~138 | ~0,47 |
-| 1950 | `ref_ferme_1950` (étalonnée) | ~49 | ~147 | ~0,47 |
-| 2040 | `ref_ferme_2040` (étalonnée) | ~38 | ~153 | ~0,42 |
-| 2050 | `ref_chantier_2050` | ~24 | ~145 | ~0,28 |
+| Époque | Planche | Chaleur (image) | Contraste | Saturation | Chaleur du sol (quart bas) |
+|---|---|---|---|---|---|
+| 1650 | `ref_gland_1650` | ~41 | ~177 | ~0,46 | ~62 (cadrage serré, sol sombre : hors série) |
+| 1870 | `ref_ferme_1870` | ~56 | ~138 | ~0,47 | ~128 |
+| 1950 | `ref_ferme_1950` (étalonnée) | ~49 | ~148 | ~0,47 | ~117 |
+| 2040 | `ref_ferme_2040` (ciel pâli) | ~10 | ~142 | ~0,39 | ~85 |
+| 2050 | `ref_chantier_2050` | ~24 | ~145 | ~0,28 | ~73 |
 | 2100 → 2920 | sous le dôme | plus froid encore, blanc arcologique [ouvert : valeurs à fixer sur les premières planches] | | |
 
+- **La chaleur se juge d'abord sur le sol** (quart bas de l'image) : sur l'image entière, elle dépend de la part de ciel bleu (la 2040, à grand ciel, mesure ~10 sur l'image mais ~85 au sol, bien entre 1950 et 2050). Le sol doit refroidir d'une époque à l'autre ; l'image entière sert de contrôle secondaire.
+- Un ciel trop saturé (bleu électrique) se corrige en local sur le ciel seul (masque bleu dominant), sans toucher au sol.
 - Une planche refaite par retouche successive dérive vers le jaune (essai du 2026-12-01 : 1950 et 2040 étaient montées à ~60 de chaleur) ; on la mesure et, si besoin, on l'étalonne en local avec `etalonne.py <source> <sortie> <chaleur> <contraste> <saturation>` : seules les couleurs changent, le dessin reste.
 
 ## 2. Le plan du site, vu de dessus [validé le 2026-11-30]
