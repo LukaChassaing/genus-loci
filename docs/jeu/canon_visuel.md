@@ -84,7 +84,7 @@ Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. A
 | 1650 | gland | — | — | plantule | — |
 | 1870 | 220 ans | ~1,3 m | ~0,75 | ~30 m | ~3 (`ref_ferme_1870`, mesuré : ~500 px contre ~165 px) |
 | 1950 | 300 ans | ~1,6 m | ~0,9 | ~30 m | ~3,2 (`ref_ferme_1950`, refaite le 2026-12-01, mesuré : ~535 px contre ~165 px ; tronc ~+28 % sur 1870) |
-| 2040-2050 | 390-400 ans | ~1,9 m | ~1,1 | ~30 m | ~3 (puis Arbre / bâtiment du labo ~3). `ref_ferme_2040` : rapport ~3,3, mais **tronc trop épais** (~+55 % sur 1950 au lieu de ~+19 %), écart à corriger |
+| 2040-2050 | 390-400 ans | ~1,9 m | ~1,1 | ~30 m | ~3 (puis Arbre / bâtiment du labo ~3). `ref_ferme_2040` : rapport ~3,3, tronc ~+15 % sur 1950 (retouché le 2026-12-01 ; la première version faisait ~+55 %) |
 | 2100 | 450 ans | ~2,0 m | ~1,2 | ~30 m | — |
 | 2250 | 600 ans | ~2,4 m | ~1,4 | ~28 m | — |
 | 2600 | 950 ans | ~3 m | ~1,7 | ~25 m | — |
