@@ -205,7 +205,7 @@ La main sur le tronc est abandonnée. **C'est par un fabuleux hasard que Line re
   1. le trajet vers le centre, à travers le dôme qui s'ensable ;
   2. le parcours des ruines du centre de contrôle, dans le socle de la Flèche, écrasé par les décombres du sommet puis ravagé par l'incendie (§2.10) ;
   3. l'accès au cœur de la Flèche : le petit dôme et le vieux labo, au centre du centre ;
-  4. les recherches : le savoir espéré n'est plus là, et les réserves de graines ont été détruites par les décombres puis l'incendie ;
+  4. les recherches : le savoir espéré n'est plus là, et les réserves de graines ont été détruites par les décombres puis l'incendie. Le terminal de la réserve est mort, écran fendu ; seul le vieux terminal du labo, au cœur, marche encore (référence : `references/ref_reserve.jpg`) ;
   5. le désespoir ;
   6. l'activation du système, par le fabuleux hasard ci-dessous.
 - **Pourquoi la machine marche encore** : le labo, bâti vers 2050, est plus ancien que la Flèche et a gardé sa propre alimentation de secours. Il ne dépendait pas de l'énergie de la Flèche, et le petit dôme l'a protégé des décombres.
@@ -445,3 +445,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **L'Arbre intact et le cœur (2026-12-01)** : l'Arbre reste toujours intact, quelle que soit l'époque (abandonnés : le tronc creux, la couronne cassée et réitérée). Le propriétaire a fourni la référence du cœur (`ref_coeur.jpg`) : petit dôme à résille hexagonale sur un anneau bas de galeries, plan d'eau, oculus au sommet ; le puits est validé ; le ciel projeté sur les alvéoles est proposé.
 - **La découverte en image (2026-12-01)** : référence `ref_decouverte.jpg`, le cœur en 2950 sous le jour et le sable, même cadrage que `ref_coeur`. Ouvert : oculus ouvert ou vitré.
 - **L'oculus vitré (2026-12-01)** : le sable glisse sur le verre et s'amasse autour du petit dôme ; l'Arbre reste intact sous une cloche qui s'ensevelit, et la lumière baisse à mesure que le sable monte. Écarté : l'oculus ouvert, avec un filet de sable sur le tertre.
+- **La réserve détruite en image (2026-12-01)** : référence `ref_reserve.jpg` (caméra F) : graines carbonisées, sable, cendres froides, terminal mort. Une première version, photographique, avec texte, emblème et feu encore actif, a été refaite par le propriétaire.
