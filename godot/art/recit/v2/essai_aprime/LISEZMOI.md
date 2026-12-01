@@ -25,7 +25,7 @@ Date : 2026-11-30. Ce dossier garde ce que l'agent `controle-planches` a prépar
 
    - Tous les jobs sont en `--edit`, avec `--sref` style + `ref_ferme_1950`.
    - En mode Relax, ajouter `--relax` à chaque prompt.
-4. **Ensuite, 2100** : partir de la 2050 retenue. Ajouter la Flèche, vers 0,87 de la largeur, et la résille ténue (`scripts/compo_v18.py`, opacité autour de 26), puis faire un `--edit`.
+4. **Ensuite, 2100** : partir de la 2050 retenue. **Revu le 2026-12-01** : l'Arbre est désormais au cœur de la Flèche (`canon_visuel.md` §2). Plus de Flèche à 0,87 de la largeur : la 2100 montre le socle de la Flèche qui commence à se refermer autour du petit dôme [proposition]. `retenues/2100_v18c2.webp` et `scripts/compo_v18.py` ne sont donc plus conformes au canon, sauf pour la résille ténue (opacité autour de 26).
 
 ## Contenu
 

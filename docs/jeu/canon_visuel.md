@@ -20,22 +20,20 @@ Statuts :
 
 Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
 
-- **Le centre du grand dôme est la Flèche.** Elle porte le sommet, à la verticale de son pied.
-- **L'Arbre et son petit dôme sont au pied de la Flèche, à environ 300 m** (de l'ordre de trois diamètres du petit dôme). Le complexe de BIOSEEED les relie. En caméra A', par convention de dessin, la Flèche est rapprochée (vers 125 m, au nord-nord-est) pour rester dans le cadre.
+- **L'Arbre est au centre du centre** [validé le 2026-12-01] : le centre du grand dôme, la Flèche et l'Arbre sont au même point. La Flèche, bâtie vers 2100, s'est refermée autour du petit dôme et du vieux labo de 2050 : ils sont dans son cœur. Abandonné : l'Arbre à 300 m du pied de la Flèche, et la convention qui la rapprochait à 125 m en caméra A'.
+- [proposition] **Le puits** : l'Arbre est au fond d'un puits central qui traverse le fût jusqu'à la résille. La caméra E regarde vers le haut à travers le petit dôme : les parois du puits, et tout en haut un disque de lumière.
+- **Avant 2100**, rien ne change : la ferme, puis le petit dôme seul dans les champs (caméras A et A').
 - **Orientation fixe** (pour garder la même scène d'une planche à l'autre) :
   - la ferme regarde le sud ;
   - l'Arbre est à **l'est** de la maison ;
-  - la Flèche est au **nord-est** de l'Arbre, donc derrière lui et un peu à droite dans la caméra A (§3).
-- **La chute de la Flèche (la brèche, ~2950)** : **seule sa partie haute tombe**, vers le nord, **à l'opposé de l'Arbre** ; le fût massif et le socle restent debout, décapités, noircis [validé le 2026-12-01, référence `ref_breche.jpg`]. Le sommet du dôme se déchire à la verticale de la Flèche, donc à 300 m de l'Arbre. La déchirure fait **environ 2 km de diamètre** [validé le 2026-12-01, d'abord fixé à 100 m puis élargi avec la Flèche massive] ; ses décombres écrasent une partie du centre de contrôle, autour du pied de la Flèche, qui brûle ensuite. Le sable tombe en colonne au centre et s'étale ; le petit dôme retient ce qui tombe à côté de lui. Aucune planche ne montre la Flèche tombée sur l'Arbre ou sur le petit dôme.
+- **La chute de la Flèche (la brèche, ~2950)** : **seule sa partie haute tombe**, vers le nord ; le fût massif et le socle restent debout, décapités, noircis [validé le 2026-12-01, référence `ref_breche.jpg`]. Le sommet du dôme se déchire à la verticale de la Flèche, donc juste au-dessus de l'Arbre. La déchirure fait **environ 2 km de diamètre** [validé le 2026-12-01, d'abord fixé à 100 m puis élargi avec la Flèche massive] ; ses décombres écrasent une partie du centre de contrôle, dans le socle de la Flèche, qui brûle ensuite. Le sable tombe en colonne au centre et s'étale ; [proposition] une partie descend par le puits et s'amasse sur le petit dôme, qui tient. Aucune planche ne montre le petit dôme brisé.
 - **Grand dôme** [validé le 2026-12-01] : **calotte surbaissée**, environ **5 km** de haut au centre et **100 km** de diamètre ; pente au bord d'une dizaine de degrés. Portée seulement par la Flèche (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
 
 ```
                  N
-       (Flèche, centre du grand dôme)
-                 ▲
-                 |  ~300 m
    maison(1650-2040) — quelques dizaines de m — Arbre (petit dôme dès 2050)
-   puis bâtiment du labo à sa place
+   puis bâtiment du labo à sa place               = centre du grand dôme
+                                                  = cœur de la Flèche (dès 2100)
                  S  ← caméra A, dans le champ, à ~150 m au sud
 ```
 
@@ -46,11 +44,11 @@ Une série vue de la même caméra se lit comme un accéléré : seul le temps c
 | Caméra | Lieu, point de vue | Époques | Référence de cadrage |
 |---|---|---|---|
 | **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, derrière elle. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2040 | la planche validée de 1950 (`ref_ferme_1950`) |
-| **A', la ferme, reculée** [validé le 2026-11-30] | même axe et même côté que A, mais **reculée** (de l'ordre de 300 m) pour que le petit dôme tienne en entier. Le petit dôme, posé sur l'horizon, occupe environ 40 % de la largeur du cadre, à droite du centre, sommet vers 60 % de la hauteur de l'image ; ciel au-dessus. Le bâtiment du labo, à la place de la maison, est à gauche du dôme ; un anneau bas du labo entoure sa base. L'Arbre est au centre du dôme, **0,55 à 0,6 de sa hauteur**, couronne large et basse (plus large que haute), tronc épais et court bien lisible au-dessus de l'anneau : on doit lire un chêne de 400 ans, pas un jeune arbre rond (demande du propriétaire, 2026-11-30). La Flèche, convention de dessin en A' : vers 0,85-0,9 de la largeur du cadre, bien à droite du dôme. | 2050 → 2100 | maquette d'échelle à produire, puis la première 2050 conforme |
-| **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; le petit dôme est un point clair à son pied. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
+| **A', la ferme, reculée** [validé le 2026-11-30] | même axe et même côté que A, mais **reculée** (de l'ordre de 300 m) pour que le petit dôme tienne en entier. Le petit dôme, posé sur l'horizon, occupe environ 40 % de la largeur du cadre, à droite du centre, sommet vers 60 % de la hauteur de l'image ; ciel au-dessus. Le bâtiment du labo, à la place de la maison, est à gauche du dôme ; un anneau bas du labo entoure sa base. L'Arbre est au centre du dôme, **0,55 à 0,6 de sa hauteur**, couronne large et basse (plus large que haute), tronc épais et court bien lisible au-dessus de l'anneau : on doit lire un chêne de 400 ans, pas un jeune arbre rond (demande du propriétaire, 2026-11-30). Pas de Flèche en A' : en 2100, on voit son socle commencer à se refermer autour du petit dôme [proposition]. | 2050 → 2100 | maquette d'échelle à produire, puis la première 2050 conforme |
+| **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; l'Arbre n'est pas visible, il est dans son cœur. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
 | **C, depuis le bord** | du haut d'une arcologie près du bord du grand dôme, vers le centre. | 2100 → 2950 | `ref_dome` (validée, version retouchée du 2026-12-01) ; après la brèche, `ref_breche` |
 | **D, le dehors** | au sol dans le désert, face au grand dôme. Seule vue où l'on voit sa silhouette entière. | 2100 → 2950 | à produire |
-| **E, sous le petit dôme** | à l'intérieur du labo, au niveau du sol, face à l'Arbre. | 2050 → 2950 | à produire |
+| **E, sous le petit dôme** | à l'intérieur du labo, au niveau du sol, face à l'Arbre. Dès 2100, au-dessus du verre, les parois du puits de la Flèche [proposition]. | 2050 → 2950 | à produire |
 
 Pourquoi A' : avec les rapports du §4, le petit dôme ne tient pas dans le cadrage de 1950 (il sortirait par le haut et par la droite) ; essai du 2026-11-30, 48 candidates refusées. Le propriétaire a choisi de reculer la caméra plutôt que de réduire le dôme.
 
@@ -59,7 +57,7 @@ La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle)
 ## 4. Les dômes
 
 ### Le grand dôme (validé par `ref_dome`)
-- Voûte **à résille hexagonale**, à peine visible, très haute ; la Flèche au centre.
+- Voûte **à résille hexagonale**, à peine visible, très haute ; la Flèche au centre, l'Arbre dans son cœur.
 - **Règle de visibilité (bloquante)** : depuis l'intérieur, sauf au bord (caméra C), **on ne voit jamais le grand dôme comme une sphère ou une bulle posée dans le paysage.** Depuis le centre, il est au-dessus : une résille dans le ciel, et la Flèche qui y monte. Sa silhouette entière n'apparaît que de l'extérieur (caméra D) ou de très loin. La planche de 2100 qui le montre comme une boule à droite du cadre est fausse.
 - **La Flèche** est **massive** [validé le 2026-12-01 ; elle abrite le centre de contrôle, les réserves de graines, l'énergie et la gestion du ciel] : **un socle en terrasses d'environ 4 km de large** (le centre de contrôle), d'où part **un fût de 1,5 à 2,5 km de large**, qui s'affine en plusieurs aiguilles jusqu'à la résille, à environ 5 km. Blanche. Référence : `ref_dome.jpg`, retouchée par le propriétaire le 2026-12-01 (estimations faites sur l'image : champ supposé de 60°, Flèche à 15-17 km). L'ancienne version, où la Flèche n'était qu'une aiguille d'environ 300 m, est gardée sous `ref_dome_v1_fleche_fine.jpg` et ne sert plus. Elle sort toujours **par le haut du cadre**. On ne voit jamais sa pointe sous le ciel, sauf en caméra D.
 
