@@ -66,7 +66,7 @@ Le jeu garde notre calendrier (décision du propriétaire), mais le monde reste 
 
 | Période | Ce qui se passe |
 |---|---|
-| vers 1650 | Un gland germe sur une ferme de la lignée des héros : **l'Arbre**. |
+| vers 1650 | Un gland germe sur une ferme : **l'Arbre**. |
 | 1850-1950 | La diversité des cultures est à son plus haut : chaque vallée a ses blés, ses poiriers, ses haricots ; chaque ferme garde ses graines. Environ 75 % de la diversité génétique des cultures aurait été perdue au XXe siècle **[à sourcer : FAO]**. |
 | 2000-2080 | Grande consolidation : semenciers, chimistes, laboratoires pharmaceutiques et distributeurs fusionnent au nom de la démographie et de la sécurité alimentaire. Naissance de l'**Alliance BIOSEEED**, **fondée par un ancêtre des héros**, et de son système **MASTER**. Concentration réelle du marché des semences **[à sourcer]** ; aucune entreprise réelle n'est nommée dans le jeu. |
 | 2060-2100 | **La catastrophe** : le climat se dérègle, les terres se dessèchent une à une, l'agriculture s'effondre, puis viennent les famines et les guerres. Le monde devient un désert [nom de la catastrophe : ouvert, sur le modèle du double nom de la Grande Faim]. |
@@ -84,7 +84,7 @@ Une trentaine de générations séparent le fondateur des héros : il est devenu
 - **Monopole** : nourriture **et** médicaments. Sa chute coupe les deux.
 - **MASTER** : le système, l'IA qui a conseillé l'humanité puis piloté le dôme (climat, cultures, rations). **Son biais** : il a appris sur des archives qui ne gardaient que les gagnants (rendements, lignées d'élite, champs mesurés). Les savoirs qui ne s'écrivaient pas (haies, variétés locales, graines gardées, taille, mélanges) n'y figuraient pas. C'est un biais du survivant : MASTER a optimisé un monde dont il ne voyait que la moitié.
 - **Le coupable est la métrique, pas l'outil** : MASTER simulait juste, mais il ne cherchait que le rendement. Les héros se servent du même moteur avec un autre objectif (§5.1).
-- **La clé de la boucle temporelle** : si les ancêtres gardent, notent et transmettent autre chose, MASTER apprend autre chose, d'autres lignées entrent sous le dôme, et tout le présent change.
+- **La clé de la boucle temporelle** : si les gens du passé gardent, notent et transmettent autre chose, MASTER apprend autre chose, d'autres lignées entrent sous le dôme, et tout le présent change.
 - **Juridique** : « Bioseed » est le nom d'un semencier réel (Inde, groupe DCM Shriram) et une marque déposée aux États-Unis. L'orthographe à trois E et le sigle propre au jeu nous en distinguent ; à faire vérifier par un spécialiste des marques avant la sortie commerciale.
 
 ### 2.3 Le Calibre
@@ -301,12 +301,12 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 ## 6. Structure
 
 - **Un seul jeu complet**, en plusieurs chapitres [ouvert : combien]. Équipe : le propriétaire et Claude ; pas de contrainte de temps.
-- **Un chapitre = une empreinte (souvent celle d'un ancêtre de la ferme) et un point de bascule.** [proposition] Sept chapitres :
+- **Un chapitre = une empreinte (celle de quelqu'un qui a touché l'Arbre à son époque) et un point de bascule.** [proposition] Sept chapitres :
 
 | Chapitre | Époque | Qui a touché l'Arbre | Point de bascule |
 |---|---|---|---|
 | I | vers 1870 | la semeuse (Perrine de la v1, transposée) | diversité maximale : quelles graines garder, et comment |
-| II | vers 1950 | un descendant | hybrides et engrais |
+| II | vers 1950 | un paysan de la ferme | hybrides et engrais |
 | III | vers 2050 | une agronome de la famille, et le jeune fondateur | **la maison est rasée** : le premier complexe de BIOSEEED et le premier dôme sont bâtis autour de l'Arbre [proposition] |
 | IV | vers 2100 | **le fondateur de BIOSEEED** | **l'Arche** : ce qui entre sous le dôme (lignées, plantes, insectes) et qui entre. Le vrai point de bascule du jeu, son cœur moral. |
 | V | vers 2250 | quelqu'un de l'âge du dôme [ouvert : qui touche encore l'Arbre sous le petit dôme ?] | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
@@ -449,3 +449,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **La caroteuse (2026-12-01)** : le Mementus est relié à l'Arbre par une caroteuse branchée en permanence dans le tronc (la conduite lumineuse de `ref_activation`). Abandonnés : la carotte d'archive chargée dans la machine ; l'écriture dans le bois vivant par ce câble.
 - **Plan du cœur (2026-12-01)** : le Mementus est de l'autre côté du plan d'eau, face à la grande arche ; `ref_decouverte` (depuis l'arche) et `ref_activation` (depuis le Mementus, l'arche au fond) se répondent en champ et contrechamp.
 - **Le chantier de 2050 (2026-12-01)** : référence `ref_chantier_2050.jpg` (caméra A') : le petit dôme en construction autour de l'Arbre. Le critère de largeur du petit dôme passe de 3 fois à 2-2,5 fois la couronne.
+- **Plus de lignée des héros (2026-12-01)** : c'est l'Arbre qui relie les époques, pas une famille. La ferme de 1650 n'est plus « de la lignée des héros », et un chapitre n'est plus « souvent celui d'un ancêtre » : c'est l'empreinte de quelqu'un qui a touché l'Arbre à son époque. L'Arbre est préservé, jamais cassé, brûlé ni coupé. [ouvert] Le fondateur de BIOSEEED reste noté comme ancêtre des héros (§2.1, chapitre IV) en attendant la décision du propriétaire.
