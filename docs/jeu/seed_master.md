@@ -214,7 +214,7 @@ La main sur le tronc est abandonnée. **C'est par un fabuleux hasard que Line re
 
 - **Le départ (validé le 2026-12-01)** : après la brèche, les malades de la Grande Faim débordent, et le service de Carl ne tient plus. Pas de visage précis à sauver : c'est tout le service qui sombre. Line sait vaguement que le **centre de contrôle** stocke des connaissances. Elle veut aller voir par elle-même et demande à Carl de l'accompagner. Il accepte à contrecœur de quitter son service pour s'embarquer dans l'aventure.
 - **L'acte I, dans l'ordre (validé le 2026-12-01)** :
-  1. le trajet vers le centre, à travers le dôme qui s'ensable ;
+  1. le trajet vers le centre, à travers le dôme qui s'ensable. C'est un vrai périple : le service de Carl est loin du centre. Le trajet sert à montrer la complicité du frère et de la sœur, leur attachement, leurs souvenirs communs, pour que la perte de ces souvenirs pèse plus tard (validé le 2026-12-01) ;
   2. le parcours des ruines du centre de contrôle, dans le socle de la Flèche, écrasé par les décombres du sommet puis ravagé par l'incendie (§2.10) ;
   3. l'accès au cœur de la Flèche : le petit dôme et le vieux labo, au centre du centre ;
   4. les recherches : le savoir espéré n'est plus là, et les réserves de graines ont été détruites par les décombres puis l'incendie. Le terminal de la réserve est mort, écran fendu ; seul le vieux terminal du labo, au cœur, marche encore (référence : `references/ref_reserve.jpg`) ;
@@ -489,3 +489,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **Carl a des moyens avant la brèche (2026-12-01)** : il ne « soigne sans médicaments » qu'après la brèche, quand la production de BIOSEEED s'arrête ; pendant la DRS, le système de santé fonctionne encore, sous tension.
 - **« Brisée » plutôt que « décapitée » (2026-12-01)** : pour la Flèche après la brèche, on dit « brisée ».
 - **Le cœur de la Flèche (2026-12-01)** : `ref_coeur` illustre désormais sa propre carte, juste après l'âge du dôme (le petit dôme au fond du puits, l'Arbre, le plan d'eau, l'oculus). La carte du départ (acte I) aura sa propre image.
+- **Le trajet, mise en place de la perte (2026-12-01)** : le trajet vers le centre montre la complicité et l'attachement de Line et Carl ; c'est ce que l'effacement et le paradoxe leur prendront ensuite. Sur la planche du départ, la Flèche brisée n'est qu'une silhouette lointaine : l'hôpital est loin du centre.
