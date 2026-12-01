@@ -31,7 +31,7 @@ Repères mesurés (convention de dessin, pas un fait) avec `godot/art/recit/v2/o
 | 2050 | `ref_chantier_2050` | ~24 | ~145 | ~0,28 | ~73 |
 | ~2080 | `ref_complexe_2080` | ~19 | ~121 | ~0,20 | ~57 |
 | 2100 | `ref_arche_2100` | ~12 | ~148 | ~0,20 | ~40 |
-| 2100 → 2920 | `ref_age_dome` | ~17 | ~185 | ~0,31 | ~27 |
+| 2100 → 2995 | `ref_age_dome` | ~17 | ~185 | ~0,31 | ~27 |
 | ~2250 | `ref_haies_2250` | ~14 | ~176 | ~0,36 | ~63 (prés et haies : sol plus chaud que `ref_age_dome`, écart toléré, propre au sujet) |
 | ~2500 | `ref_dehors_2500` | ~29 | ~153 | ~0,29 | dehors : désert beige, exception assumée (la progression se juge sur l'intérieur du dôme) |
 | ~2950 (DRS) | `ref_drs` (étalonnée) | ~0 | ~165 | ~0,07 | ~0 : la plus froide, presque monochrome |
