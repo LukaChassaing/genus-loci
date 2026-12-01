@@ -48,7 +48,7 @@ Une série vue de la même caméra se lit comme un accéléré : seul le temps c
 | **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; l'Arbre n'est pas visible, il est dans son cœur. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
 | **C, depuis le bord** | du haut d'une arcologie près du bord du grand dôme, vers le centre. | 2100 → 2950 | `ref_dome` (validée, version retouchée du 2026-12-01) ; après la brèche, `ref_breche` |
 | **D, le dehors** | au sol dans le désert, face au grand dôme. Seule vue où l'on voit sa silhouette entière. | 2100 → 2950 | à produire |
-| **E, sous le petit dôme** | à l'intérieur du labo, au niveau du sol, face à l'Arbre. Dès 2100, au-dessus du verre, les parois du puits de la Flèche [proposition]. | 2050 → 2950 | à produire |
+| **E, sous le petit dôme** | depuis une arche des galeries qui entourent le petit dôme, un peu au-dessus du sol, face à l'Arbre et au plan d'eau. Dès 2100, l'oculus au sommet du dôme et le rayon du puits [validé le 2026-12-01] ; [proposition] un ciel projeté sur les alvéoles. | 2050 → 2950 | `ref_coeur` (fournie par le propriétaire, 2026-12-01 ; avant la brèche) |
 
 Pourquoi A' : avec les rapports du §4, le petit dôme ne tient pas dans le cadrage de 1950 (il sortirait par le haut et par la droite) ; essai du 2026-11-30, 48 candidates refusées. Le propriétaire a choisi de reculer la caméra plutôt que de réduire le dôme.
 
@@ -64,7 +64,8 @@ La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle)
 ### Le petit dôme (2050) [validé le 2026-11-30]
 - **Forme** : une hémisphère de verre à **résille hexagonale**, de la même famille que le grand dôme (même architecte : BIOSEEED), avec des alvéoles bien plus grandes à l'échelle de l'objet. Jamais une bulle lisse, jamais un cylindre, jamais une serre à pignons.
 - **Taille** : environ **2 fois la hauteur de l'Arbre** et **3 fois la largeur de sa couronne** (de l'ordre de 60 m de haut et 100 m de diamètre). L'Arbre est **entièrement dessous**, avec un vide franc entre la couronne et le verre, sur les côtés comme au-dessus, comme un objet sous une cloche.
-- **Base** : posé au sol, sur un anneau bas de bâtiments blancs du labo (2 ou 3 étages). La maison n'existe plus.
+- **Base** : posé au sol, sur un anneau bas de galeries blanches du labo (2 ou 3 étages), autour d'un plan d'eau et d'un tertre où pousse l'Arbre (`ref_coeur`). La maison n'existe plus.
+- **Oculus** (dès 2100) : une ouverture ronde au sommet, au débouché du puits de la Flèche.
 
 ## 5. Les échelles
 
@@ -82,11 +83,11 @@ Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. A
 | 2100 | 450 ans | ~2,0 m | ~1,2 | ~30 m | — |
 | 2250 | 600 ans | ~2,4 m | ~1,4 | ~28 m | — |
 | 2600 | 950 ans | ~3 m | ~1,7 | ~25 m | — |
-| 2950 | 1300 ans | ~3,5-4 m, creux, contreforts | ≥ 2 | ~25 m, plus large que haut | — |
+| 2950 | 1300 ans | ~3,5-4 m, plein, contreforts | ≥ 2 | ~25 m, plus large que haut | — |
 
 - **Règle de monotonie (bloquante)** : d'une planche à l'autre, l'Arbre ne rapetisse jamais, ni en diamètre de tronc, ni en largeur de couronne. 1950 est le plancher de toutes les planches postérieures.
 - La hauteur plafonne vers 30 m puis baisse un peu : les vieux chênes retranchent leur couronne (`growth.rs`, déjà sourcé). **L'impression de masse vient du tronc et de la largeur**, pas de la hauteur.
-- **2950 [fantaisie assumée, validée]** : un chêne de 1300 ans est au-delà de ce que l'Atlas donne pour les plus vieux (plus de 1000 ans possibles, 3-4 m de diamètre). On reste dans ces diamètres, mais on pousse l'allure : tronc creux, couronne cassée et reconstituée de nombreuses tiges (réitération), racines-contreforts énormes.
+- **2950 [fantaisie assumée, validée]** : un chêne de 1300 ans est au-delà de ce que l'Atlas donne pour les plus vieux (plus de 1000 ans possibles, 3-4 m de diamètre). On reste dans ces diamètres, mais on pousse l'allure : tronc massif, couronne large et pleine, racines-contreforts énormes. **L'Arbre reste toujours intact** [validé le 2026-12-01] : jamais de tronc creux ni de couronne cassée, même après la brèche. Référence : `ref_coeur.jpg`.
 
 ### Les autres rapports
 - **La maison** (1650 → 2040) : la même ferme, un étage et des combles, toit de tuiles rouges, mur clair, telle que `ref_ferme_1950` [validé]. Faîtage de l'ordre de 9-10 m (convention de dessin, pas un fait).
