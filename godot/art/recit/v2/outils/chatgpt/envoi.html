@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>envoi</title><body style="background:#111;color:#ccc">envoi…
+<script>
+// Lit les fichiers ?f=a.jpg,b.jpg et renvoie l'onglet vers ?to=<url> avec les octets en base64 dans le fragment et dans window.name.
+const p=new URLSearchParams(location.search), files=(p.get('f')||'').split(','), to=p.get('to');
+(async()=>{const out=[];for(const f of files){const b=new Uint8Array(await (await fetch('/'+f)).arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));out.push(f+':'+btoa(s));}
+ const payload=out.join('|'); window.name='pont='+payload; location.href=to+'#pont='+encodeURIComponent(payload);})();
+</script>
