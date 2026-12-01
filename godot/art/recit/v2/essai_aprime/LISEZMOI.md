@@ -9,7 +9,7 @@ Date : 2026-11-30. Ce dossier garde ce que l'agent `controle-planches` a prépar
    - `retenues/2050_v17e3_retouche_anneau.webp` : la 2050. Elle a été retouchée à la main en PIL : un pan d'anneau est recopié devant le pied du tronc.
    - `retenues/2100_v18c2.webp` : la 2100, faite par `--edit` d'une composition posée sur cette 2050.
    - Le propriétaire a demandé deux corrections :
-     - **le style**, revenu vers `ref_ferme_1950` : moins de nuages orangés, pas de champ en aplat ;
+     - **le style**, revenu vers `ref_ferme_1950` (l'ancienne, aujourd'hui `ref_ferme_1950_v1_maison_blanche`) : moins de nuages orangés, pas de champ en aplat ;
      - **un Arbre plus massif** : 0,55 à 0,6 de la hauteur du dôme, une couronne large et basse, un tronc épais.
 3. **Lot v19 (2050), prêt mais non généré** :
    - les compositions sont `maquettes/compo_v19_d2.png` (Arbre / dôme 0,58, déjà téléversée sur `https://s.mj.run/v52Fyhb9uo8`) et `maquettes/compo_v19_d2_b.png` (0,61, à téléverser) ;
