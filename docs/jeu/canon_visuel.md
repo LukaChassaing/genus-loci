@@ -137,6 +137,7 @@ Chaque critère est noté **OK**, **KO** ou **N/A**. Une seule note KO sur un cr
 6. ★ Grand dôme : règle de visibilité du §4 ; Flèche qui sort par le haut du cadre.
 7. Lumière et saison cohérentes avec la scène (nuit de la brèche, poussière après 2950).
 7 bis. Palette de l'époque (§1) : chaleur et contraste entre ceux des époques voisines, sans saut brusque.
+7 ter. Ciel propre à la planche : jamais le même ciel (mêmes nuages) que la planche voisine de la même caméra.
 8. Aucun élément du §6.
 
 Une planche refusée n'est jamais présentée comme candidate, même « faute de mieux ». On reformule, on régénère, ou on signale l'échec.
