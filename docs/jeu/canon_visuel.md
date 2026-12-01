@@ -43,7 +43,7 @@ Une série vue de la même caméra se lit comme un accéléré : seul le temps c
 
 | Caméra | Lieu, point de vue | Époques | Référence de cadrage |
 |---|---|---|---|
-| **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, **un peu devant elle** (plus près de la caméra), à quelques dizaines de mètres [revu le 2026-12-01 ; avant : « derrière elle »]. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2040 | la planche validée de 1950 (`ref_ferme_1950`) |
+| **A, la ferme** | dans le champ au sud, à ~150 m, à hauteur d'homme. La maison est à gauche du centre, l'Arbre à droite, **un peu devant elle** (plus près de la caméra), à quelques dizaines de mètres [revu le 2026-12-01 ; avant : « derrière elle »]. Horizon bas (environ au tiers inférieur), grand ciel. | 1650 → 2040 | `ref_ferme_1870` (validée le 2026-12-01 : maison dans le bon sens, pignon à droite, Arbre un peu devant elle) ; `ref_ferme_1950` reste la référence du ciel et de la lumière, mais sa maison est à refaire |
 | **A', la ferme, reculée** [validé le 2026-11-30] | même axe et même côté que A, mais **reculée** (de l'ordre de 300 m) pour que le petit dôme tienne en entier. Le petit dôme, posé sur l'horizon, occupe environ 40 % de la largeur du cadre, à droite du centre, sommet vers 60 % de la hauteur de l'image ; ciel au-dessus. Le bâtiment du labo, à la place de la maison, est à gauche du dôme ; un anneau bas du labo entoure sa base. L'Arbre est au centre du dôme, **0,55 à 0,6 de sa hauteur**, couronne large et basse (plus large que haute), tronc épais et court bien lisible au-dessus de l'anneau : on doit lire un chêne de 400 ans, pas un jeune arbre rond (demande du propriétaire, 2026-11-30). Pas de Flèche en A' : en 2100, on voit son socle commencer à se refermer autour du petit dôme [proposition]. | 2050 → 2100 | `ref_chantier_2050` (fournie par le propriétaire, 2026-12-01 : le petit dôme en chantier, armature hexagonale, grue et échafaudages ; labo à gauche, nuages crème) |
 | **B, vers le centre** | dans les champs sous le grand dôme, à quelques kilomètres du centre, face au nord. La Flèche monte jusqu'au haut du cadre ; l'Arbre n'est pas visible, il est dans son cœur. La résille du grand dôme se devine dans le ciel. | 2100 → 2950 | à produire ; même famille que `ref_dome` |
 | **C, depuis le bord** | du haut d'une arcologie près du bord du grand dôme, vers le centre. | 2100 → 2950 | `ref_dome` (validée, version retouchée du 2026-12-01) ; après la brèche, `ref_breche` |
@@ -82,7 +82,7 @@ Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. A
 | Année | Âge | Diamètre du tronc | Tronc / homme (1,75 m) | Hauteur | Arbre / maison |
 |---|---|---|---|---|---|
 | 1650 | gland | — | — | plantule | — |
-| 1870 | 220 ans | ~1,3 m | ~0,75 | ~30 m | ~3 |
+| 1870 | 220 ans | ~1,3 m | ~0,75 | ~30 m | ~3 (`ref_ferme_1870`, mesuré : ~500 px contre ~165 px) |
 | 1950 | 300 ans | ~1,6 m | ~0,9 | ~30 m | ~3 (`ref_ferme_1950`, mesuré : 195 px contre 66 px) |
 | 2040-2050 | 390-400 ans | ~1,9 m | ~1,1 | ~30 m | ~3 (puis Arbre / bâtiment du labo ~3) |
 | 2100 | 450 ans | ~2,0 m | ~1,2 | ~30 m | — |
