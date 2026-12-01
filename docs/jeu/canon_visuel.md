@@ -25,7 +25,7 @@ Repères mesurés (convention de dessin, pas un fait) avec `godot/art/recit/v2/o
 | Époque | Planche | Chaleur (image) | Contraste | Saturation | Chaleur du sol (quart bas) |
 |---|---|---|---|---|---|
 | 1650 | `ref_gland_1650` | ~41 | ~177 | ~0,46 | ~62 (cadrage serré, sol sombre : hors série) |
-| 1870 | `ref_ferme_1870` | ~56 | ~138 | ~0,47 | ~128 |
+| 1870 | `ref_ferme_1870` (mosaïque, étalonnée) | ~65 | ~141 | ~0,47 | ~120 |
 | 1950 | `ref_ferme_1950` (étalonnée) | ~49 | ~148 | ~0,47 | ~117 |
 | 2040 | `ref_ferme_2040` (ciel pâli) | ~10 | ~142 | ~0,39 | ~85 |
 | 2050 | `ref_chantier_2050` | ~24 | ~145 | ~0,28 | ~73 |
