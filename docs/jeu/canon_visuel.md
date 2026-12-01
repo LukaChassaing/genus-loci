@@ -36,6 +36,7 @@ Repères mesurés (convention de dessin, pas un fait) avec `godot/art/recit/v2/o
 | ~2500 | `ref_dehors_2500` | ~29 | ~153 | ~0,29 | dehors : désert beige, exception assumée (la progression se juge sur l'intérieur du dôme) |
 | ~2950 (DRS) | `ref_drs` (étalonnée) | ~0 | ~165 | ~0,07 | ~0 : la plus froide, presque monochrome |
 | 3000, après la brèche | `ref_sablier` | ~42 | ~106 | ~0,39 | ~47 : **rupture assumée**, la progression vers le blanc froid se brise ; lumière filtrée, ocre-gris, sombre |
+| 3000, le départ | `ref_depart` | ~35 | ~172 | ~0,26 | ~32 |
 | après | sous le dôme | plus froid encore, blanc arcologique ; repère : `ref_age_dome` | | | |
 
 - **La chaleur se juge d'abord sur le sol** (quart bas de l'image) : sur l'image entière, elle dépend de la part de ciel bleu (la 2040, à grand ciel, mesure ~10 sur l'image mais ~85 au sol, bien entre 1950 et 2050). Le sol doit refroidir d'une époque à l'autre ; l'image entière sert de contrôle secondaire.
@@ -152,3 +153,9 @@ Chaque critère est noté **OK**, **KO** ou **N/A**. Une seule note KO sur un cr
 8. Aucun élément du §6.
 
 Une planche refusée n'est jamais présentée comme candidate, même « faute de mieux ». On reformule, on régénère, ou on signale l'échec.
+
+## 8. Les personnages [validé le 2026-12-01]
+
+- **Line** : référence `ref_line.jpg`. Cheveux foncés, presque noirs, **lisses**, attachés lâchement avec quelques mèches sur le visage ; yeux clairs gris-vert ; traits fins, peau sans taches de rousseur ; combinaison crème de technicienne, harnais sombre et sangles d'outils.
+- **Carl** : référence `ref_carl.jpg`. Cheveux foncés **très courts**, visage anguleux, mâchoire marquée, yeux clairs ; veste crème de soignant sur un t-shirt blanc.
+- **Règle** : toute planche avec Line ou Carl se génère avec les deux références jointes (projet ChatGPT « Genus Loci ») ; avant d'intégrer, on compare chaque visage aux références, côte à côte. Une dérive (cheveux frisés ou roux pour Line, cheveux longs ou visage de jeune premier pour Carl) refuse la planche. Première planche conforme : `ref_depart.jpg`.
