@@ -33,13 +33,13 @@ Les autres planches de l'artefact ont été refaites le 2026-11-30 à partir de 
 
 **Géométrie des planches** : plan du site, caméras fixes, dômes et échelles de l'Arbre sont fixés dans `docs/jeu/canon_visuel.md` ; l'agent `controle-planches` l'applique à chaque planche (décision du propriétaire, 2026-11-30, après une série incohérente : toutes les planches non validées sont à reprendre).
 
-Règles de cohérence relevées par le propriétaire : la maison de la ferme est la même de 1650 à 2040 ; le gland de 1650 germe à quelque distance de la maison (garder cette distance) ; à partir de 2050, le chêne est **entièrement sous** le petit dôme, comme sous une cloche ; l'Arbre de 2950 est colossal.
+Règles de cohérence relevées par le propriétaire : la maison de la ferme est la même de 1650 à 2040 ; le gland de 1650 germe à quelque distance de la maison (garder cette distance) ; à partir de 2050, le chêne est **entièrement sous** le petit dôme, comme sous une cloche ; l'Arbre de 3000 est colossal.
 
 ---
 
 ## 1. Pitch
 
-> Vers 2100, pour sauver la dernière région fertile d'un monde devenu désert, l'Alliance BIOSEEED l'a couverte d'un dôme immense. Ça devait durer une génération. Huit siècles et demi plus tard, le dôme est tout ce qui reste de vivant. Puis le cœur de MASTER prend feu, la tour qui portait le sommet s'effondre, et du sable se met à tomber du centre du ciel. Les serres meurent en quelques semaines. Une technicienne des serres et son frère, soignant sans remèdes, cherchent une réserve de semences dans un laboratoire abandonné de BIOSEEED. Ils n'y trouvent que des graines mortes et un chêne de treize siècles, le dernier arbre, dont les cernes gardent l'empreinte de chaque main qui l'a touché. En cherchant « graine » dans le vieux catalogue, ils rallument par hasard la machine de *Genus Loci*, le programme abandonné de BIOSEEED, qui permet d'habiter ceux qui ont touché l'Arbre. Chaque graine qu'ils ramènent du passé, ils la paient d'une part d'eux-mêmes qu'ils y laissent, jusqu'à s'effacer.
+> Vers 2100, pour sauver la dernière région fertile d'un monde devenu désert, l'Alliance BIOSEEED l'a couverte d'un dôme immense. Ça devait durer une génération. Neuf siècles plus tard, le dôme est tout ce qui reste de vivant. Puis le cœur de MASTER prend feu, la tour qui portait le sommet s'effondre, et du sable se met à tomber du centre du ciel. Les serres meurent en quelques semaines. Une technicienne des serres et son frère, soignant sans remèdes, cherchent une réserve de semences dans un laboratoire abandonné de BIOSEEED. Ils n'y trouvent que des graines mortes et un chêne de plus de treize siècles, le dernier arbre, dont les cernes gardent l'empreinte de chaque main qui l'a touché. En cherchant « graine » dans le vieux catalogue, ils rallument par hasard la machine de *Genus Loci*, le programme abandonné de BIOSEEED, qui permet d'habiter ceux qui ont touché l'Arbre. Chaque graine qu'ils ramènent du passé, ils la paient d'une part d'eux-mêmes qu'ils y laissent, jusqu'à s'effacer.
 
 ### Le titre
 - **BIOSEEED MASTER** se prononce comme *biocide master*. Le monde de l'an 3000 n'entend pas le jeu de mots ; le joueur l'entend dès le début.
@@ -52,7 +52,7 @@ Règles de cohérence relevées par le propriétaire : la maison de la ferme est
 - **Le titre oppose deux programmes de BIOSEEED** : MASTER mesure, *Genus Loci* se souvient. On simule avec l'un, on paie avec l'autre (§5.1).
 
 ### La thèse
-**Ce que l'optimisation a jugé « sans intérêt » était ce qui faisait tenir le vivant** : la diversité des lignées, les haies, les insectes, les plantes médicinales et parfumées, les gestes des paysans. Le monde est mort de son uniformité ; l'Arche qui l'a sauvé a recommencé la même erreur en vase clos pendant huit siècles et demi. Le jeu le fait vivre au joueur, et la simulation le juge : rien n'y est affirmé que le moteur ne puisse montrer.
+**Ce que l'optimisation a jugé « sans intérêt » était ce qui faisait tenir le vivant** : la diversité des lignées, les haies, les insectes, les plantes médicinales et parfumées, les gestes des paysans. Le monde est mort de son uniformité ; l'Arche qui l'a sauvé a recommencé la même erreur en vase clos pendant neuf siècles. Le jeu le fait vivre au joueur, et la simulation le juge : rien n'y est affirmé que le moteur ne puisse montrer.
 
 ### Le mur
 Le présent doit être face à un **vrai mur**, pas à un oubli qu'on répare en réapprenant (contre-exemple : *Idiocratie*, où il suffit de recommencer à arroser avec de l'eau). Ce qui manque n'existe **plus nulle part** :
@@ -82,7 +82,7 @@ Le jeu garde notre calendrier (décision du propriétaire), mais le monde reste 
 | vers 2100 | **L'Arche** : BIOSEEED couvre d'un dôme la dernière région fertile, pour la protéger le temps que le climat se rétablisse. Le fondateur décide **ce qui entre** (lignées, plantes, insectes) **et qui entre**. Le second dôme, immense, est centré sur l'Arbre : la Flèche est bâtie **autour** du petit dôme, qui en devient le cœur. **Un dôme dans le dôme.** Le climat ne s'est jamais rétabli. |
 | 2100-2920 | **L'âge du dôme** : arcologies, serres géantes, champs sans fin sous un ciel piloté par MASTER. Chaque mètre carré doit nourrir un nombre fixe de gens. Les derniers jardins, les dernières haies et les dernières réserves de semences hors de BIOSEEED disparaissent ; les mots du vivant se perdent (§2.8). |
 | à partir de 2920 environ | **La DRS** : les rendements baissent lentement, c'est l'usure d'un monde clos. On en parle en pourcentages, et ça ne fait pas encore peur. |
-| vers 2950 | **La brèche** (§2.10) : le cœur de MASTER prend feu, la Flèche est décapitée, le sommet du dôme se déchire. Les serres meurent en quelques semaines : **la Grande Faim**. Début du jeu. |
+| vers 3000 | **La brèche** (§2.10) : le cœur de MASTER prend feu, la Flèche est décapitée, le sommet du dôme se déchire. Les serres meurent en quelques semaines : **la Grande Faim**. Début du jeu. |
 
 Une trentaine de générations séparent le fondateur des héros : il est devenu un mythe, une statue et un nom sur des façades. Il n'est pas leur ancêtre (revu le 2026-12-01) : sa famille est celle de la ferme de l'Arbre, pas celle de Line et Carl.
 
@@ -130,7 +130,7 @@ Une trentaine de générations séparent le fondateur des héros : il est devenu
 **Les factions changent avec le passé** : une réserve de graines sauvée fait des Glaneurs des semenciers ; des haies qui ont tenu font des Hors-Calibre un peuple de paysans. Le passé change la politique du présent, pas seulement le paysage.
 
 ### 2.8 Les mots perdus [proposition]
-Après huit siècles et demi sous le dôme, des mots du vivant n'ont plus de sens : « graine », « semer », « saison » (il n'y en a plus), « abeille », « verger », « pépin ». Les héros les croisent dans des archives sans savoir ce qu'ils désignent. On mesure ainsi la profondeur du temps sans aucune explication. Mécanique possible : chaque descente rend un mot, que le héros comprend désormais.
+Après neuf siècles sous le dôme, des mots du vivant n'ont plus de sens : « graine », « semer », « saison » (il n'y en a plus), « abeille », « verger », « pépin ». Les héros les croisent dans des archives sans savoir ce qu'ils désignent. On mesure ainsi la profondeur du temps sans aucune explication. Mécanique possible : chaque descente rend un mot, que le héros comprend désormais.
 
 Référence d'ambiance : *Le Drame de l'an 3000* d'Aimé Blanc (1946), où les mots « femme » et « enfant » sont devenus des énigmes. On en garde l'idée générale, pas les détails ; on évite sa fin (deux survivants qui refondent l'humanité) : chez nous, le monde ne repart pas de zéro, il est réparé par le passé.
 
@@ -217,15 +217,15 @@ La main sur le tronc est abandonnée. **C'est par un fabuleux hasard que Line re
   5. le désespoir ;
   6. l'activation du système, par le fabuleux hasard ci-dessous.
 - **Pourquoi la machine marche encore** : le labo, bâti vers 2050, est plus ancien que la Flèche et a gardé sa propre alimentation de secours. Il ne dépendait pas de l'énergie de la Flèche, et le petit dôme l'a protégé des décombres.
-- **Le mot « graine »** : Dans le labo, protégé par le petit dôme, Line rallume un vieux terminal relié au catalogue des réserves et lance une recherche avec le seul mot qu'elle a, « graine ». En 2950, c'est un mot à moitié perdu (§2.8) : dans les serres, on dit « lot », « intrant », « lignée ». Le vieux catalogue ne trouve qu'une entrée vivante : **« gland, 1650, échantillon unique »**. C'est l'Arbre lui-même, classé comme une graine. Le système réveille l'appareil associé à l'échantillon : le Mementus, branché sur l'Arbre par sa caroteuse. Il ne restait qu'une seule semence vivante dans toute la réserve, et elle mesure trente mètres.
-- **Le geste** (validé le 2026-12-01, `references/ref_activation.jpg`) : en 2950, tous les terminaux s'ouvrent par la paume, un geste que les techniciens font cent fois par jour. Pour valider le chargement, Line pose la main sur le lecteur, comme toujours, et la machine la projette. Carl rattrape son corps qui s'effondre : il devient le veilleur dès la première seconde. L'Arbre enregistre les mains, la machine lit les mains, Line entre par la sienne.
+- **Le mot « graine »** : Dans le labo, protégé par le petit dôme, Line rallume un vieux terminal relié au catalogue des réserves et lance une recherche avec le seul mot qu'elle a, « graine ». En 3000, c'est un mot à moitié perdu (§2.8) : dans les serres, on dit « lot », « intrant », « lignée ». Le vieux catalogue ne trouve qu'une entrée vivante : **« gland, 1650, échantillon unique »**. C'est l'Arbre lui-même, classé comme une graine. Le système réveille l'appareil associé à l'échantillon : le Mementus, branché sur l'Arbre par sa caroteuse. Il ne restait qu'une seule semence vivante dans toute la réserve, et elle mesure trente mètres.
+- **Le geste** (validé le 2026-12-01, `references/ref_activation.jpg`) : en 3000, tous les terminaux s'ouvrent par la paume, un geste que les techniciens font cent fois par jour. Pour valider le chargement, Line pose la main sur le lecteur, comme toujours, et la machine la projette. Carl rattrape son corps qui s'effondre : il devient le veilleur dès la première seconde. L'Arbre enregistre les mains, la machine lit les mains, Line entre par la sienne.
 - [proposition] **Le prologue** : le Mementus commence par le cerne le plus ancien, celui de 1650. La première empreinte est celle de la paysanne qui tasse la terre sur le gland. Line habite son corps quelques secondes, les mains dans la terre froide, puis la machine décroche. Le joueur voit l'origine de tout, apprend la règle et touche de la terre, ce que personne n'a fait depuis des siècles.
 
 Pistes écartées : une session de test restée ouverte depuis l'arrêt du programme (le premier saut serait choisi par quelqu'un du passé) ; le courant du labo détourné pour sauver une serre (l'action ne se passe pas au labo).
 
 ### 4.4 L'Arbre, seule porte
 - **Son allure** : un chêne colossal et unique, trapu, au tronc de plusieurs mètres de large, aux racines-contreforts énormes, la couronne large et pleine, plus large que haute. **Il reste toujours intact, quelle que soit l'époque** (validé le 2026-12-01) : ni tronc creux, ni couronne cassée, même après la brèche. Référence : `godot/art/recit/v2/references/ref_coeur.jpg`. Il écrase tout ce qui l'entoure (demande du propriétaire, 2026-11-30 : « nettement plus massif »). Géométrie des planches : `docs/jeu/canon_visuel.md`.
-- **Son âge** : environ 1300 ans en 2950. Pour un chêne seul, c'est exceptionnel **[à sourcer : âge des plus vieux chênes]**. Qu'il traverse treize siècles intact, sans creux ni cassure, est une **fantaisie assumée** : elle va avec ses loci uniques. Le moteur, lui, continue de simuler les cassures et la réitération pour les autres arbres ; seul l'Arbre du récit y échappe.
+- **Son âge** : environ 1350 ans en 3000. Pour un chêne seul, c'est exceptionnel **[à sourcer : âge des plus vieux chênes]**. Qu'il traverse plus de treize siècles intact, sans creux ni cassure, est une **fantaisie assumée** : elle va avec ses loci uniques. Le moteur, lui, continue de simuler les cassures et la réitération pour les autres arbres ; seul l'Arbre du récit y échappe.
 - **Pourquoi il a été gardé (validé le 2026-11-30)** : **ses gènes qui permettent d'enregistrer les souvenirs sont uniques** [fantaisie assumée]. Le premier complexe (vers 2050) séquence tout ce qui pousse sur la ferme ; le génome du chêne porte des **loci sans équivalent**. On le juge unique, on l'épargne, et on bâtit autour de lui le premier dôme et le laboratoire. S'y ajoute la vraie science : ses cernes sont une archive de climat, et MASTER s'est calibré dessus.
 - **Le seul arbre du dôme** : tous les autres ont été abattus pour faire de la place.
 - [proposition] **Des cernes sans saisons** : un chêne a besoin d'hiver (levée de dormance) **[à sourcer]**. Sous le dôme, MASTER a dû maintenir un faux hiver dans son secteur.
@@ -319,7 +319,7 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 | IV | vers 2100 | **le fondateur de BIOSEEED** | **l'Arche** : ce qui entre sous le dôme (lignées, plantes, insectes) et qui entre. Le vrai point de bascule du jeu, son cœur moral. |
 | V | vers 2250 | quelqu'un de l'âge du dôme [ouvert : qui touche encore l'Arbre sous le petit dôme ?] | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
 | VI | vers 2600 | quelqu'un de l'âge du dôme | la dernière réserve de semences hors de BIOSEEED est détruite [ouvert] |
-| VII | vers 2950 | Line et Carl | le présent, sous le sablier |
+| VII | vers 3000 | Line et Carl | le présent, sous le sablier |
 
 - **Réutilisation de la tranche v1** : le bocage, la tempête, Perrine, la serpe et la rondelle comme carte des chapitres deviennent le matériau du chapitre I, sans nom de lieu réel. La date passe de 1801 à la période de diversité maximale [ouvert].
 
@@ -327,8 +327,8 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 
 ## 7. Ce qu'il faudra au moteur (lots futurs, non lancés)
 
-- **Un chêne d'environ 1300 ans**, toujours intact (fantaisie assumée). Le moteur simule aujourd'hui de 100 à 300 ans ; longévité des très vieux chênes **[à sourcer]**.
-- **Le climat du dôme** : un climat constant et piloté (sans saisons) de 2100 à 2950, puis la dérive après la brèche (chaleur, sécheresse, poussière). Le moteur prend déjà le climat en entrée.
+- **Un chêne d'environ 1350 ans**, toujours intact (fantaisie assumée). Le moteur simule aujourd'hui de 100 à 300 ans ; longévité des très vieux chênes **[à sourcer]**.
+- **Le climat du dôme** : un climat constant et piloté (sans saisons) de 2100 à 3000, puis la dérive après la brèche (chaleur, sécheresse, poussière). Le moteur prend déjà le climat en entrée.
 - **La console de MASTER** : les vues existantes du simulateur (planches, banc, croissance accélérée) habillées en terminal, avec des modules désactivés tant que les Oubliées correspondantes ne sont pas sauvées.
 - **Pollinisation** : un facteur de nouaison lié aux mellifères présentes (la nouaison est prévue dans l'arc potager, §3.6 de `docs/potager/conception.md`).
 - **Haies** : forme de croissance, effet coupe-vent, abri des auxiliaires.
@@ -421,7 +421,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - Les passages dans le simulateur deviennent la console de MASTER (idée du propriétaire).
 - ***Genus Loci* est le don** ; la question de l'entité est résolue. (Remplacé le même jour : *Genus Loci* est le programme de BIOSEEED.)
 - La découverte par la bêche et l'écharde est abandonnée, jugée alambiquée : le don se découvre au contact de l'Arbre, dans le labo, par concours de circonstances, alors que le héros y cherche une autre solution.
-- Présent au **XXXe siècle** (vers 2950) : le XXVe siècle était trop proche pour un vrai mur (contre-exemple : *Idiocratie*). Notre calendrier est gardé.
+- Présent au **XXXe siècle** (vers 3000) : le XXVe siècle était trop proche pour un vrai mur (contre-exemple : *Idiocratie*). Notre calendrier est gardé.
 - Référence d'ambiance : *Le Drame de l'an 3000* (Aimé Blanc, 1946).
 - Nom de la corporation confirmé : **BIOSEEED** ; les graphies BIO-SE3D et BIOSE³D ont été envisagées et écartées.
 - Métiers : **Line, technicienne des serres scellées** ; **Carl, soignant** dans un service de la Grande Faim. Trier des légumes n'est plus un métier humain en l'an 3000.
@@ -450,7 +450,7 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **La brèche en image (2026-12-01)** : le propriétaire a retouché la référence du dôme pour montrer la Flèche après le désastre (`ref_breche.jpg`) ; la Flèche décapitée est validée et la déchirure passe à environ 2 km.
 - **L'Arbre au centre du centre (2026-12-01)** : la Flèche a été bâtie autour du petit dôme et du vieux labo ; l'Arbre est en son cœur, au centre exact du grand dôme. Abandonné : l'Arbre à 300 m du pied de la Flèche. Propositions : le puits de lumière ; le sable qui tombe par le puits sur le petit dôme ; le vrai soleil après la brèche.
 - **L'Arbre intact et le cœur (2026-12-01)** : l'Arbre reste toujours intact, quelle que soit l'époque (abandonnés : le tronc creux, la couronne cassée et réitérée). Le propriétaire a fourni la référence du cœur (`ref_coeur.jpg`) : petit dôme à résille hexagonale sur un anneau bas de galeries, plan d'eau, oculus au sommet ; le puits est validé ; le ciel projeté sur les alvéoles est proposé.
-- **La découverte en image (2026-12-01)** : référence `ref_decouverte.jpg`, le cœur en 2950 sous le jour et le sable, même cadrage que `ref_coeur`. Ouvert : oculus ouvert ou vitré.
+- **La découverte en image (2026-12-01)** : référence `ref_decouverte.jpg`, le cœur en 3000 sous le jour et le sable, même cadrage que `ref_coeur`. Ouvert : oculus ouvert ou vitré.
 - **L'oculus vitré (2026-12-01)** : le sable glisse sur le verre et s'amasse autour du petit dôme ; l'Arbre reste intact sous une cloche qui s'ensevelit, et la lumière baisse à mesure que le sable monte. Écarté : l'oculus ouvert, avec un filet de sable sur le tertre.
 - **La réserve détruite en image (2026-12-01)** : référence `ref_reserve.jpg` (caméra F) : graines carbonisées, sable, cendres froides, terminal mort. Une première version, photographique, avec texte, emblème et feu encore actif, a été refaite par le propriétaire.
 - **L'activation en image (2026-12-01)** : référence `ref_activation.jpg` : Line pose la paume sur le lecteur, Carl derrière elle, la main sur son épaule ; résille hexagonale, sable sur le verre, l'Arbre intact ; un câble lumineux relie le terminal aux racines. Le geste de la paume est validé.
@@ -472,3 +472,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **La planche de 2080 (2026-12-01)** : `ref_complexe_2080.jpg`, caméra A', faite depuis `ref_chantier_2050`. Le petit dôme est fini (résille hexagonale vitrée sur l'anneau de galeries), l'Arbre est le même, le complexe a grandi (serres, panneaux solaires, mur blanc : le pouvoir passe aux corporations). Refusés en chemin : une cloche lisse à pans et un chêne rond (ancienne planche) ; un premier plan désertique, incohérent avec « la dernière région fertile » couverte en 2100. Écart toléré : dôme ~1,7 fois la couronne (canon 2 à 2,5), vide franc tout autour.
 - **L'Arche en image (2026-12-01)** : `ref_arche_2100.jpg`, nouvelle caméra A'' (~2,5 km au sud, même axe). Au début du chantier, la Flèche est une ossature très ouverte de piliers et de nervures blancs ; le petit dôme et le labo sont visibles au fond de la clairière centrale, le futur puits (proposé : ~300 m). Autour : chantier, champs irrigués, collines sèches. Écart toléré : l'ossature fait ~10 fois le dôme au lieu de 12 à 20. Remplace l'ancienne planche (Flèche en aiguille, Arbre à côté).
 - **L'âge du dôme en image (2026-12-01)** : `ref_age_dome.jpg`, référence de la caméra B. La Flèche y est massive (socle en terrasses, fût, aiguilles), la résille hexagonale se devine dans le ciel ; la rivière rejoint celle de `ref_arche_2100`. Palette : sol ~27, plus froid que 2100 (~40). Remplace l'ancienne planche à Flèche en aiguille.
+- **Le présent passe en 3000 (2026-12-01)** : toutes les mentions de 2950 deviennent 3000, plus simple à saisir pour entrer dans l'univers. En découlent : l'Arbre a environ 1350 ans (« plus de treize siècles »), l'âge sous le dôme dure neuf siècles (au lieu de huit et demi), le cerne du présent est le 1350e. Inchangés : l'âge du dôme 2100-2920 et le début de la DRS vers 2920, qui dure donc environ 80 ans avant la brèche [à confirmer].
