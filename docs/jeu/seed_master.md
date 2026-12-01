@@ -310,7 +310,7 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 ## 6. Structure
 
 - **Un seul jeu complet**, en plusieurs chapitres [ouvert : combien]. Équipe : le propriétaire et Claude ; pas de contrainte de temps.
-- **Un chapitre = une empreinte (celle de quelqu'un qui a touché l'Arbre à son époque) et un point de bascule.** [proposition] Sept chapitres :
+- **Un chapitre = une empreinte (celle de quelqu'un qui a touché l'Arbre à son époque) et un point de bascule.** [proposition] Six chapitres :
 
 | Chapitre | Époque | Qui a touché l'Arbre | Point de bascule |
 |---|---|---|---|
@@ -319,8 +319,7 @@ Rejeté : les « souvenirs greffés » des ancêtres à la place des siens (idé
 | III | vers 2050 | une agronome de la famille, et le jeune fondateur | **la maison est rasée** : le premier complexe de BIOSEEED et le premier dôme sont bâtis autour de l'Arbre [proposition] |
 | IV | vers 2100 | **le fondateur de BIOSEEED** | **l'Arche** : ce qui entre sous le dôme (lignées, plantes, insectes) et qui entre. Le vrai point de bascule du jeu, son cœur moral. |
 | V | vers 2250 | quelqu'un de l'âge du dôme [ouvert : qui touche encore l'Arbre sous le petit dôme ?] | les dernières haies et les derniers jardins du dôme tombent pour faire de la place |
-| VI | vers 2600 | quelqu'un de l'âge du dôme | la dernière réserve de semences hors de BIOSEEED est détruite [ouvert] |
-| VII | vers 3000 | Line et Carl | le présent, sous le sablier |
+| VI | vers 3000 | Line et Carl | le présent, sous le sablier |
 
 - **Réutilisation de la tranche v1** : le bocage, la tempête, Perrine, la serpe et la rondelle comme carte des chapitres deviennent le matériau du chapitre I, sans nom de lieu réel. La date passe de 1801 à la période de diversité maximale [ouvert].
 
@@ -475,3 +474,4 @@ Le propriétaire veut consacrer une discussion à part au reste : « c'est un bo
 - **L'âge du dôme en image (2026-12-01)** : `ref_age_dome.jpg`, référence de la caméra B. La Flèche y est massive (socle en terrasses, fût, aiguilles), la résille hexagonale se devine dans le ciel ; la rivière rejoint celle de `ref_arche_2100`. Palette : sol ~27, plus froid que 2100 (~40). Remplace l'ancienne planche à Flèche en aiguille.
 - **Le présent passe en 3000 (2026-12-01)** : toutes les mentions de 2950 deviennent 3000, plus simple à saisir pour entrer dans l'univers. En découlent : l'Arbre a environ 1350 ans (« plus de treize siècles »), l'âge sous le dôme dure neuf siècles (au lieu de huit et demi), le cerne du présent est le 1350e. Inchangés : l'âge du dôme 2100-2920 et le début de la DRS vers 2920, qui dure donc environ 80 ans avant la brèche [à confirmer].
 - **Les haies tombent, en image (2026-12-01)** : `ref_haies_2250.jpg` (chapitre V). Des machines blanches à chenilles, dans le style des arcologies, avalent des haies champêtres aux couleurs variées (églantier, sureau, ronce, chèvrefeuille) ; des jalons blancs tracent déjà les futures parcelles géantes : les cultures attendent la fin des chantiers. La Flèche massive à gauche, une arcologie à droite, la résille hexagonale. Style : contrasté, blancs et ombres francs, pas de doré. Refusés en chemin : un petit drone hors style, une aiguille à droite, une résille en triangles, des chenilles en travers, des monocultures en rayures, un rendu trop illustré puis trop flou.
+- **Chapitre « La dernière banque » retiré (2026-12-01)** : l'ancien chapitre VI (vers 2600, la dernière réserve de semences hors de BIOSEEED détruite) est supprimé, avec sa planche. Il reste six chapitres ; le présent (vers 3000) devient le chapitre VI.
