@@ -84,7 +84,7 @@ Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. A
 | 1650 | gland | — | — | plantule | — |
 | 1870 | 220 ans | ~1,3 m | ~0,75 | ~30 m | ~3 (`ref_ferme_1870`, mesuré : ~500 px contre ~165 px) |
 | 1950 | 300 ans | ~1,6 m | ~0,9 | ~30 m | ~3,2 (`ref_ferme_1950`, refaite le 2026-12-01, mesuré : ~535 px contre ~165 px ; tronc ~+28 % sur 1870) |
-| 2040-2050 | 390-400 ans | ~1,9 m | ~1,1 | ~30 m | ~3 (puis Arbre / bâtiment du labo ~3) |
+| 2040-2050 | 390-400 ans | ~1,9 m | ~1,1 | ~30 m | ~3 (puis Arbre / bâtiment du labo ~3). `ref_ferme_2040` : rapport ~3,3, mais **tronc trop épais** (~+55 % sur 1950 au lieu de ~+19 %), écart à corriger |
 | 2100 | 450 ans | ~2,0 m | ~1,2 | ~30 m | — |
 | 2250 | 600 ans | ~2,4 m | ~1,4 | ~28 m | — |
 | 2600 | 950 ans | ~3 m | ~1,7 | ~25 m | — |
@@ -96,7 +96,7 @@ Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. A
 
 ### Les autres rapports
 - **La maison** (1650 → 2040) : la même ferme, un étage et des combles. **Orientation** [validé le 2026-12-01] : la façade regarde le sud ; vue de la caméra A ou du gland, le **pignon est à droite** (côté Arbre), la façade s'étire vers la gauche, la cheminée est vers la gauche du faîtage et l'**appentis et le bûcher sont au bout gauche** (ouest). L'ancienne planche de 1950 (pignon à gauche, maison blanche, `ref_ferme_1950_v1_maison_blanche.jpg`) est abandonnée. Toit de tuiles rouges ; mur clair seulement aux époques tardives [validé]. Faîtage de l'ordre de 9-10 m (convention de dessin, pas un fait). **Les volumes restent les mêmes, les matériaux suivent l'époque** (revu le 2026-12-01, le propriétaire : « en 1650, on n'a pas des murs blancs ») : vers 1650, murs de moellons et de torchis non enduits, gris-ocre, tuiles anciennes inégales et moussues, petites ouvertures à volets de bois sans vitres ; le mur clair vient plus tard. Référence de 1650 : `godot/art/recit/v2/references/ref_gland_1650.jpg` (retouche du propriétaire, 2026-12-01) : rez-de-chaussée, étage et combles, moellons, tuiles moussues, cheminée qui fume, appentis et bûcher.
-- **Le bâtiment du labo** (2050 →) : à la place de la maison, à gauche de l'Arbre dans la caméra A, blanc, bas, de la même hauteur que la maison : l'Arbre fait environ 3 fois sa hauteur.
+- **Le bâtiment du labo** (2040 →) [validé le 2026-12-01] : accolé à la maison dès 2040, côté gauche (ouest), à la place de l'appentis : un niveau, toit plat, murs clairs, bandeau de fenêtres, quelques panneaux solaires, pas plus haut que le rez-de-chaussée (`ref_ferme_2040`). En 2050, la maison est rasée et le labo reste, à sa place, à gauche de l'Arbre dans la caméra A : blanc, bas ; l'Arbre fait environ 3 fois sa hauteur. [ouvert] Le labo a-t-il été agrandi en 2050 (il est plus haut que le seul rez-de-chaussée sur `ref_chantier_2050`) ?
 - **Un personnage au pied de l'Arbre** : environ 1/17 de sa hauteur.
 
 ## 6. Ce qui ne doit jamais apparaître
