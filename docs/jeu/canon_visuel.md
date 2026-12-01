@@ -16,6 +16,23 @@ Statuts :
 - Toujours le bloc de style et le `--sref` de `godot/art/recit/LISEZMOI.md` : peinture à l'huile empâtée, couteau, palette terre. Jamais de génération sans `--sref`, même pour gagner en lisibilité.
 - Les planches de référence validées sont listées en tête de `docs/jeu/seed_master.md`. Des copies locales sont dans `godot/art/recit/v2/references/`.
 
+### La palette par époque [validé le 2026-12-01]
+
+La couleur dit l'époque, **progressivement** : le passé lointain est chaud et doré, un sépia de fin de journée d'été ; en avançant, la lumière se neutralise, les blancs deviennent nets et le contraste monte, jusqu'au blanc froid et clinique de l'arcologie. Jamais de saut brusque entre deux époques voisines (demande du propriétaire : « un poil trop marqué/rapide » au premier essai).
+
+Repères mesurés (convention de dessin, pas un fait) avec `godot/art/recit/v2/outils/etalonne.py` : chaleur = moyenne R − moyenne B ; contraste = écart des luminances entre 5 % et 95 % ; saturation moyenne (TSV).
+
+| Époque | Planche | Chaleur | Contraste | Saturation |
+|---|---|---|---|---|
+| 1650 | `ref_gland_1650` | ~41 | ~177 | ~0,46 |
+| 1870 | `ref_ferme_1870` | ~56 | ~138 | ~0,47 |
+| 1950 | `ref_ferme_1950` (étalonnée) | ~49 | ~147 | ~0,47 |
+| 2040 | `ref_ferme_2040` (étalonnée) | ~38 | ~153 | ~0,42 |
+| 2050 | `ref_chantier_2050` | ~24 | ~145 | ~0,28 |
+| 2100 → 2920 | sous le dôme | plus froid encore, blanc arcologique [ouvert : valeurs à fixer sur les premières planches] | | |
+
+- Une planche refaite par retouche successive dérive vers le jaune (essai du 2026-12-01 : 1950 et 2040 étaient montées à ~60 de chaleur) ; on la mesure et, si besoin, on l'étalonne en local avec `etalonne.py <source> <sortie> <chaleur> <contraste> <saturation>` : seules les couleurs changent, le dessin reste.
+
 ## 2. Le plan du site, vu de dessus [validé le 2026-11-30]
 
 Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
@@ -119,6 +136,7 @@ Chaque critère est noté **OK**, **KO** ou **N/A**. Une seule note KO sur un cr
 5. ★ Petit dôme : résille hexagonale, Arbre entièrement dessous, vide franc, rapports du §4.
 6. ★ Grand dôme : règle de visibilité du §4 ; Flèche qui sort par le haut du cadre.
 7. Lumière et saison cohérentes avec la scène (nuit de la brèche, poussière après 2950).
+7 bis. Palette de l'époque (§1) : chaleur et contraste entre ceux des époques voisines, sans saut brusque.
 8. Aucun élément du §6.
 
 Une planche refusée n'est jamais présentée comme candidate, même « faute de mieux ». On reformule, on régénère, ou on signale l'échec.
