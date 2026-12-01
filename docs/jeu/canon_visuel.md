@@ -65,7 +65,8 @@ La planche de 1650 garde son cadrage serré sur le gland (validée telle quelle)
 - **Forme** : une hémisphère de verre à **résille hexagonale**, de la même famille que le grand dôme (même architecte : BIOSEEED), avec des alvéoles bien plus grandes à l'échelle de l'objet. Jamais une bulle lisse, jamais un cylindre, jamais une serre à pignons.
 - **Taille** : environ **2 fois la hauteur de l'Arbre** et **3 fois la largeur de sa couronne** (de l'ordre de 60 m de haut et 100 m de diamètre). L'Arbre est **entièrement dessous**, avec un vide franc entre la couronne et le verre, sur les côtés comme au-dessus, comme un objet sous une cloche.
 - **Base** : posé au sol, sur un anneau bas de galeries blanches du labo (2 ou 3 étages), autour d'un plan d'eau et d'un tertre où pousse l'Arbre (`ref_coeur`). La maison n'existe plus.
-- **Oculus** (dès 2100) : une ouverture ronde au sommet, au débouché du puits de la Flèche.
+- **Oculus** (dès 2100) : un disque **vitré** au sommet, au débouché du puits de la Flèche [validé le 2026-12-01].
+- **Après la brèche (2950)** : le sable glisse sur le verre et s'amasse tout autour du dôme ; jamais de sable à l'intérieur, jamais de verre brisé. Plus le sable monte, plus la lumière baisse : d'une planche à l'autre après 2950, le sable ne redescend jamais (même règle de monotonie que l'Arbre).
 
 ## 5. Les échelles
 
