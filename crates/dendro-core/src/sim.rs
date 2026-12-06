@@ -626,6 +626,26 @@ impl Simulation {
         true
     }
 
+    /// Like `reseed_weather`, and shifts the weather calendar: simulation year
+    /// `y` lives the weather of calendar year `y + year_offset`. A tree started
+    /// at age A in calendar year G uses `G - A`; a bed sown in year G uses `G`.
+    /// Plants of different ages then share the same weather years (rain and
+    /// year anomalies identical, daily temperature residuals converge within days).
+    /// From today on, the weather is drawn with another seed; everything already
+    /// lived is kept. Used on a copy to forecast a plant under other possible
+    /// futures (the game's simulator). Allowed at any day.
+    pub fn fork_weather(&mut self, weather_seed: u64) {
+        self.climate.reseed_future(weather_seed);
+    }
+
+    pub fn reseed_weather_at(&mut self, weather_seed: u64, year_offset: u32) -> bool {
+        if !self.reseed_weather(weather_seed) {
+            return false;
+        }
+        self.climate.set_year_offset(year_offset);
+        true
+    }
+
     /// Climate parameters of the site (saved with the tree, see `crate::save`).
     pub fn climate_params(&self) -> &ClimateParams {
         self.climate.params()

@@ -43,3 +43,51 @@ fn reseed_refused_after_day_zero() {
     a.advance_days(1);
     assert!(!a.reseed_weather(4));
 }
+
+/// A weather calendar offset: a 3-year-old tree in calendar year 3 lives the same
+/// year's rain as a seedling started in calendar year 3 (offset 3).
+#[test]
+fn year_offset_shares_the_calendar() {
+    let mut old = Simulation::new(Genome::quercus_robur(), 5);
+    assert!(old.reseed_weather_at(77, 0));
+    old.advance_days(3 * 365);
+    let mut young = Simulation::new(Genome::prunus_avium(), 6);
+    assert!(young.reseed_weather_at(77, 3));
+    let (mut same_rain, mut close_t) = (0, 0);
+    for _ in 0..365 {
+        old.advance_days(1);
+        young.advance_days(1);
+        let (a, b) = (old.weather(), young.weather());
+        if a.precip_mm.to_bits() == b.precip_mm.to_bits() {
+            same_rain += 1;
+        }
+        if (a.temp_c - b.temp_c).abs() < 0.05 {
+            close_t += 1;
+        }
+    }
+    assert_eq!(same_rain, 365, "rain is drawn per calendar day");
+    assert!(close_t > 350, "temperatures converge within days: {close_t}");
+    // Offset 0 is the plain weather seed, bit for bit.
+    let mut a = Simulation::new(Genome::quercus_robur(), 9);
+    let mut b = Simulation::new(Genome::quercus_robur(), 9);
+    assert!(a.reseed_weather(4));
+    assert!(b.reseed_weather_at(4, 0));
+    assert_eq!(temps(&mut a, 400), temps(&mut b, 400));
+}
+
+/// A fork keeps the past and draws another future.
+#[test]
+fn fork_weather_keeps_past_changes_future() {
+    let mut a = Simulation::new(Genome::quercus_robur(), 5);
+    assert!(a.reseed_weather_at(8, 2));
+    a.advance_days(500);
+    let mut b = a.clone();
+    let mut c = a.clone();
+    assert_eq!(a.height_m().to_bits(), b.height_m().to_bits());
+    b.fork_weather(9);
+    let ta = temps(&mut a, 200);
+    let tb = temps(&mut b, 200);
+    let tc = temps(&mut c, 200);
+    assert_eq!(ta, tc, "an unforked copy lives the same future");
+    assert!(ta.iter().zip(&tb).filter(|(x, y)| x != y).count() > 150, "a fork lives another future");
+}

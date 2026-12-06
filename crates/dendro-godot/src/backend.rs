@@ -220,6 +220,26 @@ impl Backend {
         true
     }
 
+    /// A copy of the live simulation whose future weather is drawn with another seed
+    /// (`Simulation::fork_weather`); its own timeline starts from today.
+    pub fn forked(&self, weather_seed: u64) -> Backend {
+        let mut b = Backend::with_site(self.sim.seed(), self.soil, self.species);
+        b.sim = self.sim.checkpoint();
+        b.sim.fork_weather(weather_seed);
+        b.drought = self.drought;
+        b.timeline_reset();
+        b
+    }
+
+    /// Separate weather seed and weather calendar offset (`Simulation::reseed_weather_at`).
+    pub fn reseed_weather_at(&mut self, weather_seed: u64, year_offset: u32) -> bool {
+        if !self.sim.reseed_weather_at(weather_seed, year_offset) {
+            return false;
+        }
+        self.timeline_reset();
+        true
+    }
+
     pub fn set_soil(&mut self, soil: usize) {
         self.soil = soil;
     }

@@ -298,6 +298,9 @@ pub struct Climate {
     chi: [f32; 2],
     /// AR(1) standard normal deviate of the wind of the previous day.
     wind_ar: f32,
+    /// Added to the simulation year before drawing that year's weather (0 by
+    /// default): plants started in different years can share one calendar.
+    year_offset: u32,
     tables: TempTables,
     /// Uniform shift of the normal tables to `mean_temp_c` (degC).
     shift_c: f32,
@@ -377,7 +380,7 @@ impl Climate {
         let tables = TempTables::new(&params.tn_normals_c, &params.tx_normals_c, &params.tn_sd_c, &params.tx_sd_c);
         let table_mean = 0.5 * (tempgen::annual_mean(&params.tn_normals_c) + tempgen::annual_mean(&params.tx_normals_c));
         let shift_c = params.mean_temp_c - table_mean;
-        let mut c = Climate { params, seed, chi: [0.0; 2], wind_ar: 0.0, tables, shift_c, year: u32::MAX, anomaly: YearAnomaly::default() };
+        let mut c = Climate { params, seed, chi: [0.0; 2], wind_ar: 0.0, year_offset: 0, tables, shift_c, year: u32::MAX, anomaly: YearAnomaly::default() };
         c.set_year(0);
         c
     }
@@ -402,8 +405,24 @@ impl Climate {
         };
     }
 
+    /// Shifts the calendar of the weather: simulation year `y` draws the weather
+    /// of year `y + offset`. Set before the first day is drawn.
+    pub fn set_year_offset(&mut self, offset: u32) {
+        self.year_offset = offset;
+        self.year = u32::MAX;
+        self.set_year(offset);
+    }
+
+    /// From now on, draws the weather with another seed (same calendar, same
+    /// autoregressive state): the past is kept, the future is another draw.
+    pub fn reseed_future(&mut self, seed: u64) {
+        self.seed = seed;
+        self.year = u32::MAX;
+    }
+
     /// True if the given year was drawn as a naturally dry summer.
     pub fn is_dry_year(&mut self, year: u32) -> bool {
+        let year = year.wrapping_add(self.year_offset);
         let prev = self.year;
         self.set_year(year);
         let d = self.anomaly.dry_summer;
@@ -414,6 +433,7 @@ impl Climate {
     /// Weather of day `doy` (0..365) of `year`. Must be called once per day in
     /// order (the daily anomaly is autoregressive).
     pub fn day(&mut self, year: u32, doy: u32, forced_drought: bool) -> Weather {
+        let year = year.wrapping_add(self.year_offset);
         self.set_year(year);
         let p = &self.params;
         let a = self.anomaly;

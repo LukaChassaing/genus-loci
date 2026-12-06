@@ -54,6 +54,19 @@ impl TreeSim {
     fn reseed_weather(&mut self, weather_seed: i64) -> bool {
         self.backend.reseed_weather(weather_seed as u64)
     }
+    /// A copy of this plant, same past, whose future weather is another draw (`weather_seed`).
+    /// The game's simulator projects a real plant under several possible futures with it.
+    #[func]
+    fn fork_weather(&self, weather_seed: i64) -> Gd<TreeSim> {
+        let backend = self.backend.forked(weather_seed as u64);
+        Gd::from_init_fn(|base| TreeSim { backend, meshes: MeshWorker::default(), base })
+    }
+    /// Weather seed plus a calendar offset (day 0 only): simulation year `y` lives the weather
+    /// of year `y + year_offset`, so plants of different ages share one calendar.
+    #[func]
+    fn reseed_weather_at(&mut self, weather_seed: i64, year_offset: i64) -> bool {
+        self.backend.reseed_weather_at(weather_seed as u64, year_offset.max(0) as u32)
+    }
     /// Soil preset used from the next `reset` on.
     #[func]
     fn set_soil(&mut self, index: i64) {
