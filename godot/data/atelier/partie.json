@@ -12,8 +12,8 @@
 	"taille_eclaircie": 0.15,
 	"prix_fruit_mur": 1,
 	"lieux": {
-		"serres": {"titre": "Les serres de Line", "heros": "Line", "places": 6, "categories": ["Légumes et aromatiques", "Fleurs et herbacées", "Arbustes et arbrisseaux", "Petits fruits"]},
-		"verger": {"titre": "Le verger de Carl", "heros": "Carl", "places": 5, "categories": ["Fruitiers"]}
+		"serres": {"titre": "Les serres de Line", "heros": "Line", "places": 6, "art": "atelier/serres", "emplacements": [[[0.10, 0.26], [0.28, 0.26], [0.28, 0.47], [0.10, 0.47]], [[0.03, 0.49], [0.28, 0.49], [0.28, 0.64], [0.03, 0.64]], [[0.01, 0.67], [0.27, 0.67], [0.27, 0.92], [0.01, 0.92]], [[0.38, 0.30], [0.55, 0.30], [0.55, 0.46], [0.38, 0.46]], [[0.40, 0.48], [0.67, 0.48], [0.67, 0.64], [0.40, 0.64]], [[0.44, 0.67], [0.69, 0.67], [0.69, 0.92], [0.44, 0.92]]], "categories": ["Légumes et aromatiques", "Fleurs et herbacées", "Arbustes et arbrisseaux", "Petits fruits"]},
+		"verger": {"titre": "Le verger de Carl", "heros": "Carl", "places": 5, "art": "atelier/verger", "emplacements": [[[0.04, 0.22], [0.28, 0.22], [0.28, 0.76], [0.04, 0.76]], [[0.29, 0.30], [0.44, 0.30], [0.44, 0.74], [0.29, 0.74]], [[0.45, 0.37], [0.56, 0.37], [0.56, 0.72], [0.45, 0.72]], [[0.57, 0.43], [0.66, 0.43], [0.66, 0.71], [0.57, 0.71]], [[0.66, 0.46], [0.74, 0.46], [0.74, 0.70], [0.66, 0.70]]], "categories": ["Fruitiers"]}
 	},
 	"ages_pepiniere": {"Fruitiers": 3, "Arbustes et arbrisseaux": 1, "Fleurs et herbacées": 1, "Petits fruits": 1},
 	"grainotheque_depart": {"solanum_lycopersicum": 2, "cucurbita_pepo": 1, "phaseolus_vulgaris": 1, "lactuca_sativa": 1, "salvia_officinalis": 1, "salvia_pratensis": 1, "prunus_domestica": 1, "malus_domestica": 1},

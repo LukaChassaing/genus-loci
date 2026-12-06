@@ -141,6 +141,26 @@ func plant(id: int) -> Dictionary:
 	return {}
 
 
+## Nombre d'emplacements d'un lieu (planches des serres, places du verger).
+func slots(lieu: String) -> int:
+	return int(((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("places", 0))
+
+
+## La plante à cet emplacement, ou {} s'il est libre.
+func plant_at(lieu: String, slot: int) -> Dictionary:
+	for p: Dictionary in live_plants(lieu):
+		if int(p.get("slot", -1)) == slot:
+			return p
+	return {}
+
+
+func free_slot(lieu: String) -> int:
+	for i: int in slots(lieu):
+		if plant_at(lieu, i).is_empty():
+			return i
+	return -1
+
+
 func places_left(lieu: String) -> int:
 	return int(((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("places", 0)) - live_plants(lieu).size()
 
@@ -158,12 +178,14 @@ func plantable(lieu: String) -> Array:
 
 ## Ajoute une plante au jour courant (sans coût ni stock : voir `sow`). Une plante en pot ou un arbre arrive de
 ## pépinière avec son âge ; une planche de potager est semée le jour même.
-func _add_plant(lieu: String, espece: String, graine: int, age: int) -> Dictionary:
+func _add_plant(lieu: String, espece: String, graine: int, age: int, slot: int = -1) -> Dictionary:
 	var bed: bool = is_bed_species(espece)
+	if slot < 0:
+		slot = free_slot(lieu)
 	var a: int = 0 if bed else age
 	var offset: int = year_of(day) - a
 	var decalage: int = a * DAYS_PER_YEAR + doy() - day
-	var p: Dictionary = {"id": next_id, "lieu": lieu, "espece": espece, "graine": graine, "age": a, "debut": day, "decalage": decalage, "offset": offset, "lit": bed, "actions": []}
+	var p: Dictionary = {"id": next_id, "lieu": lieu, "espece": espece, "graine": graine, "age": a, "debut": day, "decalage": decalage, "offset": offset, "lit": bed, "slot": slot, "actions": []}
 	next_id += 1
 	plants.append(p)
 	sims[int(p["id"])] = _grow_plant(p, day)
@@ -221,23 +243,25 @@ func rebuild() -> void:
 func actions_for(p: Dictionary) -> Array:
 	if bool(p["lit"]):
 		return [["arroser", "Arroser"], ["pailler", "Pailler"], ["recolter", "Récolter"], ["arracher", "Arracher"]]
-	return [["tailler", "Tailler (éclaircir)"], ["arracher", "Arracher"]]
+	return [["tailler", "Tailler"], ["arracher", "Arracher"]]
 
 
 ## Sème ou plante une espèce de la grainothèque dans un lieu. Renvoie "" ou la raison du refus.
-func sow(lieu: String, espece: String) -> String:
+func sow(lieu: String, espece: String, slot: int = -1) -> String:
 	var hero: String = place_hero(lieu)
 	var act: String = "semer" if is_bed_species(espece) else "planter"
 	if int(stock.get(espece, 0)) <= 0:
 		return "Plus de %s dans la grainothèque." % ContestEdition.common_name(espece)
 	if places_left(lieu) <= 0:
 		return "Plus de place."
+	if slot >= 0 and not plant_at(lieu, slot).is_empty():
+		return "Cet emplacement est déjà pris."
 	if time_left(hero) < cost(act):
 		return "%s n'a plus le temps cette semaine." % hero
 	stock[espece] = int(stock[espece]) - 1
 	used[hero] = int(used.get(hero, 0)) + cost(act)
 	# Graine de la plante : propre à la partie et à la plante (variation individuelle).
-	_add_plant(lieu, espece, weather * 31 + next_id, nursery_age(espece))
+	_add_plant(lieu, espece, weather * 31 + next_id, nursery_age(espece), slot)
 	return ""
 
 
@@ -460,6 +484,12 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.next_id = int(d.get("next_id", 1))
 	s.done = d.get("done", {})
 	s.journal = d.get("journal", [])
+	for p: Dictionary in s.plants:  # parties d'avant les emplacements
+		if not p.has("slot") and not bool(p.get("retiree", false)):
+			p["slot"] = -2
+	for p: Dictionary in s.plants:
+		if int(p.get("slot", 0)) == -2:
+			p["slot"] = s.free_slot(String(p["lieu"]))
 	s.rebuild()
 	return s
 

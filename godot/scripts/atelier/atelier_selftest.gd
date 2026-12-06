@@ -16,6 +16,7 @@ static func run(host: Node, check: Callable) -> void:
 	var err: String = s.sow("serres", "solanum_lycopersicum")
 	var err2: String = s.sow("serres", "salvia_officinalis")
 	check.call("atelier: semer et planter dans les serres", err == "" and err2 == "" and s.live_plants("serres").size() == 2, err + err2)
+	check.call("atelier: chaque plante a son emplacement", int(s.live_plants("serres")[0]["slot"]) != int(s.live_plants("serres")[1]["slot"]) and s.sow("serres", "phaseolus_vulgaris", int(s.live_plants("serres")[0]["slot"])) != "")
 	check.call("atelier: la grainothèque et le temps diminuent", int(s.stock["solanum_lycopersicum"]) == stock0 - 1 and s.time_left("Line") == s.budget("Line") - s.cost("semer") - s.cost("planter"))
 	var tom: int = int(s.live_plants("serres")[0]["id"])
 	check.call("atelier: une planche de potager est un lit, une sauge non", bool(s.plant(tom)["lit"]) and not bool(s.live_plants("serres")[1]["lit"]))
@@ -70,7 +71,22 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: écran, barre du haut", scr.top_label.text.begins_with("Semaine 13"), scr.top_label.text)
 	scr._on_poi("serres")
 	await tree_ref.process_frame
-	check.call("atelier: les serres listent leurs plantes", scr.modal.visible and scr.find_child("Plante_%d" % tom, true, false) != null)
+	check.call("atelier: on va sur la planche des serres", scr.place == "serres" and scr.side.visible and scr.pois.pois.size() == s.slots("serres"))
+	var slot: int = int(s.plant(tom)["slot"])
+	scr._on_poi("slot_%d" % slot)
+	await tree_ref.process_frame
+	check.call("atelier: un emplacement montre sa plante, avec Line", scr.find_child("Plante_%d" % tom, true, false) != null)
+	check.call("atelier: un repère par emplacement", scr.markers.get_child_count() == s.slots("serres"))
+	var free: int = s.free_slot("serres")
+	scr._on_poi("slot_%d" % free)
+	await tree_ref.process_frame
+	check.call("atelier: un emplacement libre propose de semer", scr.find_child("Semer_serres", true, false) != null)
+	scr._on_poi("grainotheque")
+	await tree_ref.process_frame
+	check.call("atelier: la planche de la grainothèque", scr.place == "grainotheque" and scr.side.visible)
+	scr.go("atelier")
+	await tree_ref.process_frame
+	check.call("atelier: retour à l'atelier", scr.place == "atelier" and not scr.side.visible and not scr.back_button.visible)
 	scr._on_end_week()
 	await tree_ref.process_frame
 	var confirm: Button = scr.find_child("Confirmer_FinSemaine", true, false) as Button
