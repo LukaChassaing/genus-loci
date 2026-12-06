@@ -133,6 +133,23 @@ Une première édition jouable, pour savoir si la boucle du concours est amusant
 - **Tout est réglage de jeu** : les jours du jury, les âges, les pondérations du jury, l'arrosage hebdomadaire (15 mm), le seuil de maturité (0,9) et les choix de Concordia sont des constantes de conception, pas des faits botaniques.
 - **Limites connues** : la graine de météo séparée n'est pas sauvegardée (une partie de concours ne se sauvegarde pas encore) ; les roses ne donnent pas encore de fleurs à 3 ans dans le moteur, d'où les sauges ; pas encore de vue 3D des entrées dans l'écran du concours.
 
+### 3.2 ter Un concours se prépare en quatre phases (décision du propriétaire, 2026-12-06)
+
+La tranche jouable (§3.2 bis) est « trop peu pour être amusante » : on y choisit une seule entrée, puis on attend le verdict. Un vrai concours se prépare en quatre phases (détail des phases : [proposition]) :
+
+1. **Choisir ses plantes pour chaque catégorie.** On engage **plusieurs plantes** par catégorie (plusieurs sauges, plusieurs pieds de tomates, plusieurs arbres), dans la limite de la place disponible (planches, pots, arbres du verger) [ouvert : combien].
+2. **Préparer.** Comme aujourd'hui avec la date du premier semis : date de semis, sol, paillage, tuteurage ; pour Carl, le choix des arbres et une première taille.
+3. **Cultiver avec le simulateur.** Le temps avance semaine après semaine jusqu'au jour du jury. On s'occupe des plantes : arroser, pailler, tailler, récolter au bon moment, et réagir à la météo (sécheresse, gel tardif). Le temps de Line et de Carl est compté chaque semaine [proposition] : on ne peut pas tout faire, il faut choisir. À tout moment, le simulateur peut projeter une plante jusqu'au jour du jury, sous plusieurs météos possibles.
+4. **Le jour du concours.** Pour chaque catégorie, on choisit **une plante parmi toutes celles qu'on a fait pousser**, puis le jury note.
+
+Pourquoi plusieurs plantes par catégorie : deux plantes de la même espèce ne poussent pas pareil (variation individuelle, puis génétique quand le croisement existera). Les cultiver toutes et garder la meilleure, c'est le cœur du travail de sélectionneur.
+
+**Ce qui manque au moteur ou au jeu pour ces phases :**
+- **une planche à plusieurs plantes** dans la vue 3D : aujourd'hui, la scène montre une plante ou une planche de potager à la fois ;
+- **une variation individuelle plus marquée** entre plantes d'une même espèce : aujourd'hui, la graine de la plante change surtout la phase juvénile ; le génome individuel avec héritabilité arrive au jalon M6 (`docs/roadmap.md`) ;
+- **des actions de protection** (voile contre le gel tardif, par exemple) : absentes du moteur ;
+- **un calendrier hebdomadaire** et un budget de temps.
+
 ### 3.3 Concordia, la rivale [proposition]
 - Une ville riche et expérimentée, avec des équipes rodées et des jardins impeccables.
 - **Son style** : tout symétrique, tout parfait, très classique. Face à elle, Line et Carl ont un style plus libre et plus inventif.
@@ -293,6 +310,13 @@ Ce qui ne correspond à aucune forme est une **forme libre**, qui reste jugée s
 
 **Ce qui manque au moteur** : la taille existe (coupes, journal, cicatrisation, `pruning.rs`), mais pas le **palissage**, c'est-à-dire attacher et courber les branches. Il faut le coder pour les formes à plat.
 
+### 6.9 La structure du jeu : le récit, la carte, le concours (décision du propriétaire, 2026-12-06)
+
+- **Le mode récit** est le jeu complet. **Le concours n'en est qu'une composante**, qui revient à chaque édition.
+- **Hors concours**, la mécanique de jeu est celle du sélectionneur : **croisements, études et modifications génétiques** des plantes (la partie « laboratoire » ; le croisement est le jalon M6 de `docs/roadmap.md`). Les modifications génétiques restent à cadrer [ouvert] : ce qu'elles permettent, et comment le jeu les explique sans affirmer de fait non sourcé.
+- **Une carte** de Clairsève permet d'aller **de planche en planche** pour gérer le jeu, à la manière de *Bladesong* (référence du propriétaire). Planches possibles [proposition] : les serres sur les toits (Line), le verger et les parcs (Carl), l'atelier des serres (le simulateur et le laboratoire), la grainothèque, le terrain du concours.
+- **Les concours restent jouables seuls** (mode « Concours » du menu principal, comme aujourd'hui) : une édition jouable sans le récit, avec un stock de départ.
+
 ---
 
 ## 7. Le style
@@ -369,3 +393,5 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Propositions sur les points à trancher (2026-12-06).** « Propose-moi quelque chose sur les points à trancher, on ajustera par la suite » : voir §7 bis.
 - **Tranche jouable du concours (2026-12-06).** Le propriétaire valide de commencer par une tranche jouable du concours, avant les régions, les formes et les décors.
 - **Tranche jouable codée (2026-12-06).** Trois épreuves (sauges, tomates, floraison du verger), un jury tiré du moteur, Concordia notée pareil, un simulateur qui prévoit sous d'autres météos : §3.2 bis.
+- **Le concours en quatre phases (2026-12-06).** « Uniquement avec ce qu'on a c'est trop peu pour être amusant. » Un concours se prépare : choisir des plantes pour chaque catégorie, préparer (date du premier semis…), s'occuper des plantes via le simulateur, puis choisir une plante par catégorie parmi toutes celles qu'on a fait pousser pour le jour du concours (§3.2 ter).
+- **Structure du jeu (2026-12-06).** Hors concours : croisements, études et modifications génétiques ; une carte pour aller de planche en planche, « un peu comme Bladesong ». Le concours est une composante du mode récit, mais reste jouable seul (§6.9).
