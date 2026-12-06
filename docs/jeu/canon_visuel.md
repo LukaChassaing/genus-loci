@@ -1,5 +1,8 @@
 # Canon visuel des planches de *Genus Loci : Seed Master*
 
+> **Mise à jour du 2026-12-06.** Le récit sous dôme est archivé ([`archives/seed_master_v2_recit_sombre.md`](archives/seed_master_v2_recit_sombre.md)). Restent valables ici : le style peint (§1, hors palette par époque) et **les personnages (§8)**, ainsi que la règle des références jointes. Le plan du site, les caméras, les dômes et les échelles de l'Arbre (§2 à §5) ne s'appliquent plus ; le canon visuel de la version 3 (la ville, le jardin, le vieux cerisier) reste à écrire. La tenue de Line (combinaison de technicienne, harnais) est à revoir avec son nouveau métier [ouvert].
+
+
 Date : 2026-11-30. Ce document fixe la géométrie que **toutes** les planches doivent respecter : le plan du site, les caméras, les échelles et la forme des dômes. L'agent `controle-planches` (`.claude/agents/controle-planches.md`) l'applique et refuse toute planche qui le contredit.
 
 Pourquoi ce document : d'une planche à l'autre, le dôme changeait de forme, rien n'était placé au même endroit et l'arbre changeait d'échelle (constat du propriétaire, 2026-11-30). Midjourney ne retient pas une géométrie d'une image à l'autre. Il faut donc écrire la géométrie une fois pour toutes, et la vérifier sur chaque image.
@@ -14,7 +17,7 @@ Statuts :
 ## 1. Le style (validé)
 
 - Toujours le bloc de style et le `--sref` de `godot/art/recit/LISEZMOI.md` : peinture à l'huile empâtée, couteau, palette terre. Jamais de génération sans `--sref`, même pour gagner en lisibilité.
-- Les planches de référence validées sont listées en tête de `docs/jeu/seed_master.md`. Des copies locales sont dans `godot/art/recit/v2/references/`.
+- Les planches de référence validées sont listées en tête de `docs/jeu/archives/seed_master_v2_recit_sombre.md`. Des copies locales sont dans `godot/art/recit/v2/references/`.
 
 ### La palette par époque [validé le 2026-12-01]
 
@@ -48,7 +51,7 @@ Repères mesurés (convention de dessin, pas un fait) avec `godot/art/recit/v2/o
 
 ## 2. Le plan du site, vu de dessus [validé le 2026-11-30]
 
-Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
+Le §2.9 de `archives/seed_master_v2_recit_sombre.md` disait à la fois que le grand dôme est « centré sur l'Arbre » et que la Flèche « porte le sommet ». Les deux sont incompatibles. Proposition :
 
 - **L'Arbre est au centre du centre** [validé le 2026-12-01] : le centre du grand dôme, la Flèche et l'Arbre sont au même point. La Flèche, bâtie vers 2100, s'est refermée autour du petit dôme et du vieux labo de 2050 : ils sont dans son cœur. Abandonné : l'Arbre à 300 m du pied de la Flèche, et la convention qui la rapprochait à 125 m en caméra A'.
 - [proposition] **Le puits** : l'Arbre est au fond d'un puits central qui traverse le fût jusqu'à la résille. La caméra E regarde vers le haut à travers le petit dôme : les parois du puits, et tout en haut un disque de lumière.
@@ -57,7 +60,7 @@ Le §2.9 de `seed_master.md` disait à la fois que le grand dôme est « centré
   - la ferme regarde le sud ;
   - l'Arbre est à **l'est** de la maison, un peu en avant de sa façade (au sud-est), à quelques dizaines de mètres [revu le 2026-12-01 : depuis le gland, on voit la façade sud et le pignon est de la maison, `ref_gland_1650` et `ref_premier_saut`] ;
 - **La chute de la Flèche (la brèche, ~3000)** : **seule sa partie haute tombe**, vers le nord ; le fût massif et le socle restent debout, brisés, noircis [validé le 2026-12-01, référence `ref_breche.jpg`]. Le sommet du dôme se déchire à la verticale de la Flèche, donc juste au-dessus de l'Arbre. La déchirure fait **environ 2 km de diamètre** [validé le 2026-12-01, d'abord fixé à 100 m puis élargi avec la Flèche massive] ; ses décombres écrasent une partie du centre de contrôle, dans le socle de la Flèche, qui brûle ensuite. Le sable tombe en colonne au centre et s'étale ; [proposition] une partie descend par le puits et s'amasse sur le petit dôme, qui tient. Aucune planche ne montre le petit dôme brisé.
-- **Grand dôme** [validé le 2026-12-01] : **calotte surbaissée**, environ **5 km** de haut au centre et **100 km** de diamètre ; pente au bord d'une dizaine de degrés. Portée seulement par la Flèche (§2.9 de `seed_master.md`). Pour les images, seule compte la règle de visibilité du §4.
+- **Grand dôme** [validé le 2026-12-01] : **calotte surbaissée**, environ **5 km** de haut au centre et **100 km** de diamètre ; pente au bord d'une dizaine de degrés. Portée seulement par la Flèche (§2.9 de `archives/seed_master_v2_recit_sombre.md`). Pour les images, seule compte la règle de visibilité du §4.
 
 ```
                  N
@@ -136,7 +139,7 @@ Diamètres : White (1998), arbre isolé sur station moyenne, jusqu'à 300 ans. A
 - Neige, montagnes enneigées, eau libre à perte de vue dans le dehors (c'est un désert).
 - Plafond plat en disque ; dôme lisse sans résille ; dôme en bulle posée dans le paysage (sauf caméra D).
 - L'Arbre **à côté** du petit dôme, ou qui le touche ou le traverse.
-- Un second grand arbre près de l'Arbre après 2050 (tous les autres ont été abattus, §4.3 de `seed_master.md`).
+- Un second grand arbre près de l'Arbre après 2050 (tous les autres ont été abattus, §4.3 de `archives/seed_master_v2_recit_sombre.md`).
 - Un tracteur ou une machine recopiés d'une référence dans une époque où ils n'existent pas (avant 1900).
 - Texte, lettres, logo (en particulier aucun logo BIOSEEED avant la vérification juridique).
 

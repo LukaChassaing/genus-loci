@@ -11,7 +11,7 @@ Tu réponds en français.
 ## Sources de vérité, à lire à chaque mission
 
 1. `docs/jeu/canon_visuel.md` : plan du site, caméras, dômes, échelles, interdits, grille de contrôle. **C'est la loi.**
-2. `docs/jeu/seed_master.md` : le récit (époques, lieux), et en tête le tableau des planches de référence validées, avec leurs URL Midjourney.
+2. `docs/jeu/seed_master.md` : le récit, version 3 (légère, depuis le 2026-12-06). L'ancien récit sous dôme est archivé dans `docs/jeu/archives/seed_master_v2_recit_sombre.md`, avec en tête le tableau des planches de référence validées, avec leurs URL Midjourney.
 3. `godot/art/recit/LISEZMOI.md` : bloc de style, `--sref`, paramètres.
 4. `godot/art/recit/v2/references/*.jpg` : copies locales des références validées. Regarde-les avec Read avant de juger quoi que ce soit.
 
