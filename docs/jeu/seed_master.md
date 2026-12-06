@@ -1,84 +1,105 @@
-# *Genus Loci : Seed Master*, conception du jeu (version 3, légère)
+# *Genus Loci : Seed Master*, conception du jeu (version 3, légère : le concours)
 
 Date : 2026-12-06. Statut : direction validée par le propriétaire le 2026-12-06. Ce qui n'est pas encore tranché est marqué **[ouvert]** ; ce qui est proposé mais pas encore validé, **[proposition]**. Un fait réel que le jeu affirme porte **[à sourcer]** tant que `docs/sources.md` ne le couvre pas ; aucun texte livré ne l'affirme avant sa source.
 
 **Rapport avec les versions précédentes :**
-- **Version 2** (le dôme, la brèche, la Grande Faim, le voyage dans le temps, l'effacement) : **archivée** dans [`archives/seed_master_v2_recit_sombre.md`](archives/seed_master_v2_recit_sombre.md). Après l'avoir fait lire autour de lui, le propriétaire l'a jugée trop pessimiste, lugubre, malaisante et alambiquée : des joueurs occasionnels ne peuvent pas la suivre.
+- **Version 3, premier jet** (le vieux cerisier au pied de la tour, les repas synthétisés en labo, la ville qui se colore) : remplacé le jour même par le concours (« je n'aime pas ce pitch »). Il reste lisible dans l'historique git, commit `f36a4fe`.
+- **Version 2** (le dôme, la brèche, la Grande Faim, le voyage dans le temps, l'effacement) : **archivée** dans [`archives/seed_master_v2_recit_sombre.md`](archives/seed_master_v2_recit_sombre.md). Le propriétaire l'a jugée trop pessimiste, lugubre, malaisante et alambiquée pour des joueurs occasionnels.
 - **Version 1** ([`conception.md`](conception.md), « la Mémoire du bois ») : déjà remplacée pour le récit. Ce qui reste valable : l'architecture dans `godot/` et la tranche jouable déjà codée, qui sert de prototype.
 
 ---
 
 ## 1. Le pitch
 
-> Dans la ville du futur, on mange des repas synthétisés en labo : nutritifs, pratiques, tous pareils. Personne n'a jamais vu une graine. Un beau jour, au pied d'une tour, un vieux cerisier oublié donne des fruits. Carl en goûte un ; Line trouve le noyau. Le frère et la sœur redécouvrent qu'on peut faire pousser des choses, pour rien d'autre que la beauté, le goût et le plaisir. Aide Line à faire fleurir son potager, aide Carl à faire revivre les vergers, et regarde la ville reprendre des couleurs.
+> Chaque année, la région organise son grand concours botanique, et chaque année c'est **Concordia** qui gagne. Cette année, pour la première fois, notre ville s'est inscrite. Elle n'a ni le budget ni l'expérience de Concordia, mais elle a développé un **simulateur** capable de prédire comment une plante va pousser. Bien utilisé, il peut faire la différence. Aide Line à présenter les plus belles fleurs et le meilleur potager, aide Carl à présenter le plus beau verger, et battez Concordia.
 
-En une ligne : **un jeu de jardin léger, à deux domaines, dans un futur qui a oublié qu'on pouvait faire pousser des choses.**
+En une ligne : **un jeu de jardin léger et compétitif, à deux domaines : le petit nouveau, armé d'un simulateur, contre le champion de la région.**
 
 ### Le ton
-- **Léger et lumineux.** Pas de catastrophe, pas de méchant, pas de famine. Le monde ne va pas mal : il a simplement oublié quelque chose de bon.
-- **Facile à suivre.** Un prétexte simple, des quêtes courtes, des personnages qu'on retient.
-- **Un monde qui se colore.** La ville part de teintes crème et blanches ; chaque jardin y ajoute de la couleur. C'est le moteur visuel du jeu, et il va avec le style peint (§7).
+- **Léger et lumineux.** Pas de catastrophe ni de vrai méchant : une rivalité sportive, avec des adversaires qu'on a envie de battre mais pas de détester.
+- **Facile à suivre.** Un but clair (gagner le prix), un adversaire clair (Concordia), des quêtes courtes, des personnages qu'on retient.
+- **L'outsider.** Notre ville est petite et nouvelle ; son seul atout est le simulateur, et c'est le joueur qui doit le rendre décisif.
 
-### Ce qui est gardé de la version 2 (décision du propriétaire, 2026-12-06)
+### Ce qui est gardé (décisions du propriétaire, 2026-12-06)
 - **Les noms Line et Carl**, faciles à retenir. À eux deux, ils forment le nom de Carl Linnaeus (Linné), qui a nommé et classé le vivant : un clin d'œil qu'on n'a pas besoin de comprendre.
 - **Le côté futuriste.**
-- **Le simulateur comme technologie du monde du jeu** : la mise en abyme a plu, le joueur a l'impression d'utiliser un vrai outil de ce monde.
+- **Le simulateur comme technologie du monde du jeu** : la mise en abyme a plu. Le joueur utilise le même outil que les héros.
 - **Le style peint au couteau.**
+- **Les deux domaines** (Line : potager, fleurs, plantes ; Carl : arbres, fruitiers) et **l'arbre des gènes commun**.
 
 ### Ce qui est abandonné (2026-12-06)
-Le dôme, la lignée unique par culture, la brèche et le sablier, la Grande Faim, les factions, **le voyage dans le temps** (« ça s'arrête là »), l'effacement et le paradoxe.
+- De la version 2 : le dôme, la lignée unique par culture, la brèche et le sablier, la Grande Faim, les factions, **le voyage dans le temps** (« ça s'arrête là »), l'effacement et le paradoxe.
+- Du premier jet de la version 3 : le vieux cerisier-déclic, les repas synthétisés en labo, la ville qui a oublié de jardiner et qui se colore.
 
 ---
 
 ## 2. Le monde
 
-- **Une ville du futur**, belle, très minérale : verre, terrasses, tours blanches.
-- **On ne cultive plus.** La nourriture est synthétisée en labo : des repas nutritifs, pratiques et tous pareils. Comme cette nourriture n'a ni graine, ni noyau, ni pépin, plus personne ne sait qu'une plante vient d'une graine.
-- **La ville a gardé des arbres d'ornement** [proposition] dans ses parcs, entretenus par des robots, taillés pour la forme, sans fruits. Quelques vieux arbres oubliés ont survécu dans des coins.
-- **Personne n'est contre les jardins.** On les a juste oubliés. Quand ils reviennent, les voisins sont curieux, puis conquis.
+- **Une région du futur**, avec plusieurs villes. Architecture claire et lumineuse : verre, terrasses, jardins suspendus.
+- **Le jardinage y est un loisir populaire, presque un sport** [proposition], pratiqué avec des outils modernes. Le grand concours botanique régional en est l'événement de l'année.
+- **Concordia** est la ville championne : elle gagne le prix de la région chaque année.
+- **Notre ville** [ouvert : son nom] est plus petite et s'inscrit pour la première fois. Elle a développé le simulateur (§5).
+- Aucun lieu réel : les villes et la région sont fictives.
 
 ---
 
-## 3. Le déclic [proposition, retenue comme base le 2026-12-06]
+## 3. Le concours
 
-Au pied d'une tour, un **vieux cerisier** oublié donne des fruits.
-1. **Carl** en goûte un : un goût qu'aucun repas de synthèse n'a jamais eu.
-2. **Line** trouve le noyau dans sa main et comprend que c'est une graine, et qu'on peut en refaire un arbre.
-3. Ils font pousser leurs premières plantes sur la friche au pied de la tour. Les voisins veulent goûter, puis jardiner aussi. Le jeu commence.
+### 3.1 Le prix de la région
+- Le concours a lieu **chaque année**. Concordia le gagne chaque année : elle « joue dans la cour des grands ».
+- **Cette année, notre ville est inscrite** pour la première fois. C'est le point de départ du jeu.
+- Le prix est remis **à une ville**, pas à une personne : le classement additionne toutes les catégories (§3.2). C'est ce qui oblige Line et Carl, et donc le joueur, à jouer les deux domaines.
 
-Le cerisier est le premier repère du jeu, celui qu'on voit sur l'écran titre.
+### 3.2 Les catégories [proposition]
+
+| Catégorie | Domaine | Ce que le jury regarde | Ce que le moteur sait déjà calculer |
+|---|---|---|---|
+| **Beauté florale** | Line | couleur, forme, abondance des fleurs, floraison au bon moment | couleur des fleurs (`flower_color`) et phénologie de la floraison (`crates/dendro-core/src/floral.rs`) |
+| **Potager** | Line | taille, aspect, rendement des légumes | croissance et rendement du potager (arc potager, stress hydrique selon la méthode FAO-56) |
+| **Verger** | Carl | fruits (couleur, quantité), port et santé de l'arbre | croissance des arbres, couleur des fruits mûrs (`fruit_color_ripe`) |
+| **Originalité** | les deux | une variété nouvelle, obtenue par croisement et sélection | **pas encore** : le croisement est prévu au jalon M6 de `docs/roadmap.md`, non codé |
+
+- **Le goût** n'est pas un critère tant que le moteur n'a pas de trait qui le porte [ouvert : pas de trait moteur aujourd'hui].
+- Ces catégories sont un choix de conception, pas une description des vrais concours horticoles. Si le jeu affirme comment de vrais jurys notent, c'est **[à sourcer]**.
+
+### 3.3 Concordia, la rivale [proposition]
+- Une ville riche et expérimentée, avec des équipes rodées et des jardins impeccables.
+- **Son style** : tout symétrique, tout parfait, très classique. Face à elle, Line et Carl ont un style plus libre et plus inventif.
+- **Ses champions** : un duo un peu crâneur, mais sympathique et fair-play. On a envie de les battre, pas de les détester.
+- **Ce qui leur manque** : le simulateur. Ils comptent sur l'expérience ; nous, sur la prédiction.
 
 ---
 
 ## 4. Les héros
 
-Frère et sœur [ouvert : lequel est l'aîné]. Leur apparence est fixée par le canon visuel (`canon_visuel.md`, §8, références `ref_line.jpg` et `ref_carl.jpg`). Chacun a son domaine.
+Frère et sœur [ouvert : lequel est l'aîné]. Leur apparence est fixée par le canon visuel (`canon_visuel.md`, §8, références `ref_line.jpg` et `ref_carl.jpg`). Ils représentent notre ville au concours, chacun dans son domaine.
 
 | | **Line** | **Carl** |
 |---|---|---|
 | Domaine | **le potager, les fleurs, les plantes** | **les arbres, les fruitiers** |
-| Métier au départ [proposition] | elle travaille au **labo de synthèse alimentaire**, où l'on recrée les saveurs | **agent d'entretien des parcs** de la ville, aux arbres d'ornement taillés par des robots |
-| Rythme de jeu | cycles courts, des jours ou des semaines : semer, récolter, garder ses graines | cycles longs, des années : greffer, tailler, attendre les fruits |
-| Caractère [proposition] | vive, précise, impatiente : elle veut voir le résultat tout de suite | chaleureux, patient : il plante pour dans vingt ans |
-| Ce que le déclic change pour lui ou elle | elle découvre que ce que son labo imite existe en vrai | il découvre que ses arbres peuvent donner des fruits |
+| Catégories du concours | beauté florale, potager, originalité | verger, originalité |
+| Métier, ou rôle dans la ville | [ouvert] | [ouvert] |
+| Rythme de jeu | cycles courts, des jours ou des semaines : semer, récolter, garder ses graines | cycles longs : greffer, tailler, attendre les fruits |
+| Caractère [proposition] | vive, précise, impatiente : elle veut voir le résultat tout de suite | chaleureux, patient : il voit loin |
 
 Le contraste de rythme fait la personnalité des deux, ce qui les rend faciles à retenir.
 
 ---
 
-## 5. La technologie : le simulateur [proposition, retenue comme base le 2026-12-06]
+## 5. La technologie : le simulateur
 
-**L'explication dans le monde du jeu.** Pour recréer des saveurs, le labo de synthèse modélise les plantes d'où elles viennent : comment elles poussent, ce qu'elles produisent. Ce logiciel de modélisation est le simulateur. Line le détourne pour faire pousser de vraies plantes en accéléré avant de les planter.
+**Qui l'a fait.** Notre ville l'a développé (décision du propriétaire, 2026-12-06). [ouvert : qui exactement, par exemple un labo de la ville, une école, une petite entreprise du coin.]
 
 **Pourquoi c'est à peu près rationnel.** Les modèles de culture existent déjà : ils simulent la croissance d'une plante selon son espèce, le climat et le sol. Notre moteur fait littéralement ce travail (croissance des arbres, potager avec le stress hydrique selon la méthode de la FAO, arc des fleurs ; voir `docs/sources.md`).
 
-**La mise en abyme.** L'outil qui avait remplacé les plantes sert à les faire revenir. Le joueur utilise le simulateur comme Line l'utilise : c'est une vraie machine de ce monde.
+**Pourquoi c'est un avantage au concours, « si c'est bien utilisé » :**
+- **Tomber juste le jour du jury.** Une floraison trop tôt ou trop tard ne vaut rien le jour du concours. Le simulateur prédit la date de floraison selon l'espèce et la météo ; le moteur calcule déjà la phénologie de la floraison (`floral.rs`).
+- **Tester avant de planter.** Essayer un semis, une taille, une greffe, puis regarder le résultat en accéléré, au lieu de le découvrir une saison trop tard. C'est indispensable pour Carl.
+- **Viser l'originalité.** Prédire ce que donnera un croisement avant de le faire (quand le jalon M6 sera codé).
 
-**Ce qu'il sert à faire en jeu :**
-- **Tester avant de planter.** Line essaie un croisement, Carl une greffe, et ils regardent le résultat en accéléré. C'est indispensable pour Carl, dont les arbres mettent des années à pousser.
-- **Lire les traits des plantes.** Chaque nouvelle variété révèle des traits (couleur des fleurs, couleur et goût des fruits, tenue à la sécheresse) qui alimentent l'arbre des gènes commun (§6.3). Le moteur porte déjà ces traits par espèce (par exemple `flower_color` et `fruit_color_ripe` du merisier, `data/species/prunus_avium.ron`).
+**Frontière à tenir** : le simulateur et le jardin réel tournent sur le même moteur. Le simulateur prédit ; le jardin réel suit les mêmes lois, mais avec la vraie météo du jeu, qui peut surprendre. **C'est ce qui donne du sens à « bien utilisé »** : le simulateur ne gagne pas à la place du joueur. Il donne une prévision, et le joueur doit savoir la lire, prendre de la marge et réagir quand la saison ne suit pas.
 
-**Frontière à tenir** [proposition] : le simulateur et le jardin réel tournent sur le même moteur. Le simulateur prédit ; le jardin réel suit les mêmes lois avec la vraie météo du jeu. Pas de tricherie.
+**La mise en abyme.** Le joueur se sert du simulateur comme Line et Carl s'en servent. [proposition] Le joueur pourrait même *être* l'opérateur du simulateur de la ville, celui qui conseille Line et Carl, d'où le « Aide Line à… » et le titre *Seed Master*.
 
 **Rigueur** : l'interface n'affiche le nom d'un vrai gène que s'il est sourcé ; sinon, elle parle de traits (« couleur des fleurs »).
 
@@ -92,33 +113,44 @@ Le contraste de rythme fait la personnalité des deux, ce qui les rend faciles �
 - Les quêtes sont adressées à l'un ou à l'autre : « Aide Line à… », « Aide Carl à… ».
 
 Exemples de quêtes [proposition] :
-- « Aide Line à faire goûter une vraie tomate à sa collègue du labo. »
-- « Aide Line à fleurir le marché du quartier. »
-- « Aide Carl à faire donner des cerises au vieux cerisier l'an prochain. »
-- « Aide Carl à greffer le premier pommier de son parc. »
+- « Aide Line à faire fleurir ses sauges pile pour le jour du jury. »
+- « Aide Line à présenter la plus belle courge du concours. »
+- « Aide Carl à préparer un poirier digne de la catégorie verger. »
+- « Aide Carl à greffer une variété que Concordia n'a pas. »
 
 ### 6.2 D'où viennent les plantes [proposition]
-- **Des noyaux et des pépins** des fruits qu'on récolte (le premier vient du vieux cerisier).
 - **Des graines qu'on garde** de ses propres récoltes.
-- **Des voisins et d'une grainothèque de quartier** qui grandit à mesure que la ville s'y met : échanges, cadeaux, récompenses de quêtes.
-- **Des vieux arbres oubliés** de la ville, à retrouver : chacun est une variété (et une petite histoire).
+- **Des échanges** avec les jardiniers de la ville, et des récompenses de quêtes et de concours.
+- **Des vieux arbres de la ville**, à retrouver et à greffer : chacun est une variété.
+- **Des croisements** (originalité), quand le jalon M6 sera codé.
 
 ### 6.3 L'arbre des gènes commun (validé le 2026-12-06)
-Un seul arbre de progression (les perks), **partagé par les deux domaines** : les points viennent des deux côtés, et les perks servent des deux côtés. **Le joueur qui ne fait que le potager plafonne : pour avancer fort, il faut jouer les deux.**
+Un seul arbre de progression (les perks), **partagé par les deux domaines** : les points viennent des deux côtés, et les perks servent des deux côtés. **Le joueur qui ne fait que le potager plafonne : pour battre Concordia, il faut jouer les deux.**
 
 Les liens entre domaines suivent la vraie biologie [proposition ; chaque lien est **[à sourcer]** avant d'être affirmé en jeu] :
 
 | Perk | Se débloque surtout par | Sert surtout à |
 |---|---|---|
 | **Pollinisation** | les fleurs de Line, qui attirent les abeilles | les fruitiers de Carl : sans pollinisateurs, peu de fruits |
-| **Sol vivant** (champignons associés aux racines) | les arbres de Carl | les rendements du potager de Line |
+| **Sol vivant** (champignons associés aux racines) | les arbres de Carl | le potager de Line |
 | **Haie** | les haies plantées par Carl | le potager de Line : les insectes utiles qu'elle abrite limitent les ravageurs |
-| **Couleurs et goûts** | une variété trouvée d'un côté | ouvre des variétés de l'autre côté |
+| **Couleurs** | une variété trouvée d'un côté | ouvre des variétés de l'autre côté |
 
-### 6.4 La progression
-**Une parcelle, puis le quartier, puis la ville** [proposition]. Chaque étape ajoute des voisins, des quêtes, des variétés et de la couleur au décor. [ouvert : nombre d'étapes et de quartiers.]
+### 6.4 La progression [proposition]
+1. **Les qualifications de la ville** : se faire une place, choisir ses premières variétés.
+2. **Le concours régional** : affronter les autres villes, catégorie par catégorie.
+3. **Face à Concordia** : la finale contre le champion.
+4. [ouvert] Un prix au-dessus du régional, si le jeu veut une suite ou une fin.
 
-### 6.5 Les arcs du moteur
+### 6.5 Le problème du temps long de Carl [ouvert]
+Un arbre fruitier ne passe pas du semis aux fruits jugés en une seule année de concours **[à sourcer : délai de mise à fruit selon l'espèce et le mode de multiplication]**. Le pitch parle de « cette année ». Options à trancher :
+- **Plusieurs éditions** : le jeu couvre plusieurs concours annuels. La première année, Carl présente ce qu'il peut ; ses arbres mûrissent pour les éditions suivantes.
+- **Partir d'arbres existants** : Carl travaille sur de vieux arbres de la ville, déjà en âge de fructifier, qu'il taille, soigne et prépare pour le jury.
+- **La greffe** : greffer une variété sur un arbre déjà établi, pour obtenir des fruits plus vite qu'avec un semis **[à sourcer]**.
+
+Le simulateur est le meilleur argument pour Carl : il peut voir où ira son arbre avant que la saison ne le montre.
+
+### 6.6 Les arcs du moteur
 Le moteur couvre déjà les deux domaines :
 
 | Arc du moteur | Domaine | Exemples d'espèces déjà dans `data/species/` |
@@ -131,18 +163,22 @@ Le moteur couvre déjà les deux domaines :
 
 ## 7. Le style
 
-Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md` §1 (style) et §8 (Line et Carl, références jointes à chaque génération) restent valables. Le canon visuel de la ville, des jardins et du vieux cerisier reste à écrire [ouvert]. La tenue de Line est à revoir avec son nouveau métier [ouvert].
+Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md` §1 (style) et §8 (Line et Carl, références jointes à chaque génération) restent valables. Le canon visuel de notre ville, de Concordia et du concours reste à écrire [ouvert]. La tenue de Line est à revoir [ouvert].
 
 ---
 
 ## 8. Points ouverts
 
-- Lequel est l'aîné.
-- Le métier de Carl et celui de Line (proposés au §4).
-- Le nombre d'étapes de progression (§6.4) et la fin du jeu, s'il y en a une.
+- **Le nom « Concordia »** : il plaît au propriétaire. C'est aussi le nom d'un lieu du jeu vidéo *Borderlands: The Pre-Sequel* et un nom de lieu courant ; à vérifier (droit et homonymies) avant de le figer.
+- Le nom de notre ville.
+- Qui a développé le simulateur dans notre ville (§5).
+- Lequel est l'aîné ; le métier ou le rôle de Line et de Carl.
+- Le jeu couvre-t-il une seule édition du concours ou plusieurs (§6.5) ?
+- Le concours est annuel ; y a-t-il aussi des épreuves par saison ?
+- Le prix au-dessus du régional, et la fin du jeu.
 - La forme de l'arbre des gènes : combien de perks, combien de points.
-- Le nom de la ville.
-- La place de BIOSEEED : [proposition] on peut en faire simplement l'entreprise qui fabrique le simulateur ou les repas de synthèse, sans rien de sombre ; ou l'abandonner.
+- Les champions de Concordia : noms, apparence.
+- La place de BIOSEEED : [proposition] l'entreprise qui commercialise le simulateur, sans rien de sombre ; ou l'abandonner.
 - Le canon visuel de la version 3.
 
 ---
@@ -150,10 +186,12 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 ## 9. Faits réels cités, à sourcer
 
 - Les modèles de culture simulent la croissance selon l'espèce, le climat et le sol (le moteur en est un ; la méthode FAO-56 est déjà dans `docs/sources.md`).
+- La date de floraison dépend de l'espèce et de la météo, et peut se prédire (le moteur la calcule ; les sources sont celles de l'arc des fleurs, `docs/fleurs/conception.md` §3.3).
 - Le merisier (cerisier doux) a besoin de pollinisation croisée par les insectes pour bien fructifier **[à sourcer]**.
-- Les champignons associés aux racines (mycorhizes) aident la nutrition des plantes (Wang & Qiu 2006, déjà dans `docs/sources.md`, pour leur répartition ; l'effet sur les rendements du potager est **[à sourcer]**).
+- Les champignons associés aux racines (mycorhizes) aident la nutrition des plantes (Wang & Qiu 2006, déjà dans `docs/sources.md`, pour leur répartition ; l'effet sur le potager est **[à sourcer]**).
 - Les haies abritent des insectes auxiliaires qui limitent les ravageurs **[à sourcer]**.
-- Un cerisier issu d'un noyau ne reproduit pas forcément la variété de son parent **[à sourcer]** (une bonne raison de jeu pour la greffe chez Carl).
+- Un fruitier issu d'un semis ne reproduit pas forcément la variété de son parent, et met plus longtemps à fructifier qu'un arbre greffé **[à sourcer]**.
+- Le fonctionnement des vrais concours horticoles, si le jeu s'en réclame **[à sourcer]**.
 
 ---
 
@@ -162,4 +200,6 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - **Pivot vers un jeu léger (2026-12-06).** Après réflexion et des avis autour de lui, le propriétaire juge le récit de la version 2 trop pessimiste, lugubre, malaisant et alambiqué pour des joueurs occasionnels. Il garde les noms, le côté futuriste, le simulateur comme technologie du monde (la mise en abyme) et le style peint. Il demande : Line pour les fleurs, les plantes et le potager ; Carl pour les arbres et les fruitiers ; des domaines séparés (planche et progression différentes) ; un arbre des gènes (perks) commun, pour obliger à faire un peu de tout.
 - **Plus de voyage dans le temps (2026-12-06)**, même en version légère : « ça s'arrête là ». Il faut seulement un léger prétexte et une explication à peu près rationnelle de la technologie.
 - **Ni dôme ni lignée unique (2026-12-06)** : restes du récit sombre, rejetés pour rester léger.
-- **Le monde (2026-12-06)** : une ville du futur où l'on mange des repas synthétisés en labo ; un beau jour, on redécouvre qu'on peut faire pousser des choses pour la beauté, le goût et le plaisir. Le déclic du vieux cerisier, le métier de Line au labo de synthèse (d'où vient le simulateur) et celui de Carl aux parcs ont servi de base à cette réécriture.
+- **Premier jet de la v3 (2026-12-06)** : une ville du futur où l'on mange des repas de labo et qui redécouvre le jardinage grâce à un vieux cerisier. Écrit puis rejeté le jour même.
+- **Le concours (2026-12-06).** « Je n'aime pas ce pitch » : le propriétaire propose plutôt un concours avec une autre ville, sur la beauté ou l'originalité des fleurs, ou un concours botanique. Il aime le nom **Concordia** pour l'une des villes.
+- **Concordia et le simulateur (2026-12-06).** Concordia « joue dans la cour des grands » et gagne chaque année le prix de la région ; cette année, notre ville est inscrite ; elle a développé un simulateur, qui peut être un avantage « si c'est bien utilisé ».
