@@ -123,7 +123,7 @@ Le goût n'est pas un critère tant que le moteur n'a pas de trait qui le porte 
 
 ## 4. Les héros
 
-Frère et sœur [ouvert : lequel est l'aîné]. Leur apparence est fixée par le canon visuel (`canon_visuel.md`, §8, références `ref_line.jpg` et `ref_carl.jpg`). Ils représentent notre ville au concours, chacun dans son domaine.
+Frère et sœur (proposé au §7 bis : Carl l'aîné, Line la cadette). Leur apparence est fixée par le canon visuel (`canon_visuel.md`, §8, références `ref_line.jpg` et `ref_carl.jpg`). Ils représentent notre ville au concours, chacun dans son domaine.
 
 | | **Line** | **Carl** |
 |---|---|---|
@@ -281,12 +281,29 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 
 ---
 
+## 7 bis. Propositions sur les points à trancher (2026-12-06)
+
+Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». Tout ce qui suit est **[proposition]**, adopté comme base de travail.
+
+| Point | Proposition | Pourquoi |
+|---|---|---|
+| **Notre ville** | **Clairsève** | claire comme la ville du futur, et la sève de ce qui pousse ; aucun lieu ni jeu connu de ce nom (recherche du 2026-12-06) |
+| **Les trois régions** | **les Prés** (la Plaine, facile), **les Coteaux** (le Sud sec, moyenne), **les Cimes** (la Montagne, difficile) | un mot chacun, qu'on comprend sans explication |
+| **Concordia** | gardée comme rivale, **sous réserve** de la vérification juridique (§8) | le nom plaît au propriétaire |
+| **L'aîné** | **Carl**, l'aîné patient ; **Line**, la cadette impatiente | colle au contraste de rythme : celui qui plante pour plus tard, celle qui veut voir tout de suite |
+| **Line, hors concours** | elle s'occupe des **serres sur les toits** de Clairsève | son domaine (potager, fleurs), un décor futuriste et lumineux |
+| **Carl, hors concours** | **arboriste de la ville** : il soigne les arbres des parcs et des rues, et connaît tous les vieux arbres | son domaine (arbres, fruitiers), et la porte vers la catégorie « arbre remarquable » |
+| **Le simulateur** | développé par **l'atelier des serres** de Clairsève, là où travaille Line ; il s'appelle simplement « le simulateur » | une origine locale et modeste, qui va avec l'outsider |
+| **BIOSEEED** | **abandonné** pour l'instant | pas de logo ni de marque avant une vérification juridique ; le jeu n'en a plus besoin |
+| **Le joueur** | **l'opérateur du simulateur** de Clairsève, qui conseille Line et Carl | explique « Aide Line à… » et le titre *Seed Master* |
+| **La catégorie d'hiver de Line** | **aromatiques d'hiver** : sauges et romarin en pot, qui restent verts | des espèces déjà dans le moteur (`docs/fleurs/`) |
+
 ## 8. Points ouverts
 
 - **Le nom « Concordia »** : il plaît au propriétaire. C'est aussi le nom d'un lieu du jeu vidéo *Borderlands: The Pre-Sequel* et un nom de lieu courant ; à vérifier (droit et homonymies) avant de le figer.
-- Le nom de notre ville.
+- Le nom de notre ville (proposé : Clairsève, §7 bis).
 - Qui a développé le simulateur dans notre ville (§5).
-- Lequel est l'aîné ; le métier ou le rôle de Line et de Carl.
+- Lequel est l'aîné ; le métier ou le rôle de Line et de Carl (proposés au §7 bis).
 - Le nombre d'inscriptions par édition et le nombre total de catégories (§3.2).
 - La catégorie d'hiver de Line, et le détail de ses fiches (§3.2).
 - Les âges qui séparent jeune arbre, arbre mature et arbre remarquable (§3.2).
@@ -329,3 +346,5 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - **Trois régions, simples (2026-12-06).** « Faudrait trois régions, simple à comprendre. »
 - **Formes de conduite (2026-12-06).** Juste des exemples, avec des schémas pour le joueur, inspirés d'un livre de photos du propriétaire : « un vrai enjeu éducatif ». La forme doit être reconnue automatiquement ; la méthode est encore à trouver.
 - **Le décor du simulateur (2026-12-06).** Un arrière-plan en fonction de la région, de la saison et de la catégorie, « plutôt qu'un îlot dans le vide ».
+- **Propositions sur les points à trancher (2026-12-06).** « Propose-moi quelque chose sur les points à trancher, on ajustera par la suite » : voir §7 bis.
+- **Tranche jouable du concours (2026-12-06).** Le propriétaire valide de commencer par une tranche jouable du concours, avant les régions, les formes et les décors.
