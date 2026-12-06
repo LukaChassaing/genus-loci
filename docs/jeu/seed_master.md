@@ -50,17 +50,68 @@ En une ligne : **un jeu de jardin léger et compétitif, à deux domaines : le p
 - **Cette année, notre ville est inscrite** pour la première fois. C'est le point de départ du jeu.
 - Le prix est remis **à une ville**, pas à une personne : le classement additionne toutes les catégories (§3.2). C'est ce qui oblige Line et Carl, et donc le joueur, à jouer les deux domaines.
 
-### 3.2 Les catégories [proposition]
+### 3.2 Les catégories (principe validé le 2026-12-06 ; le détail est une [proposition])
 
-| Catégorie | Domaine | Ce que le jury regarde | Ce que le moteur sait déjà calculer |
-|---|---|---|---|
-| **Beauté florale** | Line | couleur, forme, abondance des fleurs, floraison au bon moment | couleur des fleurs (`flower_color`) et phénologie de la floraison (`crates/dendro-core/src/floral.rs`) |
-| **Potager** | Line | taille, aspect, rendement des légumes | croissance et rendement du potager (arc potager, stress hydrique selon la méthode FAO-56) |
-| **Verger** | Carl | fruits (couleur, quantité), port et santé de l'arbre | croissance des arbres, couleur des fruits mûrs (`fruit_color_ripe`) |
-| **Originalité** | les deux | une variété nouvelle, obtenue par croisement et sélection | **pas encore** : le croisement est prévu au jalon M6 de `docs/roadmap.md`, non codé |
+**Principe.** Le concours compte **beaucoup de catégories, réparties sur l'année** (une épreuve par saison). Chaque plante, à chaque âge, peut concourir quelque part : c'est ce qui règle le temps long de Carl (§6.6). On ne peut pas tout présenter : **choisir où s'inscrire** est un choix stratégique, et c'est là que le simulateur sert.
 
-- **Le goût** n'est pas un critère tant que le moteur n'a pas de trait qui le porte [ouvert : pas de trait moteur aujourd'hui].
-- Ces catégories sont un choix de conception, pas une description des vrais concours horticoles. Si le jeu affirme comment de vrais jurys notent, c'est **[à sourcer]**.
+Ces catégories sont un choix de conception, pas une description des vrais concours horticoles. Si le jeu affirme comment de vrais jurys notent, c'est **[à sourcer]**.
+
+#### Le calendrier [proposition]
+
+| Saison | Line | Carl |
+|---|---|---|
+| **Printemps** | fleurs printanières, plus beaux jeunes plants | floraison du verger, meilleure greffe |
+| **Été** | potager (tomates, courges…), roses, sauges | fruits d'été (cerises, groseilles) |
+| **Automne** | grosses courges, graines gardées | fruits d'automne (pommes, poires, noix), couleurs d'automne |
+| **Hiver** | [ouvert] | silhouette d'hiver : l'architecture de l'arbre nu, après la taille |
+
+#### Les catégories de Carl, en détail (demandé par le propriétaire le 2026-12-06)
+
+**Par âge de l'arbre** (Carl peut gagner dès la première édition) :
+- **Jeune arbre** : vigueur et qualité de formation d'un arbre jeune.
+- **Arbre mature** : un arbre en pleine production.
+- **Arbre remarquable** : un vieil arbre retrouvé et soigné ; la catégorie de prestige.
+
+Les âges qui délimitent ces classes sont à fixer et **[à sourcer]** par espèce (âge de mise à fruit, maturité).
+
+**Meilleure greffe(s)** : la réussite d'une greffe, et pourquoi pas l'arbre qui porte plusieurs variétés greffées (pratique réelle **[à sourcer]**).
+
+**Verger**, jugé sur une fiche qui détaille l'arbre :
+
+| Partie de la fiche | Ce que le jury regarde | Ce que le moteur porte déjà |
+|---|---|---|
+| **Espèce et variété** | ce qui est présenté ; une variété rare ou nouvelle compte | l'espèce (`data/species/`) ; les variétés viendront avec le génome et le croisement (jalon M6) |
+| **Floraison** | originalité (couleur), quantité, durée, précocité | couleur des fleurs (`flower_color`), phénologie de la floraison (`phenology.rs`, `floral.rs`) |
+| **Port de l'arbre** | la forme de conduite : plein vent, gobelet, palissage (espalier, cordon…), etc. | la taille existe (`pruning.rs`), **pas les formes de conduite** : à coder |
+| **Fruits** | voir la liste ci-dessous : c'est le terrain de jeu | calibre (`fruit_diameter`), nouaison (`fruit_set`), maturation (`fruit_ripening_days`), tenue sur l'arbre (`fruit_persistence_days`), couleurs (`fruit_color_unripe`, `fruit_color_ripe`), type (`fruit_kind`), grappes (`fruit_cluster_cm`) |
+
+**Les fruits, le terrain de jeu** [proposition] : des prix courts et drôles, à côté de la note de verger, tous lus dans les traits du moteur :
+- le plus gros fruit, et le plus petit ;
+- la couleur la plus inattendue ;
+- le premier fruit mûr de la région, et le plus tardif ;
+- le fruit qui tient le plus longtemps sur l'arbre ;
+- la récolte la plus abondante ;
+- la plus belle grappe ;
+- le panier le plus varié cueilli sur **un seul arbre** (multi-greffe).
+
+Le goût n'est pas un critère tant que le moteur n'a pas de trait qui le porte [ouvert : pas de trait moteur aujourd'hui].
+
+#### Les catégories de Line [proposition]
+- **Beauté florale** : couleur, forme, abondance des fleurs, floraison au bon moment (`flower_color`, `floral.rs`).
+- **Potager** : taille, aspect, rendement des légumes (arc potager, FAO-56).
+- **Jeunes plants**, **graines gardées**, **plus grosse courge**.
+- Le détail des fiches de Line, sur le modèle de celle du verger, reste à écrire [ouvert].
+
+#### Les prix à côté [proposition]
+- **Originalité** (Line et Carl) : une variété nouvelle, obtenue par croisement et sélection. Arrive avec le jalon M6 de `docs/roadmap.md`, non codé.
+- **Prix du public** : les visiteurs votent ; la beauté et l'originalité y comptent plus que la perfection, un bon terrain face à la symétrie de Concordia.
+- **Thème de l'année** : une catégorie qui change à chaque édition (« le bleu », « le plus petit fruit »…). Concordia n'y a pas d'avance.
+
+#### Le classement [proposition]
+- Chaque catégorie rapporte des points à la ville ; le classement régional fait la somme sur l'année.
+- Chaque médaille rapporte aussi des points dans l'arbre des gènes commun (§6.3).
+- Concordia est forte dans les catégories classiques, où l'expérience compte (verger, roses), et plus fragile dans les nouvelles (jeune arbre, originalité, thème de l'année). Battre Concordia, c'est finir devant elle au total, pas gagner chaque catégorie.
+- [ouvert] Le nombre d'inscriptions par édition, et le nombre total de catégories : affaire d'équilibrage.
 
 ### 3.3 Concordia, la rivale [proposition]
 - Une ville riche et expérimentée, avec des équipes rodées et des jardins impeccables.
@@ -142,15 +193,40 @@ Les liens entre domaines suivent la vraie biologie [proposition ; chaque lien es
 3. **Face à Concordia** : la finale contre le champion.
 4. [ouvert] Un prix au-dessus du régional, si le jeu veut une suite ou une fin.
 
-### 6.5 Le problème du temps long de Carl [ouvert]
-Un arbre fruitier ne passe pas du semis aux fruits jugés en une seule année de concours **[à sourcer : délai de mise à fruit selon l'espèce et le mode de multiplication]**. Le pitch parle de « cette année ». Options à trancher :
-- **Plusieurs éditions** : le jeu couvre plusieurs concours annuels. La première année, Carl présente ce qu'il peut ; ses arbres mûrissent pour les éditions suivantes.
-- **Partir d'arbres existants** : Carl travaille sur de vieux arbres de la ville, déjà en âge de fructifier, qu'il taille, soigne et prépare pour le jury.
-- **La greffe** : greffer une variété sur un arbre déjà établi, pour obtenir des fruits plus vite qu'avec un semis **[à sourcer]**.
+### 6.5 Choisir sa région (idée du propriétaire, 2026-12-06 ; détail [proposition])
 
-Le simulateur est le meilleur argument pour Carl : il peut voir où ira son arbre avant que la saison ne le montre.
+**Le principe.** Au début de la partie, le joueur choisit **la région** où se tient le concours. Le climat de la région rend certaines plantes faciles et d'autres difficiles : c'est un avantage ou un inconvénient à sélectionner telle plante plutôt qu'une autre, et c'est aussi **le réglage de la difficulté**. Concordia est la championne de la région choisie, quelle qu'elle soit.
 
-### 6.6 Les arcs du moteur
+**Des types de climat, pas des lieux réels.** Les régions sont fictives ; seuls leurs climats s'inspirent de vrais types de climat [proposition] :
+
+| Région | Difficulté | Ce qui change [à sourcer, chaque ligne] |
+|---|---|---|
+| **Tempérée océanique** | facile | le climat actuel du moteur ; la plupart des espèces du jeu y poussent |
+| **Continentale** | moyenne | hivers froids, gelées de printemps : une floraison précoce devient risquée |
+| **Méditerranéenne** | moyenne | sécheresse d'été ; des hivers doux qui peuvent manquer de froid aux fruitiers |
+| **Alpine** | difficile | saison courte, neige, vent : les résineux y sont avantagés, le potager doit être rapide |
+| **Boréale** | difficile | saison très courte, grand froid : surtout des résineux et des bouleaux |
+| **Toundra** | extrême | au-delà de la limite des arbres : Carl n'y a presque rien à faire pousser, sauf des formes naines ; à discuter |
+
+**Pourquoi c'est rationnel.** Les espèces du moteur portent déjà les traits qui feront la différence entre régions :
+- le **besoin en froid** de l'hiver avant de débourrer (`chilling_requirement_days`, par exemple chez le merisier et l'épicéa) ;
+- la **tolérance au gel tardif** des jeunes pousses (`tolerances.frost_c`) ;
+- la **tolérance à la sécheresse** (`tolerances.drought`) ;
+- la phénologie, qui suit la température.
+
+Le joueur qui choisit des plantes adaptées à sa région part avec un avantage, et le simulateur aide à le voir avant de planter.
+
+**Ce qui manque au moteur :**
+- **Un seul climat existe aujourd'hui** (`crates/dendro-core/src/climate.rs` : tempéré océanique, d'après une station réelle qu'on ne nomme pas en jeu). Le climat est entièrement paramétré (latitude, normales de température, pluie, vent, printemps froids) : chaque région sera un nouveau jeu de paramètres, **sourcé** sur des normales climatiques réelles.
+- **La résistance au froid de l'hiver n'est pas modélisée** (seul le gel tardif l'est ; voir le commentaire de `data/species/picea_abies.ron`). Il la faut pour les régions boréale, alpine et toundra.
+- Les espèces de climat froid ou sec sont peu nombreuses dans `data/species/` ; il en faudra d'autres, sourcées, pour que chaque région ait ses bonnes plantes.
+
+**À trancher** : la région change-t-elle aussi le décor et la ville rivale (une Concordia alpine, une Concordia méditerranéenne), ou seulement le climat [ouvert] ?
+
+### 6.6 Le temps long de Carl (résolu par les catégories, 2026-12-06)
+Un arbre fruitier ne passe pas du semis aux fruits jugés en une seule année **[à sourcer : délai de mise à fruit selon l'espèce et le mode de multiplication]**. Les **catégories par âge** (§3.2) règlent le problème : la première année, Carl concourt en « jeune arbre » et en « meilleure greffe » ; ses arbres montent ensuite vers « arbre mature » au fil des éditions, et de vieux arbres retrouvés peuvent viser « arbre remarquable » tout de suite. Le jeu couvre donc **plusieurs éditions** du concours [proposition].
+
+### 6.7 Les arcs du moteur
 Le moteur couvre déjà les deux domaines :
 
 | Arc du moteur | Domaine | Exemples d'espèces déjà dans `data/species/` |
@@ -173,8 +249,10 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - Le nom de notre ville.
 - Qui a développé le simulateur dans notre ville (§5).
 - Lequel est l'aîné ; le métier ou le rôle de Line et de Carl.
-- Le jeu couvre-t-il une seule édition du concours ou plusieurs (§6.5) ?
-- Le concours est annuel ; y a-t-il aussi des épreuves par saison ?
+- Le nombre d'inscriptions par édition et le nombre total de catégories (§3.2).
+- La catégorie d'hiver de Line, et le détail de ses fiches (§3.2).
+- Les âges qui séparent jeune arbre, arbre mature et arbre remarquable (§3.2).
+- Les régions : la liste, et si elles changent aussi le décor et la rivale (§6.5) ; que fait Carl en toundra.
 - Le prix au-dessus du régional, et la fin du jeu.
 - La forme de l'arbre des gènes : combien de perks, combien de points.
 - Les champions de Concordia : noms, apparence.
@@ -192,6 +270,10 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - Les haies abritent des insectes auxiliaires qui limitent les ravageurs **[à sourcer]**.
 - Un fruitier issu d'un semis ne reproduit pas forcément la variété de son parent, et met plus longtemps à fructifier qu'un arbre greffé **[à sourcer]**.
 - Le fonctionnement des vrais concours horticoles, si le jeu s'en réclame **[à sourcer]**.
+- Les formes de conduite des fruitiers (plein vent, gobelet, palissage, espalier, cordon) et ce qu'elles changent **[à sourcer]**.
+- Un arbre peut porter plusieurs variétés greffées **[à sourcer]**.
+- Les effets de chaque type de climat sur les plantes (§6.5) : besoin en froid des fruitiers, gelées tardives, avantage des résineux en montagne, limite des arbres en toundra **[à sourcer]**.
+- Les paramètres de chaque région : normales climatiques réelles **[à sourcer]**.
 
 ---
 
@@ -203,3 +285,5 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - **Premier jet de la v3 (2026-12-06)** : une ville du futur où l'on mange des repas de labo et qui redécouvre le jardinage grâce à un vieux cerisier. Écrit puis rejeté le jour même.
 - **Le concours (2026-12-06).** « Je n'aime pas ce pitch » : le propriétaire propose plutôt un concours avec une autre ville, sur la beauté ou l'originalité des fleurs, ou un concours botanique. Il aime le nom **Concordia** pour l'une des villes.
 - **Concordia et le simulateur (2026-12-06).** Concordia « joue dans la cour des grands » et gagne chaque année le prix de la région ; cette année, notre ville est inscrite ; elle a développé un simulateur, qui peut être un avantage « si c'est bien utilisé ».
+- **Plusieurs catégories (2026-12-06).** « Ça peut être plusieurs catégories. » Pour les arbres : jeune arbre, arbre mature, arbre remarquable, meilleure(s) greffe(s), et le verger jugé sur l'espèce, la variété, la floraison (originalité, quantité, durée, précocité), le port de l'arbre (palissage, plein vent, gobelet, etc.) et les fruits (« là on peut vraiment s'amuser »).
+- **Choisir sa région (2026-12-06).** Une région choisie au début donne des avantages et des inconvénients selon les plantes, et module la difficulté (toundra difficile, tempéré, alpin…) ; par exemple, les résineux avantagés en alpin.
