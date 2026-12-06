@@ -154,6 +154,20 @@ Le contraste de rythme fait la personnalité des deux, ce qui les rend faciles �
 
 **Rigueur** : l'interface n'affiche le nom d'un vrai gène que s'il est sourcé ; sinon, elle parle de traits (« couleur des fleurs »).
 
+### 5.1 Le décor du simulateur (demande du propriétaire, 2026-12-06)
+
+**Aujourd'hui** : l'arbre pousse sur un bloc de sol en coupe, devant un fond en dégradé (`godot/scripts/backdrop.gd`, teinté selon la saison). C'est un îlot dans le vide.
+
+**Ce qui est demandé** : un arrière-plan qui dépend de **la région, de la saison et de la catégorie**.
+
+Proposition :
+- **La région** donne le paysage du fond : la plaine et ses champs, les collines sèches du Sud, les pentes et les sommets de la Montagne.
+- **La saison** change la lumière, la végétation du fond et le sol : neige, feuilles mortes, herbe sèche. Le fond en dégradé suit déjà la saison ; le décor le fera aussi.
+- **La catégorie** donne le premier plan et le lieu : le verger et ses rangs pour « verger », les planches pour « potager », un coin de parc ou une place de la ville pour « arbre remarquable », le stand du concours le jour du jury.
+- **La coupe du sol** reste disponible comme vue pédagogique (racines, horizons), mais n'est plus le cadre par défaut [proposition].
+- **Le style** : des fonds peints au couteau, sans texte, dans le style des planches (règles de `canon_visuel.md` §1). Le jeu sait déjà afficher un fond peint plein écran à partir d'une image (`godot/scripts/painted_backdrop.gd`, utilisé par l'écran titre).
+- **Le volume** : trois régions × quatre saisons donnent douze fonds de paysage, plus quelques premiers plans par catégorie. C'est faisable, et compatible avec la machine cible (Radeon HD 7950), puisque ce sont des images.
+
 ---
 
 ## 6. Les mécaniques
@@ -197,16 +211,15 @@ Les liens entre domaines suivent la vraie biologie [proposition ; chaque lien es
 
 **Le principe.** Au début de la partie, le joueur choisit **la région** où se tient le concours. Le climat de la région rend certaines plantes faciles et d'autres difficiles : c'est un avantage ou un inconvénient à sélectionner telle plante plutôt qu'une autre, et c'est aussi **le réglage de la difficulté**. Concordia est la championne de la région choisie, quelle qu'elle soit.
 
-**Des types de climat, pas des lieux réels.** Les régions sont fictives ; seuls leurs climats s'inspirent de vrais types de climat [proposition] :
+**Trois régions, simples à comprendre** (décision du propriétaire, 2026-12-06). Des types de climat, pas des lieux réels ; les noms sont provisoires [proposition] :
 
-| Région | Difficulté | Ce qui change [à sourcer, chaque ligne] |
-|---|---|---|
-| **Tempérée océanique** | facile | le climat actuel du moteur ; la plupart des espèces du jeu y poussent |
-| **Continentale** | moyenne | hivers froids, gelées de printemps : une floraison précoce devient risquée |
-| **Méditerranéenne** | moyenne | sécheresse d'été ; des hivers doux qui peuvent manquer de froid aux fruitiers |
-| **Alpine** | difficile | saison courte, neige, vent : les résineux y sont avantagés, le potager doit être rapide |
-| **Boréale** | difficile | saison très courte, grand froid : surtout des résineux et des bouleaux |
-| **Toundra** | extrême | au-delà de la limite des arbres : Carl n'y a presque rien à faire pousser, sauf des formes naines ; à discuter |
+| Région | Difficulté | Climat | Avantagées | Difficile | 
+|---|---|---|---|---|
+| **La Plaine** (tempérée) | facile | le climat actuel du moteur, doux et arrosé | presque tout : le mode découverte | peu de contraintes |
+| **Le Sud** (sec) | moyenne | étés secs et chauds, hivers doux | les plantes qui tiennent la sécheresse (sauges, romarin) | l'arrosage ; certains fruitiers peuvent manquer de froid en hiver |
+| **La Montagne** | difficile | saison courte, hiver froid, neige, vent | les résineux, les petits fruits | le potager doit être rapide ; gelées tardives sur les floraisons précoces ; la neige casse les branches |
+
+Chaque effet de cette table est **[à sourcer]** avant d'être affirmé en jeu.
 
 **Pourquoi c'est rationnel.** Les espèces du moteur portent déjà les traits qui feront la différence entre régions :
 - le **besoin en froid** de l'hiver avant de débourrer (`chilling_requirement_days`, par exemple chez le merisier et l'épicéa) ;
@@ -218,10 +231,10 @@ Le joueur qui choisit des plantes adaptées à sa région part avec un avantage,
 
 **Ce qui manque au moteur :**
 - **Un seul climat existe aujourd'hui** (`crates/dendro-core/src/climate.rs` : tempéré océanique, d'après une station réelle qu'on ne nomme pas en jeu). Le climat est entièrement paramétré (latitude, normales de température, pluie, vent, printemps froids) : chaque région sera un nouveau jeu de paramètres, **sourcé** sur des normales climatiques réelles.
-- **La résistance au froid de l'hiver n'est pas modélisée** (seul le gel tardif l'est ; voir le commentaire de `data/species/picea_abies.ron`). Il la faut pour les régions boréale, alpine et toundra.
+- **La résistance au froid de l'hiver n'est pas modélisée** (seul le gel tardif l'est ; voir le commentaire de `data/species/picea_abies.ron`). Il la faut pour la Montagne.
 - Les espèces de climat froid ou sec sont peu nombreuses dans `data/species/` ; il en faudra d'autres, sourcées, pour que chaque région ait ses bonnes plantes.
 
-**À trancher** : la région change-t-elle aussi le décor et la ville rivale (une Concordia alpine, une Concordia méditerranéenne), ou seulement le climat [ouvert] ?
+**La région change le décor du simulateur** (§5.1). [ouvert] Change-t-elle aussi la ville rivale (une Concordia de montagne, une Concordia du Sud) ?
 
 ### 6.6 Le temps long de Carl (résolu par les catégories, 2026-12-06)
 Un arbre fruitier ne passe pas du semis aux fruits jugés en une seule année **[à sourcer : délai de mise à fruit selon l'espèce et le mode de multiplication]**. Les **catégories par âge** (§3.2) règlent le problème : la première année, Carl concourt en « jeune arbre » et en « meilleure greffe » ; ses arbres montent ensuite vers « arbre mature » au fil des éditions, et de vieux arbres retrouvés peuvent viser « arbre remarquable » tout de suite. Le jeu couvre donc **plusieurs éditions** du concours [proposition].
@@ -234,6 +247,31 @@ Le moteur couvre déjà les deux domaines :
 | Arbres | Carl | chêne, merisier, pommier, poirier, prunier, noyer, châtaignier, noisetier |
 | Potager | Line | tomate, haricot, carotte, courge, laitue, basilic, fraisier |
 | Fleurs | Line | roses (églantier, rosier gallique…) et sauges (sauge officinale, romarin, sauge sclarée…) ; voir `docs/fleurs/` |
+
+### 6.8 Les formes de conduite (demande du propriétaire, 2026-12-06)
+
+**Juste des exemples, et un vrai enjeu éducatif.** Le jeu montre quelques formes classiques de conduite des fruitiers, chacune avec un **schéma** clair pour le joueur. Les schémas s'inspireront d'un livre de photos du propriétaire. Ils seront **redessinés**, pas copiés : le style des schémas est le nôtre, les photos ne servent que de référence.
+
+Exemples de formes [proposition ; chaque description est **[à sourcer]**] :
+
+| Famille | Exemples | Ce qui la caractérise |
+|---|---|---|
+| **Formes libres, en volume** | plein vent (haute tige), demi-tige, basse tige | un tronc nu plus ou moins haut, puis une couronne libre |
+| **Formes en volume taillées** | gobelet ; axe central (fuseau) | gobelet : pas d'axe central, quelques charpentières obliques autour d'un centre ouvert ; axe : un axe central dominant |
+| **Formes palissées, à plat** | palmette, éventail, cordon, U | toutes les branches dans un seul plan, contre un mur ou un fil ; cordon : bras horizontaux ; U : deux bras verticaux |
+
+**Reconnaître la forme automatiquement** [proposition, à valider]. Le moteur connaît toute l'architecture de l'arbre : on peut mesurer quelques grandeurs et en déduire la forme par des règles simples, comme le ferait un jardinier qui regarde l'arbre.
+- **Hauteur du tronc nu** : le moteur la mesure déjà (`BoleMetrics.clear_bole_m`, `crates/dendro-core/src/pruning.rs`). Elle sépare plein vent, demi-tige et basse tige.
+- **Axe central ou centre ouvert** : un axe qui domine jusqu'en haut, ou au contraire des charpentières qui partent du même niveau et laissent le centre vide (gobelet).
+- **Nombre et angle des charpentières** : obliques (gobelet), horizontales (cordon), verticales (U).
+- **Planéité** : si toutes les branches tiennent dans un plan mince, l'arbre est palissé. Une analyse en composantes principales des points de l'architecture le dit directement (la troisième dimension est presque nulle).
+- **Régularité et symétrie** : ce n'est pas une forme mais une note de jury, qui sert aussi à décrire le style de Concordia.
+
+Ce qui ne correspond à aucune forme est une **forme libre**, qui reste jugée sur sa beauté.
+
+**Comment le valider** : faire pousser, par des tailles scriptées, un arbre de chaque forme, et vérifier que le classement les reconnaît, avec un test automatique comme ceux du moteur.
+
+**Ce qui manque au moteur** : la taille existe (coupes, journal, cicatrisation, `pruning.rs`), mais pas le **palissage**, c'est-à-dire attacher et courber les branches. Il faut le coder pour les formes à plat.
 
 ---
 
@@ -252,7 +290,8 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - Le nombre d'inscriptions par édition et le nombre total de catégories (§3.2).
 - La catégorie d'hiver de Line, et le détail de ses fiches (§3.2).
 - Les âges qui séparent jeune arbre, arbre mature et arbre remarquable (§3.2).
-- Les régions : la liste, et si elles changent aussi le décor et la rivale (§6.5) ; que fait Carl en toundra.
+- Les noms des trois régions, et si elles changent aussi la rivale (§6.5).
+- Comment reconnaître la forme de conduite d'un arbre (§6.8) : la piste proposée est à valider.
 - Le prix au-dessus du régional, et la fin du jeu.
 - La forme de l'arbre des gènes : combien de perks, combien de points.
 - Les champions de Concordia : noms, apparence.
@@ -270,9 +309,9 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - Les haies abritent des insectes auxiliaires qui limitent les ravageurs **[à sourcer]**.
 - Un fruitier issu d'un semis ne reproduit pas forcément la variété de son parent, et met plus longtemps à fructifier qu'un arbre greffé **[à sourcer]**.
 - Le fonctionnement des vrais concours horticoles, si le jeu s'en réclame **[à sourcer]**.
-- Les formes de conduite des fruitiers (plein vent, gobelet, palissage, espalier, cordon) et ce qu'elles changent **[à sourcer]**.
+- Les formes de conduite des fruitiers (plein vent, gobelet, axe, palmette, éventail, cordon, U) : descriptions et ce qu'elles changent **[à sourcer]** ; le livre de photos du propriétaire servira de référence visuelle, à citer s'il est utilisé.
 - Un arbre peut porter plusieurs variétés greffées **[à sourcer]**.
-- Les effets de chaque type de climat sur les plantes (§6.5) : besoin en froid des fruitiers, gelées tardives, avantage des résineux en montagne, limite des arbres en toundra **[à sourcer]**.
+- Les effets de chaque région sur les plantes (§6.5) : besoin en froid des fruitiers, sécheresse, gelées tardives, avantage des résineux en montagne **[à sourcer]**.
 - Les paramètres de chaque région : normales climatiques réelles **[à sourcer]**.
 
 ---
@@ -287,3 +326,6 @@ Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md`
 - **Concordia et le simulateur (2026-12-06).** Concordia « joue dans la cour des grands » et gagne chaque année le prix de la région ; cette année, notre ville est inscrite ; elle a développé un simulateur, qui peut être un avantage « si c'est bien utilisé ».
 - **Plusieurs catégories (2026-12-06).** « Ça peut être plusieurs catégories. » Pour les arbres : jeune arbre, arbre mature, arbre remarquable, meilleure(s) greffe(s), et le verger jugé sur l'espèce, la variété, la floraison (originalité, quantité, durée, précocité), le port de l'arbre (palissage, plein vent, gobelet, etc.) et les fruits (« là on peut vraiment s'amuser »).
 - **Choisir sa région (2026-12-06).** Une région choisie au début donne des avantages et des inconvénients selon les plantes, et module la difficulté (toundra difficile, tempéré, alpin…) ; par exemple, les résineux avantagés en alpin.
+- **Trois régions, simples (2026-12-06).** « Faudrait trois régions, simple à comprendre. »
+- **Formes de conduite (2026-12-06).** Juste des exemples, avec des schémas pour le joueur, inspirés d'un livre de photos du propriétaire : « un vrai enjeu éducatif ». La forme doit être reconnue automatiquement ; la méthode est encore à trouver.
+- **Le décor du simulateur (2026-12-06).** Un arrière-plan en fonction de la région, de la saison et de la catégorie, « plutôt qu'un îlot dans le vide ».
