@@ -135,6 +135,12 @@ func start_passage(cfg: Dictionary) -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 
+## Le concours (tranche jouable, docs/jeu/seed_master.md §3).
+func go_contest() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://concours.tscn")
+
+
 ## Retour aux scènes peintes du récit.
 func go_story() -> void:
 	get_tree().paused = false

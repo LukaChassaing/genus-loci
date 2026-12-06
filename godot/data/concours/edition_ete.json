@@ -1,0 +1,49 @@
+{
+	"_note": "Édition jouable du concours (docs/jeu/seed_master.md §3). Dates (jour de l'année, 1er janvier = 0), âges, graines et choix de Concordia sont des RÉGLAGES DE JEU, pas des faits botaniques.",
+	"titre": "Le Grand Concours",
+	"edition": "Édition de printemps et d'été",
+	"region": "les Prés",
+	"ville": "Clairsève",
+	"rivale": "Concordia",
+	"tirages_prevision": 8,
+	"epreuves": [
+		{
+			"id": "sauges",
+			"titre": "Beauté florale : les sauges",
+			"heros": "Line",
+			"type": "floraison",
+			"consigne": "Présente la sauge la plus fleurie le jour du jury.",
+			"candidats": ["salvia_officinalis", "salvia_lavandulifolia", "salvia_fruticosa", "salvia_pratensis", "salvia_austriaca", "salvia_verbenaca", "salvia_nemorosa", "salvia_verticillata", "salvia_glutinosa", "salvia_rosmarinus"],
+			"age_ans": 3,
+			"jour_jury": 140,
+			"graine": 7,
+			"concordia": {"espece": "salvia_officinalis", "graine": 21}
+		},
+		{
+			"id": "tomates",
+			"titre": "Potager : les tomates",
+			"heros": "Line",
+			"type": "potager",
+			"consigne": "Le plus beau panier de tomates mûres le jour du jury.",
+			"espece": "solanum_lycopersicum",
+			"semis_min": 60,
+			"semis_max": 160,
+			"semis_defaut": 130,
+			"jour_jury": 250,
+			"graine": 7,
+			"concordia": {"espece": "solanum_lycopersicum", "graine": 21, "semis": 110, "arroser": true, "pailler": false}
+		},
+		{
+			"id": "verger",
+			"titre": "Floraison du verger",
+			"heros": "Carl",
+			"type": "floraison",
+			"consigne": "Un arbre adulte de la ville, en pleine fleur le jour du jury.",
+			"candidats": ["prunus_avium", "prunus_domestica", "pyrus_communis", "malus_domestica"],
+			"age_ans": 12,
+			"jour_jury": 115,
+			"graine": 7,
+			"concordia": {"espece": "prunus_avium", "graine": 21}
+		}
+	]
+}

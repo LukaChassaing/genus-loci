@@ -113,6 +113,26 @@ Le goût n'est pas un critère tant que le moteur n'a pas de trait qui le porte 
 - Concordia est forte dans les catégories classiques, où l'expérience compte (verger, roses), et plus fragile dans les nouvelles (jeune arbre, originalité, thème de l'année). Battre Concordia, c'est finir devant elle au total, pas gagner chaque catégorie.
 - [ouvert] Le nombre d'inscriptions par édition, et le nombre total de catégories : affaire d'équilibrage.
 
+### 3.2 bis La tranche jouable (codée le 2026-12-06)
+
+Une première édition jouable, pour savoir si la boucle du concours est amusante avant de construire le reste. Menu principal → **Concours**.
+
+- **Le lieu et la date** : une édition de printemps et d'été dans **les Prés**, le climat actuel du moteur. Clairsève contre Concordia.
+- **Trois épreuves**, définies dans `godot/data/concours/edition_ete.json`, sans code propre à une espèce :
+
+| Épreuve | Héros | Ce que le joueur choisit | Jour du jury (réglage de jeu) |
+|---|---|---|---|
+| Beauté florale : les sauges | Line | l'espèce de sauge (dix candidates, plantes de 3 ans) | 21 mai |
+| Potager : les tomates | Line | la date de semis, arroser chaque semaine, pailler | 8 septembre |
+| Floraison du verger | Carl | l'arbre adulte (merisier, prunier, poirier, pommier de 12 ans) | 26 avril |
+
+- **Le jury** (`godot/scripts/concours/contest_jury.gd`) fait pousser chaque entrée avec le moteur jusqu'au jour du jury, puis la note à partir de ce que le moteur calcule : la floraison visible et la vigueur pour les fleurs et le verger, le volume des fruits mûrs pour le potager. La meilleure entrée de chaque épreuve reçoit 100, l'autre une note en proportion. Le total départage les villes.
+- **Concordia** présente des choix « d'expérience », fixés dans le fichier de l'édition, sans simulateur. Elle est notée par le même jury, avec la même météo.
+- **Le simulateur** fait pousser l'entrée du joueur sous huit autres tirages de météo et résume ce qu'il voit (« en pleine fleur 5 fois sur 8 le jour du jury »). Il ne connaît pas la météo de l'année. C'est possible grâce à une **graine de météo séparée** de celle de la plante, ajoutée au moteur (`Simulation::reseed_weather`) : la même plante, une autre météo.
+- **L'équilibre mesuré** (30 années de météo) : avec les choix par défaut, Clairsève ne gagne jamais ; avec de bons choix tirés du simulateur, elle gagne 24 années sur 30. Battable avec du talent, pas d'office.
+- **Tout est réglage de jeu** : les jours du jury, les âges, les pondérations du jury, l'arrosage hebdomadaire (15 mm), le seuil de maturité (0,9) et les choix de Concordia sont des constantes de conception, pas des faits botaniques.
+- **Limites connues** : la graine de météo séparée n'est pas sauvegardée (une partie de concours ne se sauvegarde pas encore) ; les roses ne donnent pas encore de fleurs à 3 ans dans le moteur, d'où les sauges ; pas encore de vue 3D des entrées dans l'écran du concours.
+
 ### 3.3 Concordia, la rivale [proposition]
 - Une ville riche et expérimentée, avec des équipes rodées et des jardins impeccables.
 - **Son style** : tout symétrique, tout parfait, très classique. Face à elle, Line et Carl ont un style plus libre et plus inventif.
@@ -348,3 +368,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Le décor du simulateur (2026-12-06).** Un arrière-plan en fonction de la région, de la saison et de la catégorie, « plutôt qu'un îlot dans le vide ».
 - **Propositions sur les points à trancher (2026-12-06).** « Propose-moi quelque chose sur les points à trancher, on ajustera par la suite » : voir §7 bis.
 - **Tranche jouable du concours (2026-12-06).** Le propriétaire valide de commencer par une tranche jouable du concours, avant les régions, les formes et les décors.
+- **Tranche jouable codée (2026-12-06).** Trois épreuves (sauges, tomates, floraison du verger), un jury tiré du moteur, Concordia notée pareil, un simulateur qui prévoit sous d'autres météos : §3.2 bis.

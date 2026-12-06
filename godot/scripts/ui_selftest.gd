@@ -26,8 +26,9 @@ static func run(host: Node, check: Callable) -> void:
 	for b: Button in title.menu_buttons:
 		charger = charger or (b.text == "Charger" and not b.disabled)
 	check.call("title: Charger entry enabled", charger)
-	check.call("title: first entry is Récit and enabled", title.menu_buttons[0].text == "Récit" and not title.menu_buttons[0].disabled)
-	check.call("title: second entry is Arboretum and enabled", title.menu_buttons[1].text == "Arboretum" and not title.menu_buttons[1].disabled)
+	check.call("title: first entry is Concours and enabled", title.menu_buttons[0].text == "Concours" and not title.menu_buttons[0].disabled)
+	check.call("title: second entry is Récit and enabled", title.menu_buttons[1].text == "Récit" and not title.menu_buttons[1].disabled)
+	check.call("title: third entry is Arboretum and enabled", title.menu_buttons[2].text == "Arboretum" and not title.menu_buttons[2].disabled)
 	title.show_recit()
 	await tree.process_frame
 	check.call("title: récit page opens", title.page == "recit" and title.menu_buttons.size() >= 1)
@@ -223,6 +224,7 @@ static func run(host: Node, check: Callable) -> void:
 	await HudSelftest.run(host, check)  # interface refondue : panneaux, Expert, calques, contrastes, polices
 	await FloraSelftest.run(host, check)  # arc « fleurs » : FlowerView, catégories, planches illustrées
 	await GardenSelftest.run(host, check)  # arc « potager » : planches, fruits, coupe du sol, petits fruits, illustrations
+	await ContestSelftest.run(host, check)  # concours : jury, édition, simulateur, écran
 
 
 static func _leaf_ok() -> bool:

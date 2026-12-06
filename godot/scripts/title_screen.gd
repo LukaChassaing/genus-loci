@@ -8,6 +8,7 @@ extends Control
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
 const MENU_ENTRIES: Array = [
+	["Concours", "concours", true],
 	["Récit", "recit", true],
 	["Arboretum", "arboretum", true],
 	["Charger", "charger", true],
@@ -197,6 +198,8 @@ func show_menu() -> void:
 
 func _on_menu(which: String) -> void:
 	match which:
+		"concours":
+			Game.go_contest()
 		"recit":
 			show_recit()
 		"arboretum":

@@ -611,6 +611,21 @@ impl Simulation {
         self.seed
     }
 
+    /// Gives the weather its own seed, separate from the plant's seed (which keeps
+    /// driving the individual variation: juvenile phase, branching...). Only valid on
+    /// day 0, before any weather was drawn; returns false otherwise. Without this call
+    /// the weather seed is the plant seed, exactly as before.
+    ///
+    /// Use: the game's simulator forecasts a plant under other weather draws than the
+    /// garden's actual year, with the same individual.
+    pub fn reseed_weather(&mut self, weather_seed: u64) -> bool {
+        if self.day != 0 {
+            return false;
+        }
+        self.climate = Climate::new(self.climate.params().clone(), weather_seed);
+        true
+    }
+
     /// Climate parameters of the site (saved with the tree, see `crate::save`).
     pub fn climate_params(&self) -> &ClimateParams {
         self.climate.params()

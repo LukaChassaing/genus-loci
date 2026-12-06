@@ -48,6 +48,12 @@ impl TreeSim {
         self.backend.reset(seed as u64);
         self.meshes.invalidate();
     }
+    /// Gives the weather its own seed (day 0 only, right after `reset`): same plant,
+    /// other weather draws. Returns false after day 0. Used by the contest's simulator.
+    #[func]
+    fn reseed_weather(&mut self, weather_seed: i64) -> bool {
+        self.backend.reseed_weather(weather_seed as u64)
+    }
     /// Soil preset used from the next `reset` on.
     #[func]
     fn set_soil(&mut self, index: i64) {

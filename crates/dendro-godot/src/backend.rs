@@ -209,6 +209,17 @@ impl Backend {
         *self = Self::with_site(seed, self.soil, self.species);
     }
 
+    /// Separate weather seed (see `Simulation::reseed_weather`); day 0 only. The rewind
+    /// timeline restarts from this state. Not saved: a saved tree reloads with the
+    /// weather of its plant seed.
+    pub fn reseed_weather(&mut self, weather_seed: u64) -> bool {
+        if !self.sim.reseed_weather(weather_seed) {
+            return false;
+        }
+        self.timeline_reset();
+        true
+    }
+
     pub fn set_soil(&mut self, soil: usize) {
         self.soil = soil;
     }
