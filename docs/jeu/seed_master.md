@@ -349,12 +349,18 @@ Menu principal → **Atelier**. Ce qui est jouable :
 
 **Les planches (2026-12-06, retour du propriétaire : « des planches pour un peu tout plutôt que des modales vertes »).** On va de planche peinte en planche peinte : l'atelier, **les serres de Line** (six planches de culture), **le verger de Carl** (cinq places), **la grainothèque**. Dans les serres et le verger, chaque emplacement est cliquable et porte un repère (icône de l'état, nom de la plante) ; un **panneau latéral**, avec le **portrait** de Line ou de Carl, montre la plante choisie (hauteur, floraison, fruits mûrs, réserves) et ses actions, ou propose de semer sur un emplacement libre. Les valeurs portent des **icônes** (temps, crédits, réputation, semaine, température, actions, fleur, fruit, gel, vigueur). Le simulateur, les demandes, le journal et le bilan restent des fenêtres. Les portraits viennent des références du canon visuel (`ref_line.jpg`, `ref_carl.jpg`), recadrés au visage.
 
+**Les vraies plantes sur la peinture (2026-12-06, « résous ces problèmes »).**
+- Les planches des serres et du verger sont peintes **vides** (terre nue, bacs vides). Chaque plante réelle est **dessinée par le moteur** (`scripts/atelier/plant_vignette.gd` : bois, feuilles, fleurs, ou la planche de potager par `GardenView`), hors de la scène 3D, puis posée à sa place sur la peinture, au pied de son emplacement et à l'échelle de sa hauteur, avec un léger fondu peint. Ce qu'on voit est l'état réel : une planche vide est vide, une laitue est une laitue, un jeune prunier est petit.
+- **La grainothèque** a ses points cliquables : les bocaux et tiroirs (graines), les pots (plants de pépinière) ; une graine choisie montre sa fiche et « Aller semer » mène au premier emplacement libre.
+- **Le simulateur, les demandes, le journal et le bilan** ont chacun leur planche : l'écran de verre du simulateur montre la plante aujourd'hui et son avenir « médian » (la projection du milieu des huit) ; les demandes sont des notes épinglées sur le tableau de liège ; le journal s'écrit à l'encre sur les pages du carnet ; le bilan de la semaine s'affiche sur la terrasse au coucher du soleil.
+
 Ce que le moteur a reçu pour ça :
 - **une météo commune** à des plantes d'âges différents : `Simulation::reseed_weather_at(graine, décalage d'année)`. Un arbre de 12 ans et une planche semée cette année vivent la même pluie ; les températures convergent en quelques jours (le résidu de température est autorégressif) ;
 - **une bifurcation de la météo** : `Simulation::fork_weather`, même passé, autre avenir (le simulateur).
 
 Limites connues :
 - **les serres ne sont pas encore des serres** : le moteur cultive en plein air, sans l'abri du verre ;
+- les vignettes sont redessinées chaque semaine et après chaque action ; un emplacement planté depuis peu peut montrer une plante encore minuscule (c'est sa vraie taille) ;
 - arroser n'existe que pour le potager (le moteur n'a pas d'arrosage des arbres) ;
 - la vue 3D ne sait pas encore ramener une action dans la partie (c'est voulu pour l'instant : c'est une copie) ;
 - la carte, l'arbre des gènes, la réputation et les échanges sont à venir ; le concours n'est pas encore branché sur les plantes de l'atelier.
@@ -440,3 +446,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Structure de Bladesong (2026-12-06).** Le propriétaire a montré la structure de *Bladesong* comme modèle : un cœur (la forge, chez nous le simulateur) et, autour, d'autres planches, enjeux et mécaniques (§6.10).
 - **Atelier et semaine en premier (2026-12-06).** Entre le concours en quatre phases et l'atelier, le propriétaire choisit de commencer par l'atelier et la boucle de la semaine (§6.11).
 - **Des planches et des icônes (2026-12-06).** « Ajoute des planches pour un peu tout plutôt que des modales vertes par-dessus le labo, une pour le verger, la serre, la grainothèque, des images de Line et Carl sur les modales qui les concernent, et des petites icônes pour toutes les valeurs plutôt qu'uniquement du texte, comme Bladesong. »
+- **Plus de peintures fixes (2026-12-06).** « Résous ces problèmes » : peintures qui ne suivent pas l'état réel, grainothèque sans emplacements, fenêtres pour le simulateur, les demandes, le journal et le bilan. Et « revois la planche du menu, qu'elle soit dans le même esprit, colorée, claire ».

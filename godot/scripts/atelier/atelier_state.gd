@@ -450,12 +450,17 @@ func forecast(id: int, target: int, n: int = 8) -> Dictionary:
 		return {"texte": "", "mesures": []}
 	var kind: String = ContestJury.KIND_GARDEN if bool(p["lit"]) else ContestJury.KIND_BLOOM
 	var ms: Array = []
+	var forks: Array = []
 	for k: int in n:
 		var f: TreeSim = sim.fork_weather(FORECAST_SEED_BASE + k * 7919 + day)
 		f.advance_days(float(target - day))
 		ms.append(ContestJury.measure(kind, f))
+		forks.append(f)
 	var txt: String = ContestEdition.forecast_text(kind, ms).replace("le jour du jury", "le " + date_text(target))
-	return {"texte": txt, "mesures": ms}
+	# L'avenir « médian » : la projection dont la note est au milieu des autres (pour la montrer).
+	var order: Array = range(n)
+	order.sort_custom(func(a: int, b: int) -> bool: return float(ms[a]["raw"]) < float(ms[b]["raw"]))
+	return {"texte": txt, "mesures": ms, "median": forks[order[n / 2]] if n > 0 else null}
 
 
 ## Une copie de la plante pour la vue 3D : même passé, même avenir que la partie, mais rien ne revient dans la partie.

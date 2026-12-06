@@ -84,6 +84,28 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("grainotheque")
 	await tree_ref.process_frame
 	check.call("atelier: la planche de la grainothèque", scr.place == "grainotheque" and scr.side.visible)
+	scr._on_poi("stock_plants")
+	await tree_ref.process_frame
+	var any_plant: String = ""
+	for sp: String in s.stock.keys():
+		if not s.is_bed_species(sp) and int(s.stock[sp]) > 0:
+			any_plant = sp
+	if any_plant != "":
+		(scr.find_child("Graine_" + any_plant, true, false) as Button).pressed.emit()
+		await tree_ref.process_frame
+	check.call("atelier: la grainothèque, cliquer les pots montre un plant", any_plant == "" or scr.find_child("Graine_Carte", true, false) != null, any_plant)
+	scr._on_poi("simulateur")
+	await tree_ref.process_frame
+	check.call("atelier: la planche du simulateur", scr.place == "simulateur" and scr.find_child("Sim_Ecran", true, false) != null)
+	(scr.find_child("Sim_Projeter", true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("atelier: projeter donne une prévision et un avenir médian", scr.sim_result.has("median") and scr.find_child("Sim_Resultat", true, false) != null)
+	scr._on_poi("demandes")
+	await tree_ref.process_frame
+	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())
+	scr._on_poi("journal")
+	await tree_ref.process_frame
+	check.call("atelier: les pages du journal", scr.place == "journal" and scr.find_child("Journal_Pages", true, false) != null)
 	scr.go("atelier")
 	await tree_ref.process_frame
 	check.call("atelier: retour à l'atelier", scr.place == "atelier" and not scr.side.visible and not scr.back_button.visible)
@@ -93,7 +115,7 @@ static func run(host: Node, check: Callable) -> void:
 	if confirm != null:
 		confirm.pressed.emit()
 		await tree_ref.process_frame
-	check.call("atelier: Finir la semaine ouvre le bilan", scr.find_child("Bilan_Continuer", true, false) != null and s.week() == 14)
+	check.call("atelier: Finir la semaine ouvre la planche du bilan", scr.place == "bilan" and scr.find_child("Bilan_Continuer", true, false) != null and s.week() == 14)
 	scr.queue_free()
 	Game.atelier = prev
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
