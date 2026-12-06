@@ -317,6 +317,24 @@ Ce qui ne correspond à aucune forme est une **forme libre**, qui reste jugée s
 - **Une carte** de Clairsève permet d'aller **de planche en planche** pour gérer le jeu, à la manière de *Bladesong* (référence du propriétaire). Planches possibles [proposition] : les serres sur les toits (Line), le verger et les parcs (Carl), l'atelier des serres (le simulateur et le laboratoire), la grainothèque, le terrain du concours.
 - **Les concours restent jouables seuls** (mode « Concours » du menu principal, comme aujourd'hui) : une édition jouable sans le récit, avec un stock de départ.
 
+### 6.10 La boucle de jeu, sur la structure de *Bladesong* (référence du propriétaire, 2026-12-06)
+
+Le propriétaire a montré la structure de *Bladesong* : autour de la forge, cœur du jeu, gravitent d'autres planches, enjeux et mécaniques. On en reprend **la structure**, pas l'apparence : notre jeu reste lumineux, peint au couteau, futuriste.
+
+| Dans *Bladesong* | Chez nous [proposition] |
+|---|---|
+| **La forge** (en 3D) : le cœur, où l'on fabrique l'épée | **Le simulateur** (la scène 3D du moteur) : on y fait pousser, on taille, on projette jusqu'au jour du jury |
+| **Le hall de l'atelier** : une scène peinte fixe, avec des points cliquables (forge, jardin) | **L'atelier des serres** : scène peinte avec des points cliquables vers le simulateur, les serres de Line, le verger de Carl, le laboratoire |
+| **La barre d'icônes en bas** : forge, coffre, arbre de compétences, factions, marchands, sortie | **Simulateur, grainothèque** (graines, plants, récoltes), **arbre des gènes** (les perks communs, §6.3), **réputation** (le jury, les villes, Concordia), **échanges** (grainetiers, voisins), **sortir** vers la carte |
+| **Les ressources en haut**, dont des points d'action par jour (« 2/8 ») | crédits, graines, et **le temps de Line et de Carl par semaine** (§3.2 ter) |
+| **Les commandes des clients** : des exigences (longueur, poids, tranchant) contre de l'expérience et de l'argent | **Les demandes des habitants** (« Aide Line à… ») : des exigences sur des traits que le moteur calcule (une couleur de fleur, une floraison à une date, un calibre de fruit), contre des points de gènes et de la réputation |
+| **« Finir la journée »**, puis le bilan (gains, entretien) | **« Finir la semaine »** : le moteur avance de sept jours, puis le bilan (récoltes, météo, plantes qui ont souffert) |
+| **La carte de la ville**, parchemin avec des lieux | **La carte de Clairsève**, dans notre style, avec ses lieux : serres, verger, grainothèque, marché, terrain du concours |
+| **Un lieu** : scène peinte, texte, portrait, choix de dialogue | Même chose ; le jeu a déjà ce lecteur, hérité du récit de la v2 : `godot/scripts/story/story_scene.gd`, `poi_layer.gd` (points cliquables), `dialogue_box.gd` et `portrait.gd` (répliques, choix), `passage_controller.gd` (passage du décor peint au simulateur 3D, avec des objectifs) |
+| **Les quêtes et le journal** | les quêtes du récit, et le calendrier des concours |
+
+**Le concours** s'insère dans cette boucle comme un grand événement du calendrier : inscription, préparation, semaines de culture, jour du jury (§3.2 ter). Il reste jouable seul depuis le menu (§6.9).
+
 ---
 
 ## 7. Le style
@@ -395,3 +413,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Tranche jouable codée (2026-12-06).** Trois épreuves (sauges, tomates, floraison du verger), un jury tiré du moteur, Concordia notée pareil, un simulateur qui prévoit sous d'autres météos : §3.2 bis.
 - **Le concours en quatre phases (2026-12-06).** « Uniquement avec ce qu'on a c'est trop peu pour être amusant. » Un concours se prépare : choisir des plantes pour chaque catégorie, préparer (date du premier semis…), s'occuper des plantes via le simulateur, puis choisir une plante par catégorie parmi toutes celles qu'on a fait pousser pour le jour du concours (§3.2 ter).
 - **Structure du jeu (2026-12-06).** Hors concours : croisements, études et modifications génétiques ; une carte pour aller de planche en planche, « un peu comme Bladesong ». Le concours est une composante du mode récit, mais reste jouable seul (§6.9).
+- **Structure de Bladesong (2026-12-06).** Le propriétaire a montré la structure de *Bladesong* comme modèle : un cœur (la forge, chez nous le simulateur) et, autour, d'autres planches, enjeux et mécaniques (§6.10).
