@@ -16,6 +16,10 @@ signal settings_changed
 var settings: Dictionary = default_settings()
 ## Choice made on the setup screen, consumed once by main.gd. Empty = nothing chosen (env vars / defaults).
 var pending: Dictionary = {}
+## La partie de l'atelier en cours (AtelierState), gardée ici pour survivre à un passage en vue 3D.
+var atelier: AtelierState = null
+## Scène où revenir quand on quitte la vue 3D ouverte depuis une autre scène (l'atelier) ; "" : l'écran titre.
+var back_to: String = ""
 var _art_cache: Dictionary = {}
 
 
@@ -135,6 +139,20 @@ func start_passage(cfg: Dictionary) -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 
+## L'atelier des serres (docs/jeu/seed_master.md §6.10).
+func go_atelier() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://atelier.tscn")
+
+
+## Vue 3D d'une plante (une copie : rien n'y revient dans la partie), puis retour à `back` (Menu de la pause).
+func open_plant_view(copy: TreeSim, back: String) -> void:
+	pending = {"plante": copy}
+	back_to = back
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_SCENE)
+
+
 ## Le concours (tranche jouable, docs/jeu/seed_master.md §3).
 func go_contest() -> void:
 	get_tree().paused = false
@@ -160,6 +178,11 @@ func take_pending()-> Dictionary:
 
 func go_title() -> void:
 	get_tree().paused = false
+	if back_to != "":
+		var b: String = back_to
+		back_to = ""
+		get_tree().change_scene_to_file(b)
+		return
 	get_tree().change_scene_to_file(TITLE_SCENE)
 
 

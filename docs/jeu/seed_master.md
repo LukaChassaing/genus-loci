@@ -335,6 +335,28 @@ Le propriétaire a montré la structure de *Bladesong* : autour de la forge, cœ
 
 **Le concours** s'insère dans cette boucle comme un grand événement du calendrier : inscription, préparation, semaines de culture, jour du jury (§3.2 ter). Il reste jouable seul depuis le menu (§6.9).
 
+### 6.11 L'atelier et la semaine (squelette codé le 2026-12-06)
+
+Menu principal → **Atelier**. Ce qui est jouable :
+- **L'atelier des serres**, scène peinte (`godot/art/atelier/atelier_serres.jpg`) avec des points cliquables (`PoiLayer`, hérité du récit) : les serres de Line, la grainothèque, le simulateur, le verger de Carl, le laboratoire (à venir).
+- **La barre du haut** : la semaine et la date, le temps de Line et de Carl (6 unités chacun par semaine, réglage de jeu), les crédits et la réputation, « Finir la semaine ».
+- **La barre du bas** : Simulateur, Grainothèque, Demandes, Journal. Arbre des gènes, Réputation, Échanges et Carte sont **à venir** (affichés, inactifs).
+- **Les serres de Line** : semer une planche de potager (le jour même) ou planter une vivace de pépinière (une sauge d'un an), arroser, pailler, récolter (les fruits mûrs rapportent des crédits et des graines), arracher. **Le verger de Carl** : planter un fruitier de pépinière (3 ans), tailler (éclaircir la couronne), arracher. Chaque action coûte du temps.
+- **« Finir la semaine »** : le moteur avance de 7 jours pour toutes les plantes, puis le bilan, lu dans le moteur (levée, floraison, défloraison, fruits mûrs, gel, branches perdues, mort) et les demandes accomplies.
+- **Les demandes** (`godot/data/atelier/partie.json`) : une sauge en fleur avant le 1er juin, un arbre du verger en fleur avant le 10 mai, une tomate mûre avant le 15 août.
+- **Le simulateur** projette une plante réelle, avec tout son passé, sous 8 météos futures possibles ; **« Voir en 3D »** ouvre une copie de la plante dans la scène 3D, et le menu de la pause ramène à l'atelier ; rien de ce qu'on fait en 3D ne revient dans la partie.
+- **La sauvegarde** : `user://atelier.json`, la configuration et le journal des actions ; la partie est reconstruite en rejouant ce journal (vérifié par l'auto-test).
+
+Ce que le moteur a reçu pour ça :
+- **une météo commune** à des plantes d'âges différents : `Simulation::reseed_weather_at(graine, décalage d'année)`. Un arbre de 12 ans et une planche semée cette année vivent la même pluie ; les températures convergent en quelques jours (le résidu de température est autorégressif) ;
+- **une bifurcation de la météo** : `Simulation::fork_weather`, même passé, autre avenir (le simulateur).
+
+Limites connues :
+- **les serres ne sont pas encore des serres** : le moteur cultive en plein air, sans l'abri du verre ;
+- arroser n'existe que pour le potager (le moteur n'a pas d'arrosage des arbres) ;
+- la vue 3D ne sait pas encore ramener une action dans la partie (c'est voulu pour l'instant : c'est une copie) ;
+- la carte, l'arbre des gènes, la réputation et les échanges sont à venir ; le concours n'est pas encore branché sur les plantes de l'atelier.
+
 ---
 
 ## 7. Le style
@@ -414,3 +436,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Le concours en quatre phases (2026-12-06).** « Uniquement avec ce qu'on a c'est trop peu pour être amusant. » Un concours se prépare : choisir des plantes pour chaque catégorie, préparer (date du premier semis…), s'occuper des plantes via le simulateur, puis choisir une plante par catégorie parmi toutes celles qu'on a fait pousser pour le jour du concours (§3.2 ter).
 - **Structure du jeu (2026-12-06).** Hors concours : croisements, études et modifications génétiques ; une carte pour aller de planche en planche, « un peu comme Bladesong ». Le concours est une composante du mode récit, mais reste jouable seul (§6.9).
 - **Structure de Bladesong (2026-12-06).** Le propriétaire a montré la structure de *Bladesong* comme modèle : un cœur (la forge, chez nous le simulateur) et, autour, d'autres planches, enjeux et mécaniques (§6.10).
+- **Atelier et semaine en premier (2026-12-06).** Entre le concours en quatre phases et l'atelier, le propriétaire choisit de commencer par l'atelier et la boucle de la semaine (§6.11).

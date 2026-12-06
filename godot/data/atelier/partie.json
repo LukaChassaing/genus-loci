@@ -1,0 +1,29 @@
+{
+	"_note": "Partie de l'atelier (docs/jeu/seed_master.md §6.10). Durées, coûts, âges de pépinière, stocks et demandes sont des RÉGLAGES DE JEU, pas des faits botaniques.",
+	"ville": "Clairsève",
+	"annee_base": 100,
+	"jour_depart": 59,
+	"jours_semaine": 7,
+	"temps_semaine": {"Line": 6, "Carl": 6},
+	"credits_depart": 20,
+	"couts": {"semer": 1, "planter": 1, "arroser": 1, "pailler": 1, "recolter": 1, "tailler": 2, "arracher": 1},
+	"arrosage_mm": 15.0,
+	"paillage": 0.8,
+	"taille_eclaircie": 0.15,
+	"prix_fruit_mur": 1,
+	"lieux": {
+		"serres": {"titre": "Les serres de Line", "heros": "Line", "places": 6, "categories": ["Légumes et aromatiques", "Fleurs et herbacées", "Arbustes et arbrisseaux", "Petits fruits"]},
+		"verger": {"titre": "Le verger de Carl", "heros": "Carl", "places": 5, "categories": ["Fruitiers"]}
+	},
+	"ages_pepiniere": {"Fruitiers": 3, "Arbustes et arbrisseaux": 1, "Fleurs et herbacées": 1, "Petits fruits": 1},
+	"grainotheque_depart": {"solanum_lycopersicum": 2, "cucurbita_pepo": 1, "phaseolus_vulgaris": 1, "lactuca_sativa": 1, "salvia_officinalis": 1, "salvia_pratensis": 1, "prunus_domestica": 1, "malus_domestica": 1},
+	"plantes_depart": [
+		{"lieu": "verger", "espece": "prunus_avium", "age": 12, "graine": 31},
+		{"lieu": "verger", "espece": "pyrus_communis", "age": 12, "graine": 32}
+	],
+	"demandes": [
+		{"id": "sauge_juin", "heros": "Line", "texte": "Aide Line à faire fleurir une sauge avant le 1er juin, pour le marché.", "lieu": "serres", "mesure": "floraison", "seuil": 0.6, "avant": 151, "recompense": {"credits": 10, "reputation": 1}},
+		{"id": "verger_fleur", "heros": "Carl", "texte": "Aide Carl à montrer un arbre du verger en pleine fleur avant le 10 mai.", "lieu": "verger", "mesure": "floraison", "seuil": 0.6, "avant": 129, "recompense": {"credits": 10, "reputation": 1}},
+		{"id": "tomate_aout", "heros": "Line", "texte": "Aide Line à cueillir une première tomate mûre avant le 15 août.", "lieu": "serres", "espece": "solanum_lycopersicum", "mesure": "murs", "seuil": 1, "avant": 226, "recompense": {"credits": 15, "reputation": 1}}
+	]
+}

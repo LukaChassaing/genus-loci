@@ -127,7 +127,11 @@ func _ready() -> void:
 	var cfg: Dictionary = Game.take_pending()
 	var start_days: float = 0.0
 	var load_path: String = SaveFlow.requested_load(cfg)  # « Charger » choice or DENDRO_LOAD
-	if not cfg.is_empty() and not cfg.has("load"):
+	if cfg.has("plante"):
+		# Vue 3D d'une plante de l'atelier : une copie déjà poussée (Game.open_plant_view), pas de reset.
+		sim = cfg["plante"] as TreeSim
+		seed_value = sim.get_seed()
+	elif not cfg.is_empty() and not cfg.has("load"):
 		if seed_env == "" and int(cfg["seed"]) >= 0:
 			seed_value = int(cfg["seed"])
 		if soil_env == "":
@@ -136,7 +140,8 @@ func _ready() -> void:
 			sim.set_species(int(cfg["species"]))
 		if int(cfg["years"]) > 0:
 			start_days = float(cfg["years"]) * 365.0 + 100.0  # start in spring of that year
-	sim.reset(seed_value)
+	if not cfg.has("plante"):
+		sim.reset(seed_value)
 	# A save: reset to its species / soil / seed now, regrow it by replay in the background (SaveFlow).
 	var load_error: String = sim.begin_load(load_path) if load_path != "" else ""
 	if load_path != "" and load_error == "":

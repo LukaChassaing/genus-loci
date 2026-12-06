@@ -117,8 +117,8 @@ func _on_entry(which: String) -> void:
 			_open_sub(_make_browser(which))
 		"title":
 			var sf: SaveFlow = get_parent().get("save_flow") as SaveFlow if get_parent() != null else null
-			if sf != null:
-				sf.autosave()  # single rolling slot
+			if sf != null and Game.back_to == "":
+				sf.autosave()  # single rolling slot (pas pour la copie d'une plante de l'atelier)
 			Game.go_title()
 		"quit":
 			Game.quit_game()
