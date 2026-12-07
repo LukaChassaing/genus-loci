@@ -26,5 +26,7 @@ automatiques (`Game.is_automation()`) ni en headless ; si le fichier manque, il 
 
 - Durée : « Auto ».
 - État : la demande a été bloquée par une vérification Cloudflare (« Vérifiez que vous êtes humain »)
-  que l'agent ne peut pas valider ; aucune piste n'a encore été générée ni récupérée.
+  que l'agent ne peut pas valider ; aucune piste n'a encore été générée ni récupérée. Seconde tentative
+  (même prompt), après que le propriétaire a résolu un premier puzzle : nouvelle vérification Cloudflare
+  à l'envoi, demande de nouveau en attente.
 - Variante retenue : —
