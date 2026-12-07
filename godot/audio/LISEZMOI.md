@@ -10,7 +10,7 @@
 - `LICENCES.md` : origines et licences des sons.
 
 Le lecteur `Music` joue sur le bus « Musique » s'il existe, sinon sur « Master ». Il démarre avec un fondu
-d'entrée de 2,5 s jusqu'à −8 dB. Il ne joue jamais dans les passes automatiques (`Game.is_automation()`) ni en
+d'entrée de 6 s jusqu'à −8 dB (rapide dans l'inaudible, puis lent : il émerge du silence). Il ne joue jamais dans les passes automatiques (`Game.is_automation()`) ni en
 headless. Si le fichier manque, il se tait, avec un simple avertissement.
 
 ## Musique du menu (`musique/menu.ogg`)
@@ -35,6 +35,8 @@ sur 76 mesures, et se joue en boucle sans raccord.
 | A''' | 8 | flûte et violoncelles à deux octaves, cordes en nuance forte |
 | Coda | 4 | piano, retour vers l'intro |
 
+- **Entrée douce** : dans l'intro, les notes montent de 30 % à 100 % de leur niveau en quatre mesures (`swell`), au
+  lancement comme au retour de la boucle.
 - **Accompagnement** : cordes en section tenues (altos, violons, violoncelles ; une note commune à deux accords est
   liée, pas rejouée), contrebasse à l'octave grave sauf dans l'intro et le pont, harpe en croches.
 - **Échantillonneur** (`Sampler` dans le script) : échantillon le plus proche en hauteur et en nuance, transposé par

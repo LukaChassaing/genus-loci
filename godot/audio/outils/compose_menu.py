@@ -283,8 +283,17 @@ TAIL = int(8.0 * SR)
 mix = np.zeros((L + TAIL, 2))
 
 
-def put(sig, t0, pan, gain, jitter=0.008):
+def swell(t0):
+    """Entrée douce : dans l'intro, les notes qui commencent montent de 30 % à 100 % de leur niveau (crescendo sur
+    les quatre mesures), pour que le morceau ne démarre pas d'un coup, au lancement comme au retour de la boucle."""
+    x = min(max(t0 / (len(INTRO) * BAR), 0.0), 1.0)
+    return 0.3 + 0.7 * (x * x * (3 - 2 * x))
+
+
+def put(sig, t0, pan, gain, jitter=0.008, soft_start=True):
     """Pose un son stéréo à t0 (s), balance -1..1, avec un léger flottement humain."""
+    if soft_start:
+        gain *= swell(t0)
     i = max(int(round((t0 + RNG.normal(0, jitter)) * SR)), 0)
     j = min(i + len(sig), len(mix))
     lg = min(1.0, 1.0 - pan)
@@ -327,7 +336,7 @@ def held(segments, inst, pan, gain, level):
     out += [(m, s, end) for m, s in active.items()]
     for m, s, e in out:
         v, g = level(s)
-        put(inst.note(m, e - s, v), s, pan, gain * g, jitter=0.02)
+        put(inst.note(m, e - s, v), s, pan, gain * g, jitter=0.02, soft_start=False)
 
 
 # Les accords, temps par temps.
