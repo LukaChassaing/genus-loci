@@ -30,6 +30,8 @@ var stock: Dictionary = {}
 ## Plantes : [{id, lieu, espece, graine, age, debut, decalage, offset, actions: [{j, a, v}], retiree}].
 var plants: Array = []
 var next_id: int = 1
+## Réglages de la serre au fil de la partie : [{j, chauffage, aeration, humidite}] (le premier au jour 0).
+var serre_log: Array = []
 ## Demandes accomplies : id -> jour.
 var done: Dictionary = {}
 ## Journal lisible de la partie (le bilan des semaines).
@@ -57,6 +59,8 @@ static func new_game(weather_seed: int) -> AtelierState:
 	s.weather = weather_seed
 	s.credits = int(s.cfg.get("credits_depart", 0))
 	s.stock = (s.cfg.get("grainotheque_depart", {}) as Dictionary).duplicate()
+	var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
+	s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]
 	for p: Dictionary in s.cfg.get("plantes_depart", []):
 		s._add_plant(String(p["lieu"]), String(p["espece"]), int(p["graine"]), int(p.get("age", 0)))
 	s.journal.append("Semaine 1 : %s. L'atelier des serres ouvre." % s.date_text())
@@ -192,30 +196,81 @@ func _add_plant(lieu: String, espece: String, graine: int, age: int, slot: int =
 	return p
 
 
-## Reconstruit une plante jusqu'au jour `upto` de la partie, en rejouant son journal.
+## Reconstruit une plante jusqu'au jour `upto` de la partie, en rejouant son journal (et, dans la serre, les
+## réglages de la serre).
 func _grow_plant(p: Dictionary, upto: int) -> TreeSim:
 	var sim: TreeSim = TreeSim.new()
 	sim.set_species(species_index(String(p["espece"])))
 	sim.reset(int(p["graine"]))
 	sim.reseed_weather_at(weather, int(p["offset"]))
 	var dec: int = int(p["decalage"])
+	var debut: int = int(p["debut"])
 	if bool(p["lit"]):
 		sim.garden_action("auto", 0.0)  # le jardinier automatique sèmerait et récolterait à la place de Line
-	sim.advance_days(float(dec + int(p["debut"])))
+	sim.advance_days(float(dec + debut))
+	var glass: bool = is_greenhouse(String(p["lieu"]))
+	if glass:
+		_apply_serre(sim, serre_at(debut))
 	if bool(p["lit"]):
 		sim.garden_action("sow", 0.0)
-	var at: int = int(p["debut"])
+	# Les actions de la plante et les réglages de la serre, dans l'ordre des jours (réglage d'abord à jour égal).
+	var events: Array = []
+	if glass:
+		for e: Dictionary in serre_log:
+			if int(e["j"]) > debut:
+				events.append({"j": int(e["j"]), "serre": e, "o": 0})
+	var k: int = 1
 	for act: Dictionary in p["actions"]:
-		var j: int = int(act["j"])
+		events.append({"j": int(act["j"]), "act": act, "o": k})
+		k += 1
+	events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["j"]) < int(b["j"]) or (int(a["j"]) == int(b["j"]) and int(a["o"]) < int(b["o"])))
+	var at: int = debut
+	for ev: Dictionary in events:
+		var j: int = int(ev["j"])
 		if j > upto:
 			break
 		if j > at:
 			sim.advance_days(float(j - at))
 			at = j
-		_apply(sim, String(act["a"]), float(act["v"]))
+		if ev.has("serre"):
+			_apply_serre(sim, ev["serre"])
+		else:
+			_apply(sim, String(ev["act"]["a"]), float(ev["act"]["v"]))
 	if upto > at:
 		sim.advance_days(float(upto - at))
 	return sim
+
+
+# ------------------------------------------------- serre -----------------------------------------
+
+func is_greenhouse(lieu: String) -> bool:
+	return bool(((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("serre", false))
+
+
+## Le réglage de la serre en vigueur au jour `g`.
+func serre_at(g: int) -> Dictionary:
+	var cur: Dictionary = serre_log[0] if not serre_log.is_empty() else {"chauffage": 10.0, "aeration": 28.0, "humidite": 0.7}
+	for e: Dictionary in serre_log:
+		if int(e["j"]) <= g:
+			cur = e
+	return cur
+
+
+func _apply_serre(sim: TreeSim, e: Dictionary) -> void:
+	sim.set_greenhouse(float(e["chauffage"]), float(e["aeration"]), float(e["humidite"]))
+
+
+## Règle la serre à partir d'aujourd'hui (journalisé : rejoué au chargement). Sans coût de temps : ce sont
+## des commandes.
+func set_serre(chauffage: float, aeration: float, humidite: float) -> void:
+	var e: Dictionary = {"j": day, "chauffage": chauffage, "aeration": maxf(aeration, chauffage + 1.0), "humidite": clampf(humidite, 0.0, 0.95)}
+	if not serre_log.is_empty() and int((serre_log[-1] as Dictionary)["j"]) == day:
+		serre_log[-1] = e
+	else:
+		serre_log.append(e)
+	for p: Dictionary in live_plants():
+		if is_greenhouse(String(p["lieu"])) and sims.has(int(p["id"])):
+			_apply_serre(sims[int(p["id"])], e)
 
 
 func _apply(sim: TreeSim, action: String, value: float) -> void:
@@ -425,7 +480,8 @@ func _check_requests() -> Array:
 		var id: String = String(r["id"])
 		if done.has(id) or day > _request_deadline(r) + int(cfg.get("jours_semaine", 7)):
 			continue
-		for p: Dictionary in live_plants(String(r["lieu"])):
+		var zones: Array = r.get("lieux", [r.get("lieu", "")])
+		for p: Dictionary in live_plants().filter(func(q: Dictionary) -> bool: return String(q["lieu"]) in zones):
 			if r.has("espece") and String(p["espece"]) != String(r["espece"]):
 				continue
 			var st: Dictionary = status(int(p["id"]))
@@ -472,7 +528,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -489,6 +545,14 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.next_id = int(d.get("next_id", 1))
 	s.done = d.get("done", {})
 	s.journal = d.get("journal", [])
+	s.serre_log = d.get("serre_log", [])
+	if s.serre_log.is_empty():
+		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
+		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]
+	# Parties d'avant les zones : les anciennes « serres » (en plein air) deviennent le potager.
+	for p: Dictionary in s.plants:
+		if String(p["lieu"]) == "serres":
+			p["lieu"] = "potager" if bool(p.get("lit", false)) else "fleurs"
 	for p: Dictionary in s.plants:  # parties d'avant les emplacements
 		if not p.has("slot") and not bool(p.get("retiree", false)):
 			p["slot"] = -2

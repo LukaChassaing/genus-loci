@@ -10,16 +10,16 @@ const SAVE: String = "user://atelier_selftest.json"
 static func run(host: Node, check: Callable) -> void:
 	var s: AtelierState = AtelierState.new_game(4242)
 	s.save_path = SAVE
-	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 2 and s.live_plants("serres").is_empty())
+	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 2 and s.live_plants("potager").is_empty())
 	check.call("atelier: temps plein en début de semaine", s.time_left("Line") == s.budget("Line") and s.budget("Line") > 0)
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
-	var err: String = s.sow("serres", "solanum_lycopersicum")
-	var err2: String = s.sow("serres", "salvia_officinalis")
-	check.call("atelier: semer et planter dans les serres", err == "" and err2 == "" and s.live_plants("serres").size() == 2, err + err2)
-	check.call("atelier: chaque plante a son emplacement", int(s.live_plants("serres")[0]["slot"]) != int(s.live_plants("serres")[1]["slot"]) and s.sow("serres", "phaseolus_vulgaris", int(s.live_plants("serres")[0]["slot"])) != "")
+	var err: String = s.sow("potager", "solanum_lycopersicum")
+	var err2: String = s.sow("fleurs", "salvia_officinalis")
+	check.call("atelier: semer au potager, planter au jardin de fleurs", err == "" and err2 == "" and s.live_plants("potager").size() == 1 and s.live_plants("fleurs").size() == 1, err + err2)
+	check.call("atelier: une zone n'accepte que ses catégories", not "salvia_officinalis" in s.plantable("potager") and not "quercus_robur" in s.plantable("verger") and "quercus_robur" in s.plantable("foret"))
 	check.call("atelier: la grainothèque et le temps diminuent", int(s.stock["solanum_lycopersicum"]) == stock0 - 1 and s.time_left("Line") == s.budget("Line") - s.cost("semer") - s.cost("planter"))
-	var tom: int = int(s.live_plants("serres")[0]["id"])
-	check.call("atelier: une planche de potager est un lit, une sauge non", bool(s.plant(tom)["lit"]) and not bool(s.live_plants("serres")[1]["lit"]))
+	var tom: int = int(s.live_plants("potager")[0]["id"])
+	check.call("atelier: une planche de potager est un lit, une sauge non", bool(s.plant(tom)["lit"]) and not bool(s.live_plants("fleurs")[0]["lit"]))
 	var drained: int = 0
 	while s.time_left("Line") >= s.cost("arroser"):
 		s.act(tom, "arroser")
@@ -28,7 +28,12 @@ static func run(host: Node, check: Callable) -> void:
 	var tree: int = int(s.live_plants("verger")[0]["id"])
 	check.call("atelier: Carl taille un arbre du verger", s.act(tree, "tailler") == "")
 
-	var weeks: int = 0
+	s.end_week()
+	var errg: String = s.sow("serre", "phaseolus_vulgaris")
+	var gh: int = int(s.live_plants("serre")[0]["id"]) if errg == "" else -1
+	s.set_serre(14.0, 26.0, 0.8)
+	check.call("atelier: semer dans la serre, la régler", errg == "" and is_equal_approx(float(s.serre_at(s.day)["chauffage"]), 14.0), errg)
+	var weeks: int = 1
 	var any_line: bool = false
 	while weeks < 12:
 		var b: Dictionary = s.end_week()
@@ -47,7 +52,9 @@ static func run(host: Node, check: Callable) -> void:
 		var c: TreeSim = copy.sims.get(id)
 		same = same and c != null and a.get_height_m() == c.get_height_m() and a.get_flower_density() == c.get_flower_density() and a.get_days_elapsed() == c.get_days_elapsed()
 		same = same and String(s.status(id)["texte"]) == String(copy.status(id)["texte"])
-	check.call("atelier: une partie relue depuis le journal est identique", same)
+	check.call("atelier: une partie relue depuis le journal est identique (réglages de la serre compris)", same and copy.serre_log.size() == s.serre_log.size())
+	if gh >= 0:
+		check.call("atelier: dans la serre, jamais sous le chauffage", (s.sims[gh] as TreeSim).get_temperature_c() >= 14.0 - 0.01, str((s.sims[gh] as TreeSim).get_temperature_c()))
 
 	# Une seule météo : la planche de tomates (née cette année) et le vieux poirier (12 ans) vivent le même jour.
 	var ta: float = (s.sims[tom] as TreeSim).get_temperature_c()
@@ -69,18 +76,22 @@ static func run(host: Node, check: Callable) -> void:
 	host.add_child(scr)
 	await tree_ref.process_frame
 	check.call("atelier: écran, barre du haut", scr.top_label.text.begins_with("Semaine 13"), scr.top_label.text)
-	scr._on_poi("serres")
+	scr._on_poi("line")
 	await tree_ref.process_frame
-	check.call("atelier: on va sur la planche des serres", scr.place == "serres" and scr.side.visible and scr.pois.pois.size() == s.slots("serres"))
-	var slot: int = int(s.plant(tom)["slot"])
-	scr._on_poi("slot_%d" % slot)
+	check.call("atelier: la planche des jardins de Line, trois cadres", scr.place == "line" and scr.pois.pois.size() == 3 and scr.find_child("Cadre_serre", true, false) != null)
+	scr._on_poi("zone_potager")
 	await tree_ref.process_frame
-	check.call("atelier: un emplacement montre sa plante, avec Line", scr.find_child("Plante_%d" % tom, true, false) != null)
-	check.call("atelier: un repère par emplacement", scr.markers.get_child_count() == s.slots("serres"))
-	var free: int = s.free_slot("serres")
-	scr._on_poi("slot_%d" % free)
+	check.call("atelier: le cadre du potager ouvre sa fenêtre, plante et aperçu 3D", scr.modal.visible and scr.zone_open == "potager" and scr.find_child("Zone_Plante_%d" % tom, true, false) != null and scr.find_child("Apercu_3D", true, false) != null)
+	scr._on_poi("zone_serre")
 	await tree_ref.process_frame
-	check.call("atelier: un emplacement libre propose de semer", scr.find_child("Semer_serres", true, false) != null)
+	check.call("atelier: la fenêtre de la serre a ses réglages", scr.find_child("Serre_Regler", true, false) != null and scr.find_child("Serre_humidite", true, false) != null)
+	scr._close()
+	scr._on_poi("carl")
+	await tree_ref.process_frame
+	scr._on_poi("zone_verger")
+	await tree_ref.process_frame
+	check.call("atelier: le verger de Carl, choix de l'arbre", scr.zone_open == "verger" and scr.find_child("Zone_Plante_%d" % tree, true, false) != null)
+	scr._close()
 	scr._on_poi("grainotheque")
 	await tree_ref.process_frame
 	check.call("atelier: la planche de la grainothèque", scr.place == "grainotheque" and scr.side.visible)
@@ -105,7 +116,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())
 	scr._on_poi("journal")
 	await tree_ref.process_frame
-	check.call("atelier: les pages du journal", scr.place == "journal" and scr.find_child("Journal_Pages", true, false) != null)
+	check.call("atelier: le journal en fenêtre sur la planche du carnet", scr.place == "journal" and scr.modal.visible and scr.find_child("Journal_Pages", true, false) != null)
 	scr.go("atelier")
 	await tree_ref.process_frame
 	check.call("atelier: retour à l'atelier", scr.place == "atelier" and not scr.side.visible and not scr.back_button.visible)

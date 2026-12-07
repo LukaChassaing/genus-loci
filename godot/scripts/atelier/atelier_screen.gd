@@ -1,15 +1,17 @@
 class_name AtelierScreen
 extends Control
-## L'atelier des serres (docs/jeu/seed_master.md §6.10-6.11) : on va de planche peinte en planche peinte (l'atelier,
-## les serres de Line, le verger de Carl, la grainothèque). Chaque planche a ses points cliquables (PoiLayer, hérité
-## du récit) : dans l'atelier, les lieux ; dans les serres et le verger, les emplacements des plantes. Un panneau
-## latéral, avec le portrait du héros concerné, montre la plante choisie et ses actions. Les valeurs portent des
-## icônes (AtelierIcons). Le simulateur, les demandes, le journal et le bilan de la semaine restent des fenêtres.
+## L'atelier des serres (docs/jeu/seed_master.md §6.10-6.11) : on va de planche peinte en planche peinte. L'atelier
+## mène aux jardins de Line (potager, serre, jardin de fleurs) et au domaine de Carl (verger, forêt) ; chaque zone
+## y est un cadre cliquable qui ouvre sa fenêtre : la liste des plantes de la zone, un aperçu 3D vivant de la plante
+## choisie (dessinée par le moteur), ses valeurs et ses actions, de quoi semer ou planter, et pour la serre ses
+## réglages (chauffage, aération, humidité). La grainothèque et le simulateur gardent leur panneau latéral ; les
+## demandes et le bilan s'écrivent sur leur planche ; le journal s'ouvre en fenêtre. Toute fenêtre floute la planche
+## derrière elle.
 ##
 ## L'état de la partie vit dans l'autoload Game (`Game.atelier`), pour survivre à un passage en vue 3D.
 ## Crochets de test : DENDRO_ATELIER_SHOT=<png> (capture ; DENDRO_ATELIER_BILAN=1 : après une semaine),
-## DENDRO_ATELIER_PANNEAU=<serres|verger|grainotheque|simulateur…> (y va après dix semaines),
-## DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
+## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal> (y va après seize
+## semaines), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
 
 const ART_HUB: String = "atelier/atelier_serres"
 const ART_STOCK: String = "atelier/grainotheque"
@@ -18,13 +20,9 @@ const ART_REQUESTS: String = "atelier/demandes"
 const ART_JOURNAL: String = "atelier/journal"
 const ART_WEEK: String = "atelier/bilan"
 ## Zones des planches où le jeu écrit (coordonnées normalisées du tableau) : l'écran du simulateur, le tableau des
-## demandes, les pages du carnet, la carte du bilan.
+## demandes.
 const SIM_SCREEN: Rect2 = Rect2(0.16, 0.22, 0.35, 0.45)
 const BOARD: Rect2 = Rect2(0.10, 0.17, 0.44, 0.46)
-const NOTEBOOK_LEFT: Rect2 = Rect2(0.14, 0.47, 0.22, 0.29)
-const NOTEBOOK_RIGHT: Rect2 = Rect2(0.385, 0.44, 0.20, 0.25)
-## Inclinaison du carnet peint (radians).
-const NOTEBOOK_TILT: float = -0.12
 ## Points cliquables de la grainothèque : les bocaux et tiroirs (graines), les pots de la pépinière (plants).
 const STOCK_POIS: Array = [
 	{"id": "stock_graines", "etiquette": "Graines", "zone": [[0.04, 0.06], [0.50, 0.06], [0.50, 0.52], [0.39, 0.52], [0.39, 0.66], [0.04, 0.66]]},
@@ -32,33 +30,51 @@ const STOCK_POIS: Array = [
 ]
 ## Points cliquables de l'atelier, en coordonnées normalisées du tableau.
 const HUB_POIS: Array = [
-	{"id": "serres", "etiquette": "Serres de Line", "zone": [[0.01, 0.16], [0.36, 0.16], [0.36, 0.64], [0.01, 0.64]]},
+	{"id": "line", "etiquette": "Les jardins de Line", "zone": [[0.01, 0.16], [0.36, 0.16], [0.36, 0.64], [0.01, 0.64]]},
 	{"id": "grainotheque", "etiquette": "Grainothèque", "zone": [[0.40, 0.28], [0.53, 0.28], [0.53, 0.50], [0.40, 0.50]]},
 	{"id": "simulateur", "etiquette": "Simulateur", "zone": [[0.54, 0.36], [0.70, 0.36], [0.70, 0.74], [0.54, 0.74]]},
-	{"id": "verger", "etiquette": "Verger de Carl", "zone": [[0.71, 0.17], [0.99, 0.17], [0.99, 0.64], [0.71, 0.64]]},
+	{"id": "carl", "etiquette": "Le domaine de Carl", "zone": [[0.71, 0.17], [0.99, 0.17], [0.99, 0.64], [0.71, 0.64]]},
 	{"id": "laboratoire", "etiquette": "Laboratoire", "zone": [[0.01, 0.68], [0.45, 0.68], [0.45, 0.88], [0.01, 0.88]]},
 ]
 const HERO_COLORS: Dictionary = {"Line": Color(0.62, 0.86, 0.52), "Carl": Color(0.98, 0.62, 0.58)}
-const HERO_ROLE: Dictionary = {"Line": "Le potager, les fleurs, les plantes", "Carl": "Les arbres, les fruitiers"}
-## Icône de chaque bouton de la barre du bas.
-const BAR_ICONS: Dictionary = {"serres": "planter", "verger": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur", "carte": "credits"}
+const HERO_ROLE: Dictionary = {"Line": "Le potager, la serre, les fleurs", "Carl": "Le verger, la forêt"}
+## Icône de chaque bouton de la barre du bas, et de chaque zone.
+const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur", "carte": "credits"}
+const ZONE_ICONS: Dictionary = {"potager": "recolter", "serre": "temperature", "fleurs": "fleur", "verger": "fruit", "foret": "vigueur"}
 ## Largeur du panneau latéral (part de l'écran).
 const SIDE_FRAC: float = 0.25
+## Le fond d'une fenêtre : la planche floutée et un peu assombrie.
+const BLUR_SHADER: String = """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float lod = 3.2;
+void fragment() {
+	vec3 c = textureLod(screen_tex, SCREEN_UV, lod).rgb;
+	COLOR = vec4(mix(c, vec3(0.07, 0.10, 0.05), 0.38), 1.0);
+}
+"""
+## Fondu peint des vignettes : couleurs un peu posterisées et réchauffées, pour s'asseoir dans la peinture.
+const VIGNETTE_SHADER: String = """
+shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	vec3 q = floor(c.rgb * 7.0 + 0.5) / 7.0;
+	c.rgb = mix(c.rgb, q, 0.35);
+	c.rgb *= vec3(1.14, 1.10, 0.96);
+	COLOR = c * COLOR;
+}
+"""
 
 var state: AtelierState
-## Planche affichée : "atelier", "serres", "verger" ou "grainotheque".
+## Planche affichée : "atelier", "line", "carl", "grainotheque", "simulateur", "demandes", "journal", "bilan".
 var place: String = "atelier"
-## Emplacement choisi dans les serres ou le verger (-1 : aucun).
-var selected: int = -1
 var bg: TextureRect
 var pois: PoiLayer
+## Les cadres des zones, toujours visibles, sur les planches des domaines.
 var markers: Control
-## Les vraies plantes, dessinées par le moteur, posées sur la peinture vide (PlantVignette).
-var plants_layer: Control
 var vignette: PlantVignette
-## id de plante -> {cle, tex} : la vignette en cache et l'état qui l'a produite.
-var _vig: Dictionary = {}
 var _vig_busy: bool = false
+var _vig_mat: ShaderMaterial
 var side: PanelContainer
 var side_box: VBoxContainer
 var top_label: Label
@@ -66,12 +82,16 @@ var time_labels: Dictionary = {}
 var credit_label: Label
 var rep_label: Label
 var back_button: Button
-var modal: PanelContainer
+var modal: Control
 var modal_box: VBoxContainer
+var modal_width: float = 900.0
 var message: Label
-var _sim_choice: Array = []
-## Couche des contenus posés sur la peinture (écran du simulateur, notes du tableau, pages du carnet, bilan).
+## Couche des contenus posés sur la peinture (écran du simulateur, notes du tableau, bilan).
 var scene_layer: Control
+## Fenêtre de zone : la zone ouverte, la plante choisie, l'aperçu vivant.
+var zone_open: String = ""
+var zone_pick: int = -1
+var live: PlantVignette
 ## Grainothèque : la famille choisie ("graines" / "plants") et l'espèce choisie.
 var stock_group: String = "graines"
 var stock_pick: String = ""
@@ -97,6 +117,10 @@ func _ready() -> void:
 		if Game.atelier == null:
 			Game.atelier = AtelierState.new_game(randi() % 100000 + 1)
 	state = Game.atelier
+	_vig_mat = ShaderMaterial.new()
+	var sh: Shader = Shader.new()
+	sh.code = VIGNETTE_SHADER
+	_vig_mat.shader = sh
 	_build()
 	resized.connect(_layout)
 	go("atelier")
@@ -119,11 +143,11 @@ func _build() -> void:
 	add_child(bg)
 	vignette = PlantVignette.new()
 	add_child(vignette)
-	plants_layer = Control.new()
-	plants_layer.name = "Atelier_Plantes"
-	plants_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	plants_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(plants_layer)
+	markers = Control.new()
+	markers.name = "Atelier_Cadres"
+	markers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	markers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(markers)
 	pois = PoiLayer.new()
 	pois.poi_clicked.connect(_on_poi)
 	add_child(pois)
@@ -132,11 +156,6 @@ func _build() -> void:
 	scene_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scene_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(scene_layer)
-	markers = Control.new()
-	markers.name = "Atelier_Reperes"
-	markers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	markers.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(markers)
 	side = PanelContainer.new()
 	side.name = "Atelier_Cote"
 	side.add_theme_stylebox_override("panel", UiStyle.panel_box(0.93))
@@ -150,18 +169,26 @@ func _build() -> void:
 	scroll.add_child(side_box)
 	add_child(_top_bar())
 	add_child(_bottom_bar())
-	modal = PanelContainer.new()
+	# La fenêtre : la planche floutée derrière, une carte au centre.
+	modal = Control.new()
 	modal.name = "Atelier_Modal"
-	var veil: StyleBoxFlat = StyleBoxFlat.new()
-	veil.bg_color = UiStyle.VEIL
-	modal.add_theme_stylebox_override("panel", veil)
 	modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal.visible = false
 	add_child(modal)
+	var blur: ColorRect = ColorRect.new()
+	blur.name = "Atelier_Flou"
+	blur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bm: ShaderMaterial = ShaderMaterial.new()
+	var bs: Shader = Shader.new()
+	bs.code = BLUR_SHADER
+	bm.shader = bs
+	blur.material = bm
+	modal.add_child(blur)
 	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal.add_child(center)
 	var card: PanelContainer = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.panel_box(0.97))
+	card.add_theme_stylebox_override("panel", UiStyle.panel_box(0.95))
 	center.add_child(card)
 	var mscroll: ScrollContainer = ScrollContainer.new()
 	mscroll.name = "Atelier_Scroll"
@@ -183,14 +210,12 @@ func _layout() -> void:
 	bg.size = r.size
 	pois.art_rect = r
 	pois.queue_redraw()
-	if plants_layer != null:
-		_place_plants()
 	var sw: float = maxf(320.0, size.x * SIDE_FRAC)
 	side.position = Vector2(size.x - sw - 24.0, 104.0)
 	side.size = Vector2(sw, maxf(200.0, size.y - 104.0 - 92.0))
 	var sc: ScrollContainer = side.get_child(0) as ScrollContainer
 	sc.custom_minimum_size = side.size - Vector2(24, 24)
-	_place_markers()
+	_place_frames()
 	if scene_layer != null:
 		_place_scene()
 	_fit_modal()
@@ -270,7 +295,7 @@ func _bottom_bar() -> Control:
 	back_button.pressed.connect(func() -> void: go("atelier"))
 	h.add_child(back_button)
 	# [id, libellé, actif] : les entrées « à venir » restent visibles mais inactives (comme le menu principal).
-	for e: Array in [["serres", "Serres", true], ["verger", "Verger", true], ["grainotheque", "Grainothèque", true], ["simulateur", "Simulateur", true],
+	for e: Array in [["line", "Line", true], ["carl", "Carl", true], ["grainotheque", "Grainothèque", true], ["simulateur", "Simulateur", true],
 			["demandes", "Demandes", true], ["journal", "Journal", true], ["genes", "Gènes", false], ["carte", "Carte", false]]:
 		var b: Button = UiStyle.button(e[1], 15, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Barre_" + String(e[0])
@@ -328,31 +353,35 @@ func _lieu(lieu: String) -> Dictionary:
 	return (state.cfg.get("lieux", {}) as Dictionary).get(lieu, {})
 
 
+func _domain(d: String) -> Dictionary:
+	return (state.cfg.get("domaines", {}) as Dictionary).get(d, {})
+
+
 ## Va sur une planche : son tableau, ses points cliquables, son panneau.
 func go(where: String) -> void:
 	place = where
+	modal.visible = false
+	pois.enabled = true
+	zone_open = ""
 	var art: String = ART_HUB
 	var list: Array = []
 	match where:
 		"atelier":
 			list = HUB_POIS
-		"serres", "verger":
-			art = String(_lieu(where).get("art", ART_HUB))
-			list = _slot_pois(where)
-			selected = -1
-			for p: Dictionary in state.live_plants(where):
-				selected = int(p["slot"])
-				break
-			if selected < 0:
-				selected = 0
+		"line", "carl":
+			var d: Dictionary = _domain(where)
+			art = String(d.get("art", ART_HUB))
+			var frames: Dictionary = d.get("cadres", {})
+			for z: String in d.get("zones", []):
+				list.append({"id": "zone_" + z, "etiquette": String(_lieu(z).get("titre", z)), "zone": frames.get(z, [[0.1, 0.3], [0.3, 0.3], [0.3, 0.7], [0.1, 0.7]])})
 		"grainotheque":
 			art = ART_STOCK
 			list = STOCK_POIS
 		"simulateur":
 			art = ART_SIM
 			if sim_pick < 0 or state.plant(sim_pick).is_empty() or bool(state.plant(sim_pick).get("retiree", false)):
-				var live: Array = state.live_plants()
-				sim_pick = int(live[0]["id"]) if not live.is_empty() else -1
+				var lp: Array = state.live_plants()
+				sim_pick = int(lp[0]["id"]) if not lp.is_empty() else -1
 		"demandes":
 			art = ART_REQUESTS
 		"journal":
@@ -363,176 +392,52 @@ func go(where: String) -> void:
 	bg.texture = tex if tex != null else Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
-	side.visible = where in ["serres", "verger", "grainotheque", "simulateur"]
+	side.visible = where in ["grainotheque", "simulateur"]
 	_layout()
 	_refresh()
 	_fill_side()
 	_place_scene()
 	if where == "simulateur":
 		_render_sim_screen()
+	if where == "journal":
+		_show_journal()
 
 
-## Les emplacements d'un lieu, tirés des zones posées sur sa peinture (godot/data/atelier/partie.json).
-func _slot_pois(lieu: String) -> Array:
-	var out: Array = []
-	var zones: Array = _lieu(lieu).get("emplacements", [])
-	for i: int in state.slots(lieu):
-		var p: Dictionary = state.plant_at(lieu, i)
-		var label: String = "Emplacement libre" if p.is_empty() else ContestEdition.common_name(String(p["espece"]))
-		var z: Array = zones[i] if i < zones.size() else [[0.05 + 0.1 * i, 0.4], [0.13 + 0.1 * i, 0.4], [0.13 + 0.1 * i, 0.6], [0.05 + 0.1 * i, 0.6]]
-		out.append({"id": "slot_%d" % i, "etiquette": label, "zone": z})
-	return out
-
-
-func _slot_zone(lieu: String, i: int) -> Array:
-	var zones: Array = _lieu(lieu).get("emplacements", [])
-	return zones[i] if i < zones.size() else [[0.4, 0.4], [0.5, 0.4], [0.5, 0.5], [0.4, 0.5]]
-
-
-## Un repère sur chaque emplacement : icône de l'état et nom court, toujours visibles.
-## Fondu peint des vignettes : couleurs un peu posterisées et réchauffées, pour s'asseoir dans la peinture.
-const VIGNETTE_SHADER: String = """
-shader_type canvas_item;
-void fragment() {
-	vec4 c = texture(TEXTURE, UV);
-	vec3 q = floor(c.rgb * 7.0 + 0.5) / 7.0;
-	c.rgb = mix(c.rgb, q, 0.35);
-	c.rgb *= vec3(1.14, 1.10, 0.96);
-	COLOR = c * COLOR;
-}
-"""
-var _vig_mat: ShaderMaterial
-
-
-## La clé d'état d'une plante : on redessine sa vignette quand elle change (jour, actions).
-func _vig_key(p: Dictionary) -> String:
-	return "%d|%d" % [state.day, (p["actions"] as Array).size()]
-
-
-## Pose les vignettes des plantes du lieu affiché ; dessine en arrière-plan celles qui ont changé.
-func _place_plants() -> void:
-	for c: Node in plants_layer.get_children():
-		plants_layer.remove_child(c)
-		c.queue_free()
-	if place != "serres" and place != "verger":
-		return
-	if _vig_mat == null:
-		_vig_mat = ShaderMaterial.new()
-		var sh: Shader = Shader.new()
-		sh.code = VIGNETTE_SHADER
-		_vig_mat.shader = sh
-	var stale: bool = false
-	for p: Dictionary in state.live_plants(place):
-		var id: int = int(p["id"])
-		var v: Dictionary = _vig.get(id, {})
-		if v.is_empty() or String(v["cle"]) != _vig_key(p):
-			stale = true
-		if v.is_empty():
-			continue
-		var r: Rect2 = _plant_rect(p, v["tex"])
-		var tr: TextureRect = TextureRect.new()
-		tr.texture = v["tex"]
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_SCALE
-		tr.position = r.position
-		tr.size = r.size
-		tr.material = _vig_mat
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		plants_layer.add_child(tr)
-	if stale:
-		_render_stale()
-
-
-## Où poser la vignette : au pied de l'emplacement, à l'échelle de la plante.
-func _plant_rect(p: Dictionary, tex: Texture2D) -> Rect2:
-	var slot: int = int(p["slot"])
-	var info: Dictionary = _lieu(String(p["lieu"]))
-	var ar: float = float(tex.get_width()) / float(tex.get_height())
-	var sim: TreeSim = state.sims.get(int(p["id"]))
-	var sols: Array = info.get("sols", [])
-	if slot < sols.size():
-		var q: Array = sols[slot]
-		var a: Vector2 = pois.to_px([q[0], q[1]])
-		var b: Vector2 = pois.to_px([q[2], q[3]])
-		var w: float = (b.x - a.x)
-		if bool(p["lit"]):
-			# Une planche de potager : la vignette couvre la terre, son bas sur le bord avant.
-			var h: float = w / ar
-			return Rect2(Vector2(a.x, b.y - h), Vector2(w, h))
-		# Une vivace en pot sur la planche : au centre, à l'échelle de sa hauteur (1 m = la moitié de la largeur).
-		var hh: float = clampf(sim.get_height_m() if sim != null else 0.5, 0.4, 1.5) * w * 0.8
-		return Rect2(Vector2((a.x + b.x) * 0.5 - hh * ar * 0.5, (a.y + b.y) * 0.5 - hh), Vector2(hh * ar, hh))
-	var pieds: Array = info.get("pieds", [])
-	if slot < pieds.size():
-		# Un arbre : son pied sur le bac ; `pieds` = [x, y, hauteur à l'écran d'un arbre de 8 m].
-		var f: Array = pieds[slot]
-		var base: Vector2 = pois.to_px([f[0], f[1]])
-		var full: float = pois.to_px([0.0, float(f[2])]).y - pois.to_px([0.0, 0.0]).y
-		var hm: float = sim.get_height_m() if sim != null else 4.0
-		var h2: float = full * clampf(hm / 8.0, 0.08, 1.6)
-		return Rect2(Vector2(base.x - h2 * ar * 0.5, base.y - h2), Vector2(h2 * ar, h2))
-	return Rect2(pois.centre("slot_%d" % slot) - Vector2(60, 60), Vector2(120, 120))
-
-
-func _render_stale() -> void:
-	if _vig_busy:
-		return
-	_vig_busy = true
-	var where: String = place
-	for p: Dictionary in state.live_plants(where):
-		var id: int = int(p["id"])
-		var v: Dictionary = _vig.get(id, {})
-		if not v.is_empty() and String(v["cle"]) == _vig_key(p):
-			continue
-		var sim: TreeSim = state.sims.get(id)
-		if sim == null:
-			continue
-		var tex: ImageTexture = await vignette.render(sim, 2.0 if bool(p["lit"]) else 0.85)
-		_vig[id] = {"cle": _vig_key(p), "tex": tex}
-		var dump: String = OS.get_environment("DENDRO_VIG_DUMP")
-		if dump != "":
-			print("[vignette] %s %s used=%s" % [p["espece"], tex.get_size(), tex.get_image().get_used_rect()])
-			tex.get_image().save_png("%s/vig_%d_%s.png" % [dump, id, String(p["espece"])])
-		if place != where:
-			break
-	_vig_busy = false
-	_place_plants()
-
-
-func _place_markers() -> void:
+## Les cadres des zones sur la planche d'un domaine : un liseré et une étiquette (icône, nom, plantes / places).
+func _place_frames() -> void:
 	for c: Node in markers.get_children():
 		markers.remove_child(c)
 		c.queue_free()
-	if place != "serres" and place != "verger":
+	if place != "line" and place != "carl":
 		return
-	for i: int in state.slots(place):
-		var id: String = "slot_%d" % i
-		var c: Vector2 = pois.centre(id)
-		var p: Dictionary = state.plant_at(place, i)
+	for poi: Dictionary in pois.pois:
+		var z: String = String(poi["id"]).trim_prefix("zone_")
+		var poly: PackedVector2Array = pois.polygon(poi)
+		var r: Rect2 = Rect2(poly[0], Vector2.ZERO)
+		for q: Vector2 in poly:
+			r = r.expand(q)
+		var frame: Panel = Panel.new()
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.95, 0.75, 0.06)
+		sb.border_color = Color(0.98, 0.88, 0.55, 0.85)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(12)
+		frame.add_theme_stylebox_override("panel", sb)
+		frame.position = r.position + Vector2(6, 6)
+		frame.size = r.size - Vector2(12, 12)
+		markers.add_child(frame)
 		var tag: PanelContainer = PanelContainer.new()
-		var sb: StyleBoxFlat = UiStyle.panel_box(0.86)
-		if i == selected:
-			sb.border_color = UiStyle.ACCENT
-			sb.set_border_width_all(2)
-		tag.add_theme_stylebox_override("panel", sb)
+		tag.name = "Cadre_" + z
+		tag.add_theme_stylebox_override("panel", UiStyle.panel_box(0.90))
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var icon: String = "semer"
-		var txt: String = "Libre"
-		if not p.is_empty():
-			var st: Dictionary = state.status(int(p["id"]))
-			var m: Dictionary = st["mesures"]
-			icon = "recolter" if int(m.get("murs", 0)) > 0 else ("fleur" if float(m.get("floraison", 0.0)) >= 0.05 else "planter")
-			txt = ContestEdition.common_name(String(p["espece"]))
-		var v: Array = AtelierIcons.value(icon, txt, 14, UiStyle.TEXT, 20)
+		var info: Dictionary = _lieu(z)
+		var n: int = state.live_plants(z).size()
+		var v: Array = AtelierIcons.value(String(ZONE_ICONS.get(z, "planter")), "%s · %d/%d" % [info.get("titre", z), n, int(info.get("places", 0))], 17, UiStyle.TITLE, 26)
 		tag.add_child(v[0])
 		markers.add_child(tag)
 		tag.reset_size()
-		# Au-dessus de l'emplacement, pour ne pas cacher la plante.
-		var poly: PackedVector2Array = pois.polygon({"zone": _slot_zone(place, i)})
-		var top: float = INF
-		for q: Vector2 in poly:
-			top = minf(top, q.y)
-		tag.position = Vector2(c.x - tag.size.x * 0.5, top - tag.size.y - 2.0)
+		tag.position = Vector2(r.position.x + 16, r.position.y + 14)
 
 
 func _clear_side() -> void:
@@ -548,109 +453,22 @@ func _side_text(s: String, size: int = 16, col: Color = UiStyle.TEXT, italic: bo
 	return l
 
 
-## L'en-tête du panneau : portrait, nom, domaine, temps restant.
-func _side_head(hero: String, title: String) -> void:
-	var h: HBoxContainer = HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	h.add_child(_portrait(hero, 88))
-	var v: VBoxContainer = VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(UiStyle.caps_label("Aide %s" % hero, 13, HERO_COLORS.get(hero, UiStyle.ACCENT)))
-	var t: Label = UiStyle.serif_label(title, 24, UiStyle.TITLE)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(t)
-	v.add_child(UiStyle.serif_label(String(HERO_ROLE.get(hero, "")), 14, UiStyle.TEXT_DIM, 400, true))
-	v.add_child(AtelierIcons.value("temps", "%d/%d cette semaine" % [state.time_left(hero), state.budget(hero)], 15)[0])
-	h.add_child(v)
-	side_box.add_child(h)
-	side_box.add_child(UiStyle.rule())
-
-
 func _fill_side() -> void:
 	_clear_side()
 	match place:
-		"serres", "verger":
-			_fill_place_side()
 		"grainotheque":
 			_fill_stock_side()
 		"simulateur":
 			_fill_sim_side()
-	_place_markers()
-	_place_plants()
+	_place_frames()
 
 
-func _fill_place_side() -> void:
-	var info: Dictionary = _lieu(place)
-	var hero: String = String(info.get("heros", ""))
-	_side_head(hero, String(info.get("titre", place)))
-	message = _side_text("", 15, UiStyle.URGENT, true)
-	var p: Dictionary = state.plant_at(place, selected)
-	if p.is_empty():
-		side_box.add_child(AtelierIcons.value("semer", "Emplacement %d, libre" % (selected + 1), 19, UiStyle.ACCENT)[0])
-		var choices: Array = state.plantable(place)
-		if choices.is_empty():
-			_side_text("La grainothèque n'a rien à mettre ici.", 15, UiStyle.TEXT_DIM, true)
-			return
-		var ob: OptionButton = OptionButton.new()
-		ob.name = "Semer_Choix"
-		for sp: String in choices:
-			ob.add_item("%s (%d)" % [ContestEdition.common_name(sp), int(state.stock[sp])])
-		side_box.add_child(ob)
-		var b: Button = UiStyle.button("Semer / planter", 16, HORIZONTAL_ALIGNMENT_CENTER)
-		b.name = "Semer_" + place
-		b.icon = AtelierIcons.texture("semer")
-		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 22)
-		b.pressed.connect(func() -> void:
-			_after(state.sow(place, String(choices[ob.selected]), selected)))
-		side_box.add_child(b)
-		side_box.add_child(AtelierIcons.value("temps", "coûte %d" % state.cost("semer"), 14, UiStyle.TEXT_DIM, 18)[0])
-		return
-	var id: int = int(p["id"])
-	var card: VBoxContainer = VBoxContainer.new()
-	card.name = "Plante_%d" % id
-	card.add_theme_constant_override("separation", 6)
-	side_box.add_child(card)
-	card.add_child(UiStyle.serif_label(ContestEdition.common_name(String(p["espece"])), 22, UiStyle.ACCENT))
-	var since: String = "planche semée le %s" % state.date_text(int(p["debut"])) if bool(p["lit"]) else "arrivée le %s (%d an%s à l'arrivée)" % [state.date_text(int(p["debut"])), int(p["age"]), "s" if int(p["age"]) > 1 else ""]
-	card.add_child(UiStyle.serif_label(since, 14, UiStyle.TEXT_DIM, 400, true))
-	var sim: TreeSim = state.sims.get(id)
-	var st: Dictionary = state.status(id)
-	var m: Dictionary = st["mesures"]
-	var h_m: float = float(sim.get_bed_info().get("height_m", 0.0)) if bool(p["lit"]) else sim.get_height_m()
-	card.add_child(AtelierIcons.value("planter", "%s m de haut" % UiStyle.num(h_m, 2), 16)[0])
-	if bool(p["lit"]):
-		card.add_child(AtelierIcons.value("fruit", "%d fruits mûrs sur %d" % [int(m.get("murs", 0)), int(m.get("total", 0))], 16)[0])
-	else:
-		card.add_child(AtelierIcons.value("fleur", "floraison %d %%" % int(round(100.0 * float(m.get("floraison", 0.0)))), 16)[0])
-		card.add_child(AtelierIcons.value("vigueur", "réserves %d %%" % int(round(100.0 * float(m.get("vigueur", 0.0)))), 16)[0])
-	var s: Label = UiStyle.serif_label(String(st["texte"]), 14, UiStyle.TEXT_DIM, 400, true)
-	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card.add_child(s)
-	card.add_child(UiStyle.rule(UiStyle.LINE_DIM))
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2 if side.size.x >= 440.0 else 1
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	for a: Array in state.actions_for(p):
-		var act: String = String(a[0])
-		var b: Button = UiStyle.button("%s · %d" % [a[1], state.cost(act)], 15, HORIZONTAL_ALIGNMENT_LEFT)
-		b.name = "Action_%d_%s" % [id, act]
-		b.icon = AtelierIcons.texture(act)
-		b.add_theme_constant_override("icon_max_width", 22)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.disabled = state.time_left(hero) < state.cost(act)
-		b.tooltip_text = "Coûte %d unité%s du temps de %s" % [state.cost(act), "s" if state.cost(act) > 1 else "", hero]
-		b.clip_text = true
-		b.pressed.connect(func() -> void: _after(state.act(id, act)))
-		grid.add_child(b)
-	card.add_child(grid)
-	var proj: Button = UiStyle.button("Projeter avec le simulateur", 15, HORIZONTAL_ALIGNMENT_CENTER)
-	proj.pressed.connect(func() -> void:
-		sim_pick = id
-		sim_result = {}
-		go("simulateur"))
-	card.add_child(proj)
+## La zone où va une espèce (la première zone dont la catégorie l'accueille).
+func _zone_for(sp: String) -> String:
+	for z: String in (state.cfg.get("lieux", {}) as Dictionary).keys():
+		if state.category(sp) in (_lieu(z).get("categories", []) as Array) and not state.is_greenhouse(z):
+			return z
+	return "potager"
 
 
 func _fill_stock_side() -> void:
@@ -693,23 +511,20 @@ func _fill_stock_side() -> void:
 	if stock_pick == "":
 		return
 	side_box.add_child(UiStyle.rule())
-	var lieu: String = "serres" if state.category(stock_pick) in (_lieu("serres").get("categories", []) as Array) else "verger"
+	var zone: String = _zone_for(stock_pick)
 	var card: VBoxContainer = VBoxContainer.new()
 	card.name = "Graine_Carte"
 	card.add_child(UiStyle.serif_label(ContestEdition.common_name(stock_pick), 22, UiStyle.ACCENT))
 	card.add_child(UiStyle.serif_label(state.category(stock_pick), 14, UiStyle.TEXT_DIM, 400, true))
 	var age: int = state.nursery_age(stock_pick)
 	card.add_child(AtelierIcons.value("planter", "se sème le jour même" if age == 0 else "plant de %d an%s" % [age, "s" if age > 1 else ""], 15)[0])
-	card.add_child(AtelierIcons.value("temps", "pour %s" % ("les serres de Line" if lieu == "serres" else "le verger de Carl"), 15)[0])
+	card.add_child(AtelierIcons.value(String(ZONE_ICONS.get(zone, "planter")), "pour %s" % String(_lieu(zone).get("titre", zone)).to_lower(), 15)[0])
 	var go_b: Button = UiStyle.button("Aller semer" if state.is_bed_species(stock_pick) else "Aller planter", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	go_b.name = "Graine_Aller"
-	go_b.disabled = state.free_slot(lieu) < 0
+	go_b.disabled = state.places_left(zone) <= 0
 	go_b.pressed.connect(func() -> void:
-		var free: int = state.free_slot(lieu)
-		go(lieu)
-		if free >= 0:
-			selected = free
-			_fill_side())
+		go(String(_lieu(zone).get("domaine", "line")))
+		open_zone(zone))
 	card.add_child(go_b)
 	side_box.add_child(card)
 
@@ -729,7 +544,7 @@ func _fill_sim_side() -> void:
 		var id: int = int(p["id"])
 		var b: Button = UiStyle.button(ContestEdition.common_name(String(p["espece"])), 15, HORIZONTAL_ALIGNMENT_LEFT)
 		b.name = "Sim_Plante_%d" % id
-		b.icon = AtelierIcons.texture("planter" if String(p["lieu"]) == "serres" else "fleur")
+		b.icon = AtelierIcons.texture(String(ZONE_ICONS.get(String(p["lieu"]), "planter")))
 		b.add_theme_constant_override("icon_max_width", 20)
 		b.toggle_mode = true
 		b.button_pressed = id == sim_pick
@@ -776,6 +591,7 @@ func _fill_sim_side() -> void:
 	_side_text("La vue 3D montre une copie : ce qu'on y fait ne change pas la plante de l'atelier.", 13, UiStyle.TEXT_DIM, true)
 
 
+## Dessine sur l'écran du simulateur la plante d'aujourd'hui et, s'il y en a une, sa projection médiane.
 ## Dessine sur l'écran du simulateur la plante d'aujourd'hui et, s'il y en a une, sa projection médiane.
 func _render_sim_screen() -> void:
 	sim_tex_now = null
@@ -824,11 +640,6 @@ func _paper(alpha: float = 0.96) -> PanelContainer:
 
 ## Ce que le jeu pose sur la peinture de la planche courante.
 func _place_scene() -> void:
-	if _vig_mat == null:
-		_vig_mat = ShaderMaterial.new()
-		var sh: Shader = Shader.new()
-		sh.code = VIGNETTE_SHADER
-		_vig_mat.shader = sh
 	for c: Node in scene_layer.get_children():
 		scene_layer.remove_child(c)
 		c.queue_free()
@@ -837,8 +648,6 @@ func _place_scene() -> void:
 			_scene_sim()
 		"demandes":
 			_scene_requests()
-		"journal":
-			_scene_journal()
 		"bilan":
 			_scene_week()
 
@@ -907,40 +716,6 @@ func _scene_requests() -> void:
 		grid.add_child(note)
 
 
-## Le journal s'écrit à l'encre sur les deux pages du carnet peint : les plus récentes à gauche.
-func _scene_journal() -> void:
-	var ink: Color = Color(0.24, 0.18, 0.10)
-	var lines: Array = state.journal.duplicate()
-	lines.reverse()
-	var pages: Array = [NOTEBOOK_LEFT, NOTEBOOK_RIGHT]
-	var k: int = 0
-	for pi: int in pages.size():
-		var r: Rect2 = _art_rect(pages[pi])
-		var v: VBoxContainer = VBoxContainer.new()
-		v.name = "Journal_Pages" if pi == 0 else "Journal_Page_2"
-		v.position = r.position
-		v.size = r.size
-		v.rotation = NOTEBOOK_TILT
-		v.clip_contents = true
-		v.add_theme_constant_override("separation", 4)
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		scene_layer.add_child(v)
-		if pi == 0:
-			v.add_child(UiStyle.serif_label("Journal de l'atelier", 20, ink, 600, true))
-		var used: float = 30.0 if pi == 0 else 0.0
-		while k < lines.size():
-			var lab: Label = UiStyle.serif_label(String(lines[k]), 13, ink, 400, true)
-			lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			lab.custom_minimum_size = Vector2(r.size.x, 0)
-			# Estimation de la hauteur : environ 7 px par caractère et par ligne de 13 px.
-			var h: float = ceilf(float(String(lines[k]).length()) * 7.0 / maxf(r.size.x, 1.0)) * 18.0 + 4.0
-			if used + h > r.size.y and used > 0.0:
-				break
-			v.add_child(lab)
-			used += h
-			k += 1
-
-
 func _scene_week() -> void:
 	var b: Dictionary = last_week
 	if b.is_empty():
@@ -975,13 +750,220 @@ func _scene_week() -> void:
 	card.position = (size - card.size) * 0.5
 
 
-func _after(err: String) -> void:
+# ------------------------------------------ fenêtre de zone ---------------------------------------
+
+## Ouvre la fenêtre d'une zone (potager, serre, jardin de fleurs, verger, forêt).
+func open_zone(z: String) -> void:
+	if zone_open != z:
+		zone_pick = -1
+	zone_open = z
+	var lp: Array = state.live_plants(z)
+	if zone_pick < 0 or state.plant(zone_pick).is_empty() or bool(state.plant(zone_pick).get("retiree", false)) or String(state.plant(zone_pick)["lieu"]) != z:
+		zone_pick = int(lp[0]["id"]) if not lp.is_empty() else -1
+	var info: Dictionary = _lieu(z)
+	var hero: String = String(info.get("heros", ""))
+	modal_width = 1120.0
+	_open(String(info.get("titre", z)), hero)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Zone_" + z
+	row.add_theme_constant_override("separation", 18)
+	modal_box.add_child(row)
+	# Colonne de gauche : les plantes de la zone, semer ou planter, la serre.
+	var left: VBoxContainer = VBoxContainer.new()
+	left.custom_minimum_size = Vector2(340, 0)
+	left.add_theme_constant_override("separation", 8)
+	row.add_child(left)
+	left.add_child(AtelierIcons.value("temps", "%s : %d/%d cette semaine" % [hero, state.time_left(hero), state.budget(hero)], 15)[0])
+	left.add_child(AtelierIcons.value(String(ZONE_ICONS.get(z, "planter")), "%d plante%s, %d place%s libre%s" % [lp.size(), "s" if lp.size() > 1 else "", state.places_left(z), "s" if state.places_left(z) > 1 else "", "s" if state.places_left(z) > 1 else ""], 15)[0])
+	left.add_child(message)
+	for p: Dictionary in lp:
+		var id: int = int(p["id"])
+		var st: Dictionary = state.status(id)
+		var m: Dictionary = st["mesures"]
+		var icon: String = "recolter" if int(m.get("murs", 0)) > 0 else ("fleur" if float(m.get("floraison", 0.0)) >= 0.05 else "planter")
+		var b: Button = UiStyle.button(ContestEdition.common_name(String(p["espece"])), 16, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Zone_Plante_%d" % id
+		b.icon = AtelierIcons.texture(icon)
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.toggle_mode = true
+		b.button_pressed = id == zone_pick
+		b.tooltip_text = String(st["texte"])
+		b.pressed.connect(func() -> void:
+			zone_pick = id
+			open_zone(z))
+		left.add_child(b)
+	var choices: Array = state.plantable(z)
+	left.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	if state.places_left(z) <= 0:
+		left.add_child(UiStyle.serif_label("Plus de place dans %s." % String(info.get("titre", z)).to_lower(), 14, UiStyle.TEXT_DIM, 400, true))
+	elif choices.is_empty():
+		left.add_child(UiStyle.serif_label("La grainothèque n'a rien à mettre ici.", 14, UiStyle.TEXT_DIM, 400, true))
+	else:
+		var ob: OptionButton = OptionButton.new()
+		ob.name = "Semer_Choix"
+		for sp: String in choices:
+			ob.add_item("%s (%d)" % [ContestEdition.common_name(sp), int(state.stock[sp])])
+		left.add_child(ob)
+		var sb: Button = UiStyle.button("Semer / planter · %d" % state.cost("semer"), 16, HORIZONTAL_ALIGNMENT_CENTER)
+		sb.name = "Semer_" + z
+		sb.icon = AtelierIcons.texture("semer")
+		sb.add_theme_constant_override("icon_max_width", 22)
+		sb.pressed.connect(func() -> void:
+			var err: String = state.sow(z, String(choices[ob.selected]))
+			if err == "":
+				zone_pick = int(state.live_plants(z)[-1]["id"])
+			_after_zone(err))
+		left.add_child(sb)
+	if state.is_greenhouse(z):
+		left.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+		_serre_controls(left)
+	# Colonne de droite : la plante choisie.
+	var right: VBoxContainer = VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	row.add_child(right)
+	var p: Dictionary = state.plant(zone_pick)
+	if p.is_empty():
+		var l: Label = UiStyle.serif_label("Aucune plante ici pour l'instant. Sème ou plante depuis la grainothèque.", 16, UiStyle.TEXT_DIM, 400, true)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		right.add_child(l)
+		return
+	_plant_card(right, p, hero)
+
+
+## L'aperçu vivant, les valeurs et les actions d'une plante.
+func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
+	var id: int = int(p["id"])
+	var sim: TreeSim = state.sims.get(id)
+	var holder: PanelContainer = PanelContainer.new()
+	var hsb: StyleBoxFlat = StyleBoxFlat.new()
+	hsb.bg_color = Color(0.93, 0.95, 0.88, 0.16)
+	hsb.set_corner_radius_all(10)
+	holder.add_theme_stylebox_override("panel", hsb)
+	box.add_child(holder)
+	var svc: SubViewportContainer = SubViewportContainer.new()
+	svc.name = "Apercu_3D"
+	svc.stretch = true
+	svc.custom_minimum_size = Vector2(600, 330)
+	svc.tooltip_text = "Glisse pour tourner autour de la plante"
+	holder.add_child(svc)
+	live = PlantVignette.new()
+	svc.add_child(live)
+	if sim != null:
+		live.show_live(sim)
+	svc.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseMotion and ((e as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			live.spinning = false
+			live.turn(-(e as InputEventMouseMotion).relative.x * 0.01))
+	box.add_child(UiStyle.serif_label(ContestEdition.common_name(String(p["espece"])), 24, UiStyle.ACCENT))
+	var since: String = "planche semée le %s" % state.date_text(int(p["debut"])) if bool(p["lit"]) else "arrivée le %s (%d an%s à l'arrivée)" % [state.date_text(int(p["debut"])), int(p["age"]), "s" if int(p["age"]) > 1 else ""]
+	box.add_child(UiStyle.serif_label("%s · %s" % [state.category(String(p["espece"])), since], 14, UiStyle.TEXT_DIM, 400, true))
+	var st: Dictionary = state.status(id)
+	var m: Dictionary = st["mesures"]
+	var vals: HFlowContainer = HFlowContainer.new()
+	vals.add_theme_constant_override("h_separation", 22)
+	var h_m: float = float(sim.get_bed_info().get("height_m", 0.0)) if bool(p["lit"]) else sim.get_height_m()
+	vals.add_child(AtelierIcons.value("planter", "%s m" % UiStyle.num(h_m, 2), 16)[0])
+	if bool(p["lit"]):
+		vals.add_child(AtelierIcons.value("fruit", "%d mûrs sur %d" % [int(m.get("murs", 0)), int(m.get("total", 0))], 16)[0])
+		vals.add_child(AtelierIcons.value("temperature", "%s °C aujourd'hui" % UiStyle.num(sim.get_temperature_c(), 1), 16)[0])
+	else:
+		vals.add_child(AtelierIcons.value("fleur", "floraison %d %%" % int(round(100.0 * float(m.get("floraison", 0.0)))), 16)[0])
+		vals.add_child(AtelierIcons.value("vigueur", "réserves %d %%" % int(round(100.0 * float(m.get("vigueur", 0.0)))), 16)[0])
+	box.add_child(vals)
+	var s: Label = UiStyle.serif_label(String(st["texte"]), 14, UiStyle.TEXT_DIM, 400, true)
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(s)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	for a: Array in state.actions_for(p):
+		var act: String = String(a[0])
+		var b: Button = UiStyle.button("%s · %d" % [a[1], state.cost(act)], 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Action_%d_%s" % [id, act]
+		b.icon = AtelierIcons.texture(act)
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = state.time_left(hero) < state.cost(act)
+		b.tooltip_text = "Coûte %d unité%s du temps de %s" % [state.cost(act), "s" if state.cost(act) > 1 else "", hero]
+		b.pressed.connect(func() -> void: _after_zone(state.act(id, act)))
+		grid.add_child(b)
+	var proj: Button = UiStyle.button("Projeter", 15, HORIZONTAL_ALIGNMENT_LEFT)
+	proj.icon = AtelierIcons.texture("temperature")
+	proj.add_theme_constant_override("icon_max_width", 22)
+	proj.pressed.connect(func() -> void:
+		sim_pick = id
+		sim_result = {}
+		go("simulateur"))
+	grid.add_child(proj)
+	var view: Button = UiStyle.button("Voir en 3D", 15, HORIZONTAL_ALIGNMENT_LEFT)
+	view.name = "Zone_3D"
+	view.pressed.connect(func() -> void:
+		var copy: TreeSim = state.copy_for_view(id)
+		if copy != null:
+			state.save()
+			Game.open_plant_view(copy, "res://atelier.tscn"))
+	grid.add_child(view)
+	box.add_child(grid)
+
+
+## Les commandes de la serre : chauffage (plancher), aération (plafond), humidité de l'air.
+func _serre_controls(box: VBoxContainer) -> void:
+	var cur: Dictionary = state.serre_at(state.day)
+	box.add_child(UiStyle.caps_label("Réglages de la serre", 13, UiStyle.ACCENT))
+	var vals: Dictionary = {"chauffage": float(cur["chauffage"]), "aeration": float(cur["aeration"]), "humidite": float(cur["humidite"])}
+	for c: Array in [["chauffage", "Chauffage : jamais sous %s °C", 0.0, 25.0, 1.0, 1.0], ["aeration", "Aération : jamais au-dessus de %s °C", 15.0, 40.0, 1.0, 1.0], ["humidite", "Humidité de l'air : %s %%", 0.2, 0.95, 0.05, 100.0]]:
+		var key: String = String(c[0])
+		var lab: Array = AtelierIcons.value("temperature" if key != "humidite" else "arroser", String(c[1]) % UiStyle.num(float(vals[key]) * float(c[5]), 0), 15)
+		box.add_child(lab[0])
+		var sl: HSlider = HSlider.new()
+		sl.name = "Serre_" + key
+		sl.min_value = float(c[2])
+		sl.max_value = float(c[3])
+		sl.step = float(c[4])
+		sl.value = float(vals[key])
+		sl.value_changed.connect(func(x: float) -> void:
+			vals[key] = x
+			(lab[1] as Label).text = String(c[1]) % UiStyle.num(x * float(c[5]), 0))
+		box.add_child(sl)
+	var apply: Button = UiStyle.button("Régler la serre", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	apply.name = "Serre_Regler"
+	apply.pressed.connect(func() -> void:
+		state.set_serre(float(vals["chauffage"]), float(vals["aeration"]), float(vals["humidite"]))
+		_after_zone(""))
+	box.add_child(apply)
+	var note: Label = UiStyle.serif_label("Il ne pleut pas sous le verre : arrose les planches.", 13, UiStyle.TEXT_DIM, 400, true)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+
+
+func _after_zone(err: String) -> void:
 	state.save()
-	pois.set_pois(_slot_pois(place))
 	_refresh()
-	_fill_side()
+	_place_frames()
+	var z: String = zone_open
+	open_zone(z)
 	if message != null:
 		message.text = err
+
+
+## Le journal : la planche du carnet en fond, et une fenêtre (sur fond flouté) avec les entrées, les plus récentes
+## en haut.
+func _show_journal() -> void:
+	modal_width = 760.0
+	_open("Le journal de l'atelier")
+	var lines: Array = state.journal.duplicate()
+	lines.reverse()
+	var v: VBoxContainer = VBoxContainer.new()
+	v.name = "Journal_Pages"
+	v.add_theme_constant_override("separation", 6)
+	modal_box.add_child(v)
+	for l: String in lines:
+		var row: Array = AtelierIcons.value(_line_icon(l), l, 15, UiStyle.TEXT, 22)
+		(row[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		(row[1] as Label).custom_minimum_size = Vector2(modal_width - 80.0, 0)
+		v.add_child(row[0])
 
 
 # --------------------------------------------- fenêtres ------------------------------------------
@@ -997,7 +979,7 @@ func _fit_modal() -> void:
 	var scroll: ScrollContainer = modal.find_child("Atelier_Scroll", true, false) as ScrollContainer
 	if scroll != null:
 		var h: float = modal_box.get_combined_minimum_size().y
-		scroll.custom_minimum_size = Vector2(minf(900.0, size.x - 80.0), clampf(h, 120.0, maxf(240.0, size.y - 120.0)))
+		scroll.custom_minimum_size = Vector2(minf(modal_width, size.x - 80.0), clampf(h, 120.0, maxf(240.0, size.y - 120.0)))
 
 
 func _open(title: String, hero: String = "") -> void:
@@ -1027,12 +1009,16 @@ func _open(title: String, hero: String = "") -> void:
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	modal.visible = true
 	pois.enabled = false
+	_fit_modal()
 	_fit_modal_later()
 
 
 func _close() -> void:
 	modal.visible = false
+	modal_width = 900.0
 	pois.enabled = true
+	zone_open = ""
+	live = null
 	_refresh()
 	_fill_side()
 
@@ -1045,9 +1031,8 @@ func _text(s: String, size: int = 16, col: Color = UiStyle.TEXT, italic: bool = 
 
 
 func _on_poi(id: String) -> void:
-	if id.begins_with("slot_"):
-		selected = int(id.trim_prefix("slot_"))
-		_fill_side()
+	if id.begins_with("zone_"):
+		open_zone(id.trim_prefix("zone_"))
 		return
 	if id.begins_with("stock_"):
 		stock_group = id.trim_prefix("stock_")
@@ -1055,9 +1040,10 @@ func _on_poi(id: String) -> void:
 		_fill_side()
 		return
 	match id:
-		"serres", "verger", "grainotheque", "simulateur", "demandes", "journal":
+		"line", "carl", "grainotheque", "simulateur", "demandes", "journal":
 			go(id)
 		"laboratoire":
+			modal_width = 760.0
 			_open("Le laboratoire")
 			_text("Les croisements, les études et les modifications génétiques arriveront ici (jalon M6 du moteur). À venir.", 16, UiStyle.TEXT_DIM, true)
 
@@ -1072,6 +1058,7 @@ func _on_end_week() -> void:
 	if left.is_empty():
 		_do_end_week()
 		return
+	modal_width = 700.0
 	_open("Finir la semaine ?")
 	_text("Il reste du temps à %s. Il sera perdu." % " et ".join(left))
 	var h: HBoxContainer = HBoxContainer.new()
@@ -1091,7 +1078,6 @@ func _do_end_week() -> void:
 	pois.enabled = true
 	last_week = state.end_week()
 	state.save()
-	_vig.clear()
 	if place != "bilan":
 		_before_week = place
 	go("bilan")
@@ -1116,31 +1102,37 @@ func _shot(path: String) -> void:
 	for i: int in 4:
 		await get_tree().process_frame
 	if OS.get_environment("DENDRO_ATELIER_BILAN") == "1":
-		state.sow("serres", "solanum_lycopersicum")
-		state.sow("serres", "salvia_officinalis")
+		state.sow("potager", "solanum_lycopersicum")
+		state.sow("fleurs", "salvia_officinalis")
 		for w: int in 9:
 			state.end_week()
 		_do_end_week()
 	var panel: String = OS.get_environment("DENDRO_ATELIER_PANNEAU")
 	if panel != "":
-		state.sow("serres", "solanum_lycopersicum")
-		state.sow("serres", "salvia_officinalis")
-		state.sow("serres", "lactuca_sativa")
-		state.sow("serres", "phaseolus_vulgaris")
+		state.sow("potager", "solanum_lycopersicum")
+		state.sow("fleurs", "salvia_officinalis")
+		state.sow("potager", "lactuca_sativa")
+		state.sow("serre", "phaseolus_vulgaris")
 		state.sow("verger", "prunus_domestica")
+		state.sow("foret", "quercus_robur")
 		for w: int in 16:
 			state.end_week()
 		_refresh()
-		_on_poi(panel)
+		if panel.begins_with("zone:"):
+			var z: String = panel.trim_prefix("zone:")
+			go(String(_lieu(z).get("domaine", "line")))
+			open_zone(z)
+		else:
+			_on_poi(panel)
 		if panel == "simulateur":
-			sim_pick = int(state.live_plants("serres")[0]["id"])
+			sim_pick = int(state.live_plants("potager")[0]["id"])
 			sim_result = state.forecast(sim_pick, state.day + 42)
 			sim_result["date"] = state.date_text(state.day + 42)
 			_fill_side()
 			_render_sim_screen()
 		for i: int in 120:
 			await get_tree().process_frame
-			if not _vig_busy and i > 10:
+			if not _vig_busy and i > 20:
 				break
 	if OS.get_environment("DENDRO_ATELIER_3D") == "1":
 		# Ouvre la copie 3D du premier arbre du verger ; la scène 3D fait sa propre capture (DENDRO_SHOT).

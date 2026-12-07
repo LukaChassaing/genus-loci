@@ -23,292 +23,53 @@
 	"taille_eclaircie": 0.15,
 	"prix_fruit_mur": 1,
 	"lieux": {
-		"serres": {
-			"titre": "Les serres de Line",
+		"potager": {
+			"titre": "Le potager",
 			"heros": "Line",
+			"domaine": "line",
 			"places": 6,
-			"art": "atelier/serres_vide",
-			"emplacements": [
-				[
-					[
-						0.12,
-						0.294
-					],
-					[
-						0.273,
-						0.294
-					],
-					[
-						0.273,
-						0.44
-					],
-					[
-						0.12,
-						0.44
-					]
-				],
-				[
-					[
-						0.056,
-						0.396
-					],
-					[
-						0.267,
-						0.396
-					],
-					[
-						0.267,
-						0.594
-					],
-					[
-						0.056,
-						0.594
-					]
-				],
-				[
-					[
-						0.0,
-						0.581
-					],
-					[
-						0.257,
-						0.581
-					],
-					[
-						0.257,
-						0.845
-					],
-					[
-						0.0,
-						0.845
-					]
-				],
-				[
-					[
-						0.38,
-						0.289
-					],
-					[
-						0.541,
-						0.289
-					],
-					[
-						0.541,
-						0.44
-					],
-					[
-						0.38,
-						0.44
-					]
-				],
-				[
-					[
-						0.413,
-						0.396
-					],
-					[
-						0.653,
-						0.396
-					],
-					[
-						0.653,
-						0.594
-					],
-					[
-						0.413,
-						0.594
-					]
-				],
-				[
-					[
-						0.464,
-						0.577
-					],
-					[
-						0.766,
-						0.577
-					],
-					[
-						0.766,
-						0.847
-					],
-					[
-						0.464,
-						0.847
-					]
-				]
-			],
 			"categories": [
-				"Légumes et aromatiques",
+				"Légumes et aromatiques"
+			]
+		},
+		"serre": {
+			"titre": "La serre",
+			"heros": "Line",
+			"domaine": "line",
+			"places": 4,
+			"serre": true,
+			"categories": [
+				"Légumes et aromatiques"
+			]
+		},
+		"fleurs": {
+			"titre": "Le jardin de fleurs",
+			"heros": "Line",
+			"domaine": "line",
+			"places": 6,
+			"categories": [
 				"Fleurs et herbacées",
 				"Arbustes et arbrisseaux",
 				"Petits fruits"
-			],
-			"sols": [
-				[
-					0.12,
-					0.394,
-					0.273,
-					0.44
-				],
-				[
-					0.056,
-					0.496,
-					0.267,
-					0.594
-				],
-				[
-					0.0,
-					0.681,
-					0.257,
-					0.845
-				],
-				[
-					0.38,
-					0.389,
-					0.541,
-					0.44
-				],
-				[
-					0.413,
-					0.496,
-					0.653,
-					0.594
-				],
-				[
-					0.464,
-					0.677,
-					0.766,
-					0.847
-				]
 			]
 		},
 		"verger": {
-			"titre": "Le verger de Carl",
+			"titre": "Le verger",
 			"heros": "Carl",
+			"domaine": "carl",
 			"places": 5,
-			"art": "atelier/verger_vide",
-			"emplacements": [
-				[
-					[
-						0.098,
-						0.25
-					],
-					[
-						0.236,
-						0.25
-					],
-					[
-						0.236,
-						0.76
-					],
-					[
-						0.098,
-						0.76
-					]
-				],
-				[
-					[
-						0.293,
-						0.25
-					],
-					[
-						0.403,
-						0.25
-					],
-					[
-						0.403,
-						0.76
-					],
-					[
-						0.293,
-						0.76
-					]
-				],
-				[
-					[
-						0.443,
-						0.25
-					],
-					[
-						0.544,
-						0.25
-					],
-					[
-						0.544,
-						0.76
-					],
-					[
-						0.443,
-						0.76
-					]
-				],
-				[
-					[
-						0.565,
-						0.25
-					],
-					[
-						0.656,
-						0.25
-					],
-					[
-						0.656,
-						0.76
-					],
-					[
-						0.565,
-						0.76
-					]
-				],
-				[
-					[
-						0.664,
-						0.25
-					],
-					[
-						0.748,
-						0.25
-					],
-					[
-						0.748,
-						0.76
-					],
-					[
-						0.664,
-						0.76
-					]
-				]
-			],
 			"categories": [
 				"Fruitiers"
-			],
-			"pieds": [
-				[
-					0.167,
-					0.643,
-					0.48
-				],
-				[
-					0.348,
-					0.634,
-					0.4
-				],
-				[
-					0.493,
-					0.632,
-					0.36
-				],
-				[
-					0.61,
-					0.63,
-					0.33
-				],
-				[
-					0.706,
-					0.628,
-					0.31
-				]
+			]
+		},
+		"foret": {
+			"titre": "La forêt",
+			"heros": "Carl",
+			"domaine": "carl",
+			"places": 4,
+			"categories": [
+				"Feuillus",
+				"Résineux"
 			]
 		}
 	},
@@ -316,7 +77,9 @@
 		"Fruitiers": 3,
 		"Arbustes et arbrisseaux": 1,
 		"Fleurs et herbacées": 1,
-		"Petits fruits": 1
+		"Petits fruits": 1,
+		"Feuillus": 3,
+		"Résineux": 3
 	},
 	"grainotheque_depart": {
 		"solanum_lycopersicum": 2,
@@ -326,7 +89,11 @@
 		"salvia_officinalis": 1,
 		"salvia_pratensis": 1,
 		"prunus_domestica": 1,
-		"malus_domestica": 1
+		"malus_domestica": 1,
+		"quercus_robur": 1,
+		"fagus_sylvatica": 1,
+		"pinus_sylvestris": 1,
+		"fragaria_ananassa": 1
 	},
 	"plantes_depart": [
 		{
@@ -347,33 +114,38 @@
 			"id": "sauge_juin",
 			"heros": "Line",
 			"texte": "Aide Line à faire fleurir une sauge avant le 1er juin, pour le marché.",
-			"lieu": "serres",
 			"mesure": "floraison",
 			"seuil": 0.6,
 			"avant": 151,
 			"recompense": {
 				"credits": 10,
 				"reputation": 1
-			}
+			},
+			"lieux": [
+				"fleurs",
+				"serre",
+				"potager"
+			]
 		},
 		{
 			"id": "verger_fleur",
 			"heros": "Carl",
 			"texte": "Aide Carl à montrer un arbre du verger en pleine fleur avant le 10 mai.",
-			"lieu": "verger",
 			"mesure": "floraison",
 			"seuil": 0.6,
 			"avant": 129,
 			"recompense": {
 				"credits": 10,
 				"reputation": 1
-			}
+			},
+			"lieux": [
+				"verger"
+			]
 		},
 		{
 			"id": "tomate_aout",
 			"heros": "Line",
 			"texte": "Aide Line à cueillir une première tomate mûre avant le 15 août.",
-			"lieu": "serres",
 			"espece": "solanum_lycopersicum",
 			"mesure": "murs",
 			"seuil": 1,
@@ -381,7 +153,132 @@
 			"recompense": {
 				"credits": 15,
 				"reputation": 1
+			},
+			"lieux": [
+				"potager",
+				"serre"
+			]
+		}
+	],
+	"domaines": {
+		"line": {
+			"titre": "Les jardins de Line",
+			"heros": "Line",
+			"art": "atelier/domaine_line",
+			"zones": [
+				"potager",
+				"serre",
+				"fleurs"
+			],
+			"cadres": {
+				"potager": [
+					[
+						0.01,
+						0.3
+					],
+					[
+						0.33,
+						0.3
+					],
+					[
+						0.33,
+						0.86
+					],
+					[
+						0.01,
+						0.86
+					]
+				],
+				"serre": [
+					[
+						0.345,
+						0.15
+					],
+					[
+						0.685,
+						0.15
+					],
+					[
+						0.685,
+						0.74
+					],
+					[
+						0.345,
+						0.74
+					]
+				],
+				"fleurs": [
+					[
+						0.7,
+						0.3
+					],
+					[
+						0.99,
+						0.3
+					],
+					[
+						0.99,
+						0.86
+					],
+					[
+						0.7,
+						0.86
+					]
+				]
+			}
+		},
+		"carl": {
+			"titre": "Le domaine de Carl",
+			"heros": "Carl",
+			"art": "atelier/domaine_carl",
+			"zones": [
+				"verger",
+				"foret"
+			],
+			"cadres": {
+				"verger": [
+					[
+						0.01,
+						0.2
+					],
+					[
+						0.49,
+						0.2
+					],
+					[
+						0.49,
+						0.86
+					],
+					[
+						0.01,
+						0.86
+					]
+				],
+				"foret": [
+					[
+						0.51,
+						0.2
+					],
+					[
+						0.99,
+						0.2
+					],
+					[
+						0.99,
+						0.86
+					],
+					[
+						0.51,
+						0.86
+					]
+				]
 			}
 		}
-	]
+	},
+	"serre_defaut": {
+		"chauffage_c": 10.0,
+		"aeration_c": 28.0,
+		"humidite": 0.7
+	},
+	"_note_serre": "La serre du jeu est une version simplifiée du moteur (climate::Greenhouse) : chauffage (plancher), aération (plafond), humidité de l'air ; pas de pluie sous le verre. Pour l'instant, seules les planches de potager vont sous le verre : le moteur ne sait arroser que le potager, et il ne pleut pas dans la serre."
 }

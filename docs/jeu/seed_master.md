@@ -354,12 +354,20 @@ Menu principal → **Atelier**. Ce qui est jouable :
 - **La grainothèque** a ses points cliquables : les bocaux et tiroirs (graines), les pots (plants de pépinière) ; une graine choisie montre sa fiche et « Aller semer » mène au premier emplacement libre.
 - **Le simulateur, les demandes, le journal et le bilan** ont chacun leur planche : l'écran de verre du simulateur montre la plante aujourd'hui et son avenir « médian » (la projection du milieu des huit) ; les demandes sont des notes épinglées sur le tableau de liège ; le journal s'écrit à l'encre sur les pages du carnet ; le bilan de la semaine s'affiche sur la terrasse au coucher du soleil.
 
+**Des zones plutôt que des emplacements (2026-12-07).** Retour du propriétaire : « plutôt qu'un emplacement par plante, des cadres cliquables », sur des planches « ouvertes et évocatrices du domaine ».
+- **Deux planches de domaine**, pleines de cultures : **les jardins de Line** (cadres : le potager, la serre, le jardin de fleurs) et **le domaine de Carl** (cadres : le verger, la forêt). Chaque cadre porte son nom et le nombre de plantes et de places.
+- **Cliquer un cadre ouvre la fenêtre de la zone**, sur la planche floutée : la liste des plantes de la zone ; la plante choisie en **aperçu 3D vivant** (dessinée par le moteur, elle tourne lentement, on la fait pivoter à la souris) avec ses valeurs et ses actions ; de quoi semer ou planter depuis la grainothèque.
+- **La serre** est une zone à part, avec ses réglages : chauffage (jamais sous…), aération (jamais au-dessus de…), humidité de l'air. Les réglages sont journalisés et rejoués comme les actions. Pour l'instant, seules les planches de potager vont sous le verre (le moteur ne sait arroser que le potager, et il ne pleut pas dans la serre).
+- **Les fenêtres floutent la planche** derrière elles ; **le journal** s'ouvre ainsi en fenêtre sur la planche du carnet.
+
+**La serre dans le moteur (version simplifiée, 2026-12-07)** : `climate::Greenhouse` (`set_greenhouse`). Le chauffage tient un plancher de température, l'aération un plafond ; pas de pluie ni de vent sous le verre ; la demande en eau (Hargreaves-Samani, FAO-56 eq. 52) est multipliée par le rapport du déficit de vapeur intérieur `e°(T)(1 - HR)` (FAO-56 eq. 11) au déficit que Hargreaves suppose implicitement, `e°(T) - e°(Tmin)` (point de rosée pris à Tmin, FAO-56 eq. 48). Ce que la version simplifiée ne fait pas : le rayonnement à travers le verre, le bilan de chaleur, l'effet de serre lui-même (une serre non chauffée n'y est pas plus chaude que dehors). Tests : `crates/dendro-core/tests/greenhouse.rs`.
+
 Ce que le moteur a reçu pour ça :
 - **une météo commune** à des plantes d'âges différents : `Simulation::reseed_weather_at(graine, décalage d'année)`. Un arbre de 12 ans et une planche semée cette année vivent la même pluie ; les températures convergent en quelques jours (le résidu de température est autorégressif) ;
 - **une bifurcation de la météo** : `Simulation::fork_weather`, même passé, autre avenir (le simulateur).
 
 Limites connues :
-- **les serres ne sont pas encore des serres** : le moteur cultive en plein air, sans l'abri du verre ;
+- **la serre est une version simplifiée** (voir plus haut) : pas de rayonnement ni de bilan de chaleur ;
 - les vignettes sont redessinées chaque semaine et après chaque action ; un emplacement planté depuis peu peut montrer une plante encore minuscule (c'est sa vraie taille) ;
 - arroser n'existe que pour le potager (le moteur n'a pas d'arrosage des arbres) ;
 - la vue 3D ne sait pas encore ramener une action dans la partie (c'est voulu pour l'instant : c'est une copie) ;
@@ -447,3 +455,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Atelier et semaine en premier (2026-12-06).** Entre le concours en quatre phases et l'atelier, le propriétaire choisit de commencer par l'atelier et la boucle de la semaine (§6.11).
 - **Des planches et des icônes (2026-12-06).** « Ajoute des planches pour un peu tout plutôt que des modales vertes par-dessus le labo, une pour le verger, la serre, la grainothèque, des images de Line et Carl sur les modales qui les concernent, et des petites icônes pour toutes les valeurs plutôt qu'uniquement du texte, comme Bladesong. »
 - **Plus de peintures fixes (2026-12-06).** « Résous ces problèmes » : peintures qui ne suivent pas l'état réel, grainothèque sans emplacements, fenêtres pour le simulateur, les demandes, le journal et le bilan. Et « revois la planche du menu, qu'elle soit dans le même esprit, colorée, claire ».
+- **Zones, serre, fenêtres floutées (2026-12-07).** « Plutôt qu'un emplacement par plante/arbre, revois les planches pour intégrer des cadres cliquables pour choisir entre verger et forêt (pour Carl) et potager/serre/jardin de fleurs (pour Line) » ; « lors du clic sur le cadre du verger, une modale avec le choix de l'arbre (aperçu 3D, infos, etc.) » ; « les serres seront à coder dans le moteur, tu peux en faire une version simplifiée avec température d'air/humidité contrôlée via curseur » ; le journal : « la planche en arrière-plan et une modale avec effet de flou ».

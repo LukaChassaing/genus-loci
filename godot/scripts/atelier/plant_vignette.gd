@@ -27,6 +27,11 @@ var bark_mat: StandardMaterial3D
 var leaf_mat: ShaderMaterial
 var flower_mat: ShaderMaterial
 var _tex: Dictionary = {}
+## Aperçu vivant : la caméra tourne autour de la plante.
+var spinning: bool = false
+var azimuth: float = 0.0
+var _box: AABB = AABB(Vector3(-0.5, 0, -0.5), Vector3(1, 1, 1))
+var _bed: bool = false
 
 
 func _init() -> void:
@@ -93,11 +98,11 @@ func _species_look(sim: TreeSim) -> void:
 	flower_mat.set_shader_parameter("fruit_keep", clampf(sim.get_fruit_density() * 1.5, 0.0, 1.0))
 
 
-## Dessine la plante et renvoie sa vignette (fond transparent). `aspect` : largeur / hauteur voulue.
-func render(sim: TreeSim, aspect: float = 1.0) -> ImageTexture:
+## Monte la plante dans la scène de la vignette ; renvoie la boîte à cadrer.
+func _mount(sim: TreeSim) -> AABB:
 	host.sim = sim
-	size = Vector2i(int(PX.y * clampf(aspect, 0.4, 2.5)), PX.y)
 	var bed: bool = sim.is_bed()
+	_bed = bed
 	var box: AABB
 	if bed:
 		wood_mi.mesh = null
@@ -139,7 +144,17 @@ func render(sim: TreeSim, aspect: float = 1.0) -> ImageTexture:
 		if leaf_mi.mesh != null:
 			box = box.merge(leaf_mi.mesh.get_aabb())
 		box.position.y = maxf(box.position.y, 0.0)
-	_frame(box, bed)
+	_box = box
+	return box
+
+
+## Dessine la plante et renvoie sa vignette (fond transparent). `aspect` : largeur / hauteur voulue.
+func render(sim: TreeSim, aspect: float = 1.0) -> ImageTexture:
+	spinning = false
+	size = Vector2i(int(PX.y * clampf(aspect, 0.4, 2.5)), PX.y)
+	var box: AABB = _mount(sim)
+	azimuth = 0.0
+	_frame(box, _bed)
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -149,6 +164,26 @@ func render(sim: TreeSim, aspect: float = 1.0) -> ImageTexture:
 	if used.size.x > 2 and used.size.y > 2:
 		img = img.get_region(used)
 	return ImageTexture.create_from_image(img)
+
+
+## Aperçu vivant (dans un SubViewportContainer) : la plante tourne lentement ; `turn` la fait pivoter.
+func show_live(sim: TreeSim) -> void:
+	_mount(sim)
+	azimuth = 0.6
+	spinning = true
+	render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_frame(_box, _bed)
+
+
+func turn(radians: float) -> void:
+	azimuth += radians
+	_frame(_box, _bed)
+
+
+func _process(delta: float) -> void:
+	if spinning:
+		azimuth += delta * 0.25
+		_frame(_box, _bed)
 
 
 ## Cadre la boîte : un peu de haut pour une planche (on voit les rangs), presque de face pour un arbre.
@@ -162,6 +197,7 @@ func _frame(box: AABB, bed: bool) -> void:
 	var dist: float = r / sin(deg_to_rad(cam3d.fov * 0.5)) * 1.02
 	# Une planche est longue selon z : on la regarde de côté (depuis +x), sa longueur à l'horizontale.
 	var dir: Vector3 = Vector3(cos(pitch), sin(pitch), 0.0) if bed else Vector3(0.0, sin(pitch), cos(pitch))
+	dir = dir.rotated(Vector3.UP, azimuth)
 	cam3d.position = c + dir * dist
 	cam3d.look_at(c, Vector3.UP)
 	cam3d.near = maxf(0.02, dist - r * 2.0)
