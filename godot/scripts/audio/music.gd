@@ -1,12 +1,12 @@
 class_name Music
 extends AudioStreamPlayer
-## Musique de fond : un AudioStreamPlayer qui joue un MP3 en boucle, avec un fondu d'entrée.
+## Musique de fond : un AudioStreamPlayer qui joue un Ogg ou un MP3 en boucle, avec un fondu d'entrée.
 ## Bus « Musique » s'il existe dans la disposition des bus, sinon « Master ».
 ## Rien ne joue dans les passes automatiques (Game.is_automation()) ni en mode headless.
 ##
 ## Usage : Music.play_on(self, Music.MENU)  — le lecteur vit et meurt avec son parent.
 
-const MENU: String = "res://audio/musique/menu.mp3"
+const MENU: String = "res://audio/musique/menu.ogg"
 const BUS: String = "Musique"
 ## Volume final (dB) une fois le fondu terminé : discret, sous les bruitages.
 const VOLUME_DB: float = -8.0
