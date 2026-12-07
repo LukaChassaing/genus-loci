@@ -31,6 +31,7 @@ pub mod flux;
 pub mod fmath;
 pub mod form;
 pub mod genome;
+pub mod heredity;
 mod growth;
 mod math;
 pub mod mechanics;
@@ -52,6 +53,7 @@ pub mod wind;
 
 pub use climate::{ClimateParams, Greenhouse, Weather};
 pub use crop::{BedState, CropEnd, CropHabit, CropRecord, CropState, CropTraits, GardenAction, HarvestOrgan, LeafKind, PlantInstance, ProduceInstance, ProduceShape, ProduceSurface, ProduceTraits, SoilPhTraits};
+pub use heredity::{Breeding, Heredity, HeredityAxis};
 pub use stems::StemReport;
 pub use floral::{FlowerInstance, FlowerKind, MAX_FLOWER_INSTANCES};
 pub use flux::{Compartment, Flow, FlowUnit, FluxBudget, FluxGeometry, FluxPolyline, FluxSnapshot, GasSite, GasSiteKind};

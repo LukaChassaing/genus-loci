@@ -79,3 +79,5 @@ pub(crate) const S_STEMS: u64 = 52;
 pub(crate) const S_SUCKER: u64 = 53;
 /// Layering of stems lying on the ground (`crate::stems`).
 pub(crate) const S_LAYER: u64 = 54;
+/// Genetic values of the laboratory (crossing, segregation), see `crate::heredity`.
+pub(crate) const S_HEREDITY: u64 = 60;

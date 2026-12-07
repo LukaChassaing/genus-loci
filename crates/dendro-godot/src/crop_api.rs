@@ -141,6 +141,8 @@ impl TreeSim {
             d.set("organ", organ_name(c.harvest.organ));
             d.set("height_max_m", c.height_max_m);
             d.set("legume", c.nitrogen.fixation.is_some());
+            // Plants on one bed (the population the laboratory averages over).
+            d.set("plants_per_bed", (c.density_per_m2 * dendro_core::crop::BED_WIDTH_M * dendro_core::crop::BED_LENGTH_M).round().max(1.0) as i64);
         }
         d.set("bed_width_m", dendro_core::crop::BED_WIDTH_M);
         d.set("bed_length_m", dendro_core::crop::BED_LENGTH_M);
@@ -177,6 +179,7 @@ impl TreeSim {
             d.set("harvested_g_m2", c.harvested);
             d.set("fruits_m2", c.fruits.iter().map(|f| f.n).sum::<f32>());
             d.set("flowering", c.flo_day.is_some() && c.mat_day.is_none());
+            d.set("flowered", c.flo_day.is_some());
             d.set("ripe", c.mat_day.is_some() || c.first_ripe_day.is_some());
             d.set("bolted", c.bolt_day.is_some());
             d.set("twining", c.twining);

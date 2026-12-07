@@ -414,7 +414,23 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
 - **Petits fruits** : architecture, bois, écorce, racines, phénologie et taille de l'églantier (**proxy**, gabarit calé par l'arc fleurs), sauf les valeurs changées (dites dans chaque RON) ; hauteurs **calées** par la limite hydraulique ; taux de drageons ou de stolons, durées de vie des tiges, hauteur du fil de palissage (0,8 m), dates de floraison sans source : **estimés**.
 - **Blocs inertes** : les génomes de culture n'écrivent pas les blocs d'arbre ; le moteur leur donne ceux du chêne, que le modèle de couvert ne lit pas.
 
+## Génétique du laboratoire (`heredity.rs`, `data/heredity.ron`, 2026-12-07)
+
+- **Fisher R.A. (1918).** The correlation between relatives on the supposition of Mendelian inheritance. *Transactions of the Royal Society of Edinburgh* 52(2): 399-433.
+  Utilisé par : `heredity.rs` (modèle infinitésimal : une valeur génétique additive, la descendance autour de la moyenne des parents). Référence fondatrice, texte non relu.
+- **Falconer D.S. & Mackay T.F.C. (1996).** *Introduction to Quantitative Genetics*, 4e éd. Longman, Harlow.
+  Utilisé par : `heredity.rs` (valeur génétique additive, variance de ségrégation V_A/2 dans une population non consanguine, réponse à la sélection). Manuel de référence, non relu ici.
+- **Barton N.H., Etheridge A.M. & Véber A. (2017).** The infinitesimal model: definition, derivation, and implications. *Theoretical Population Biology* 118: 50-73. DOI 10.1016/j.tpb.2017.06.001.
+  Utilisé par : `heredity.rs` (descendance = moyenne des parents + écart de variance V_A/2, indépendant des valeurs des parents). D'après le résumé.
+- **Cornelius J. (1994).** Heritabilities and additive genetic coefficients of variation in forest trees. *Canadian Journal of Forest Research* 24(2): 372-379. DOI 10.1139/x94-050.
+  Utilisé par : `data/heredity.ron` (`cv_a` = 0,085 sur les quatre axes). **Valeur non vérifiée** : la médiane du CV_A de la hauteur (8,5 %) a été relevée dans un résumé de recherche ; le résumé et le texte n'ont pas pu être ouverts (DOI renvoyé vers une page refusée, 403). Pour la précocité, les fruits et la floraison, c'est un **proxy** **[à sourcer]**.
+
+- **Soyk S. et al., dont Lippman Z.B. (2017).** Variation in the flowering gene SELF PRUNING 5G promotes day-neutrality and early yield in tomato. *Nature Genetics* 49: 162-168. DOI 10.1038/ng.3733.
+  Utilisé par : l'onglet Modifier du laboratoire (exemple réel d'édition ciblée : des mutations CRISPR/Cas9 de *SP5G* font fleurir la tomate tôt, quelle que soit la longueur du jour). Aucun chiffre n'en est tiré : la taille du cran d'une modification (`edit_step`, `data/heredity.ron`) est un réglage de jeu. D'après le résumé ; liste complète des auteurs non relevée.
+
 ## Valeurs sans source (calibrations de jeu)
+
+Laboratoire : la borne de ±3 écarts-types génétiques (`max_sigma`), le cran d'une modification du génome (`edit_step`, 1 écart-type), les coûts (étudier 1, croiser 2, modifier 2 et 10 crédits), les 3 sachets d'un croisement **[à sourcer / réglages de jeu]** ; l'étalonnage des saisons du décor (`backdrop.gd`).
 
 Les valeurs suivantes sont des calibrations déclarées comme telles dans le code : lambda de dominance apicale, `vigour_per_light`, `hydraulic_path_max_m` et exposants, `growth_coefficient` (budget de bois par unité de feuillage, ajusté sur White 1998 et Pryor 1988), plancher de 1 m du chemin moyen dans `area_per_foliage`, seuil de rayon du redressement autotropique, angles de consigne, seuils d'ombre, taux d'affaissement et de redressement, 10 % d'interception, LAI 6 du couvert plein, anomalies du générateur météo, réduction de l'amplitude thermique les jours de pluie (facteur 0,75), écarts-types mensuels de Tx et Tn (calés sur les comptages de jours de la fiche de Rennes), coefficients a, b, r du débourrement, paramètres de sénescence, couleurs et poids de pigments d'automne.
 

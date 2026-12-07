@@ -154,6 +154,7 @@ Ordre proposé et trait mis à l'épreuve :
 **But.** Activer « Laboratoire » : le joueur crée, croise et sélectionne des semences. C'est ce qui justifie le nom *Seed Master*.
 
 - [ ] Hérédité : chaque trait du génome reçoit une variance et une héritabilité ; croisement intra-spécifique (puis entre espèces proches), mutation bornée par les plages publiées.
+  - Premier pas (2026-12-07) : modèle infinitésimal sur quatre axes (`heredity.rs`, `data/heredity.ron`), croisement intra-spécifique dans le laboratoire de l'atelier ; CV_A proxy et bornes de jeu **[à sourcer]** (voir `docs/jeu/seed_master.md` §6.12). Critère statistique de sortie vérifié (`tests/heredity.rs`).
 - [ ] Banque de semences : graines récoltées sur les arbres simulés (la reproduction existe déjà), étiquetées par provenance et climat.
 - [ ] Arbre de compétences du labo, sous forme d'**arbre phylogénétique** (les déblocages suivent la parenté réelle des genres).
 - [ ] **Règle ferme** (voir `docs/analyse-tree-simulator.md` §4.3) : les cernes ne sont **jamais** une monnaie. Les déblocages viennent d'observations prouvées (« faire survivre un arbre à 3 gels tardifs »).

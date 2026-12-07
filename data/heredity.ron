@@ -1,0 +1,56 @@
+// Hérédité du laboratoire (docs/jeu/seed_master.md §6.12, crates/dendro-core/src/heredity.rs).
+//
+// Modèle : génétique quantitative, modèle infinitésimal (Fisher 1918 ; Falconer & Mackay 1996). Chaque axe
+// porte une valeur génétique additive notée en écarts-types additifs (z). Le trait du génome vaut
+//   valeur de l'espèce x (1 + sens x z x cv_a), z borné à +-max_sigma.
+// Un descendant de A x B reçoit z = (zA + zB) / 2 + N(0, 1/2) (variance de ségrégation = V_A / 2, population
+// non consanguine) ; une plante de la grainothèque, z ~ N(0, 1).
+//
+// cv_a : coefficient de variation génétique additif du trait. Une seule valeur publiée a été relevée, celle de
+// la hauteur des arbres forestiers (médiane 8,5 %, Cornelius 1994), et seulement dans un résumé de recherche :
+// texte non consulté, [à sourcer]. Elle sert de proxy pour tous les axes, signalé axe par axe.
+// max_sigma : borne de jeu provisoire, pas une plage publiée [à sourcer].
+//
+// edit_step : modification du génome (édition ciblée d'un gène qui agit sur un axe). Exemple réel : l'édition
+// CRISPR du gène de floraison SP5G rend la tomate plus précoce (Soyk et al. 2017). L'effet d'une édition dans le jeu,
+// un écart-type additif dans le sens choisi, est un réglage de jeu [à sourcer] ; jamais au-delà de max_sigma.
+(
+    max_sigma: 3.0,
+    edit_step: 1.0,
+    axes: [
+        (
+            id: "precocite",
+            label_fr: "Précocité",
+            // proxy : CV_A de la hauteur des arbres (Cornelius 1994, résumé non vérifié) [à sourcer]
+            cv_a: 0.085,
+            source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
+            // Moins de degrés-jours avant la floraison : plus précoce.
+            fields: [("phenology.gdd_budburst", -1.0), ("reproduction.bloom_gdd", -1.0), ("crop.stlevflo", -1.0), ("crop.stlevdrp", -1.0)],
+        ),
+        (
+            id: "vigueur",
+            label_fr: "Vigueur",
+            // Cornelius 1994 : hauteur des arbres, médiane du CV_A 8,5 % (résumé non vérifié) ; proxy pour le
+            // rendement d'une planche [à sourcer]
+            cv_a: 0.085,
+            source: "Cornelius 1994 (hauteur, résumé non vérifié) ; proxy pour les planches [à sourcer]",
+            fields: [("architecture.max_shoot_length_m", 1.0), ("crop.harvest.rue_equiv_g_m2_day", 1.0)],
+        ),
+        (
+            id: "fruits",
+            label_fr: "Fruits",
+            // proxy : CV_A de la hauteur des arbres [à sourcer]
+            cv_a: 0.085,
+            source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
+            fields: [("reproduction.fruit_set", 1.0), ("reproduction.fruit_mass_g", 1.0), ("crop.fruits.mass_g", 1.0)],
+        ),
+        (
+            id: "floraison",
+            label_fr: "Floraison",
+            // proxy : CV_A de la hauteur des arbres [à sourcer]
+            cv_a: 0.085,
+            source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
+            fields: [("reproduction.flower_density", 1.0)],
+        ),
+    ],
+)

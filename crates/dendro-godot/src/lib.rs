@@ -41,6 +41,19 @@ impl IRefCounted for TreeSim {
     }
 }
 
+impl TreeSim {
+    fn breeding_of(d: &VarDictionary) -> dendro_core::Breeding {
+        d.iter_shared().filter_map(|(k, v)| v.try_to::<f64>().ok().map(|x| (k.to_string(), x as f32))).collect()
+    }
+    fn breeding_dict(b: &dendro_core::Breeding) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        for (k, v) in b {
+            d.set(&k.as_str().to_variant(), &(*v as f64).to_variant());
+        }
+        d
+    }
+}
+
 #[godot_api]
 impl TreeSim {
     #[func]
@@ -101,6 +114,64 @@ impl TreeSim {
     #[func]
     fn get_soil_ids(&self) -> PackedStringArray {
         dendro_core::SoilProfile::preset_ids().iter().map(|n| GString::from(*n)).collect()
+    }
+    /// Genetic values of the plant (laboratory), `{axis id: z}` in additive standard deviations,
+    /// applied to the species genome from the next `reset` on. `{}`: the species mean.
+    #[func]
+    fn set_breeding(&mut self, values: VarDictionary) {
+        let mut b = dendro_core::Breeding::new();
+        for (k, v) in values.iter_shared() {
+            if let Ok(x) = v.try_to::<f64>() {
+                b.insert(k.to_string(), x as f32);
+            }
+        }
+        self.backend.set_breeding(b);
+    }
+    /// Heritable axes of the species selected for the next reset:
+    /// `[{id, label, cv_a, source}]` (`data/heredity.ron`).
+    #[func]
+    fn get_heredity_axes(&self) -> Array<VarDictionary> {
+        let g = &dendro_core::Genome::registry()[self.backend.species_index().min(dendro_core::Genome::registry().len() - 1)];
+        dendro_core::Heredity::get()
+            .axes_for(g)
+            .into_iter()
+            .map(|a| {
+                let mut d = VarDictionary::new();
+                d.set(&"id".to_variant(), &a.id.as_str().to_variant());
+                d.set(&"label".to_variant(), &a.label_fr.as_str().to_variant());
+                d.set(&"cv_a".to_variant(), &(a.cv_a as f64).to_variant());
+                d.set(&"source".to_variant(), &a.source.as_str().to_variant());
+                d
+            })
+            .collect()
+    }
+    /// Population draw (stock seed) of `n` plants averaged: `{axis id: z}`. Deterministic in `seed`.
+    #[func]
+    fn heredity_sample(&self, seed: i64, n: i64) -> VarDictionary {
+        Self::breeding_dict(&dendro_core::Heredity::get().sample(seed as u64, n.max(1) as u32))
+    }
+    /// Offspring (`n` plants averaged) of a cross whose parents have values `a` and `b`.
+    #[func]
+    fn heredity_cross(&self, a: VarDictionary, b: VarDictionary, seed: i64, n: i64) -> VarDictionary {
+        let h = dendro_core::Heredity::get();
+        let mid = h.midparent(&Self::breeding_of(&a), &Self::breeding_of(&b));
+        Self::breeding_dict(&h.offspring(&mid, seed as u64, n.max(1) as u32))
+    }
+    /// Values after one genome edit: `axis` moved by one step in the direction of `sign`, bounded.
+    #[func]
+    fn heredity_edit(&self, values: VarDictionary, axis: GString, sign: f64) -> VarDictionary {
+        Self::breeding_dict(&dendro_core::Heredity::get().edit(&Self::breeding_of(&values), &axis.to_string(), sign as f32))
+    }
+    /// Bound of the genetic values (additive standard deviations).
+    #[func]
+    fn heredity_max_sigma(&self) -> f64 {
+        dendro_core::Heredity::get().max_sigma as f64
+    }
+    /// Spread (standard deviation, in additive standard deviations) of `n` offspring around the
+    /// midparent: sqrt(1 / 2n).
+    #[func]
+    fn heredity_segregation_sd(&self, n: i64) -> f64 {
+        dendro_core::Heredity::segregation_sd(n.max(1) as u32) as f64
     }
     /// Species used from the next `reset` on (index into `get_species_names`).
     #[func]
