@@ -146,8 +146,8 @@ func go_atelier() -> void:
 
 
 ## Vue 3D d'une plante (une copie : rien n'y revient dans la partie), puis retour à `back` (Menu de la pause).
-func open_plant_view(copy: TreeSim, back: String) -> void:
-	pending = {"plante": copy}
+func open_plant_view(copy: TreeSim, back: String, region: String = "pres") -> void:
+	pending = {"plante": copy, "region": region}
 	back_to = back
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)

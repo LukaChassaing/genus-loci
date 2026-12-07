@@ -1,0 +1,118 @@
+class_name Landscape
+extends Node3D
+## The ground around the soil plug: a meadow at soil-surface height that runs from the plug to the painted
+## horizon (Backdrop), so the plant stands in a landscape instead of an island in the void.
+##
+## The landscape is shown CUT, like the plug: the half toward the camera is removed along a line through the
+## trunk, perpendicular to the view, so the cut faces of the plug (horizons, roots) stay in sight; below the cut
+## is the dark "section" ground of the Backdrop. The far ground fades into the painting. Same grass as the top
+## of the plug (SoilBlock TOP_GLSL: season, dryness, frost, litter), plus a ground type per category: mown grass
+## (garden, orchard), forest litter (forest trees).
+
+const SIZE: float = 400.0
+const SHADER: String = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_lambert, specular_disabled;
+uniform float vigor = 1.0;
+uniform float fresh = 0.5;
+uniform float dryness = 0.0;
+uniform float litter = 0.0;
+uniform float frost = 0.0;
+uniform float snow = 0.0;
+uniform float forest = 0.0;     // 0 = grass, 1 = forest floor
+uniform float hole_r = 1.0;     // the plug's own top is drawn by SoilBlock
+uniform vec2 to_cam = vec2(0.0, 1.0);
+uniform float fade_near = 18.0;
+uniform float fade_far = 70.0;
+uniform float cut_soft = 0.04;
+varying vec3 wpos;
+
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 p = wpos.xz;
+	float r = length(p);
+	if (r < hole_r) discard;
+	// The cut: nothing on the camera's side of the line through the trunk.
+	if (dot(p, to_cam) > 0.0) discard;
+	float patch = vn(p * 0.7) * 0.6 + vn(p * 2.3) * 0.4;
+	float far_patch = vn(p * 0.08);
+	float blades = vn(p * vec2(38.0, 31.0)) * 0.6 + vn(p * 90.0) * 0.4;
+	vec3 deep = vec3(0.10, 0.22, 0.06);
+	vec3 bright = vec3(0.20, 0.37, 0.10);
+	vec3 grass = mix(deep, bright, clamp(fresh + (patch - 0.5) * 0.6 + (far_patch - 0.5) * 0.4, 0.0, 1.0));
+	grass = mix(vec3(0.27, 0.25, 0.14), grass, vigor);
+	grass = mix(grass, vec3(0.46, 0.38, 0.19) * (0.85 + 0.3 * patch), dryness);
+	vec3 col = grass * (0.80 + 0.40 * blades);
+	// Forest floor: moss and old leaves, more litter.
+	vec3 floor_c = mix(vec3(0.22, 0.17, 0.09), vec3(0.16, 0.24, 0.09), vn(p * 1.3));
+	col = mix(col, floor_c * (0.8 + 0.4 * blades), forest * 0.75);
+	col = mix(col, col * vec3(1.15, 0.78, 0.50), clamp(litter + forest * 0.3, 0.0, 1.0) * 0.45);
+	col = mix(col, vec3(0.86, 0.90, 0.94) * (0.9 + 0.1 * blades), max(frost * 0.72, snow * (0.75 + 0.25 * patch)));
+	// The cut edge reads as a thin dark line; far away the ground melts into the painting.
+	float d = -dot(p, to_cam);
+	col *= 0.55 + 0.45 * smoothstep(0.0, cut_soft * 4.0, d);
+	ALBEDO = col;
+	ROUGHNESS = 1.0;
+	ALPHA = 1.0 - smoothstep(fade_near, fade_far, r);
+}
+"""
+
+var mat: ShaderMaterial
+var mesh_i: MeshInstance3D
+
+
+func _ready() -> void:
+	mesh_i = MeshInstance3D.new()
+	mesh_i.name = "LandscapeGround"
+	var pm: PlaneMesh = PlaneMesh.new()
+	pm.size = Vector2(SIZE, SIZE)
+	pm.subdivide_width = 8
+	pm.subdivide_depth = 8
+	mesh_i.mesh = pm
+	mesh_i.position = Vector3(0.0, -0.004, 0.0)  # just under the plug's top: no z-fighting at the rim
+	var sh: Shader = Shader.new()
+	sh.code = SHADER
+	mat = ShaderMaterial.new()
+	mat.shader = sh
+	mesh_i.material_override = mat
+	mesh_i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh_i)
+
+
+func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost: float, snow: float) -> void:
+	mat.set_shader_parameter("vigor", vigor)
+	mat.set_shader_parameter("fresh", fresh)
+	mat.set_shader_parameter("dryness", dryness)
+	mat.set_shader_parameter("litter", litter)
+	mat.set_shader_parameter("frost", frost)
+	mat.set_shader_parameter("snow", snow)
+
+
+func set_forest(v: float) -> void:
+	mat.set_shader_parameter("forest", v)
+
+
+## The plug's rim (the landscape starts there) and the view distance (where it fades into the painting).
+## Near the plug the ground is 3-D (it takes the tree's shadow); farther it fades into the painted meadow.
+func set_extent(hole_r: float, view_dist: float) -> void:
+	mat.set_shader_parameter("hole_r", maxf(hole_r * 0.96, 0.1))
+	mat.set_shader_parameter("fade_near", maxf(hole_r * 1.3, view_dist * 0.35))
+	mat.set_shader_parameter("fade_far", maxf(hole_r * 3.5, view_dist * 1.2))
+
+
+func _process(_delta: float) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var c: Vector2 = Vector2(cam.global_position.x, cam.global_position.z)
+	if c.length() > 0.001:
+		mat.set_shader_parameter("to_cam", c.normalized())

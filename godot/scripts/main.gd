@@ -23,6 +23,9 @@ var root_mi: MeshInstance3D
 var fine_root_mi: MeshInstance3D
 var fine_root_mat: ShaderMaterial
 var soil: SoilBlock
+## The meadow around the plug, cut along the view (Landscape), and the region of the painted horizon.
+var landscape: Landscape
+var region: String = "pres"
 var backdrop: Backdrop
 var guides: Guides
 var leaf_fall: GPUParticles3D
@@ -127,6 +130,9 @@ func _ready() -> void:
 	var cfg: Dictionary = Game.take_pending()
 	var start_days: float = 0.0
 	var load_path: String = SaveFlow.requested_load(cfg)  # « Charger » choice or DENDRO_LOAD
+	region = String(cfg.get("region", "pres"))
+	if OS.get_environment("DENDRO_REGION") != "":
+		region = OS.get_environment("DENDRO_REGION")
 	if cfg.has("plante"):
 		# Vue 3D d'une plante de l'atelier : une copie déjà poussée (Game.open_plant_view), pas de reset.
 		sim = cfg["plante"] as TreeSim
@@ -286,6 +292,7 @@ func _on_species_selected(index: int) -> void:
 ## Bark, leaf and info-panel look of the species now simulated (textures are generated on first use and
 ## cached; the oak ones are the startup default).
 func _apply_species_look() -> void:
+	_apply_landscape()
 	var fis: float = sim.get_bark_fissures()
 	var lent: float = sim.get_bark_lenticels()
 	var lobes: int = sim.get_leaf_lobes()
@@ -465,10 +472,24 @@ func _build_tree_nodes() -> void:
 	_build_leaf_fall()
 
 
+## The painted horizon of the region, turned to the plant's third (gardens, orchards, forest), and the ground.
+func _apply_landscape() -> void:
+	if landscape == null or backdrop == null:
+		return
+	var cats: PackedStringArray = sim.get_species_categories()
+	var i: int = sim.get_species()
+	var cat: String = cats[i] if i >= 0 and i < cats.size() else ""
+	var sector: int = 2 if cat in ["Feuillus", "Résineux"] else (1 if cat == "Fruitiers" else 0)
+	backdrop.set_landscape(region, sector)
+	landscape.set_forest(1.0 if sector == 2 else 0.0)
+
+
 ## Diorama plug (soil cylinder with a wedge cut away) and the scale references.
 func _build_ground() -> void:
 	soil = SoilBlock.new()
 	add_child(soil)
+	landscape = Landscape.new()
+	add_child(landscape)
 	guides = Guides.new()
 	add_child(guides)
 
@@ -998,7 +1019,13 @@ func _update_view_state(delta: float) -> void:
 	_litter_smooth = lerpf(_litter_smooth, litter_t, k)
 	var dryness: float = smoothstep(0.25, 0.04, water) * 0.85
 	var frost: float = smoothstep(1.5, -3.0, temp)
-	soil.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, frost, crown_r)
+	# Snow of the region's winter (mountains) whitens the plug's top like the meadow around it.
+	var snow: float = backdrop.snow_cover()
+	soil.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, maxf(frost, snow), crown_r)
+	landscape.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, frost, snow)
+	landscape.set_extent(soil.radius, cam.distance if cam != null else 6.0)
+	landscape.visible = not soil.xray
+	backdrop.set_dim(0.5 if soil.xray else (0.2 if flux.enabled else 0.0))
 
 	# Falling leaves.
 	var h: float = tree_h
