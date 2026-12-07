@@ -18,23 +18,30 @@ headless. Si le fichier manque, il se tait, avec un simple avertissement.
 **Partition écrite dans le projet, jouée par de vrais instruments échantillonnés (2026-12-07).** Origines et
 licences des sons : `LICENCES.md` (piano Salamander en CC-BY 3.0, à créditer ; orchestre VSCO 2 CE en CC0).
 
-Le morceau dure 104 s. Il est en ré majeur, à 92 BPM, sur 40 mesures, et se joue en boucle sans raccord.
+Le morceau dure 3 min 18 (198 s), assez pour tourner longtemps en fond sans lasser. Il est en ré majeur, à 92 BPM,
+sur 76 mesures, et se joue en boucle sans raccord.
 
 | Section | Mesures | Mélodie |
 |---|---|---|
 | Intro | 4 | piano, doublé au glockenspiel, harpe |
-| A | 8 | thème au piano |
+| A | 8 | thème au piano ; le hautbois entre en contrechant à mi-section |
 | A' | 8 | thème à la flûte |
-| B | 8 | clarinette en si mineur, marimba en arpèges, contrebasse |
+| B | 8 | clarinette en si mineur, marimba en arpèges |
 | A'' | 8 | flûte et piano à l'octave, cordes en nuance forte |
+| Pont | 4 | piano seul dans le grave, harpe |
+| C | 8 | chant pastoral des violoncelles (nouveau thème) |
+| C' | 8 | violoncelles ; la flûte répond, puis les double à l'octave |
+| B' | 8 | hautbois sur B, violoncelles en contrechant |
+| A''' | 8 | flûte et violoncelles à deux octaves, cordes en nuance forte |
 | Coda | 4 | piano, retour vers l'intro |
 
 - **Accompagnement** : cordes en section tenues (altos, violons, violoncelles ; une note commune à deux accords est
-  liée, pas rejouée), harpe en croches.
+  liée, pas rejouée), contrebasse à l'octave grave sauf dans l'intro et le pont, harpe en croches.
 - **Échantillonneur** (`Sampler` dans le script) : échantillon le plus proche en hauteur et en nuance, transposé par
   rééchantillonnage (±1,5 demi-ton pour le piano, quelques demi-tons ailleurs), bouclé en fondu si la note dépasse
   l'échantillon, puis relâché. L'octave de nommage de chaque banque a été vérifiée sur la hauteur mesurée.
-- **Salle** : les échantillons portent leur salle ; une réverbération douce s'ajoute (RT60 ~2,2 s).
+- **Salle** : une grande salle (RT60 ~3,2 s, premières réflexions puis queue diffuse), et +3 dB sous 150 Hz pour le
+  coffre ; les deux sont appliqués sur le signal circulaire, la boucle reste sans raccord.
 - **Boucle** : le rendu est circulaire, la queue de la fin retombe sur le début.
 - **Refaire le morceau** :
   1. `outils/telecharger_echantillons.sh` (≈1 Go, dans `~/.cache/dendrologia/samples`, hors du dépôt) ;

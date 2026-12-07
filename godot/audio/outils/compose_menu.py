@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Thème du menu de « Genus Loci : Seed Master » : partition écrite ici, jouée par de vrais instruments échantillonnés.
 
-La partition (ré majeur, 92 BPM, 40 mesures en boucle) est écrite plus bas, mesure par mesure. Les notes sont jouées
+La partition (ré majeur, 92 BPM, 76 mesures en boucle, ~3 min 18) est écrite plus bas, mesure par mesure. Les notes sont jouées
 par un petit échantillonneur (choix de l'échantillon le plus proche en hauteur et en nuance, transposition par
 rééchantillonnage, enveloppe de relâchement) à partir de deux banques libres :
 
 - Salamander Grand Piano V3 (Alexander Holm, CC-BY 3.0) : le piano ;
-- VSCO 2 Community Edition (Versilian Studios, CC0) : cordes en section, contrebasse, flûte, clarinette, harpe,
+- VSCO 2 Community Edition (Versilian Studios, CC0) : cordes en section, contrebasse, flûte, hautbois, clarinette, harpe,
   marimba, glockenspiel.
 
 Le rendu est circulaire : la queue de la fin retombe sur le début, la boucle n'a pas de raccord.
@@ -47,15 +47,25 @@ CHORDS = {
     "F#m": (42, [6, 9, 1]),
 }
 
-# Une mesure = [(accord, temps)] ; sections : intro 4, A 8, A' 8, B 8, A'' 8, coda 4 = 40 mesures.
+# Une mesure = [(accord, temps)]. Forme (76 mesures, ~3 min 18) : intro 4, A 8, A' 8, B 8, A'' 8, pont 4, C 8, C' 8,
+# B' 8, A''' 8, coda 4.
 INTRO = [[("Dmaj9", 4)], [("Gmaj7", 4)], [("Dmaj9", 4)], [("Asus4", 2), ("A", 2)]]
 SEC_A = [[("D", 4)], [("A/C#", 4)], [("Bm", 4)], [("G", 4)], [("D/F#", 4)], [("G", 4)], [("Em7", 4)], [("A7", 4)]]
 SEC_A2 = [[("D", 4)], [("A/C#", 4)], [("Bm", 4)], [("G", 4)], [("D/F#", 4)], [("G", 4)], [("Em7", 2), ("A7", 2)], [("D", 4)]]
 SEC_B = [[("Bm", 4)], [("G", 4)], [("D", 4)], [("A", 4)], [("Bm", 4)], [("G", 4)], [("Em", 4)], [("Asus4", 2), ("A", 2)]]
 SEC_A3 = [[("G", 4)], [("A", 4)], [("F#m", 4)], [("Bm", 4)], [("G", 4)], [("A", 4)], [("D/F#", 2), ("G", 2)], [("A", 4)]]
 CODA = [[("Gmaj7", 4)], [("D/F#", 4)], [("Em7", 4)], [("Asus4", 2), ("A", 2)]]
-BARS = INTRO + SEC_A + SEC_A2 + SEC_B + SEC_A3 + CODA
+PONT = [[("Dmaj9", 4)], [("Gmaj7", 4)], [("Em7", 4)], [("Asus4", 2), ("A", 2)]]
+SEC_C = [[("D", 4)], [("G", 4)], [("D/F#", 4)], [("A", 4)], [("Bm", 4)], [("G", 4)], [("Em7", 4)], [("Asus4", 2), ("A", 2)]]
+SECTIONS = [("intro", INTRO), ("A", SEC_A), ("A2", SEC_A2), ("B", SEC_B), ("A3", SEC_A3), ("pont", PONT),
+            ("C", SEC_C), ("C2", SEC_C), ("B2", SEC_B), ("A4", SEC_A2), ("coda", CODA)]
+BARS = [b for _, sec in SECTIONS for b in sec]
 N_BARS = len(BARS)
+START = {}  # première mesure de chaque section
+_n = 0
+for _name, _sec in SECTIONS:
+    START[_name] = _n
+    _n += len(_sec)
 
 # ------------------------------------------------------------------ mélodies ----------------------------------------
 # Notes MIDI : D4=62 E4=64 F#4=66 G4=67 A4=69 B4=71 C#5=73 D5=74 E5=76 F#5=78 G5=79 A5=81 B5=83.
@@ -102,6 +112,21 @@ MEL_A3 = [
     [(69, 2), (73, 1), (76, 1)],
 ]
 MEL_CODA = [[(78, 4)], [(81, 2), (78, 2)], [(79, 2), (76, 2)], [(74, 2), (73, 2)]]
+# Hautbois : contrechant qui entre dès la seconde moitié de A, avant le thème à la flûte.
+MEL_OB_A = [[(None, 2), (69, 2)], [(71, 3), (74, 1)], [(71, 2), (67, 2)], [(67, 2), (64, 2)]]
+# C : chant pastoral aux violoncelles (la3-si4) ; C' : la flûte répond, puis le double à l'octave.
+MEL_C = [
+    [(57, 2), (62, 1), (64, 1)],
+    [(66, 2), (64, 1), (62, 1)],
+    [(64, 1), (62, 1), (57, 2)],
+    [(61, 3), (None, 1)],
+    [(62, 2), (66, 1), (69, 1)],
+    [(71, 2), (69, 1), (67, 1)],
+    [(66, 1.5), (64, 0.5), (62, 1), (59, 1)],
+    [(62, 2), (61, 2)],
+]
+MEL_C2_FLUTE = [[(None, 4)], [(None, 2), (78, 1), (81, 1)], [(None, 4)], [(None, 2), (76, 1), (78, 1)]] + \
+    [[(p + 12 if p else None, d) for p, d in bar] for bar in MEL_C[4:]]
 
 
 def mtof(m: float) -> float:
@@ -244,6 +269,8 @@ VIOLAS = vsco("Strings/Viola Section/susvib", sustained=True, release=0.55, atta
 CELLOS = vsco("Strings/Cello Section/susvib", sustained=True, release=0.5, attack=0.15, even_layers=True)
 BASS = vsco("Strings/Solo Contrabass/SusNV", sustained=True, release=0.5, attack=0.15, even_layers=True)
 FLUTE = vsco("Woodwinds/Flute/susvib", sustained=True, release=0.18, attack=0.02)
+OBOE = vsco("Woodwinds/Oboe/Vib", sustained=True, release=0.16, attack=0.03)
+CELLO_SOLO = vsco("Strings/Cello Section/susvib", sustained=True, release=0.35, attack=0.08)  # violoncelles au chant
 CLARINET = vsco("Woodwinds/Clarinet/susLong", sustained=True, release=0.16, attack=0.02)
 HARP = Sampler(VSCO / "Strings/Harp", octave=0, sustained=False, release=0.5)
 MARIMBA = vsco("Percussion/Marimba", sustained=False, release=0.4)
@@ -252,7 +279,7 @@ GLOCK = vsco("Percussion/Glock", sustained=False, release=0.6)
 # ------------------------------------------------------------------ arrangement -------------------------------------
 
 L = int(round(N_BARS * BAR * SR))
-TAIL = int(6.0 * SR)
+TAIL = int(8.0 * SR)
 mix = np.zeros((L + TAIL, 2))
 
 
@@ -267,17 +294,11 @@ def put(sig, t0, pan, gain, jitter=0.008):
 
 
 def section_of(bar):
-    if bar < 4:
-        return "intro"
-    if bar < 12:
-        return "A"
-    if bar < 20:
-        return "A2"
-    if bar < 28:
-        return "B"
-    if bar < 36:
-        return "A3"
-    return "coda"
+    name = SECTIONS[0][0]
+    for n, first in START.items():
+        if bar >= first:
+            name = n
+    return name
 
 
 def melody(lines, start_bar, inst, pan, gain, transpose=0, vel=(0.55, 0.75), ring=0.0, legato=1.02):
@@ -320,6 +341,7 @@ for bar, bar_segs in enumerate(BARS):
 # Nuance des cordes par section : (vélocité, gain). Les banques n'ont que deux ou trois couches de nuance, ramenées à
 # la même crête : la couche douce (plus ronde) sert jusqu'à B, la forte (plus brillante) dans A'' ; le volume suit le gain.
 PAD_LEVEL = {"intro": (0.2, 0.8), "A": (0.3, 1.0), "A2": (0.3, 1.1), "B": (0.35, 1.3), "A3": (0.8, 1.15),
+             "pont": (0.2, 0.75), "C": (0.2, 0.8), "C2": (0.3, 1.0), "B2": (0.35, 1.3), "A4": (0.8, 1.25),
              "coda": (0.2, 0.85)}
 
 
@@ -327,37 +349,59 @@ def pad_level(t):
     return PAD_LEVEL[section_of(int(t // BAR))]
 
 
-# Cordes tenues : altos dans le grave de l'accord, violons au-dessus ; violoncelles à la basse (pas dans l'intro),
-# contrebasse à l'octave en dessous quand l'orchestre s'ouvre (B, A'').
+# Cordes tenues : altos dans le grave de l'accord, violons au-dessus ; violoncelles à la basse, contrebasse à l'octave
+# en dessous pour le coffre (sauf dans l'intro et le pont, plus nus).
 upper = [(t, d, voicing(CHORDS[n][1], 55, 74, 4)) for _, t, d, n in segs]
 held([(t, d, [m for m in ns if m < 62]) for t, d, ns in upper], VIOLAS, 0.25, 0.28, pad_level)
 held([(t, d, [m for m in ns if m >= 62]) for t, d, ns in upper], VIOLINS, -0.3, 0.15, pad_level)
-held([(t, d, [CHORDS[n][0]] if section_of(b) != "intro" else []) for b, t, d, n in segs], CELLOS, 0.3, 0.16, pad_level)
-held([(t, d, [CHORDS[n][0] - 12] if section_of(b) in ("B", "A3") else []) for b, t, d, n in segs], BASS, 0.15, 0.13,
+BARE = ("intro", "pont")
+held([(t, d, [CHORDS[n][0]] if section_of(b) not in BARE else []) for b, t, d, n in segs], CELLOS, 0.3, 0.20, pad_level)
+held([(t, d, [CHORDS[n][0] - 12] if section_of(b) not in BARE else []) for b, t, d, n in segs], BASS, 0.15, 0.30,
      pad_level)
 
-# Mélodies : piano (intro, A, coda), flûte (A'), clarinette (B), flûte + piano à l'octave (A'').
-melody(MEL_INTRO, 0, PIANO, 0.0, 0.55, vel=(0.45, 0.6), ring=1.2)
-melody(MEL_INTRO, 0, GLOCK, -0.2, 0.10, vel=(0.4, 0.5), ring=2.0)
-melody(MEL_A, 4, PIANO, 0.0, 0.62, vel=(0.5, 0.7), ring=1.0)
-melody(MEL_A2, 12, FLUTE, -0.15, 0.62)
-melody(MEL_B, 20, CLARINET, 0.15, 0.62)
-melody(MEL_A3, 28, FLUTE, -0.15, 0.62, vel=(0.65, 0.85))
-melody(MEL_A3, 28, PIANO, 0.05, 0.38, -12, vel=(0.5, 0.65), ring=1.0)
-melody(MEL_CODA, 36, PIANO, 0.0, 0.55, vel=(0.4, 0.55), ring=1.6)
+# Mélodies. Première moitié : piano (intro, A) avec le hautbois qui entre en contrechant, flûte (A'), clarinette (B),
+# flûte + piano à l'octave (A''). Seconde moitié : pont au piano, chant des violoncelles (C), la flûte les rejoint (C'),
+# hautbois sur B avec les violoncelles en contrechant (B'), violoncelles + flûte à deux octaves (A'''), coda au piano.
+S = START
+melody(MEL_INTRO, S["intro"], PIANO, 0.0, 0.55, vel=(0.45, 0.6), ring=1.2)
+melody(MEL_INTRO, S["intro"], GLOCK, -0.2, 0.10, vel=(0.4, 0.5), ring=2.0)
+melody(MEL_A, S["A"], PIANO, 0.0, 0.62, vel=(0.5, 0.7), ring=1.0)
+melody(MEL_OB_A, S["A"] + 4, OBOE, 0.2, 0.22, vel=(0.4, 0.55))
+melody(MEL_A2, S["A2"], FLUTE, -0.15, 0.62)
+melody(MEL_B, S["B"], CLARINET, 0.15, 0.62)
+melody(MEL_A3, S["A3"], FLUTE, -0.15, 0.62, vel=(0.65, 0.85))
+melody(MEL_A3, S["A3"], PIANO, 0.05, 0.38, -12, vel=(0.5, 0.65), ring=1.0)
+melody(MEL_INTRO, S["pont"], PIANO, 0.0, 0.45, -12, vel=(0.35, 0.5), ring=1.8)
+melody(MEL_C, S["C"], CELLO_SOLO, 0.1, 0.42, vel=(0.45, 0.6), legato=1.06)
+melody(MEL_C, S["C2"], CELLO_SOLO, 0.1, 0.40, vel=(0.5, 0.65), legato=1.06)
+melody(MEL_C2_FLUTE, S["C2"], FLUTE, -0.2, 0.62, vel=(0.4, 0.55))
+melody(MEL_B, S["B2"], OBOE, 0.2, 0.28, vel=(0.55, 0.7))
+melody(MEL_A2, S["A4"], FLUTE, -0.2, 0.70, vel=(0.65, 0.85))
+melody(MEL_A2, S["A4"], CELLO_SOLO, 0.1, 0.38, -24, vel=(0.6, 0.8), legato=1.06)
+melody(MEL_CODA, S["coda"], PIANO, 0.0, 0.55, vel=(0.4, 0.55), ring=1.6)
 
-# Harpe en croches (plus légère dans B, où le marimba arpège) ; marimba aussi une mesure sur deux dans A''.
+# Contrechant des violoncelles dans B' : une note de l'accord par accord, au plus près de la précédente (ré3-ré4).
+prev = 57
+for bar, t, d, name in segs:
+    if section_of(bar) != "B2":
+        continue
+    cands = [m for m in range(50, 63) if m % 12 in CHORDS[name][1]]
+    prev = min(cands, key=lambda m: (abs(m - prev), m))
+    put(CELLO_SOLO.note(prev, d * 1.04, RNG.uniform(0.4, 0.55)), t, 0.1, 0.38, jitter=0.015)
+
+# Harpe en croches (plus légère dans B et B', où le marimba arpège) ; marimba une mesure sur deux dans A'' et A'''.
 for bar, t, d, name in segs:
     sec = section_of(bar)
     pcs = CHORDS[name][1]
     tones = voicing(pcs, 50, 76, 6)
     pick = lambda i: tones[min(i, len(tones) - 1)]
     pattern = [pick(0), pick(2), pick(3), pick(5), pick(3), pick(2), pick(1), pick(2)]
-    harp_gain = {"intro": 0.24, "A": 0.19, "A2": 0.19, "B": 0.11, "A3": 0.18, "coda": 0.22}[sec]
+    harp_gain = {"intro": 0.24, "A": 0.19, "A2": 0.19, "B": 0.11, "A3": 0.18, "pont": 0.22, "C": 0.17, "C2": 0.17,
+                 "B2": 0.11, "A4": 0.17, "coda": 0.22}[sec]
     for e in range(int(round(d / (BEAT / 2)))):
         v = RNG.uniform(0.5, 0.7) + (0.15 if e % 4 == 0 else 0.0)
         put(HARP.note(pattern[e % 8], BEAT / 2, v, ring=2.5), t + e * BEAT / 2, 0.45, harp_gain, jitter=0.006)
-    if sec == "B" or (sec == "A3" and bar % 2 == 1):
+    if sec in ("B", "B2") or (sec in ("A3", "A4") and bar % 2 == 1):
         mtones = voicing(pcs, 62, 86, 5)
         for e in range(int(round(d / (BEAT / 2)))):
             if e % 2 == 0 or RNG.random() < 0.5:
@@ -370,20 +414,31 @@ dry = mix[:L].copy()
 dry[:TAIL] += mix[L:L + TAIL]
 
 # ------------------------------------------------------------------ salle -------------------------------------------
-# Les échantillons portent déjà un peu de leur salle ; on ajoute une réverbération douce (RT60 ~ 2,2 s), assombrie,
-# décorrélée gauche/droite, en convolution circulaire (la queue de la fin retombe aussi sur le début).
-ir_n = int(3.0 * SR)
+# Une grande salle (RT60 ~ 3,2 s) : premières réflexions éparses puis queue diffuse assombrie, décorrélée gauche/droite,
+# en convolution circulaire (la queue de la fin retombe aussi sur le début).
+ir_n = int(4.5 * SR)
 ti = np.arange(ir_n) / SR
 wet = np.zeros_like(dry)
 for ch in range(2):
-    ir = RNG.normal(0, 1, ir_n) * np.exp(-ti / 0.32)
+    ir = RNG.normal(0, 1, ir_n) * np.exp(-ti / 0.46)
+    ir[: int(0.08 * SR)] *= 0.25
+    for _ in range(9):  # premières réflexions (8-80 ms)
+        k = int(RNG.uniform(0.008, 0.08) * SR)
+        ir[k] += RNG.uniform(1.5, 4.0) * RNG.choice([-1, 1])
     for _ in range(3):  # les aigus s'éteignent plus vite
         ir = np.convolve(ir, np.ones(5) / 5, mode="same")
-    ir[: int(0.018 * SR)] = 0.0  # pré-délai
+    ir[: int(0.006 * SR)] = 0.0  # pré-délai
     ir /= np.sqrt(np.sum(ir ** 2))
     H = np.fft.rfft(np.pad(ir, (0, L - ir_n)))
     wet[:, ch] = np.fft.irfft(np.fft.rfft(dry[:, ch]) * H, n=L)
-out = 0.85 * dry + 0.30 * wet
+out = 0.80 * dry + 0.52 * wet
+
+# Coffre : +3 dB sous ~150 Hz (étagère douce, appliquée en fréquence sur le signal circulaire : la boucle reste
+# sans raccord).
+fq = np.fft.rfftfreq(L, 1.0 / SR)
+shelf = 1.0 + (10 ** (3.0 / 20.0) - 1.0) / (1.0 + (fq / 150.0) ** 4)
+for ch in range(2):
+    out[:, ch] = np.fft.irfft(np.fft.rfft(out[:, ch]) * shelf, n=L)
 
 # Niveau : crête à -1 dBFS, compression douce des pointes.
 out /= np.max(np.abs(out)) / 0.89

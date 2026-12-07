@@ -19,7 +19,7 @@ sparse() {  # sparse <dépôt> <dossier> <motifs…>
 sparse https://github.com/sgossner/VSCO-2-CE.git VSCO-2-CE \
 	'/LICENSE' '/Strings/Harp/' '/Strings/Violin Section/susVib/' '/Strings/Viola Section/susvib/' \
 	'/Strings/Cello Section/susvib/' '/Strings/Solo Contrabass/SusNV/' '/Woodwinds/Flute/susvib/' \
-	'/Woodwinds/Clarinet/susLong/' '/Percussion/Marimba/' '/Percussion/Glock/'
+	'/Woodwinds/Clarinet/susLong/' '/Woodwinds/Oboe/Vib/' '/Woodwinds/Oboe/Sus/' '/Percussion/Marimba/' '/Percussion/Glock/'
 
 # Piano : 4 des 16 couches de nuance suffisent (v4, v7, v10, v13).
 sparse https://github.com/sfzinstruments/SalamanderGrandPiano.git SalamanderGrandPiano \

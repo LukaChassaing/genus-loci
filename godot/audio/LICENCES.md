@@ -7,7 +7,7 @@
 | Banque | Instruments utilisés | Auteur | Licence | Source |
 |---|---|---|---|---|
 | Salamander Grand Piano V3 (Yamaha C5) | piano | Alexander Holm | **CC-BY 3.0** (attribution obligatoire) | `github.com/sfzinstruments/SalamanderGrandPiano` (commit `3382bf9`), d'après `archive.org/details/SalamanderGrandPianoV3` |
-| VSCO 2 Community Edition | violons, altos, violoncelles (sections), contrebasse, flûte, clarinette, harpe, marimba, glockenspiel | Versilian Studios | **CC0 1.0** (domaine public) | `github.com/sgossner/VSCO-2-CE` (commit `4403009`) |
+| VSCO 2 Community Edition | violons, altos, violoncelles (sections), contrebasse, flûte, hautbois, clarinette, harpe, marimba, glockenspiel | Versilian Studios | **CC0 1.0** (domaine public) | `github.com/sgossner/VSCO-2-CE` (commit `4403009`) |
 
 ## Mention à reprendre dans les crédits du jeu
 
