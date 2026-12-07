@@ -18,4 +18,16 @@ Les planches botaniques (écran « Planches ») sont entièrement dessinées par
 | `atelier/serres_vide`, `atelier/verger_vide` | Les serres et le verger **vides** (terre nue, bacs vides) : le jeu y pose les vraies plantes dessinées par le moteur. Emplacements, terre des planches (`sols`) et pieds des arbres (`pieds`) dans `data/atelier/partie.json`. |
 | `atelier/simulateur`, `atelier/demandes`, `atelier/journal`, `atelier/bilan` | Les planches du simulateur (écran de verre vide où le jeu montre la plante), du tableau des demandes (notes vierges), du carnet (pages vierges où le jeu écrit) et du bilan (la terrasse au coucher du soleil). Zones d'écriture dans `scripts/atelier/atelier_screen.gd`. |
 | `atelier/domaine_line`, `atelier/domaine_carl` | Les planches des domaines (2026-12-07) : les jardins de Line (potager, serre, jardin de fleurs) et le domaine de Carl (verger, forêt), pleines de cultures ; les cadres cliquables des zones sont dans `data/atelier/partie.json` (`domaines.*.cadres`). Les anciennes planches à emplacements (`serres`, `serres_vide`, `verger`, `verger_vide`) ne sont plus utilisées. |
+| `atelier/laboratoire` | Le laboratoire de sélection, 16:9 : la paillasse au soleil (microscope, pinceaux de pollinisation, sachets sur les fleurs, boîtes de graines), un carnet vierge, la fenêtre sur la ville ; le jeu y pose le croisement (`LAB_BENCH`, `scripts/atelier/atelier_screen.gd`). Généré dans ChatGPT le 2026-12-07, même conversation et même style que l'atelier. |
+| `paysages/pres`, `paysages/coteaux`, `paysages/cimes` | Les horizons du simulateur, un par région (§6.13 de `docs/jeu/seed_master.md`) : ciel, puis un horizon lointain en trois tiers (jardins, vergers, forêt) au-dessus d'une prairie plate et vide. L'horizon de chaque tableau est mesuré et noté dans `scripts/backdrop.gd` (`REGIONS`). Fruitiers en feuilles (pas de fleurs : la saison est un étalonnage). Générés dans ChatGPT le 2026-12-07. |
 
+
+## Ouverture et écran de démarrage
+
+Le démarrage de Godot n'affiche plus de logo : `application/boot_splash/show_image=false` et un fond uni
+parchemin clair (`bg_color`, la même couleur que `SPLASH` dans `scripts/intro_screen.gd`). L'ouverture
+(`intro.tscn`, scène de lancement, environ 3,5 s, abrégée par toute touche ou tout clic) fait monter
+`title_backdrop` depuis cette couleur, la balaie d'une lumière chaude, fait tomber des pétales dessinés en
+code, pose « Genus Loci » et « Seed Master », puis passe en fondu enchaîné à l'écran titre. Aucune image
+supplémentaire. Jamais dans les lancements automatiques (`DENDRO_*`) ; `DENDRO_NO_INTRO=1` la saute ;
+capture : `DENDRO_INTRO_SHOT=<png absolu>` (`DENDRO_INTRO_T=<s>`).

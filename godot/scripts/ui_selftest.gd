@@ -226,7 +226,9 @@ static func run(host: Node, check: Callable) -> void:
 	await FloraSelftest.run(host, check)  # arc « fleurs » : FlowerView, catégories, planches illustrées
 	await GardenSelftest.run(host, check)  # arc « potager » : planches, fruits, coupe du sol, petits fruits, illustrations
 	await ContestSelftest.run(host, check)  # concours : jury, édition, simulateur, écran
-	await AtelierSelftest.run(host, check)  # atelier : semaine, actions, journal rejoué, simulateur, écran
+	check.call("concours : l'auto-test est allé au bout (pas d'erreur de script)", ContestSelftest.finished)
+	await AtelierSelftest.run(host, check)  # atelier : semaine, actions, journal rejoué, labo, simulateur, écran
+	check.call("atelier : l'auto-test est allé au bout (pas d'erreur de script)", AtelierSelftest.finished)
 
 
 static func _leaf_ok() -> bool:

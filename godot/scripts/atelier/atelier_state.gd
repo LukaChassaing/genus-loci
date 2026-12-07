@@ -38,6 +38,11 @@ var done: Dictionary = {}
 var journal: Array = []
 ## Fichier de sauvegarde (l'auto-test en utilise un autre).
 var save_path: String = SAVE_PATH
+## Variétés obtenues au laboratoire : [{id, espece, nom, z (moyenne des parents), parents: [id, id], j}]. Leurs
+## sachets sont dans `stock` sous la clé "<espece>@<id>".
+var varietes: Array = []
+## Plantes étudiées au laboratoire : id de plante (texte) -> jour de l'étude.
+var etudes: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
 var sims: Dictionary = {}
 
@@ -62,7 +67,7 @@ static func new_game(weather_seed: int) -> AtelierState:
 	var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 	s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]
 	for p: Dictionary in s.cfg.get("plantes_depart", []):
-		s._add_plant(String(p["lieu"]), String(p["espece"]), int(p["graine"]), int(p.get("age", 0)))
+		s._add_plant(String(p["lieu"]), String(p["espece"]), int(p["graine"]), int(p.get("age", 0)), -1, s.draw_values(String(p["espece"]), "", int(p["graine"])))
 	s.journal.append("Semaine 1 : %s. L'atelier des serres ouvre." % s.date_text())
 	return s
 
@@ -114,18 +119,58 @@ func species_index(id: String) -> int:
 
 
 func category(id: String) -> String:
-	var i: int = species_index(id)
+	var i: int = species_index(species_of(id))
 	var cats: PackedStringArray = _probe.get_species_categories()
 	return cats[i] if i >= 0 and i < cats.size() else ""
 
 
+## Espèce d'une clé de la grainothèque ("solanum_lycopersicum" ou "solanum_lycopersicum@2" pour une variété).
+static func species_of(key: String) -> String:
+	return key.get_slice("@", 0)
+
+
+func variety(key: String) -> Dictionary:
+	if not key.contains("@"):
+		return {}
+	var vid: int = int(key.get_slice("@", 1))
+	for v: Dictionary in varietes:
+		if int(v["id"]) == vid:
+			return v
+	return {}
+
+
+## Nom d'une clé de la grainothèque : « Tomate », ou le nom de la variété.
+func seed_name(key: String) -> String:
+	var v: Dictionary = variety(key)
+	return String(v["nom"]) if not v.is_empty() else ContestEdition.common_name(key)
+
+
 func is_bed_species(id: String) -> bool:
+	id = species_of(id)
 	var i: int = species_index(id)
 	if i < 0:
 		return false
 	_probe.set_species(i)
 	_probe.reset(1)
 	return _probe.is_bed()
+
+
+## Nombre de plantes que porte une plante du jeu : 1 pour un arbre, la population d'une planche de potager
+## (densité de semis × surface, lue dans le moteur).
+func population(espece: String) -> int:
+	if not is_bed_species(espece):
+		return 1
+	return maxi(1, int(_probe.get_produce_traits().get("plants_per_bed", 1)))
+
+
+## Valeurs génétiques d'une nouvelle plante (moyenne de sa population) : tirées dans la population de l'espèce
+## pour une graine de la grainothèque, autour de la moyenne des parents pour une variété du labo.
+func draw_values(espece: String, key: String, graine: int) -> Dictionary:
+	var n: int = population(espece)
+	var v: Dictionary = variety(key)
+	if v.is_empty():
+		return _probe.heredity_sample(graine, n)
+	return _probe.heredity_cross(v["z"], v["z"], graine, n)
 
 
 func nursery_age(id: String) -> int:
@@ -174,7 +219,7 @@ func plantable(lieu: String) -> Array:
 	var cats: Array = ((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("categories", [])
 	var out: Array = []
 	for sp: String in stock.keys():
-		if int(stock[sp]) > 0 and category(sp) in cats:
+		if int(stock[sp]) > 0 and category(species_of(sp)) in cats:
 			out.append(sp)
 	out.sort()
 	return out
@@ -182,14 +227,14 @@ func plantable(lieu: String) -> Array:
 
 ## Ajoute une plante au jour courant (sans coût ni stock : voir `sow`). Une plante en pot ou un arbre arrive de
 ## pépinière avec son âge ; une planche de potager est semée le jour même.
-func _add_plant(lieu: String, espece: String, graine: int, age: int, slot: int = -1) -> Dictionary:
+func _add_plant(lieu: String, espece: String, graine: int, age: int, slot: int = -1, z: Dictionary = {}, key: String = "") -> Dictionary:
 	var bed: bool = is_bed_species(espece)
 	if slot < 0:
 		slot = free_slot(lieu)
 	var a: int = 0 if bed else age
 	var offset: int = year_of(day) - a
 	var decalage: int = a * DAYS_PER_YEAR + doy() - day
-	var p: Dictionary = {"id": next_id, "lieu": lieu, "espece": espece, "graine": graine, "age": a, "debut": day, "decalage": decalage, "offset": offset, "lit": bed, "slot": slot, "actions": []}
+	var p: Dictionary = {"id": next_id, "lieu": lieu, "espece": espece, "graine": graine, "age": a, "debut": day, "decalage": decalage, "offset": offset, "lit": bed, "slot": slot, "actions": [], "z": z, "variete": key if key.contains("@") else ""}
 	next_id += 1
 	plants.append(p)
 	sims[int(p["id"])] = _grow_plant(p, day)
@@ -201,6 +246,7 @@ func _add_plant(lieu: String, espece: String, graine: int, age: int, slot: int =
 func _grow_plant(p: Dictionary, upto: int) -> TreeSim:
 	var sim: TreeSim = TreeSim.new()
 	sim.set_species(species_index(String(p["espece"])))
+	sim.set_breeding(p.get("z", {}))  # parties d'avant le labo : {} = la moyenne de l'espèce
 	sim.reset(int(p["graine"]))
 	sim.reseed_weather_at(weather, int(p["offset"]))
 	var dec: int = int(p["decalage"])
@@ -302,21 +348,24 @@ func actions_for(p: Dictionary) -> Array:
 
 
 ## Sème ou plante une espèce de la grainothèque dans un lieu. Renvoie "" ou la raison du refus.
-func sow(lieu: String, espece: String, slot: int = -1) -> String:
+func sow(lieu: String, key: String, slot: int = -1) -> String:
+	var espece: String = species_of(key)
 	var hero: String = place_hero(lieu)
 	var act: String = "semer" if is_bed_species(espece) else "planter"
-	if int(stock.get(espece, 0)) <= 0:
-		return "Plus de %s dans la grainothèque." % ContestEdition.common_name(espece)
+	if int(stock.get(key, 0)) <= 0:
+		return "Plus de %s dans la grainothèque." % seed_name(key)
 	if places_left(lieu) <= 0:
 		return "Plus de place."
 	if slot >= 0 and not plant_at(lieu, slot).is_empty():
 		return "Cet emplacement est déjà pris."
 	if time_left(hero) < cost(act):
 		return "%s n'a plus le temps cette semaine." % hero
-	stock[espece] = int(stock[espece]) - 1
+	stock[key] = int(stock[key]) - 1
 	used[hero] = int(used.get(hero, 0)) + cost(act)
-	# Graine de la plante : propre à la partie et à la plante (variation individuelle).
-	_add_plant(lieu, espece, weather * 31 + next_id, nursery_age(espece), slot)
+	# Graine de la plante : propre à la partie et à la plante (variation individuelle), et ses valeurs
+	# génétiques, tirées une fois ici et gardées dans la plante (jamais retirées au rechargement).
+	var graine: int = weather * 31 + next_id
+	_add_plant(lieu, espece, graine, nursery_age(espece), slot, draw_values(espece, key, graine), key)
 	return ""
 
 
@@ -496,6 +545,172 @@ func _check_requests() -> Array:
 	return msgs
 
 
+# ---------------------------------------------- laboratoire --------------------------------------
+
+## Les axes héréditaires d'une espèce : [{id, label, cv_a, source}] (data/heredity.ron, lu dans le moteur).
+func heredity_axes(espece: String) -> Array:
+	_probe.set_species(species_index(espece))
+	return _probe.get_heredity_axes()
+
+
+## Une plante a-t-elle fleuri cette année (ou fleurit-elle) ? Il faut des fleurs pour croiser.
+func has_flowered(id: int) -> bool:
+	var sim: TreeSim = sims.get(id)
+	var p: Dictionary = plant(id)
+	if sim == null:
+		return false
+	if bool(p["lit"]):
+		return bool(sim.get_bed_info().get("flowered", false))
+	return sim.get_bloom_progress() > 0.0 or sim.get_flower_density() > 0.0
+
+
+func is_studied(id: int) -> bool:
+	return etudes.has(str(id))
+
+
+## Valeurs génétiques d'une plante (connues après une étude).
+func values_of(id: int) -> Dictionary:
+	return plant(id).get("z", {})
+
+
+func lab_hero() -> String:
+	return String(cfg.get("labo_heros", "Line"))
+
+
+## Étudier une plante : le laboratoire mesure ses valeurs génétiques. Renvoie "" ou la raison du refus.
+func study(id: int) -> String:
+	var p: Dictionary = plant(id)
+	if p.is_empty() or bool(p.get("retiree", false)):
+		return "Plante introuvable."
+	if is_studied(id):
+		return "Déjà étudiée."
+	var hero: String = place_hero(String(p["lieu"]))
+	if time_left(hero) < cost("etudier"):
+		return "%s n'a plus le temps cette semaine." % hero
+	used[hero] = int(used.get(hero, 0)) + cost("etudier")
+	etudes[str(id)] = day
+	journal.append("%s : étude de %s au laboratoire." % [date_text(), plant_name(id)])
+	return ""
+
+
+## Nom d'une plante : espèce ou variété, et son numéro.
+func plant_name(id: int) -> String:
+	var p: Dictionary = plant(id)
+	if p.is_empty():
+		return ""
+	var key: String = String(p.get("variete", ""))
+	return "%s n°%d" % [seed_name(key) if key != "" else ContestEdition.common_name(String(p["espece"])), id]
+
+
+## Pourquoi on ne peut pas croiser A et B ("" si on peut).
+func cross_problem(a: int, b: int) -> String:
+	var pa: Dictionary = plant(a)
+	var pb: Dictionary = plant(b)
+	if pa.is_empty() or pb.is_empty():
+		return "Choisis deux plantes."
+	if a == b:
+		return "Il faut deux plantes différentes."
+	if String(pa["espece"]) != String(pb["espece"]):
+		return "Le labo ne croise que deux plantes de la même espèce."
+	for id: int in [a, b]:
+		if not has_flowered(id):
+			return "%s n'a pas encore fleuri cette année : pas de pollen ni de fleur à polliniser." % plant_name(id)
+	return ""
+
+
+## Ce qu'on attend d'un croisement : {axe: [moyenne des parents, écart de la descendance]}.
+func cross_prediction(a: int, b: int) -> Dictionary:
+	var espece: String = String(plant(a)["espece"])
+	var n: int = population(espece)
+	var sd: float = _probe.heredity_segregation_sd(n)
+	var out: Dictionary = {}
+	for ax: Dictionary in heredity_axes(espece):
+		var k: String = String(ax["id"])
+		out[k] = [0.5 * (float(values_of(a).get(k, 0.0)) + float(values_of(b).get(k, 0.0))), sd]
+	return out
+
+
+## Croiser A et B : une variété nouvelle et ses sachets de graines dans la grainothèque. Renvoie "" ou la raison.
+func cross(a: int, b: int) -> String:
+	var why: String = cross_problem(a, b)
+	if why != "":
+		return why
+	var hero: String = place_hero(String(plant(a)["lieu"]))
+	if time_left(hero) < cost("croiser"):
+		return "%s n'a plus le temps cette semaine." % hero
+	used[hero] = int(used.get(hero, 0)) + cost("croiser")
+	var espece: String = String(plant(a)["espece"])
+	var mid: Dictionary = {}
+	for k: String in cross_prediction(a, b).keys():
+		mid[k] = (cross_prediction(a, b)[k] as Array)[0]
+	var vid: int = varietes.size() + 1
+	var nom: String = "%s %s n°%d" % [ContestEdition.common_name(espece), String(cfg.get("ville", "Clairsève")), vid]
+	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": mid, "parents": [a, b], "j": day, "origine": "croisement"})
+	stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
+	journal.append("%s : croisement de %s et %s, la variété %s rejoint la grainothèque." % [date_text(), plant_name(a), plant_name(b), nom])
+	return ""
+
+
+## Pourquoi on ne peut pas modifier le génome de cette plante ("" si on peut).
+func edit_problem(id: int) -> String:
+	var p: Dictionary = plant(id)
+	if p.is_empty() or bool(p.get("retiree", false)):
+		return "Choisis une plante."
+	if not is_studied(id):
+		return "Étudie d'abord la plante : on ne modifie que ce qu'on connaît."
+	var hero: String = place_hero(String(p["lieu"]))
+	if time_left(hero) < cost("modifier"):
+		return "%s n'a plus le temps cette semaine." % hero
+	if credits < int(cfg.get("prix_modification", 10)):
+		return "Pas assez de crédits (il en faut %d)." % int(cfg.get("prix_modification", 10))
+	return ""
+
+
+## Les valeurs qu'aurait la plante après une modification de l'axe `axis` (sens +1 ou -1).
+func edit_preview(id: int, axis: String, sign: float) -> Dictionary:
+	return _probe.heredity_edit(values_of(id), axis, sign)
+
+
+## Modifier le génome : une édition ciblée sur un axe donne une variété nouvelle (ses graines), la plante elle-même
+## ne change pas. Renvoie "" ou la raison du refus.
+func edit(id: int, axis: String, sign: float) -> String:
+	var why: String = edit_problem(id)
+	if why != "":
+		return why
+	var p: Dictionary = plant(id)
+	var axes: Array = heredity_axes(String(p["espece"])).map(func(a: Dictionary) -> String: return String(a["id"]))
+	if not axis in axes:
+		return "Cet axe ne change rien chez cette espèce."
+	var z: Dictionary = edit_preview(id, axis, sign)
+	if is_equal_approx(float(z.get(axis, 0.0)), float(values_of(id).get(axis, 0.0))):
+		return "Déjà au plus loin sur cet axe."
+	var hero: String = place_hero(String(p["lieu"]))
+	used[hero] = int(used.get(hero, 0)) + cost("modifier")
+	credits -= int(cfg.get("prix_modification", 10))
+	var espece: String = String(p["espece"])
+	var vid: int = varietes.size() + 1
+	var nom: String = "%s %s n°%d" % [ContestEdition.common_name(espece), String(cfg.get("ville", "Clairsève")), vid]
+	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": z, "parents": [id], "j": day, "origine": "edition", "axe": axis, "sens": signf(sign)})
+	stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
+	journal.append("%s : modification du génome de %s (%s), la variété %s rejoint la grainothèque." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
+	return ""
+
+
+func axis_label(espece: String, axis: String) -> String:
+	for a: Dictionary in heredity_axes(espece):
+		if String(a["id"]) == axis:
+			return String(a["label"])
+	return axis
+
+
+## D'où vient une variété, en une ligne.
+func variety_origin(v: Dictionary) -> String:
+	var par: Array = v.get("parents", [])
+	if String(v.get("origine", "croisement")) == "edition":
+		return "génome de %s modifié : %s %s" % [plant_name(int(par[0])), axis_label(String(v["espece"]), String(v.get("axe", ""))).to_lower(), "en plus" if float(v.get("sens", 1.0)) > 0.0 else "en moins"]
+	return "croisement de %s et %s" % [plant_name(int(par[0])), plant_name(int(par[1]))]
+
+
 # ---------------------------------------------- simulateur ---------------------------------------
 
 ## Projette une plante jusqu'au jour `target` de la partie sous `n` météos futures possibles (même passé).
@@ -528,7 +743,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -546,6 +761,8 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.done = d.get("done", {})
 	s.journal = d.get("journal", [])
 	s.serre_log = d.get("serre_log", [])
+	s.varietes = d.get("varietes", [])
+	s.etudes = d.get("etudes", {})
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

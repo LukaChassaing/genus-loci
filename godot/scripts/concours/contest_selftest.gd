@@ -7,7 +7,12 @@ extends RefCounted
 const WEATHER: int = 4242
 
 
+## Vrai quand `run` est allé au bout : une erreur de script l'interrompt sans échec visible (voir UiSelftest).
+static var finished: bool = false
+
+
 static func run(host: Node, check: Callable) -> void:
+	finished = false
 	var ed: ContestEdition = ContestEdition.load_edition()
 	var eps: Array = ed.epreuves()
 	check.call("concours: édition lue, 3 épreuves", eps.size() == 3, str(eps.size()))
@@ -91,3 +96,4 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("concours: le jour du jury affiche les résultats", scr.results_panel.visible and title != null and title.text != "", title.text if title != null else "")
 	scr.queue_free()
 	await tree.process_frame
+	finished = true

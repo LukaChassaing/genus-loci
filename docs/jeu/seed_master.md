@@ -338,7 +338,7 @@ Le propriétaire a montré la structure de *Bladesong* : autour de la forge, cœ
 ### 6.11 L'atelier et la semaine (squelette codé le 2026-12-06)
 
 Menu principal → **Atelier**. Ce qui est jouable :
-- **L'atelier des serres**, scène peinte (`godot/art/atelier/atelier_serres.jpg`) avec des points cliquables (`PoiLayer`, hérité du récit) : les serres de Line, la grainothèque, le simulateur, le verger de Carl, le laboratoire (à venir).
+- **L'atelier des serres**, scène peinte (`godot/art/atelier/atelier_serres.jpg`) avec des points cliquables (`PoiLayer`, hérité du récit) : les serres de Line, la grainothèque, le simulateur, le verger de Carl, le laboratoire (§6.12).
 - **La barre du haut** : la semaine et la date, le temps de Line et de Carl (6 unités chacun par semaine, réglage de jeu), les crédits et la réputation, « Finir la semaine ».
 - **La barre du bas** : Simulateur, Grainothèque, Demandes, Journal. Arbre des gènes, Réputation, Échanges et Carte sont **à venir** (affichés, inactifs).
 - **Les serres de Line** : semer une planche de potager (le jour même) ou planter une vivace de pépinière (une sauge d'un an), arroser, pailler, récolter (les fruits mûrs rapportent des crédits et des graines), arracher. **Le verger de Carl** : planter un fruitier de pépinière (3 ans), tailler (éclaircir la couronne), arracher. Chaque action coûte du temps.
@@ -372,6 +372,38 @@ Limites connues :
 - arroser n'existe que pour le potager (le moteur n'a pas d'arrosage des arbres) ;
 - la vue 3D ne sait pas encore ramener une action dans la partie (c'est voulu pour l'instant : c'est une copie) ;
 - la carte, l'arbre des gènes, la réputation et les échanges sont à venir ; le concours n'est pas encore branché sur les plantes de l'atelier.
+
+### 6.12 Le laboratoire (codé le 2026-12-07)
+
+Retour du propriétaire : « on dev le labo », puis « implémente le génome directement, il faut que l'UI/UX soit adaptée à la feature entière ». Le laboratoire est une planche de l'atelier (`godot/art/atelier/laboratoire.jpg`). À droite, les plantes de l'atelier (une fleur marque celles qui ont fleuri cette année, « étudiée » celles dont on connaît les valeurs) ; sur la paillasse, **quatre onglets, un par geste** : **Étudier**, **Croiser**, **Modifier**, **Variétés**. Chaque onglet montre la plante dessinée par le moteur, ses valeurs en barres, le coût (temps, crédits) et, s'il manque quelque chose, ce qui manque (« étudie d'abord la plante », « n'a pas encore fleuri »…). Après un croisement ou une modification, la paillasse passe à l'onglet Variétés.
+
+**Ce qu'on y fait.**
+- **Étudier une plante** (1 unité de temps de celui qui s'en occupe) : le labo lit ses **valeurs génétiques** sur quatre axes, montrées en barres et en mots (« un peu plus précoce », « dans la moyenne »…) : **précocité**, **vigueur**, **fruits**, **floraison**. Avant l'étude, on ne voit que la plante elle-même (« ? »).
+- **Croiser deux plantes** (2 unités) : deux plantes **de la même espèce**, qui **ont fleuri cette année** (il faut du pollen et une fleur à polliniser). Si les deux parents sont étudiés, la paillasse montre ce qu'on attend de la descendance : la **moyenne des parents** (le point) et la plage où tombe le plus souvent la descendance (la bande). Le croisement donne une **variété** nommée (« Merisier Clairsève n°1 ») et 3 sachets dans la grainothèque.
+- **Semer une variété** : chaque plant tiré d'un sachet a ses propres valeurs, autour de la moyenne des parents, avec une part de hasard. Sélectionner, c'est cultiver plusieurs plants et garder le meilleur.
+- **Modifier le génome** (2 unités de temps et 10 crédits) : sur une plante **étudiée** (on ne modifie que ce qu'on connaît), choisir un caractère (précocité, vigueur, fruits, floraison) et un sens (plus, moins) ; l'aperçu montre la valeur actuelle et la valeur visée. Une modification déplace le caractère **d'un cran** (un écart-type additif, borné) et donne une **variété nouvelle**, en 3 sachets ; la plante elle-même ne change pas (on modifie une lignée, puis on la sème). L'écran cite un exemple réel : l'édition CRISPR du gène de floraison *SP5G* rend la tomate plus précoce (Soyk et al. 2017). La taille du cran est un **réglage de jeu [à sourcer]** : dans la réalité, l'effet d'une édition dépend du gène et de l'espèce.
+- **Variétés** : chaque variété obtenue, son origine (croisement de A et B, ou génome de A modifié), la date, les sachets restants, ses valeurs attendues avec la plage des plants, et « Aller semer ».
+
+**Le modèle (moteur, `crates/dendro-core/src/heredity.rs`, données `data/heredity.ron`).** Génétique quantitative, **modèle infinitésimal** (Fisher 1918 ; Falconer & Mackay 1996 ; Barton, Etheridge & Véber 2017, voir `docs/sources.md`) :
+- chaque axe porte une valeur génétique additive `z`, en écarts-types additifs de l'espèce ; un trait du génome vaut `valeur de l'espèce × (1 + sens × z × CV_A)` ; les traits touchés par chaque axe sont des **données** (débourrement et floraison, ou levée-floraison d'une planche ; longueur de pousse, ou efficience d'une planche ; nouaison et masse des fruits ; densité de fleurs), jamais du code d'espèce ;
+- un descendant de A × B a `z = (zA + zB)/2 + N(0, 1/2)` (variance de ségrégation V_A/2) ; une graine de la grainothèque, `z ~ N(0, 1)` ;
+- **une planche de potager est une population** (densité de semis × surface, ~9 pieds pour la tomate) : sa valeur est la moyenne de ses pieds, de variance 1/n, jamais celle d'un seul pied ;
+- les valeurs d'une plante sont tirées **une fois**, au semis, et gardées dans la sauvegarde ; une partie d'avant le labo (plantes sans valeurs) se rejoue à la moyenne de l'espèce (vérifié par l'auto-test).
+
+**Ce qui n'est pas sourcé, et le dit.** Le CV_A de 8,5 % est la médiane de la hauteur des arbres forestiers de Cornelius (1994), relevée dans un résumé de recherche, **texte non consulté** ; il sert de **proxy** aux quatre axes **[à sourcer]**. La borne de ±3 écarts-types est une borne de jeu **[à sourcer]** (le jalon M6 veut des bornes par espèce, avec source). L'étude lit la vraie valeur : dans la réalité, c'est une **estimation** (descendances, marqueurs) ; c'est une simplification du jeu.
+
+Tests : `crates/dendro-core/tests/heredity.rs` (une modification déplace un seul axe d'un cran, bornée ; valeurs nulles = génome inchangé pour toutes les espèces ; descendance : moyenne des parents et variance V_A/2 sur 4 000 tirages, bornes à 4 erreurs-types ; planche : variance 1/(2n) ; un merisier précoce fleurit plus tôt dans la simulation) ; auto-test de l'atelier (étudier, croiser, semer une variété, relire la partie).
+
+Limites : les arbres fleurissent tard (un merisier de pépinière de 3 ans ne fleurit pas avant ~5 ans) ; c'est pour ça que l'atelier démarre avec **deux merisiers** de 12 ans au verger. Pas encore de croisement entre espèces proches, ni de banque de graines récoltées sur les arbres, ni d'arbre des gènes.
+
+### 6.13 Le décor du simulateur (codé le 2026-12-07)
+
+Demande du propriétaire : un arrière-plan « en fonction de la région, de la saison et de la catégorie, plutôt qu'un îlot dans le vide ».
+- **Un tableau par région** (`godot/art/paysages/pres.jpg`, `coteaux.jpg`, `cimes.jpg`), peint dans le style des planches : un horizon lointain en trois tiers, **jardins** (gauche), **vergers** (milieu), **forêt** (droite), au-dessus d'une prairie plate. Le tableau est le ciel et l'horizon de la scène 3D, son horizon calé sur l'horizon du monde ; il tourne avec la caméra (quatre fois sur le tour, chaque reprise fondue dans la suivante).
+- **La catégorie** choisit le tiers derrière la plante au départ : un légume ou une fleur devant les jardins, un fruitier devant les vergers, un feuillu ou un résineux devant la forêt (sol de forêt, plus de litière).
+- **La saison** est un étalonnage : verts frais au printemps, arbres lointains ocre à l'automne, gris l'hiver, et **neige** en hiver aux Cimes. Pas de source : c'est un réglage de couleurs, pas une phénologie.
+- **Le sol continue** autour de la motte : une prairie (la même herbe que le dessus de la motte : saison, sécheresse, gel, litière) qui reçoit l'ombre de l'arbre et se fond dans la prairie peinte. Le paysage est **coupé** comme la motte : la moitié côté caméra est retirée le long d'une ligne qui passe par le tronc, pour garder la coupe du sol, les racines et les flux sous les yeux ; sous la coupe, le sol sombre de la coupe (les tirets du calque Flux restent lisibles). En vue « rayons X », la prairie s'efface ; avec un calque, le tableau s'assombrit.
+- **La région** vient de la partie : `partie.json` → `region` (« les Prés » pour Clairsève) ; l'arboretum prend les Prés ; `DENDRO_REGION` pour les captures. Le climat des régions n'est **pas** encore simulé (les Cimes ont le climat de Rennes) : seul le décor change.
 
 ---
 
@@ -455,4 +487,5 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Atelier et semaine en premier (2026-12-06).** Entre le concours en quatre phases et l'atelier, le propriétaire choisit de commencer par l'atelier et la boucle de la semaine (§6.11).
 - **Des planches et des icônes (2026-12-06).** « Ajoute des planches pour un peu tout plutôt que des modales vertes par-dessus le labo, une pour le verger, la serre, la grainothèque, des images de Line et Carl sur les modales qui les concernent, et des petites icônes pour toutes les valeurs plutôt qu'uniquement du texte, comme Bladesong. »
 - **Plus de peintures fixes (2026-12-06).** « Résous ces problèmes » : peintures qui ne suivent pas l'état réel, grainothèque sans emplacements, fenêtres pour le simulateur, les demandes, le journal et le bilan. Et « revois la planche du menu, qu'elle soit dans le même esprit, colorée, claire ».
+- **Le labo et le décor du simulateur (2026-12-07).** « Aller, on dev le labo et on améliore l'arrière-plan du simu » (§6.12, §6.13).
 - **Zones, serre, fenêtres floutées (2026-12-07).** « Plutôt qu'un emplacement par plante/arbre, revois les planches pour intégrer des cadres cliquables pour choisir entre verger et forêt (pour Carl) et potager/serre/jardin de fleurs (pour Line) » ; « lors du clic sur le cadre du verger, une modale avec le choix de l'arbre (aperçu 3D, infos, etc.) » ; « les serres seront à coder dans le moteur, tu peux en faire une version simplifiée avec température d'air/humidité contrôlée via curseur » ; le journal : « la planche en arrière-plan et une modale avec effet de flou ».

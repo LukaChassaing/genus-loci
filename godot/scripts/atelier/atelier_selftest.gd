@@ -7,10 +7,15 @@ extends RefCounted
 const SAVE: String = "user://atelier_selftest.json"
 
 
+## Vrai quand `run` est allé au bout : une erreur de script l'interrompt sans échec visible (voir UiSelftest).
+static var finished: bool = false
+
+
 static func run(host: Node, check: Callable) -> void:
+	finished = false
 	var s: AtelierState = AtelierState.new_game(4242)
 	s.save_path = SAVE
-	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 2 and s.live_plants("potager").is_empty())
+	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 3 and s.live_plants("potager").is_empty())
 	check.call("atelier: temps plein en début de semaine", s.time_left("Line") == s.budget("Line") and s.budget("Line") > 0)
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
 	var err: String = s.sow("potager", "solanum_lycopersicum")
@@ -68,6 +73,42 @@ static func run(host: Node, check: Callable) -> void:
 	view.advance_days(200.0)
 	check.call("atelier: la copie 3D part de la plante et ne la change pas", view.get_seed() == (s.sims[tree] as TreeSim).get_seed() and (s.sims[tree] as TreeSim).get_height_m() == live_h)
 
+	# Le laboratoire : deux merisiers ont fleuri en avril, on les étudie et on les croise.
+	var cherries: Array = s.live_plants("verger").filter(func(q: Dictionary) -> bool: return String(q["espece"]) == "prunus_avium")
+	var ca: int = int(cherries[0]["id"])
+	var cb: int = int(cherries[1]["id"])
+	check.call("atelier: labo, chaque plante a ses valeurs génétiques", not s.values_of(ca).is_empty() and s.values_of(ca) != s.values_of(cb) and not s.heredity_axes("prunus_avium").is_empty())
+	var pear: int = int(s.live_plants("verger").filter(func(q: Dictionary) -> bool: return String(q["espece"]) != "prunus_avium")[0]["id"])
+	check.call("atelier: labo, deux merisiers fleuris se croisent, pas un merisier et un poirier", s.has_flowered(ca) and s.has_flowered(cb) and s.cross_problem(ca, cb) == "" and s.cross_problem(ca, pear) != "", s.cross_problem(ca, cb))
+	s.used.clear()
+	var est: String = s.study(ca) + s.study(cb)
+	var crs: String = s.cross(ca, cb)
+	var vkey: String = "prunus_avium@1"
+	check.call("atelier: labo, étudier puis croiser donne une variété et ses sachets", est == "" and crs == "" and int(s.stock.get(vkey, 0)) == int(s.cfg.get("graines_croisement", 3)) and s.seed_name(vkey).begins_with("Merisier"), est + crs)
+	s.used.clear()
+	var sown: String = s.sow("verger", vkey)
+	var kid: Dictionary = s.live_plants("verger")[-1]
+	var mid: float = 0.5 * (float(s.values_of(ca)["precocite"]) + float(s.values_of(cb)["precocite"]))
+	check.call("atelier: labo, un plant de la variété porte des valeurs autour de la moyenne des parents", sown == "" and String(kid["variete"]) == vkey and absf(float(kid["z"]["precocite"]) - mid) < 3.0, sown)
+	# Une partie d'avant le labo (plantes sans valeurs) se rejoue à la moyenne de l'espèce, comme des valeurs nulles.
+	var p0: Dictionary = (s.plant(ca) as Dictionary).duplicate(true)
+	p0["z"] = {}
+	var pz: Dictionary = p0.duplicate(true)
+	pz["z"] = {"precocite": 0.0, "vigueur": 0.0, "fruits": 0.0, "floraison": 0.0}
+	var g0: TreeSim = s._grow_plant(p0, s.day)
+	var gz: TreeSim = s._grow_plant(pz, s.day)
+	check.call("atelier: labo, une plante sans valeurs pousse comme la moyenne de l'espèce", g0.get_height_m() == gz.get_height_m() and g0.get_flower_density() == gz.get_flower_density())
+	# Modifier le génome : une plante étudiée, un axe d'un cran, une variété en sachets ; la plante ne change pas.
+	s.used.clear()
+	s.credits = 50
+	var before: Dictionary = s.values_of(cb).duplicate()
+	check.call("atelier: labo, modifier demande une plante étudiée", s.edit_problem(pear) != "")
+	var ed: String = s.edit(cb, "fruits", 1.0)
+	var ev: Dictionary = s.varietes[-1]
+	check.call("atelier: labo, modifier le génome donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(before["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(before["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 10)) and int(s.stock.get("prunus_avium@2", 0)) == 3, ed)
+	var copy2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	check.call("atelier: labo, variétés et études relues", copy2.varietes.size() == 2 and copy2.is_studied(ca) and (copy2.sims[int(kid["id"])] as TreeSim).get_height_m() == (s.sims[int(kid["id"])] as TreeSim).get_height_m())
+
 	# L'écran.
 	var tree_ref: SceneTree = host.get_tree()
 	var prev: AtelierState = Game.atelier
@@ -102,7 +143,7 @@ static func run(host: Node, check: Callable) -> void:
 		if not s.is_bed_species(sp) and int(s.stock[sp]) > 0:
 			any_plant = sp
 	if any_plant != "":
-		(scr.find_child("Graine_" + any_plant, true, false) as Button).pressed.emit()
+		(scr.find_child("Graine_" + any_plant.replace("@", "_v"), true, false) as Button).pressed.emit()
 		await tree_ref.process_frame
 	check.call("atelier: la grainothèque, cliquer les pots montre un plant", any_plant == "" or scr.find_child("Graine_Carte", true, false) != null, any_plant)
 	scr._on_poi("simulateur")
@@ -111,6 +152,25 @@ static func run(host: Node, check: Callable) -> void:
 	(scr.find_child("Sim_Projeter", true, false) as Button).pressed.emit()
 	await tree_ref.process_frame
 	check.call("atelier: projeter donne une prévision et un avenir médian", scr.sim_result.has("median") and scr.find_child("Sim_Resultat", true, false) != null)
+	scr._on_poi("laboratoire")
+	await tree_ref.process_frame
+	check.call("atelier: la planche du laboratoire, sa paillasse", scr.place == "laboratoire" and scr.side.visible and scr.find_child("Labo_Paillasse", true, false) != null)
+	scr.lab_pick = ca
+	scr.lab_tab = "etudier"
+	scr._place_scene()
+	check.call("atelier: labo, onglet Étudier, ses quatre onglets", scr.find_child("Labo_Onglet_modifier", true, false) != null and scr.find_child("Labo_VersCroiser", true, false) != null)
+	scr.lab_a = ca
+	scr.lab_b = cb
+	scr.lab_tab = "croiser"
+	scr._place_scene()
+	check.call("atelier: labo, deux parents étudiés, la descendance prévue", scr.find_child("Labo_Prevision", true, false) != null and scr.find_child("Labo_Croiser", true, false) != null)
+	scr.lab_tab = "modifier"
+	scr.lab_axis = "fruits"
+	scr._place_scene()
+	check.call("atelier: labo, onglet Modifier, l'aperçu et le bouton", scr.find_child("Labo_Apercu", true, false) != null and scr.find_child("Labo_Axe_fruits", true, false) != null and scr.find_child("Labo_Modifier", true, false) != null)
+	scr.lab_tab = "varietes"
+	scr._place_scene()
+	check.call("atelier: labo, onglet Variétés, une ligne par variété", (scr.find_child("Labo_Varietes", true, false) as Node).get_child_count() == s.varietes.size())
 	scr._on_poi("demandes")
 	await tree_ref.process_frame
 	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())
@@ -131,3 +191,4 @@ static func run(host: Node, check: Callable) -> void:
 	Game.atelier = prev
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	await tree_ref.process_frame
+	finished = true

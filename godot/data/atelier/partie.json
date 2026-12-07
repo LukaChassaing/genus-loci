@@ -1,6 +1,7 @@
 {
 	"_note": "Partie de l'atelier (docs/jeu/seed_master.md §6.10). Durées, coûts, âges de pépinière, stocks et demandes sont des RÉGLAGES DE JEU, pas des faits botaniques.",
 	"ville": "Clairsève",
+	"region": "pres",
 	"annee_base": 100,
 	"jour_depart": 59,
 	"jours_semaine": 7,
@@ -16,7 +17,10 @@
 		"pailler": 1,
 		"recolter": 1,
 		"tailler": 2,
-		"arracher": 1
+		"arracher": 1,
+		"etudier": 1,
+		"croiser": 2,
+		"modifier": 2
 	},
 	"arrosage_mm": 15.0,
 	"paillage": 0.8,
@@ -101,6 +105,12 @@
 			"espece": "prunus_avium",
 			"age": 12,
 			"graine": 31
+		},
+		{
+			"lieu": "verger",
+			"espece": "prunus_avium",
+			"age": 12,
+			"graine": 33
 		},
 		{
 			"lieu": "verger",
@@ -280,5 +290,8 @@
 		"aeration_c": 28.0,
 		"humidite": 0.7
 	},
-	"_note_serre": "La serre du jeu est une version simplifiée du moteur (climate::Greenhouse) : chauffage (plancher), aération (plafond), humidité de l'air ; pas de pluie sous le verre. Pour l'instant, seules les planches de potager vont sous le verre : le moteur ne sait arroser que le potager, et il ne pleut pas dans la serre."
+	"_note_serre": "La serre du jeu est une version simplifiée du moteur (climate::Greenhouse) : chauffage (plancher), aération (plafond), humidité de l'air ; pas de pluie sous le verre. Pour l'instant, seules les planches de potager vont sous le verre : le moteur ne sait arroser que le potager, et il ne pleut pas dans la serre.",
+	"graines_croisement": 3,
+	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
+	"prix_modification": 10
 }
