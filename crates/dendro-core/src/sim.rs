@@ -15,7 +15,7 @@
 //! not feed back into growth (no reproductive cost, a simplification).
 
 use crate::fmath::DMath;
-use crate::climate::{Climate, ClimateParams, Weather};
+use crate::climate::{self, Climate, ClimateParams, Greenhouse, Weather};
 use crate::genome::Genome;
 use crate::growth::ShootSystem;
 use crate::mesh::{self, LeafCluster, MeshData, TubeSeg, TubeStyle};
@@ -104,6 +104,9 @@ pub struct ShapeMetrics {
 /// A growing tree in its environment.
 #[derive(Clone, Debug)]
 pub struct Simulation {
+    /// A simplified greenhouse around the plant (`climate::Greenhouse`), or
+    /// open air (None, the default).
+    greenhouse: Option<Greenhouse>,
     pub(crate) genome: Genome,
     pub(crate) seed: u64,
     pub(crate) climate: Climate,
@@ -196,6 +199,7 @@ impl Simulation {
         let bed = if genome.crop.is_some() { Some(crate::crop::BedState::new(&soil)) } else { None };
         Simulation {
             climate: Climate::new(climate, seed),
+            greenhouse: None,
             soil,
             stress_prev: 0.0,
             hyp_sum: 0.0,
@@ -286,7 +290,10 @@ impl Simulation {
             self.p_year = 0.0;
             self.wind_new_year();
         }
-        let w = self.climate.day(year, doy, self.drought);
+        let mut w = self.climate.day(year, doy, self.drought);
+        if let Some(g) = self.greenhouse {
+            w = g.apply(w, climate::extraterrestrial_radiation_mj(self.climate.params().latitude_deg, doy));
+        }
         self.today = w;
         // A garden bed: the canopy model of `crate::crop` instead of the
         // bud model (no tree code below runs for it).
@@ -636,6 +643,17 @@ impl Simulation {
     /// futures (the game's simulator). Allowed at any day.
     pub fn fork_weather(&mut self, weather_seed: u64) {
         self.climate.reseed_future(weather_seed);
+    }
+
+    /// Puts the plant under a simplified greenhouse from today on (None: back
+    /// to open air). The weather drawn outside is unchanged; the plant lives it
+    /// through the greenhouse's controls (`climate::Greenhouse::apply`).
+    pub fn set_greenhouse(&mut self, g: Option<Greenhouse>) {
+        self.greenhouse = g;
+    }
+
+    pub fn greenhouse(&self) -> Option<Greenhouse> {
+        self.greenhouse
     }
 
     pub fn reseed_weather_at(&mut self, weather_seed: u64, year_offset: u32) -> bool {

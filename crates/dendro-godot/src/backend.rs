@@ -220,6 +220,11 @@ impl Backend {
         true
     }
 
+    /// A simplified greenhouse around the plant from today on (None: open air).
+    pub fn set_greenhouse(&mut self, g: Option<dendro_core::Greenhouse>) {
+        self.sim.set_greenhouse(g);
+    }
+
     /// A copy of the live simulation whose future weather is drawn with another seed
     /// (`Simulation::fork_weather`); its own timeline starts from today.
     pub fn forked(&self, weather_seed: u64) -> Backend {

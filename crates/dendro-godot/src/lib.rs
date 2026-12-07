@@ -54,6 +54,18 @@ impl TreeSim {
     fn reseed_weather(&mut self, weather_seed: i64) -> bool {
         self.backend.reseed_weather(weather_seed as u64)
     }
+    /// Puts the plant under a simplified greenhouse from today on: heating set point,
+    /// ventilation set point (degC) and air humidity (0..1). No rain inside: water it.
+    #[func]
+    fn set_greenhouse(&mut self, heat_min_c: f64, vent_max_c: f64, rh: f64) {
+        self.backend.set_greenhouse(Some(dendro_core::Greenhouse { heat_min_c: heat_min_c as f32, vent_max_c: vent_max_c as f32, rh: rh as f32 }));
+    }
+    /// Back to open air.
+    #[func]
+    fn clear_greenhouse(&mut self) {
+        self.backend.set_greenhouse(None);
+    }
+
     /// A copy of this plant, same past, whose future weather is another draw (`weather_seed`).
     /// The game's simulator projects a real plant under several possible futures with it.
     #[func]

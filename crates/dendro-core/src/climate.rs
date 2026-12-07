@@ -361,6 +361,56 @@ pub fn hargreaves_pet_mm(tmean_c: f32, dtr_c: f32, ra_mj: f32) -> f32 {
     (0.0023 * (tmean_c + 17.8) * dtr_c.max(0.0).sqrt() * 0.408 * ra_mj).max(0.0)
 }
 
+/// Saturation vapour pressure (kPa) at `t_c` degC, FAO-56 (Allen et al.
+/// 1998) eq. 11.
+pub fn sat_vapour_kpa(t_c: f32) -> f32 {
+    0.6108 * (17.27 * t_c / (t_c + 237.3)).dexp()
+}
+
+/// A simplified greenhouse around a plant: what the glass and its controls
+/// change to the day's weather. A first version for the game: no radiation
+/// model of the glass, no heat balance; the controls simply hold the air
+/// between two set points.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Greenhouse {
+    /// Heating set point: the night never goes below it (degC).
+    pub heat_min_c: f32,
+    /// Ventilation set point: the day never goes above it (degC).
+    pub vent_max_c: f32,
+    /// Relative humidity held in the air (0..1).
+    pub rh: f32,
+}
+
+impl Greenhouse {
+    /// The weather inside: temperatures held between the set points, no rain
+    /// (watering is up to the gardener), no wind, and an evaporative demand
+    /// scaled by the vapour pressure deficit.
+    ///
+    /// PET: Hargreaves-Samani (FAO-56 eq. 52) on the inside temperatures, then
+    /// scaled by the ratio of the inside deficit `e°(T)(1 - RH)` to the deficit
+    /// Hargreaves implicitly assumes, `e°(T) - e°(Tmin)` (dew point taken as
+    /// Tmin, FAO-56 eq. 48). A game simplification of FAO-56, declared as such.
+    pub fn apply(&self, w: Weather, ra_mj: f32) -> Weather {
+        let lo = self.heat_min_c.min(self.vent_max_c);
+        let hi = self.vent_max_c.max(lo + 1.0);
+        let mut tmin = w.tmin_c.clamp(lo, hi);
+        let mut tmax = w.tmax_c.clamp(lo, hi);
+        if tmax - tmin < 1.0 {
+            // A day keeps at least 1 degC of range, inside the set points.
+            let mid = (0.5 * (tmax + tmin)).clamp(lo + 0.5, hi - 0.5);
+            tmin = mid - 0.5;
+            tmax = mid + 0.5;
+        }
+        let temp = 0.5 * (tmin + tmax);
+        let dtr = tmax - tmin;
+        let es = sat_vapour_kpa(temp);
+        let implicit = (es - sat_vapour_kpa(tmin)).max(0.05);
+        let inside = es * (1.0 - self.rh.clamp(0.0, 0.98));
+        let pet = hargreaves_pet_mm(temp, dtr, ra_mj) * (inside / implicit).clamp(0.05, 3.0);
+        Weather { temp_c: temp, tmin_c: tmin, tmax_c: tmax, precip_mm: 0.0, pet_mm: pet, wind_mean_ms: 0.0, gust_ms: 0.0, ..w }
+    }
+}
+
 /// Cooling of a cold spring and warming of a dry summer (degC; stylised,
 /// no source).
 const COLD_SPRING_C: f32 = 2.5;
