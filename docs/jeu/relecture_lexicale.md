@@ -197,3 +197,18 @@ Règle : des sons communs aux deux langues (voyelles a, i, o ; consonnes p, t, k
 - **Florak** : trop proche de *Floraku*, un jeu existant.
 - **Kultiva** : trop proche de *Cultiva*, un jeu en développement sur le même thème (des pots en terrasse).
 - **Hortik** : trop proche de *Hortiku*, une application de jardin, et de *Horticular*.
+
+## Nom du jeu : sur le modèle de *Bladesong* (demande du propriétaire, 2026-12-08)
+
+*Bladesong* (simulation de forge) assemble l'objet qu'on fabrique (*blade*, la lame) et un mot qui donne de la poésie au métier (*song*). Le même montage pour une plante qu'on croise et qu'on greffe :
+
+| Nom | Se dit | Les deux mots | Recherche rapide |
+|---|---|---|---|
+| **Bloomforge** | bloum-forj / BLOOM-forj | *bloom* = la floraison, et aussi la loupe de fer qui sort du bas fourneau ; *forge* s'écrit pareil en français. Le nom dit le lien avec la forge. | aucun jeu trouvé ; *Bloomcraft* (simulation, 2026) est proche |
+| **Graftsong** | graft-song | la greffe et le chant, le calque le plus direct | aucun jeu trouvé |
+| **Sapsong** | sap-song | la sève qui monte et le chant | aucun jeu trouvé |
+| **Chantepleure** | chant-pleur | vrai mot français : l'arrosoir ancien en terre cuite qu'on remplit par immersion et qui « chante » puis « pleure » en goutte à goutte, fait pour les semis. Même montage que *Bladesong* (un outil, un son), mais en français seulement. | aucun jeu trouvé (*Chantelise* existe, 2010) |
+
+Écarté : **Seedsong**, déjà pris par un prototype de puzzle musical sur itch.io.
+
+Recherches rapides sur les jeux, pas sur les marques déposées.
