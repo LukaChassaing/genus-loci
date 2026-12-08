@@ -99,6 +99,10 @@ pub struct ShapeMetrics {
     pub mean_limb_ratio: f32,
     /// Crown width (2 x mean sector radius) over height.
     pub crown_width_to_height: f32,
+    /// Mean vertical component (-1 hanging .. 1 erect) of the direction of
+    /// the leafy shoot tips of the branches (order >= 1): the habit, weeping
+    /// or erect (laboratory habit axes).
+    pub tip_rise: f32,
 }
 
 /// A growing tree in its environment.
@@ -942,6 +946,11 @@ impl Simulation {
             max_limb_ratio,
             mean_limb_ratio,
             crown_width_to_height: 2.0 * self.crown_radius_m() / self.height_m().max(0.01),
+            tip_rise: {
+                let tips = self.shoots.nodes.iter().filter(|n| n.terminal && n.leafy && n.order >= 1);
+                let (sum, n) = tips.fold((0.0f32, 0u32), |(s, k), t| (s + t.dir.y, k + 1));
+                if n > 0 { sum / n as f32 } else { 0.0 }
+            },
         }
     }
 

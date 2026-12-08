@@ -12,6 +12,20 @@
 //! The axis → field mapping is data; the code only knows how to reach a few
 //! fields of [`Genome`] by path (no species-specific code).
 //!
+//! An axis may also carry `rel` fields: extra multiplicative fields, each
+//! with its own relative change per additive SD (the habit axes move angles
+//! in degrees and, with them, a few ratios).
+//! In additive and `rel` fields, the second number is a weight (the sign
+//! and the share of the shift taken by this field).
+//!
+//! **Distance to the species.** The engine only simulates a plant inside
+//! the bounds of its species (`|z| <= max_sigma` on every axis: draws,
+//! crosses and the expression are bounded there). A genome edit may go
+//! further, up to `edit_max_sigma`: such a plant is a **laboratory
+//! curiosity** (not viable in the game, it is not grown nor sown). The
+//! distance shown to the player is the axis farthest from the species
+//! mean, as a share of `max_sigma` (1 = the bound of the species).
+//!
 //! Axes are only ever **appended** to `data/heredity.ron`: the draws of an
 //! axis depend on its index, so an existing plant keeps its values.
 //!
@@ -61,6 +75,9 @@ pub struct HeredityAxis {
     /// Colour axis (the fields are colours).
     #[serde(default)]
     pub colour: Option<ColourShift>,
+    /// Extra multiplicative fields `(path, relative change per additive SD)`.
+    #[serde(default)]
+    pub rel: Vec<(String, f32)>,
 }
 
 /// A colour axis: `z > 0` moves the colour toward `plus`, `z < 0` toward
@@ -81,11 +98,19 @@ pub struct Heredity {
     /// (game value, see the data file).
     #[serde(default = "default_edit_step")]
     pub edit_step: f32,
+    /// Bound of an edit (additive SDs): beyond `max_sigma`, the plant is a
+    /// laboratory curiosity (game value, see the data file).
+    #[serde(default = "default_edit_max")]
+    pub edit_max_sigma: f32,
     pub axes: Vec<HeredityAxis>,
 }
 
 fn default_edit_step() -> f32 {
     1.0
+}
+
+fn default_edit_max() -> f32 {
+    3.0
 }
 
 /// Additive genetic values by axis id (missing axis = 0, the species mean).
@@ -109,7 +134,7 @@ impl Heredity {
                         colour_relevant(&probe, p)
                     } else {
                         // A multiplicative trait at zero (block unused by this species) is not heritable here.
-                        field_mut(&mut probe, p).is_some_and(|f| a.additive > 0.0 || *f != 0.0)
+                        field_shown(g, p) && field_mut(&mut probe, p).is_some_and(|f| a.additive > 0.0 || *f != 0.0)
                     }
                 })
             })
@@ -129,11 +154,26 @@ impl Heredity {
                 let s = sign * v;
                 if let Some(c) = &axis.colour {
                     shift_colour(&mut out, path, c, s);
-                } else if let Some(f) = field_mut(&mut out, path) {
-                    if axis.additive > 0.0 {
-                        *f += s * axis.additive;
-                    } else if *f != 0.0 {
-                        *f *= (1.0 + s * axis.cv_a).max(0.05);
+                } else if field_shown(g, path) {
+                    if let Some(f) = field_mut(&mut out, path) {
+                        if axis.additive > 0.0 {
+                            *f += s * axis.additive;
+                        } else if *f != 0.0 {
+                            *f *= (1.0 + s * axis.cv_a).max(0.05);
+                        }
+                        if let Some((lo, hi)) = field_bounds(path) {
+                            *f = f.clamp(lo, hi);
+                        }
+                    }
+                }
+            }
+            for (path, k) in &axis.rel {
+                if field_shown(g, path) {
+                    if let Some(f) = field_mut(&mut out, path) {
+                        *f *= (1.0 + k * v).max(0.05);
+                        if let Some((lo, hi)) = field_bounds(path) {
+                            *f = f.clamp(lo, hi);
+                        }
                     }
                 }
             }
@@ -183,9 +223,22 @@ impl Heredity {
         let mut out = z.clone();
         if self.axes.iter().any(|a| a.id == axis) {
             let v = out.get(axis).copied().unwrap_or(0.0) + sign.signum() * self.edit_step;
-            out.insert(axis.to_string(), self.bound(v));
+            out.insert(axis.to_string(), v.clamp(-self.edit_max_sigma.max(self.max_sigma), self.edit_max_sigma.max(self.max_sigma)));
         }
         out
+    }
+
+    /// Distance of these genetic values from the species, on the axes that
+    /// change this genome: the farthest axis, as a share of `max_sigma`
+    /// (0 = the species mean, 1 = the bound of the species).
+    pub fn distance(&self, g: &Genome, z: &Breeding) -> f32 {
+        self.axes_for(g).iter().map(|a| z.get(&a.id).copied().unwrap_or(0.0).abs()).fold(0.0, f32::max) / self.max_sigma
+    }
+
+    /// Beyond the bound of its species on at least one axis: a laboratory
+    /// curiosity (the engine does not simulate it, the game does not grow it).
+    pub fn is_curiosity(&self, g: &Genome, z: &Breeding) -> bool {
+        self.distance(g, z) > 1.0 + 1e-4
     }
 
     fn bound(&self, v: f32) -> f32 {
@@ -223,8 +276,43 @@ pub fn field_mut<'a>(g: &'a mut Genome, path: &str) -> Option<&'a mut f32> {
         "crop.stlevdrp" => &mut g.crop.as_mut()?.stlevdrp,
         "crop.harvest.rue_equiv_g_m2_day" => &mut g.crop.as_mut()?.harvest.rue_equiv_g_m2_day,
         "crop.fruits.mass_g" => &mut g.crop.as_mut()?.fruits.as_mut()?.mass_g,
+        "architecture.branching_angle_deg" => &mut g.architecture.branching_angle_deg,
+        "architecture.limb_setpoint_low_deg" => &mut g.architecture.limb_setpoint_low_deg,
+        "architecture.limb_setpoint_high_deg" => &mut g.architecture.limb_setpoint_high_deg,
+        "architecture.twig_setpoint_deg" => &mut g.architecture.twig_setpoint_deg,
+        "architecture.sag_max_droop_deg" => &mut g.architecture.sag_max_droop_deg,
+        "architecture.sag_coefficient" => &mut g.architecture.sag_coefficient,
+        "architecture.crown_spread_ratio" => &mut g.architecture.crown_spread_ratio,
+        "architecture.apical_dominance_young" => &mut g.architecture.apical_dominance_young,
+        "architecture.apical_dominance_mature" => &mut g.architecture.apical_dominance_mature,
+        "architecture.apical_dominance_branches" => &mut g.architecture.apical_dominance_branches,
+        "architecture.lateral_gravitropism" => &mut g.architecture.lateral_gravitropism,
+        "architecture.gravitropism" => &mut g.architecture.gravitropism,
+        "architecture.phototropism" => &mut g.architecture.phototropism,
+        "architecture.shoot_floor_y" => &mut g.architecture.shoot_floor_y,
         _ => return None,
     })
+}
+
+/// Bounds kept by an axis on a field it moves (angles stay angles, a
+/// dominance stays a share). Only applied to the fields an axis changed.
+fn field_bounds(path: &str) -> Option<(f32, f32)> {
+    Some(match path {
+        "architecture.branching_angle_deg" => (5.0, 85.0),
+        "architecture.limb_setpoint_low_deg" | "architecture.limb_setpoint_high_deg" | "architecture.twig_setpoint_deg" => (0.0, 170.0),
+        "architecture.sag_max_droop_deg" => (0.0, 90.0),
+        "architecture.shoot_floor_y" => (-0.95, -0.3),
+        "architecture.apical_dominance_young" | "architecture.apical_dominance_mature" | "architecture.apical_dominance_branches" => (0.05, 0.98),
+        _ => return None,
+    })
+}
+
+/// Does this field show on this genome? The crown architecture is a trait of
+/// woody plants (trees, shrubs, small fruits): the habit of an herb (meadow
+/// sage) is not offered.
+fn field_shown(g: &Genome, path: &str) -> bool {
+    use crate::genome::SpeciesCategory as C;
+    !path.starts_with("architecture.") || path == "architecture.max_shoot_length_m" || !matches!(g.category, C::Herb | C::Vegetable)
 }
 
 /// Does this colour field exist and show on this genome? The tree fruit
@@ -239,6 +327,8 @@ fn colour_relevant(g: &Genome, path: &str) -> bool {
         }
         // Beds: only fruit crops (tomato, squash…): the « fruit colour » of a lettuce means nothing.
         "produce.colour_ramp" => g.crop.as_ref().is_some_and(|c| c.fruits.is_some()) && !g.produce.colour_ramp.is_empty(),
+        // Flowers with a coloured corolla (apple, cherry, rose, sage), not catkins nor greenish flowers.
+        "reproduction.flower_color" => g.crop.is_none() && g.reproduction.showy_corolla,
         _ => false,
     }
 }
@@ -258,6 +348,18 @@ fn shift_colour(g: &mut Genome, path: &str, c: &ColourShift, s: f32) {
     let t = (s.abs() * c.per_sd).min(1.0);
     match path {
         "reproduction.fruit_color_ripe" => g.reproduction.fruit_color_ripe = mix(g.reproduction.fruit_color_ripe, target, t),
+        "reproduction.flower_color" => {
+            let c0 = g.reproduction.flower_color;
+            g.reproduction.flower_color = mix(c0, target, t);
+            // A second colour close to the first is part of the same corolla (the lower lip of a
+            // sage) and follows it; a distinct one (the yellow heart of a rose) stays.
+            if let Some(c2) = g.floral.flower_color_secondary.as_mut() {
+                let d2: f32 = (0..3).map(|k| (c2[k] - c0[k]) * (c2[k] - c0[k])).sum();
+                if d2 < 0.2 * 0.2 {
+                    *c2 = mix(*c2, target, t);
+                }
+            }
+        }
         "produce.colour_ramp" => {
             for (m, col) in g.produce.colour_ramp.iter_mut() {
                 *col = mix(*col, target, t * m.clamp(0.0, 1.0));

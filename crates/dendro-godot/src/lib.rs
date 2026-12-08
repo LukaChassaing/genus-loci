@@ -187,6 +187,13 @@ impl TreeSim {
         put("flowers", (g.reproduction.flower_density as f64).to_variant());
         put("fruit_set", (g.reproduction.fruit_set as f64).to_variant());
         put("shoot_m", (g.architecture.max_shoot_length_m as f64).to_variant());
+        // Habit (laboratory habit axes): branch insertion and set-point angles (deg from the
+        // vertical), crown spread ratio; flower colour of the corolla.
+        put("flower_colour", rgb(g.reproduction.flower_color));
+        put("branch_deg", (g.architecture.branching_angle_deg as f64).to_variant());
+        put("limb_deg", (0.5 * (g.architecture.limb_setpoint_low_deg + g.architecture.limb_setpoint_high_deg) as f64).to_variant());
+        put("twig_deg", (g.architecture.twig_setpoint_deg as f64).to_variant());
+        put("spread", (g.architecture.crown_spread_ratio as f64).to_variant());
         match &g.crop {
             Some(c) => {
                 put("fruit_colour", rgb(g.produce.colour_at(1.0)));
@@ -225,6 +232,20 @@ impl TreeSim {
     #[func]
     fn heredity_edit(&self, values: VarDictionary, axis: GString, sign: f64) -> VarDictionary {
         Self::breeding_dict(&dendro_core::Heredity::get().edit(&Self::breeding_of(&values), &axis.to_string(), sign as f32))
+    }
+    /// Distance of these genetic values from the species selected for the next reset:
+    /// `{distance (0 = the species mean, 1 = its bound), curiosite (bool: beyond the bound on
+    /// one axis at least, a laboratory curiosity)}`.
+    #[func]
+    fn heredity_distance(&self, values: VarDictionary) -> VarDictionary {
+        let reg = dendro_core::Genome::registry();
+        let g = &reg[self.backend.species_index().min(reg.len() - 1)];
+        let h = dendro_core::Heredity::get();
+        let b = Self::breeding_of(&values);
+        let mut d = VarDictionary::new();
+        d.set(&"distance".to_variant(), &(h.distance(g, &b) as f64).to_variant());
+        d.set(&"curiosite".to_variant(), &h.is_curiosity(g, &b).to_variant());
+        d
     }
     /// Bound of the genetic values (additive standard deviations).
     #[func]

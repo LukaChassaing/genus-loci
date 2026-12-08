@@ -1,10 +1,10 @@
 {
 	"_note": "L'arbre des gènes (docs/jeu/seed_master.md §6.14) : les rameaux des Traits, rangés par ce qu'on voit sur la plante, puis les Parentés et les Alliances. « axe » : un trait du moteur (data/heredity.ron), qu'on trouve puis qu'on ouvre ; sans « axe » : à venir (affiché, inactif). Aucun fait botanique n'est affirmé ici : les exemples de variétés réelles attendent leurs sources.",
 	"rameaux": [
-		{"nom": "Fleurs", "icone": "fleur", "traits": [{"axe": "floraison"}, {"nom": "Couleur des fleurs"}, {"nom": "Taille des bouquets"}]},
+		{"nom": "Fleurs", "icone": "fleur", "traits": [{"axe": "floraison"}, {"axe": "couleur_fleurs"}, {"nom": "Taille des bouquets"}]},
 		{"nom": "Fruits", "icone": "fruit", "traits": [{"axe": "fruits"}, {"axe": "couleur_fruits"}, {"nom": "Saveur"}]},
 		{"nom": "Feuilles", "icone": "planter", "traits": [{"nom": "Forme des feuilles"}, {"nom": "Couleurs d'automne"}, {"nom": "Feuillage pourpre"}, {"nom": "Feuilles gardées l'hiver"}]},
-		{"nom": "Silhouette", "icone": "vigueur", "traits": [{"axe": "vigueur"}, {"nom": "Port pleureur"}, {"nom": "Port colonnaire"}]},
+		{"nom": "Silhouette", "icone": "vigueur", "traits": [{"axe": "vigueur"}, {"axe": "pleureur"}, {"axe": "colonnaire"}]},
 		{"nom": "Écorce", "icone": "tailler", "traits": [{"nom": "Couleur de l'écorce"}, {"nom": "Rameaux colorés"}, {"nom": "Épines"}]},
 		{"nom": "Rythme", "icone": "semaine", "traits": [{"axe": "precocite"}, {"axe": "recolte"}, {"nom": "Besoin de froid l'hiver"}]},
 		{"nom": "Résistances", "icone": "gel", "traits": [{"axe": "froid"}, {"axe": "secheresse"}]}

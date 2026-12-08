@@ -167,6 +167,7 @@
         fruit_cluster_cm: 5.0,
         // Blanc rosé ou blanc [if_flower_colour].
         flower_color: (0.98, 0.92, 0.92),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.55,
         flower_frost_c: -2.5,
         // Calibration : maturité en automne ; persistance estimée.

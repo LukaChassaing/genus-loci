@@ -207,6 +207,7 @@
         // cultivated varieties.
         fruit_cluster_cm: 2.5,
         flower_color: (0.98, 0.97, 0.94),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.3,
         // Full bloom: 10 % killed at -2.2 degC, 90 % at -5.0 degC
         // [nmsu_plum_full_bloom_10] [nmsu_plum_full_bloom_90]; first bloom -2.8 / -5.0, tight cluster

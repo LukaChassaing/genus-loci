@@ -81,8 +81,11 @@ fn an_edit_moves_one_axis() {
     let e = h.edit(&a, "precocite", 1.0);
     assert!((e["precocite"] - (0.4 + h.edit_step)).abs() < 1e-6);
     assert_eq!(e["fruits"], -0.6);
-    let top = h.edit(&z(&[("precocite", h.max_sigma - 0.2)]), "precocite", 1.0);
-    assert_eq!(top["precocite"], h.max_sigma);
+    // An edit may pass the bound of the species (a laboratory curiosity), up to edit_max_sigma.
+    let past = h.edit(&z(&[("precocite", h.max_sigma - 0.2)]), "precocite", 1.0);
+    assert!((past["precocite"] - (h.max_sigma + 0.8)).abs() < 1e-6);
+    let top = h.edit(&z(&[("precocite", h.edit_max_sigma - 0.2)]), "precocite", 1.0);
+    assert_eq!(top["precocite"], h.edit_max_sigma);
     assert_eq!(h.edit(&a, "nope", 1.0), a);
 }
 
@@ -206,4 +209,92 @@ fn early_harvest_ripens_sooner() {
     let e = h.express(&g, &z(&[("recolte", 1.5)]));
     assert!(e.reproduction.fruit_ripening_days < g.reproduction.fruit_ripening_days);
     assert_eq!(e.reproduction.bloom_gdd, g.reproduction.bloom_gdd);
+}
+
+fn sp(id: &str) -> Genome {
+    Genome::registry()[Genome::index_of(id).unwrap()].clone()
+}
+
+fn has(h: &Heredity, g: &Genome, axis: &str) -> bool {
+    h.axes_for(g).iter().any(|a| a.id == axis)
+}
+
+/// Flower colour: only flowers with a coloured corolla (not catkins); pinker
+/// one way, whiter the other; a sage's lower lip follows, a rose's heart stays.
+#[test]
+fn flower_colour_only_on_showy_corollas() {
+    let h = Heredity::get();
+    for id in ["malus_domestica", "prunus_avium", "rosa_canina", "salvia_officinalis"] {
+        assert!(has(h, &sp(id), "couleur_fleurs"), "{id}");
+    }
+    for id in ["quercus_robur", "corylus_avellana", "betula_pendula", "pinus_sylvestris", "solanum_lycopersicum"] {
+        assert!(!has(h, &sp(id), "couleur_fleurs"), "{id}");
+    }
+    let g = sp("malus_domestica");
+    let pink = h.express(&g, &z(&[("couleur_fleurs", 3.0)])).reproduction.flower_color;
+    let white = h.express(&g, &z(&[("couleur_fleurs", -3.0)])).reproduction.flower_color;
+    assert!(pink[1] < g.reproduction.flower_color[1] - 0.2, "{pink:?}");
+    assert!(white[1] > g.reproduction.flower_color[1], "{white:?}");
+    let s = sp("salvia_officinalis");
+    let e = h.express(&s, &z(&[("couleur_fleurs", 2.0)]));
+    assert_ne!(e.floral.flower_color_secondary, s.floral.flower_color_secondary);
+    let r = sp("rosa_canina");
+    let e = h.express(&r, &z(&[("couleur_fleurs", 2.0)]));
+    assert_eq!(e.floral.flower_color_secondary, r.floral.flower_color_secondary);
+    // The fruits keep their colour.
+    assert_eq!(e.reproduction.fruit_color_ripe, r.reproduction.fruit_color_ripe);
+}
+
+/// The habit axes are offered to woody plants, not to herbs nor beds.
+#[test]
+fn habit_only_on_woody_plants() {
+    let h = Heredity::get();
+    for id in ["malus_domestica", "prunus_avium", "picea_abies", "rosa_canina"] {
+        assert!(has(h, &sp(id), "pleureur") && has(h, &sp(id), "colonnaire"), "{id}");
+    }
+    for id in ["salvia_pratensis", "solanum_lycopersicum", "lactuca_sativa"] {
+        assert!(!has(h, &sp(id), "pleureur") && !has(h, &sp(id), "colonnaire"), "{id}");
+    }
+}
+
+/// The habit shows on the grown tree: weeping tips hang lower, a columnar
+/// crown is narrower and its tips more erect (12 years, same seed).
+#[test]
+fn habit_shows_on_the_grown_tree() {
+    let h = Heredity::get();
+    let g = sp("malus_domestica");
+    let grow = |b: Breeding| {
+        let mut s = Simulation::new(h.express(&g, &b), 7);
+        s.advance_years(12);
+        s.shape_metrics()
+    };
+    let base = grow(Breeding::new());
+    let weep = grow(z(&[("pleureur", 3.0)]));
+    let col = grow(z(&[("colonnaire", 3.0)]));
+    assert!(weep.tip_rise < base.tip_rise - 0.2, "weeping {} vs {}", weep.tip_rise, base.tip_rise);
+    assert!(col.crown_width_to_height < base.crown_width_to_height * 0.95, "columnar {} vs {}", col.crown_width_to_height, base.crown_width_to_height);
+    assert!(col.tip_rise > base.tip_rise + 0.1, "columnar tips {} vs {}", col.tip_rise, base.tip_rise);
+}
+
+/// Distance to the species: draws and crosses stay viable (inside the bound);
+/// a plant at the bound on one trait (the goal of recurrent selection) too;
+/// only an edit past the bound makes a laboratory curiosity.
+#[test]
+fn distance_to_the_species() {
+    let h = Heredity::get();
+    let g = sp("malus_domestica");
+    for seed in 0..10_000u64 {
+        let b = h.sample(seed, 1);
+        assert!(!h.is_curiosity(&g, &b), "seed {seed}");
+        let kid = h.offspring(&h.midparent(&b, &h.sample(seed + 77_777, 1)), seed, 1);
+        assert!(!h.is_curiosity(&g, &kid));
+    }
+    let top = z(&[("fruits", h.max_sigma)]);
+    assert!((h.distance(&g, &top) - 1.0).abs() < 1e-6);
+    assert!(!h.is_curiosity(&g, &top));
+    let past = h.edit(&top, "fruits", 1.0);
+    assert!(h.is_curiosity(&g, &past));
+    // The engine does not simulate beyond the bound: the expression is the bound's.
+    assert_eq!(h.express(&g, &past), h.express(&g, &top));
+    assert_eq!(h.distance(&g, &Breeding::new()), 0.0);
 }

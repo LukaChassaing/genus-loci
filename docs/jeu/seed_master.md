@@ -474,6 +474,33 @@ Ils viennent de **réussites observées**, chacune comptée une seule fois et lu
 - Tests : `crates/dendro-core/tests/heredity.rs` (13 tests : rang des premiers axes, décalage exact des seuils de gel, sécheresse bornée, couleur du fruit mûr seulement, couleur limitée aux plantes à fruits, date de récolte) ; auto-test de l'atelier (traits ouverts au départ, points, une réussite ne compte qu'une fois, trouvaille, ouverture contre des points, modification d'un trait ouvert avec l'aperçu du moteur, relecture de la sauvegarde, fenêtre de l'arbre).
 - **Pas encore** : la planche peinte en cladogramme (la fenêtre est un panneau sur la planche floutée), l'indicateur de distance à l'espèce, le catalogue des variétés réelles, les traits « à venir », les Parentés et les Alliances.
 
+#### Étape 2, codée (2026-12-08)
+
+- **Trois traits à intensité visible** (ajoutés en fin de `data/heredity.ron`) :
+  - **Couleur des fleurs** : les pétales vont vers le rose vif ou vers le blanc. Seulement les plantes à corolle colorée visible : un nouveau trait du génome, `reproduction.showy_corolla` (pommier, cerisier, prunier, poirier, rosiers, ronces, fraisier, myrtilles, sauges), pas les chatons (noisetier, chêne) ni les petites fleurs verdâtres (vigne, groseilliers). La seconde couleur suit quand elle fait partie de la même corolle (la lèvre d'une sauge), pas quand elle est distincte (le cœur jaune d'une rose).
+  - **Port pleureur** : les rameaux et les charpentières visent un angle plus bas, ploient davantage, se redressent plus tard en bord de couronne, et la flèche s'arque. Pour que les pousses puissent pendre, le plancher de direction des pousses (−0,3, « ne pas pousser dans le sol ») devient un trait du génome, `architecture.shoot_floor_y`, abaissé par ce port loin du sol.
+  - **Port colonnaire** : branches insérées plus serrées et plus dressées, couronne plus étroite, axe principal plus dominant.
+  - Ces deux ports ne concernent que les plantes ligneuses (pas les herbacées ni les planches). Une troisième sorte de champ s'ajoute aux axes, `rel` (des rapports multiplicatifs à côté d'angles en degrés). Les valeurs sont des réglages de jeu **[à sourcer]**.
+  - Mesuré sur des arbres simulés 12 à 15 ans (`examples/habit_probe.rs`, test `habit_shows_on_the_grown_tree`) :
+    - colonnaire à +3 : le merisier passe de 0,51 à 0,29 de largeur/hauteur ;
+    - pleureur à +3 : les pointes des rameaux passent de montantes (+0,30 à +0,46) à l'horizontale ou un peu en dessous (−0,16 à −0,19) ;
+    - sur le pommier, la flèche s'arque en parasol.
+  - Limite : un pleureur reste moins spectaculaire qu'un cerisier pleureur greffé en tête, à reprendre si besoin.
+- **La distance à l'espèce** (`Heredity::distance`) : la valeur génétique la plus éloignée de la moyenne, rapportée à la borne de l'espèce (`max_sigma`). Les tirages et les croisements restent dans la borne. Une plante à la borne sur un trait (le but de la sélection récurrente) reste **viable** (testé sur 10 000 tirages et descendants).
+- **Les curiosités de laboratoire** : seule une modification peut passer la borne, jusqu'à `edit_max_sigma` (5 écarts-types). La variété obtenue est alors une **curiosité de laboratoire** :
+  - elle entre dans la vitrine du labo (onglet Variétés, mention « Curiosité de laboratoire ») ;
+  - elle n'a pas de graines : on ne la sème pas, on ne la plante pas, elle ne concourt pas ;
+  - le moteur ne la simule pas au-delà de la borne : son expression reste celle de la borne.
+- **Sur la paillasse (onglet Modifier)** :
+  - une jauge « Distance à l'espèce » en deux zones, la variété puis la curiosité, avec « aujourd'hui → la variété visée » ;
+  - un avertissement **avant** la modification si la variété visée serait une curiosité ;
+  - les aperçus des nouveaux traits : des fleurs à la couleur du moteur, et une silhouette dont les branches suivent les angles du moteur.
+- Tests : 17 tests d'hérédité (4 nouveaux) ; auto-test de l'atelier (traits offerts, aperçus, plante à la borne viable, curiosité sans graines, jauge et avertissement, vitrine).
+- **Pas encore** :
+  - les épines (à dessiner) ;
+  - le catalogue des variétés réelles et l'herbier (étape 2 bis) ;
+  - les noms réels comme repères (« comme le cerisier pleureur du Japon ») attendent leurs sources.
+
 **[ouvert]** La liste exacte des traits par espèce et leurs bornes (avec sources) ; le calcul de la distance à l'espèce et son seuil ; le catalogue des variétés réelles (lesquelles, avec quelles sources) ; la saveur (comment la chiffrer, ce qu'elle change) ; les prix ; l'endroit où l'on trouve chaque trait.
 
 ---

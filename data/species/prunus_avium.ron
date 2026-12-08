@@ -324,6 +324,7 @@
         flower_cluster_cm: 6.0,
         fruit_cluster_cm: 4.0,
         flower_color: (0.97, 0.96, 0.92),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         // Self-incompatible, insect-pollinated: a third of the umbels set
         // fruit in a good year.
         fruit_set: 0.35,

@@ -150,6 +150,7 @@
         flower_cluster_cm: 12.0,  // proxy
         fruit_cluster_cm: 5.0,  // proxy
         flower_color: (0.92, 0.70, 0.72),  // fleurs en grelot rosées (conception §7.1)
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.55,  // proxy
         flower_frost_c: -2.5,  // proxy
         fruit_ripening_days: 70.0,  // calib : baies de juillet-septembre [dewiki_fruit]

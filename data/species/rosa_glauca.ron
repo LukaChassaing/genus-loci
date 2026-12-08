@@ -167,6 +167,7 @@
         fruit_cluster_cm: 5.0,
         // Rose vif (especes.md) ; rouge violacé [pladias_flower_colour].
         flower_color: (0.9, 0.4, 0.6),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.55,
         flower_frost_c: -2.5,
         // Calibration : maturité en automne ; persistance estimée.

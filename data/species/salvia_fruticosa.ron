@@ -165,6 +165,7 @@
         fruit_cluster_cm: 1.5,
         // Bleu violet à rose (especes.md ; [dewiki_corolla]).
         flower_color: (0.74, 0.6, 0.86),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.7,
         flower_frost_c: -2.0,
         fruit_ripening_days: 40.0,

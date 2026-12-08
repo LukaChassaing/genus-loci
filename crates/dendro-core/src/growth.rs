@@ -1374,9 +1374,11 @@ impl ShootSystem {
         // sideways but never downward.
         let photo = Vec3::new(parent.grad.x, parent.grad.y.max(0.0), parent.grad.z);
         d = (d + wig + (target * grav + photo * a.phototropism) * bend).normalize_or(Vec3::Y);
-        // Don't grow into the ground.
-        if d.y < -0.3 {
-            d = Vec3::new(d.x, -0.3, d.z).normalize_or(Vec3::Y);
+        // Don't grow into the ground (a weeping habit lets shoots hang lower,
+        // away from the ground).
+        let floor = if a.shoot_floor_y < -0.3 && parent.end(1.0).y > 1.0 { a.shoot_floor_y } else { -0.3 };
+        if d.y < floor {
+            d = Vec3::new(d.x, floor, d.z).normalize_or(Vec3::Y);
         }
         // Stems that are not self-supporting (`habit.self_support < 1`, lot
         // F7): beyond the critical length the axis arches over, then runs

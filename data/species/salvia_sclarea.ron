@@ -159,6 +159,7 @@
         fruit_cluster_cm: 1.5,
         // Lèvre supérieure lilas, lèvre inférieure jaune blanchâtre [if_corolla].
         flower_color: (0.78, 0.66, 0.88),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.7,
         flower_frost_c: -2.0,
         fruit_ripening_days: 40.0,

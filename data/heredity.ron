@@ -26,6 +26,10 @@
 (
     max_sigma: 3.0,
     edit_step: 1.0,
+    // Une modification du génome peut aller au-delà de max_sigma, jusqu'à edit_max_sigma : la plante est alors une
+    // CURIOSITÉ DE LABORATOIRE (§6.14) : le moteur ne la simule pas (l'expression reste bornée à max_sigma), le jeu
+    // ne la sème ni ne la plante. Réglage de jeu [à sourcer].
+    edit_max_sigma: 5.0,
     axes: [
         (
             id: "precocite",
@@ -111,6 +115,54 @@
             fields: [("tolerances.drought", 1.0), ("crop.depletion_p", 1.0)],
             additive: 0.04,
             rameau: "Résistances", plus_fr: "supporte mieux la sécheresse", moins_fr: "craint davantage la sécheresse",
+        ),
+        // ---- Traits à intensité visible (arbre des gènes, étape 2, 2026-12-08) ----
+        // Dans la réalité, la couleur des fleurs et les ports pleureur ou colonnaire dépendent souvent d'un gène à
+        // effet fort (ex. le gène Co du pommier colonnaire) [à sourcer] ; le jeu les rend PROGRESSIFS (§6.14 :
+        // hérédité progressive, on recroise jusqu'à l'intensité voulue). Simplification assumée.
+        (
+            id: "couleur_fleurs",
+            label_fr: "Couleur des fleurs",
+            // Le rose, le rouge et le pourpre des pétales viennent des anthocyanes ; une fleur qui en manque est
+            // blanche [à sourcer]. Cibles et pas (per_sd) : réglages de jeu [à sourcer]. Seulement les plantes à
+            // corolle colorée visible (genome `showy_corolla`), pas les chatons.
+            cv_a: 0.0,
+            source: "anthocyanes des pétales [à sourcer] ; pas de couleur : réglage de jeu",
+            fields: [("reproduction.flower_color", 1.0)],
+            colour: Some((plus: (0.86, 0.24, 0.50), minus: (0.98, 0.97, 0.95), per_sd: 0.22)),
+            rameau: "Fleurs", plus_fr: "plus rose, vers le rose vif", moins_fr: "plus pâle, vers le blanc",
+        ),
+        (
+            id: "pleureur",
+            label_fr: "Port pleureur",
+            // Les rameaux visent un angle plus bas (consignes gravitropiques des charpentières et des rameaux,
+            // en degrés depuis la verticale), ploient davantage et se redressent plus tard en bord de couronne.
+            // 10° par écart-type additif, pondéré par champ ; rapports en `rel` : réglages de jeu [à sourcer].
+            cv_a: 0.0,
+            source: "réglage de jeu (angles des rameaux) [à sourcer]",
+            fields: [("architecture.twig_setpoint_deg", 2.5), ("architecture.limb_setpoint_low_deg", 1.0),
+                     ("architecture.limb_setpoint_high_deg", 1.0), ("architecture.sag_max_droop_deg", 1.5),
+                     // plancher de direction des pousses : -0,3 de base, -0,2 par écart-type (borné à -0,95)
+                     ("architecture.shoot_floor_y", -0.02)],
+            additive: 10.0,
+            rel: [("architecture.sag_coefficient", 0.25), ("architecture.crown_spread_ratio", 0.15),
+                  ("architecture.lateral_gravitropism", 0.30), ("architecture.phototropism", -0.25),
+                  ("architecture.gravitropism", -0.22)],
+            rameau: "Silhouette", plus_fr: "rameaux plus retombants", moins_fr: "rameaux plus dressés",
+        ),
+        (
+            id: "colonnaire",
+            label_fr: "Port colonnaire",
+            // Branches insérées plus serrées et plus dressées, couronne plus étroite, axe principal plus dominant.
+            // 6° par écart-type additif, pondéré par champ ; rapports en `rel` : réglages de jeu [à sourcer].
+            cv_a: 0.0,
+            source: "réglage de jeu (angles et étalement) [à sourcer]",
+            fields: [("architecture.branching_angle_deg", -1.0), ("architecture.limb_setpoint_low_deg", -1.5),
+                     ("architecture.limb_setpoint_high_deg", -1.5), ("architecture.twig_setpoint_deg", -1.0)],
+            additive: 6.0,
+            rel: [("architecture.crown_spread_ratio", -0.15), ("architecture.apical_dominance_young", 0.04),
+                  ("architecture.apical_dominance_mature", 0.04)],
+            rameau: "Silhouette", plus_fr: "plus étroit, plus élancé", moins_fr: "plus étalé",
         ),
     ],
 )

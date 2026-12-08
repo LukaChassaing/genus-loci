@@ -215,6 +215,7 @@
         // pear is not the large cultivated fruit.
         fruit_cluster_cm: 3.0,
         flower_color: (0.97, 0.96, 0.95),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.2,
         // Open flowers (full bloom): 10 % killed at -2.2 degC, 90 % at -4.4 degC
         // [psu_pear_full_bloom_10] [psu_pear_full_bloom_90] (commercial cultivar; the engine

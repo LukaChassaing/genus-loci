@@ -222,6 +222,7 @@
         flower_cluster_cm: 7.0,
         fruit_cluster_cm: 6.5,
         flower_color: (0.98, 0.90, 0.91),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         // 5 % of the flowers setting fruit gives a full crop (Wikipedia de,
         // trait sheet): a fifth of the clusters (estimated).
         fruit_set: 0.2,

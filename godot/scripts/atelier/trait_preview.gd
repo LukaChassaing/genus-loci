@@ -118,6 +118,18 @@ func _draw_one(d: Dictionary, box: Rect2, is_after: bool) -> void:
 				var yy: float = lerpf(bot, top, clampf((tv - lo) / (hi - lo), 0.0, 1.0))
 				draw_rect(Rect2(x - 3, yy, 6, bot - yy), Color(0.55, 0.75, 0.95))
 				draw_line(Vector2(x - 22, yy), Vector2(x + 22, yy), gold, 2.0)
+		"couleur_fleurs":
+			var fc: Color = d.get("flower_colour", Color(1, 1, 1))
+			for k: int in 3:
+				var p: Vector2 = c + Vector2((k - 1) * box.size.x * 0.3, (4 if k == 1 else -4))
+				var pr: float = minf(box.size.y * 0.16, 11.0)
+				for q: int in 5:
+					var ang: float = TAU * q / 5.0 - PI * 0.5
+					draw_circle(p + Vector2(cos(ang), sin(ang)) * pr, pr * 0.85, fc)
+					draw_arc(p + Vector2(cos(ang), sin(ang)) * pr, pr * 0.85, 0.0, TAU, 16, Color(0, 0, 0, 0.18), 1.0)
+				draw_circle(p, pr * 0.45, Color(0.95, 0.80, 0.35))
+		"pleureur", "colonnaire":
+			_draw_habit(d, box)
 		"secheresse":
 			var v: float = _f(d, "drought")
 			if bool(d.get("bed", false)):
@@ -129,6 +141,33 @@ func _draw_one(d: Dictionary, box: Rect2, is_after: bool) -> void:
 				var col3: Color = Color(0.45, 0.70, 0.95, 0.25 + 0.75 * fill)
 				draw_circle(p, 8.0, col3)
 				draw_colored_polygon(PackedVector2Array([p + Vector2(-7, -3), p + Vector2(7, -3), p + Vector2(0, -16)]), col3)
+
+
+## Une silhouette d'arbre : un tronc, des charpentières qui partent à l'angle de consigne du moteur (depuis la
+## verticale ; au-delà de 90°, elles retombent), leurs rameaux à l'angle des rameaux ; la largeur suit l'étalement.
+func _draw_habit(d: Dictionary, box: Rect2) -> void:
+	var wood: Color = Color(0.42, 0.30, 0.18)
+	var leaf: Color = Color(0.36, 0.55, 0.24, 0.85)
+	var base: Vector2 = Vector2(box.get_center().x, box.end.y - 2)
+	var top: Vector2 = Vector2(base.x, box.position.y + 4)
+	draw_line(base, top, wood, 3.0)
+	var limb: float = clampf(_f(d, "limb_deg"), 2.0, 175.0)
+	var twig: float = clampf(_f(d, "twig_deg"), 2.0, 175.0)
+	var spread: float = clampf(_f(d, "spread") / maxf(_f(before, "spread"), 0.05), 0.4, 1.6)
+	var reach: float = box.size.y * 0.32 * spread
+	for lvl: int in 4:
+		var y: float = lerpf(base.y - box.size.y * 0.35, top.y + 6, lvl / 3.0)
+		var l: float = reach * (1.0 - 0.18 * lvl)
+		for side: float in [-1.0, 1.0]:
+			var a: float = deg_to_rad(limb)
+			var p0: Vector2 = Vector2(base.x, y)
+			var p1: Vector2 = p0 + Vector2(side * sin(a), -cos(a)) * l
+			draw_line(p0, p1, wood, 2.0)
+			var b: float = deg_to_rad(twig)
+			var p2: Vector2 = p1 + Vector2(side * sin(b), -cos(b)) * l * 0.55
+			draw_line(p1, p2, wood, 1.5)
+			draw_circle(p2, 3.5, leaf)
+			draw_circle(p1, 3.0, leaf)
 
 
 static func _n(v: float, dec: int = 1) -> String:
@@ -163,6 +202,12 @@ static func caption(a: String, b: Dictionary, c: Dictionary) -> String:
 			if bed:
 				return "La plante meurt du gel à %s °C → %s °C" % [_n(f.call(b, "frost_c")), _n(f.call(c, "frost_c"))]
 			return "Les jeunes feuilles gèlent à %s °C → %s °C" % [_n(f.call(b, "frost_c")), _n(f.call(c, "frost_c"))]
+		"couleur_fleurs":
+			return "La couleur des pétales, aujourd'hui et dans la variété visée."
+		"pleureur":
+			return "Les rameaux visent %d° → %d° depuis la verticale (au-delà de 90°, ils retombent)" % [int(round(f.call(b, "twig_deg"))), int(round(f.call(c, "twig_deg")))]
+		"colonnaire":
+			return "Branches insérées à %d° → %d° du tronc ; couronne %s" % [int(round(f.call(b, "branch_deg"))), int(round(f.call(c, "branch_deg"))), pct.call("spread")]
 		"secheresse":
 			if bed:
 				return "Réserve d'eau épuisable sans souffrir : %d %% → %d %%" % [int(round(100.0 * f.call(b, "drought"))), int(round(100.0 * f.call(c, "drought")))]

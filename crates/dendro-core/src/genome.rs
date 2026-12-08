@@ -377,6 +377,16 @@ pub struct Architecture {
     /// around the axis (default), 1 = all in the plane.
     #[serde(default)]
     pub lateral_planarity: f32,
+    /// Lowest vertical component of a new shoot's direction (-1 straight
+    /// down .. 0 horizontal). -0.3 (default) keeps shoots from growing far
+    /// below the horizontal; a weeping habit lowers it so shoots hang
+    /// (laboratory habit axis). Close to the ground the default applies.
+    #[serde(default = "shoot_floor_default")]
+    pub shoot_floor_y: f32,
+}
+
+fn shoot_floor_default() -> f32 {
+    -0.3
 }
 
 fn afp_default() -> f32 {
@@ -882,6 +892,12 @@ pub struct ReproductionTraits {
     pub fruit_cluster_cm: f32,
     /// Petal colour (RGB 0..1).
     pub flower_color: [f32; 3],
+    /// The flowers show a coloured corolla (petals of an apple, a rose, a
+    /// sage), not catkins nor small greenish flowers: their colour is a
+    /// trait the gardener sees (laboratory flower colour axis). Default
+    /// false.
+    #[serde(default)]
+    pub showy_corolla: bool,
     /// Fraction of flower clusters that set fruit in a frost-free year.
     pub fruit_set: f32,
     /// Daily minimum (degC) that kills open flowers (late frost).
@@ -1031,6 +1047,7 @@ impl Default for ReproductionTraits {
             flower_cluster_cm: 5.0,
             fruit_cluster_cm: 3.0,
             flower_color: [0.65, 0.62, 0.30],
+            showy_corolla: false,
             fruit_set: 0.3,
             flower_frost_c: -2.5,
             fruit_ripening_days: 120.0,

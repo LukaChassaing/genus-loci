@@ -137,6 +137,21 @@ static func run(host: Node, check: Callable) -> void:
 	var copy2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	check.call("atelier: labo, variétés et études relues", copy2.varietes.size() == 3 and copy2.is_studied(ca) and (copy2.sims[int(kid["id"])] as TreeSim).get_height_m() == (s.sims[int(kid["id"])] as TreeSim).get_height_m())
 	check.call("atelier: gènes, l'arbre est relu", copy2.is_open("froid") and copy2.is_found("froid") and copy2.gene_points() == s.gene_points() and (copy2.genes["jalons"] as Dictionary).size() == (s.genes["jalons"] as Dictionary).size())
+	# Étape 2 (§6.14) : couleur des fleurs, ports pleureur et colonnaire ; la distance à l'espèce et les curiosités.
+	var pear_sp: String = String(s.plant(pear)["espece"])
+	var pax: Array = s.heredity_axes(pear_sp).map(func(a: Dictionary) -> String: return String(a["id"]))
+	check.call("atelier: gènes, couleur des fleurs et ports offerts à un arbre à fleurs", "couleur_fleurs" in pax and "pleureur" in pax and "colonnaire" in pax, str(pax))
+	var pink: Dictionary = s.trait_preview(pear_sp, {"couleur_fleurs": 3.0})
+	var base_c: Dictionary = s.trait_preview(pear_sp, {})
+	check.call("atelier: gènes, l'aperçu des fleurs rosit et le port retombe", (pink["flower_colour"] as Color).g < (base_c["flower_colour"] as Color).g - 0.2 and float(s.trait_preview(pear_sp, {"pleureur": 3.0})["twig_deg"]) > float(base_c["twig_deg"]) + 30.0)
+	(s.plant(pear)["z"] as Dictionary)["fruits"] = 2.9
+	check.call("atelier: gènes, une plante à la borne de l'espèce reste viable", not bool(s.distance(pear_sp, {"fruits": 3.0})["curiosite"]) and absf(float(s.distance(pear_sp, {"fruits": 3.0})["distance"]) - 1.0) < 1e-4)
+	s.used.clear()
+	s.credits = 50
+	var n_var: int = s.varietes.size()
+	var ed3: String = s.edit(pear, "fruits", 1.0)
+	var ev3: Dictionary = s.varietes[-1]
+	check.call("atelier: gènes, au-delà de la borne, une curiosité de laboratoire sans graines", ed3 == "" and s.varietes.size() == n_var + 1 and bool(ev3.get("curiosite", false)) and not s.stock.has("%s@%d" % [pear_sp, int(ev3["id"])]) and String(s.journal[-1]).contains("curiosité"), ed3)
 
 	# L'écran.
 	var tree_ref: SceneTree = host.get_tree()
@@ -197,6 +212,15 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_axis = "fruits"
 	scr._place_scene()
 	check.call("atelier: labo, onglet Modifier, l'aperçu et le bouton", scr.find_child("Labo_Apercu", true, false) is TraitPreview and scr.find_child("Labo_Axe_fruits", true, false) != null and scr.find_child("Labo_Modifier", true, false) != null and scr.find_child("Labo_Axe_secheresse", true, false) == null)
+	scr.lab_pick = pear
+	scr.lab_axis = "fruits"
+	scr.lab_sign = 1.0
+	scr._place_scene()
+	check.call("atelier: labo, la jauge de distance à l'espèce et l'avertissement de curiosité", scr.find_child("Labo_Distance", true, false) != null and scr.find_child("Labo_Curiosite", true, false) != null)
+	scr.lab_axis = "pleureur"
+	(s.genes["ouverts"] as Array).append("pleureur")
+	scr._place_scene()
+	check.call("atelier: labo, l'aperçu du port pleureur", scr.find_child("Labo_Apercu", true, false) is TraitPreview and (scr.find_child("Labo_Apercu", true, false) as TraitPreview).axis == "pleureur")
 	scr._show_genes()
 	await tree_ref.process_frame
 	check.call("atelier: l'arbre des gènes, ses rameaux, un trait ouvert et un trait à trouver", scr.modal.visible and scr.find_child("Genes_Traits", true, false) != null and scr.find_child("Gene_froid", true, false) != null and scr.find_child("Gene_secheresse", true, false) != null and scr.find_child("Genes_Reussites", true, false) != null)
@@ -204,6 +228,7 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_tab = "varietes"
 	scr._place_scene()
 	check.call("atelier: labo, onglet Variétés, une ligne par variété", (scr.find_child("Labo_Varietes", true, false) as Node).get_child_count() == s.varietes.size())
+	check.call("atelier: labo, la curiosité dans la vitrine du labo", scr.find_child("Labo_Vitrine_%d" % int(ev3["id"]), true, false) != null)
 	scr._on_poi("demandes")
 	await tree_ref.process_frame
 	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())

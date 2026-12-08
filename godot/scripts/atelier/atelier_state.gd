@@ -712,9 +712,14 @@ func edit(id: int, axis: String, sign: float) -> String:
 	var espece: String = String(p["espece"])
 	var vid: int = varietes.size() + 1
 	var nom: String = "%s %s n°%d" % [ContestEdition.common_name(espece), String(cfg.get("ville", "Clairsève")), vid]
-	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": z, "parents": [id], "j": day, "origine": "edition", "axe": axis, "sens": signf(sign)})
-	stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
-	journal.append("%s : modification du génome de %s (%s), la variété %s rejoint la grainothèque." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
+	var curious: bool = bool(distance(espece, z).get("curiosite", false))
+	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": z, "parents": [id], "j": day, "origine": "edition", "axe": axis, "sens": signf(sign), "curiosite": curious})
+	if curious:
+		# Au-delà de la borne de l'espèce : une curiosité de laboratoire, pour le plaisir ; pas de graines (§6.14).
+		journal.append("%s : modification du génome de %s (%s). Trop loin de l'espèce, %s est une curiosité de laboratoire : elle rejoint la vitrine du labo, sans graines." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
+	else:
+		stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
+		journal.append("%s : modification du génome de %s (%s), la variété %s rejoint la grainothèque." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
 	_award("premiere_edition", hero, nom)
 	for m: String in _take_gene_news():
 		journal.append(m)
@@ -861,6 +866,13 @@ func trait_label(axis: String) -> String:
 
 
 ## Ce que serait une plante de cette espèce avec ces valeurs génétiques (aperçu visuel du labo, lu dans le moteur).
+## Distance à l'espèce (§6.14) : {distance (0 = la moyenne de l'espèce, 1 = sa borne), curiosite (au-delà : une
+## curiosité de laboratoire, non viable dans le jeu)}, calculée par le moteur.
+func distance(espece: String, z: Dictionary) -> Dictionary:
+	_probe.set_species(species_index(espece))
+	return _probe.heredity_distance(z)
+
+
 func trait_preview(espece: String, z: Dictionary) -> Dictionary:
 	_probe.set_species(species_index(espece))
 	return _probe.heredity_preview(z)

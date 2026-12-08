@@ -12,7 +12,8 @@ extends Control
 ## Crochets de test : DENDRO_ATELIER_SHOT=<png> (capture ; DENDRO_ATELIER_BILAN=1 : après une semaine),
 ## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal> (y va après seize
 ## semaines ; « genes » : l'arbre des gènes, plantes étudiées), DENDRO_ATELIER_LABO=<onglet>, DENDRO_ATELIER_AXE=<trait>
-## (onglet Modifier, trait choisi, ouvert pour la capture), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
+## (onglet Modifier, trait choisi, ouvert pour la capture), DENDRO_ATELIER_Z=<trait>=<valeur> (valeur génétique de
+## la plante choisie), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
 
 const ART_HUB: String = "atelier/atelier_serres"
 const ART_STOCK: String = "atelier/grainotheque"
@@ -823,6 +824,34 @@ class GeneBar extends Control:
 		draw_circle(Vector2(_x(value), y), 6.0, UiStyle.ACCENT)
 
 
+## La distance à l'espèce (§6.14) : une jauge de 0 (la moyenne de l'espèce) à la borne de l'espèce (1), puis la zone
+## des curiosités de laboratoire. Point plein : aujourd'hui ; anneau : la variété visée.
+class DistanceGauge extends Control:
+	var now: float = 0.0
+	var after: float = NAN
+	const TOP: float = 5.0 / 3.0
+
+	func _init(n: float, a: float = NAN) -> void:
+		now = n
+		after = a
+		custom_minimum_size = Vector2(160, 18)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _x(v: float) -> float:
+		return size.x * clampf(v / TOP, 0.0, 1.0)
+
+	func _draw() -> void:
+		var y: float = size.y * 0.5
+		var edge: float = _x(1.0)
+		draw_rect(Rect2(0, y - 4, edge, 8), Color(0.45, 0.62, 0.30, 0.55))
+		draw_rect(Rect2(edge, y - 4, size.x - edge, 8), Color(0.62, 0.30, 0.62, 0.55))
+		draw_line(Vector2(edge, 0), Vector2(edge, size.y), Color(UiStyle.TEXT, 0.8), 1.5)
+		if not is_nan(after) and not is_equal_approx(after, now):
+			draw_line(Vector2(_x(now), y), Vector2(_x(after), y), UiStyle.ACCENT, 3.0)
+			draw_arc(Vector2(_x(after), y), 7.0, 0.0, TAU, 24, UiStyle.ACCENT, 2.5)
+		draw_circle(Vector2(_x(now), y), 6.0, UiStyle.ACCENT)
+
+
 ## Une valeur génétique en mots (z en écarts-types additifs de l'espèce).
 static func _gene_words(axis: String, v: float) -> String:
 	var more: Dictionary = {"precocite": "précoce", "vigueur": "vigoureuse", "fruits": "fructifère", "floraison": "florifère"}
@@ -845,6 +874,9 @@ const AXIS_HELP: Dictionary = {
 	"couleur_fruits": "La couleur du fruit mûr : vers le rouge pourpre, ou vers le jaune.",
 	"froid": "Les seuils de gel des feuilles et des fleurs (ou de la planche) descendent : la plante supporte un froid plus vif.",
 	"secheresse": "La plante supporte de puiser plus loin dans la réserve d'eau du sol avant de souffrir.",
+	"couleur_fleurs": "La couleur des pétales : vers le rose vif, ou vers le blanc. Seulement chez les plantes à vraies fleurs colorées, pas à chatons. Dans le jeu, le trait est progressif : on recroise pour l'intensifier.",
+	"pleureur": "Les rameaux visent plus bas, ploient davantage, la flèche s'arque : un port retombant. Dans le jeu, le trait est progressif : on recroise pour l'intensifier.",
+	"colonnaire": "Des branches plus serrées contre le tronc, plus dressées, une couronne étroite. Dans le jeu, le trait est progressif : on recroise pour l'intensifier.",
 }
 
 
@@ -1215,6 +1247,23 @@ func _lab_edit(v: VBoxContainer) -> void:
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	one.add_child(bar)
 	one.add_child(UiStyle.serif_label(_trait_words(ax, t), 13, UiStyle.TEXT_DIM, 400, true))
+	var dn: Dictionary = state.distance(espece, now)
+	var da: Dictionary = state.distance(espece, after)
+	one.add_child(UiStyle.serif_label("Distance à l'espèce", 13, UiStyle.TEXT_DIM))
+	var gauge: DistanceGauge = DistanceGauge.new(float(dn["distance"]), float(da["distance"]))
+	gauge.name = "Labo_Distance"
+	gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gauge.tooltip_text = "À gauche du trait, une variété de l'espèce : on la sème, on la plante, elle concourt. Au-delà, ce n'est plus vraiment l'espèce : une curiosité de laboratoire, qu'on garde dans la vitrine du labo, sans graines."
+	gauge.mouse_filter = Control.MOUSE_FILTER_PASS
+	one.add_child(gauge)
+	var curious: bool = bool(da["curiosite"]) and not is_equal_approx(t, cur)
+	var dl: Label = UiStyle.serif_label("%d %% → %d %%%s" % [int(round(100.0 * float(dn["distance"]))), int(round(100.0 * float(da["distance"]))), " · curiosité" if curious else ""], 13, Color(0.82, 0.58, 0.90) if curious else UiStyle.TEXT_DIM, 400, true)
+	if curious:
+		# Avant la modification : la variété visée serait trop loin de l'espèce (§6.14).
+		dl.name = "Labo_Curiosite"
+		dl.tooltip_text = "Trop loin de l'espèce : ce sera une curiosité de laboratoire. Elle rejoindra la vitrine du labo, pour le plaisir, mais sans graines : on ne la sème pas, on ne la plante pas."
+		dl.mouse_filter = Control.MOUSE_FILTER_PASS
+	one.add_child(dl)
 	right.add_child(one)
 	var price: int = int(state.cfg.get("prix_modification", 10))
 	var why: String = state.edit_problem(lab_pick)
@@ -1228,7 +1277,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	cost_row.add_child(AtelierIcons.value("credits", "%d" % price, 15)[0])
 	right.add_child(cost_row)
 	cost_row.add_child(_lab_button("Modifier le génome", "temperature", "Labo_Modifier", why != "",
-		"Coûte %d unités de temps et %d crédits ; donne %d sachets" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))], func() -> void:
+		("Coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Coûte %d unités de temps et %d crédits ; donne %d sachets" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]), func() -> void:
 			var err: String = state.edit(lab_pick, lab_axis, lab_sign)
 			if err == "":
 				lab_tab = "varietes"
@@ -1271,6 +1320,18 @@ func _lab_varieties(v: VBoxContainer) -> void:
 		var t: Label = UiStyle.serif_label(String(x["nom"]), 18, UiStyle.ACCENT)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(t)
+		if bool(x.get("curiosite", false)):
+			var cl: Label = UiStyle.caps_label("Curiosité de laboratoire", 12, Color(0.78, 0.55, 0.85))
+			cl.name = "Labo_Vitrine_%d" % int(x["id"])
+			cl.tooltip_text = "Trop loin de l'espèce pour vivre au jardin : on l'admire dans la vitrine du labo. Pas de graines."
+			cl.mouse_filter = Control.MOUSE_FILTER_PASS
+			head.add_child(cl)
+			box.add_child(head)
+			box.add_child(_lab_label("%s · le %s" % [state.variety_origin(x), state.date_text(int(x["j"]))], 13, UiStyle.TEXT_DIM, true))
+			box.add_child(_gene_grid(String(x["espece"]), x["z"], true, {}, 0.0))
+			box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+			list.add_child(box)
+			continue
 		head.add_child(AtelierIcons.value("semer", "%d sachet%s" % [int(state.stock.get(key, 0)), "s" if int(state.stock.get(key, 0)) > 1 else ""], 14)[0])
 		var zone: String = _zone_for(key)
 		var go_b: Button = UiStyle.button("Aller semer", 14, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1841,6 +1902,10 @@ func _shot(path: String) -> void:
 					lab_axis = OS.get_environment("DENDRO_ATELIER_AXE")
 					if not state.is_open(lab_axis):
 						(state.genes["ouverts"] as Array).append(lab_axis)
+				# DENDRO_ATELIER_Z=<trait>=<valeur> : la valeur génétique de la plante choisie (capture de la jauge).
+				var zset: PackedStringArray = OS.get_environment("DENDRO_ATELIER_Z").split("=")
+				if zset.size() == 2:
+					(state.plant(lab_pick)["z"] as Dictionary)[zset[0]] = float(zset[1])
 				if lab_tab == "varietes":
 					state.cross(lab_a, lab_b)
 					state.used.clear()
