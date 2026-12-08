@@ -18,13 +18,25 @@ Trois années de concours dans la vallée d'Ambrelune : Clairsève, petite ville
 |---|---|---|
 | **Line** | la cadette, vive et impatiente | potager, fleurs, plantes ; cycles courts |
 | **Carl** | l'aîné, chaleureux et patient | arbres, fruitiers ; cycles longs |
-| **Jo Peyrac** | la maire de Clairsève, enthousiaste et un peu brouillonne | elle a inscrit la ville ; elle tient le budget (choix de l'acte II) |
-| **Odile Ferrand** | l'ancienne grainetière, mémoire des variétés anciennes | voie du Conservatoire (acte II) ; les trouvailles dans les vieux arbres |
-| **Bastien Roux** | l'apiculteur qui dirige la coopérative maraîchère | voie de la Coopérative (acte II) ; les ruches, le marché |
-| **Iris Delorme** | la directrice du Jardin des Hespérides, savante et malicieuse | le grand laboratoire (acte III) ; les curiosités, les Parentés |
-| **Albane et Victor Sorel** | les champions de Concordia, jumeaux crâneurs mais fair-play | les rivaux ; Albane pour les fleurs et le potager, Victor pour le verger |
-| **Hugo Valbrune** | le jardinier en chef de Concordia, maître du style symétrique | il parle peu ; il a gagné vingt ans de suite |
-| **Hortense Laborde** | la présidente du jury de la vallée | elle annonce les thèmes de l'année et les verdicts |
+| **Paule Itique** | la maire de Clairsève, enthousiaste et un peu brouillonne | elle a inscrit la ville ; elle tient le budget (choix de l'acte II) |
+| **Germaine Ation** | l'ancienne grainetière, mémoire des variétés anciennes | voie du Conservatoire (acte II) ; les trouvailles dans les vieux arbres |
+| **Abel Yeille** | l'apiculteur qui dirige la coopérative maraîchère | voie de la Coopérative (acte II) ; les ruches, le marché |
+| **Jeanne Étique** | la directrice du Jardin des Hespérides, savante et malicieuse | le grand laboratoire (acte III) ; les curiosités, les Parentés |
+| **Rose et Narcisse Haute-Tige** | les champions de Concordia, jumeaux crâneurs mais fair-play | les rivaux ; Rose pour les fleurs et le potager, Narcisse pour le verger |
+| **Simon Métrie** | le jardinier en chef de Concordia, maître du style symétrique | il parle peu ; il a gagné vingt ans de suite |
+| **Ève Aluation** | la présidente du jury de la vallée | elle annonce les thèmes de l'année et les verdicts |
+
+**Des noms qui jouent sur les mots** (demande du propriétaire, « comme fait Ankama dans *Dofus* ») : chaque nom se lit comme un mot lié au rôle. Line et Carl restent tels quels (Linné, §1 de `seed_master.md`).
+
+| Nom | Se lit | Pourquoi | Variantes en réserve |
+|---|---|---|---|
+| Paule Itique | politique | la maire | Annie Mation (animation) |
+| Germaine Ation | germination | la grainetière des variétés anciennes | Mémé Moire (mémoire) |
+| Abel Yeille | abeille | l'apiculteur de la coopérative | Paul Len (pollen) |
+| Jeanne Étique | génétique | la directrice du grand laboratoire | Gene Ethic |
+| Narcisse et Rose Haute-Tige | narcissique ; une « haute tige » (un arbre à grand tronc, et un air de grand monde) | les jumeaux crâneurs de Concordia | — |
+| Simon Métrie | symétrie | le jardinier en chef de Concordia, maître du style symétrique | — |
+| Ève Aluation | évaluation | la présidente du jury | Judith Hérie (?) |
 
 Ton (§1 de `seed_master.md`) : léger, lumineux, une rivalité sportive. Personne n'est méchant. Concordia n'est pas un ennemi : c'est la barre à franchir.
 
@@ -88,10 +100,10 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 ### Prologue · « Le Semeur » (15 min)
 
-- Jo Peyrac annonce que Clairsève est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
+- Paule Itique annonce que Clairsève est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
 - **Ce qu'on apprend** : la semaine, le temps de Line et Carl, semer une tomate, tailler un merisier, projeter au simulateur.
 - Premier passage par la carte de Clairsève : l'Atelier, les Jardins de Line, le Domaine de Carl, la Grainothèque.
-- **Fin** : Albane et Victor Sorel passent « voir les petits nouveaux ». Ils sont moqueurs, mais polis.
+- **Fin** : Rose et Narcisse Haute-Tige passent « voir les petits nouveaux ». Ils sont moqueurs, mais polis.
 
 ### Acte I · « La paillasse » (laboratoire 1 : Étudier, Croiser)
 
@@ -101,12 +113,12 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 - **Les concours** :
   - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Concordia ;
   - l'**Édition d'été aux Prés de la Fête** (sauges, tomates, floraison du verger : la tranche jouable actuelle). Elle est réglée pour qu'on la perde au total la première fois, avec une médaille possible : prix du public ou jeune arbre.
-- **Le choix A · « La main tendue d'Albane ».** Après le verdict, Albane propose un échange : des graines d'une lignée de Concordia, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
+- **Le choix A · « La main tendue d'Rose ».** Après le verdict, Rose propose un échange : des graines d'une lignée de Concordia, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
   - **Accepter** : une lignée forte, très marquée sur un trait (valeur génétique haute), entre dans la grainothèque. Concordia reçoit les prévisions : elle sera **plus forte** à l'acte III, mais **amie**.
   - **Refuser poliment** : rien n'entre. Concordia, piquée, **achète son propre simulateur** : à l'acte III, ses choix seront meilleurs, mais sans audace.
 - **La fin d'acte · le choix B · « Qui nous ouvre sa porte ? ».** Deux lettres arrivent le même jour.
-  - **La Coopérative** (Bastien Roux) prête sa station, au milieu des ruchers. Voie **utile et nourricière** : potager, rendement, pollinisation.
-  - **Le Conservatoire** (Odile Ferrand) ouvre la vieille réserve de graines. Voie **de la mémoire et de la beauté** : variétés anciennes, vieux arbres, couleurs.
+  - **La Coopérative** (Abel Yeille) prête sa station, au milieu des ruchers. Voie **utile et nourricière** : potager, rendement, pollinisation.
+  - **Le Conservatoire** (Germaine Ation) ouvre la vieille réserve de graines. Voie **de la mémoire et de la beauté** : variétés anciennes, vieux arbres, couleurs.
   - Une seule porte s'ouvre : c'est la grande bifurcation de la partie, et la raison d'en refaire une.
 
 ### Acte II · « La station » (laboratoire 2 : + Modifier, à petits pas)
@@ -114,26 +126,26 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 - **Le labo** : la station choisie. Modifier arrive, à **un demi-cran** par modification, **sans jamais quitter l'espèce** (±2 écarts-types), **une fois par semaine** (§6.15).
 - **Voie A · la Coopérative**
   - Carnet : modifier une lignée de tomates ; nourrir le Marché (récoltes) ; ouvrir l'Alliance **Pollinisation** (les ruches augmentent la nouaison du verger) ; accomplir trois demandes.
-  - Bastien enseigne : « une plante, c'est d'abord ce qu'elle donne ».
+  - Abel enseigne : « une plante, c'est d'abord ce qu'elle donne ».
 - **Voie B · le Conservatoire**
   - Carnet : retrouver trois traits sur les vieux arbres du Parc (trouvailles) ; faire revivre une variété ancienne ; ouvrir la Parenté **Rosiers** ; accomplir trois demandes.
-  - Odile enseigne : « une variété, c'est une histoire qu'on garde ».
+  - Germaine enseigne : « une variété, c'est une histoire qu'on garde ».
 - **Commun aux deux voies** :
   - l'**hiver rude**, puis un **gel tardif** au printemps de l'an 2. Le simulateur l'annonce sous plusieurs météos ; la résistance au froid prend tout son sens ;
-  - le **choix C · « Le budget de Jo »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
+  - le **choix C · « Le budget de Paule »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
 - **Les concours** :
   - l'**Édition d'automne à Sablerive** : la sécheresse ; grosse courge, fruits d'automne, graines gardées ;
   - l'**Édition de printemps à Hautvergier** : le gel tardif ; floraison, jeunes plants, meilleure greffe. Clairsève peut y battre Concordia dans plusieurs catégories.
-- **La fin d'acte** : Iris Delorme, qui a suivi Clairsève, l'invite au Jardin des Hespérides.
+- **La fin d'acte** : Jeanne Étique, qui a suivi Clairsève, l'invite au Jardin des Hespérides.
 
 ### Acte III · « Les Hespérides » (laboratoire 3 : tout)
 
 - **Le labo** : le grand laboratoire. Modifier d'**un cran**, jusqu'à la borne de l'espèce et **au-delà** : les curiosités de laboratoire (§6.14). Deux modifications par semaine. Les Parentés et les Alliances, quand elles seront codées.
-- **Le thème de l'année** : Hortense Laborde le tire au début de l'acte. Il **change à chaque partie** : « le bleu », « le plus petit fruit », « le premier fruit mûr de la vallée », « une fleur qui n'existait pas »…
+- **Le thème de l'année** : Ève Aluation le tire au début de l'acte. Il **change à chaque partie** : « le bleu », « le plus petit fruit », « le premier fruit mûr de la vallée », « une fleur qui n'existait pas »…
 - **Selon le choix A** :
-  - **amitié** : Albane et Victor viennent aux Hespérides. On prépare ensemble un thème commun, et la Finale devient un duel d'inventivité ;
+  - **amitié** : Rose et Narcisse viennent aux Hespérides. On prépare ensemble un thème commun, et la Finale devient un duel d'inventivité ;
   - **froid** : Concordia arrive avec son simulateur. Ses prévisions valent les nôtres ; ce qui lui manque, c'est l'audace, et l'originalité compte double.
-- **Le choix D · « Fidèle ou audacieux ».** Iris montre la vitrine des curiosités et demande : « Que voulez-vous présenter à la vallée ? »
+- **Le choix D · « Fidèle ou audacieux ».** Jeanne montre la vitrine des curiosités et demande : « Que voulez-vous présenter à la vallée ? »
   - **Fidèle au vivant** : on vise les variétés réelles (l'herbier des variétés, « votre création existe déjà »). Le jury récompense la justesse ; une fin possible : le Conservatoire de la vallée.
   - **Audace** : on présente une variété nouvelle, au plus près de la borne de l'espèce. Le prix d'originalité compte plus, et le risque aussi.
 - **Les concours** : l'**Édition d'été de l'an 2** (préparation), puis la **Grande Finale à Concordia** (été de l'an 3) : toutes les catégories, sur le terrain de la championne.
@@ -145,7 +157,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 | Fin | Condition | Ce qu'on voit |
 |---|---|---|
-| **Le Grand Prix** | Clairsève devant Concordia au total | la fête sur les toits de Clairsève ; Valbrune serre la main de Line et Carl |
+| **Le Grand Prix** | Clairsève devant Concordia au total | la fête sur les toits de Clairsève ; Simon Métrie serre la main de Line et Carl |
 | **Les deux villes** | choix A « accepter », et un écart serré (moins de 5 %) | jumelage de Clairsève et Concordia ; la vallée crée un prix commun |
 | **Le Conservatoire de la vallée** | voie B, choix D « fidèle », et 8 variétés réelles dans l'herbier | Clairsève devient la gardienne des semences de la vallée |
 | **Le Prix du public** | perdre au total, gagner le prix du public | une défaite heureuse : « l'an prochain » |
@@ -161,8 +173,8 @@ Après la Finale, le jeu continue, **une édition par saison, sans fin**. La bou
 
 **Rejouer.** Une nouvelle partie offre :
 - l'autre voie de l'acte II (Coopérative ou Conservatoire) ;
-- l'autre réponse à Albane, qui change l'acte III ;
-- l'autre budget de Jo, qui change le jeu ;
+- l'autre réponse à Rose, qui change l'acte III ;
+- l'autre budget de Paule, qui change le jeu ;
 - l'autre philosophie à l'acte III, qui change la fin ;
 - des météos tirées au hasard et un thème de l'année différent.
 
@@ -172,9 +184,9 @@ Une **Nouvelle saison+** garde l'herbier et les médailles et recommence le réc
 
 | Choix | Moment | Options | Effet de jeu | Effet de récit |
 |---|---|---|---|---|
-| A · La main tendue d'Albane | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Concordia plus forte à l'acte III | amitié et jumelage possible / Concordia achète un simulateur |
+| A · La main tendue d'Rose | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Concordia plus forte à l'acte III | amitié et jumelage possible / Concordia achète un simulateur |
 | B · Qui nous ouvre sa porte ? | fin de l'acte I | Coopérative / Conservatoire | le laboratoire 2, ses objectifs, la première Alliance ou Parenté | voie utile / voie de la mémoire ; deux lieux de la carte |
-| C · Le budget de Jo | hiver de l'acte II | nouvelle serre / verger communal | places en plus pour Line ou pour Carl | qui la ville met en avant |
+| C · Le budget de Paule | hiver de l'acte II | nouvelle serre / verger communal | places en plus pour Line ou pour Carl | qui la ville met en avant |
 | D · Fidèle ou audacieux | acte III, aux Hespérides | fidèle / audace | pondération du jury (justesse ou originalité) | fin du Conservatoire possible |
 
 Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcours suivi dans le journal.
@@ -202,6 +214,6 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
    - la station de la Coopérative, le Conservatoire, le Jardin des Hespérides ;
    - la Mairie, le Marché, le Parc des Vieux Arbres ;
    - les trois terrains de concours ;
-   - les portraits d'Odile, Bastien, Iris, Jo, Albane et Victor, Hugo et Hortense.
+   - les portraits de Germaine, Abel, Jeanne, Paule, Rose et Narcisse, Simon et Ève.
 
 **[ouvert]** Tout ce document attend la validation du propriétaire : noms, personnages, choix, fins, rythme.
