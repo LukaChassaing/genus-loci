@@ -501,6 +501,21 @@ Ils viennent de **réussites observées**, chacune comptée une seule fois et lu
   - le catalogue des variétés réelles et l'herbier (étape 2 bis) ;
   - les noms réels comme repères (« comme le cerisier pleureur du Japon ») attendent leurs sources.
 
+#### Revue UI/UX du labo (2026-12-08)
+
+Relue avec la joueuse occasionnelle en tête (captures des quatre onglets et de l'arbre). Corrigé :
+- **Croiser** : le bouton sortait de l'écran sous la barre du bas, poussé par la prévision. Le geste est maintenant au-dessus, toujours visible, et la prévision défile. Seuls les traits qui s'écartent de la moyenne sont listés. Un test le vérifie dans l'auto-test.
+- **Étudier** : une phrase « Ce qui la distingue : nettement plus compacte, un peu plus étalé… » en tête. Les traits ouverts d'abord, chacun avec l'icône de sa famille. Les traits pas encore ouverts viennent ensuite, grisés.
+- **Variétés** : la grille ne garde que les traits marqués, pour voir plusieurs variétés à la fois. Une curiosité de laboratoire montre la phrase « Ce qui la distingue ».
+- **Modifier** :
+  - « Valeur génétique » devient « Intensité du trait ».
+  - La jauge nomme le trait qui fixe la distance (« 76 % → 76 % · vigueur »).
+  - « N autres traits » devient un lien vers l'arbre des gènes.
+  - Le temps et les crédits ont une bulle d'aide.
+- **Libellés** :
+  - « Prendre la plante choisie » devient « Mettre ici : Merisier n°1 », grisé avec « C'est ce parent » si la plante y est déjà.
+  - La liste dit « parent A » / « parent B ».
+
 **[ouvert]** La liste exacte des traits par espèce et leurs bornes (avec sources) ; le calcul de la distance à l'espèce et son seuil ; le catalogue des variétés réelles (lesquelles, avec quelles sources) ; la saveur (comment la chiffrer, ce qu'elle change) ; les prix ; l'endroit où l'on trouve chaque trait.
 
 ---

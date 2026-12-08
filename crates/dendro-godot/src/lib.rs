@@ -235,7 +235,7 @@ impl TreeSim {
     }
     /// Distance of these genetic values from the species selected for the next reset:
     /// `{distance (0 = the species mean, 1 = its bound), curiosite (bool: beyond the bound on
-    /// one axis at least, a laboratory curiosity)}`.
+    /// one axis at least, a laboratory curiosity), axe (the farthest axis, "" at the mean)}`.
     #[func]
     fn heredity_distance(&self, values: VarDictionary) -> VarDictionary {
         let reg = dendro_core::Genome::registry();
@@ -245,6 +245,9 @@ impl TreeSim {
         let mut d = VarDictionary::new();
         d.set(&"distance".to_variant(), &(h.distance(g, &b) as f64).to_variant());
         d.set(&"curiosite".to_variant(), &h.is_curiosity(g, &b).to_variant());
+        // The axis that sets the distance (the farthest from the species mean), "" at the mean.
+        let far = h.axes_for(g).into_iter().map(|a| (a.id.as_str(), b.get(&a.id).copied().unwrap_or(0.0).abs())).filter(|x| x.1 > 0.0).fold(("", 0.0f32), |m, x| if x.1 > m.1 { x } else { m });
+        d.set(&"axe".to_variant(), &far.0.to_variant());
         d
     }
     /// Bound of the genetic values (additive standard deviations).

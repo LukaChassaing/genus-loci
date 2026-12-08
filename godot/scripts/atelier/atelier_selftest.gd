@@ -208,6 +208,11 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_tab = "croiser"
 	scr._place_scene()
 	check.call("atelier: labo, deux parents étudiés, la descendance prévue", scr.find_child("Labo_Prevision", true, false) != null and scr.find_child("Labo_Croiser", true, false) != null)
+	await tree_ref.process_frame
+	await tree_ref.process_frame
+	var bench: Control = scr.find_child("Labo_Paillasse", true, false) as Control
+	var xb: Control = scr.find_child("Labo_Croiser", true, false) as Control
+	check.call("atelier: labo, le bouton Croiser tient dans la paillasse", bench != null and xb != null and xb.get_global_rect().end.y <= bench.get_global_rect().end.y + 0.5, "%s / %s" % [xb.get_global_rect() if xb else null, bench.get_global_rect() if bench else null])
 	scr.lab_tab = "modifier"
 	scr.lab_axis = "fruits"
 	scr._place_scene()
