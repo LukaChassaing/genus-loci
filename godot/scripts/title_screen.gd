@@ -4,6 +4,7 @@ extends Control
 ## reached from it (arboretum setup, plates, options). Routes straight to the simulation when a debug /
 ## test hook is set (DENDRO_SHOT, DENDRO_SELFTEST, DENDRO_BENCH, DENDRO_YEARS).
 ##
+## Hover capture: DENDRO_MENU_HOVER=<entry> [DENDRO_MENU_HOVER_K=0..1] lights that menu button (SunHover).
 ## Debug hook: DENDRO_SCREEN=title|setup|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
@@ -87,7 +88,7 @@ func _build_title_block() -> void:
 	t.add_theme_constant_override("shadow_offset_x", 2)
 	t.add_theme_constant_override("shadow_offset_y", 3)
 	box.add_child(t)
-	var sub: Label = UiStyle.caps_label("Dendrologia", 24, Color(0.98, 0.82, 0.46))
+	var sub: Label = UiStyle.caps_label("Seed Master", 24, Color(0.98, 0.82, 0.46))
 	sub.add_theme_font_override("font", UiStyle.font(400, false, 9))
 	sub.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	sub.add_theme_constant_override("shadow_offset_x", 1)
@@ -185,6 +186,7 @@ func show_menu() -> void:
 			b.add_child(tag)
 		else:
 			b.pressed.connect(_on_menu.bind(e[1] as String))
+			SunHover.attach(b)  # survol : la lumière se lève derrière le bouton
 		v.add_child(b)
 		menu_buttons.append(b)
 	var foot: Label = UiStyle.serif_label("↑ ↓ naviguer · Entrée choisir · Échap retour", 13, UiStyle.TEXT_DIM, 400, true)
@@ -379,6 +381,14 @@ func _unhandled_input(event: InputEvent) -> void:
 # ------------------------------------------ screenshots ----------------------------------------
 
 func _run_screen_hook(scr: String) -> void:
+	# Capture du survol : DENDRO_MENU_HOVER=<entrée> (atelier, concours…) allume ce bouton en pleine lumière ;
+	# DENDRO_MENU_HOVER_K=<0..1> pour un instant de la transition.
+	var hv: String = OS.get_environment("DENDRO_MENU_HOVER")
+	if hv != "" and page == "menu":
+		var hb: Node = _col_content.find_child("Menu_" + hv, true, false)
+		if hb != null and hb.has_node("SunHover"):
+			var kv: String = OS.get_environment("DENDRO_MENU_HOVER_K")
+			(hb.get_node("SunHover") as SunHover).set_lit(float(kv) if kv != "" else 1.0)
 	match scr:
 		"setup":
 			show_setup()
