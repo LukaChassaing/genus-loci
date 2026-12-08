@@ -1994,6 +1994,13 @@ func _shot(path: String) -> void:
 			sim_result["date"] = state.date_text(state.day + 42)
 			_fill_side()
 			_render_sim_screen()
+		# DENDRO_ATELIER_DEFIL=<px> : fait défiler la fenêtre ouverte (capture du bas de l'arbre des gènes).
+		if OS.get_environment("DENDRO_ATELIER_DEFIL") != "":
+			for f: int in 4:
+				await get_tree().process_frame
+			var msc: ScrollContainer = modal.find_child("Atelier_Scroll", true, false) as ScrollContainer
+			if msc != null:
+				msc.scroll_vertical = int(OS.get_environment("DENDRO_ATELIER_DEFIL"))
 		for i: int in 120:
 			await get_tree().process_frame
 			if not _vig_busy and i > 20:
