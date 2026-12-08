@@ -536,6 +536,39 @@ Relue avec la joueuse occasionnelle en tête (captures des quatre onglets et de 
 
 **[ouvert]** La liste exacte des traits par espèce et leurs bornes (avec sources) ; le calcul de la distance à l'espèce et son seuil ; le catalogue des variétés réelles (lesquelles, avec quelles sources) ; la saveur (comment la chiffrer, ce qu'elle change) ; les prix ; l'endroit où l'on trouve chaque trait.
 
+### 6.15 La trame du récit : trois laboratoires [proposition, 2026-12-08]
+
+Demande du propriétaire : « une trame qui guide le joueur d'un premier labo à un second plus complet, à un dernier qui permet de tout faire. Comme ça on échelonne la modif génétique, en capacité et en magnitude. »
+
+**Le principe.** Le récit avance en trois chapitres, un par laboratoire. Chaque chapitre a un **carnet d'objectifs** court (quatre ou cinq lignes), tenus par Line et Carl. Les objectifs se lisent dans le moteur, comme les réussites de l'arbre des gènes (§6.14). Quand le carnet est rempli, une **scène de dialogue** sur parchemin (le lecteur du récit existe déjà, `dialogue_box.gd`) ouvre le laboratoire suivant. La joueuse apprend un geste à la fois. La modification génétique arrive quand la sélection classique est comprise, d'abord à petits pas, puis entière.
+
+| | Chapitre 1 · **La paillasse de l'atelier** | Chapitre 2 · **La station de la coopérative** | Chapitre 3 · **Le grand laboratoire** |
+|---|---|---|---|
+| Gestes | Étudier, Croiser, Variétés | + **Modifier** | + Modifier sans retenue (curiosités), puis Parentés et Alliances quand elles seront codées |
+| Pas d'une modification | — | **un demi-cran** (0,5 écart-type) | **un cran** (1 écart-type) |
+| Jusqu'où | — | **±2 écarts-types** : toujours une variété de l'espèce, jamais de curiosité | jusqu'à la borne de l'espèce, et **au-delà** (curiosités de laboratoire, §6.14) |
+| Cadence | — | une modification par semaine | deux par semaine |
+| Arbre des gènes | les quatre traits de départ ; on peut déjà **trouver** les autres | on **ouvre** les traits trouvés | tout |
+| Ce qu'on apprend | lire une plante, croiser, semer une variété, recroiser | copier un trait trouvé ailleurs dans une lignée | pousser un trait jusqu'au bout, voir ce qui n'est plus l'espèce |
+
+Les réglages (pas, borne, cadence, gestes de chaque laboratoire) sont des **données** (`partie.json`). Le moteur reçoit une modification à pas et à borne donnés. Ce sont des réglages de jeu, pas des faits, et le texte du jeu le dit.
+
+**Les carnets d'objectifs** [exemples, à valider] :
+- **Chapitre 1** : étudier deux plantes ; réussir un premier croisement ; faire fleurir une variété obtenue ; accomplir deux demandes. À la fin, Carl reçoit une lettre : la coopérative grainière de Clairsève prête sa station aux deux jardiniers.
+- **Chapitre 2** : modifier une lignée ; semer une variété modifiée ; obtenir **par recroisement** une variété nettement marquée sur un trait (au moins 1,5 écart-type, l'hérédité progressive de §6.14) ; accomplir trois demandes ; (plus tard) une médaille au concours. À la fin, une invitation au grand laboratoire.
+- **Chapitre 3** : jeu libre, l'herbier des variétés réelles (§6.14), les curiosités.
+
+**À l'écran.**
+- Le carnet d'objectifs est un **petit cartouche sur papier**, en haut de l'atelier, replié par défaut : le chapitre et « 2 / 4 ». Le détail apparaît au survol, et un clic le déplie.
+- Chaque objectif rempli se coche avec un son de plume.
+- Le labo affiche le nom du laboratoire. Un geste pas encore disponible est **absent**, pas grisé (moins de fouillis) ; au survol de la paillasse, une info-bulle dit ce qu'apporte le laboratoire suivant.
+- Trois planches de laboratoire, peintes dans le style des autres (ChatGPT, navigateur intégré, Line et Carl sans dérive) :
+  - la paillasse actuelle de l'atelier ;
+  - la station de la coopérative, plus équipée ;
+  - le grand laboratoire, lumineux et futuriste, avec le simulateur en grand.
+
+**[ouvert]** Les noms (coopérative, grand laboratoire : institut, jardin botanique ?) ; un personnage qui accueille dans chaque labo, ou seulement Line et Carl ; les objectifs exacts ; la place du concours dans le chapitre 2 ; ce qu'une partie déjà commencée devient (proposition : elle commence au chapitre où ses réussites la placent).
+
 ---
 
 ## 7. Le style
@@ -598,6 +631,7 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 
 ## Journal des décisions du propriétaire
 
+- **Trois laboratoires (2026-12-08).** « Une trame qui guide le joueur d'un premier labo à un second plus complet à un dernier qui permet de tout faire ; on échelonne la modif génétique, en capacité et en magnitude » (§6.15, proposition). Le même jour : l'atelier en **parchemin clair** (« l'arbre sur fond vert, ce n'était pas lisible »), l'interface **simplifiée**, les informations secondaires **au survol** (« ça sera moins fouillis »), des **bus de volume** Musique et Bruitages. L'arbre des gènes dessiné : « parfait ».
 - **L'arbre des gènes pour une joueuse occasionnelle (2026-12-08).** Cible : « peut-être 50 ans, institutrice, qui aime son temps libre, elle a planté quelques arbres, fait un potager ». Branches Traits, Parentés, Alliances ; Techniques retirées. On **trouve** un trait sur une plante qui le porte ; le joueur malin est « sidéré » que sa création soit une **variété connue** ; pas de borne dure mais un **indicateur de distance à l'espèce**, au-delà duquel la plante est une **curiosité de laboratoire** (non viable, pour le plaisir) ; **hérédité progressive**, on recroise jusqu'à l'intensité voulue (« un procédé réellement utilisé ») ; onglet Modifier **visuel** (§6.14).
 
 - **Pivot vers un jeu léger (2026-12-06).** Après réflexion et des avis autour de lui, le propriétaire juge le récit de la version 2 trop pessimiste, lugubre, malaisant et alambiqué pour des joueurs occasionnels. Il garde les noms, le côté futuriste, le simulateur comme technologie du monde (la mise en abyme) et le style peint. Il demande : Line pour les fleurs, les plantes et le potager ; Carl pour les arbres et les fruitiers ; des domaines séparés (planche et progression différentes) ; un arbre des gènes (perks) commun, pour obliger à faire un peu de tout.
