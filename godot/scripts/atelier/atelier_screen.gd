@@ -380,11 +380,11 @@ const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "ca
 	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet"}
 
 
-## Le son d'un passage de planche : un souffle de vent et des feuilles (variante tirée au hasard), et le fondu
+## Le son d'un passage de planche : une page qui se tourne (variante tirée au hasard), et le fondu
 ## enchaîné vers l'ambiance de la planche d'arrivée (rien si c'est la même).
 func _plate_sound(from: String, to: String) -> void:
 	if from != to and from != "":
-		Sfx.play_one_of(self, Sfx.PASSAGES, Sfx.PASSAGE_DB)
+		Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
 	Music.play_on(self, "res://audio/musique/%s.ogg" % String(AMBIANCES.get(to, "atelier")), 2.5, Music.AMBIANCE_DB)
 
 

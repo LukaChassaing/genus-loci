@@ -5,13 +5,13 @@ extends AudioStreamPlayer
 ## Bus « Bruitages » s'il existe, sinon « Master ». Rien en automatique ni en headless.
 
 const BUS: String = "Bruitages"
-## Les passages d'une planche à l'autre : un souffle de vent et des feuilles qui bruissent (outils/synth_vent.py).
-const PASSAGES: Array[String] = [
-	"res://audio/bruitages/passage_01.ogg", "res://audio/bruitages/passage_02.ogg", "res://audio/bruitages/passage_03.ogg",
-	"res://audio/bruitages/passage_04.ogg", "res://audio/bruitages/passage_05.ogg", "res://audio/bruitages/passage_06.ogg",
-	"res://audio/bruitages/passage_07.ogg", "res://audio/bruitages/passage_08.ogg",
+## Le passage d'une planche à l'autre : une page qui se tourne (audio/outils/synth_page.py), huit variantes.
+const PAGES: Array[String] = [
+	"res://audio/bruitages/page_01.ogg", "res://audio/bruitages/page_02.ogg", "res://audio/bruitages/page_03.ogg",
+	"res://audio/bruitages/page_04.ogg", "res://audio/bruitages/page_05.ogg", "res://audio/bruitages/page_06.ogg",
+	"res://audio/bruitages/page_07.ogg", "res://audio/bruitages/page_08.ogg",
 ]
-const PASSAGE_DB: float = -9.0
+const PAGE_DB: float = -4.0
 
 static var _last: Dictionary = {}
 

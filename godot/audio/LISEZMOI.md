@@ -7,13 +7,13 @@
   - `atelier.ogg`, `line.ogg`, `carl.ogg`, `laboratoire.ogg`, `grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg` :
     les ambiances des planches de l'atelier (le carnet sert aux demandes, au journal et au bilan).
 - `bruitages/` : sons ponctuels, joués par `scripts/audio/sfx.gd` (classe `Sfx`).
-  - `passage_01.ogg` … `passage_08.ogg` : le passage d'une planche à l'autre, un souffle de vent et des feuilles qui
-    bruissent ; une variante tirée au hasard à chaque passage, jamais deux fois de suite la même, hauteur ±5 %.
+  - `page_01.ogg` … `page_08.ogg` : le passage d'une planche à l'autre, une page qui se tourne ; une variante tirée
+    au hasard à chaque passage, jamais deux fois de suite la même, hauteur ±5 %.
 - `outils/` : de quoi refaire les musiques et les bruitages.
   - `compose_menu.py` : la partition du thème du menu et l'échantillonneur qui la joue.
   - `echantillonneur.py` : le même échantillonneur, en module, pour les ambiances (instruments chargés à la demande).
   - `compose_ambiances.py` : les ambiances des planches, une fiche par lieu.
-  - `synth_vent.py` : les bruitages de passage, synthétisés à partir de bruit.
+  - `synth_page.py` : les bruitages de passage, synthétisés à partir de bruit.
   - `telecharger_echantillons.sh` : récupère les banques d'instruments libres (hors du dépôt).
 - `LICENCES.md` : origines et licences des sons.
 
@@ -93,6 +93,10 @@ mode, tempo, deux grilles d'accords A et B, instruments du chant et de l'accompa
 | Le carnet | mi bémol majeur, 68 | piano | main gauche du piano, violoncelles |
 
 - **Forme** : introduction (4 mesures, sans chant), A (8), B (8), A' (8), coda (4), soit 32 mesures en boucle.
+- **Pas de frottement** : une note d'accompagnement qui sonnerait à un ou deux demi-tons d'une note du chant, dans
+  la même octave et en même temps, est déplacée d'une octave (nappes) ou retirée (arpèges, basse). Dans la première
+  version, ces frottements occupaient un quart du chant du domaine de Carl, qui « sonnait faux ». Le chant des
+  violoncelles y est aussi remonté au-dessus de la nappe.
 - **Chant** : écrit par phrases de 8 mesures. Un motif de 2 mesures, sa reprise ajustée aux accords suivants, une
   variation, puis une cadence en notes longues. Les notes appuyées tombent sur une note de l'accord. Graine fixe par
   lieu : le rendu est reproductible.
@@ -103,12 +107,14 @@ mode, tempo, deux grilles d'accords A et B, instruments du chant et de l'accompa
 - **Refaire** : `python compose_ambiances.py musique [lieu …]` (même environnement que le menu, environ 20 s par
   morceau).
 
-## Bruitages de passage (`bruitages/passage_*.ogg`, 2026-12-08)
+## Bruitages de passage (`bruitages/page_*.ogg`, 2026-12-08)
 
-Synthétisés par `outils/synth_vent.py`, sans enregistrement extérieur. Chaque variante dure de 2,4 à 3,6 s :
-- le vent : un bruit brun-rose dans deux filtres passe-bande dont la fréquence et le niveau suivent une rafale
-  (montée, sommet, retombée), un peu décorrélé entre gauche et droite ;
-- les feuilles : des grains très courts de bruit aigu, plus denses au sommet de la rafale, placés dans l'espace,
-  et quelques froissements plus longs.
+Une page qui se tourne, synthétisée par `outils/synth_page.py` sans enregistrement extérieur. Chaque variante dure de
+0,55 à 0,85 s :
+- le décollement : quelques craquements secs du bord du papier ;
+- le glissement : un souffle de papier filtré dont la hauteur monte puis redescend, avec le léger battement d'une
+  feuille qui fléchit ; il traverse de gauche à droite ;
+- la retombée : un « flap » mat et bref.
 
-Crête à −6 dBFS ; le jeu les joue à −9 dB (`Sfx.PASSAGE_DB`). Le premier affichage de l'atelier n'en joue pas.
+Crête à −12 dBFS ; le jeu les joue à −4 dB (`Sfx.PAGE_DB`). Le premier affichage de l'atelier n'en joue pas. Une
+première version (un souffle de vent et des feuilles, 2,4 à 3,6 s) a été jugée trop violente et remplacée le même jour.

@@ -51,6 +51,8 @@ PIECES = {
                  A=["1", "4", "1", "7", "1", "4", "3", "7"],
                  B=["3", "7", "4", "1", "3", "7", "4", "5"],
                  lead={"A": "CELLO_SOLO", "B": "CLARINET", "A2": "CELLO_SOLO"},
+                 # Le chant des violoncelles au-dessus de la nappe, pas dedans (une première version frottait).
+                 lead_range={"CELLO_SOLO": (57, 74)},
                  pad=["VIOLAS", "CELLOS"], arp="HARP", arp_slow=True, bass="BASS", sparkle=None),
     # Le laboratoire : fa lydien, curieux ; marimba et clarinette, glockenspiel, arpèges de harpe.
     "laboratoire": dict(tonic=53, mode="lydien", bpm=80, seed=4,
@@ -105,6 +107,8 @@ class Piece:
                 t += self.bar
         self.L = int(round(t * SR))
         self.mix = np.zeros((self.L + int(10 * SR), 2))
+        self.pending = []
+        self.dropped = 0
 
     # ---------------------------------------------------------------- harmonie
     def chord_pcs(self, sym: str) -> list:
@@ -126,16 +130,45 @@ class Piece:
         return "1"
 
     # ---------------------------------------------------------------- pose
-    def put(self, sig, t0, pan, gain, jitter=0.01):
+    def put(self, sig, t0, pan, gain, jitter=0.01, note=None):
+        """Pose un son ; `note` = (rôle, hauteur MIDI, durée s) : il attend la fin de l'écriture, pour que
+        l'accompagnement cède la place au chant (voir `settle`)."""
         i = max(int(round((t0 + self.rng.normal(0, jitter)) * SR)), 0)
-        j = min(i + len(sig), len(self.mix))
-        self.mix[i:j, 0] += sig[: j - i, 0] * gain * min(1.0, 1.0 - pan)
-        self.mix[i:j, 1] += sig[: j - i, 1] * gain * min(1.0, 1.0 + pan)
+        self.pending.append((i, sig, pan, gain, note, t0))
+
+    def settle(self):
+        """Mixe ce qui a été posé. Une note d'accompagnement qui sonnerait à un ou deux demi-tons d'une note du chant,
+        dans la même octave et en même temps, est retirée : ces secondes frottent et sonnent faux (mesuré : jusqu'à un
+        quart du chant dans une première version du domaine de Carl, où chant et nappe sont aux violoncelles)."""
+        lead = [(n[1], t0, t0 + n[2]) for _, _, _, _, n, t0 in self.pending if n and n[0] == "chant"]
+        self.dropped = 0
+        self.moved = 0
+
+        def rubs(m0, a, b):
+            return any(abs(m - m0) in (1, 2) and min(b, lb) - max(a, la) > 0.05 for m, la, lb in lead)
+
+        for i, sig, pan, gain, n, t0 in self.pending:
+            if n and n[0] != "chant" and rubs(n[1], t0, t0 + n[2]):
+                if n[0] == "nappe":
+                    # Une nappe tenue ne disparaît pas : elle passe à l'octave qui ne frotte pas (plutôt en dessous).
+                    alt = [m2 for m2 in (n[1] - 12, n[1] + 12) if m2 >= 36 and not rubs(m2, t0, t0 + n[2])]
+                    if not alt:
+                        self.dropped += 1
+                        continue
+                    sig = n[3](alt[0])
+                    self.moved += 1
+                else:
+                    self.dropped += 1
+                    continue
+            j = min(i + len(sig), len(self.mix))
+            self.mix[i:j, 0] += sig[: j - i, 0] * gain * min(1.0, 1.0 - pan)
+            self.mix[i:j, 1] += sig[: j - i, 1] * gain * min(1.0, 1.0 + pan)
+        self.pending = []
 
     # ---------------------------------------------------------------- chant
     def phrase(self, sec: str, first_bar: int, inst_name: str):
         """Huit mesures de chant : motif (2), reprise ajustée (2), variation (2), cadence (2)."""
-        lo, hi = RANGES[inst_name]
+        lo, hi = self.s.get("lead_range", {}).get(inst_name, RANGES[inst_name])
         notes = self.scale_notes(lo, hi)
         mid = len(notes) // 2
         # Le motif : 2 mesures de rythmes, et un contour en pas de gamme.
@@ -180,7 +213,8 @@ class Piece:
         ring = 1.2 if inst_name == "PIANO" else (1.0 if inst_name == "MARIMBA" else 0.0)
         for t, d, i in events:
             v = self.rng.uniform(0.42, 0.6) + (0.08 if t % 4 == 0 else 0.0)
-            self.put(inst.note(notes[i], d * self.beat * 1.04, v, ring=ring), (first_bar * 4 + t) * self.beat, pan, gain)
+            self.put(inst.note(notes[i], d * self.beat * 1.04, v, ring=ring), (first_bar * 4 + t) * self.beat, pan, gain,
+                     note=("chant", notes[i], d * self.beat))
 
     def snap(self, notes, idx, t):
         pcs = self.chord_pcs(self.chord_at(t))
@@ -207,8 +241,9 @@ class Piece:
                     if m not in nxt or n == len(segs) - 1:
                         t0, s0 = active.pop(m)
                         dur = t + d - t0
-                        self.put(inst.note(m, dur * 1.02, 0.35 * self.level(s0)), t0, -0.3 if k == 0 else 0.3,
-                                 0.13 * self.level(s0), jitter=0.02)
+                        lv = 0.35 * self.level(s0)
+                        self.put(inst.note(m, dur * 1.02, lv), t0, -0.3 if k == 0 else 0.3, 0.13 * self.level(s0),
+                                 jitter=0.02, note=("nappe", m, dur, lambda m2, i=inst, d2=dur, v2=lv: i.note(m2, d2 * 1.02, v2)))
 
     def bass(self):
         if not self.s.get("bass"):
@@ -219,7 +254,8 @@ class Piece:
                 m = 36 + (self.root(c) - 36) % 12
                 if m < 38:
                     m += 12
-                self.put(inst.note(m, d * 1.02, 0.4 * self.level(sec)), t, 0.1, 0.22 * self.level(sec), jitter=0.015)
+                self.put(inst.note(m, d * 1.02, 0.4 * self.level(sec)), t, 0.1, 0.22 * self.level(sec), jitter=0.015,
+                         note=("basse", m, d))
 
     def arps(self):
         slow = self.s.get("arp_slow", False)
@@ -239,6 +275,7 @@ class Piece:
                     gain = {"HARP": 0.17, "MARIMBA": 0.13, "PIANO": 0.20}[name] * self.level(sec)
                     ring = 2.5 if name == "HARP" else (1.4 if name == "PIANO" else 1.0)
                     self.put(inst.note(m, step, v, ring=ring), t + e * step, 0.4 if name != "MARIMBA" else -0.4, gain,
+                             note=("arpege", m, step),
                              jitter=0.006)
 
     def sparkles(self):
@@ -251,7 +288,7 @@ class Piece:
             c = segs[0][0]
             m = int(self.rng.choice(E.voicing(self.chord_pcs(c), 79, 96, 5)))
             t = t0 + self.beat * float(self.rng.choice([1.5, 2.5, 3.0]))
-            self.put(inst.note(m, self.beat, self.rng.uniform(0.3, 0.45), ring=2.5), t, -0.35, 0.09)
+            self.put(inst.note(m, self.beat, self.rng.uniform(0.3, 0.45), ring=2.5), t, -0.35, 0.09, note=("eclat", m, self.beat))
 
     # ---------------------------------------------------------------- rendu
     def render(self) -> np.ndarray:
@@ -264,6 +301,7 @@ class Piece:
             first.setdefault(sec, b)
         for sec in ("A", "B", "A2"):
             self.phrase(sec, first[sec], self.s["lead"][sec])
+        self.settle()
         L = self.L
         dry = self.mix[:L].copy()
         tail = self.mix[L:]
@@ -310,5 +348,6 @@ if __name__ == "__main__":
         out = p.render()
         write(dst / f"{n}.ogg", out)
         rms = 20 * np.log10(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
-        print(f"{n}.ogg : {p.L / SR:.1f} s à {p.s['bpm']} BPM, RMS {rms:.1f} dBFS, raccord {np.max(np.abs(out[0] - out[-1])):.4f}",
+        print(f"{n}.ogg : {p.L / SR:.1f} s à {p.s['bpm']} BPM, RMS {rms:.1f} dBFS, raccord {np.max(np.abs(out[0] - out[-1])):.4f}, "
+              f"frottements évités : {p.moved} nappes déplacées d'une octave, {p.dropped} notes retirées",
               flush=True)
