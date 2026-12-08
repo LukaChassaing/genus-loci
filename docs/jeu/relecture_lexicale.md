@@ -1,6 +1,6 @@
 # Relecture lexicale et chasse aux tics (2026-12-08)
 
-Passe sur le texte vu par la joueuse, le récit et la doc de conception. But : un mot pour une chose, des phrases simples, moins de tournures « générées ». Rien n'est committé. Les noms (personnages, lieux, Concordia, titre du jeu) sont **proposés, pas appliqués**.
+Passe sur le texte vu par le joueur ou la joueuse, le récit et la doc de conception. But : un mot pour une chose, des phrases simples, moins de tournures « générées ». Rien n'est committé. Les noms (personnages, lieux, Concordia, titre du jeu) sont **proposés, pas appliqués**.
 
 ## 1. Bilan général
 
@@ -61,7 +61,7 @@ Les données (`partie.json`, `arbre_genes.json`, `edition_ete.json`) et `data/he
 
 ## 3. Le champ lexical : relevé et harmonisations
 
-| Notion | Ce que voit la joueuse | État |
+| Notion | Ce qui s'affiche à l'écran | État |
 |---|---|---|
 | trait / caractère / axe | « trait » partout ; « axe » n'apparaissait qu'une fois | harmonisé (« dans ce sens ») ; « axe » reste dans le code et les notes JSON |
 | variété / lignée | « variété » partout ; « lignée » une fois | harmonisé. La doc (§6.14, §6.15, recit.md) dit encore « lignée » pour une suite de générations : c'est juste, à garder en doc |
@@ -80,13 +80,13 @@ Les données (`partie.json`, `arbre_genes.json`, `edition_ete.json`) et `data/he
 
 ### « Planche » : trois sens, pas deux
 
-Relevé de ce que voit la joueuse :
+Relevé de ce qui s'affiche à l'écran :
 1. **Planche de potager** (parcelle cultivée) : `atelier_screen.gd` (bulles des traits précocité, vigueur, récolte, froid ; « planche semée le… » ; « Il ne pleut pas sous le verre : arrose les planches. »), `trait_preview.gd` (« Croissance de la planche »), `hud.gd` (« · planche · »), `garden_view.gd` (« planche vide »).
 2. **Planche botanique** (illustration d'espèce) : le menu principal « Planches » (`title_screen.gd`), « Planche de l'espèce » et « Planche pas encore dessinée… » (`pause_menu.gd`), « La planche illustrée de cette espèce… » (`plate_view.gd`).
 3. **Planche peinte** (un décor, un lieu) : **jamais à l'écran**. Elle n'existe que dans la doc (§6.11, recit.md §3.2 et §8, le canon visuel) et dans les messages de commit.
 
 **Recommandation.**
-- Garder « **planche** » pour le potager. C'est le mot du jardinier (« planche de culture »), celui que la joueuse connaît.
+- Garder « **planche** » pour le potager. C'est le mot du jardinier (« planche de culture »), celui que connaît quiconque jardine.
 - Le menu « Planches » devient « **Planches botaniques** » ou « **Herbier** ». C'est la seule collision réelle à l'écran. Je ne l'ai pas changé : c'est un libellé de menu principal, à toi de choisir.
 - Dans la doc, les décors peints deviennent des « **tableaux** » (ou « scènes peintes »). J'ai déjà écrit « Survole le tableau » dans la consigne du Récit. Le renommage en masse dans la doc (canon visuel, recit.md, mémoire) reste à faire.
 
@@ -179,3 +179,21 @@ Ma préférence : **Verdik**, qui dit à la fois le jardin et la rivalité, puis
 3. Le Récit « la Mémoire du bois » : le garder et réécrire ses sentences, ou le laisser de côté ?
 4. Les faits du §6 : sources à relier, ou phrases à retirer.
 5. Les consignes du Récit sont passées au tutoiement (et « la toile » est devenue « le tableau »). Ce mode a un registre littéraire à lui : ce choix est réversible, à confirmer.
+
+
+## Nom du jeu : qui marche en français et en anglais (demande du propriétaire, 2026-12-08)
+
+Règle : des sons communs aux deux langues (voyelles a, i, o ; consonnes p, t, k, g, r, l), sans « u » ni « eu » ni voyelle nasale français, sans « th » ni « w » anglais. Recherche web rapide sur les jeux et applications ; ce n'est pas une recherche de marque (INPI, EUIPO, USPTO).
+
+| Nom | Français | Anglais | Évoque | Recherche rapide |
+|---|---|---|---|---|
+| **Pistilo** | pis-ti-lo | pis-TEE-lo | le pistil, même mot dans les deux langues : la fleur, le cœur du croisement | aucun jeu ni marque trouvés |
+| **Germino** | jèr-mi-no | JER-mi-no | germer, *germinate* | aucun jeu de ce nom ; voisins sur le thème des microbes (Germz, Germies) |
+| **Verdalo** | vèr-da-lo | ver-DAH-lo | vert, *verdant* | aucun jeu ni marque trouvés |
+| **Grafto** | graf-to | GRAF-to | *graft* (greffe), compris surtout en anglais | aucun jeu de ce nom ; voisin : le jeu de cartes *Graft* |
+
+**Écartés à la vérification :**
+- **Verdik** : en anglais, « -dik » se lit comme un mot grossier.
+- **Florak** : trop proche de *Floraku*, un jeu existant.
+- **Kultiva** : trop proche de *Cultiva*, un jeu en développement sur le même thème (des pots en terrasse).
+- **Hortik** : trop proche de *Hortiku*, une application de jardin, et de *Horticular*.
