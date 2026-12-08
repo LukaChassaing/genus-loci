@@ -705,7 +705,7 @@ func edit(id: int, axis: String, sign: float) -> String:
 		return "Ce trait n'est pas encore ouvert dans l'arbre des gènes."
 	var z: Dictionary = edit_preview(id, axis, sign)
 	if is_equal_approx(float(z.get(axis, 0.0)), float(values_of(id).get(axis, 0.0))):
-		return "Déjà au plus loin sur cet axe."
+		return "Déjà au plus loin dans ce sens."
 	var hero: String = place_hero(String(p["lieu"]))
 	used[hero] = int(used.get(hero, 0)) + cost("modifier")
 	credits -= int(cfg.get("prix_modification", 10))

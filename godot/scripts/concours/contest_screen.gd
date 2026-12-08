@@ -120,7 +120,7 @@ func _card(ep: Dictionary) -> Control:
 	v.add_child(UiStyle.serif_label("Jour du jury : %s" % ContestEdition.date_text(int(ep["jour_jury"])), 16, UiStyle.ACCENT))
 	v.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 	if ep.has("candidats"):
-		v.add_child(UiStyle.caps_label("Ton entrée", 12))
+		v.add_child(UiStyle.caps_label("Tes choix", 12))
 		var ob: OptionButton = OptionButton.new()
 		ob.name = "Choix_" + id
 		for sp: String in ep["candidats"]:
@@ -155,7 +155,7 @@ func _card(ep: Dictionary) -> Control:
 	fb.name = "Prevoir_" + id
 	fb.pressed.connect(_on_forecast.bind(id))
 	v.add_child(fb)
-	var fl: Label = UiStyle.serif_label("Le simulateur fait pousser ton entrée sous plusieurs météos possibles. Il ne connaît pas celle de cette année.", 15, UiStyle.TEXT_DIM, 400, true)
+	var fl: Label = UiStyle.serif_label("Le simulateur fait pousser ta plante sous plusieurs météos possibles. Il ne connaît pas celle de cette année.", 15, UiStyle.TEXT_DIM, 400, true)
 	fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fl.custom_minimum_size = Vector2(0, 66)
 	v.add_child(fl)
@@ -210,7 +210,7 @@ func _set_entry(id: String, key: String, value: Variant) -> void:
 	(entries[id] as Dictionary)[key] = value
 	var fl: Label = forecast_labels.get(id)
 	if fl != null:
-		fl.text = "Entrée modifiée : relance une prévision."
+		fl.text = "Choix modifiés : relance une prévision."
 
 
 func _on_forecast(id: String) -> void:

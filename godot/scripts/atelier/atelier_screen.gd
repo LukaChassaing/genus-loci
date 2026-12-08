@@ -716,7 +716,7 @@ func _scene_sim() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene_layer.add_child(row)
 	var glow: Color = Color(0.12, 0.30, 0.16)
-	for e: Array in [[sim_tex_now, "Aujourd'hui, %s" % state.date_text()], [sim_tex_future, ("Le %s (avenir médian)" % String(sim_result.get("date", ""))) if not sim_result.is_empty() else ""]]:
+	for e: Array in [[sim_tex_now, "Aujourd'hui, %s" % state.date_text()], [sim_tex_future, ("Le %s (avenir typique)" % String(sim_result.get("date", ""))) if not sim_result.is_empty() else ""]]:
 		var v: VBoxContainer = VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1261,7 +1261,7 @@ const RAMEAU_ICONS: Dictionary = {"Fleurs": "fleur", "Fruits": "fruit", "Feuille
 func _lab_edit(v: VBoxContainer) -> void:
 	var p: Dictionary = state.plant(lab_pick)
 	if p.is_empty():
-		v.add_child(_lab_label("Choisis une plante dans la liste. Modifier le génome, c'est copier dans une lignée la variante d'un gène qu'on a trouvée ailleurs : on obtient une variété nouvelle, en graines ; la plante elle-même ne change pas.", 16, UiStyle.TEXT_DIM, true))
+		v.add_child(_lab_label("Choisis une plante dans la liste. Modifier le génome copie une variante de gène trouvée sur une autre plante. On obtient une nouvelle variété, en graines ; la plante elle-même ne change pas.", 16, UiStyle.TEXT_DIM, true))
 		return
 	var espece: String = String(p["espece"])
 	var axes: Array = state.heredity_axes(espece).filter(func(a: Dictionary) -> bool: return state.is_open(String(a["id"])))
@@ -1350,7 +1350,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	var gauge: DistanceGauge = DistanceGauge.new(float(dn["distance"]), float(da["distance"]))
 	gauge.name = "Labo_Distance"
 	gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gauge.tooltip_text = ("Le trait le plus éloigné de l'espèce fixe la distance : ici, %s.\n" % state.axis_label(espece, String(da.get("axe", ""))).to_lower() if String(da.get("axe", "")) != "" else "") + "À gauche du trait, une variété de l'espèce : on la sème, on la plante, elle concourt. Au-delà, ce n'est plus vraiment l'espèce : une curiosité de laboratoire, qu'on garde dans la vitrine du labo, sans graines."
+	gauge.tooltip_text = ("Le trait le plus éloigné de l'espèce fixe la distance : ici, %s.\n" % state.axis_label(espece, String(da.get("axe", ""))).to_lower() if String(da.get("axe", "")) != "" else "") + "À gauche du trait, une variété de l'espèce : on la sème, on la plante, elle concourt. Au-delà, on sort de l'espèce : c'est une curiosité de laboratoire, gardée dans la vitrine du labo, sans graines."
 	gauge.mouse_filter = Control.MOUSE_FILTER_PASS
 	one.add_child(gauge)
 	var curious: bool = bool(da["curiosite"]) and not is_equal_approx(t, cur)
@@ -1360,7 +1360,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	if curious:
 		# Avant la modification : la variété visée serait trop loin de l'espèce (§6.14).
 		dl.name = "Labo_Curiosite"
-		dl.tooltip_text = "Trop loin de l'espèce : ce sera une curiosité de laboratoire. Elle rejoindra la vitrine du labo, pour le plaisir, mais sans graines : on ne la sème pas, on ne la plante pas."
+		dl.tooltip_text = "Trop loin de l'espèce : ce sera une curiosité de laboratoire. Elle ira dans la vitrine du labo, sans graines : on ne pourra ni la semer ni la planter."
 		dl.mouse_filter = Control.MOUSE_FILTER_PASS
 	one.add_child(dl)
 	right.add_child(one)
@@ -1801,7 +1801,7 @@ func _gene_card_dark(n: Dictionary) -> void:
 		return l
 	if n.is_empty():
 		add_text.call("Survole un bourgeon pour le lire ; clique pour le garder ici.", 15, UiStyle.TEXT, true)
-		add_text.call("On ne crée pas un trait, on le trouve : quand le labo étudie une plante qui porte un trait de façon marquée, il s'allume dans l'arbre. Les points viennent des réussites de Line et de Carl.", 13, UiStyle.TEXT_DIM, true)
+		add_text.call("Un trait se trouve sur une plante : quand le labo étudie une plante qui le porte de façon marquée, il s'allume dans l'arbre. Les points viennent des réussites de Line et de Carl.", 13, UiStyle.TEXT_DIM, true)
 		gene_card.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 		add_caps.call("Réussites", 13, UiStyle.ACCENT)
 		var sc: ScrollContainer = ScrollContainer.new()

@@ -24,7 +24,7 @@ const KIND_COLORS: Array[Color] = [
 const KIND_HINTS: Array[String] = [
 	"coupe juste à l'extérieur du bourrelet : bonne compartimentation",
 	"coupe rase : bourrelet détruit, plaie plus large, carie plus probable",
-	"un chicot reste : il meurt, retarde la fermeture et invite la carie",
+	"un chicot reste : il meurt, retarde la fermeture et favorise la carie",
 	"réduction sur une branche d'au moins 1/3 du diamètre",
 	"rabattage entre deux ramifications : rejets sous la coupe",
 	"étêtage : grosse plaie qui ne se referme pas, rejets nombreux",

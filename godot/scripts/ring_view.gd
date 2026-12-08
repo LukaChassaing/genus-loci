@@ -310,7 +310,7 @@ func _draw_rings() -> void:
 			draw_arc(c, hin, 0.0, TAU, _arc_segments(hin), Color(1, 1, 1, 0.55), 1.2, true)
 		_draw_info(font, _hover)
 	else:
-		var hint: String = "%d cernes — survolez pour les détails" % n
+		var hint: String = "%d cernes — survole-les pour les détails" % n
 		draw_string(font, Vector2(0, size.y - 26), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, UiStyle.TEXT_DIM)
 		draw_string(font, Vector2(0, size.y - 8), "Molette : zoom · glisser : déplacer · double-clic : recentrer"
 			if _zoom > 1.01 else "Molette : zoom", HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, UiStyle.TEXT_OFF.lightened(0.15))

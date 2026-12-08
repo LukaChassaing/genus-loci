@@ -55,7 +55,7 @@ func _init() -> void:
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 4)
 	v.add_child(_choices)
-	_hint = UiStyle.serif_label("Clic : suite", 13, Color(0.30, 0.24, 0.16), 400, true)
+	_hint = UiStyle.serif_label("Clic : continuer", 13, Color(0.30, 0.24, 0.16), 400, true)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(_hint)
 	_right = StoryPortrait.new()
@@ -106,7 +106,7 @@ func show_line(rep: Dictionary, who_name: String, side: String, portrait: String
 	var p: StoryPortrait = _left if side == "gauche" else _right
 	if side != "":
 		p.show_portrait(portrait, who_name.substr(0, 1))
-	_hint.text = "Clic : suite"
+	_hint.text = "Clic : continuer"
 	_hint.visible = true
 
 
@@ -163,7 +163,7 @@ func _clear_choices() -> void:
 
 func set_hold(on: bool, label: String = "") -> void:
 	_hold = on
-	_hint.text = label if on else "Clic : suite"
+	_hint.text = label if on else "Clic : continuer"
 
 
 func revealing() -> bool:

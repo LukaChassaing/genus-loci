@@ -524,7 +524,7 @@ func _idle() -> void:
 			list.append(p)
 	pois.set_pois(list)
 	pois.enabled = reading == ""
-	_hint.text = "Survolez la toile ; cliquez ce qui vous arrête." if not list.is_empty() and reading == "" else _hint.text
+	_hint.text = "Survole le tableau ; clique sur ce qui t'intrigue." if not list.is_empty() and reading == "" else _hint.text
 	Story.save_game()
 
 
@@ -607,12 +607,12 @@ func _special(sp: String) -> void:
 			reading = "trouver"
 			_busy = false
 			box.visible = false
-			_hint.text = "Trouvez le cerne le plus étroit depuis 1970, et cliquez-le."
+			_hint.text = "Trouve le cerne le plus étroit depuis 1970, et clique dessus."
 		"rondelle_coeur":
 			_reading_step("coeur")
 		"fin":
 			box.visible = false
-			_title.text = "Fin de la tranche verticale.\nLe bois se souvient de vous."
+			_title.text = "Fin de la tranche verticale.\nLe bois se souvient de toi."
 			_title.visible = true
 			pois.set_pois([])
 			_hint.text = "Clic : retour au menu"
@@ -649,15 +649,15 @@ func _reading_step(step: String) -> void:
 			_passes = 0
 			rv.contrast = 0.3
 			rv.set_data(rv._widths, rv._stress, rv._early_frac, rv._forced)
-			_hint.text = "Poncer : glissez de gauche à droite sur la rondelle (trois passes)."
+			_hint.text = "Poncer : glisse de gauche à droite sur la rondelle (trois passes)."
 		"compter":
 			_counted = 0
-			_hint.text = "Compter : survolez les cernes de l'écorce jusqu'au cœur."
+			_hint.text = "Compter : survole les cernes de l'écorce jusqu'au cœur."
 		"trouver":
-			_hint.text = "Trouvez le cerne le plus étroit depuis 1970, et cliquez-le."
+			_hint.text = "Trouve le cerne le plus étroit depuis 1970, et clique dessus."
 			run_node("compte")
 		"coeur":
-			_hint.text = "Le cœur brille faiblement. Cliquez-le."
+			_hint.text = "Le cœur brille faiblement. Clique dessus."
 			rv.selected = 0
 			rv.queue_redraw()
 

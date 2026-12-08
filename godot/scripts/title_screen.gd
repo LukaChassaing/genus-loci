@@ -232,7 +232,7 @@ func show_recit() -> void:
 	_col_content.add_child(v)
 	v.add_child(UiStyle.caps_label("Genus Loci : la Mémoire du bois", 13))
 	v.add_child(UiStyle.rule())
-	var intro: Label = UiStyle.serif_label("Un chêne couché après la tempête. Une rondelle. Et, au cœur du bois, l'année où on l'a semé.", 16, UiStyle.TEXT_DIM, 400, true)
+	var intro: Label = UiStyle.serif_label("Un chêne couché par la tempête. Dans une rondelle de son bois, on lit l'année où il a été semé.", 16, UiStyle.TEXT_DIM, 400, true)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(intro)
 	if Story.has_save():

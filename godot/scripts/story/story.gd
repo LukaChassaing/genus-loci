@@ -541,7 +541,7 @@ func resume() -> void:
 	var expected: String = String(releve("L0").get("hash", ""))
 	compute_l0(true)
 	if String(releve("L0").get("hash", "")) != expected:
-		add_carnet("Le moteur a changé depuis votre dernière visite : cette version de l'arbre a été recalculée.")
+		add_carnet("Le moteur a changé depuis ta dernière visite : cette version de l'arbre a été recalculée.")
 	goto_scene(String(position.get("scene", "p1_nuit")), String(position.get("noeud", "")))
 
 

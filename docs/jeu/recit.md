@@ -38,7 +38,7 @@ Trois années de concours dans la vallée d'Ambrelune : Clairsève, petite ville
 | Simon Métrie | symétrie | le jardinier en chef de Concordia, maître du style symétrique | — |
 | Ève Aluation | évaluation | la présidente du jury | Judith Hérie (?) |
 
-Ton (§1 de `seed_master.md`) : léger, lumineux, une rivalité sportive. Personne n'est méchant. Concordia n'est pas un ennemi : c'est la barre à franchir.
+Ton (§1 de `seed_master.md`) : léger, lumineux, une rivalité sportive. Personne n'est méchant. Concordia est une rivale qu'on respecte : la barre à franchir.
 
 ## 3. Le monde, sur la carte
 
@@ -113,13 +113,13 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 - **Les concours** :
   - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Concordia ;
   - l'**Édition d'été aux Prés de la Fête** (sauges, tomates, floraison du verger : la tranche jouable actuelle). Elle est réglée pour qu'on la perde au total la première fois, avec une médaille possible : prix du public ou jeune arbre.
-- **Le choix A · « La main tendue d'Rose ».** Après le verdict, Rose propose un échange : des graines d'une lignée de Concordia, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
+- **Le choix A · « La main tendue de Rose ».** Après le verdict, Rose propose un échange : des graines d'une lignée de Concordia, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
   - **Accepter** : une lignée forte, très marquée sur un trait (valeur génétique haute), entre dans la grainothèque. Concordia reçoit les prévisions : elle sera **plus forte** à l'acte III, mais **amie**.
   - **Refuser poliment** : rien n'entre. Concordia, piquée, **achète son propre simulateur** : à l'acte III, ses choix seront meilleurs, mais sans audace.
 - **La fin d'acte · le choix B · « Qui nous ouvre sa porte ? ».** Deux lettres arrivent le même jour.
   - **La Coopérative** (Abel Yeille) prête sa station, au milieu des ruchers. Voie **utile et nourricière** : potager, rendement, pollinisation.
   - **Le Conservatoire** (Germaine Ation) ouvre la vieille réserve de graines. Voie **de la mémoire et de la beauté** : variétés anciennes, vieux arbres, couleurs.
-  - Une seule porte s'ouvre : c'est la grande bifurcation de la partie, et la raison d'en refaire une.
+  - Une seule porte s'ouvre. C'est la grande bifurcation de la partie, et une raison d'en refaire une.
 
 ### Acte II · « La station » (laboratoire 2 : + Modifier, à petits pas)
 
@@ -131,7 +131,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
   - Carnet : retrouver trois traits sur les vieux arbres du Parc (trouvailles) ; faire revivre une variété ancienne ; ouvrir la Parenté **Rosiers** ; accomplir trois demandes.
   - Germaine enseigne : « une variété, c'est une histoire qu'on garde ».
 - **Commun aux deux voies** :
-  - l'**hiver rude**, puis un **gel tardif** au printemps de l'an 2. Le simulateur l'annonce sous plusieurs météos ; la résistance au froid prend tout son sens ;
+  - l'**hiver rude**, puis un **gel tardif** au printemps de l'an 2. Le simulateur l'annonce sous plusieurs météos ; la résistance au froid devient décisive ;
   - le **choix C · « Le budget de Paule »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
 - **Les concours** :
   - l'**Édition d'automne à Sablerive** : la sécheresse ; grosse courge, fruits d'automne, graines gardées ;
@@ -144,7 +144,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 - **Le thème de l'année** : Ève Aluation le tire au début de l'acte. Il **change à chaque partie** : « le bleu », « le plus petit fruit », « le premier fruit mûr de la vallée », « une fleur qui n'existait pas »…
 - **Selon le choix A** :
   - **amitié** : Rose et Narcisse viennent aux Hespérides. On prépare ensemble un thème commun, et la Finale devient un duel d'inventivité ;
-  - **froid** : Concordia arrive avec son simulateur. Ses prévisions valent les nôtres ; ce qui lui manque, c'est l'audace, et l'originalité compte double.
+  - **froid** : Concordia arrive avec son simulateur. Ses prévisions valent les nôtres, mais elle manque d'audace, et l'originalité compte double.
 - **Le choix D · « Fidèle ou audacieux ».** Jeanne montre la vitrine des curiosités et demande : « Que voulez-vous présenter à la vallée ? »
   - **Fidèle au vivant** : on vise les variétés réelles (l'herbier des variétés, « votre création existe déjà »). Le jury récompense la justesse ; une fin possible : le Conservatoire de la vallée.
   - **Audace** : on présente une variété nouvelle, au plus près de la borne de l'espèce. Le prix d'originalité compte plus, et le risque aussi.
@@ -184,7 +184,7 @@ Une **Nouvelle saison+** garde l'herbier et les médailles et recommence le réc
 
 | Choix | Moment | Options | Effet de jeu | Effet de récit |
 |---|---|---|---|---|
-| A · La main tendue d'Rose | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Concordia plus forte à l'acte III | amitié et jumelage possible / Concordia achète un simulateur |
+| A · La main tendue de Rose | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Concordia plus forte à l'acte III | amitié et jumelage possible / Concordia achète un simulateur |
 | B · Qui nous ouvre sa porte ? | fin de l'acte I | Coopérative / Conservatoire | le laboratoire 2, ses objectifs, la première Alliance ou Parenté | voie utile / voie de la mémoire ; deux lieux de la carte |
 | C · Le budget de Paule | hiver de l'acte II | nouvelle serre / verger communal | places en plus pour Line ou pour Carl | qui la ville met en avant |
 | D · Fidèle ou audacieux | acte III, aux Hespérides | fidèle / audace | pondération du jury (justesse ou originalité) | fin du Conservatoire possible |
