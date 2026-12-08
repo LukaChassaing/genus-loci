@@ -32,13 +32,15 @@ func _ratio(k: String) -> float:
 
 
 func _draw() -> void:
+	ink = UiStyle.on(UiStyle.TEXT)
+	gold = UiStyle.on(UiStyle.ACCENT)
 	var w: float = size.x
 	var h: float = size.y
 	var half: float = w * 0.5
 	# Les deux cadres et la flèche.
 	for i: int in 2:
 		var r: Rect2 = Rect2(i * half + 6, 4, half - 12 - (14 if i == 0 else 0), h - 8)
-		draw_rect(r, Color(0, 0, 0, 0.18))
+		draw_rect(r, Color(UiStyle.P_LINE, 0.10) if UiStyle.paper else Color(0, 0, 0, 0.18))
 		draw_rect(r, Color(ink, 0.25), false, 1.0)
 	var ax: float = half - 10
 	draw_line(Vector2(ax - 6, h * 0.5), Vector2(ax + 8, h * 0.5), gold, 2.0)

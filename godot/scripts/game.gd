@@ -24,11 +24,28 @@ var _art_cache: Dictionary = {}
 
 
 static func default_settings() -> Dictionary:
-	return {"fullscreen": false, "resolution": 0, "msaa": 4, "fxaa": true, "vsync": true, "ui_scale": 1.0, "expert": false}
+	return {"fullscreen": false, "resolution": 0, "msaa": 4, "fxaa": true, "vsync": true, "ui_scale": 1.0, "expert": false,
+		"vol_musique": 1.0, "vol_bruitages": 1.0}
+
+
+## Niveaux proposés pour la musique et les bruitages (part du volume plein, 0 = muet).
+const VOLUME_STEPS: Array[float] = [0.0, 0.25, 0.5, 0.75, 1.0]
+
+
+## Volume des bus « Musique » et « Bruitages » (default_bus_layout.tres) d'après les réglages.
+func apply_audio() -> void:
+	for pair: Array in [["Musique", "vol_musique"], ["Bruitages", "vol_bruitages"]]:
+		var i: int = AudioServer.get_bus_index(String(pair[0]))
+		if i < 0:
+			continue
+		var v: float = clampf(float(settings.get(String(pair[1]), 1.0)), 0.0, 1.0)
+		AudioServer.set_bus_mute(i, v <= 0.0)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
 
 
 func _ready() -> void:
 	load_settings()
+	apply_audio()
 	if not is_automation() and OS.get_environment("DENDRO_STORY_SHOT") == "":
 		apply_window()
 

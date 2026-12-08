@@ -123,7 +123,9 @@ var last_week: Dictionary = {}
 
 
 func _ready() -> void:
-	theme = UiStyle.make_theme(18)
+	# L'atelier est en papier : panneaux de parchemin clair, texte à l'encre (UiStyle.paper).
+	UiStyle.paper = true
+	theme = UiStyle.paper_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var env_meteo: String = OS.get_environment("DENDRO_ATELIER_METEO")
 	if env_meteo != "":
@@ -143,6 +145,10 @@ func _ready() -> void:
 	var shot: String = OS.get_environment("DENDRO_ATELIER_SHOT")
 	if shot != "":
 		_shot(shot)
+
+
+func _exit_tree() -> void:
+	UiStyle.paper = false
 
 
 # --------------------------------------------- layout --------------------------------------------
@@ -204,6 +210,7 @@ func _build() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal.add_child(center)
 	var card: PanelContainer = PanelContainer.new()
+	card.name = "Atelier_Carte"
 	card.add_theme_stylebox_override("panel", UiStyle.panel_box(0.95))
 	center.add_child(card)
 	var mscroll: ScrollContainer = ScrollContainer.new()
@@ -828,18 +835,18 @@ class GeneBar extends Control:
 
 	func _draw() -> void:
 		var y: float = size.y * 0.5
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color(ink, 0.35), 2.0)
-		draw_line(Vector2(size.x * 0.5, 2), Vector2(size.x * 0.5, size.y - 2), Color(ink, 0.6), 1.5)
+		draw_line(Vector2(0, y), Vector2(size.x, y), Color(UiStyle.on(ink), 0.35), 2.0)
+		draw_line(Vector2(size.x * 0.5, 2), Vector2(size.x * 0.5, size.y - 2), Color(UiStyle.on(ink), 0.6), 1.5)
 		if not known:
 			return
 		if spread > 0.0:
 			var a: float = _x(value - 2.0 * spread)
 			var b: float = _x(value + 2.0 * spread)
-			draw_rect(Rect2(a, y - 5, b - a, 10), Color(UiStyle.ACCENT, 0.35))
+			draw_rect(Rect2(a, y - 5, b - a, 10), Color(UiStyle.on(UiStyle.ACCENT), 0.35))
 		if not is_nan(target):
-			draw_line(Vector2(_x(value), y), Vector2(_x(target), y), UiStyle.ACCENT, 3.0)
-			draw_arc(Vector2(_x(target), y), 7.0, 0.0, TAU, 24, UiStyle.ACCENT, 2.5)
-		draw_circle(Vector2(_x(value), y), 6.0, UiStyle.ACCENT)
+			draw_line(Vector2(_x(value), y), Vector2(_x(target), y), UiStyle.on(UiStyle.ACCENT), 3.0)
+			draw_arc(Vector2(_x(target), y), 7.0, 0.0, TAU, 24, UiStyle.on(UiStyle.ACCENT), 2.5)
+		draw_circle(Vector2(_x(value), y), 6.0, UiStyle.on(UiStyle.ACCENT))
 
 
 ## La distance à l'espèce (§6.14) : une jauge de 0 (la moyenne de l'espèce) à la borne de l'espèce (1), puis la zone
@@ -863,11 +870,11 @@ class DistanceGauge extends Control:
 		var edge: float = _x(1.0)
 		draw_rect(Rect2(0, y - 4, edge, 8), Color(0.45, 0.62, 0.30, 0.55))
 		draw_rect(Rect2(edge, y - 4, size.x - edge, 8), Color(0.62, 0.30, 0.62, 0.55))
-		draw_line(Vector2(edge, 0), Vector2(edge, size.y), Color(UiStyle.TEXT, 0.8), 1.5)
+		draw_line(Vector2(edge, 0), Vector2(edge, size.y), Color(UiStyle.on(UiStyle.TEXT), 0.8), 1.5)
 		if not is_nan(after) and not is_equal_approx(after, now):
-			draw_line(Vector2(_x(now), y), Vector2(_x(after), y), UiStyle.ACCENT, 3.0)
-			draw_arc(Vector2(_x(after), y), 7.0, 0.0, TAU, 24, UiStyle.ACCENT, 2.5)
-		draw_circle(Vector2(_x(now), y), 6.0, UiStyle.ACCENT)
+			draw_line(Vector2(_x(now), y), Vector2(_x(after), y), UiStyle.on(UiStyle.ACCENT), 3.0)
+			draw_arc(Vector2(_x(after), y), 7.0, 0.0, TAU, 24, UiStyle.on(UiStyle.ACCENT), 2.5)
+		draw_circle(Vector2(_x(now), y), 6.0, UiStyle.on(UiStyle.ACCENT))
 
 
 ## Une valeur génétique en mots (z en écarts-types additifs de l'espèce).
@@ -900,7 +907,8 @@ const AXIS_HELP: Dictionary = {
 
 func _fill_lab_side() -> void:
 	side_box.add_child(UiStyle.serif_label("Le laboratoire", 26, UiStyle.TITLE))
-	_side_text("Choisis une plante, puis un geste sur la paillasse.", 14, UiStyle.TEXT_DIM, true)
+	(side_box.get_child(side_box.get_child_count() - 1) as Control).tooltip_text = "Choisis une plante, puis un geste sur la paillasse."
+	(side_box.get_child(side_box.get_child_count() - 1) as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 	side_box.add_child(UiStyle.rule())
 	var lp: Array = state.live_plants()
 	if lp.is_empty():
@@ -1020,7 +1028,10 @@ func _gene_grid(espece: String, z: Dictionary, known: bool, target: Dictionary =
 	var open_ax: Array = axes.filter(func(a: Dictionary) -> bool: return state.is_open(String(a["id"])))
 	var shut_ax: Array = axes.filter(func(a: Dictionary) -> bool: return not state.is_open(String(a["id"])))
 	var shown: int = 0
-	for ax: Dictionary in open_ax + shut_ax:
+	var shut_txt: Array = []
+	for ax: Dictionary in shut_ax:
+		shut_txt.append("%s : %s" % [String(ax["label"]), "?" if not known else _trait_words(ax, float(z.get(String(ax["id"]), 0.0)))])
+	for ax: Dictionary in open_ax:
 		var k: String = String(ax["id"])
 		var v: float = float(z.get(k, 0.0))
 		var t: float = float(target[k]) if target.has(k) and not is_equal_approx(float(target[k]), v) else NAN
@@ -1049,6 +1060,17 @@ func _gene_grid(espece: String, z: Dictionary, known: bool, target: Dictionary =
 		g.add_child(wl)
 	if compact and shown == 0:
 		g.add_child(UiStyle.serif_label("Tous les traits dans la moyenne de l'espèce.", 14, UiStyle.TEXT_DIM, 400, true))
+		g.add_child(Control.new())
+		g.add_child(Control.new())
+	if not shut_ax.is_empty():
+		# Les traits pas encore ouverts : une ligne, le détail au survol (moins de fouillis).
+		var more: Label = UiStyle.serif_label("+ %d trait%s à ouvrir" % [shut_ax.size(), "s" if shut_ax.size() > 1 else ""], 13, UiStyle.TEXT_DIM, 400, true)
+		more.name = "Labo_TraitsFermes"
+		more.tooltip_text = "Lus par l'étude, à ouvrir dans l'arbre des gènes pour les modifier :\n" + "\n".join(shut_txt)
+		more.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(more)
+		g.add_child(Control.new())
+		g.add_child(Control.new())
 	return g
 
 
@@ -1138,9 +1160,10 @@ func _lab_study(v: VBoxContainer) -> void:
 		var dt: Label = _lab_label(_distinct_text(String(p["espece"]), state.values_of(lab_pick)), 15, UiStyle.ACCENT, true)
 		dt.name = "Labo_Distingue"
 		right.add_child(dt)
-	right.add_child(_gene_grid(String(p["espece"]), state.values_of(lab_pick), studied))
+	var sg: GridContainer = _gene_grid(String(p["espece"]), state.values_of(lab_pick), studied)
+	right.add_child(sg)
 	if studied:
-		right.add_child(_lab_label("Étudiée le %s · trait du milieu : la moyenne de l'espèce · grisés : à ouvrir dans l'arbre des gènes" % state.date_text(int(state.etudes[str(lab_pick)])), 13, UiStyle.TEXT_DIM, true))
+		sg.tooltip_text = "Étudiée le %s. Le trait du milieu de chaque barre : la moyenne de l'espèce." % state.date_text(int(state.etudes[str(lab_pick)]))
 		var h: HBoxContainer = HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		h.add_child(_lab_button("Croiser avec…", "fleur", "Labo_VersCroiser", false, "Prendre cette plante comme parent A", func() -> void:
@@ -1209,15 +1232,16 @@ func _lab_cross(v: VBoxContainer) -> void:
 		v.add_child(_lab_label(why, 14, UiStyle.URGENT, true))
 	if String(state.plant(lab_b)["espece"]) == esp:
 		var both: bool = state.is_studied(lab_a) and state.is_studied(lab_b)
-		v.add_child(UiStyle.serif_label("Ce qu'on attend de la descendance" if both else "Étudie les deux parents pour prévoir la descendance.", 15, UiStyle.TEXT, 600 if both else 400, not both))
+		var ct: Label = UiStyle.serif_label("Ce qu'on attend de la descendance" if both else "Étudie les deux parents pour prévoir la descendance.", 15, UiStyle.TEXT, 600 if both else 400, not both)
+		ct.tooltip_text = "Le point : la moyenne des parents. La bande : là où tombe le plus souvent la descendance. Les traits dans la moyenne ne sont pas listés." if both else ""
+		ct.mouse_filter = Control.MOUSE_FILTER_PASS
+		v.add_child(ct)
 		var pred: Dictionary = state.cross_prediction(lab_a, lab_b)
 		var mid: Dictionary = {}
 		var sd: float = 0.0
 		for k: String in pred.keys():
 			mid[k] = (pred[k] as Array)[0]
 			sd = float((pred[k] as Array)[1])
-		if both:
-			v.add_child(_lab_label("Le point : la moyenne des parents. La bande : là où tombe le plus souvent la descendance. Les traits dans la moyenne ne sont pas listés.", 13, UiStyle.TEXT_DIM, true))
 		var sc: ScrollContainer = ScrollContainer.new()
 		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1259,7 +1283,6 @@ func _lab_edit(v: VBoxContainer) -> void:
 		right.add_child(_lab_label("On ne modifie que ce qu'on connaît : étudie d'abord la plante.", 15, UiStyle.TEXT_DIM, true))
 		right.add_child(_lab_button("Étudier · %d" % state.cost("etudier"), "vigueur", "Labo_Etudier", false, "", func() -> void: _after_lab(state.study(lab_pick))))
 		return
-	right.add_child(UiStyle.caps_label("Le trait à changer", 12, UiStyle.ACCENT))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 6)
@@ -1281,15 +1304,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	right.add_child(grid)
 	var hidden: int = state.heredity_axes(espece).size() - axes.size()
 	if hidden > 0:
-		var lk: LinkButton = LinkButton.new()
-		lk.name = "Labo_VersArbre"
-		lk.text = "%d autre%s trait%s à trouver et ouvrir dans l'arbre des gènes →" % [hidden, "s" if hidden > 1 else "", "s" if hidden > 1 else ""]
-		lk.add_theme_font_override("font", UiStyle.font(400, true))
-		lk.add_theme_font_size_override("font_size", 13)
-		lk.add_theme_color_override("font_color", UiStyle.ACCENT)
-		lk.underline = LinkButton.UNDERLINE_MODE_ON_HOVER
-		lk.pressed.connect(_show_genes)
-		right.add_child(lk)
+		grid.tooltip_text = "%d autre%s trait%s de cette espèce se trouve%s et s'ouvre%s dans l'arbre des gènes (bouton « Gènes »)." % [hidden, "s" if hidden > 1 else "", "s" if hidden > 1 else "", "nt" if hidden > 1 else "", "nt" if hidden > 1 else ""]
 	if lab_axis == "":
 		return
 	var ax: Dictionary = axes.filter(func(a: Dictionary) -> bool: return String(a["id"]) == lab_axis)[0]
@@ -1322,17 +1337,13 @@ func _lab_edit(v: VBoxContainer) -> void:
 	prev.name = "Labo_Apercu"
 	prev.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_child(prev)
-	right.add_child(_lab_label(TraitPreview.caption(lab_axis, pb, pa), 13, UiStyle.TEXT, true))
 	var one: GridContainer = GridContainer.new()
 	one.columns = 3
 	one.add_theme_constant_override("h_separation", 14)
 	var t: float = float(after.get(lab_axis, 0.0))
 	var cur: float = float(now.get(lab_axis, 0.0))
-	one.add_child(UiStyle.serif_label("Intensité du trait", 13, UiStyle.TEXT_DIM))
-	var bar: GeneBar = GeneBar.new(cur, 0.0, true, UiStyle.TEXT, t if not is_equal_approx(t, cur) else NAN)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	one.add_child(bar)
-	one.add_child(UiStyle.serif_label(_trait_words(ax, t), 13, UiStyle.TEXT_DIM, 400, true))
+	prev.tooltip_text = "%s\nIntensité visée : %s." % [TraitPreview.caption(lab_axis, pb, pa), _trait_words(ax, t)]
+	prev.mouse_filter = Control.MOUSE_FILTER_PASS
 	var dn: Dictionary = state.distance(espece, now)
 	var da: Dictionary = state.distance(espece, after)
 	one.add_child(UiStyle.serif_label("Distance à l'espèce", 13, UiStyle.TEXT_DIM))
@@ -1413,6 +1424,8 @@ func _lab_varieties(v: VBoxContainer) -> void:
 		head.add_theme_constant_override("separation", 10)
 		var t: Label = UiStyle.serif_label(String(x["nom"]), 18, UiStyle.ACCENT)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.tooltip_text = "%s, le %s." % [state.variety_origin(x).capitalize() if false else state.variety_origin(x), state.date_text(int(x["j"]))]
+		t.mouse_filter = Control.MOUSE_FILTER_PASS
 		head.add_child(t)
 		if bool(x.get("curiosite", false)):
 			var cl: Label = UiStyle.caps_label("Curiosité de laboratoire", 12, Color(0.78, 0.55, 0.85))
@@ -1421,7 +1434,6 @@ func _lab_varieties(v: VBoxContainer) -> void:
 			cl.mouse_filter = Control.MOUSE_FILTER_PASS
 			head.add_child(cl)
 			box.add_child(head)
-			box.add_child(_lab_label("%s · le %s" % [state.variety_origin(x), state.date_text(int(x["j"]))], 13, UiStyle.TEXT_DIM, true))
 			box.add_child(_lab_label(_distinct_text(String(x["espece"]), x["z"]), 14, UiStyle.TEXT, true))
 			box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 			list.add_child(box)
@@ -1436,9 +1448,9 @@ func _lab_varieties(v: VBoxContainer) -> void:
 			open_zone(zone))
 		head.add_child(go_b)
 		box.add_child(head)
-		box.add_child(_lab_label("%s · le %s" % [state.variety_origin(x), state.date_text(int(x["j"]))], 13, UiStyle.TEXT_DIM, true))
-		var n: int = state.population(String(x["espece"]))
-		box.add_child(_gene_grid(String(x["espece"]), x["z"], true, {}, _probe_sd(n), true))
+		var dl2: Label = _lab_label(_distinct_text(String(x["espece"]), x["z"]), 14, UiStyle.TEXT, true)
+		dl2.name = "Labo_Variete_%d" % int(x["id"])
+		box.add_child(dl2)
 		box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 		list.add_child(box)
 
@@ -1729,6 +1741,13 @@ func _gene_branches() -> Array:
 
 
 func _show_genes() -> void:
+	# L'arbre des gènes garde sa nuit (fond forêt, couleurs vives) : la fenêtre se construit hors du mode papier.
+	UiStyle.paper = false
+	_show_genes_dark()
+	UiStyle.paper = true
+
+
+func _show_genes_dark() -> void:
 	modal_width = minf(1220.0, size.x - 60.0)
 	_open("L'arbre des gènes")
 	var row: HBoxContainer = HBoxContainer.new()
@@ -1758,6 +1777,13 @@ func _show_genes() -> void:
 ## La fiche à gauche de l'arbre : le bourgeon survolé ou choisi (et, pour un trait trouvé, le bouton pour l'ouvrir) ;
 ## sans bourgeon, ce qu'est l'arbre et la liste des réussites.
 func _gene_card(n: Dictionary) -> void:
+	var was: bool = UiStyle.paper
+	UiStyle.paper = false
+	_gene_card_dark(n)
+	UiStyle.paper = was
+
+
+func _gene_card_dark(n: Dictionary) -> void:
 	if gene_card == null:
 		return
 	for c: Node in gene_card.get_children():
@@ -1880,6 +1906,8 @@ func _fit_modal() -> void:
 
 
 func _open(title: String, hero: String = "") -> void:
+	# Papier ou nuit selon le mode courant (l'arbre des gènes s'ouvre de nuit).
+	(modal.find_child("Atelier_Carte", true, false) as PanelContainer).add_theme_stylebox_override("panel", UiStyle.panel_box(0.95))
 	for c: Node in modal_box.get_children():
 		modal_box.remove_child(c)
 		c.queue_free()

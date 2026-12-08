@@ -48,6 +48,20 @@ const SKY_WORST: Color = Color(0.80, 0.86, 0.92)
 const PAPER: Color = Color(0.925, 0.885, 0.760)
 const PAPER_DARK: Color = Color(0.86, 0.80, 0.64)
 const PAPER_INK: Color = Color(0.08, 0.07, 0.06)
+
+# --- Mode papier (l'atelier, 2026-12-08) : panneaux en parchemin clair, texte à l'encre. Les couleurs claires du
+# thème sombre (ivoire, or, filets) deviennent des encres (`on`), les panneaux et les boutons un papier clair.
+const P_BG: Color = Color(0.955, 0.925, 0.845)
+const P_INK: Color = Color(0.16, 0.11, 0.06)
+const P_DIM: Color = Color(0.36, 0.28, 0.18)
+const P_ACCENT: Color = Color(0.56, 0.31, 0.05)
+const P_LINE: Color = Color(0.52, 0.38, 0.20)
+const P_URGENT: Color = Color(0.68, 0.15, 0.07)
+const P_OFF: Color = Color(0.56, 0.51, 0.43)
+const P_GOOD: Color = Color(0.18, 0.44, 0.14)
+## Vrai pendant que l'atelier est à l'écran (AtelierScreen) : les fabriques de ce fichier rendent du papier.
+static var paper: bool = false
+static var _paper_theme: Theme
 const PLATE_BLUE: Color = Color(0.10, 0.25, 0.58)
 const PLATE_RED: Color = Color(0.71, 0.12, 0.10)
 const WALL: Color = Color(0.20, 0.25, 0.15)
@@ -98,7 +112,49 @@ static func box(bg: Color, border: Color, bw: int = 1, mx: float = 12.0, my: flo
 
 
 static func panel_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
+	if paper:
+		var sb: StyleBoxFlat = box(Color(P_BG, maxf(alpha, 0.96)), Color(P_LINE, 0.9), 1, 10.0, 8.0)
+		sb.shadow_color = Color(0.10, 0.07, 0.03, 0.30)
+		sb.shadow_size = 6
+		sb.set_corner_radius_all(2)
+		return sb
 	return box(Color(PANEL.r, PANEL.g, PANEL.b, alpha), Color(LINE.r, LINE.g, LINE.b, 0.85), 1, 10.0, 8.0)
+
+
+## Panneau sombre (forêt), même en mode papier : l'arbre des gènes garde sa nuit.
+static func dark_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
+	return box(Color(PANEL.r, PANEL.g, PANEL.b, alpha), Color(LINE.r, LINE.g, LINE.b, 0.85), 1, 10.0, 8.0)
+
+
+static func _same(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01
+
+
+## Une couleur du thème sombre, rendue pour le papier (encre) quand le mode papier est actif ; sinon inchangée.
+static func on(c: Color) -> Color:
+	if not paper:
+		return c
+	var out: Color
+	if _same(c, TEXT) or _same(c, TITLE) or _same(c, INK):
+		out = P_INK
+	elif _same(c, TEXT_DIM) or _same(c, SPARK):
+		out = P_DIM
+	elif _same(c, ACCENT) or _same(c, LINE_HI) or _same(c, SLIDER_FILL):
+		out = P_ACCENT
+	elif _same(c, LINE) or _same(c, LINE_DIM):
+		out = P_LINE
+	elif _same(c, URGENT) or _same(c, WARN):
+		out = P_URGENT
+	elif _same(c, TEXT_OFF):
+		out = P_OFF
+	elif _same(c, GOOD):
+		out = P_GOOD
+	elif luminance(c) > 0.30:
+		out = c.darkened(0.55)
+	else:
+		return c
+	out.a = c.a
+	return out
 
 
 static func _grabber_tex() -> ImageTexture:
@@ -147,6 +203,17 @@ static func focus_box(mx: float, my: float) -> StyleBoxFlat:
 
 ## Applique l'apparence bouton (tous les états) à un Control (surcharges) ou à un type du Theme.
 static func apply_button(set_box: Callable, set_col: Callable, mx: float, my: float) -> void:
+	if paper:
+		set_box.call("normal", box(Color(P_LINE, 0.07), Color(P_LINE, 0.75), 1, mx, my))
+		set_box.call("hover", box(Color(0.86, 0.66, 0.30, 0.30), P_ACCENT, 1, mx, my))
+		set_box.call("focus", box(Color(0, 0, 0, 0), P_ACCENT, 2, mx, my))
+		set_box.call("pressed", box(ACCENT_BG, P_ACCENT, 1, mx, my))
+		set_box.call("hover_pressed", box(ACCENT_BG.lightened(0.10), P_ACCENT, 1, mx, my))
+		set_box.call("disabled", box(Color(0, 0, 0, 0), Color(P_LINE, 0.30), 1, mx, my))
+		for k: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			set_col.call(k, P_INK)
+		set_col.call("font_disabled_color", P_OFF)
+		return
 	set_box.call("normal", box(BTN_BG, LINE, 1, mx, my))
 	set_box.call("hover", box(BTN_HOVER, LINE_HI, 1, mx, my))
 	set_box.call("focus", focus_box(mx, my))
@@ -177,6 +244,38 @@ static func theme() -> Theme:
 	if _theme == null:
 		_theme = _build_theme()
 	return _theme
+
+
+## Le thème de l'atelier en papier : celui de l'application, avec textes à l'encre, panneaux, boutons et info-bulles
+## sur papier clair. Construit avec `paper` vrai.
+static func paper_theme() -> Theme:
+	if _paper_theme == null:
+		var was: bool = paper
+		paper = true
+		var th: Theme = _build_theme()
+		th.set_color("font_color", "Label", P_INK)
+		th.set_color("default_color", "RichTextLabel", P_INK)
+		for t: String in ["PanelContainer", "Panel", "BarPanel", "SidePanel", "Card", "LegendPanel", "MenuPanel"]:
+			th.set_stylebox("panel", t, panel_box())
+		th.set_stylebox("panel", "TooltipPanel", box(Color(0.985, 0.965, 0.90, 0.99), P_LINE, 1, 10.0, 7.0))
+		th.set_color("font_color", "TooltipLabel", P_INK)
+		for t: String in ["CheckBox", "CheckButton", "OptionButton"]:
+			for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+				th.set_color(k, t, P_INK)
+		th.set_stylebox("panel", "PopupMenu", box(P_BG, P_LINE, 1, 4.0, 4.0))
+		th.set_color("font_color", "PopupMenu", P_INK)
+		th.set_color("font_color", "FlatButton", P_DIM)
+		th.set_color("font_hover_color", "FlatButton", P_INK)
+		for v: String in ["CardTitle", "DimLabel", "SmallLabel"]:
+			th.set_color("font_color", v, P_DIM)
+		for v: String in ["CardValue", "HeaderLabel"]:
+			th.set_color("font_color", v, P_INK)
+		th.set_stylebox("normal", "LineEdit", box(Color(1, 1, 1, 0.5), P_LINE, 1, 8.0, 5.0))
+		th.set_color("font_color", "LineEdit", P_INK)
+		th.set_stylebox("slider", "HSlider", box(Color(P_LINE, 0.35), Color(0, 0, 0, 0), 0, 0.0, 2.0))
+		_paper_theme = th
+		paper = was
+	return _paper_theme
 
 
 ## Compatibilité : les anciens appels `make_theme(taille, ...)` reçoivent le thème unique.
@@ -336,7 +435,7 @@ static func caps_label(text: String, size: int = 13, color: Color = TEXT_DIM) ->
 	l.text = text.to_upper()
 	l.add_theme_font_override("font", font(400, false, 3))
 	l.add_theme_font_size_override("font_size", maxi(size, FONT_MIN))
-	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_color", on(color))
 	return l
 
 
@@ -345,14 +444,14 @@ static func serif_label(text: String, size: int, color: Color = TEXT, weight: in
 	l.text = text
 	l.add_theme_font_override("font", font(weight, italic))
 	l.add_theme_font_size_override("font_size", maxi(size, FONT_MIN))
-	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_color", on(color))
 	return l
 
 
 ## Filet horizontal fin.
 static func rule(color: Color = LINE) -> ColorRect:
 	var r: ColorRect = ColorRect.new()
-	r.color = color
+	r.color = on(color)
 	r.custom_minimum_size = Vector2(0, 1)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r

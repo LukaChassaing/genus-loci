@@ -13,6 +13,8 @@ var _vsync: Segmented
 var _scale: Segmented
 var _expert: Segmented
 var _back: Button
+## Les réglages, dans une zone qui défile si l'écran est trop bas (le titre et « Retour » restent visibles).
+var _list: VBoxContainer
 ## Settings path override (tests); empty = the real user://settings.cfg.
 var save_path: String = ""
 var apply_live: bool = true
@@ -24,6 +26,16 @@ func _ready() -> void:
 	var s: Dictionary = Game.settings
 	add_child(UiStyle.caps_label("Options", 13))
 	add_child(UiStyle.rule())
+	var sc: ScrollContainer = ScrollContainer.new()
+	sc.name = "Options_Defile"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.custom_minimum_size = Vector2(0, minf(560.0, maxf(260.0, get_viewport_rect().size.y - 220.0)))
+	add_child(sc)
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 6)
+	sc.add_child(_list)
 	_full = _row("Affichage", Segmented.new().setup(["Fenêtré", "Plein écran"], 1 if bool(s["fullscreen"]) else 0, 2), "fullscreen")
 	var res_labels: Array = []
 	for r: Vector2i in Game.RESOLUTIONS:
@@ -36,6 +48,9 @@ func _ready() -> void:
 	for u: float in Game.UI_SCALES:
 		scale_labels.append("%d %%" % roundi(u * 100.0))
 	_scale = _row("Échelle de l'interface", Segmented.new().setup(scale_labels, Game.UI_SCALES.find(float(s["ui_scale"])), 4), "ui_scale")
+	var vol_labels: Array = ["Muet", "25 %", "50 %", "75 %", "100 %"]
+	_row("Musique", Segmented.new().setup(vol_labels, _vol_index(float(s.get("vol_musique", 1.0))), 5), "vol_musique")
+	_row("Bruitages", Segmented.new().setup(vol_labels, _vol_index(float(s.get("vol_bruitages", 1.0))), 5), "vol_bruitages")
 	_expert = _row("Mode Expert", Segmented.new().setup(["Non", "Oui"], 1 if bool(s.get("expert", false)) else 0, 2), "expert")
 	var sp: Control = Control.new()
 	sp.custom_minimum_size = Vector2(0, 8)
@@ -52,8 +67,8 @@ func _row(label: String, seg: Segmented, key: String) -> Segmented:
 	var m: MarginContainer = MarginContainer.new()
 	m.add_theme_constant_override("margin_top", 8)
 	m.add_child(l)
-	add_child(m)
-	add_child(seg)
+	_list.add_child(m)
+	_list.add_child(seg)
 	seg.picked.connect(_on_picked.bind(key))
 	return seg
 
@@ -79,11 +94,22 @@ func apply_choice(key: String, i: int) -> void:
 			Game.settings["ui_scale"] = Game.UI_SCALES[i]
 		"expert":
 			Game.settings["expert"] = i == 1
+		"vol_musique", "vol_bruitages":
+			Game.settings[key] = Game.VOLUME_STEPS[i]
+			Game.apply_audio()
 	if apply_live:
 		Game.apply_window()
 	Game.save_settings(save_path if save_path != "" else Game.SETTINGS_PATH)
 	Game.settings_changed.emit()
 	_refresh_enabled()
+
+
+static func _vol_index(v: float) -> int:
+	var best: int = Game.VOLUME_STEPS.size() - 1
+	for k: int in Game.VOLUME_STEPS.size():
+		if absf(Game.VOLUME_STEPS[k] - v) < absf(Game.VOLUME_STEPS[best] - v):
+			best = k
+	return best
 
 
 func _refresh_enabled() -> void:
