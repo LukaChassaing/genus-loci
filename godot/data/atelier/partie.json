@@ -294,7 +294,7 @@
 	"graines_croisement": 3,
 	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
 	"prix_modification": 10,
-	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine). Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, pas encore codé : la Coopérative par défaut). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
+	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine). Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, posé à son ouverture). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « choix » : le choix B du récit, posé à l'ouverture du labo (répliques « avant », une option par voie). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
 	"laboratoires": [
 		{"id": "atelier", "nom": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
 			"apporte": "Étudier une plante, croiser deux plantes de la même espèce, semer les variétés obtenues.",
@@ -307,16 +307,26 @@
 			"planches": {"cooperative": "atelier/labo_cooperative", "conservatoire": "atelier/labo_conservatoire"}, "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
 			"pas": 0.5, "borne": 2.0, "par_semaine": 1,
 			"apporte": "L'éditeur de génome à petits pas : un demi-cran par modification, une par semaine, sans jamais sortir de l'espèce. Les traits trouvés s'ouvrent dans l'arbre des gènes.",
+			"choix": {
+				"journal": "deux lettres arrivent à l'Atelier : la Coopérative et le Conservatoire proposent chacun leur labo.",
+				"avant": [
+					{"qui": "narration", "texte": "Deux lettres attendent sur l'établi, arrivées le même matin."},
+					{"qui": "carl", "texte": "L'une vient de la Coopérative d'Abel Yeille, l'autre du Conservatoire de Germaine Ation. Les deux nous prêtent un labo avec un éditeur de génome."},
+					{"qui": "line", "texte": "On ne pourra pas aller dans les deux. On répond à laquelle ?"}],
+				"options": [
+					{"voie": "cooperative", "texte": "La Coopérative d'Abel Yeille : le potager, les récoltes, les ruchers."},
+					{"voie": "conservatoire", "texte": "Le Conservatoire de Germaine Ation : les variétés anciennes, les vieux arbres, les couleurs."}],
+				"note": "Ce choix vaut pour toute la partie."},
 			"arrivee": {
 				"cooperative": [
-					{"qui": "narration", "texte": "Une lettre attend sur l'établi, posée sous un pot de miel."},
+					{"qui": "narration", "texte": "La lettre d'Abel était posée sous un pot de miel."},
 					{"qui": "abel", "texte": "Line, Carl, j'ai vu votre variété en fleur. Mon labo, au milieu des ruchers, a un éditeur de génome. Il est à vous une fois par semaine."},
 					{"qui": "carl", "texte": "Avec l'éditeur, on pourra copier dans une de nos lignées un trait trouvé sur une autre plante. Un demi-cran à chaque fois."},
 					{"qui": "line", "texte": "Et jusqu'où on peut pousser ? Deux écarts-types ?"},
 					{"qui": "carl", "texte": "Deux, pas plus. Ce sera toujours une variété de l'espèce, pas une curiosité."},
 					{"qui": "narration", "texte": "Au labo, l'onglet Modifier est ouvert. Dans l'arbre des gènes, tu peux ouvrir les traits trouvés."}],
 				"conservatoire": [
-					{"qui": "narration", "texte": "Une lettre attend sur l'établi, avec un sachet de graines étiqueté à la main."},
+					{"qui": "narration", "texte": "Dans la lettre de Germaine, il y a un sachet de graines étiqueté à la main."},
 					{"qui": "germaine", "texte": "Line, Carl, on m'a dit que votre variété avait fleuri. La réserve du Conservatoire a un vieil éditeur de génome. Venez une fois par semaine, je vous montrerai d'où viennent nos graines."},
 					{"qui": "carl", "texte": "Avec l'éditeur, on pourra copier dans une de nos lignées un trait trouvé sur une autre plante. Un demi-cran à chaque fois."},
 					{"qui": "line", "texte": "Et jusqu'où on peut pousser ? Deux écarts-types ?"},

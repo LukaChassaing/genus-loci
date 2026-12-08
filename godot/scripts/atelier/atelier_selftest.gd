@@ -219,13 +219,21 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: carnet déplié, une ligne par objectif", scr.carnet_detail.visible and scr.carnet_detail.find_children("Carnet_Objectif_*", "", true, false).size() == n_goals)
 	scr.carnet_button.pressed.emit()
 	check.call("atelier: carnet replié au second clic", not scr.carnet_detail.visible)
-	# La scène de passage : le lecteur de dialogues, une réplique après l'autre, puis elle se ferme.
+	# La scène de passage : les deux lettres, le choix B, puis la scène de la voie choisie, et elle se ferme.
 	s.labo = 1
-	var lines: Array = s.lab_scene(1)
+	s.voie = "cooperative"
+	s.voie_choisie = false
+	var avant: Array = s.lab_choice()["avant"]
 	scr._play_lab_scene(1)
 	await tree_ref.process_frame
 	var dlg: DialogueBox = scr.find_child("Scene_Dialogue", true, false) as DialogueBox
-	check.call("atelier: scène d'arrivée au labo de la Coopérative, première réplique", lines.size() >= 3 and dlg != null and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text.contains("Chapitre 2"))
+	check.call("atelier: scène du deuxième labo, d'abord les deux lettres", dlg != null and dlg.current_text() == String(avant[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Deux lettres")
+	for k: int in avant.size():
+		scr._next_scene_line()
+	check.call("atelier: scène, le choix B, deux réponses", dlg.choice_buttons().size() == 2 and dlg.current_text() == String(s.lab_choice()["note"]) and scr.lab_scene != null)
+	dlg.choice_buttons()[0].pressed.emit()
+	var lines: Array = s.lab_scene(1)
+	check.call("atelier: scène, réponse la Coopérative, la scène d'Abel suit", s.voie == "cooperative" and s.voie_choisie and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Le labo de la Coopérative")
 	scr._next_scene_line()
 	check.call("atelier: scène, Abel parle avec son nom", dlg.current_text() == String(lines[1]["texte"]) and String(lines[1]["qui"]) == "abel" and s.speaker("abel")["nom"] == "Abel Yeille")
 	for k: int in lines.size() - 1:
@@ -346,9 +354,16 @@ static func _three_labs(check: Callable) -> void:
 	check.call("labos: trois objectifs sur quatre, pas encore", t.lab_goals().filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size() == 3 and not t.lab_ready() and String(t.lab_goals()[0]["compte"]) == "2 / 2")
 	t.done["sauge_juin"] = 0
 	var res: Dictionary = t.end_week()
-	check.call("labos: tout est fait, la fin de semaine ouvre le labo de la Coopérative", t.labo == 1 and t.lab_name() == "Le labo de la Coopérative" and String(res["labo"]).contains("le labo de la Coopérative ouvre") and String(t.journal[-1]).contains("ouvre ses portes"), String(res.get("labo", "")))
-	t.voie = "conservatoire"
-	check.call("labos: le deuxième labo porte le nom de la voie choisie", t.lab_name() == "Le labo du Conservatoire")
+	check.call("labos: tout est fait, la fin de semaine ouvre le deuxième labo et pose le choix B", t.labo == 1 and t.choice_pending() and String(res["labo"]).contains("deux lettres") and (t.lab_choice()["options"] as Array).size() == 2, String(res.get("labo", "")))
+	check.call("labos: choix B, une voie inconnue est refusée", t.choose_voie("ailleurs") != "" and t.choice_pending())
+	check.call("labos: choix B, le Conservatoire", t.choose_voie("conservatoire") == "" and not t.choice_pending() and t.voie == "conservatoire" and t.lab_name() == "Le labo du Conservatoire" and t.lab_art() == "atelier/labo_conservatoire" and String(t.journal[-1]).contains("le labo du Conservatoire ouvre ses portes"))
+	check.call("labos: choix B, une seule réponse", t.choose_voie("cooperative") != "" and t.voie == "conservatoire")
+	var t2: AtelierState = AtelierState.from_dict(t.to_dict())
+	check.call("labos: choix B gardé à la sauvegarde", t2.voie == "conservatoire" and t2.voie_choisie)
+	var old_save: Dictionary = t.to_dict()
+	old_save.erase("voie_choisie")
+	old_save["voie"] = "cooperative"
+	check.call("labos: une sauvegarde d'avant le choix B, au deuxième labo, garde la Coopérative", not AtelierState.from_dict(old_save).choice_pending() and AtelierState.from_dict(old_save).lab_name() == "Le labo de la Coopérative")
 	# Le deuxième labo : un demi-cran, jusqu'à 2 écarts-types, une modification par semaine.
 	t.used.clear()
 	t.credits = 100

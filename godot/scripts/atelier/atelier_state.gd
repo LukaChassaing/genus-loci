@@ -52,6 +52,8 @@ var genes: Dictionary = {}
 var labo: int = 0
 ## La voie du choix B du récit (« cooperative » ou « conservatoire ») : donne son nom au deuxième labo.
 var voie: String = "cooperative"
+## Vrai quand le choix B est fait (ou n'a pas lieu d'être) ; faux entre l'ouverture du deuxième labo et la réponse.
+var voie_choisie: bool = false
 ## Modifications du génome faites, par semaine (numéro de semaine en texte -> nombre).
 var modifs: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
@@ -843,8 +845,36 @@ func _check_lab() -> String:
 	if not lab_ready():
 		return ""
 	labo += 1
+	if choice_pending():
+		return "%s : %s" % [date_text(), String((lab()["choix"] as Dictionary).get("journal", ""))]
+	return _lab_open_text()
+
+
+func _lab_open_text() -> String:
 	var nom: String = lab_name()
 	return "%s : %s ouvre ses portes. %s" % [date_text(), nom.substr(0, 1).to_lower() + nom.substr(1), String(lab().get("apporte", ""))]
+
+
+## Le choix B attend-il sa réponse (le labo courant pose un choix de voie, pas encore fait) ?
+func choice_pending() -> bool:
+	return lab().has("choix") and not voie_choisie
+
+
+## Le choix du labo courant : {avant, options, note} ; {} s'il n'y en a pas.
+func lab_choice() -> Dictionary:
+	return lab().get("choix", {})
+
+
+## Répondre au choix B : la voie donne son nom, sa planche et sa scène au labo. Écrit l'ouverture au journal.
+func choose_voie(v: String) -> String:
+	if not choice_pending():
+		return "Il n'y a pas de choix à faire."
+	if not (lab_choice().get("options", []) as Array).any(func(o: Dictionary) -> bool: return String(o["voie"]) == v):
+		return "Cette voie n'existe pas."
+	voie = v
+	voie_choisie = true
+	journal.append(_lab_open_text())
+	return ""
 
 
 ## La planche peinte du labo courant (« planche », ou « planches » par voie) ; "" : celle de l'atelier.
@@ -1064,7 +1094,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "modifs": modifs}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "modifs": modifs}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -1093,6 +1123,8 @@ static func from_dict(d: Dictionary) -> AtelierState:
 		s.labo = clampi(int(d["labo"]), 0, maxi(0, s.labs().size() - 1))
 	else:
 		s._place_in_labs()
+	# Une partie d'avant le choix B, déjà au-delà du premier labo, garde la Coopérative.
+	s.voie_choisie = bool(d.get("voie_choisie", s.labo >= 1))
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

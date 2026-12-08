@@ -130,6 +130,7 @@ var _carnet_t: float = 0.0
 var lab_scene: Control
 var _scene_lines: Array = []
 var _scene_i: int = 0
+var _scene_labo: int = 0
 
 
 func _ready() -> void:
@@ -152,6 +153,9 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout)
 	go("atelier")
+	if state.choice_pending():
+		# Une partie fermée avant de répondre au choix B le retrouve en rouvrant l'atelier.
+		_play_lab_scene.call_deferred(state.labo)
 	var shot: String = OS.get_environment("DENDRO_ATELIER_SHOT")
 	if shot != "":
 		_shot(shot)
@@ -1288,7 +1292,9 @@ func _carnet_text(t: String, italic: bool = false) -> Label:
 
 ## La scène de dialogue à l'ouverture d'un labo, sur le papier du carnet, par-dessus le bilan de la semaine.
 func _play_lab_scene(i: int) -> void:
-	_scene_lines = state.lab_scene(i)
+	_scene_labo = i
+	var choosing: bool = i == state.labo and state.choice_pending()
+	_scene_lines = (state.lab_choice().get("avant", []) as Array) if choosing else state.lab_scene(i)
 	_scene_i = 0
 	if _scene_lines.is_empty():
 		return
@@ -1314,7 +1320,7 @@ func _play_lab_scene(i: int) -> void:
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(sp)
-	var title: Label = UiStyle.serif_label("Chapitre %d · %s" % [i + 1, state.lab_name(i)], 30, UiStyle.PAPER, 400, true)
+	var title: Label = UiStyle.serif_label(_scene_title(), 30, UiStyle.PAPER, 400, true)
 	title.name = "Scene_Titre"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", UiStyle.PAPER)
@@ -1329,6 +1335,7 @@ func _play_lab_scene(i: int) -> void:
 	box.name = "Scene_Dialogue"
 	box.set_paper("texture_carnet")
 	box.advanced.connect(_next_scene_line)
+	box.chosen.connect(_on_voie_chosen)
 	center.add_child(box)
 	lab_scene.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -1343,16 +1350,53 @@ func _show_scene_line() -> void:
 	(lab_scene.find_child("Scene_Dialogue", true, false) as DialogueBox).show_line(rep, String(who.get("nom", "")), String(who.get("cote", "")), String(who.get("portrait", "")))
 
 
+## Le titre de la scène : le chapitre et le labo, ou les deux lettres tant que le choix B attend.
+func _scene_title() -> String:
+	if _scene_labo == state.labo and state.choice_pending():
+		return "Chapitre %d · Deux lettres" % (_scene_labo + 1)
+	return "Chapitre %d · %s" % [_scene_labo + 1, state.lab_name(_scene_labo)]
+
+
 func _next_scene_line() -> void:
+	if lab_scene == null:
+		return
 	_scene_i += 1
 	if _scene_i < _scene_lines.size():
 		_show_scene_line()
+		return
+	var box: DialogueBox = lab_scene.find_child("Scene_Dialogue", true, false) as DialogueBox
+	if _scene_labo == state.labo and state.choice_pending():
+		# Le choix B : la note (« pour toute la partie »), puis une réponse par voie, sans minuterie.
+		var ch: Dictionary = state.lab_choice()
+		box.show_line({"qui": "narration", "texte": String(ch.get("note", ""))}, "", "", "")
+		var opts: Array = []
+		var list: Array = ch.get("options", [])
+		for k: int in list.size():
+			opts.append({"i": k, "texte": String(list[k]["texte"])})
+		box.show_choices(opts)
 		return
 	lab_scene.queue_free()
 	lab_scene = null
 	_refresh()
 	if place == "laboratoire":
-		_render_lab()
+		go("laboratoire")
+
+
+## La réponse au choix B : la voie est fixée (nom, planche, scène du labo), puis la scène de la voie se joue.
+func _on_voie_chosen(k: int) -> void:
+	var list: Array = state.lab_choice().get("options", [])
+	if k < 0 or k >= list.size() or state.choose_voie(String(list[k]["voie"])) != "":
+		return
+	state.save()
+	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
+	(lab_scene.find_child("Scene_Titre", true, false) as Label).text = _scene_title()
+	_scene_lines = state.lab_scene(_scene_labo)
+	_scene_i = 0
+	if _scene_lines.is_empty():
+		_scene_i = -1
+		_next_scene_line()
+		return
+	_show_scene_line()
 
 
 static func _lower_first(t: String) -> String:
@@ -2287,6 +2331,10 @@ func _shot(path: String) -> void:
 		# DENDRO_ATELIER_CARNET=1 : le carnet déplié ; DENDRO_ATELIER_SCENE=<n> : la n-ième réplique de la scène d'arrivée.
 		if OS.get_environment("DENDRO_ATELIER_CARNET") == "1":
 			_toggle_carnet()
+		# DENDRO_ATELIER_CHOIX=1 : le choix B attend sa réponse ; sinon il est fait (DENDRO_ATELIER_VOIE, la Coopérative par défaut).
+		state.voie_choisie = OS.get_environment("DENDRO_ATELIER_CHOIX") != "1"
+		if OS.get_environment("DENDRO_ATELIER_VOIE") != "":
+			state.voie = OS.get_environment("DENDRO_ATELIER_VOIE")
 		if OS.get_environment("DENDRO_ATELIER_SCENE") != "":
 			_play_lab_scene(state.labo)
 			for k: int in int(OS.get_environment("DENDRO_ATELIER_SCENE")):
