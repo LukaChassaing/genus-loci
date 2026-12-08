@@ -24,6 +24,10 @@ var _t: float = 0.0
 var _grow: Dictionary = {}
 var _bursts: Array = []
 var _icons: Dictionary = {}
+## Instant où l'arbre a commencé à pousser (il pousse depuis la graine à l'ouverture de la fenêtre).
+var _born: float = -1.0
+## Rectangles des noms déjà posés pendant ce dessin (pour qu'ils ne se chevauchent pas).
+var _placed: Array = []
 var _font: Font
 
 
@@ -120,7 +124,24 @@ func _layout() -> void:
 			var lr: float = [0.72, 0.98, 0.85][i % 3] if g == "traits" else (0.70 if i % 2 == 0 else 0.93)
 			nodes.append({"key": String(l["key"]), "label": String(l["label"]), "kind": "leaf", "state": String(l["state"]), "color": b["color"], "icon": String(b["icon"]),
 				"pos": _at(la, lr), "r": 19.0, "parent": hi, "angle": la, "data": l})
+	if _born < 0.0 and nodes.size() > 1:
+		_born = _t
 	queue_redraw()
+
+
+## Avancement de la pousse d'un nœud (0 pas encore né, 1 en place) : les nœuds naissent de la graine vers le haut.
+func _reveal(i: int) -> float:
+	if _born < 0.0 or i >= nodes.size():
+		return 1.0
+	var rr: Vector2 = _radii()
+	var d: float = (Vector2(nodes[i]["pos"]) - _root()).length() / maxf(rr.y, 1.0)
+	return clampf((_t - _born - 0.08 - 0.75 * d) / 0.35, 0.0, 1.0)
+
+
+## Petit rebond en fin de pousse.
+static func _back(x: float) -> float:
+	var c: float = 1.9
+	return 1.0 + (c + 1.0) * pow(x - 1.0, 3.0) + c * pow(x - 1.0, 2.0)
 
 
 func _process(delta: float) -> void:
@@ -193,6 +214,19 @@ func _lit(i: int) -> String:
 func _draw() -> void:
 	if nodes.is_empty():
 		return
+	_placed.clear()
+	# Une lumière douce derrière la graine, et du pollen qui monte lentement.
+	var root0: Vector2 = _root()
+	for k: int in 6:
+		draw_circle(root0, 60.0 + k * 38.0, Color(SAP, 0.035 - k * 0.005))
+	for k: int in 28:
+		var h1: float = fposmod(sin(k * 12.9898) * 43758.5453, 1.0)
+		var h2: float = fposmod(sin(k * 78.233) * 12543.123, 1.0)
+		var sp: float = 10.0 + 18.0 * h2
+		var y: float = size.y + 10.0 - fposmod(_t * sp + h1 * (size.y + 20.0), size.y + 20.0)
+		var x: float = h1 * size.x + sin(_t * (0.4 + h2) + k) * 14.0
+		var fade: float = clampf(y / size.y * 1.4, 0.0, 1.0) * clampf((size.y - y) / 60.0, 0.0, 1.0)
+		draw_circle(Vector2(x, y), 1.2 + 1.4 * h2, Color(SAP.lerp(Color(1, 1, 1), h1), (0.10 + 0.25 * h2) * fade))
 	# Les arcs de repère (comme les cernes d'un tronc vu en coupe).
 	for f: float in [0.46, 0.74, 0.97]:
 		var arc: PackedVector2Array = PackedVector2Array()
@@ -201,6 +235,7 @@ func _draw() -> void:
 		draw_polyline(arc, Color(1, 1, 1, 0.05), 1.5, true)
 	# Les titres des trois parties.
 	_text("T R A I T S", Vector2(size.x * 0.5, 14), 13, Color(UiStyle.ACCENT, 0.9))
+	_placed.append(Rect2(size.x * 0.5 - 50.0, 0.0, 100.0, 20.0))
 	_text("P A R E N T É S", Vector2(70, size.y - 8), 13, Color(0.78, 0.62, 0.98, 0.9))
 	_text("A L L I A N C E S", Vector2(size.x - 76, size.y - 8), 13, Color(0.45, 0.88, 0.82, 0.9))
 	# Les liens : d'abord les éteints, puis les vivants, puis les allumés (avec la sève qui coule).
@@ -209,6 +244,11 @@ func _draw() -> void:
 			var st: String = _lit(i)
 			var col: Color = nodes[i]["color"]
 			var pts: PackedVector2Array = _curve(i)
+			var rv: float = _reveal(i)
+			if rv <= 0.0:
+				continue
+			if rv < 1.0:
+				pts = pts.slice(0, maxi(2, int(ceil(rv * pts.size()))))
 			match pass_:
 				0:
 					if st == "venir":
@@ -228,15 +268,20 @@ func _draw() -> void:
 							draw_circle(q, 4.5, Color(SAP, 0.25))
 							draw_circle(q, 2.2, Color(1, 1, 0.9, 0.95))
 	# Le chemin du bourgeon survolé, depuis la graine : une lumière blanche qui remonte la branche.
+	if hover > 0 and String(nodes[hover]["kind"]) == "hub":
+		for i: int in nodes.size():
+			if int(nodes[i]["parent"]) == hover:
+				draw_polyline(_curve(i), Color(1, 1, 0.92, 0.35), 1.5, true)
 	var h: int = hover
 	while h > 0:
 		var hp: PackedVector2Array = _curve(h)
 		draw_polyline(hp, Color(1, 1, 1, 0.10), 12.0, true)
 		draw_polyline(hp, Color(1, 1, 0.92, 0.65), 2.0, true)
 		h = int(nodes[h]["parent"])
-	# Les nœuds.
+	# Les nœuds, puis leurs noms (posés sans se chevaucher).
 	for i: int in nodes.size():
 		_node(i)
+	_labels()
 	# Les éclosions.
 	for b: Dictionary in _bursts:
 		var i: int = int(b["i"])
@@ -262,7 +307,11 @@ func _draw() -> void:
 func _node(i: int) -> void:
 	var n: Dictionary = nodes[i]
 	var p: Vector2 = n["pos"]
-	var g: float = float(_grow.get(i, 1.0))
+	# Le nœud éclot quand sa branche l'atteint.
+	var rv: float = clampf((_reveal(i) - 0.65) / 0.35, 0.0, 1.0) if i > 0 else 1.0
+	if rv <= 0.0:
+		return
+	var g: float = float(_grow.get(i, 1.0)) * _back(rv)
 	var r: float = float(n["r"]) * g
 	var col: Color = n["color"]
 	var st: String = String(n["state"])
@@ -304,14 +353,58 @@ func _node(i: int) -> void:
 		var bp: Vector2 = p + Vector2(r * 0.75, -r * 0.75)
 		draw_circle(bp, 9.0, SAP if points >= price else Color(0.5, 0.45, 0.35))
 		_text(str(price), bp + Vector2(0, 5), 12, Color(0.15, 0.12, 0.05))
-	# Les noms : les rameaux toujours, les bourgeons en petit (plus lisibles au survol).
-	if kind == "hub":
-		_text(String(n["label"]), p + Vector2(0, r + 17), 14, col.lightened(0.25))
-	elif kind == "leaf":
-		# Les noms : ouverts et trouvés toujours ; les autres au survol (l'arbre reste lisible).
-		if i == hover or i == selected or st == "ouvert" or st == "trouve":
-			var lc: Color = Color(1, 1, 1, 0.97) if i == hover else col.lightened(0.4)
-			_text(String(n["label"]), p + Vector2(0, r + 15), 14 if i == hover else 12, lc)
+
+
+## Les noms : les rameaux toujours, les bourgeons ouverts ou trouvés, et le bourgeon survolé ou choisi. Chaque nom
+## cherche une place libre (dessous, dessus, à côté) pour ne couvrir ni un autre bourgeon ni un autre nom.
+func _labels() -> void:
+	var order: Array = []
+	for i: int in nodes.size():
+		if String(nodes[i]["kind"]) == "hub":
+			order.append(i)
+	for i: int in nodes.size():
+		if String(nodes[i]["kind"]) == "leaf" and i != hover:
+			order.append(i)
+	if hover > 0 and String(nodes[hover]["kind"]) == "leaf":
+		order.append(hover)
+	for i: int in order:
+		var n: Dictionary = nodes[i]
+		var st: String = String(n["state"])
+		var kind: String = String(n["kind"])
+		if _reveal(i) < 1.0:
+			continue
+		if kind == "leaf" and not (i == hover or i == selected or st == "ouvert" or st == "trouve"):
+			continue
+		var col: Color = n["color"]
+		var px: int = 14 if kind == "hub" or i == hover else 12
+		var lc: Color = col.lightened(0.25) if kind == "hub" else (Color(1, 1, 1, 0.97) if i == hover else col.lightened(0.4))
+		var label: String = String(n["label"])
+		var w: float = _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var r: float = float(n["r"]) * float(_grow.get(i, 1.0))
+		var p: Vector2 = n["pos"]
+		var cands: Array = [Vector2(0, r + px + 2), Vector2(0, -r - 6), Vector2(r + 8 + w * 0.5, px * 0.35), Vector2(-r - 8 - w * 0.5, px * 0.35)]
+		var best: Vector2 = cands[0]
+		for c: Vector2 in cands:
+			var rect: Rect2 = Rect2(p + c + Vector2(-w * 0.5, -px), Vector2(w, px + 4))
+			if _free(rect, i) or i == hover:
+				best = c
+				break
+		_placed.append(Rect2(p + best + Vector2(-w * 0.5, -px), Vector2(w, px + 4)))
+		_text(label, p + best, px, lc)
+
+
+func _free(rect: Rect2, me: int) -> bool:
+	for q: Rect2 in _placed:
+		if q.intersects(rect):
+			return false
+	for j: int in nodes.size():
+		if j == me:
+			continue
+		var rr: float = float(nodes[j]["r"]) + 2.0
+		var c: Vector2 = nodes[j]["pos"]
+		if rect.intersects(Rect2(c - Vector2(rr, rr), Vector2(rr, rr) * 2.0)):
+			return false
+	return rect.position.x >= 0.0 and rect.end.x <= size.x
 
 
 func _text(s: String, at: Vector2, px: int, col: Color) -> void:

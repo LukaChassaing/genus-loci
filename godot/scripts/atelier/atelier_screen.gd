@@ -2049,6 +2049,9 @@ func _shot(path: String) -> void:
 			await get_tree().process_frame
 			if not _vig_busy and i > 20:
 				break
+		if gene_view != null and modal.visible:
+			# L'arbre des gènes pousse depuis la graine à l'ouverture : la capture attend qu'il soit en place.
+			await get_tree().create_timer(float(OS.get_environment("DENDRO_ATELIER_POUSSE")) if OS.get_environment("DENDRO_ATELIER_POUSSE") != "" else 1.8).timeout
 	if OS.get_environment("DENDRO_ATELIER_3D") == "1":
 		# Ouvre la copie 3D du premier arbre du verger ; la scène 3D fait sa propre capture (DENDRO_SHOT).
 		for w: int in 10:

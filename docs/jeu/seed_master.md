@@ -512,6 +512,11 @@ Le propriétaire voulait un mélange de deux références : un graphe de nœuds 
   - à venir : en pointillé pâle.
 - **La manipulation** : un bourgeon survolé grossit et la lumière remonte sa branche jusqu'à la graine. Un clic le garde dans la **fiche** de gauche (description, état, plante où il a été trouvé, bouton « Ouvrir »). Ouvrir un trait fait **éclore** le bourgeon et allume son chemin.
 - **Sans bourgeon choisi**, la fiche montre la liste des réussites. Les points sont rappelés sous la graine.
+- **Les finitions** :
+  - à l'ouverture de la fenêtre, l'arbre **pousse depuis la graine**, chaque bourgeon éclosant quand sa branche l'atteint ;
+  - du pollen monte doucement, et une lumière chaude entoure la graine ;
+  - survoler un rameau éclaire tous ses bourgeons ;
+  - chaque nom cherche une place libre (dessous, dessus, à côté) pour ne couvrir ni un bourgeon, ni un autre nom, ni les titres.
 - Reste à faire : la planche peinte en fond. La vue est dessinée en code, sur le fond de la fenêtre.
 
 #### Revue UI/UX du labo (2026-12-08)
