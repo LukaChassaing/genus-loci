@@ -8,7 +8,7 @@
 
 ## Apparence
 
-Référence du canon visuel (`canon_visuel.md` §8) : cheveux brun foncé courts, un peu en bataille et ondulés sur le dessus ; visage large, mâchoire solide, cou épais ; oreilles décollées ; sourcils droits, épais et foncés ; yeux gris-bleu ; nez un peu large ; bouche douce ; peau chaude, un peu rougeaude, ombre de barbe légère ; regard bon. Jamais émacié, jamais plus âgé. **Tenue de jardinier** (2026-12-08) : veste de travail en toile vert olive délavé sur un tee-shirt tunisien crème, un sécateur dans la poche de poitrine, une feuille accrochée à l'épaule. Souriant.
+Référence du canon visuel (`canon_visuel.md` §8) : cheveux brun foncé courts, un peu en bataille et ondulés sur le dessus ; visage large, mâchoire solide, cou épais ; oreilles décollées ; sourcils droits, épais et foncés ; yeux gris-bleu ; nez un peu large ; bouche douce ; peau chaude, un peu rougeaude, ombre de barbe légère ; regard bon. Jamais émacié, jamais plus âgé. **Tenue de jardinier** (2026-12-08) : chemise de flanelle à carreaux rouges et vert sombre, col ouvert sur un tee-shirt crème, un sécateur dans la poche de poitrine, une feuille accrochée à l'épaule. Souriant.
 
 ## Caractère
 
