@@ -8,7 +8,7 @@
 
 ## Apparence
 
-Référence du canon visuel (`canon_visuel.md` §8) : cheveux brun foncé courts, un peu en bataille et ondulés sur le dessus ; visage large, mâchoire solide, cou épais ; oreilles décollées ; sourcils droits, épais et foncés ; yeux gris-bleu ; nez un peu large ; bouche douce ; peau chaude, un peu rougeaude, ombre de barbe légère ; regard bon et fatigué. Jamais émacié, jamais plus âgé. Veste crème sur un t-shirt blanc.
+Référence du canon visuel (`canon_visuel.md` §8) : cheveux brun foncé courts, un peu en bataille et ondulés sur le dessus ; visage large, mâchoire solide, cou épais ; oreilles décollées ; sourcils droits, épais et foncés ; yeux gris-bleu ; nez un peu large ; bouche douce ; peau chaude, un peu rougeaude, ombre de barbe légère ; regard bon. Jamais émacié, jamais plus âgé. **Tenue de jardinier** (2026-12-08) : veste de travail en toile vert olive délavé sur un tee-shirt tunisien crème, un sécateur dans la poche de poitrine, une feuille accrochée à l'épaule. Souriant.
 
 ## Caractère
 
@@ -28,4 +28,4 @@ Ses domaines : verger, forêt. 6 unités de temps par semaine.
 
 ## Portrait
 
-Fichier : `godot/art/personnages/carl.jpg`, copie de la référence `godot/art/recit/v2/references/ref_carl.jpg`.
+Fichier : `godot/art/personnages/carl.jpg`. Repeint dans ChatGPT le 2026-12-08 en tenue de jardinier, souriant, avec la référence `godot/art/recit/v2/references/ref_carl.jpg` jointe au message (même visage, même coiffure) ; visage comparé à la référence avant intégration. La référence elle-même ne change pas. La vignette de l'atelier (`godot/art/atelier/portrait_carl.jpg`) est recadrée de ce portrait.

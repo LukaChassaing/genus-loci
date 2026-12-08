@@ -1,6 +1,6 @@
 # Les personnages de *Bloomery*
 
-Une fiche par personnage du récit (`docs/jeu/recit.md`), avec son portrait. Les portraits sont dans `godot/art/personnages/` (640 × 960, 2:3). Ceux de Line et Carl sont les références du canon visuel (`canon_visuel.md` §8). Les sept autres ont été peints dans ChatGPT (navigateur intégré) le 2026-12-08, dans une seule conversation : les deux références sont jointes au premier message, chaque message suivant demande « la même série ». De faux caractères sur les sachets de graines de Germaine ont été effacés (règle : pas de texte).
+Une fiche par personnage du récit (`docs/jeu/recit.md`), avec son portrait. Les portraits sont dans `godot/art/personnages/` (640 × 960, 2:3). Line et Carl ont été repeints en tenue de jardiniers, souriants, à partir des références du canon visuel (`canon_visuel.md` §8). Les sept autres ont été peints dans ChatGPT (navigateur intégré) le 2026-12-08, dans une seule conversation : les deux références sont jointes au premier message, chaque message suivant demande « la même série ». De faux caractères sur les sachets de graines de Germaine ont été effacés (règle : pas de texte).
 
 ![Les neuf portraits côte à côte](planche_contact.jpg)
 
