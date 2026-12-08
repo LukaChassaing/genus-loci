@@ -407,15 +407,17 @@ Demande du propriétaire : un arrière-plan « en fonction de la région, de la 
 
 ### 6.14 L'arbre des gènes : les traits [proposition, révisée le 2026-12-08]
 
-Demande du propriétaire : « la partie labo, gènes, éditions de gènes avec un système d'arbre de perks ». Première proposition (16 perks, dont une branche « Techniques ») révisée le jour même : « pense plutôt au joueur casual, peut-être 50 ans, institutrice, qui aime son temps libre ; elle a planté quelques arbres, fait un potager. Qu'est-ce qu'elle pourrait voir dans un jeu où l'on peut éditer les gènes (dans une certaine mesure) et croiser des espèces ? » Il aime les Alliances, les Parentés et les Caractères (« Traits, c'est un bon terme quand on parle du vivant ») ; il est mitigé sur les Techniques, qui sont retirées. Cadre inchangé : un seul arbre commun à Line et Carl (§6.3) ; les cernes ne sont jamais une monnaie ; tout fait biologique est **[à sourcer]** avant d'être écrit dans le jeu.
+Demande du propriétaire : « la partie labo, gènes, éditions de gènes avec un système d'arbre de perks ». Première proposition (16 perks, dont une branche « Techniques ») révisée le jour même : « pense plutôt au joueur casual, peut-être 50 ans, institutrice, qui aime son temps libre ; elle a planté quelques arbres, fait un potager. Qu'est-ce qu'elle pourrait voir dans un jeu où l'on peut éditer les gènes (dans une certaine mesure) et croiser des espèces ? » Il aime les Alliances, les Parentés et les Caractères (« Traits, c'est un bon terme quand on parle du vivant ») ; il est mitigé sur les Techniques, qui sont retirées. Puis, le même jour, il **valide** : on trouve les traits ; les vraies variétés comme repères ; la distance à l'espèce sans borne dure ; l'hérédité progressive ; l'onglet Modifier visuel (détails ci-dessous). Cadre inchangé : un seul arbre commun à Line et Carl (§6.3) ; les cernes ne sont jamais une monnaie ; tout fait biologique est **[à sourcer]** avant d'être écrit dans le jeu.
 
 **L'idée pour la joueuse.** Elle ne veut pas des chiffres, elle veut **voir sa plante changer** : un cerisier à fleurs roses, un pommier qui tient dans un pot, des feuilles qui rougissent à l'automne, une mûre sans épines, des tomates plus sucrées. Chaque trait se montre sur la plante dessinée par le moteur. Quand il existe une vraie variété qui porte ce trait, l'écran la nomme (« comme le cerisier pleureur du Japon ») [à sourcer] : on apprend quelque chose de vrai en jouant.
 
-**On ne crée pas un trait, on le trouve.** Un trait nouveau vient toujours d'une **plante qui le porte** : un vieil arbre de la ville (§6.2), un échange avec un jardinier, un lot gagné au concours, ou une espèce proche (Parentés). Le labo le **copie** ensuite dans une lignée (édition) ou le fait passer par **croisement**. C'est la logique réelle de l'édition génomique : on reproduit une variante qui existe déjà quelque part [à sourcer]. Pour la joueuse, ça fait de chaque trouvaille une petite chasse au trésor.
+**On ne crée pas un trait, on le trouve (validé).** Un trait nouveau vient toujours d'une **plante qui le porte** : un vieil arbre de la ville (§6.2), un échange avec un jardinier, un lot gagné au concours, ou une espèce proche (Parentés). Le labo le **copie** ensuite dans une lignée (édition) ou le fait passer par **croisement**. C'est la logique réelle de l'édition génomique : on reproduit une variante qui existe déjà quelque part [à sourcer]. Pour la joueuse, ça fait de chaque trouvaille une petite chasse au trésor.
 
-**« Dans une certaine mesure ».** Chaque trait reste dans les bornes de l'espèce : celles que montrent ses variétés réelles [à sourcer], plus une petite marge de jeu, assumée et signalée, pour ce que la réalité ne chiffre pas bien (la saveur). Un merisier ne devient pas persistant ; un chêne peut garder ses feuilles sèches l'hiver (marcescence), car c'est dans sa nature.
+**« Vous avez réinventé… » (validé).** Le propriétaire veut que le joueur qui croit inventer une plante bizarre à force d'éditions soit **sidéré** de découvrir qu'elle existe : quand une plante du labo s'approche du profil d'une **variété réelle connue** (un catalogue de variétés par espèce, en données, chacune avec sa source), le jeu le révèle : « Votre création existe déjà : c'est le pommier colonnaire 'McIntosh Wijcik', trouvé en 1961 sur un arbre au Canada » [exemple à sourcer]. Chaque variété reconnue entre dans un **herbier des variétés**, une collection à compléter.
 
-**Deux façons d'hériter, expliquées simplement.** Certains traits **se mélangent** (la taille, la grosseur des fruits, la date de floraison) : c'est le modèle actuel du labo (`heredity.rs`). D'autres **passent en bloc** (la couleur de la fleur, le port pleureur, les épines), comme la couleur des yeux : un parent les donne ou non, parfois ils sautent une génération. Ce sont des gènes à effet fort, avec dominance [à sourcer, trait par trait]. Le moteur reçoit ce second modèle (mendélien) à côté du premier.
+**La distance à l'espèce, sans borne dure (validé).** On ne bloque pas le joueur. Un **indicateur de distance à l'espèce** monte à chaque trait qu'on pousse loin de sa nature (un pommier persistant n'est plus un pommier). Passé un seuil, la plante devient une **curiosité de laboratoire** : on peut l'admirer dans la vitrine du labo, la dessiner, la garder, mais elle **n'est pas viable dans le jeu** : on ne la plante pas dehors, elle ne donne pas de graines, elle ne concourt pas. C'est pour le plaisir. Dans les bornes de l'espèce, le moteur simule une plante crédible ; au-delà, il n'en prétend rien (le seuil et les bornes de chaque trait sont [à sourcer]).
+
+**Une hérédité progressive (validé).** Le propriétaire préfère à « un sur quatre aura des fleurs roses » une transmission **progressive** : chaque trait a une **intensité** (une fleur blanche, rosée, rose, rose vif ; un port à peine retombant, puis franchement pleureur), et la descendance tombe autour de la moyenne de ses parents. Pour obtenir l'intensité voulue, on **recroise** et on garde les meilleurs, génération après génération : c'est la **sélection récurrente** et le **rétrocroisement**, réellement pratiqués en amélioration des plantes [à sourcer]. C'est le modèle actuel du labo (`heredity.rs`, modèle infinitésimal), étendu à de nouveaux axes. Simplification assumée : dans la réalité, certains de ces traits dépendent d'un gène à effet fort (la couleur des fleurs, le port pleureur ou colonnaire) ; le jeu les rend progressifs, et la fiche du trait le dit.
 
 #### L'arbre : trois branches
 
@@ -444,8 +446,10 @@ Au départ, quatre traits sont ouverts : ce sont les quatre axes du labo d'aujou
 #### Ce que voit la joueuse
 
 - **L'écran** : une planche peinte façon herbier, un arbre de parenté des plantes du jeu (les Rosacées réunissent les rosiers et fraisiers de Line et les cerisiers, pommiers, poiriers de Carl). Les traits sont des bourgeons rangés en sept rameaux. Un trait ouvert **fleurit**, avec la même lumière que le survol du menu.
-- **Au labo**, l'onglet Modifier devient **visuel** : des pastilles de couleur pour la fleur, des silhouettes d'arbres pour le port, une feuille qui change de forme. L'aperçu montre la plante telle qu'elle poussera, dessinée par le moteur.
-- **Au croisement**, on voit les traits de chaque parent et ce que la descendance peut donner : un mélange pour les traits qui se mélangent ; « un sur quatre aura des fleurs roses » pour ceux qui passent en bloc.
+- **Au labo**, l'onglet Modifier devient **visuel** (validé) : des pastilles de couleur pour la fleur, des silhouettes d'arbres pour le port, une feuille qui change de forme. L'aperçu montre la plante telle qu'elle poussera, dessinée par le moteur.
+- **Au croisement**, on voit l'intensité de chaque trait chez les deux parents, et la plage où tombera la descendance ; on voit, génération après génération, le trait se rapprocher de ce qu'on vise.
+- **L'indicateur de distance à l'espèce** est toujours visible sur la paillasse ; il prévient avant qu'une lignée devienne une curiosité de laboratoire.
+- **L'herbier des variétés** : les variétés réelles qu'on a « réinventées », avec leur histoire.
 
 #### Les points de gènes
 
@@ -454,12 +458,13 @@ Ils viennent de **réussites observées**, chacune comptée une seule fois et lu
 #### Ordre de développement proposé
 
 1. **L'écran de l'arbre et les points**, avec les traits « prêts » qui se mélangent : grosseur et couleur des fruits, taille de l'arbre, rythme, résistances. L'onglet Modifier devient visuel.
-2. **Les traits qui passent en bloc** (modèle mendélien dans le moteur) : couleur des fleurs, port pleureur et colonnaire, puis épines (à dessiner).
+2. **Les traits à intensité visible** : couleur des fleurs, port pleureur et colonnaire, puis épines (à dessiner) ; **l'indicateur de distance à l'espèce** et les curiosités de laboratoire.
+2 bis. **Le catalogue des variétés réelles** et l'herbier des variétés (« Votre création existe déjà »), avec leurs sources.
 3. **Les trouvailles** : les vieux arbres de la ville et les échanges qui apportent un trait.
 4. **Les Alliances**, chacune avec son mécanisme dans le moteur et ses sources.
 5. **Les Parentés** : le génome d'un hybride entre deux espèces.
 
-**[ouvert]** La liste exacte des traits par espèce et leurs bornes (avec sources) ; quels traits passent en bloc, et avec quelle dominance ; la saveur (comment la chiffrer, ce qu'elle change) ; les prix ; l'endroit où l'on trouve chaque trait.
+**[ouvert]** La liste exacte des traits par espèce et leurs bornes (avec sources) ; le calcul de la distance à l'espèce et son seuil ; le catalogue des variétés réelles (lesquelles, avec quelles sources) ; la saveur (comment la chiffrer, ce qu'elle change) ; les prix ; l'endroit où l'on trouve chaque trait.
 
 ---
 
@@ -522,6 +527,8 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 ---
 
 ## Journal des décisions du propriétaire
+
+- **L'arbre des gènes pour une joueuse occasionnelle (2026-12-08).** Cible : « peut-être 50 ans, institutrice, qui aime son temps libre, elle a planté quelques arbres, fait un potager ». Branches Traits, Parentés, Alliances ; Techniques retirées. On **trouve** un trait sur une plante qui le porte ; le joueur malin est « sidéré » que sa création soit une **variété connue** ; pas de borne dure mais un **indicateur de distance à l'espèce**, au-delà duquel la plante est une **curiosité de laboratoire** (non viable, pour le plaisir) ; **hérédité progressive**, on recroise jusqu'à l'intensité voulue (« un procédé réellement utilisé ») ; onglet Modifier **visuel** (§6.14).
 
 - **Pivot vers un jeu léger (2026-12-06).** Après réflexion et des avis autour de lui, le propriétaire juge le récit de la version 2 trop pessimiste, lugubre, malaisant et alambiqué pour des joueurs occasionnels. Il garde les noms, le côté futuriste, le simulateur comme technologie du monde (la mise en abyme) et le style peint. Il demande : Line pour les fleurs, les plantes et le potager ; Carl pour les arbres et les fruitiers ; des domaines séparés (planche et progression différentes) ; un arbre des gènes (perks) commun, pour obliger à faire un peu de tout.
 - **Plus de voyage dans le temps (2026-12-06)**, même en version légère : « ça s'arrête là ». Il faut seulement un léger prétexte et une explication à peu près rationnelle de la technologie.
