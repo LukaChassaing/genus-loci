@@ -212,3 +212,24 @@ Règle : des sons communs aux deux langues (voyelles a, i, o ; consonnes p, t, k
 Écarté : **Seedsong**, déjà pris par un prototype de puzzle musical sur itch.io.
 
 Recherches rapides sur les jeux, pas sur les marques déposées.
+
+### Deuxième tour sur la même voie
+
+**En anglais, sur le modèle *Bladesong* (un objet du métier, un mot qui sonne) :**
+
+| Nom | Se dit | Les deux mots | Recherche rapide |
+|---|---|---|---|
+| **Bloomery** | bloum-eu-ri / BLOOM-eh-ree | vrai mot : le bas fourneau où l'on obtient la loupe de fer (*bloom*). Il se lit aussi « le lieu des fleurs », comme *nursery* (pépinière) ou *orangery*. L'atelier devient une forge à fleurs. | aucun jeu trouvé ; voisins : *Bloomie*, *Bloomies*, *Bloomcraft* |
+| **Rootsong** | rout-song | la racine et le chant | aucun jeu trouvé |
+| **Budsong** | beud-song | le bourgeon et le chant | aucun jeu trouvé |
+
+Réserve sur **Graftsong** : un jeu annoncé sur Steam, *Graft & Wire*, se passe dans un atelier de biotechnologie.
+
+**En français, sur le modèle *chantepleure* (un vrai mot composé du jardin) :**
+
+| Nom | Ce que c'est | Recherche rapide |
+|---|---|---|
+| **Chantepleure** | l'arrosoir ancien en terre cuite pour les semis | aucun jeu trouvé |
+| **Tire-sève** | terme de taille : la jeune pousse qu'on garde au bout d'une branche raccourcie pour attirer la sève et refermer la plaie | aucun jeu trouvé |
+
+**Idée de montage :** un titre anglais court (Bloomery) et les vieux mots français comme noms d'objets et de gestes dans le jeu. La chantepleure deviendrait l'arrosoir de l'atelier, et « laisser un tire-sève » une option de taille. Il faudra sourcer ces deux pratiques (docs/sources.md) avant qu'un texte du jeu en décrive l'effet.
