@@ -54,6 +54,8 @@ var labo: int = 0
 var voie: String = "cooperative"
 ## Vrai quand le choix B est fait (ou n'a pas lieu d'être) ; faux entre l'ouverture du deuxième labo et la réponse.
 var voie_choisie: bool = false
+## Le jour où le labo courant a ouvert (les objectifs « depuis l'ouverture » comptent à partir de là).
+var labo_debut: int = 0
 ## Modifications du génome faites, par semaine (numéro de semaine en texte -> nombre).
 var modifs: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
@@ -796,7 +798,10 @@ static func _count_text(n: int, one: String, many: String) -> String:
 ## Ce qu'il faut avoir fait pour passer au labo suivant : [{texte, fait (bool), compte ("1 / 2" ou "")}].
 func lab_goals(i: int = -1) -> Array:
 	var out: Array = []
-	for g: Dictionary in lab(i).get("pour_passer", []):
+	var pp: Variant = lab(i).get("pour_passer", [])
+	if pp is Dictionary:
+		pp = (pp as Dictionary).get(voie, (pp as Dictionary).values()[0] if not (pp as Dictionary).is_empty() else [])
+	for g: Dictionary in pp:
 		var have: int = _goal_count(g)
 		var need: int = int(g.get("n", 1))
 		out.append({"texte": String(g.get("texte", "")), "fait": have >= need, "compte": ("%d / %d" % [mini(have, need), need]) if need > 1 else ""})
@@ -809,7 +814,19 @@ func _goal_count(g: Dictionary) -> int:
 		"etudes":
 			return etudes.size()
 		"varietes":
-			return varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) == origine and not bool(v.get("curiosite", false))).size()
+			var esp: String = String(g.get("espece", ""))
+			return varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) == origine and not bool(v.get("curiosite", false)) and (esp == "" or String(v.get("espece", "")) == esp)).size()
+		"recoltes":
+			var n: int = 0
+			for p: Dictionary in plants:
+				for a: Dictionary in p.get("actions", []):
+					if String(a.get("a", "")) == "recolter" and int(a.get("j", 0)) >= labo_debut:
+						n += 1
+			return n
+		"trouvailles":
+			var lieux: Array = g.get("lieux", [])
+			return (genes.get("trouves", {}) as Dictionary).values().filter(func(t: Dictionary) -> bool:
+				return lieux.is_empty() or String(plant(int(t.get("plante", -1))).get("lieu", "")) in lieux).size()
 		"jalon":
 			var id: String = String(g.get("id", ""))
 			return (genes.get("jalons", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k == id or k.begins_with(id + ":")).size()
@@ -823,8 +840,10 @@ func _goal_count(g: Dictionary) -> int:
 			return varietes.filter(func(v: Dictionary) -> bool:
 				if (origine != "" and String(v.get("origine", "")) != origine) or bool(v.get("curiosite", false)):
 					return false
-				for x: Variant in (v.get("z", {}) as Dictionary).values():
-					if absf(float(x)) >= seuil:
+				var axes: Array = g.get("axes", [])
+				var z: Dictionary = v.get("z", {})
+				for k: String in z.keys():
+					if (axes.is_empty() or k in axes) and absf(float(z[k])) >= seuil:
 						return true
 				return false).size()
 	return 0
@@ -845,6 +864,7 @@ func _check_lab() -> String:
 	if not lab_ready():
 		return ""
 	labo += 1
+	labo_debut = day
 	if choice_pending():
 		return "%s : %s" % [date_text(), String((lab()["choix"] as Dictionary).get("journal", ""))]
 	return _lab_open_text()
@@ -1094,7 +1114,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "modifs": modifs}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -1125,6 +1145,7 @@ static func from_dict(d: Dictionary) -> AtelierState:
 		s._place_in_labs()
 	# Une partie d'avant le choix B, déjà au-delà du premier labo, garde la Coopérative.
 	s.voie_choisie = bool(d.get("voie_choisie", s.labo >= 1))
+	s.labo_debut = int(d.get("labo_debut", 0))
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

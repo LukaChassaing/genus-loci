@@ -380,6 +380,24 @@ static func _three_labs(check: Callable) -> void:
 	# Le passage au troisième labo, puis tout le labo : un cran, au-delà de l'espèce, deux par semaine.
 	t.plants.append({"id": 999, "lieu": "verger", "espece": "prunus_avium", "variete": "prunus_avium@%d" % int(t.varietes[-1]["id"]), "retiree": true, "slot": -1, "z": {}})
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "x", "z": {"vigueur": 1.6}, "parents": [1, 2], "j": 0, "origine": "croisement"})
+	# Le carnet du Conservatoire : des traits trouvés sur les arbres, une variété marquée sur une couleur ou le port pleureur.
+	check.call("labos: carnet du Conservatoire, quatre objectifs, la vigueur marquée ne compte pas", t.lab_goals().size() == 4 and not bool(t.lab_goals()[3]["fait"]) and String(t.lab_goals()[1]["texte"]).contains("arbres"))
+	(t.genes["trouves"] as Dictionary)["t_a"] = {"plante": ca, "j": t.day}
+	(t.genes["trouves"] as Dictionary)["t_b"] = {"plante": ca, "j": t.day}
+	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "y", "z": {"couleur_fleurs": -1.7}, "parents": [1, 2], "j": 0, "origine": "croisement"})
+	check.call("labos: carnet du Conservatoire rempli", t.lab_ready(), str(t.lab_goals()))
+	# Le carnet de la Coopérative : des tomates modifiées, trois récoltes depuis l'ouverture du labo, une variété marquée sur les fruits.
+	t.voie = "cooperative"
+	check.call("labos: carnet de la Coopérative, pas encore de tomates modifiées ni de récoltes", t.lab_goals().size() == 4 and not bool(t.lab_goals()[0]["fait"]) and not bool(t.lab_goals()[2]["fait"]) and not bool(t.lab_goals()[3]["fait"]) and not t.lab_ready())
+	for k: int in 3:
+		(t.plant(ca)["actions"] as Array).append({"j": t.labo_debut - 1, "a": "recolter", "v": 0.0})
+	check.call("labos: une récolte d'avant l'ouverture du labo ne compte pas", t.lab_goals()[2]["compte"] == "0 / 3")
+	for k: int in 3:
+		(t.plant(ca)["actions"] as Array).append({"j": t.labo_debut, "a": "recolter", "v": 0.0})
+	t.varietes.append({"id": t.varietes.size() + 1, "espece": "solanum_lycopersicum", "nom": "t", "z": {"fruits": 0.5}, "parents": [1], "j": 0, "origine": "edition"})
+	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "z", "z": {"fruits": 1.6}, "parents": [1, 2], "j": 0, "origine": "croisement"})
+	check.call("labos: carnet de la Coopérative rempli", t.lab_ready(), str(t.lab_goals()))
+	t.voie = "conservatoire"
 	check.call("labos: les objectifs du deuxième labo sont faits", t.lab_ready(), str(t.lab_goals()))
 	t._check_lab()
 	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().is_empty() and not t.lab_ready())
