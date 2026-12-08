@@ -1,4 +1,4 @@
-# Le récit de *Genus Loci : Seed Master* [proposition, 2026-12-08]
+# Le récit de *Bloomery* [proposition, 2026-12-08]
 
 Demande du propriétaire : « un récit qui tient sur à peu près cinq heures de jeu, logique, avec une progression et un endgame qui permet la rejouabilité, avec une boucle de jeu maîtrisée. Carte blanche sur les noms, les personnages, les concours, les choix du joueur. » La carte de Clairsève et de la vallée sert de support.
 
@@ -8,37 +8,38 @@ Ce document prolonge `seed_master.md` (le pitch §1, le concours §3, les héros
 
 ## 1. En une phrase
 
-Trois années de concours dans la vallée d'Ambrelune : Clairsève, petite ville armée d'un simulateur, apprend la sélection des plantes de laboratoire en laboratoire, choisit ses alliés et sa manière de faire, puis va battre Concordia chez elle, à la Grande Finale.
+Trois années de concours dans la vallée d'Ambrelune : Clairsève, petite ville armée d'un simulateur, apprend la sélection des plantes de laboratoire en laboratoire, choisit ses alliés et sa manière de faire, puis va battre Haute-Culture chez elle, à la Grande Finale.
 
 ## 2. Le joueur et les personnages
 
-**Le joueur** est **l'opérateur du simulateur** de Clairsève (§5 de `seed_master.md`). On ne le voit jamais : Line et Carl lui parlent (« Aide Line à… »). Les autres l'appellent « le Semeur ».
+**Le joueur** est **l'opérateur du simulateur** de Clairsève (§5 de `seed_master.md`). On ne le voit jamais : Line et Carl lui parlent (« Aide Line à… »).
 
 | Personnage | Qui | Rôle dans le jeu |
 |---|---|---|
 | **Line** | la cadette, vive et impatiente | potager, fleurs, plantes ; cycles courts |
 | **Carl** | l'aîné, chaleureux et patient | arbres, fruitiers ; cycles longs |
-| **Paule Itique** | la maire de Clairsève, enthousiaste et un peu brouillonne | elle a inscrit la ville ; elle tient le budget (choix de l'acte II) |
+| **Paul Itique** | le maire de Clairsève, enthousiaste et un peu brouillon | il a inscrit la ville ; il tient le budget (choix de l'acte II) |
 | **Germaine Ation** | l'ancienne grainetière, mémoire des variétés anciennes | voie du Conservatoire (acte II) ; les trouvailles dans les vieux arbres |
 | **Abel Yeille** | l'apiculteur qui dirige la coopérative maraîchère | voie de la Coopérative (acte II) ; les ruches, le marché |
 | **Jeanne Étique** | la directrice du Jardin des Hespérides, savante et malicieuse | le grand laboratoire (acte III) ; les curiosités, les Parentés |
-| **Rose et Narcisse Haute-Tige** | les champions de Concordia, jumeaux crâneurs mais fair-play | les rivaux ; Rose pour les fleurs et le potager, Narcisse pour le verger |
-| **Simon Métrie** | le jardinier en chef de Concordia, maître du style symétrique | il parle peu ; il a gagné vingt ans de suite |
+| **Rose et Narcisse Haute-Tige** | les champions de Haute-Culture, jumeaux crâneurs mais fair-play | les rivaux ; Rose pour les fleurs et le potager, Narcisse pour le verger |
+| **Simon Métrie** | le jardinier en chef de Haute-Culture, maître du style symétrique | il parle peu ; il a gagné vingt ans de suite |
 | **Ève Aluation** | la présidente du jury de la vallée | elle annonce les thèmes de l'année et les verdicts |
 
 **Des noms qui jouent sur les mots** (demande du propriétaire, « comme fait Ankama dans *Dofus* ») : chaque nom se lit comme un mot lié au rôle. Line et Carl restent tels quels (Linné, §1 de `seed_master.md`).
 
 | Nom | Se lit | Pourquoi | Variantes en réserve |
 |---|---|---|---|
-| Paule Itique | politique | la maire | Annie Mation (animation) |
+| Paul Itique | politique | le maire | — |
 | Germaine Ation | germination | la grainetière des variétés anciennes | Mémé Moire (mémoire) |
 | Abel Yeille | abeille | l'apiculteur de la coopérative | Paul Len (pollen) |
 | Jeanne Étique | génétique | la directrice du grand laboratoire | Gene Ethic |
-| Narcisse et Rose Haute-Tige | narcissique ; une « haute tige » (un arbre à grand tronc, et un air de grand monde) | les jumeaux crâneurs de Concordia | — |
-| Simon Métrie | symétrie | le jardinier en chef de Concordia, maître du style symétrique | — |
+| Narcisse et Rose Haute-Tige | narcissique ; une « haute tige » (un arbre à grand tronc, et un air de grand monde) | les jumeaux crâneurs de Haute-Culture | — |
+| Simon Métrie | symétrie | le jardinier en chef de Haute-Culture, maître du style symétrique | — |
+| Haute-Culture (la ville rivale) | haute couture | la championne élégante, aux jardins taillés à la perfection ; les jumeaux Haute-Tige en sont la famille en vue | Gloriette (un kiosque de jardin, et la gloire) |
 | Ève Aluation | évaluation | la présidente du jury | Judith Hérie (?) |
 
-Ton (§1 de `seed_master.md`) : léger, lumineux, une rivalité sportive. Personne n'est méchant. Concordia est une rivale qu'on respecte : la barre à franchir.
+Ton (§1 de `seed_master.md`) : léger, lumineux, une rivalité sportive. Personne n'est méchant. Haute-Culture est une rivale qu'on respecte : la barre à franchir.
 
 ## 3. Le monde, sur la carte
 
@@ -49,7 +50,7 @@ La vallée relie les villes du concours. Chaque édition a lieu sur un **terrain
 | Lieu | Climat du moteur | Rôle |
 |---|---|---|
 | **Clairsève** | les Prés | notre ville, sur ses toits-jardins |
-| **Concordia** | les Prés | la championne ; la Grande Finale s'y tient (acte III) |
+| **Haute-Culture** | les Prés | la championne ; la Grande Finale s'y tient (acte III) |
 | **Les Prés de la Fête** | les Prés | terrain du concours d'été (acte I) |
 | **Sablerive** | le Sud (collines sèches) | terrain du concours d'automne (acte II) : la sécheresse |
 | **Hautvergier** | la Montagne | terrain du concours de printemps (acte II) : le gel tardif |
@@ -61,17 +62,17 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 
 | Lieu | Ouvert à | Ce qu'on y fait |
 |---|---|---|
-| **L'Atelier des serres** (le cœur) | prologue | le simulateur ; la paillasse (laboratoire 1) ; « Finir la semaine » |
+| **L'Atelier des serres** (le cœur) | prologue | le simulateur ; le labo de l'Atelier (laboratoire 1) ; « Finir la semaine » |
 | **Les Jardins de Line** (toits-terrasses) | prologue | potager, serre, jardin de fleurs |
 | **Le Domaine de Carl** (sur la pente) | prologue | verger, forêt |
 | **La Grainothèque** | prologue | graines, plants, variétés |
 | **La Mairie** | acte I | les demandes des habitants, le budget (choix de l'acte II) |
 | **Le Marché** | acte I | vendre ses récoltes (crédits), les demandes des marchands |
 | **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres |
-| **La Coopérative** et ses ruchers | acte II, voie A | la station de la coopérative (laboratoire 2, voie A) |
-| **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | la station du conservatoire (laboratoire 2, voie B) |
+| **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
+| **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | le labo du Conservatoire (laboratoire 2, voie B) |
 | **La Gare des navettes** | acte I | partir vers un terrain de concours (carte de la vallée) |
-| **Le Belvédère** | acte III | la vue sur la vallée ; on y voit le Jardin des Hespérides et Concordia |
+| **Le Belvédère** | acte III | la vue sur la vallée ; on y voit le Jardin des Hespérides et Haute-Culture |
 
 ## 4. La boucle de jeu, maîtrisée
 
@@ -91,39 +92,39 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 | Partie | Temps de jeu | Temps du jeu |
 |---|---|---|
 | Prologue | 15 min | 4 semaines (mars de l'an 1) |
-| Acte I · La paillasse | 1 h 15 | printemps et été de l'an 1 |
-| Acte II · La station | 1 h 30 | automne de l'an 1 au printemps de l'an 2 |
-| Acte III · Les Hespérides | 1 h 30 | été de l'an 2 au printemps de l'an 3 |
+| Acte I · L'Atelier des serres | 1 h 15 | printemps et été de l'an 1 |
+| Acte II · La Coopérative ou le Conservatoire | 1 h 30 | automne de l'an 1 au printemps de l'an 2 |
+| Acte III · Le Jardin des Hespérides | 1 h 30 | été de l'an 2 au printemps de l'an 3 |
 | La Grande Finale | 30 min | été de l'an 3 |
 
 ## 5. Le récit, acte par acte
 
-### Prologue · « Le Semeur » (15 min)
+### Prologue · L'inscription (15 min)
 
-- Paule Itique annonce que Clairsève est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
+- Paul Itique annonce que Clairsève est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
 - **Ce qu'on apprend** : la semaine, le temps de Line et Carl, semer une tomate, tailler un merisier, projeter au simulateur.
 - Premier passage par la carte de Clairsève : l'Atelier, les Jardins de Line, le Domaine de Carl, la Grainothèque.
 - **Fin** : Rose et Narcisse Haute-Tige passent « voir les petits nouveaux ». Ils sont moqueurs, mais polis.
 
-### Acte I · « La paillasse » (laboratoire 1 : Étudier, Croiser)
+### Acte I · L'Atelier des serres (laboratoire 1 : Étudier, Croiser)
 
-- **Le labo** : la paillasse de l'Atelier. On lit une plante, on croise deux plantes de la même espèce, on sème la variété, on recroise.
+- **Le labo de l'Atelier**. On lit une plante, on croise deux plantes de la même espèce, on sème la variété, on recroise.
 - **Carnet d'objectifs** : étudier deux plantes ; réussir un croisement ; faire fleurir une variété obtenue ; accomplir deux demandes ; s'inscrire au concours d'été.
 - **Les lieux qui s'ouvrent** : la Mairie, le Marché, le Parc des Vieux Arbres, la Gare des navettes.
 - **Les concours** :
-  - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Concordia ;
+  - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Haute-Culture ;
   - l'**Édition d'été aux Prés de la Fête** (sauges, tomates, floraison du verger : la tranche jouable actuelle). Elle est réglée pour qu'on la perde au total la première fois, avec une médaille possible : prix du public ou jeune arbre.
-- **Le choix A · « La main tendue de Rose ».** Après le verdict, Rose propose un échange : des graines d'une lignée de Concordia, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
-  - **Accepter** : une lignée forte, très marquée sur un trait (valeur génétique haute), entre dans la grainothèque. Concordia reçoit les prévisions : elle sera **plus forte** à l'acte III, mais **amie**.
-  - **Refuser poliment** : rien n'entre. Concordia, piquée, **achète son propre simulateur** : à l'acte III, ses choix seront meilleurs, mais sans audace.
+- **Le choix A · « La main tendue de Rose ».** Après le verdict, Rose propose un échange : des graines d'une lignée de Haute-Culture, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
+  - **Accepter** : une lignée forte, très marquée sur un trait (valeur génétique haute), entre dans la grainothèque. Haute-Culture reçoit les prévisions : elle sera **plus forte** à l'acte III, mais **amie**.
+  - **Refuser poliment** : rien n'entre. Haute-Culture, piquée, **achète son propre simulateur** : à l'acte III, ses choix seront meilleurs, mais sans audace.
 - **La fin d'acte · le choix B · « Qui nous ouvre sa porte ? ».** Deux lettres arrivent le même jour.
-  - **La Coopérative** (Abel Yeille) prête sa station, au milieu des ruchers. Voie **utile et nourricière** : potager, rendement, pollinisation.
+  - **La Coopérative** (Abel Yeille) prête son labo, au milieu des ruchers. Voie **utile et nourricière** : potager, rendement, pollinisation.
   - **Le Conservatoire** (Germaine Ation) ouvre la vieille réserve de graines. Voie **de la mémoire et de la beauté** : variétés anciennes, vieux arbres, couleurs.
   - Une seule porte s'ouvre. C'est la grande bifurcation de la partie, et une raison d'en refaire une.
 
-### Acte II · « La station » (laboratoire 2 : + Modifier, à petits pas)
+### Acte II · La Coopérative ou le Conservatoire (laboratoire 2 : + Modifier, à petits pas)
 
-- **Le labo** : la station choisie. Modifier arrive, à **un demi-cran** par modification, **sans jamais quitter l'espèce** (±2 écarts-types), **une fois par semaine** (§6.15).
+- **Le labo** : celui de la Coopérative ou celui du Conservatoire. Modifier arrive, à **un demi-cran** par modification, **sans jamais quitter l'espèce** (±2 écarts-types), **une fois par semaine** (§6.15).
 - **Voie A · la Coopérative**
   - Carnet : modifier une lignée de tomates ; nourrir le Marché (récoltes) ; ouvrir l'Alliance **Pollinisation** (les ruches augmentent la nouaison du verger) ; accomplir trois demandes.
   - Abel enseigne : « une plante, c'est d'abord ce qu'elle donne ».
@@ -132,23 +133,23 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
   - Germaine enseigne : « une variété, c'est une histoire qu'on garde ».
 - **Commun aux deux voies** :
   - l'**hiver rude**, puis un **gel tardif** au printemps de l'an 2. Le simulateur l'annonce sous plusieurs météos ; la résistance au froid devient décisive ;
-  - le **choix C · « Le budget de Paule »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
+  - le **choix C · « Le budget de Paul »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
 - **Les concours** :
   - l'**Édition d'automne à Sablerive** : la sécheresse ; grosse courge, fruits d'automne, graines gardées ;
-  - l'**Édition de printemps à Hautvergier** : le gel tardif ; floraison, jeunes plants, meilleure greffe. Clairsève peut y battre Concordia dans plusieurs catégories.
+  - l'**Édition de printemps à Hautvergier** : le gel tardif ; floraison, jeunes plants, meilleure greffe. Clairsève peut y battre Haute-Culture dans plusieurs catégories.
 - **La fin d'acte** : Jeanne Étique, qui a suivi Clairsève, l'invite au Jardin des Hespérides.
 
-### Acte III · « Les Hespérides » (laboratoire 3 : tout)
+### Acte III · Le Jardin des Hespérides (laboratoire 3 : tout)
 
-- **Le labo** : le grand laboratoire. Modifier d'**un cran**, jusqu'à la borne de l'espèce et **au-delà** : les curiosités de laboratoire (§6.14). Deux modifications par semaine. Les Parentés et les Alliances, quand elles seront codées.
+- **Le labo du Jardin des Hespérides**, le plus complet. Modifier d'**un cran**, jusqu'à la borne de l'espèce et **au-delà** : les curiosités de laboratoire (§6.14). Deux modifications par semaine. Les Parentés et les Alliances, quand elles seront codées.
 - **Le thème de l'année** : Ève Aluation le tire au début de l'acte. Il **change à chaque partie** : « le bleu », « le plus petit fruit », « le premier fruit mûr de la vallée », « une fleur qui n'existait pas »…
 - **Selon le choix A** :
-  - **amitié** : Rose et Narcisse viennent aux Hespérides. On prépare ensemble un thème commun, et la Finale devient un duel d'inventivité ;
-  - **froid** : Concordia arrive avec son simulateur. Ses prévisions valent les nôtres, mais elle manque d'audace, et l'originalité compte double.
+  - **amitié** : Rose et Narcisse viennent au Jardin des Hespérides. On prépare ensemble un thème commun, et la Finale devient un duel d'inventivité ;
+  - **froid** : Haute-Culture arrive avec son simulateur. Ses prévisions valent les nôtres, mais elle manque d'audace, et l'originalité compte double.
 - **Le choix D · « Fidèle ou audacieux ».** Jeanne montre la vitrine des curiosités et demande : « Que voulez-vous présenter à la vallée ? »
   - **Fidèle au vivant** : on vise les variétés réelles (l'herbier des variétés, « votre création existe déjà »). Le jury récompense la justesse ; une fin possible : le Conservatoire de la vallée.
   - **Audace** : on présente une variété nouvelle, au plus près de la borne de l'espèce. Le prix d'originalité compte plus, et le risque aussi.
-- **Les concours** : l'**Édition d'été de l'an 2** (préparation), puis la **Grande Finale à Concordia** (été de l'an 3) : toutes les catégories, sur le terrain de la championne.
+- **Les concours** : l'**Édition d'été de l'an 2** (préparation), puis la **Grande Finale à Haute-Culture** (été de l'an 3) : toutes les catégories, sur le terrain de la championne.
 
 ### La Grande Finale (30 min)
 
@@ -157,8 +158,8 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 | Fin | Condition | Ce qu'on voit |
 |---|---|---|
-| **Le Grand Prix** | Clairsève devant Concordia au total | la fête sur les toits de Clairsève ; Simon Métrie serre la main de Line et Carl |
-| **Les deux villes** | choix A « accepter », et un écart serré (moins de 5 %) | jumelage de Clairsève et Concordia ; la vallée crée un prix commun |
+| **Le Grand Prix** | Clairsève devant Haute-Culture au total | la fête sur les toits de Clairsève ; Simon Métrie serre la main de Line et Carl |
+| **Les deux villes** | choix A « accepter », et un écart serré (moins de 5 %) | jumelage de Clairsève et Haute-Culture ; la vallée crée un prix commun |
 | **Le Conservatoire de la vallée** | voie B, choix D « fidèle », et 8 variétés réelles dans l'herbier | Clairsève devient la gardienne des semences de la vallée |
 | **Le Prix du public** | perdre au total, gagner le prix du public | une défaite heureuse : « l'an prochain » |
 
@@ -167,27 +168,27 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 Après la Finale, le jeu continue, **une édition par saison, sans fin**. La boucle reste maîtrisée parce que chaque édition a un but nouveau :
 - **Un thème de l'année différent** chaque année, tiré dans une liste qui grandit.
 - **Un terrain qui tourne** (Prés, Sud, Montagne) : des climats différents dans le moteur, donc des stratégies différentes.
-- **Concordia apprend** : chaque année, ses entrées gagnent un peu. On peut tenir le titre, pas le garder sans effort.
+- **Haute-Culture apprend** : chaque année, ses entrées gagnent un peu. On peut tenir le titre, pas le garder sans effort.
 - **L'herbier des variétés réelles** est une collection à compléter (§6.14), de même que l'arbre des gènes, les curiosités et les médailles par catégorie.
 - **Les défis de saison** : par exemple « gagner une édition sans modifier un seul génome », ou « une médaille avec un arbre planté dans la partie ».
 
 **Rejouer.** Une nouvelle partie offre :
 - l'autre voie de l'acte II (Coopérative ou Conservatoire) ;
 - l'autre réponse à Rose, qui change l'acte III ;
-- l'autre budget de Paule, qui change le jeu ;
+- l'autre budget de Paul, qui change le jeu ;
 - l'autre philosophie à l'acte III, qui change la fin ;
 - des météos tirées au hasard et un thème de l'année différent.
 
-Une **Nouvelle saison+** garde l'herbier et les médailles et recommence le récit, avec une Concordia plus forte d'entrée.
+Une **Nouvelle saison+** garde l'herbier et les médailles et recommence le récit, avec une Haute-Culture plus forte d'entrée.
 
 ## 7. Les choix, résumés
 
 | Choix | Moment | Options | Effet de jeu | Effet de récit |
 |---|---|---|---|---|
-| A · La main tendue de Rose | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Concordia plus forte à l'acte III | amitié et jumelage possible / Concordia achète un simulateur |
+| A · La main tendue de Rose | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Haute-Culture plus forte à l'acte III | amitié et jumelage possible / Haute-Culture achète un simulateur |
 | B · Qui nous ouvre sa porte ? | fin de l'acte I | Coopérative / Conservatoire | le laboratoire 2, ses objectifs, la première Alliance ou Parenté | voie utile / voie de la mémoire ; deux lieux de la carte |
-| C · Le budget de Paule | hiver de l'acte II | nouvelle serre / verger communal | places en plus pour Line ou pour Carl | qui la ville met en avant |
-| D · Fidèle ou audacieux | acte III, aux Hespérides | fidèle / audace | pondération du jury (justesse ou originalité) | fin du Conservatoire possible |
+| C · Le budget de Paul | hiver de l'acte II | nouvelle serre / verger communal | places en plus pour Line ou pour Carl | qui la ville met en avant |
+| D · Fidèle ou audacieux | acte III, au Jardin des Hespérides | fidèle / audace | pondération du jury (justesse ou originalité) | fin du Conservatoire possible |
 
 Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcours suivi dans le journal.
 
@@ -208,12 +209,12 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Mairie, Marché, Parc des Vieux Arbres, Gare.
 4. **Les concours branchés sur les plantes de l'atelier**, en quatre phases, et le calendrier des éditions par terrain.
 5. **Les choix** A à D, avec leurs effets (données), et le journal du parcours.
-6. **Les fins** et **les saisons libres** (thèmes de l'année, Concordia qui apprend, défis).
+6. **Les fins** et **les saisons libres** (thèmes de l'année, Haute-Culture qui apprend, défis).
 7. **Les planches à peindre** (style au couteau, sans texte, Line et Carl sans dérive) :
    - la carte de Clairsève et la carte de la vallée ;
-   - la station de la Coopérative, le Conservatoire, le Jardin des Hespérides ;
+   - le labo de la Coopérative, le Conservatoire, le Jardin des Hespérides ;
    - la Mairie, le Marché, le Parc des Vieux Arbres ;
    - les trois terrains de concours ;
-   - les portraits de Germaine, Abel, Jeanne, Paule, Rose et Narcisse, Simon et Ève.
+   - les portraits de Germaine, Abel, Jeanne, Paul, Rose et Narcisse, Simon et Ève.
 
 **[ouvert]** Tout ce document attend la validation du propriétaire : noms, personnages, choix, fins, rythme.

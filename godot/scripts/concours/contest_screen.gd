@@ -1,7 +1,7 @@
 class_name ContestScreen
 extends Control
 ## Écran du concours (tranche jouable, docs/jeu/seed_master.md §3) : une carte par épreuve, où l'on choisit
-## son entrée et où l'on peut la prévoir avec le simulateur ; puis le jour du jury, notre ville contre Concordia,
+## son entrée et où l'on peut la prévoir avec le simulateur ; puis le jour du jury, notre ville contre Haute-Culture,
 ## avec la vraie météo de l'année.
 ##
 ## Crochets de test : DENDRO_CONCOURS_SHOT=<png absolu> fait une capture (DENDRO_CONCOURS_JURY=1 : après le jury),

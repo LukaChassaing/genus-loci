@@ -11,13 +11,13 @@ Date : 2026-12-06. Statut : direction validée par le propriétaire le 2026-12-0
 
 ## 1. Le pitch
 
-> Chaque année, la région organise son grand concours botanique, et chaque année c'est **Concordia** qui gagne. Cette année, pour la première fois, notre ville s'est inscrite. Elle n'a ni le budget ni l'expérience de Concordia, mais elle a développé un **simulateur** capable de prédire comment une plante va pousser. Bien utilisé, il peut faire la différence. Aide Line à présenter les plus belles fleurs et le meilleur potager, aide Carl à présenter le plus beau verger, et battez Concordia.
+> Chaque année, la région organise son grand concours botanique, et chaque année c'est **Haute-Culture** qui gagne. Cette année, pour la première fois, notre ville s'est inscrite. Elle n'a ni le budget ni l'expérience de Haute-Culture, mais elle a développé un **simulateur** capable de prédire comment une plante va pousser. Bien utilisé, il peut faire la différence. Aide Line à présenter les plus belles fleurs et le meilleur potager, aide Carl à présenter le plus beau verger, et battez Haute-Culture.
 
 En une ligne : **un jeu de jardin léger et compétitif, à deux domaines : le petit nouveau, armé d'un simulateur, contre le champion de la région.**
 
 ### Le ton
 - **Léger et lumineux.** Pas de catastrophe ni de vrai méchant : une rivalité sportive, avec des adversaires qu'on a envie de battre mais pas de détester.
-- **Facile à suivre.** Un but clair (gagner le prix), un adversaire clair (Concordia), des quêtes courtes, des personnages qu'on retient.
+- **Facile à suivre.** Un but clair (gagner le prix), un adversaire clair (Haute-Culture), des quêtes courtes, des personnages qu'on retient.
 - **L'outsider.** Notre ville est petite et nouvelle ; son seul atout est le simulateur, et c'est le joueur qui doit le rendre décisif.
 
 ### Ce qui est gardé (décisions du propriétaire, 2026-12-06)
@@ -37,7 +37,7 @@ En une ligne : **un jeu de jardin léger et compétitif, à deux domaines : le p
 
 - **Une région du futur**, avec plusieurs villes. Architecture claire et lumineuse : verre, terrasses, jardins suspendus.
 - **Le jardinage y est un loisir populaire, presque un sport** [proposition], pratiqué avec des outils modernes. Le grand concours botanique régional en est l'événement de l'année.
-- **Concordia** est la ville championne : elle gagne le prix de la région chaque année.
+- **Haute-Culture** est la ville championne : elle gagne le prix de la région chaque année.
 - **Notre ville** [ouvert : son nom] est plus petite et s'inscrit pour la première fois. Elle a développé le simulateur (§5).
 - Aucun lieu réel : les villes et la région sont fictives.
 
@@ -46,7 +46,7 @@ En une ligne : **un jeu de jardin léger et compétitif, à deux domaines : le p
 ## 3. Le concours
 
 ### 3.1 Le prix de la région
-- Le concours a lieu **chaque année**. Concordia le gagne chaque année : elle « joue dans la cour des grands ».
+- Le concours a lieu **chaque année**. Haute-Culture le gagne chaque année : elle « joue dans la cour des grands ».
 - **Cette année, notre ville est inscrite** pour la première fois. C'est le point de départ du jeu.
 - Le prix est remis **à une ville**, pas à une personne : le classement additionne toutes les catégories (§3.2). C'est ce qui oblige Line et Carl, et donc le joueur, à jouer les deux domaines.
 
@@ -104,20 +104,20 @@ Le goût n'est pas un critère tant que le moteur n'a pas de trait qui le porte 
 
 #### Les prix à côté [proposition]
 - **Originalité** (Line et Carl) : une variété nouvelle, obtenue par croisement et sélection. Arrive avec le jalon M6 de `docs/roadmap.md`, non codé.
-- **Prix du public** : les visiteurs votent ; la beauté et l'originalité y comptent plus que la perfection, un bon terrain face à la symétrie de Concordia.
-- **Thème de l'année** : une catégorie qui change à chaque édition (« le bleu », « le plus petit fruit »…). Concordia n'y a pas d'avance.
+- **Prix du public** : les visiteurs votent ; la beauté et l'originalité y comptent plus que la perfection, un bon terrain face à la symétrie de Haute-Culture.
+- **Thème de l'année** : une catégorie qui change à chaque édition (« le bleu », « le plus petit fruit »…). Haute-Culture n'y a pas d'avance.
 
 #### Le classement [proposition]
 - Chaque catégorie rapporte des points à la ville ; le classement régional fait la somme sur l'année.
 - Chaque médaille rapporte aussi des points dans l'arbre des gènes commun (§6.3).
-- Concordia est forte dans les catégories classiques, où l'expérience compte (verger, roses), et plus fragile dans les nouvelles (jeune arbre, originalité, thème de l'année). Battre Concordia, c'est finir devant elle au total, pas gagner chaque catégorie.
+- Haute-Culture est forte dans les catégories classiques, où l'expérience compte (verger, roses), et plus fragile dans les nouvelles (jeune arbre, originalité, thème de l'année). Battre Haute-Culture, c'est finir devant elle au total, pas gagner chaque catégorie.
 - [ouvert] Le nombre d'inscriptions par édition, et le nombre total de catégories : affaire d'équilibrage.
 
 ### 3.2 bis La tranche jouable (codée le 2026-12-06)
 
 Une première édition jouable, pour savoir si la boucle du concours est amusante avant de construire le reste. Menu principal → **Concours**.
 
-- **Le lieu et la date** : une édition de printemps et d'été dans **les Prés**, le climat actuel du moteur. Clairsève contre Concordia.
+- **Le lieu et la date** : une édition de printemps et d'été dans **les Prés**, le climat actuel du moteur. Clairsève contre Haute-Culture.
 - **Trois épreuves**, définies dans `godot/data/concours/edition_ete.json`, sans code propre à une espèce :
 
 | Épreuve | Héros | Ce que le joueur choisit | Jour du jury (réglage de jeu) |
@@ -127,10 +127,10 @@ Une première édition jouable, pour savoir si la boucle du concours est amusant
 | Floraison du verger | Carl | l'arbre adulte (merisier, prunier, poirier, pommier de 12 ans) | 26 avril |
 
 - **Le jury** (`godot/scripts/concours/contest_jury.gd`) fait pousser chaque entrée avec le moteur jusqu'au jour du jury, puis la note à partir de ce que le moteur calcule : la floraison visible et la vigueur pour les fleurs et le verger, le volume des fruits mûrs pour le potager. La meilleure entrée de chaque épreuve reçoit 100, l'autre une note en proportion. Le total départage les villes.
-- **Concordia** présente des choix « d'expérience », fixés dans le fichier de l'édition, sans simulateur. Elle est notée par le même jury, avec la même météo.
+- **Haute-Culture** présente des choix « d'expérience », fixés dans le fichier de l'édition, sans simulateur. Elle est notée par le même jury, avec la même météo.
 - **Le simulateur** fait pousser l'entrée du joueur sous huit autres tirages de météo et résume ce qu'il voit (« en pleine fleur 5 fois sur 8 le jour du jury »). Il ne connaît pas la météo de l'année. C'est possible grâce à une **graine de météo séparée** de celle de la plante, ajoutée au moteur (`Simulation::reseed_weather`) : la même plante, une autre météo.
 - **L'équilibre mesuré** (30 années de météo) : avec les choix par défaut, Clairsève ne gagne jamais ; avec de bons choix tirés du simulateur, elle gagne 24 années sur 30. Battable avec du talent, pas d'office.
-- **Tout est réglage de jeu** : les jours du jury, les âges, les pondérations du jury, l'arrosage hebdomadaire (15 mm), le seuil de maturité (0,9) et les choix de Concordia sont des constantes de conception, pas des faits botaniques.
+- **Tout est réglage de jeu** : les jours du jury, les âges, les pondérations du jury, l'arrosage hebdomadaire (15 mm), le seuil de maturité (0,9) et les choix de Haute-Culture sont des constantes de conception, pas des faits botaniques.
 - **Limites connues** : la graine de météo séparée n'est pas sauvegardée (une partie de concours ne se sauvegarde pas encore) ; les roses ne donnent pas encore de fleurs à 3 ans dans le moteur, d'où les sauges ; pas encore de vue 3D des entrées dans l'écran du concours.
 
 ### 3.2 ter Un concours se prépare en quatre phases (décision du propriétaire, 2026-12-06)
@@ -150,7 +150,7 @@ Pourquoi plusieurs plantes par catégorie : deux plantes de la même espèce ne 
 - **des actions de protection** (voile contre le gel tardif, par exemple) : absentes du moteur ;
 - **un calendrier hebdomadaire** et un budget de temps.
 
-### 3.3 Concordia, la rivale [proposition]
+### 3.3 Haute-Culture, la rivale [proposition]
 - Une ville riche et expérimentée, avec des équipes rodées et des jardins impeccables.
 - **Son style** : tout symétrique, tout parfait, très classique. Face à elle, Line et Carl ont un style plus libre et plus inventif.
 - **Ses champions** : un duo un peu crâneur, mais sympathique et fair-play. On a envie de les battre, pas de les détester.
@@ -218,7 +218,7 @@ Exemples de quêtes [proposition] :
 - « Aide Line à faire fleurir ses sauges pile pour le jour du jury. »
 - « Aide Line à présenter la plus belle courge du concours. »
 - « Aide Carl à préparer un poirier digne de la catégorie verger. »
-- « Aide Carl à greffer une variété que Concordia n'a pas. »
+- « Aide Carl à greffer une variété que Haute-Culture n'a pas. »
 
 ### 6.2 D'où viennent les plantes [proposition]
 - **Des graines qu'on garde** de ses propres récoltes.
@@ -227,7 +227,7 @@ Exemples de quêtes [proposition] :
 - **Des croisements** (originalité), quand le jalon M6 sera codé.
 
 ### 6.3 L'arbre des gènes commun (validé le 2026-12-06)
-Un seul arbre de progression (les perks), **partagé par les deux domaines** : les points viennent des deux côtés, et les perks servent des deux côtés. **Le joueur qui ne fait que le potager plafonne : pour battre Concordia, il faut jouer les deux.**
+Un seul arbre de progression (les perks), **partagé par les deux domaines** : les points viennent des deux côtés, et les perks servent des deux côtés. **Le joueur qui ne fait que le potager plafonne : pour battre Haute-Culture, il faut jouer les deux.**
 
 Les liens entre domaines suivent la vraie biologie [proposition ; chaque lien est **[à sourcer]** avant d'être affirmé en jeu] :
 
@@ -241,12 +241,12 @@ Les liens entre domaines suivent la vraie biologie [proposition ; chaque lien es
 ### 6.4 La progression [proposition]
 1. **Les qualifications de la ville** : se faire une place, choisir ses premières variétés.
 2. **Le concours régional** : affronter les autres villes, catégorie par catégorie.
-3. **Face à Concordia** : la finale contre le champion.
+3. **Face à Haute-Culture** : la finale contre le champion.
 4. [ouvert] Un prix au-dessus du régional, si le jeu veut une suite ou une fin.
 
 ### 6.5 Choisir sa région (idée du propriétaire, 2026-12-06 ; détail [proposition])
 
-**Le principe.** Au début de la partie, le joueur choisit **la région** où se tient le concours. Le climat de la région rend certaines plantes faciles et d'autres difficiles : c'est un avantage ou un inconvénient à sélectionner telle plante plutôt qu'une autre, et c'est aussi **le réglage de la difficulté**. Concordia est la championne de la région choisie, quelle qu'elle soit.
+**Le principe.** Au début de la partie, le joueur choisit **la région** où se tient le concours. Le climat de la région rend certaines plantes faciles et d'autres difficiles : c'est un avantage ou un inconvénient à sélectionner telle plante plutôt qu'une autre, et c'est aussi **le réglage de la difficulté**. Haute-Culture est la championne de la région choisie, quelle qu'elle soit.
 
 **Trois régions, simples à comprendre** (décision du propriétaire, 2026-12-06). Des types de climat, pas des lieux réels ; les noms sont provisoires [proposition] :
 
@@ -271,7 +271,7 @@ Le joueur qui choisit des plantes adaptées à sa région part avec un avantage,
 - **La résistance au froid de l'hiver n'est pas modélisée** (seul le gel tardif l'est ; voir le commentaire de `data/species/picea_abies.ron`). Il la faut pour la Montagne.
 - Les espèces de climat froid ou sec sont peu nombreuses dans `data/species/` ; il en faudra d'autres, sourcées, pour que chaque région ait ses bonnes plantes.
 
-**La région change le décor du simulateur** (§5.1). [ouvert] Change-t-elle aussi la ville rivale (une Concordia de montagne, une Concordia du Sud) ?
+**La région change le décor du simulateur** (§5.1). [ouvert] Change-t-elle aussi la ville rivale (une Haute-Culture de montagne, une Haute-Culture du Sud) ?
 
 ### 6.6 Le temps long de Carl (résolu par les catégories, 2026-12-06)
 Un arbre fruitier ne passe pas du semis aux fruits jugés en une seule année **[à sourcer : délai de mise à fruit selon l'espèce et le mode de multiplication]**. Les **catégories par âge** (§3.2) règlent le problème : la première année, Carl concourt en « jeune arbre » et en « meilleure greffe » ; ses arbres montent ensuite vers « arbre mature » au fil des éditions, et de vieux arbres retrouvés peuvent viser « arbre remarquable » tout de suite. Le jeu couvre donc **plusieurs éditions** du concours [proposition].
@@ -302,7 +302,7 @@ Exemples de formes [proposition ; chaque description est **[à sourcer]**] :
 - **Axe central ou centre ouvert** : un axe qui domine jusqu'en haut, ou au contraire des charpentières qui partent du même niveau et laissent le centre vide (gobelet).
 - **Nombre et angle des charpentières** : obliques (gobelet), horizontales (cordon), verticales (U).
 - **Planéité** : si toutes les branches tiennent dans un plan mince, l'arbre est palissé. Une analyse en composantes principales des points de l'architecture le dit directement (la troisième dimension est presque nulle).
-- **Régularité et symétrie** : ce n'est pas une forme mais une note de jury, qui sert aussi à décrire le style de Concordia.
+- **Régularité et symétrie** : ce n'est pas une forme mais une note de jury, qui sert aussi à décrire le style de Haute-Culture.
 
 Ce qui ne correspond à aucune forme est une **forme libre**, qui reste jugée sur sa beauté.
 
@@ -325,7 +325,7 @@ Le propriétaire a montré la structure de *Bladesong* : autour de la forge, cœ
 |---|---|
 | **La forge** (en 3D) : le cœur, où l'on fabrique l'épée | **Le simulateur** (la scène 3D du moteur) : on y fait pousser, on taille, on projette jusqu'au jour du jury |
 | **Le hall de l'atelier** : une scène peinte fixe, avec des points cliquables (forge, jardin) | **L'atelier des serres** : scène peinte avec des points cliquables vers le simulateur, les serres de Line, le verger de Carl, le laboratoire |
-| **La barre d'icônes en bas** : forge, coffre, arbre de compétences, factions, marchands, sortie | **Simulateur, grainothèque** (graines, plants, récoltes), **arbre des gènes** (les perks communs, §6.3), **réputation** (le jury, les villes, Concordia), **échanges** (grainetiers, voisins), **sortir** vers la carte |
+| **La barre d'icônes en bas** : forge, coffre, arbre de compétences, factions, marchands, sortie | **Simulateur, grainothèque** (graines, plants, récoltes), **arbre des gènes** (les perks communs, §6.3), **réputation** (le jury, les villes, Haute-Culture), **échanges** (grainetiers, voisins), **sortir** vers la carte |
 | **Les ressources en haut**, dont des points d'action par jour (« 2/8 ») | crédits, graines, et **le temps de Line et de Carl par semaine** (§3.2 ter) |
 | **Les commandes des clients** : des exigences (longueur, poids, tranchant) contre de l'expérience et de l'argent | **Les demandes des habitants** (« Aide Line à… ») : des exigences sur des traits que le moteur calcule (une couleur de fleur, une floraison à une date, un calibre de fruit), contre des points de gènes et de la réputation |
 | **« Finir la journée »**, puis le bilan (gains, entretien) | **« Finir la semaine »** : le moteur avance de sept jours, puis le bilan (récoltes, météo, plantes qui ont souffert) |
@@ -540,9 +540,9 @@ Relue avec la joueuse occasionnelle en tête (captures des quatre onglets et de 
 
 Demande du propriétaire : « une trame qui guide le joueur d'un premier labo à un second plus complet, à un dernier qui permet de tout faire. Comme ça on échelonne la modif génétique, en capacité et en magnitude. »
 
-**Le principe.** Le récit avance en trois chapitres, un par laboratoire. Chaque chapitre a un **carnet d'objectifs** court (quatre ou cinq lignes), tenus par Line et Carl. Les objectifs se lisent dans le moteur, comme les réussites de l'arbre des gènes (§6.14). Quand le carnet est rempli, une **scène de dialogue** sur parchemin (le lecteur du récit existe déjà, `dialogue_box.gd`) ouvre le laboratoire suivant. La joueuse apprend un geste à la fois. La modification génétique arrive quand la sélection classique est comprise, d'abord à petits pas, puis entière.
+**Le principe.** Le récit avance en trois chapitres, un par laboratoire. Chaque chapitre a un **carnet d'objectifs** court (quatre ou cinq lignes), tenus par Line et Carl. Les objectifs se lisent dans le moteur, comme les réussites de l'arbre des gènes (§6.14). Quand le carnet est rempli, une **scène de dialogue** sur parchemin (le lecteur du récit existe déjà, `dialogue_box.gd`) ouvre le laboratoire suivant. Le joueur ou la joueuse apprend un geste à la fois. La modification génétique arrive quand la sélection classique est comprise, d'abord à petits pas, puis entière.
 
-| | Chapitre 1 · **La paillasse de l'atelier** | Chapitre 2 · **La station de la coopérative** | Chapitre 3 · **Le grand laboratoire** |
+| | Chapitre 1 · **Le labo de l'Atelier** | Chapitre 2 · **Le labo de la Coopérative ou du Conservatoire** | Chapitre 3 · **Le labo du Jardin des Hespérides** |
 |---|---|---|---|
 | Gestes | Étudier, Croiser, Variétés | + **Modifier** | + Modifier sans retenue (curiosités), puis Parentés et Alliances quand elles seront codées |
 | Pas d'une modification | — | **un demi-cran** (0,5 écart-type) | **un cran** (1 écart-type) |
@@ -554,8 +554,8 @@ Demande du propriétaire : « une trame qui guide le joueur d'un premier labo à
 Les réglages (pas, borne, cadence, gestes de chaque laboratoire) sont des **données** (`partie.json`). Le moteur reçoit une modification à pas et à borne donnés. Ce sont des réglages de jeu, pas des faits, et le texte du jeu le dit.
 
 **Les carnets d'objectifs** [exemples, à valider] :
-- **Chapitre 1** : étudier deux plantes ; réussir un premier croisement ; faire fleurir une variété obtenue ; accomplir deux demandes. À la fin, Carl reçoit une lettre : la coopérative grainière de Clairsève prête sa station aux deux jardiniers.
-- **Chapitre 2** : modifier une lignée ; semer une variété modifiée ; obtenir **par recroisement** une variété nettement marquée sur un trait (au moins 1,5 écart-type, l'hérédité progressive de §6.14) ; accomplir trois demandes ; (plus tard) une médaille au concours. À la fin, une invitation au grand laboratoire.
+- **Chapitre 1** : étudier deux plantes ; réussir un premier croisement ; faire fleurir une variété obtenue ; accomplir deux demandes. À la fin, Carl reçoit une lettre : la Coopérative ou le Conservatoire prête son labo aux deux jardiniers (choix B de `recit.md`).
+- **Chapitre 2** : modifier une lignée ; semer une variété modifiée ; obtenir **par recroisement** une variété nettement marquée sur un trait (au moins 1,5 écart-type, l'hérédité progressive de §6.14) ; accomplir trois demandes ; (plus tard) une médaille au concours. À la fin, une invitation au Jardin des Hespérides.
 - **Chapitre 3** : jeu libre, l'herbier des variétés réelles (§6.14), les curiosités.
 
 **À l'écran.**
@@ -564,8 +564,8 @@ Les réglages (pas, borne, cadence, gestes de chaque laboratoire) sont des **don
 - Le labo affiche le nom du laboratoire. Un geste pas encore disponible est **absent**, pas grisé (moins de fouillis) ; au survol de la paillasse, une info-bulle dit ce qu'apporte le laboratoire suivant.
 - Trois planches de laboratoire, peintes dans le style des autres (ChatGPT, navigateur intégré, Line et Carl sans dérive) :
   - la paillasse actuelle de l'atelier ;
-  - la station de la coopérative, plus équipée ;
-  - le grand laboratoire, lumineux et futuriste, avec le simulateur en grand.
+  - le labo de la Coopérative (ou du Conservatoire), plus équipé ;
+  - le labo du Jardin des Hespérides, lumineux et futuriste, avec le simulateur en grand.
 
 **[ouvert]** Les noms (coopérative, grand laboratoire : institut, jardin botanique ?) ; un personnage qui accueille dans chaque labo, ou seulement Line et Carl ; les objectifs exacts ; la place du concours dans le chapitre 2 ; ce qu'une partie déjà commencée devient (proposition : elle commence au chapitre où ses réussites la placent).
 
@@ -573,7 +573,7 @@ Les réglages (pas, borne, cadence, gestes de chaque laboratoire) sont des **don
 
 ## 7. Le style
 
-Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md` §1 (style) et §8 (Line et Carl, références jointes à chaque génération) restent valables. Le canon visuel de notre ville, de Concordia et du concours reste à écrire [ouvert]. La tenue de Line est à revoir [ouvert].
+Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md` §1 (style) et §8 (Line et Carl, références jointes à chaque génération) restent valables. Le canon visuel de notre ville, de Haute-Culture et du concours reste à écrire [ouvert]. La tenue de Line est à revoir [ouvert].
 
 ---
 
@@ -585,7 +585,7 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 |---|---|---|
 | **Notre ville** | **Clairsève** | claire comme la ville du futur, et la sève de ce qui pousse ; aucun lieu ni jeu connu de ce nom (recherche du 2026-12-06) |
 | **Les trois régions** | **les Prés** (la Plaine, facile), **les Coteaux** (le Sud sec, moyenne), **les Cimes** (la Montagne, difficile) | un mot chacun, qu'on comprend sans explication |
-| **Concordia** | gardée comme rivale, **sous réserve** de la vérification juridique (§8) | le nom plaît au propriétaire |
+| **Haute-Culture** (ex-Concordia) | rivale renommée le 2026-12-08 | jeu de mots sur « haute couture », dans la veine des noms des personnages |
 | **L'aîné** | **Carl**, l'aîné patient ; **Line**, la cadette impatiente | colle au contraste de rythme : celui qui plante pour plus tard, celle qui veut voir tout de suite |
 | **Line, hors concours** | elle s'occupe des **serres sur les toits** de Clairsève | son domaine (potager, fleurs), un décor futuriste et lumineux |
 | **Carl, hors concours** | **arboriste de la ville** : il soigne les arbres des parcs et des rues, et connaît tous les vieux arbres | son domaine (arbres, fruitiers), et la porte vers la catégorie « arbre remarquable » |
@@ -596,7 +596,7 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 
 ## 8. Points ouverts
 
-- **Le nom « Concordia »** : il plaît au propriétaire. C'est aussi le nom d'un lieu du jeu vidéo *Borderlands: The Pre-Sequel* et un nom de lieu courant ; à vérifier (droit et homonymies) avant de le figer.
+- **Le nom « Concordia »** (remplacé par **Haute-Culture** le 2026-12-08) : il plaisait au propriétaire. C'est aussi le nom d'un lieu du jeu vidéo *Borderlands: The Pre-Sequel* et un nom de lieu courant ; à vérifier (droit et homonymies) avant de le figer.
 - Le nom de notre ville (proposé : Clairsève, §7 bis).
 - Qui a développé le simulateur dans notre ville (§5).
 - Lequel est l'aîné ; le métier ou le rôle de Line et de Carl (proposés au §7 bis).
@@ -607,7 +607,7 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - Comment reconnaître la forme de conduite d'un arbre (§6.8) : la piste proposée est à valider.
 - Le prix au-dessus du régional, et la fin du jeu.
 - La forme de l'arbre des gènes : combien de perks, combien de points ([proposition] au §6.14).
-- Les champions de Concordia : noms, apparence.
+- Les champions de Haute-Culture : apparence (noms proposés dans `recit.md`).
 - La place de BIOSEEED : [proposition] l'entreprise qui commercialise le simulateur, sans rien de sombre ; ou l'abandonner.
 - Le canon visuel de la version 3.
 
@@ -658,3 +658,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Le labo et le décor du simulateur (2026-12-07).** « Aller, on dev le labo et on améliore l'arrière-plan du simu » (§6.12, §6.13).
 - **Zones, serre, fenêtres floutées (2026-12-07).** « Plutôt qu'un emplacement par plante/arbre, revois les planches pour intégrer des cadres cliquables pour choisir entre verger et forêt (pour Carl) et potager/serre/jardin de fleurs (pour Line) » ; « lors du clic sur le cadre du verger, une modale avec le choix de l'arbre (aperçu 3D, infos, etc.) » ; « les serres seront à coder dans le moteur, tu peux en faire une version simplifiée avec température d'air/humidité contrôlée via curseur » ; le journal : « la planche en arrière-plan et une modale avec effet de flou ».
 - **Le nom du jeu : Bloomery (2026-12-08).** « Bloomery ! Parfait top ++ ». Le mot anglais désigne le bas fourneau où l'on obtient la loupe de fer (*bloom*) ; il se lit aussi « le lieu des fleurs », comme *nursery*. C'est l'analogie avec *Bladesong* (docs/jeu/relecture_lexicale.md). L'écran d'intro, l'écran titre et le nom du projet Godot sont renommés ; le dossier de sauvegarde garde son ancien nom pour ne rien perdre. Le dépôt de marque reste à vérifier avant une sortie publique.
+- **Noms du récit (2026-12-08).** « Trouve un autre nom pour Concordia dans la même veine que les autres noms. La maire Paule Itique devient le maire Paul Itique. "Le Semeur", "La paillasse", "La station" sont trop connotés IA. Les Hespérides devient Le Jardin des Hespérides. » Concordia devient **Haute-Culture** (« haute couture ») ; le maire s'appelle **Paul Itique** ; le surnom « le Semeur » disparaît ; les actes et les labos portent le nom de leur lieu : l'Atelier des serres, la Coopérative ou le Conservatoire, le Jardin des Hespérides. Dans le jeu, « paillasse » reste le nom du plan de travail du labo.

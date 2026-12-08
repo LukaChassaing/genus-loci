@@ -235,3 +235,5 @@ Réserve sur **Graftsong** : un jeu annoncé sur Steam, *Graft & Wire*, se passe
 **Idée de montage :** un titre anglais court (Bloomery) et les vieux mots français comme noms d'objets et de gestes dans le jeu. La chantepleure deviendrait l'arrosoir de l'atelier, et « laisser un tire-sève » une option de taille. Il faudra sourcer ces deux pratiques (docs/sources.md) avant qu'un texte du jeu en décrive l'effet.
 
 **Décision (2026-12-08) : Bloomery.** Retenu par le propriétaire. Reste à faire avant une sortie publique : une recherche de marques (INPI, EUIPO, USPTO).
+
+**Décision (2026-12-08) : Concordia devient Haute-Culture.** Se lit « haute couture » : la ville élégante aux jardins taillés à la perfection. Variante gardée en réserve : Gloriette (un kiosque de jardin, et la gloire). Le maire s'appelle Paul Itique.

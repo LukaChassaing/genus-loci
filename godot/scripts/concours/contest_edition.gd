@@ -1,7 +1,7 @@
 class_name ContestEdition
 extends RefCounted
 ## Une édition du concours : lit sa définition (godot/data/concours/*.json), fait concourir notre ville et
-## Concordia avec la même météo et le même jury (ContestJury), et prévoit une entrée avec le simulateur.
+## Haute-Culture avec la même météo et le même jury (ContestJury), et prévoit une entrée avec le simulateur.
 ##
 ## Le simulateur (§5 du doc) ne connaît pas la météo de l'année : il fait pousser la même plante sous plusieurs
 ## autres tirages de météo (TreeSim.reseed_weather). C'est ce qui le rend utile sans le rendre infaillible.
@@ -41,7 +41,7 @@ func city() -> String:
 
 
 func rival() -> String:
-	return String(data.get("rivale", "Concordia"))
+	return String(data.get("rivale", "Haute-Culture"))
 
 
 ## L'entrée de notre ville par défaut pour une épreuve (avant tout choix du joueur).

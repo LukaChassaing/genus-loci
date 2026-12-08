@@ -34,14 +34,14 @@ static func run(host: Node, check: Callable) -> void:
 	var r2: Dictionary = ed.run(ours, WEATHER)
 	check.call("concours: une même année donne les mêmes résultats", JSON.stringify(r1) == JSON.stringify(r2))
 
-	# Concordia est notée par le même jury, avec la même météo.
+	# Haute-Culture est notée par le même jury, avec la même météo.
 	var same_jury: bool = true
 	for row: Dictionary in r1["epreuves"]:
 		var ep: Dictionary = ed.epreuve(String(row["id"]))
 		var m: Dictionary = ContestJury.measure(String(ep["type"]), ContestJury.grow(ep, ep["concordia"], WEATHER))
 		var line: Dictionary = (row["lignes"] as Array)[1]
 		same_jury = same_jury and String(line["ville"]) == ed.rival() and is_equal_approx(float(line["raw"]), float(m["raw"]))
-	check.call("concours: Concordia notée par le même jury et la même météo", same_jury)
+	check.call("concours: Haute-Culture notée par le même jury et la même météo", same_jury)
 
 	# Notes et classement.
 	var notes_ok: bool = true

@@ -1,10 +1,10 @@
 {
-	"_note": "Édition jouable du concours (docs/jeu/seed_master.md §3). Dates (jour de l'année, 1er janvier = 0), âges, graines et choix de Concordia sont des RÉGLAGES DE JEU, pas des faits botaniques.",
+	"_note": "Édition jouable du concours (docs/jeu/seed_master.md §3). Dates (jour de l'année, 1er janvier = 0), âges, graines et choix de Haute-Culture sont des RÉGLAGES DE JEU, pas des faits botaniques.",
 	"titre": "Le Grand Concours",
 	"edition": "Édition de printemps et d'été",
 	"region": "les Prés",
 	"ville": "Clairsève",
-	"rivale": "Concordia",
+	"rivale": "Haute-Culture",
 	"tirages_prevision": 8,
 	"epreuves": [
 		{
