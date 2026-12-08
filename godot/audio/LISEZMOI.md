@@ -4,8 +4,16 @@
 
 - `musique/` : musiques de fond, jouées en boucle par `scripts/audio/music.gd` (classe `Music`).
   - `menu.ogg` : musique de l'écran titre, « Clairsève, matin de printemps ».
-- `outils/` : de quoi refaire les musiques.
+  - `atelier.ogg`, `line.ogg`, `carl.ogg`, `laboratoire.ogg`, `grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg` :
+    les ambiances des planches de l'atelier (le carnet sert aux demandes, au journal et au bilan).
+- `bruitages/` : sons ponctuels, joués par `scripts/audio/sfx.gd` (classe `Sfx`).
+  - `passage_01.ogg` … `passage_08.ogg` : le passage d'une planche à l'autre, un souffle de vent et des feuilles qui
+    bruissent ; une variante tirée au hasard à chaque passage, jamais deux fois de suite la même, hauteur ±5 %.
+- `outils/` : de quoi refaire les musiques et les bruitages.
   - `compose_menu.py` : la partition du thème du menu et l'échantillonneur qui la joue.
+  - `echantillonneur.py` : le même échantillonneur, en module, pour les ambiances (instruments chargés à la demande).
+  - `compose_ambiances.py` : les ambiances des planches, une fiche par lieu.
+  - `synth_vent.py` : les bruitages de passage, synthétisés à partir de bruit.
   - `telecharger_echantillons.sh` : récupère les banques d'instruments libres (hors du dépôt).
 - `LICENCES.md` : origines et licences des sons.
 
@@ -66,3 +74,41 @@ Chrome.
 
 Le compte est sur l'offre gratuite : 0 téléchargement possible, et pas de droit d'usage commercial. Les
 pistes sont restées sur Suno, et nous avons composé notre propre thème.
+
+
+## Ambiances des planches (`musique/<lieu>.ogg`, 2026-12-08)
+
+Une boucle calme par lieu de l'atelier, entre 1 min 31 et 1 min 56. Elles sont jouées par le même échantillonneur et
+les mêmes banques que le menu, et composées par `outils/compose_ambiances.py`. Chaque lieu a sa fiche : tonalité,
+mode, tempo, deux grilles d'accords A et B, instruments du chant et de l'accompagnement.
+
+| Lieu | Tonalité, tempo | Chant (A, B, A') | Accompagnement |
+|---|---|---|---|
+| L'atelier | sol majeur, 74 | piano, flûte, clarinette | harpe, altos et violoncelles, contrebasse, glockenspiel |
+| Les jardins de Line | ré majeur, 84 | flûte, hautbois, flûte | harpe (marimba dans B), violons et violoncelles |
+| Le domaine de Carl | ré dorien, 70 | violoncelles, clarinette, violoncelles | harpe lente, altos et violoncelles, contrebasse |
+| Le laboratoire | fa lydien, 80 | marimba, clarinette, flûte | harpe, violons et altos, glockenspiel |
+| La grainothèque | si bémol majeur, 72 | clarinette, piano, clarinette | harpe, violoncelles, contrebasse |
+| Le simulateur | do lydien, 66 | violons, flûte, piano | harpe lente, altos et violoncelles, glockenspiel |
+| Le carnet | mi bémol majeur, 68 | piano | main gauche du piano, violoncelles |
+
+- **Forme** : introduction (4 mesures, sans chant), A (8), B (8), A' (8), coda (4), soit 32 mesures en boucle.
+- **Chant** : écrit par phrases de 8 mesures. Un motif de 2 mesures, sa reprise ajustée aux accords suivants, une
+  variation, puis une cadence en notes longues. Les notes appuyées tombent sur une note de l'accord. Graine fixe par
+  lieu : le rendu est reproductible.
+- **Salle, boucle et niveau** : comme le menu (convolution circulaire, pas de raccord). Crête à −1,5 dBFS environ.
+  Le jeu les joue à −13 dB (`Music.AMBIANCE_DB`), plus bas que le menu.
+- **Dans le jeu** : changer de planche fait un fondu enchaîné de 2,5 s vers l'ambiance du lieu d'arrivée. L'ancienne
+  s'efface pendant que la nouvelle monte, puis disparaît. Rester sur un même lieu ne relance rien.
+- **Refaire** : `python compose_ambiances.py musique [lieu …]` (même environnement que le menu, environ 20 s par
+  morceau).
+
+## Bruitages de passage (`bruitages/passage_*.ogg`, 2026-12-08)
+
+Synthétisés par `outils/synth_vent.py`, sans enregistrement extérieur. Chaque variante dure de 2,4 à 3,6 s :
+- le vent : un bruit brun-rose dans deux filtres passe-bande dont la fréquence et le niveau suivent une rafale
+  (montée, sommet, retombée), un peu décorrélé entre gauche et droite ;
+- les feuilles : des grains très courts de bruit aigu, plus denses au sommet de la rafale, placés dans l'espace,
+  et quelques froissements plus longs.
+
+Crête à −6 dBFS ; le jeu les joue à −9 dB (`Sfx.PASSAGE_DB`). Le premier affichage de l'atelier n'en joue pas.

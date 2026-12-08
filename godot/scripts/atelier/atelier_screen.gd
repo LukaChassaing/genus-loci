@@ -73,6 +73,8 @@ void fragment() {
 var state: AtelierState
 ## Planche affichée : "atelier", "line", "carl", "grainotheque", "simulateur", "laboratoire", "demandes", "journal", "bilan".
 var place: String = "atelier"
+## Vrai dès la première planche affichée (le premier affichage ne fait pas de bruit de passage).
+var _arrived: bool = false
 var bg: TextureRect
 var pois: PoiLayer
 ## Les cadres des zones, toujours visibles, sur les planches des domaines.
@@ -372,7 +374,23 @@ func _domain(d: String) -> Dictionary:
 
 
 ## Va sur une planche : son tableau, ses points cliquables, son panneau.
+## La musique d'ambiance de chaque planche (audio/outils/compose_ambiances.py) ; le carnet sert aux demandes, au
+## journal et au bilan.
+const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
+	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet"}
+
+
+## Le son d'un passage de planche : un souffle de vent et des feuilles (variante tirée au hasard), et le fondu
+## enchaîné vers l'ambiance de la planche d'arrivée (rien si c'est la même).
+func _plate_sound(from: String, to: String) -> void:
+	if from != to and from != "":
+		Sfx.play_one_of(self, Sfx.PASSAGES, Sfx.PASSAGE_DB)
+	Music.play_on(self, "res://audio/musique/%s.ogg" % String(AMBIANCES.get(to, "atelier")), 2.5, Music.AMBIANCE_DB)
+
+
 func go(where: String) -> void:
+	_plate_sound(place if _arrived else "", where)
+	_arrived = true
 	place = where
 	modal.visible = false
 	pois.enabled = true

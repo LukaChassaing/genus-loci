@@ -1,7 +1,8 @@
 # Sons embarqués : origines et licences
 
-`musique/menu.ogg` est une œuvre du projet : partition écrite dans `outils/compose_menu.py`, jouée par un
-échantillonneur du projet. Les sons d'instruments viennent de deux banques libres, téléchargées le 2026-12-07
+`musique/menu.ogg` et les ambiances des planches (`musique/atelier.ogg`, `line.ogg`, `carl.ogg`, `laboratoire.ogg`,
+`grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg`) sont des œuvres du projet : partitions écrites dans `outils/compose_menu.py` et
+`outils/compose_ambiances.py`, jouées par un échantillonneur du projet. Les sons d'instruments viennent de deux banques libres, téléchargées le 2026-12-07
 (licence vérifiée dans le fichier de licence de chaque dépôt). Elles ne sont pas dans le dépôt, seul le rendu l'est.
 
 | Banque | Instruments utilisés | Auteur | Licence | Source |
@@ -17,3 +18,9 @@
 
 Le jeu n'a pas encore d'écran de crédits : cette mention devra y figurer dès qu'il existera (CC-BY l'exige pour
 une diffusion). La CC0 n'exige rien ; on cite VSCO par correction.
+
+
+## Bruitages
+
+`bruitages/passage_*.ogg` sont synthétisés par le projet à partir de bruit (`outils/synth_vent.py`), sans aucun
+enregistrement extérieur : œuvre du projet, aucune mention requise.
