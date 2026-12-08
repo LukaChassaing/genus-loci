@@ -94,7 +94,7 @@ La preuve est le job `determinism-compare` : il n'a pas pu être exécuté sous 
 
 Dans `dendro-core/src`, jamais de `.sin()`, `.cos()`, `.exp()`, `.ln()`, `.powf()`, `.powi()`... bruts : importer `crate::fmath::DMath` et utiliser `.dsin()`, `.dcos()`, `.dexp()`, `.dln()`, `.dpowf()`, `.dpowi()`. N'ajouter une nouvelle fonction qu'en l'enveloppant dans `fmath.rs` (libm) ; ne jamais itérer sur un `HashMap`/`HashSet`, ne pas utiliser de FMA/fast-math ni `target-cpu=native`, ne jamais comparer un test à un hachage d'état figé.
 
-## Récit (« Genus Loci : la Mémoire du bois »)
+## Récit (« Bloomery : la Mémoire du bois »)
 
 Données dans `godot/story/` (JSON), code dans `godot/scripts/story/`, conception dans `docs/jeu/conception.md`, matrice du moteur dans `docs/jeu/matrice.md`, faits à sourcer dans `docs/jeu/a_sourcer.md`.
 

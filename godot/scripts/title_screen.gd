@@ -82,13 +82,13 @@ func _build_title_block() -> void:
 	box.position = Vector2(60, 40)
 	box.add_theme_constant_override("separation", 2)
 	_title_block.add_child(box)
-	var t: Label = UiStyle.serif_label("Genus Loci", 78, UiStyle.TITLE)
+	var t: Label = UiStyle.serif_label("Bloomery", 78, UiStyle.TITLE)
 	t.add_theme_font_override("font", UiStyle.font(400, false, 2))
 	t.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	t.add_theme_constant_override("shadow_offset_x", 2)
 	t.add_theme_constant_override("shadow_offset_y", 3)
 	box.add_child(t)
-	var sub: Label = UiStyle.caps_label("Seed Master", 24, Color(0.98, 0.82, 0.46))
+	var sub: Label = UiStyle.caps_label("", 24, Color(0.98, 0.82, 0.46))
 	sub.add_theme_font_override("font", UiStyle.font(400, false, 9))
 	sub.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	sub.add_theme_constant_override("shadow_offset_x", 1)
@@ -96,6 +96,7 @@ func _build_title_block() -> void:
 	var subm: MarginContainer = MarginContainer.new()
 	subm.add_theme_constant_override("margin_left", 6)
 	subm.add_child(sub)
+	subm.visible = false  # le nom tient en un mot
 	box.add_child(subm)
 	var proto: Label = UiStyle.serif_label("prototype", 15, Color(0.95, 0.90, 0.75), 400, true)
 	proto.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
@@ -230,7 +231,7 @@ func show_recit() -> void:
 	v.add_theme_constant_override("separation", 12)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	_col_content.add_child(v)
-	v.add_child(UiStyle.caps_label("Genus Loci : la Mémoire du bois", 13))
+	v.add_child(UiStyle.caps_label("Bloomery : la Mémoire du bois", 13))
 	v.add_child(UiStyle.rule())
 	var intro: Label = UiStyle.serif_label("Un chêne couché par la tempête. Dans une rondelle de son bois, on lit l'année où il a été semé.", 16, UiStyle.TEXT_DIM, 400, true)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

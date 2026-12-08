@@ -4,7 +4,7 @@ extends Node
 ## La peinture de l'écran titre (art/title_backdrop) monte depuis la couleur unie du démarrage
 ## (application/boot_splash/bg_color, la même que SPLASH ci-dessous) en se posant doucement (léger
 ## recul de cadrage), une lumière chaude la balaie en diagonale, des pétales de pommier tombent (dessinés
-## en code, graine fixe), puis « Genus Loci » et « Seed Master » paraissent au centre. Fondu enchaîné
+## en code, graine fixe), puis « Bloomery » paraît au centre. Fondu enchaîné
 ## vers l'écran titre, instancié dessous : la même peinture au même cadrage, le menu apparaît par-dessus.
 ## Toute touche, tout clic ou bouton de manette abrège (fondu court). La musique du menu démarre ici (Music) et
 ## continue sur l'écran titre.
@@ -162,7 +162,7 @@ func _build_title() -> void:
 	_title_box.add_theme_constant_override("separation", 10)
 	_title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(_title_box)
-	_title = UiStyle.serif_label("Genus Loci", 96, UiStyle.TITLE)
+	_title = UiStyle.serif_label("Bloomery", 96, UiStyle.TITLE)
 	_title.add_theme_font_override("font", UiStyle.font(400, false, 2))
 	_title.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	_title.add_theme_constant_override("shadow_offset_x", 2)
@@ -177,12 +177,13 @@ func _build_title() -> void:
 	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rc.add_child(_rule)
 	_title_box.add_child(rc)
-	_sub = UiStyle.caps_label("Seed Master", 28, Color(0.98, 0.82, 0.46))
+	_sub = UiStyle.caps_label("", 28, Color(0.98, 0.82, 0.46))
 	_sub.add_theme_font_override("font", UiStyle.font(400, false, 9))
 	_sub.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	_sub.add_theme_constant_override("shadow_offset_x", 1)
 	_sub.add_theme_constant_override("shadow_offset_y", 2)
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sub.visible = false  # le nom tient en un mot ; le sous-titre reste prêt pour une accroche
 	_title_box.add_child(_sub)
 	# une marge basse : le bloc se tient un peu au-dessus du centre
 	var pad: Control = Control.new()

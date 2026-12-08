@@ -1,5 +1,5 @@
 extends Node
-## Autoload « Story » : le récit « Genus Loci : la Mémoire du bois » (docs/jeu/conception.md). Données (story/*.json),
+## Autoload « Story » : le récit « Bloomery : la Mémoire du bois » (docs/jeu/conception.md). Données (story/*.json),
 ## état de la partie (variables story.*, lignes de l'arbre et leurs relevés, objets, carnet, position), exécution des
 ## nœuds sans affichage (le lecteur de scène peinte, story_scene.gd, ne fait que montrer), routage vers les passages
 ## en 3D (main.gd) et retour, sauvegarde en fichier compagnon user://story/<partie>/etat.json.

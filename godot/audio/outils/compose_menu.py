@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thème du menu de « Genus Loci : Seed Master » : partition écrite ici, jouée par de vrais instruments échantillonnés.
+"""Thème du menu de « Bloomery » : partition écrite ici, jouée par de vrais instruments échantillonnés.
 
 La partition (ré majeur, 92 BPM, 76 mesures en boucle, ~3 min 18) est écrite plus bas, mesure par mesure. Les notes sont jouées
 par un petit échantillonneur (choix de l'échantillon le plus proche en hauteur et en nuance, transposition par

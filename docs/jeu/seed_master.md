@@ -1,4 +1,4 @@
-# *Genus Loci : Seed Master*, conception du jeu (version 3, légère : le concours)
+# *Bloomery* (nom de travail : *Genus Loci : Seed Master*), conception du jeu (version 3, légère : le concours)
 
 Date : 2026-12-06. Statut : direction validée par le propriétaire le 2026-12-06. Ce qui n'est pas encore tranché est marqué **[ouvert]** ; ce qui est proposé mais pas encore validé, **[proposition]**. Un fait réel que le jeu affirme porte **[à sourcer]** tant que `docs/sources.md` ne le couvre pas ; aucun texte livré ne l'affirme avant sa source.
 
@@ -657,3 +657,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Plus de peintures fixes (2026-12-06).** « Résous ces problèmes » : peintures qui ne suivent pas l'état réel, grainothèque sans emplacements, fenêtres pour le simulateur, les demandes, le journal et le bilan. Et « revois la planche du menu, qu'elle soit dans le même esprit, colorée, claire ».
 - **Le labo et le décor du simulateur (2026-12-07).** « Aller, on dev le labo et on améliore l'arrière-plan du simu » (§6.12, §6.13).
 - **Zones, serre, fenêtres floutées (2026-12-07).** « Plutôt qu'un emplacement par plante/arbre, revois les planches pour intégrer des cadres cliquables pour choisir entre verger et forêt (pour Carl) et potager/serre/jardin de fleurs (pour Line) » ; « lors du clic sur le cadre du verger, une modale avec le choix de l'arbre (aperçu 3D, infos, etc.) » ; « les serres seront à coder dans le moteur, tu peux en faire une version simplifiée avec température d'air/humidité contrôlée via curseur » ; le journal : « la planche en arrière-plan et une modale avec effet de flou ».
+- **Le nom du jeu : Bloomery (2026-12-08).** « Bloomery ! Parfait top ++ ». Le mot anglais désigne le bas fourneau où l'on obtient la loupe de fer (*bloom*) ; il se lit aussi « le lieu des fleurs », comme *nursery*. C'est l'analogie avec *Bladesong* (docs/jeu/relecture_lexicale.md). L'écran d'intro, l'écran titre et le nom du projet Godot sont renommés ; le dossier de sauvegarde garde son ancien nom pour ne rien perdre. Le dépôt de marque reste à vérifier avant une sortie publique.

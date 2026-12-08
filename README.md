@@ -1,6 +1,6 @@
-# Genus Loci: Dendrologia
+# Bloomery
 
-Simulateur d'arbres éducatif et **prototype de *Genus Loci: Seed Master***, le jeu complet à venir (plusieurs genres, laboratoire de semences, commandes de clients ; voir la [feuille de route](docs/roadmap.md)).
+Simulateur d'arbres éducatif et **prototype de *Bloomery*** (ancien nom de travail : *Genus Loci: Seed Master*), le jeu complet à venir (plusieurs genres, laboratoire de semences, commandes de clients ; voir la [feuille de route](docs/roadmap.md)).
 
 Un arbre pousse jour après jour à partir de ses gènes (un génome de traits mesurables), de son lieu (sol, climat, météo) et du temps, au-dessus et au-dessous du sol. Le joueur observe, accélère le temps, taille, coupe le tronc pour lire les cernes, et peut comprendre **pourquoi** l'arbre a réussi ou échoué. Chaque valeur du modèle est soit sourcée (voir [`docs/sources.md`](docs/sources.md)), soit déclarée « calibration ».
 

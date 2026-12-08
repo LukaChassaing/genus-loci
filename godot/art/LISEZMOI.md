@@ -28,6 +28,6 @@ Le démarrage de Godot n'affiche plus de logo : `application/boot_splash/show_im
 parchemin clair (`bg_color`, la même couleur que `SPLASH` dans `scripts/intro_screen.gd`). L'ouverture
 (`intro.tscn`, scène de lancement, environ 3,5 s, abrégée par toute touche ou tout clic) fait monter
 `title_backdrop` depuis cette couleur, la balaie d'une lumière chaude, fait tomber des pétales dessinés en
-code, pose « Genus Loci » et « Seed Master », puis passe en fondu enchaîné à l'écran titre. Aucune image
+code, pose « Bloomery », puis passe en fondu enchaîné à l'écran titre. Aucune image
 supplémentaire. Jamais dans les lancements automatiques (`DENDRO_*`) ; `DENDRO_NO_INTRO=1` la saute ;
 capture : `DENDRO_INTRO_SHOT=<png absolu>` (`DENDRO_INTRO_T=<s>`).
