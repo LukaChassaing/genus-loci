@@ -65,7 +65,7 @@ func _ready() -> void:
 	_build_column()
 	show_menu()
 	if not embedded:
-		Music.play_on(self, Music.MENU)  # musique du menu (rien en automatique / headless)
+		Music.play_on(self, Music.MENU)  # reprend la musique lancée par l'ouverture, ou la lance (rien en automatique)
 	if scr != "":
 		_run_screen_hook(scr)
 

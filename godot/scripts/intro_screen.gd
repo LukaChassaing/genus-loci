@@ -6,7 +6,8 @@ extends Node
 ## recul de cadrage), une lumière chaude la balaie en diagonale, des pétales de pommier tombent (dessinés
 ## en code, graine fixe), puis « Genus Loci » et « Seed Master » paraissent au centre. Fondu enchaîné
 ## vers l'écran titre, instancié dessous : la même peinture au même cadrage, le menu apparaît par-dessus.
-## Toute touche, tout clic ou bouton de manette abrège (fondu court).
+## Toute touche, tout clic ou bouton de manette abrège (fondu court). La musique du menu démarre ici (Music) et
+## continue sur l'écran titre.
 ##
 ## Jamais dans les lancements automatiques : Game.is_automation(), DENDRO_SCREEN, les crochets du récit,
 ## de l'atelier et du concours (DENDRO_*_SHOT, *_SELFTEST…) ou DENDRO_NO_INTRO=1 passent directement à
@@ -94,6 +95,9 @@ func _ready() -> void:
 	if shot != "":
 		_frozen = true
 		_take_shot.call_deferred(shot)
+	else:
+		# La musique du menu commence avec l'ouverture (fondu long) ; l'écran titre la reprend sans la relancer.
+		Music.play_on(self, Music.MENU)
 
 
 func _build() -> void:

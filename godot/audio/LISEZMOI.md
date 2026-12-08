@@ -9,8 +9,9 @@
   - `telecharger_echantillons.sh` : récupère les banques d'instruments libres (hors du dépôt).
 - `LICENCES.md` : origines et licences des sons.
 
-Le lecteur `Music` joue sur le bus « Musique » s'il existe, sinon sur « Master ». Il démarre avec un fondu
-d'entrée de 6 s jusqu'à −8 dB (rapide dans l'inaudible, puis lent : il émerge du silence). Il ne joue jamais dans les passes automatiques (`Game.is_automation()`) ni en
+Le lecteur `Music` joue sur le bus « Musique » s'il existe, sinon sur « Master ». La musique du menu démarre avec
+l'ouverture (`IntroScreen`) : fondu d'entrée de −28 dB à −8 dB en 2 s, audible juste avant que le titre paraisse ;
+l'écran titre reprend ensuite le même lecteur sans l'interrompre. Il ne joue jamais dans les passes automatiques (`Game.is_automation()`) ni en
 headless. Si le fichier manque, il se tait, avec un simple avertissement.
 
 ## Musique du menu (`musique/menu.ogg`)
