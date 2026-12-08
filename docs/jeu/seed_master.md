@@ -405,53 +405,61 @@ Demande du propriétaire : un arrière-plan « en fonction de la région, de la 
 - **Le sol continue** autour de la motte : une prairie (la même herbe que le dessus de la motte : saison, sécheresse, gel, litière) qui reçoit l'ombre de l'arbre et se fond dans la prairie peinte. Le paysage est **coupé** comme la motte : la moitié côté caméra est retirée le long d'une ligne qui passe par le tronc, pour garder la coupe du sol, les racines et les flux sous les yeux ; sous la coupe, le sol sombre de la coupe (les tirets du calque Flux restent lisibles). En vue « rayons X », la prairie s'efface ; avec un calque, le tableau s'assombrit.
 - **La région** vient de la partie : `partie.json` → `region` (« les Prés » pour Clairsève) ; l'arboretum prend les Prés ; `DENDRO_REGION` pour les captures. Le climat des régions n'est **pas** encore simulé (les Cimes ont le climat de Rennes) : seul le décor change.
 
-### 6.14 L'arbre des gènes : forme, points, perks [proposition, 2026-12-08]
+### 6.14 L'arbre des gènes : les traits [proposition, révisée le 2026-12-08]
 
-Demande du propriétaire : « la partie labo, gènes, éditions de gènes avec un système d'arbre de perks », proposée avant d'être codée. Cadre déjà validé : un seul arbre commun à Line et Carl (§6.3), les cernes ne sont jamais une monnaie et les déblocages viennent d'observations prouvées (roadmap M6), la forme suit la parenté réelle des plantes (roadmap M6). Toute affirmation biologique ci-dessous est **[à sourcer]** avant d'être écrite dans le jeu.
+Demande du propriétaire : « la partie labo, gènes, éditions de gènes avec un système d'arbre de perks ». Première proposition (16 perks, dont une branche « Techniques ») révisée le jour même : « pense plutôt au joueur casual, peut-être 50 ans, institutrice, qui aime son temps libre ; elle a planté quelques arbres, fait un potager. Qu'est-ce qu'elle pourrait voir dans un jeu où l'on peut éditer les gènes (dans une certaine mesure) et croiser des espèces ? » Il aime les Alliances, les Parentés et les Caractères (« Traits, c'est un bon terme quand on parle du vivant ») ; il est mitigé sur les Techniques, qui sont retirées. Cadre inchangé : un seul arbre commun à Line et Carl (§6.3) ; les cernes ne sont jamais une monnaie ; tout fait biologique est **[à sourcer]** avant d'être écrit dans le jeu.
 
-**La forme : un vrai arbre de parenté.** L'écran est une planche peinte, une gravure d'herbier : un **cladogramme** des plantes du jeu (le tronc des plantes à fleurs, puis les familles : Rosacées, Lamiacées, Solanacées, Fagacées…, et les conifères à part). Les perks sont des **bourgeons** posés sur ses branches ; un bourgeon débloqué **fleurit** (la même lumière que le survol du menu). Quatre branches, 16 perks :
+**L'idée pour la joueuse.** Elle ne veut pas des chiffres, elle veut **voir sa plante changer** : un cerisier à fleurs roses, un pommier qui tient dans un pot, des feuilles qui rougissent à l'automne, une mûre sans épines, des tomates plus sucrées. Chaque trait se montre sur la plante dessinée par le moteur. Quand il existe une vraie variété qui porte ce trait, l'écran la nomme (« comme le cerisier pleureur du Japon ») [à sourcer] : on apprend quelque chose de vrai en jouant.
 
-| Branche | Où sur l'arbre | Ce qu'elle apporte |
+**On ne crée pas un trait, on le trouve.** Un trait nouveau vient toujours d'une **plante qui le porte** : un vieil arbre de la ville (§6.2), un échange avec un jardinier, un lot gagné au concours, ou une espèce proche (Parentés). Le labo le **copie** ensuite dans une lignée (édition) ou le fait passer par **croisement**. C'est la logique réelle de l'édition génomique : on reproduit une variante qui existe déjà quelque part [à sourcer]. Pour la joueuse, ça fait de chaque trouvaille une petite chasse au trésor.
+
+**« Dans une certaine mesure ».** Chaque trait reste dans les bornes de l'espèce : celles que montrent ses variétés réelles [à sourcer], plus une petite marge de jeu, assumée et signalée, pour ce que la réalité ne chiffre pas bien (la saveur). Un merisier ne devient pas persistant ; un chêne peut garder ses feuilles sèches l'hiver (marcescence), car c'est dans sa nature.
+
+**Deux façons d'hériter, expliquées simplement.** Certains traits **se mélangent** (la taille, la grosseur des fruits, la date de floraison) : c'est le modèle actuel du labo (`heredity.rs`). D'autres **passent en bloc** (la couleur de la fleur, le port pleureur, les épines), comme la couleur des yeux : un parent les donne ou non, parfois ils sautent une génération. Ce sont des gènes à effet fort, avec dominance [à sourcer, trait par trait]. Le moteur reçoit ce second modèle (mendélien) à côté du premier.
+
+#### L'arbre : trois branches
+
+| Branche | Ce qu'elle apporte | Comment on l'ouvre |
 |---|---|---|
-| **Techniques** | sur le tronc (elles valent pour toutes les plantes) | de nouveaux gestes au labo |
-| **Caractères** | sur le tronc | de nouveaux axes héritables, au-delà des quatre actuels |
-| **Parentés** | aux feuilles du cladogramme, dans les genres concernés | croiser deux espèces proches du même genre |
-| **Alliances** | des ponts entre une branche de Line et une branche de Carl | les liens écologiques entre les deux domaines (§6.3) |
+| **Traits** | ce qu'on peut changer chez une plante, rangé par ce qu'on voit (sept rameaux, ci-dessous) | des points de gènes, et une plante qui porte le trait |
+| **Parentés** | croiser deux espèces du même genre : sauge des bois × sauge des prés, rosiers sauvages entre eux, framboisier × ronce, cassis × groseillier à maquereau, chêne pédonculé × chêne sessile (des hybrides réels de chaque paire existent [à sourcer]) ; un hybride mêle les traits des deux espèces | un croisement réussi chez Line **et** un chez Carl, puis genre par genre |
+| **Alliances** | les ponts entre les deux domaines : **Pollinisation** (les fleurs de Line font nouer les fruits de Carl), **Sol vivant** (les champignons des racines des fruitiers profitent au potager ; le moteur sait déjà que pommier, merisier et églantier ont le bon type, pas le chêne), **Haie** (la haie de Carl abrite les insectes utiles au potager de Line) | une réussite dans le domaine qui donne, au profit de l'autre |
 
-**Les 16 perks.** Chaque perk a une **condition** (une observation faite dans la partie, lue dans le moteur) et un **prix** en points de gènes. La racine est le labo d'aujourd'hui (étudier, croiser, modifier), acquis.
+#### Les sept rameaux des Traits
 
-| # | Perk | Branche | Condition (observée) | Prix | Effet | Moteur |
-|---|---|---|---|---|---|---|
-| 1 | **Lire les sachets** | Techniques | avoir étudié 4 plantes | 2 | voir les valeurs de chaque graine d'un sachet avant de la semer, et choisir les meilleures (la sélection assistée par marqueurs) | existe : les valeurs sont tirées au semis, il suffit de les tirer à l'ouverture du sachet |
-| 2 | **Grandes portées** | Techniques | une variété obtenue a fleuri | 2 | un croisement donne 6 sachets au lieu de 3 | existe |
-| 3 | **Lignée fixée** | Techniques | une variété semée deux générations de suite | 3 | une planche semée d'une variété fixée varie moins autour de sa moyenne (l'autofécondation répétée fixe les caractères ; plantes autogames : tomate, pois, haricot) | petit ajout : un facteur de variance par lignée |
-| 4 | **Édition multiplex** | Techniques | 2 lignées modifiées semées | 5 | modifier deux caractères en un seul geste (des éditions CRISPR multiples existent, ex. promoteurs chez la tomate) | existe (deux appels à `edit`) |
-| 5 | **Rusticité** | Caractères | une plante a traversé un gel après son débourrement | 3 | nouvel axe héritable : la tolérance au froid | le trait existe (`tolerances.frost_c`) ; l'axe est une ligne de `heredity.ron` |
-| 6 | **Sobriété** | Caractères | une plante a traversé un été sec sans mourir | 3 | nouvel axe : la tolérance à la sécheresse | le trait existe (`tolerances.drought`) |
-| 7 | **Couleurs** | Caractères | une variété obtenue chez Line **et** une chez Carl | 3 | nouvel axe : la couleur (anthocyanes) des fleurs, des fruits ou du feuillage d'automne ; une couleur trouvée d'un côté ouvre l'autre (§6.3) | à vérifier : les pigments du feuillage existent, la couleur des fleurs est à brancher |
-| 8 | **Espèces proches** | Parentés | un croisement réussi chez Line **et** un chez Carl | 4 | ouvre les croisements entre espèces du même genre, genre par genre (9 à 13) | **à concevoir** : génome d'un hybride entre deux espèces |
-| 9 | Sauges | Parentés | perk 8 | 2 | sauge des bois × sauge des prés (un hybride horticole connu en est issu) | idem |
-| 10 | Rosiers | Parentés | perk 8 | 2 | rosiers sauvages entre eux | idem |
-| 11 | Ronces | Parentés | perk 8 | 2 | framboisier × ronce (des hybrides cultivés existent) | idem |
-| 12 | Groseilliers | Parentés | perk 8 | 2 | cassis × groseillier à maquereau (des hybrides cultivés existent) | idem |
-| 13 | Chênes | Parentés | perk 8 | 2 | chêne pédonculé × chêne sessile (ils s'hybrident dans la nature) | idem |
-| 14 | **Pollinisation** | Alliances | Line : des fleurs en fleur en même temps que le verger | 4 | Carl : meilleure nouaison des fruitiers (le merisier a surtout besoin d'insectes pour être fécondé) | **à coder** : un facteur de pollinisation sur la nouaison |
-| 15 | **Sol vivant** | Alliances | Carl : un fruitier installé depuis 2 ans | 4 | Line : le potager profite du réseau de champignons des racines. Le moteur sait déjà que pommier, merisier et églantier ont des mycorhizes **à arbuscules**, le type de la plupart des légumes (et pas le chêne, à ectomycorhizes) : le lien n'est ouvert que par les bons arbres | **à coder** : le partage, à partir de `symbiosis` qui existe |
-| 16 | **Haie** | Alliances | Carl : une haie plantée (églantier, charme, noisetier) | 4 | Line : moins de ravageurs (la haie abrite des insectes utiles) | **à coder** : les ravageurs du potager n'existent pas encore |
+La colonne « Moteur » dit si le moteur sait déjà simuler et dessiner le trait (`prêt`), ou ce qui manque.
 
-**Les points de gènes.** Ils viennent de **jalons**, chacun gagné une seule fois et lu dans le moteur, jamais de la durée de jeu : une demande d'habitant accomplie (1 à 2), la première floraison d'une variété obtenue (2), une variété qui dépasse ses deux parents sur un axe (2), une médaille au concours (3)… Chaque jalon est marqué **Line** ou **Carl**. Le pot de points est commun, mais les Parentés et les Alliances demandent des jalons **des deux côtés** (conditions ci-dessus) : celui qui ne joue qu'un domaine plafonne aux Techniques et aux Caractères (§6.3).
+| Rameau | Traits | Exemple réel à montrer [à sourcer] | Moteur |
+|---|---|---|---|
+| **Fleurs** | couleur ; taille des bouquets ; abondance ; date de floraison | cerisiers du Japon roses ou blancs | prêt (`flower_color`, `flower_cluster_cm`, `flower_density`, `bloom_gdd`) |
+| **Fruits** | grosseur ; couleur ; abondance ; **saveur** | pommes rouges, jaunes ou vertes ; tomates cerises ou cœur-de-bœuf | prêt, sauf la saveur : nouvelle valeur de jeu, qui compte pour le jury |
+| **Feuilles** | forme (taille, lobes, dentelure) ; couleurs d'automne ; feuillage pourpre ; garder ses feuilles l'hiver (marcescence, seulement chez les espèces qui le font) | hêtre pourpre, érables aux rouges d'automne | forme, automne et marcescence prêts (`leaf`, `pigments`) ; le pourpre d'été est à dessiner |
+| **Silhouette** | taille de l'arbre (nain à vigoureux) ; port **pleureur** ; port **colonnaire** ; port étalé | pommiers colonnaires, cerisiers pleureurs, arbres nains de patio | prêt : le moteur fait pousser ces formes (vigueur, angle des branches, gravitropisme, dominance apicale) |
+| **Écorce** | couleur de l'écorce ; couleur des jeunes rameaux ; **épines** (rosiers, ronces) | mûres sans épines, cornouillers aux rameaux rouges | couleurs prêtes (`bark`) ; les épines sont à dessiner |
+| **Rythme** | réveil au printemps (débourrement) ; besoin de froid l'hiver (dormance) ; levée rapide au potager ; récolte précoce ou tardive | variétés précoces et tardives d'un même fruitier | prêt (`phenology`, `crop`) |
+| **Résistances** | au froid (bois et fleurs) ; à la sécheresse | variétés de montagne, de Provence | prêt (`tolerances`, `flower_frost_c`) |
 
-**L'équilibre** (réglage de jeu, à mesurer comme celui du concours) : l'arbre complet coûte 47 points ; une saison bien jouée devrait en rapporter une quinzaine, soit environ trois saisons pour tout ouvrir.
+Au départ, quatre traits sont ouverts : ce sont les quatre axes du labo d'aujourd'hui (précocité, vigueur, grosseur des fruits, abondance des fleurs). Les autres s'ouvrent avec des points de gènes, une fois qu'on a trouvé une plante qui les porte.
 
-**L'écran.** Ouvert depuis la barre du bas de l'atelier (« Arbre des gènes », aujourd'hui inactif) et depuis le laboratoire. Un bourgeon montre sa condition (atteinte ou non, avec la progression : « 3 plantes étudiées sur 4 »), son prix et son effet en une phrase ; débloquer est un geste (pas de fenêtre de confirmation). Les perks débloqués apparaissent là où ils servent : un onglet de plus sur la paillasse, un axe de plus dans les barres, un sachet qu'on peut lire.
+#### Ce que voit la joueuse
 
-**Ordre de développement proposé.**
-1. L'écran et les points (jalons lus dans le moteur), avec les perks qui existent déjà côté moteur : 1, 2, 4, 5, 6.
-2. Lignée fixée (3) et Couleurs (7).
-3. Les Alliances (14 à 16), chacune avec son mécanisme dans le moteur et ses sources.
-4. Les Parentés (8 à 13) : le gros morceau, le génome d'un hybride.
+- **L'écran** : une planche peinte façon herbier, un arbre de parenté des plantes du jeu (les Rosacées réunissent les rosiers et fraisiers de Line et les cerisiers, pommiers, poiriers de Carl). Les traits sont des bourgeons rangés en sept rameaux. Un trait ouvert **fleurit**, avec la même lumière que le survol du menu.
+- **Au labo**, l'onglet Modifier devient **visuel** : des pastilles de couleur pour la fleur, des silhouettes d'arbres pour le port, une feuille qui change de forme. L'aperçu montre la plante telle qu'elle poussera, dessinée par le moteur.
+- **Au croisement**, on voit les traits de chaque parent et ce que la descendance peut donner : un mélange pour les traits qui se mélangent ; « un sur quatre aura des fleurs roses » pour ceux qui passent en bloc.
 
-**[ouvert]** Les noms des perks ; les prix et les jalons ; la forme exacte de la planche ; si le perk 7 garde son nom « Couleurs » de §6.3.
+#### Les points de gènes
+
+Ils viennent de **réussites observées**, chacune comptée une seule fois et lue dans le moteur, jamais de la durée de jeu : une demande accomplie, la première floraison d'une variété obtenue, une variété qui dépasse ses deux parents, une médaille, la trouvaille d'un vieil arbre. Chaque réussite est marquée **Line** ou **Carl**. Le pot est commun ; les Parentés et les Alliances demandent des réussites des deux côtés (§6.3). Prix et nombre de points : réglage de jeu, à mesurer.
+
+#### Ordre de développement proposé
+
+1. **L'écran de l'arbre et les points**, avec les traits « prêts » qui se mélangent : grosseur et couleur des fruits, taille de l'arbre, rythme, résistances. L'onglet Modifier devient visuel.
+2. **Les traits qui passent en bloc** (modèle mendélien dans le moteur) : couleur des fleurs, port pleureur et colonnaire, puis épines (à dessiner).
+3. **Les trouvailles** : les vieux arbres de la ville et les échanges qui apportent un trait.
+4. **Les Alliances**, chacune avec son mécanisme dans le moteur et ses sources.
+5. **Les Parentés** : le génome d'un hybride entre deux espèces.
+
+**[ouvert]** La liste exacte des traits par espèce et leurs bornes (avec sources) ; quels traits passent en bloc, et avec quelle dominance ; la saveur (comment la chiffrer, ce qu'elle change) ; les prix ; l'endroit où l'on trouve chaque trait.
 
 ---
 
