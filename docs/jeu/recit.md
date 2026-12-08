@@ -12,6 +12,8 @@ Trois années de concours dans la vallée d'Ambrelune : Clairsève, petite ville
 
 ## 2. Le joueur et les personnages
 
+Une fiche par personnage, avec son portrait : [`personnages/`](personnages/README.md).
+
 **Le joueur** est **l'opérateur du simulateur** de Clairsève (§5 de `seed_master.md`). On ne le voit jamais : Line et Carl lui parlent (« Aide Line à… »).
 
 | Personnage | Qui | Rôle dans le jeu |
