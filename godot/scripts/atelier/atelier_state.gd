@@ -847,6 +847,14 @@ func _check_lab() -> String:
 	return "%s : %s ouvre ses portes. %s" % [date_text(), nom.substr(0, 1).to_lower() + nom.substr(1), String(lab().get("apporte", ""))]
 
 
+## La planche peinte du labo courant (« planche », ou « planches » par voie) ; "" : celle de l'atelier.
+func lab_art(i: int = -1) -> String:
+	var d: Dictionary = lab(i)
+	if d.has("planches"):
+		return String((d["planches"] as Dictionary).get(voie, ""))
+	return String(d.get("planche", ""))
+
+
 ## La scène de dialogue jouée à l'ouverture du labo `i` (« arrivee », par voie quand elle en dépend) : [{qui, texte}].
 func lab_scene(i: int = -1) -> Array:
 	var a: Variant = lab(i).get("arrivee", [])

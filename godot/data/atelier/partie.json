@@ -294,16 +294,17 @@
 	"graines_croisement": 3,
 	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
 	"prix_modification": 10,
-	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine). Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, pas encore codé : la Coopérative par défaut). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
+	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine). Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, pas encore codé : la Coopérative par défaut). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
 	"laboratoires": [
-		{"id": "atelier", "nom": "Le labo de l'Atelier", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
+		{"id": "atelier", "nom": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
 			"apporte": "Étudier une plante, croiser deux plantes de la même espèce, semer les variétés obtenues.",
 			"pour_passer": [
 				{"type": "etudes", "n": 2, "texte": "Étudier deux plantes"},
 				{"type": "varietes", "origine": "croisement", "n": 1, "texte": "Réussir un croisement"},
 				{"type": "jalon", "id": "variete_en_fleur", "texte": "Faire fleurir une variété obtenue"},
 				{"type": "demandes", "n": 1, "texte": "Accomplir une demande"}]},
-		{"id": "station", "noms": {"cooperative": "Le labo de la Coopérative", "conservatoire": "Le labo du Conservatoire"}, "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
+		{"id": "station", "noms": {"cooperative": "Le labo de la Coopérative", "conservatoire": "Le labo du Conservatoire"},
+			"planches": {"cooperative": "atelier/labo_cooperative", "conservatoire": "atelier/labo_conservatoire"}, "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
 			"pas": 0.5, "borne": 2.0, "par_semaine": 1,
 			"apporte": "L'éditeur de génome à petits pas : un demi-cran par modification, une par semaine, sans jamais sortir de l'espèce. Les traits trouvés s'ouvrent dans l'arbre des gènes.",
 			"arrivee": {
@@ -325,7 +326,7 @@
 				{"type": "varietes", "origine": "edition", "n": 1, "texte": "Modifier une lignée dans l'éditeur de génome"},
 				{"type": "semis", "origine": "edition", "texte": "Semer une variété modifiée"},
 				{"type": "trait_marque", "origine": "croisement", "seuil": 1.5, "texte": "Obtenir par croisement une variété nettement marquée sur un trait"}]},
-		{"id": "hesperides", "nom": "Le labo du Jardin des Hespérides", "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
+		{"id": "hesperides", "nom": "Le labo du Jardin des Hespérides", "planche": "atelier/labo_hesperides", "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
 			"pas": 1.0, "par_semaine": 2,
 			"apporte": "Tout le labo : un cran par modification, deux par semaine, jusqu'à la borne de l'espèce et au-delà (les curiosités de laboratoire).",
 			"arrivee": [

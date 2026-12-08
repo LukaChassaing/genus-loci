@@ -234,6 +234,7 @@ static func run(host: Node, check: Callable) -> void:
 	s.voie = "conservatoire"
 	check.call("atelier: voie du Conservatoire, c'est Germaine qui écrit", (s.lab_scene(1) as Array).any(func(r: Dictionary) -> bool: return r["qui"] == "germaine") and s.lab_name(1) == "Le labo du Conservatoire")
 	s.voie = "cooperative"
+	check.call("atelier: une planche peinte par labo, par voie au deuxième", s.lab_art(0) == "atelier/laboratoire" and s.lab_art(1) == "atelier/labo_cooperative" and s.lab_art(2) == "atelier/labo_hesperides" and Game.load_art(s.lab_art(1)) != null and Game.load_art(s.lab_art(2)) != null and Game.load_art("atelier/labo_conservatoire") != null)
 	check.call("atelier: scène d'arrivée aux Hespérides, Jeanne parle", (s.lab_scene(2) as Array).any(func(r: Dictionary) -> bool: return r["qui"] == "jeanne") and s.lab_scene(0).is_empty())
 	s.labo = 0
 	scr._place_scene()

@@ -444,7 +444,7 @@ func go(where: String) -> void:
 				var lp: Array = state.live_plants()
 				sim_pick = int(lp[0]["id"]) if not lp.is_empty() else -1
 		"laboratoire":
-			art = ART_LAB
+			art = state.lab_art() if state.lab_art() != "" and Game.load_art(state.lab_art()) != null else ART_LAB
 			for k: String in ["lab_pick", "lab_a", "lab_b"]:
 				var pid: int = int(get(k))
 				if pid >= 0 and (state.plant(pid).is_empty() or bool(state.plant(pid).get("retiree", false))):
