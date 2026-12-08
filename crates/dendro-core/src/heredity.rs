@@ -5,8 +5,15 @@
 //! carries an additive genetic value `z`, in additive standard deviations.
 //! A genome trait mapped to an axis becomes
 //! `species value × (1 + sign × z × cv_a)`, `z` clamped to `±max_sigma`.
+//! Two other kinds of axes: **additive** ones (`additive > 0`: the trait is
+//! shifted by `sign × z × additive`, in its own unit, e.g. a frost threshold
+//! in degC) and **colour** ones (`colour`: the colour moves toward a target
+//! colour, a share `per_sd` of the way per additive SD).
 //! The axis → field mapping is data; the code only knows how to reach a few
-//! numeric fields of [`Genome`] by path (no species-specific code).
+//! fields of [`Genome`] by path (no species-specific code).
+//!
+//! Axes are only ever **appended** to `data/heredity.ron`: the draws of an
+//! axis depend on its index, so an existing plant keeps its values.
 //!
 //! Infinitesimal model (Fisher 1918; Falconer & Mackay 1996; Barton,
 //! Etheridge & Véber 2017): the offspring of A × B has
@@ -36,6 +43,33 @@ pub struct HeredityAxis {
     pub source: String,
     /// Genome fields `(path, sign)`: +1 the trait grows with `z`, -1 it shrinks.
     pub fields: Vec<(String, f32)>,
+    /// Family of traits in the game's gene tree (« Fruits », « Rythme »…).
+    #[serde(default)]
+    pub rameau: String,
+    /// Open from the start of a game (otherwise found, then opened).
+    #[serde(default)]
+    pub ouvert: bool,
+    /// Words for `z > 0` and `z < 0` (« plus précoce », « plus tardive »).
+    #[serde(default)]
+    pub plus_fr: String,
+    #[serde(default)]
+    pub moins_fr: String,
+    /// 0: multiplicative axis; > 0: additive shift per additive SD, in the
+    /// unit of the fields (all fields of the axis share it).
+    #[serde(default)]
+    pub additive: f32,
+    /// Colour axis (the fields are colours).
+    #[serde(default)]
+    pub colour: Option<ColourShift>,
+}
+
+/// A colour axis: `z > 0` moves the colour toward `plus`, `z < 0` toward
+/// `minus`, a share `per_sd` of the way per additive SD (capped at 1).
+#[derive(Clone, Debug, Deserialize)]
+pub struct ColourShift {
+    pub plus: [f32; 3],
+    pub minus: [f32; 3],
+    pub per_sd: f32,
 }
 
 /// The heredity table.
@@ -67,7 +101,19 @@ impl Heredity {
     /// Axes that change at least one trait of this genome.
     pub fn axes_for(&self, g: &Genome) -> Vec<&HeredityAxis> {
         let mut probe = g.clone();
-        self.axes.iter().filter(|a| a.fields.iter().any(|(p, _)| field_mut(&mut probe, p).is_some())).collect()
+        self.axes
+            .iter()
+            .filter(|a| {
+                a.fields.iter().any(|(p, _)| {
+                    if a.colour.is_some() {
+                        colour_relevant(&probe, p)
+                    } else {
+                        // A multiplicative trait at zero (block unused by this species) is not heritable here.
+                        field_mut(&mut probe, p).is_some_and(|f| a.additive > 0.0 || *f != 0.0)
+                    }
+                })
+            })
+            .collect()
     }
 
     /// The genome expressed with these genetic values. All-zero values give
@@ -80,12 +126,23 @@ impl Heredity {
                 continue;
             }
             for (path, sign) in &axis.fields {
-                if let Some(f) = field_mut(&mut out, path) {
-                    *f *= (1.0 + sign * v * axis.cv_a).max(0.05);
+                let s = sign * v;
+                if let Some(c) = &axis.colour {
+                    shift_colour(&mut out, path, c, s);
+                } else if let Some(f) = field_mut(&mut out, path) {
+                    if axis.additive > 0.0 {
+                        *f += s * axis.additive;
+                    } else if *f != 0.0 {
+                        *f *= (1.0 + s * axis.cv_a).max(0.05);
+                    }
                 }
             }
         }
         out.reproduction.fruit_set = out.reproduction.fruit_set.min(g.reproduction.fruit_set.max(1.0));
+        out.tolerances.drought = out.tolerances.drought.clamp(0.0, 1.0);
+        if let Some(c) = out.crop.as_mut() {
+            c.depletion_p = c.depletion_p.clamp(0.05, 0.95);
+        }
         out
     }
 
@@ -146,6 +203,16 @@ pub fn field_mut<'a>(g: &'a mut Genome, path: &str) -> Option<&'a mut f32> {
         return None;
     }
     Some(match path {
+        "tolerances.frost_c" => &mut g.tolerances.frost_c,
+        "tolerances.drought" => &mut g.tolerances.drought,
+        "reproduction.flower_frost_c" => &mut g.reproduction.flower_frost_c,
+        "reproduction.fruit_ripening_days" => &mut g.reproduction.fruit_ripening_days,
+        "crop.stdrpmat" => &mut g.crop.as_mut()?.stdrpmat,
+        "crop.depletion_p" => &mut g.crop.as_mut()?.depletion_p,
+        "crop.frost.tdebgel_c" => &mut g.crop.as_mut()?.frost.as_mut()?.tdebgel_c,
+        "crop.frost.t10_c" => &mut g.crop.as_mut()?.frost.as_mut()?.t10_c,
+        "crop.frost.t90_c" => &mut g.crop.as_mut()?.frost.as_mut()?.t90_c,
+        "crop.frost.tletale_c" => &mut g.crop.as_mut()?.frost.as_mut()?.tletale_c,
         "phenology.gdd_budburst" => &mut g.phenology.gdd_budburst,
         "reproduction.bloom_gdd" => &mut g.reproduction.bloom_gdd,
         "reproduction.fruit_set" => &mut g.reproduction.fruit_set,
@@ -158,6 +225,44 @@ pub fn field_mut<'a>(g: &'a mut Genome, path: &str) -> Option<&'a mut f32> {
         "crop.fruits.mass_g" => &mut g.crop.as_mut()?.fruits.as_mut()?.mass_g,
         _ => return None,
     })
-    // A trait at zero (block unused by this species) is not heritable here.
-    .filter(|f| **f != 0.0)
+}
+
+/// Does this colour field exist and show on this genome? The tree fruit
+/// colour (plants with fully shown fruits, not conifers), the produce colour
+/// ramp (fruit crops).
+fn colour_relevant(g: &Genome, path: &str) -> bool {
+    match path {
+        // Plants whose fruits are fully shown (`fruit_display` ~1: cherries, apples, berries, hips),
+        // not the cones of a conifer nor the nutlets of a sage (0.6) or the acorns of an oak (0).
+        "reproduction.fruit_color_ripe" => {
+            g.crop.is_none() && g.reproduction.fruit_display >= 0.95 && g.category != crate::genome::SpeciesCategory::Conifer
+        }
+        // Beds: only fruit crops (tomato, squash…): the « fruit colour » of a lettuce means nothing.
+        "produce.colour_ramp" => g.crop.as_ref().is_some_and(|c| c.fruits.is_some()) && !g.produce.colour_ramp.is_empty(),
+        _ => false,
+    }
+}
+
+fn mix(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
+    [0, 1, 2].map(|k| a[k] + (b[k] - a[k]) * t)
+}
+
+/// Moves a colour field toward the axis target. On a produce ramp, each stop
+/// moves in proportion to its maturity: the unripe (green) end stays, the
+/// ripe end takes the new colour.
+fn shift_colour(g: &mut Genome, path: &str, c: &ColourShift, s: f32) {
+    if !colour_relevant(g, path) {
+        return;
+    }
+    let target = if s > 0.0 { c.plus } else { c.minus };
+    let t = (s.abs() * c.per_sd).min(1.0);
+    match path {
+        "reproduction.fruit_color_ripe" => g.reproduction.fruit_color_ripe = mix(g.reproduction.fruit_color_ripe, target, t),
+        "produce.colour_ramp" => {
+            for (m, col) in g.produce.colour_ramp.iter_mut() {
+                *col = mix(*col, target, t * m.clamp(0.0, 1.0));
+            }
+        }
+        _ => {}
+    }
 }

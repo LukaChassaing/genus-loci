@@ -14,6 +14,15 @@
 // edit_step : modification du génome (édition ciblée d'un gène qui agit sur un axe). Exemple réel : l'édition
 // CRISPR du gène de floraison SP5G rend la tomate plus précoce (Soyk et al. 2017). L'effet d'une édition dans le jeu,
 // un écart-type additif dans le sens choisi, est un réglage de jeu [à sourcer] ; jamais au-delà de max_sigma.
+//
+// Arbre des gènes (docs/jeu/seed_master.md §6.14) : chaque axe est un TRAIT, rangé dans un rameau (Fleurs, Fruits,
+// Feuilles, Silhouette, Écorce, Rythme, Résistances). `ouvert` : ouvert dès le début d'une partie ; les autres se
+// trouvent (une plante étudiée qui le porte de façon marquée), puis s'ouvrent avec des points de gènes.
+// Trois sortes d'axes : multiplicatifs (par défaut, cv_a) ; additifs (`additive` : décalage par écart-type additif,
+// dans l'unité des champs, ex. un seuil de gel en °C) ; couleurs (`colour` : la couleur va vers `plus` ou `minus`,
+// d'une part `per_sd` du chemin par écart-type additif).
+// RÈGLE : on n'ajoute un axe qu'à la FIN de la liste (les tirages d'un axe dépendent de son rang : une plante
+// déjà semée garde ses valeurs).
 (
     max_sigma: 3.0,
     edit_step: 1.0,
@@ -26,6 +35,7 @@
             source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
             // Moins de degrés-jours avant la floraison : plus précoce.
             fields: [("phenology.gdd_budburst", -1.0), ("reproduction.bloom_gdd", -1.0), ("crop.stlevflo", -1.0), ("crop.stlevdrp", -1.0)],
+            rameau: "Rythme", ouvert: true, plus_fr: "plus précoce", moins_fr: "plus tardive",
         ),
         (
             id: "vigueur",
@@ -35,6 +45,7 @@
             cv_a: 0.085,
             source: "Cornelius 1994 (hauteur, résumé non vérifié) ; proxy pour les planches [à sourcer]",
             fields: [("architecture.max_shoot_length_m", 1.0), ("crop.harvest.rue_equiv_g_m2_day", 1.0)],
+            rameau: "Silhouette", ouvert: true, plus_fr: "plus vigoureuse", moins_fr: "plus compacte",
         ),
         (
             id: "fruits",
@@ -43,6 +54,7 @@
             cv_a: 0.085,
             source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
             fields: [("reproduction.fruit_set", 1.0), ("reproduction.fruit_mass_g", 1.0), ("crop.fruits.mass_g", 1.0)],
+            rameau: "Fruits", ouvert: true, plus_fr: "plus de fruits, plus gros", moins_fr: "moins de fruits, plus petits",
         ),
         (
             id: "floraison",
@@ -51,6 +63,54 @@
             cv_a: 0.085,
             source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
             fields: [("reproduction.flower_density", 1.0)],
+            rameau: "Fleurs", ouvert: true, plus_fr: "plus florifère", moins_fr: "moins florifère",
+        ),
+        // ---- Traits à trouver (arbre des gènes, étape 1, 2026-12-08) ----
+        (
+            id: "recolte",
+            label_fr: "Date de récolte",
+            // proxy : CV_A de la hauteur des arbres [à sourcer]
+            cv_a: 0.085,
+            source: "proxy Cornelius 1994 (hauteur) [à sourcer]",
+            // Moins de jours de la défloraison au fruit mûr (arbres), moins de degrés-jours du remplissage à la
+            // maturité (planches) : récolte plus précoce.
+            fields: [("reproduction.fruit_ripening_days", -1.0), ("crop.stdrpmat", -1.0)],
+            rameau: "Rythme", plus_fr: "récolte plus précoce", moins_fr: "récolte plus tardive",
+        ),
+        (
+            id: "couleur_fruits",
+            label_fr: "Couleur des fruits",
+            // La couleur rouge à pourpre des fruits et des légumes vient des anthocyanes ; leur absence laisse le
+            // jaune ou le vert (pommes rouges ou jaunes, carottes pourpres ou jaunes) [à sourcer]. Le pas
+            // (per_sd) et les couleurs cibles sont des réglages de jeu [à sourcer].
+            cv_a: 0.0,
+            source: "anthocyanes des fruits [à sourcer] ; pas de couleur : réglage de jeu",
+            fields: [("reproduction.fruit_color_ripe", 1.0), ("produce.colour_ramp", 1.0)],
+            colour: Some((plus: (0.40, 0.04, 0.12), minus: (0.95, 0.82, 0.32), per_sd: 0.22)),
+            rameau: "Fruits", plus_fr: "plus rouge, vers le pourpre", moins_fr: "plus pâle, vers le jaune",
+        ),
+        (
+            id: "froid",
+            label_fr: "Résistance au froid",
+            // Décalage des seuils de gel (feuilles, fleurs ; planches : les quatre seuils STICS), 1 °C par
+            // écart-type additif : réglage de jeu [à sourcer].
+            cv_a: 0.0,
+            source: "décalage de 1 °C par écart-type : réglage de jeu [à sourcer]",
+            fields: [("tolerances.frost_c", -1.0), ("reproduction.flower_frost_c", -1.0), ("crop.frost.tdebgel_c", -1.0),
+                     ("crop.frost.t10_c", -1.0), ("crop.frost.t90_c", -1.0), ("crop.frost.tletale_c", -1.0)],
+            additive: 1.0,
+            rameau: "Résistances", plus_fr: "supporte mieux le gel", moins_fr: "craint davantage le gel",
+        ),
+        (
+            id: "secheresse",
+            label_fr: "Résistance à la sécheresse",
+            // Tolérance à la sécheresse (0..1) des arbres, fraction de la réserve utile épuisable sans stress
+            // (FAO-56 p) des planches : +0,04 par écart-type additif, réglage de jeu [à sourcer].
+            cv_a: 0.0,
+            source: "+0,04 par écart-type : réglage de jeu [à sourcer]",
+            fields: [("tolerances.drought", 1.0), ("crop.depletion_p", 1.0)],
+            additive: 0.04,
+            rameau: "Résistances", plus_fr: "supporte mieux la sécheresse", moins_fr: "craint davantage la sécheresse",
         ),
     ],
 )

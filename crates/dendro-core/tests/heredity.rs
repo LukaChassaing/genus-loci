@@ -120,3 +120,90 @@ fn an_early_cherry_blooms_earlier() {
     let early = bloom_day(h.express(&g, &z(&[("precocite", 2.0)])));
     assert!(early < mean && mean < late, "bloom days early {early}, mean {mean}, late {late}");
 }
+
+/// The first four axes keep their rank: the draws of an axis depend on its
+/// index, so appending axes never changes a plant already sown.
+#[test]
+fn the_first_axes_keep_their_rank() {
+    let ids: Vec<&str> = Heredity::get().axes.iter().map(|a| a.id.as_str()).collect();
+    assert_eq!(&ids[..4], &["precocite", "vigueur", "fruits", "floraison"]);
+    let all = Heredity::get();
+    let zero: Breeding = all.axes.iter().map(|a| (a.id.clone(), 0.0)).collect();
+    for g in Genome::registry() {
+        assert_eq!(&all.express(g, &zero), g, "{}", g.species);
+    }
+}
+
+/// Cold hardiness shifts the frost thresholds by `additive` degC per SD, the
+/// four bed thresholds together (their order is kept).
+#[test]
+fn cold_hardiness_shifts_the_frost_thresholds() {
+    let h = Heredity::get();
+    let step = h.axes.iter().find(|a| a.id == "froid").unwrap().additive;
+    let g = Genome::registry()[Genome::index_of("prunus_avium").unwrap()].clone();
+    let e = h.express(&g, &z(&[("froid", 2.0)]));
+    assert!((e.tolerances.frost_c - (g.tolerances.frost_c - 2.0 * step)).abs() < 1e-5);
+    assert!((e.reproduction.flower_frost_c - (g.reproduction.flower_frost_c - 2.0 * step)).abs() < 1e-5);
+    let t = Genome::registry()[Genome::index_of("solanum_lycopersicum").unwrap()].clone();
+    let et = h.express(&t, &z(&[("froid", -1.0)]));
+    let (a, b) = (t.crop.as_ref().unwrap().frost.as_ref().unwrap(), et.crop.as_ref().unwrap().frost.as_ref().unwrap());
+    assert!((b.tletale_c - (a.tletale_c + step)).abs() < 1e-5);
+    assert!(b.tdebgel_c >= b.t10_c && b.t10_c >= b.t90_c && b.t90_c >= b.tletale_c);
+}
+
+/// Drought tolerance moves up and stays in 0..1.
+#[test]
+fn drought_tolerance_is_bounded() {
+    let h = Heredity::get();
+    let g = Genome::registry()[Genome::index_of("quercus_robur").unwrap()].clone();
+    let e = h.express(&g, &z(&[("secheresse", 2.0)]));
+    assert!(e.tolerances.drought > g.tolerances.drought);
+    for x in [-3.0, 3.0] {
+        for s in Genome::registry() {
+            let d = h.express(s, &z(&[("secheresse", x)])).tolerances.drought;
+            assert!((0.0..=1.0).contains(&d), "{}", s.species);
+        }
+    }
+}
+
+/// Fruit colour: toward red for z > 0, toward yellow for z < 0; on a bed the
+/// unripe end of the colour ramp stays.
+#[test]
+fn fruit_colour_moves_the_ripe_colour_only() {
+    let h = Heredity::get();
+    let g = Genome::registry()[Genome::index_of("malus_domestica").unwrap()].clone();
+    let red = h.express(&g, &z(&[("couleur_fruits", 3.0)])).reproduction.fruit_color_ripe;
+    let yellow = h.express(&g, &z(&[("couleur_fruits", -3.0)])).reproduction.fruit_color_ripe;
+    let c = h.axes.iter().find(|a| a.id == "couleur_fruits").unwrap().colour.clone().unwrap();
+    let d = |x: [f32; 3], y: [f32; 3]| (0..3).map(|k| (x[k] - y[k]).powi(2)).sum::<f32>();
+    let o = g.reproduction.fruit_color_ripe;
+    assert!(d(red, c.plus) < d(o, c.plus), "toward the anthocyanin red");
+    assert!(d(yellow, c.minus) < d(o, c.minus), "toward yellow");
+    let t = Genome::registry()[Genome::index_of("solanum_lycopersicum").unwrap()].clone();
+    let e = h.express(&t, &z(&[("couleur_fruits", -2.0)]));
+    assert_eq!(e.produce.colour_ramp[0], t.produce.colour_ramp[0], "unripe end unchanged");
+    assert_ne!(e.produce.colour_ramp.last(), t.produce.colour_ramp.last(), "ripe end changed");
+}
+
+/// Fruit colour is a trait of the plants grown for their fruit only.
+#[test]
+fn fruit_colour_only_where_fruits_matter() {
+    let h = Heredity::get();
+    let has = |sp: &str| h.axes_for(&Genome::registry()[Genome::index_of(sp).unwrap()]).iter().any(|a| a.id == "couleur_fruits");
+    for sp in ["malus_domestica", "prunus_avium", "ribes_nigrum", "solanum_lycopersicum"] {
+        assert!(has(sp), "{sp}");
+    }
+    for sp in ["salvia_officinalis", "picea_abies", "quercus_robur", "lactuca_sativa"] {
+        assert!(!has(sp), "{sp}");
+    }
+}
+
+/// An early-harvest line ripens its fruit sooner; the bloom date is untouched.
+#[test]
+fn early_harvest_ripens_sooner() {
+    let h = Heredity::get();
+    let g = Genome::registry()[Genome::index_of("prunus_avium").unwrap()].clone();
+    let e = h.express(&g, &z(&[("recolte", 1.5)]));
+    assert!(e.reproduction.fruit_ripening_days < g.reproduction.fruit_ripening_days);
+    assert_eq!(e.reproduction.bloom_gdd, g.reproduction.bloom_gdd);
+}

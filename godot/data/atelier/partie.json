@@ -293,5 +293,19 @@
 	"_note_serre": "La serre du jeu est une version simplifiée du moteur (climate::Greenhouse) : chauffage (plancher), aération (plafond), humidité de l'air ; pas de pluie sous le verre. Pour l'instant, seules les planches de potager vont sous le verre : le moteur ne sait arroser que le potager, et il ne pleut pas dans la serre.",
 	"graines_croisement": 3,
 	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
-	"prix_modification": 10
+	"prix_modification": 10,
+	"_note_genes": "Arbre des gènes (docs/jeu/seed_master.md §6.14), réglages de jeu, pas des faits botaniques. Les points viennent de réussites observées, chacune comptée une seule fois (par héros quand « par_heros »). Un trait se trouve quand une étude révèle une plante qui le porte de façon marquée (|valeur| ≥ seuil_trouvaille, en écarts-types additifs), puis s'ouvre pour prix_trait points.",
+	"genes": {
+		"prix_trait": 2,
+		"seuil_trouvaille": 1.0,
+		"jalons": {
+			"premiere_etude": {"points": 1, "texte": "première étude au laboratoire"},
+			"premiere_trouvaille": {"points": 1, "texte": "premier trait trouvé"},
+			"premier_croisement": {"points": 1, "par_heros": true, "texte": "premier croisement"},
+			"premiere_edition": {"points": 1, "texte": "premier génome modifié"},
+			"variete_en_fleur": {"points": 2, "par_heros": true, "texte": "une variété obtenue fleurit"},
+			"variete_superieure": {"points": 2, "texte": "une variété dépasse ses parents"},
+			"demande": {"points": 2, "texte": "demande accomplie"}
+		}
+	}
 }

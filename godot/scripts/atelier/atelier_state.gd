@@ -43,6 +43,10 @@ var save_path: String = SAVE_PATH
 var varietes: Array = []
 ## Plantes étudiées au laboratoire : id de plante (texte) -> jour de l'étude.
 var etudes: Dictionary = {}
+## Arbre des gènes (§6.14) : {points, jalons: {id: {j, heros, texte, detail, points}}, trouves: {axe: {plante, nom, j,
+## valeur}}, ouverts: [axe], nouvelles: [texte]}. Un trait (axe héréditaire) se trouve sur une plante étudiée qui le
+## porte, puis s'ouvre contre des points de gènes.
+var genes: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
 var sims: Dictionary = {}
 
@@ -68,6 +72,7 @@ static func new_game(weather_seed: int) -> AtelierState:
 	s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]
 	for p: Dictionary in s.cfg.get("plantes_depart", []):
 		s._add_plant(String(p["lieu"]), String(p["espece"]), int(p["graine"]), int(p.get("age", 0)), -1, s.draw_values(String(p["espece"]), "", int(p["graine"])))
+	s._ensure_genes()
 	s.journal.append("Semaine 1 : %s. L'atelier des serres ouvre." % s.date_text())
 	return s
 
@@ -451,11 +456,17 @@ func end_week() -> Dictionary:
 		if l != "":
 			lines.append(l)
 	var reqs: Array = _check_requests()
+	for p: Dictionary in live_plants():
+		if String(p.get("variete", "")) != "" and has_flowered(int(p["id"])):
+			_award("variete_en_fleur", place_hero(String(p["lieu"])), plant_name(int(p["id"])))
+	var gains: Array = _take_gene_news()
 	var head: String = "Semaine %d (%s → %s)" % [week() - 1, start_txt, date_text()]
 	journal.append(head + (" : " + "; ".join(lines) if not lines.is_empty() else " : rien de notable."))
 	for r: String in reqs:
 		journal.append(r)
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs}
+	for r: String in gains:
+		journal.append(r)
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs, "genes": gains}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -541,6 +552,7 @@ func _check_requests() -> Array:
 				credits += int(rew.get("credits", 0))
 				reputation += int(rew.get("reputation", 0))
 				msgs.append("Demande accomplie : %s (+%d crédits)" % [r["texte"], int(rew.get("credits", 0))])
+				_award("demande", String(r.get("heros", place_hero(String(zones[0])))), String(r["texte"]), id)
 				break
 	return msgs
 
@@ -590,6 +602,11 @@ func study(id: int) -> String:
 	used[hero] = int(used.get(hero, 0)) + cost("etudier")
 	etudes[str(id)] = day
 	journal.append("%s : étude de %s au laboratoire." % [date_text(), plant_name(id)])
+	_award("premiere_etude", hero, plant_name(id))
+	_discover(id)
+	_check_better_than_parents(id)
+	for m: String in _take_gene_news():
+		journal.append(m)
 	return ""
 
 
@@ -648,6 +665,9 @@ func cross(a: int, b: int) -> String:
 	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": mid, "parents": [a, b], "j": day, "origine": "croisement"})
 	stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
 	journal.append("%s : croisement de %s et %s, la variété %s rejoint la grainothèque." % [date_text(), plant_name(a), plant_name(b), nom])
+	_award("premier_croisement", hero, nom)
+	for m: String in _take_gene_news():
+		journal.append(m)
 	return ""
 
 
@@ -680,7 +700,9 @@ func edit(id: int, axis: String, sign: float) -> String:
 	var p: Dictionary = plant(id)
 	var axes: Array = heredity_axes(String(p["espece"])).map(func(a: Dictionary) -> String: return String(a["id"]))
 	if not axis in axes:
-		return "Cet axe ne change rien chez cette espèce."
+		return "Ce trait ne change rien chez cette espèce."
+	if not is_open(axis):
+		return "Ce trait n'est pas encore ouvert dans l'arbre des gènes."
 	var z: Dictionary = edit_preview(id, axis, sign)
 	if is_equal_approx(float(z.get(axis, 0.0)), float(values_of(id).get(axis, 0.0))):
 		return "Déjà au plus loin sur cet axe."
@@ -693,6 +715,9 @@ func edit(id: int, axis: String, sign: float) -> String:
 	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": z, "parents": [id], "j": day, "origine": "edition", "axe": axis, "sens": signf(sign)})
 	stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
 	journal.append("%s : modification du génome de %s (%s), la variété %s rejoint la grainothèque." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
+	_award("premiere_edition", hero, nom)
+	for m: String in _take_gene_news():
+		journal.append(m)
 	return ""
 
 
@@ -709,6 +734,136 @@ func variety_origin(v: Dictionary) -> String:
 	if String(v.get("origine", "croisement")) == "edition":
 		return "génome de %s modifié : %s %s" % [plant_name(int(par[0])), axis_label(String(v["espece"]), String(v.get("axe", ""))).to_lower(), "en plus" if float(v.get("sens", 1.0)) > 0.0 else "en moins"]
 	return "croisement de %s et %s" % [plant_name(int(par[0])), plant_name(int(par[1]))]
+
+
+# -------------------------------------------- arbre des gènes ------------------------------------
+
+## Valeurs par défaut de l'arbre des gènes (nouvelle partie, ou partie d'avant l'arbre) : les traits « ouverts »
+## dès le début (data/heredity.ron) sont ouverts.
+func _ensure_genes() -> void:
+	for k: String in ["jalons", "trouves"]:
+		if not genes.has(k) or not genes[k] is Dictionary:
+			genes[k] = {}
+	if not genes.has("points"):
+		genes["points"] = 0
+	if not genes.has("ouverts") or not genes["ouverts"] is Array or (genes["ouverts"] as Array).is_empty():
+		genes["ouverts"] = []
+		for a: Dictionary in _probe.get_all_heredity_axes():
+			if bool(a["ouvert"]):
+				(genes["ouverts"] as Array).append(String(a["id"]))
+	if not genes.has("nouvelles") or not genes["nouvelles"] is Array:
+		genes["nouvelles"] = []
+
+
+func gene_points() -> int:
+	return int(genes.get("points", 0))
+
+
+func is_open(axis: String) -> bool:
+	return axis in (genes.get("ouverts", []) as Array)
+
+
+func is_found(axis: String) -> bool:
+	return (genes.get("trouves", {}) as Dictionary).has(axis)
+
+
+func trait_price() -> int:
+	return int((cfg.get("genes", {}) as Dictionary).get("prix_trait", 2))
+
+
+## Tous les traits de la table (quelle que soit l'espèce) : [{id, label, rameau, ouvert}].
+func all_traits() -> Array:
+	return _probe.get_all_heredity_axes()
+
+
+## Une réussite : comptée une seule fois (par héros si le jalon est « par_heros »), elle rapporte des points de
+## gènes. `sub` distingue les jalons répétables par nature (une demande : son id).
+func _award(kind: String, hero: String, detail: String, sub: String = "") -> void:
+	var def: Dictionary = ((cfg.get("genes", {}) as Dictionary).get("jalons", {}) as Dictionary).get(kind, {})
+	if def.is_empty():
+		return
+	var id: String = kind
+	if sub != "":
+		id += ":" + sub
+	elif bool(def.get("par_heros", false)):
+		id += ":" + hero
+	var jal: Dictionary = genes["jalons"]
+	if jal.has(id):
+		return
+	var pts: int = int(def.get("points", 1))
+	jal[id] = {"j": day, "heros": hero, "texte": String(def.get("texte", kind)), "detail": detail, "points": pts}
+	genes["points"] = gene_points() + pts
+	(genes["nouvelles"] as Array).append("Réussite (%s) : %s, %s · +%d point%s de gènes" % [hero, String(def.get("texte", kind)), detail, pts, "s" if pts > 1 else ""])
+
+
+## Les annonces de l'arbre des gènes depuis la dernière fois (réussites, trouvailles), puis vidées.
+func _take_gene_news() -> Array:
+	var out: Array = (genes.get("nouvelles", []) as Array).duplicate()
+	genes["nouvelles"] = []
+	return out
+
+
+## Une étude peut révéler un trait pas encore trouvé : la plante le porte de façon marquée.
+func _discover(id: int) -> void:
+	var p: Dictionary = plant(id)
+	var seuil: float = float((cfg.get("genes", {}) as Dictionary).get("seuil_trouvaille", 1.0))
+	var z: Dictionary = values_of(id)
+	for a: Dictionary in heredity_axes(String(p["espece"])):
+		var k: String = String(a["id"])
+		if is_open(k) or is_found(k):
+			continue
+		var v: float = float(z.get(k, 0.0))
+		if absf(v) >= seuil:
+			(genes["trouves"] as Dictionary)[k] = {"plante": id, "nom": plant_name(id), "j": day, "valeur": v}
+			(genes["nouvelles"] as Array).append("Trouvaille : %s porte un trait remarquable, « %s » (%s). On peut l'ouvrir dans l'arbre des gènes." % [plant_name(id), String(a["label"]).to_lower(), String(a["plus"] if v > 0.0 else a["moins"])])
+			_award("premiere_trouvaille", place_hero(String(p["lieu"])), String(a["label"]).to_lower())
+
+
+## Une plante d'une variété du labo qui dépasse ses parents (les deux, pour un croisement) sur un trait ouvert.
+func _check_better_than_parents(id: int) -> void:
+	var p: Dictionary = plant(id)
+	var v: Dictionary = variety(String(p.get("variete", "")))
+	if v.is_empty():
+		return
+	var par: Array = v.get("parents", [])
+	var z: Dictionary = values_of(id)
+	for a: Dictionary in heredity_axes(String(p["espece"])):
+		var k: String = String(a["id"])
+		if not is_open(k):
+			continue
+		var best: float = -INF
+		for q: Variant in par:
+			best = maxf(best, float(values_of(int(q)).get(k, 0.0)))
+		if float(z.get(k, 0.0)) > best + 0.25:
+			_award("variete_superieure", place_hero(String(p["lieu"])), "%s (%s)" % [plant_name(id), String(a["label"]).to_lower()])
+			return
+
+
+## Ouvrir un trait trouvé, contre des points de gènes. Renvoie "" ou la raison du refus.
+func open_trait(axis: String) -> String:
+	if is_open(axis):
+		return "Ce trait est déjà ouvert."
+	if not is_found(axis):
+		return "Trouve d'abord une plante qui porte ce trait : étudie des plantes au laboratoire."
+	if gene_points() < trait_price():
+		return "Il faut %d points de gènes." % trait_price()
+	genes["points"] = gene_points() - trait_price()
+	(genes["ouverts"] as Array).append(axis)
+	journal.append("%s : le trait « %s » s'ouvre dans l'arbre des gènes." % [date_text(), trait_label(axis).to_lower()])
+	return ""
+
+
+func trait_label(axis: String) -> String:
+	for a: Dictionary in all_traits():
+		if String(a["id"]) == axis:
+			return String(a["label"])
+	return axis
+
+
+## Ce que serait une plante de cette espèce avec ces valeurs génétiques (aperçu visuel du labo, lu dans le moteur).
+func trait_preview(espece: String, z: Dictionary) -> Dictionary:
+	_probe.set_species(species_index(espece))
+	return _probe.heredity_preview(z)
 
 
 # ---------------------------------------------- simulateur ---------------------------------------
@@ -743,7 +898,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -763,6 +918,9 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.serre_log = d.get("serre_log", [])
 	s.varietes = d.get("varietes", [])
 	s.etudes = d.get("etudes", {})
+	s.genes = d.get("genes", {})
+	s._ensure_genes()
+	s.genes["points"] = int(s.genes["points"])
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

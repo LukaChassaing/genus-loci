@@ -128,7 +128,8 @@ impl TreeSim {
         self.backend.set_breeding(b);
     }
     /// Heritable axes of the species selected for the next reset:
-    /// `[{id, label, cv_a, source}]` (`data/heredity.ron`).
+    /// `[{id, label, cv_a, source, rameau, ouvert, plus, moins, kind}]`
+    /// (`data/heredity.ron`; kind: "nombre" | "decalage" | "couleur").
     #[func]
     fn get_heredity_axes(&self) -> Array<VarDictionary> {
         let g = &dendro_core::Genome::registry()[self.backend.species_index().min(dendro_core::Genome::registry().len() - 1)];
@@ -141,9 +142,72 @@ impl TreeSim {
                 d.set(&"label".to_variant(), &a.label_fr.as_str().to_variant());
                 d.set(&"cv_a".to_variant(), &(a.cv_a as f64).to_variant());
                 d.set(&"source".to_variant(), &a.source.as_str().to_variant());
+                d.set(&"rameau".to_variant(), &a.rameau.as_str().to_variant());
+                d.set(&"ouvert".to_variant(), &a.ouvert.to_variant());
+                d.set(&"plus".to_variant(), &a.plus_fr.as_str().to_variant());
+                d.set(&"moins".to_variant(), &a.moins_fr.as_str().to_variant());
+                let kind = if a.colour.is_some() { "couleur" } else if a.additive > 0.0 { "decalage" } else { "nombre" };
+                d.set(&"kind".to_variant(), &kind.to_variant());
                 d
             })
             .collect()
+    }
+    /// Every axis of the table, whatever the species: `[{id, label, rameau, ouvert}]` (the gene tree).
+    #[func]
+    fn get_all_heredity_axes(&self) -> Array<VarDictionary> {
+        dendro_core::Heredity::get()
+            .axes
+            .iter()
+            .map(|a| {
+                let mut d = VarDictionary::new();
+                d.set(&"id".to_variant(), &a.id.as_str().to_variant());
+                d.set(&"label".to_variant(), &a.label_fr.as_str().to_variant());
+                d.set(&"rameau".to_variant(), &a.rameau.as_str().to_variant());
+                d.set(&"ouvert".to_variant(), &a.ouvert.to_variant());
+                d
+            })
+            .collect()
+    }
+    /// What the species selected for the next reset would look like with these genetic values, in
+    /// the units the lab shows (the visual Modifier tab): `{fruit_colour (Color), fruit_g, fruit_set,
+    /// shoot_m, rue, budburst_gdd, bloom_gdd, ripening, frost_c, drought, flowers, bed}`.
+    /// Beds: `ripening` is the fill-to-maturity degC.day, `frost_c` the lethal frost, `drought` the
+    /// FAO-56 depletion fraction; trees: days to ripe fruit, leaf frost threshold, tolerance 0..1.
+    #[func]
+    fn heredity_preview(&self, values: VarDictionary) -> VarDictionary {
+        let reg = dendro_core::Genome::registry();
+        let g0 = &reg[self.backend.species_index().min(reg.len() - 1)];
+        let g = dendro_core::Heredity::get().express(g0, &Self::breeding_of(&values));
+        let mut d = VarDictionary::new();
+        let mut put = |k: &str, v: Variant| d.set(&k.to_variant(), &v);
+        let rgb = |c: [f32; 3]| Color::from_rgb(c[0], c[1], c[2]).to_variant();
+        put("bed", g.crop.is_some().to_variant());
+        put("bloom_gdd", (g.reproduction.bloom_gdd as f64).to_variant());
+        put("budburst_gdd", (g.phenology.gdd_budburst as f64).to_variant());
+        put("flowers", (g.reproduction.flower_density as f64).to_variant());
+        put("fruit_set", (g.reproduction.fruit_set as f64).to_variant());
+        put("shoot_m", (g.architecture.max_shoot_length_m as f64).to_variant());
+        match &g.crop {
+            Some(c) => {
+                put("fruit_colour", rgb(g.produce.colour_at(1.0)));
+                put("fruit_g", (c.fruits.as_ref().map(|f| f.mass_g).unwrap_or(0.0) as f64).to_variant());
+                put("rue", (c.harvest.rue_equiv_g_m2_day as f64).to_variant());
+                put("ripening", (c.stdrpmat as f64).to_variant());
+                put("frost_c", (c.frost.as_ref().map(|f| f.tletale_c).unwrap_or(f32::NAN) as f64).to_variant());
+                put("drought", (c.depletion_p as f64).to_variant());
+                put("bloom_gdd", (c.stlevflo as f64).to_variant());
+                put("budburst_gdd", (c.stlevflo as f64).to_variant());
+            }
+            None => {
+                put("fruit_colour", rgb(g.reproduction.fruit_color_ripe));
+                put("fruit_g", (g.reproduction.fruit_mass_g as f64).to_variant());
+                put("rue", 0.0f64.to_variant());
+                put("ripening", (g.reproduction.fruit_ripening_days as f64).to_variant());
+                put("frost_c", (g.tolerances.frost_c as f64).to_variant());
+                put("drought", (g.tolerances.drought as f64).to_variant());
+            }
+        }
+        d
     }
     /// Population draw (stock seed) of `n` plants averaged: `{axis id: z}`. Deterministic in `seed`.
     #[func]

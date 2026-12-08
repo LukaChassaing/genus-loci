@@ -1,0 +1,170 @@
+class_name TraitPreview
+extends Control
+## L'aperçu d'un trait au laboratoire (onglet Modifier, §6.14) : « aujourd'hui » à gauche, « la variété visée » à
+## droite, dessinés à partir de ce que le moteur exprimerait (`AtelierState.trait_preview`, binding
+## `heredity_preview`) : des fruits à leur taille et leur couleur, une silhouette, des fleurs sur un rameau, une
+## frise de saison, un thermomètre, des gouttes. Une phrase dessous donne les valeurs du moteur.
+## Aucun chiffre inventé : seules les valeurs du moteur et leurs rapports sont dessinés.
+
+var axis: String = ""
+var before: Dictionary = {}
+var after: Dictionary = {}
+var ink: Color = UiStyle.TEXT
+var gold: Color = UiStyle.ACCENT
+
+
+func _init(a: String, b: Dictionary, c: Dictionary) -> void:
+	axis = a
+	before = b
+	after = c
+	custom_minimum_size = Vector2(340, 96)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _f(d: Dictionary, k: String) -> float:
+	return float(d.get(k, 0.0))
+
+
+## Rapport après / avant (1 si la valeur d'avant est nulle).
+func _ratio(k: String) -> float:
+	var a: float = _f(before, k)
+	return _f(after, k) / a if absf(a) > 1e-6 else 1.0
+
+
+func _draw() -> void:
+	var w: float = size.x
+	var h: float = size.y
+	var half: float = w * 0.5
+	# Les deux cadres et la flèche.
+	for i: int in 2:
+		var r: Rect2 = Rect2(i * half + 6, 4, half - 12 - (14 if i == 0 else 0), h - 8)
+		draw_rect(r, Color(0, 0, 0, 0.18))
+		draw_rect(r, Color(ink, 0.25), false, 1.0)
+	var ax: float = half - 10
+	draw_line(Vector2(ax - 6, h * 0.5), Vector2(ax + 8, h * 0.5), gold, 2.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(ax + 12, h * 0.5), Vector2(ax + 4, h * 0.5 - 5), Vector2(ax + 4, h * 0.5 + 5)]), gold)
+	for i: int in 2:
+		var d: Dictionary = before if i == 0 else after
+		var box: Rect2 = Rect2(i * half + 12, 10, half - 24 - (14 if i == 0 else 0), h - 20)
+		_draw_one(d, box, i == 1)
+
+
+func _draw_one(d: Dictionary, box: Rect2, is_after: bool) -> void:
+	var c: Vector2 = box.get_center()
+	match axis:
+		"fruits", "couleur_fruits":
+			var col: Color = d.get("fruit_colour", Color(0.6, 0.2, 0.2))
+			var r0: float = minf(box.size.y * 0.22, 18.0)
+			var r: float = r0
+			var n: int = 3
+			if axis == "fruits" and is_after:
+				r = r0 * clampf(pow(maxf(_ratio("fruit_g"), 0.05), 1.0 / 3.0), 0.5, 1.6)
+				if not bool(d.get("bed", false)):
+					n = clampi(int(round(3.0 * _ratio("fruit_set"))), 1, 6)
+			if axis == "couleur_fruits":
+				r = r0 * 1.25
+				n = 1
+			for k: int in n:
+				var off: float = (k - (n - 1) * 0.5) * r * 2.1
+				var p: Vector2 = c + Vector2(off, 4)
+				draw_circle(p, r, col)
+				draw_circle(p + Vector2(-r * 0.35, -r * 0.35), r * 0.25, Color(1, 1, 1, 0.35))
+				draw_line(p + Vector2(0, -r), p + Vector2(r * 0.3, -r - 7), Color(0.35, 0.25, 0.12), 2.0)
+		"vigueur":
+			var s: float = clampf(_ratio("rue") if bool(d.get("bed", false)) else _ratio("shoot_m"), 0.6, 1.4) if is_after else 1.0
+			var base: Vector2 = Vector2(c.x, box.end.y - 4)
+			var th: float = box.size.y * 0.35 * s
+			draw_line(base, base - Vector2(0, th), Color(0.42, 0.30, 0.18), 4.0 * s)
+			draw_circle(base - Vector2(0, th + box.size.y * 0.18 * s), box.size.y * 0.26 * s, Color(0.36, 0.55, 0.24))
+			draw_circle(base - Vector2(-box.size.y * 0.12 * s, th + box.size.y * 0.10 * s), box.size.y * 0.18 * s, Color(0.30, 0.48, 0.20))
+		"floraison":
+			var n2: int = clampi(int(round(7.0 * (_ratio("flowers") if is_after else 1.0))), 1, 14)
+			var a: Vector2 = Vector2(box.position.x + 8, box.end.y - 10)
+			var b: Vector2 = Vector2(box.end.x - 8, box.position.y + 18)
+			draw_line(a, b, Color(0.42, 0.30, 0.18), 3.0)
+			for k: int in n2:
+				var t: float = (k + 0.5) / n2
+				var p: Vector2 = a.lerp(b, t) + Vector2(0, -6 if k % 2 == 0 else 6)
+				for q: int in 5:
+					var ang: float = TAU * q / 5.0
+					draw_circle(p + Vector2(cos(ang), sin(ang)) * 4.0, 3.2, Color(1.0, 0.86, 0.90))
+				draw_circle(p, 2.0, Color(0.95, 0.80, 0.35))
+		"precocite", "recolte":
+			var key: String = "bloom_gdd" if axis == "precocite" else "ripening"
+			var y: float = c.y
+			var x0: float = box.position.x + 6
+			var x1: float = box.end.x - 6
+			var seg: int = 6
+			for k: int in seg:
+				var col2: Color = Color(0.45, 0.62, 0.30).lerp(Color(0.85, 0.62, 0.25), float(k) / (seg - 1))
+				draw_rect(Rect2(x0 + (x1 - x0) * k / seg, y - 6, (x1 - x0) / seg - 2, 12), Color(col2, 0.7))
+			var pos: float = 0.5
+			if is_after:
+				pos = clampf(0.5 + (_ratio(key) - 1.0) * 1.6, 0.08, 0.92)
+			var mx: float = lerpf(x0, x1, pos)
+			draw_line(Vector2(mx, y - 18), Vector2(mx, y + 18), gold, 3.0)
+			draw_circle(Vector2(mx, y - 20), 6.0, Color(1.0, 0.86, 0.90) if axis == "precocite" else Color(0.75, 0.20, 0.18))
+		"froid":
+			# Une même échelle pour les deux thermomètres, resserrée autour des deux seuils : l'écart se voit.
+			var lo: float = minf(_f(before, "frost_c"), _f(after, "frost_c")) - 5.0
+			var hi: float = maxf(_f(before, "frost_c"), _f(after, "frost_c")) + 3.0
+			var x: float = c.x
+			var top: float = box.position.y + 4
+			var bot: float = box.end.y - 14
+			draw_rect(Rect2(x - 5, top, 10, bot - top), Color(ink, 0.3), false, 1.5)
+			draw_circle(Vector2(x, bot + 6), 9.0, Color(0.55, 0.75, 0.95))
+			var tv: float = _f(d, "frost_c")
+			if not is_nan(tv):
+				var yy: float = lerpf(bot, top, clampf((tv - lo) / (hi - lo), 0.0, 1.0))
+				draw_rect(Rect2(x - 3, yy, 6, bot - yy), Color(0.55, 0.75, 0.95))
+				draw_line(Vector2(x - 22, yy), Vector2(x + 22, yy), gold, 2.0)
+		"secheresse":
+			var v: float = _f(d, "drought")
+			if bool(d.get("bed", false)):
+				v = v / 0.8
+			var lvl: float = clampf(v, 0.0, 1.0) * 5.0
+			for k: int in 5:
+				var p: Vector2 = Vector2(box.position.x + box.size.x * (k + 0.5) / 5.0, c.y + 6)
+				var fill: float = clampf(lvl - k, 0.0, 1.0)
+				var col3: Color = Color(0.45, 0.70, 0.95, 0.25 + 0.75 * fill)
+				draw_circle(p, 8.0, col3)
+				draw_colored_polygon(PackedVector2Array([p + Vector2(-7, -3), p + Vector2(7, -3), p + Vector2(0, -16)]), col3)
+
+
+static func _n(v: float, dec: int = 1) -> String:
+	return UiStyle.num(v, dec)
+
+
+## La phrase sous l'aperçu : les valeurs du moteur, avant → après.
+static func caption(a: String, b: Dictionary, c: Dictionary) -> String:
+	var bed: bool = bool(b.get("bed", false))
+	var f: Callable = func(d: Dictionary, k: String) -> float: return float(d.get(k, 0.0))
+	var pct: Callable = func(k: String) -> String:
+		var x: float = float(b.get(k, 0.0))
+		return "%+d %%" % int(round(100.0 * (float(c.get(k, 0.0)) / x - 1.0))) if absf(x) > 1e-6 else "—"
+	match a:
+		"fruits":
+			return "Fruit moyen : %s g → %s g%s" % [_n(f.call(b, "fruit_g")), _n(f.call(c, "fruit_g")), "" if bed else " · fleurs qui nouent : %s" % pct.call("fruit_set")]
+		"couleur_fruits":
+			return "La couleur du fruit mûr, aujourd'hui et dans la variété visée."
+		"vigueur":
+			if bed:
+				return "Croissance de la planche : %s" % pct.call("rue")
+			return "Pousses de l'année jusqu'à %s m → %s m" % [_n(f.call(b, "shoot_m"), 2), _n(f.call(c, "shoot_m"), 2)]
+		"floraison":
+			return "Fleurs sur les rameaux : %s" % pct.call("flowers")
+		"precocite":
+			return "Chaleur cumulée avant la floraison : %s (moins = plus tôt)" % pct.call("bloom_gdd")
+		"recolte":
+			if bed:
+				return "Chaleur cumulée jusqu'à la récolte : %s (moins = plus tôt)" % pct.call("ripening")
+			return "Fruit mûr %d jours après la floraison → %d jours" % [int(round(f.call(b, "ripening"))), int(round(f.call(c, "ripening")))]
+		"froid":
+			if bed:
+				return "La plante meurt du gel à %s °C → %s °C" % [_n(f.call(b, "frost_c")), _n(f.call(c, "frost_c"))]
+			return "Les jeunes feuilles gèlent à %s °C → %s °C" % [_n(f.call(b, "frost_c")), _n(f.call(c, "frost_c"))]
+		"secheresse":
+			if bed:
+				return "Réserve d'eau épuisable sans souffrir : %d %% → %d %%" % [int(round(100.0 * f.call(b, "drought"))), int(round(100.0 * f.call(c, "drought")))]
+			return "Tolérance à la sécheresse : %s → %s (sur 1)" % [_n(f.call(b, "drought"), 2), _n(f.call(c, "drought"), 2)]
+	return ""

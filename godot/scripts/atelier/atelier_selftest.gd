@@ -106,8 +106,37 @@ static func run(host: Node, check: Callable) -> void:
 	var ed: String = s.edit(cb, "fruits", 1.0)
 	var ev: Dictionary = s.varietes[-1]
 	check.call("atelier: labo, modifier le génome donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(before["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(before["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 10)) and int(s.stock.get("prunus_avium@2", 0)) == 3, ed)
+	# L'arbre des gènes (§6.14) : les quatre traits du départ sont ouverts ; étudier, croiser, modifier rapportent des
+	# points (une seule fois) ; un trait se trouve sur une plante étudiée qui le porte, puis s'ouvre contre des points.
+	var opened0: Array = (s.genes["ouverts"] as Array).duplicate()
+	check.call("atelier: gènes, les traits du départ sont ouverts, les autres non", opened0.size() == 4 and "precocite" in opened0 and not s.is_open("froid"), str(opened0))
+	check.call("atelier: gènes, étudier, croiser et modifier ont rapporté des points", s.gene_points() >= 3 and (s.genes["jalons"] as Dictionary).has("premiere_etude") and (s.genes["jalons"] as Dictionary).has("premier_croisement:Carl") and (s.genes["jalons"] as Dictionary).has("premiere_edition"), str((s.genes["jalons"] as Dictionary).keys()))
+	var pts_before: int = s.gene_points()
+	s.used.clear()
+	s.study(cb)  # déjà étudiée : aucun nouveau point
+	check.call("atelier: gènes, une réussite ne compte qu'une fois", s.gene_points() == pts_before)
+	check.call("atelier: gènes, un trait non ouvert ne se modifie pas", s.edit(ca, "froid", 1.0).contains("pas encore ouvert"))
+	# Une plante qui porte nettement la résistance au froid : l'étude la révèle.
+	(s.plant(pear)["z"] as Dictionary)["froid"] = 1.8
+	(s.genes["trouves"] as Dictionary).erase("froid")  # un merisier étudié plus haut a pu le révéler déjà
+	s.used.clear()
+	var est2: String = s.study(pear)
+	check.call("atelier: gènes, l'étude d'une plante qui porte un trait le fait trouver", est2 == "" and s.is_found("froid") and int(s.genes["trouves"]["froid"]["plante"]) == pear, est2)
+	s.genes["points"] = 0
+	check.call("atelier: gènes, ouvrir un trait demande des points", s.open_trait("froid").contains("points"))
+	s.genes["points"] = s.trait_price() + 1
+	var op: String = s.open_trait("froid")
+	check.call("atelier: gènes, un trait trouvé s'ouvre contre des points", op == "" and s.is_open("froid") and s.gene_points() == 1, op)
+	s.used.clear()
+	s.credits = 50
+	var ed2: String = s.edit(pear, "froid", 1.0)
+	var ev2: Dictionary = s.varietes[-1]
+	var pv: Dictionary = s.trait_preview("pyrus_communis" if String(s.plant(pear)["espece"]) == "pyrus_communis" else String(s.plant(pear)["espece"]), ev2["z"])
+	var p0v: Dictionary = s.trait_preview(String(s.plant(pear)["espece"]), s.values_of(pear))
+	check.call("atelier: gènes, modifier un trait ouvert ; l'aperçu du moteur suit (gèle plus bas)", ed2 == "" and float(pv["frost_c"]) < float(p0v["frost_c"]), ed2)
 	var copy2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	check.call("atelier: labo, variétés et études relues", copy2.varietes.size() == 2 and copy2.is_studied(ca) and (copy2.sims[int(kid["id"])] as TreeSim).get_height_m() == (s.sims[int(kid["id"])] as TreeSim).get_height_m())
+	check.call("atelier: labo, variétés et études relues", copy2.varietes.size() == 3 and copy2.is_studied(ca) and (copy2.sims[int(kid["id"])] as TreeSim).get_height_m() == (s.sims[int(kid["id"])] as TreeSim).get_height_m())
+	check.call("atelier: gènes, l'arbre est relu", copy2.is_open("froid") and copy2.is_found("froid") and copy2.gene_points() == s.gene_points() and (copy2.genes["jalons"] as Dictionary).size() == (s.genes["jalons"] as Dictionary).size())
 
 	# L'écran.
 	var tree_ref: SceneTree = host.get_tree()
@@ -167,7 +196,11 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_tab = "modifier"
 	scr.lab_axis = "fruits"
 	scr._place_scene()
-	check.call("atelier: labo, onglet Modifier, l'aperçu et le bouton", scr.find_child("Labo_Apercu", true, false) != null and scr.find_child("Labo_Axe_fruits", true, false) != null and scr.find_child("Labo_Modifier", true, false) != null)
+	check.call("atelier: labo, onglet Modifier, l'aperçu et le bouton", scr.find_child("Labo_Apercu", true, false) is TraitPreview and scr.find_child("Labo_Axe_fruits", true, false) != null and scr.find_child("Labo_Modifier", true, false) != null and scr.find_child("Labo_Axe_secheresse", true, false) == null)
+	scr._show_genes()
+	await tree_ref.process_frame
+	check.call("atelier: l'arbre des gènes, ses rameaux, un trait ouvert et un trait à trouver", scr.modal.visible and scr.find_child("Genes_Traits", true, false) != null and scr.find_child("Gene_froid", true, false) != null and scr.find_child("Gene_secheresse", true, false) != null and scr.find_child("Genes_Reussites", true, false) != null)
+	scr._close()
 	scr.lab_tab = "varietes"
 	scr._place_scene()
 	check.call("atelier: labo, onglet Variétés, une ligne par variété", (scr.find_child("Labo_Varietes", true, false) as Node).get_child_count() == s.varietes.size())
