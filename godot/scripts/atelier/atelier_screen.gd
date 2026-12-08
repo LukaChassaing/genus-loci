@@ -1109,12 +1109,20 @@ func _scene_lab() -> void:
 	v.name = "Labo_Contenu"
 	v.add_theme_constant_override("separation", 8)
 	card.add_child(v)
+	v.add_child(_lab_header())
+	if not state.lab_has(lab_tab):
+		lab_tab = "etudier"
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	for t: Array in LAB_TABS:
+		# Un geste que ce labo ne permet pas est absent (§6.15) : le labo suivant l'apportera.
+		if not state.lab_has(String(t[0])):
+			continue
 		var b: Button = UiStyle.button(String(t[1]), 15, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Labo_Onglet_" + String(t[0])
 		b.tooltip_text = String(LAB_TAB_TIPS.get(String(t[0]), ""))
+		if String(t[0]) == "modifier":
+			b.tooltip_text += "\n" + _edit_rule_text()
 		b.icon = AtelierIcons.texture(String(t[2]))
 		b.add_theme_constant_override("icon_max_width", 20)
 		b.toggle_mode = true
@@ -1138,6 +1146,48 @@ func _scene_lab() -> void:
 		"varietes":
 			_lab_varieties(v)
 	v.add_child(msg)
+
+
+## Le nom du labo et, au survol, ce qu'il permet et ce qu'il reste à faire pour ouvrir le suivant.
+func _lab_header() -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Labo_Entete"
+	row.add_theme_constant_override("separation", 10)
+	var name_l: Label = UiStyle.serif_label(state.lab_name(), 18, UiStyle.TITLE)
+	name_l.name = "Labo_Nom"
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_l.clip_text = true
+	row.add_child(name_l)
+	var tip: String = String(state.lab().get("apporte", ""))
+	if not state.is_last_lab():
+		var goals: Array = state.lab_goals()
+		var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
+		var lines: PackedStringArray = []
+		for g: Dictionary in goals:
+			lines.append("%s %s%s" % ["✓" if bool(g["fait"]) else "○", String(g["texte"]), (" (%s)" % g["compte"]) if String(g["compte"]) != "" else ""])
+		tip += "\n\nPour ouvrir %s :\n%s\n\n%s" % [_lower_first(state.lab_name(state.labo + 1)), "\n".join(lines), String(state.lab(state.labo + 1).get("apporte", ""))]
+		var prog: Label = UiStyle.caps_label("Labo suivant · %d / %d" % [n_done, goals.size()], 12, UiStyle.TEXT_DIM)
+		prog.name = "Labo_Progression"
+		prog.tooltip_text = tip
+		prog.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(prog)
+	name_l.tooltip_text = tip
+	name_l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return row
+
+
+static func _lower_first(t: String) -> String:
+	return t.substr(0, 1).to_lower() + t.substr(1)
+
+
+## Ce que permet l'éditeur de génome dans ce labo : le pas, la borne, la cadence (réglages de jeu, partie.json).
+func _edit_rule_text() -> String:
+	var step: float = state.lab_step()
+	var step_t: String = "un demi-cran" if is_equal_approx(step, 0.5) else ("un cran" if is_equal_approx(step, 1.0) else "%s cran" % str(step))
+	var lim: String = ("jusqu'à %s écarts-types, sans sortir de l'espèce" % str(state.lab_bound()).replace(".", ",")) if state.lab().has("borne") else "jusqu'à la borne de l'espèce et au-delà"
+	var n: int = int(state.lab().get("par_semaine", 1))
+	return "Ici : %s par modification, %s, %s par semaine." % [step_t, lim, "une" if n == 1 else str(n)]
 
 
 func _lab_study(v: VBoxContainer) -> void:
@@ -1176,9 +1226,10 @@ func _lab_study(v: VBoxContainer) -> void:
 				lab_b = -1
 			lab_tab = "croiser"
 			_after_lab("")))
-		h.add_child(_lab_button("Modifier…", "temperature", "Labo_VersModifier", false, "Modifier le génome de cette plante", func() -> void:
-			lab_tab = "modifier"
-			_after_lab("")))
+		if state.lab_has("modifier"):
+			h.add_child(_lab_button("Modifier…", "temperature", "Labo_VersModifier", false, "Modifier le génome de cette plante", func() -> void:
+				lab_tab = "modifier"
+				_after_lab("")))
 		right.add_child(h)
 	else:
 		right.add_child(_lab_label("Pas encore étudiée : on ne voit que la plante elle-même.", 14, UiStyle.TEXT_DIM, true))
@@ -1385,6 +1436,12 @@ func _lab_edit(v: VBoxContainer) -> void:
 	cbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	cost_row.add_child(cbox)
 	right.add_child(cost_row)
+	var left_n: int = state.edits_left()
+	var lbox: Label = UiStyle.serif_label("%d / %d cette semaine" % [left_n, int(state.lab().get("par_semaine", 1))], 13, UiStyle.TEXT_DIM)
+	lbox.name = "Labo_Cadence"
+	lbox.tooltip_text = "Modifications encore possibles cette semaine.\n" + _edit_rule_text()
+	lbox.mouse_filter = Control.MOUSE_FILTER_PASS
+	cost_row.add_child(lbox)
 	cost_row.add_child(_lab_button("Modifier le génome", "temperature", "Labo_Modifier", why != "",
 		("Coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Coûte %d unités de temps et %d crédits ; donne %d sachets" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]), func() -> void:
 			var err: String = state.edit(lab_pick, lab_axis, lab_sign)
@@ -2044,6 +2101,8 @@ func _shot(path: String) -> void:
 		state.sow("foret", "quercus_robur")
 		for w: int in 16:
 			state.end_week()
+		# DENDRO_ATELIER_NIVEAU=<0..2> : le labo du récit (par défaut le dernier, qui permet tout).
+		state.labo = int(OS.get_environment("DENDRO_ATELIER_NIVEAU")) if OS.get_environment("DENDRO_ATELIER_NIVEAU") != "" else state.labs().size() - 1
 		_refresh()
 		if panel == "genes":
 			# L'arbre en cours de partie : toutes les plantes étudiées (trouvailles, réussites), un trait ouvert.

@@ -47,6 +47,13 @@ var etudes: Dictionary = {}
 ## valeur}}, ouverts: [axe], nouvelles: [texte]}. Un trait (axe héréditaire) se trouve sur une plante étudiée qui le
 ## porte, puis s'ouvre contre des points de gènes.
 var genes: Dictionary = {}
+## Le laboratoire du récit (§6.15) : 0 = le labo de l'Atelier, 1 = celui de la Coopérative ou du Conservatoire,
+## 2 = celui du Jardin des Hespérides (`laboratoires` de partie.json).
+var labo: int = 0
+## La voie du choix B du récit (« cooperative » ou « conservatoire ») : donne son nom au deuxième labo.
+var voie: String = "cooperative"
+## Modifications du génome faites, par semaine (numéro de semaine en texte -> nombre).
+var modifs: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
 var sims: Dictionary = {}
 
@@ -460,13 +467,16 @@ func end_week() -> Dictionary:
 		if String(p.get("variete", "")) != "" and has_flowered(int(p["id"])):
 			_award("variete_en_fleur", place_hero(String(p["lieu"])), plant_name(int(p["id"])))
 	var gains: Array = _take_gene_news()
+	var lab_msg: String = _check_lab()
 	var head: String = "Semaine %d (%s → %s)" % [week() - 1, start_txt, date_text()]
 	journal.append(head + (" : " + "; ".join(lines) if not lines.is_empty() else " : rien de notable."))
 	for r: String in reqs:
 		journal.append(r)
 	for r: String in gains:
 		journal.append(r)
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs, "genes": gains}
+	if lab_msg != "":
+		journal.append(lab_msg)
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs, "genes": gains, "labo": lab_msg}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -676,8 +686,12 @@ func edit_problem(id: int) -> String:
 	var p: Dictionary = plant(id)
 	if p.is_empty() or bool(p.get("retiree", false)):
 		return "Choisis une plante."
+	if not lab_has("modifier"):
+		return "%s ne modifie pas les génomes : l'éditeur de génome arrive au labo suivant." % lab_name()
 	if not is_studied(id):
 		return "Étudie d'abord la plante : on ne modifie que ce qu'on connaît."
+	if edits_left() <= 0:
+		return "%s permet %s par semaine : la suivante, ce sera la semaine prochaine." % [lab_name(), _count_text(int(lab().get("par_semaine", 1)), "modification", "modifications")]
 	var hero: String = place_hero(String(p["lieu"]))
 	if time_left(hero) < cost("modifier"):
 		return "%s n'a plus le temps cette semaine." % hero
@@ -688,7 +702,7 @@ func edit_problem(id: int) -> String:
 
 ## Les valeurs qu'aurait la plante après une modification de l'axe `axis` (sens +1 ou -1).
 func edit_preview(id: int, axis: String, sign: float) -> Dictionary:
-	return _probe.heredity_edit(values_of(id), axis, sign)
+	return _probe.heredity_edit_with(values_of(id), axis, sign, lab_step(), lab_bound())
 
 
 ## Modifier le génome : une édition ciblée sur un axe donne une variété nouvelle (ses graines), la plante elle-même
@@ -709,6 +723,7 @@ func edit(id: int, axis: String, sign: float) -> String:
 	var hero: String = place_hero(String(p["lieu"]))
 	used[hero] = int(used.get(hero, 0)) + cost("modifier")
 	credits -= int(cfg.get("prix_modification", 10))
+	modifs[str(week())] = int(modifs.get(str(week()), 0)) + 1
 	var espece: String = String(p["espece"])
 	var vid: int = varietes.size() + 1
 	var nom: String = "%s %s n°%d" % [ContestEdition.common_name(espece), String(cfg.get("ville", "Clairsève")), vid]
@@ -724,6 +739,121 @@ func edit(id: int, axis: String, sign: float) -> String:
 	for m: String in _take_gene_news():
 		journal.append(m)
 	return ""
+
+
+# ------------------------------------------ les trois labos --------------------------------------
+
+## Les laboratoires du récit, dans l'ordre (partie.json, §6.15).
+func labs() -> Array:
+	return cfg.get("laboratoires", [])
+
+
+## Le laboratoire `i` (le labo courant par défaut). Sans données : un labo qui permet tout.
+func lab(i: int = -1) -> Dictionary:
+	var l: Array = labs()
+	if l.is_empty():
+		return {"nom": "Le laboratoire", "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true, "pas": 1.0, "par_semaine": 99}
+	return l[clampi(labo if i < 0 else i, 0, l.size() - 1)]
+
+
+func lab_name(i: int = -1) -> String:
+	var d: Dictionary = lab(i)
+	if d.has("noms"):
+		return String((d["noms"] as Dictionary).get(voie, (d["noms"] as Dictionary).values()[0]))
+	return String(d.get("nom", "Le laboratoire"))
+
+
+func is_last_lab() -> bool:
+	return labo >= labs().size() - 1
+
+
+## Un geste du labo (« etudier », « croiser », « modifier », « varietes ») est-il possible dans le labo courant ?
+func lab_has(geste: String) -> bool:
+	return geste in (lab().get("gestes", []) as Array)
+
+
+## Pas d'une modification dans le labo courant (écarts-types additifs).
+func lab_step() -> float:
+	return float(lab().get("pas", 1.0))
+
+
+## Borne d'une modification dans le labo courant ; sans borne : celle du moteur (au-delà de l'espèce).
+func lab_bound() -> float:
+	return float(lab().get("borne", _probe.heredity_edit_max_sigma()))
+
+
+## Modifications encore permises cette semaine.
+func edits_left() -> int:
+	return maxi(0, int(lab().get("par_semaine", 1)) - int(modifs.get(str(week()), 0)))
+
+
+static func _count_text(n: int, one: String, many: String) -> String:
+	return "une %s" % one if n == 1 else "%d %s" % [n, many]
+
+
+## Ce qu'il faut avoir fait pour passer au labo suivant : [{texte, fait (bool), compte ("1 / 2" ou "")}].
+func lab_goals(i: int = -1) -> Array:
+	var out: Array = []
+	for g: Dictionary in lab(i).get("pour_passer", []):
+		var have: int = _goal_count(g)
+		var need: int = int(g.get("n", 1))
+		out.append({"texte": String(g.get("texte", "")), "fait": have >= need, "compte": ("%d / %d" % [mini(have, need), need]) if need > 1 else ""})
+	return out
+
+
+func _goal_count(g: Dictionary) -> int:
+	var origine: String = String(g.get("origine", ""))
+	match String(g.get("type", "")):
+		"etudes":
+			return etudes.size()
+		"varietes":
+			return varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) == origine and not bool(v.get("curiosite", false))).size()
+		"jalon":
+			var id: String = String(g.get("id", ""))
+			return (genes.get("jalons", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k == id or k.begins_with(id + ":")).size()
+		"demandes":
+			var ids: Array = (cfg.get("demandes", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
+			return done.keys().filter(func(k: String) -> bool: return k in ids).size()
+		"semis":
+			return plants.filter(func(p: Dictionary) -> bool: return String(variety(String(p.get("variete", ""))).get("origine", "")) == origine).size()
+		"trait_marque":
+			var seuil: float = float(g.get("seuil", 1.5))
+			return varietes.filter(func(v: Dictionary) -> bool:
+				if (origine != "" and String(v.get("origine", "")) != origine) or bool(v.get("curiosite", false)):
+					return false
+				for x: Variant in (v.get("z", {}) as Dictionary).values():
+					if absf(float(x)) >= seuil:
+						return true
+				return false).size()
+	return 0
+
+
+## Tout est-il fait pour passer au labo suivant ?
+func lab_ready() -> bool:
+	if is_last_lab():
+		return false
+	for g: Dictionary in lab_goals():
+		if not bool(g["fait"]):
+			return false
+	return true
+
+
+## En fin de semaine : si tout est fait, on passe au labo suivant. Renvoie le message du journal, ou "".
+func _check_lab() -> String:
+	if not lab_ready():
+		return ""
+	labo += 1
+	var nom: String = lab_name()
+	return "%s : %s ouvre ses portes. %s" % [date_text(), nom.substr(0, 1).to_lower() + nom.substr(1), String(lab().get("apporte", ""))]
+
+
+## Une partie d'avant les trois labos commence au labo où ses réussites la placent.
+func _place_in_labs() -> void:
+	labo = 0
+	while lab_ready():
+		labo += 1
+	if varietes.any(func(v: Dictionary) -> bool: return String(v.get("origine", "")) == "edition"):
+		labo = maxi(labo, mini(1, labs().size() - 1))
 
 
 func axis_label(espece: String, axis: String) -> String:
@@ -850,6 +980,8 @@ func open_trait(axis: String) -> String:
 		return "Ce trait est déjà ouvert."
 	if not is_found(axis):
 		return "Trouve d'abord une plante qui porte ce trait : étudie des plantes au laboratoire."
+	if not bool(lab().get("ouvrir_traits", true)):
+		return "%s ne fait qu'étudier et croiser : les traits trouvés s'ouvriront au labo suivant." % lab_name()
 	if gene_points() < trait_price():
 		return "Il faut %d points de gènes." % trait_price()
 	genes["points"] = gene_points() - trait_price()
@@ -910,7 +1042,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "modifs": modifs}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -933,6 +1065,12 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.genes = d.get("genes", {})
 	s._ensure_genes()
 	s.genes["points"] = int(s.genes["points"])
+	s.voie = String(d.get("voie", "cooperative"))
+	s.modifs = d.get("modifs", {})
+	if d.has("labo"):
+		s.labo = clampi(int(d["labo"]), 0, maxi(0, s.labs().size() - 1))
+	else:
+		s._place_in_labs()
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

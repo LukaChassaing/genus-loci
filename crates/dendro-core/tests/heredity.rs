@@ -298,3 +298,37 @@ fn distance_to_the_species() {
     assert_eq!(h.express(&g, &past), h.express(&g, &top));
     assert_eq!(h.distance(&g, &Breeding::new()), 0.0);
 }
+
+/// The edit of a laboratory: its own step, its own bound, never pulling a
+/// value back toward the mean; the full edit is the same with the table's
+/// step and bound.
+#[test]
+fn edit_with_step_and_bound() {
+    let h = Heredity::get();
+    let start = z(&[("vigueur", 0.0)]);
+    let half = h.edit_with(&start, "vigueur", 1.0, 0.5, 2.0);
+    assert!((half["vigueur"] - 0.5).abs() < 1e-6, "{half:?}");
+    let down = h.edit_with(&start, "vigueur", -1.0, 0.5, 2.0);
+    assert!((down["vigueur"] + 0.5).abs() < 1e-6, "{down:?}");
+    // Capped at the bound.
+    let near = h.edit_with(&z(&[("vigueur", 1.8)]), "vigueur", 1.0, 0.5, 2.0);
+    assert!((near["vigueur"] - 2.0).abs() < 1e-6, "{near:?}");
+    // Already beyond the bound (a crossing went further): the edit leaves it there.
+    let beyond = h.edit_with(&z(&[("vigueur", 2.4)]), "vigueur", 1.0, 0.5, 2.0);
+    assert!((beyond["vigueur"] - 2.4).abs() < 1e-6, "{beyond:?}");
+    // Toward the mean from beyond the bound: allowed, one step.
+    let back = h.edit_with(&z(&[("vigueur", 2.4)]), "vigueur", -1.0, 0.5, 2.0);
+    assert!((back["vigueur"] - 1.9).abs() < 1e-6, "{back:?}");
+    // A bound larger than the table's is clamped to edit_max_sigma.
+    let far = h.edit_with(&z(&[("vigueur", h.edit_max_sigma)]), "vigueur", 1.0, 1.0, 99.0);
+    assert!((far["vigueur"] - h.edit_max_sigma).abs() < 1e-6, "{far:?}");
+    // The full edit.
+    for v in [-4.5f32, -1.0, 0.0, 2.2, 4.9] {
+        for s in [-1.0f32, 1.0] {
+            assert_eq!(h.edit(&z(&[("vigueur", v)]), "vigueur", s), h.edit_with(&z(&[("vigueur", v)]), "vigueur", s, h.edit_step, h.edit_max_sigma.max(h.max_sigma)));
+        }
+    }
+    // Unknown axis or no step: unchanged.
+    assert_eq!(h.edit_with(&start, "inconnu", 1.0, 0.5, 2.0), start);
+    assert_eq!(h.edit_with(&start, "vigueur", 1.0, 0.0, 2.0), start);
+}

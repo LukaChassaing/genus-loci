@@ -17,6 +17,9 @@ static func run(host: Node, check: Callable) -> void:
 	s.save_path = SAVE
 	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 3 and s.live_plants("potager").is_empty())
 	check.call("atelier: temps plein en début de semaine", s.time_left("Line") == s.budget("Line") and s.budget("Line") > 0)
+	await _three_labs(check)
+	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
+	s.labo = s.labs().size() - 1
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
 	var err: String = s.sow("potager", "solanum_lycopersicum")
 	var err2: String = s.sow("fleurs", "salvia_officinalis")
@@ -100,6 +103,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: labo, une plante sans valeurs pousse comme la moyenne de l'espèce", g0.get_height_m() == gz.get_height_m() and g0.get_flower_density() == gz.get_flower_density())
 	# Modifier le génome : une plante étudiée, un axe d'un cran, une variété en sachets ; la plante ne change pas.
 	s.used.clear()
+	s.modifs.clear()
 	s.credits = 50
 	var before: Dictionary = s.values_of(cb).duplicate()
 	check.call("atelier: labo, modifier demande une plante étudiée", s.edit_problem(pear) != "")
@@ -128,6 +132,7 @@ static func run(host: Node, check: Callable) -> void:
 	var op: String = s.open_trait("froid")
 	check.call("atelier: gènes, un trait trouvé s'ouvre contre des points", op == "" and s.is_open("froid") and s.gene_points() == 1, op)
 	s.used.clear()
+	s.modifs.clear()
 	s.credits = 50
 	var ed2: String = s.edit(pear, "froid", 1.0)
 	var ev2: Dictionary = s.varietes[-1]
@@ -147,6 +152,7 @@ static func run(host: Node, check: Callable) -> void:
 	(s.plant(pear)["z"] as Dictionary)["fruits"] = 2.9
 	check.call("atelier: gènes, une plante à la borne de l'espèce reste viable", not bool(s.distance(pear_sp, {"fruits": 3.0})["curiosite"]) and absf(float(s.distance(pear_sp, {"fruits": 3.0})["distance"]) - 1.0) < 1e-4)
 	s.used.clear()
+	s.modifs.clear()
 	s.credits = 50
 	var n_var: int = s.varietes.size()
 	var ed3: String = s.edit(pear, "fruits", 1.0)
@@ -200,8 +206,14 @@ static func run(host: Node, check: Callable) -> void:
 	await tree_ref.process_frame
 	check.call("atelier: la planche du laboratoire, sa paillasse", scr.place == "laboratoire" and scr.side.visible and scr.find_child("Labo_Paillasse", true, false) != null)
 	scr.lab_pick = ca
+	s.labo = 0
+	scr.lab_tab = "modifier"
+	scr._place_scene()
+	check.call("atelier: labo de l'Atelier, pas d'onglet Modifier, son nom et la progression", scr.find_child("Labo_Onglet_modifier", true, false) == null and scr.find_child("Labo_Onglet_croiser", true, false) != null and scr.lab_tab == "etudier" and (scr.find_child("Labo_Nom", true, false) as Label).text == s.lab_name() and scr.find_child("Labo_Progression", true, false) != null and scr.find_child("Labo_VersModifier", true, false) == null)
+	s.labo = s.labs().size() - 1
 	scr.lab_tab = "etudier"
 	scr._place_scene()
+	check.call("atelier: dernier labo, pas de progression affichée", scr.find_child("Labo_Progression", true, false) == null)
 	check.call("atelier: labo, onglet Étudier, ses quatre onglets", scr.find_child("Labo_Onglet_modifier", true, false) != null and scr.find_child("Labo_VersCroiser", true, false) != null)
 	scr.lab_a = ca
 	scr.lab_b = cb
@@ -283,3 +295,65 @@ static func run(host: Node, check: Callable) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	await tree_ref.process_frame
 	finished = true
+
+
+## Les trois labos du récit (§6.15) : gestes, pas, borne, cadence, et le passage d'un labo au suivant.
+static func _three_labs(check: Callable) -> void:
+	var t: AtelierState = AtelierState.new_game(4243)
+	t.save_path = SAVE
+	var ids: Array = t.labs().map(func(l: Dictionary) -> String: return String(l["id"]))
+	check.call("labos: trois labos, une partie neuve commence au labo de l'Atelier", ids == ["atelier", "station", "hesperides"] and t.labo == 0 and t.lab_name() == "Le labo de l'Atelier", str(ids))
+	check.call("labos: l'Atelier étudie et croise, il ne modifie pas", t.lab_has("etudier") and t.lab_has("croiser") and not t.lab_has("modifier"))
+	var ca: int = int(t.live_plants("verger")[0]["id"])
+	t.etudes[str(ca)] = 0
+	check.call("labos: l'éditeur de génome est fermé au labo de l'Atelier", t.edit_problem(ca).contains("ne modifie pas"), t.edit_problem(ca))
+	(t.genes["trouves"] as Dictionary)["froid"] = {"plante": ca, "nom": "x", "j": 0, "valeur": 1.5}
+	t.genes["points"] = 99
+	check.call("labos: les traits trouvés ne s'ouvrent pas au labo de l'Atelier", t.open_trait("froid").contains("labo suivant") and not t.is_open("froid"))
+	# Les objectifs du premier labo, remplis un à un.
+	check.call("labos: quatre objectifs pour ouvrir le labo suivant, aucun fait", t.lab_goals().size() == 4 and not t.lab_ready() and t.lab_goals().all(func(g: Dictionary) -> bool: return not bool(g["fait"])))
+	t.etudes[str(int(t.live_plants("verger")[1]["id"]))] = 0
+	t.varietes.append({"id": 1, "espece": "prunus_avium", "nom": "Merisier Clairsève n°1", "z": {"precocite": 0.4}, "parents": [1, 2], "j": 0, "origine": "croisement"})
+	(t.genes["jalons"] as Dictionary)["variete_en_fleur:Carl"] = {"j": 0}
+	check.call("labos: trois objectifs sur quatre, pas encore", t.lab_goals().filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size() == 3 and not t.lab_ready() and String(t.lab_goals()[0]["compte"]) == "2 / 2")
+	t.done["sauge_juin"] = 0
+	var res: Dictionary = t.end_week()
+	check.call("labos: tout est fait, la fin de semaine ouvre le labo de la Coopérative", t.labo == 1 and t.lab_name() == "Le labo de la Coopérative" and String(res["labo"]).contains("le labo de la Coopérative ouvre") and String(t.journal[-1]).contains("ouvre ses portes"), String(res.get("labo", "")))
+	t.voie = "conservatoire"
+	check.call("labos: le deuxième labo porte le nom de la voie choisie", t.lab_name() == "Le labo du Conservatoire")
+	# Le deuxième labo : un demi-cran, jusqu'à 2 écarts-types, une modification par semaine.
+	t.used.clear()
+	t.credits = 100
+	(t.plant(ca)["z"] as Dictionary)["fruits"] = 1.8
+	var e1: String = t.edit(ca, "fruits", 1.0)
+	check.call("labos: au deuxième labo, un demi-cran borné à 2 écarts-types", e1 == "" and absf(float(t.varietes[-1]["z"]["fruits"]) - 2.0) < 1e-4, e1)
+	t.used.clear()
+	check.call("labos: une seule modification par semaine au deuxième labo", t.edit_problem(ca).contains("semaine prochaine") and t.edits_left() == 0, t.edit_problem(ca))
+	t.modifs.clear()
+	(t.plant(ca)["z"] as Dictionary)["fruits"] = 0.0
+	check.call("labos: le pas du deuxième labo est un demi-cran", absf(float(t.edit_preview(ca, "fruits", -1.0)["fruits"]) + 0.5) < 1e-4)
+	(t.plant(ca)["z"] as Dictionary)["fruits"] = 2.0
+	check.call("labos: à la borne du deuxième labo, plus loin est impossible", t.edit(ca, "fruits", 1.0).contains("plus loin"))
+	# Le passage au troisième labo, puis tout le labo : un cran, au-delà de l'espèce, deux par semaine.
+	t.plants.append({"id": 999, "lieu": "verger", "espece": "prunus_avium", "variete": "prunus_avium@%d" % int(t.varietes[-1]["id"]), "retiree": true, "slot": -1, "z": {}})
+	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "x", "z": {"vigueur": 1.6}, "parents": [1, 2], "j": 0, "origine": "croisement"})
+	check.call("labos: les objectifs du deuxième labo sont faits", t.lab_ready(), str(t.lab_goals()))
+	t._check_lab()
+	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().is_empty() and not t.lab_ready())
+	t.used.clear()
+	t.modifs.clear()
+	(t.plant(ca)["z"] as Dictionary)["fruits"] = 2.9
+	var e3: String = t.edit(ca, "fruits", 1.0)
+	check.call("labos: au dernier labo, un cran au-delà de l'espèce (curiosité)", e3 == "" and absf(float(t.varietes[-1]["z"]["fruits"]) - 3.9) < 1e-4 and bool(t.varietes[-1]["curiosite"]), e3)
+	t.used.clear()
+	check.call("labos: deux modifications par semaine au dernier labo", t.edits_left() == 1 and t.edit_problem(ca) == "", t.edit_problem(ca))
+	# Sauvegarde, et une partie d'avant les labos placée selon ses réussites.
+	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	check.call("labos: le labo, la voie et la cadence sont relus", back.labo == 2 and back.voie == "conservatoire" and back.edits_left() == t.edits_left())
+	var old: Dictionary = t.to_dict()
+	old.erase("labo")
+	check.call("labos: une partie d'avant les labos, avec des génomes modifiés, a l'éditeur", AtelierState.from_dict(JSON.parse_string(JSON.stringify(old))).lab_has("modifier"))
+	var fresh: Dictionary = AtelierState.new_game(4244).to_dict()
+	fresh.erase("labo")
+	check.call("labos: une partie d'avant les labos, sans rien fait, commence à l'Atelier", AtelierState.from_dict(JSON.parse_string(JSON.stringify(fresh))).labo == 0)
+

@@ -233,6 +233,18 @@ impl TreeSim {
     fn heredity_edit(&self, values: VarDictionary, axis: GString, sign: f64) -> VarDictionary {
         Self::breeding_dict(&dendro_core::Heredity::get().edit(&Self::breeding_of(&values), &axis.to_string(), sign as f32))
     }
+    /// Values after one edit of `step` additive standard deviations toward `sign`, bounded by `bound`
+    /// (the laboratory's own step and bound, `data/atelier/partie.json`); never pulls a value back.
+    #[func]
+    fn heredity_edit_with(&self, values: VarDictionary, axis: GString, sign: f64, step: f64, bound: f64) -> VarDictionary {
+        Self::breeding_dict(&dendro_core::Heredity::get().edit_with(&Self::breeding_of(&values), &axis.to_string(), sign as f32, step as f32, bound as f32))
+    }
+    /// Bound of an edit in the most complete laboratory (additive standard deviations).
+    #[func]
+    fn heredity_edit_max_sigma(&self) -> f64 {
+        let h = dendro_core::Heredity::get();
+        h.edit_max_sigma.max(h.max_sigma) as f64
+    }
     /// Distance of these genetic values from the species selected for the next reset:
     /// `{distance (0 = the species mean, 1 = its bound), curiosite (bool: beyond the bound on
     /// one axis at least, a laboratory curiosity), axe (the farthest axis, "" at the mean)}`.

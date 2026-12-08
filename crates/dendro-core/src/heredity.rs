@@ -220,10 +220,23 @@ impl Heredity {
     /// direction of `sign` (bounded by `max_sigma`); the other axes unchanged.
     /// Unknown axis: unchanged.
     pub fn edit(&self, z: &Breeding, axis: &str, sign: f32) -> Breeding {
+        self.edit_with(z, axis, sign, self.edit_step, self.edit_max_sigma.max(self.max_sigma))
+    }
+
+    /// Values after one edit of a given `step` (additive SDs) toward `sign`,
+    /// bounded by `bound` (additive SDs, itself never beyond `edit_max_sigma`):
+    /// the edit of a laboratory that allows less than the full one. An edit
+    /// never pulls a value back toward the mean: a value already beyond the
+    /// bound (from crossing) stays where it is. Unknown axis: unchanged.
+    pub fn edit_with(&self, z: &Breeding, axis: &str, sign: f32, step: f32, bound: f32) -> Breeding {
         let mut out = z.clone();
-        if self.axes.iter().any(|a| a.id == axis) {
-            let v = out.get(axis).copied().unwrap_or(0.0) + sign.signum() * self.edit_step;
-            out.insert(axis.to_string(), v.clamp(-self.edit_max_sigma.max(self.max_sigma), self.edit_max_sigma.max(self.max_sigma)));
+        if self.axes.iter().any(|a| a.id == axis) && step > 0.0 && sign != 0.0 {
+            let lim = bound.clamp(0.0, self.edit_max_sigma.max(self.max_sigma));
+            let v = out.get(axis).copied().unwrap_or(0.0);
+            let s = sign.signum();
+            // Distance along the direction of the edit, capped at the bound, never below today's value.
+            let along = (s * v + step).min(lim.max(s * v));
+            out.insert(axis.to_string(), s * along);
         }
         out
     }
