@@ -294,7 +294,7 @@
 	"graines_croisement": 3,
 	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
 	"prix_modification": 10,
-	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine). Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, pas encore codé : la Coopérative par défaut). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités).",
+	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine). Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, pas encore codé : la Coopérative par défaut). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
 	"laboratoires": [
 		{"id": "atelier", "nom": "Le labo de l'Atelier", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
 			"apporte": "Étudier une plante, croiser deux plantes de la même espèce, semer les variétés obtenues.",
@@ -306,14 +306,44 @@
 		{"id": "station", "noms": {"cooperative": "Le labo de la Coopérative", "conservatoire": "Le labo du Conservatoire"}, "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
 			"pas": 0.5, "borne": 2.0, "par_semaine": 1,
 			"apporte": "L'éditeur de génome à petits pas : un demi-cran par modification, une par semaine, sans jamais sortir de l'espèce. Les traits trouvés s'ouvrent dans l'arbre des gènes.",
+			"arrivee": {
+				"cooperative": [
+					{"qui": "narration", "texte": "Une lettre attend sur l'établi, posée sous un pot de miel."},
+					{"qui": "abel", "texte": "Line, Carl, j'ai vu votre variété en fleur. Mon labo, au milieu des ruchers, a un éditeur de génome. Il est à vous une fois par semaine."},
+					{"qui": "carl", "texte": "Avec l'éditeur, on pourra copier dans une de nos lignées un trait trouvé sur une autre plante. Un demi-cran à chaque fois."},
+					{"qui": "line", "texte": "Et jusqu'où on peut pousser ? Deux écarts-types ?"},
+					{"qui": "carl", "texte": "Deux, pas plus. Ce sera toujours une variété de l'espèce, pas une curiosité."},
+					{"qui": "narration", "texte": "Au labo, l'onglet Modifier est ouvert. Dans l'arbre des gènes, tu peux ouvrir les traits trouvés."}],
+				"conservatoire": [
+					{"qui": "narration", "texte": "Une lettre attend sur l'établi, avec un sachet de graines étiqueté à la main."},
+					{"qui": "germaine", "texte": "Line, Carl, on m'a dit que votre variété avait fleuri. La réserve du Conservatoire a un vieil éditeur de génome. Venez une fois par semaine, je vous montrerai d'où viennent nos graines."},
+					{"qui": "carl", "texte": "Avec l'éditeur, on pourra copier dans une de nos lignées un trait trouvé sur une autre plante. Un demi-cran à chaque fois."},
+					{"qui": "line", "texte": "Et jusqu'où on peut pousser ? Deux écarts-types ?"},
+					{"qui": "carl", "texte": "Deux, pas plus. Ce sera toujours une variété de l'espèce, pas une curiosité."},
+					{"qui": "narration", "texte": "Au labo, l'onglet Modifier est ouvert. Dans l'arbre des gènes, tu peux ouvrir les traits trouvés."}]},
 			"pour_passer": [
 				{"type": "varietes", "origine": "edition", "n": 1, "texte": "Modifier une lignée dans l'éditeur de génome"},
 				{"type": "semis", "origine": "edition", "texte": "Semer une variété modifiée"},
 				{"type": "trait_marque", "origine": "croisement", "seuil": 1.5, "texte": "Obtenir par croisement une variété nettement marquée sur un trait"}]},
 		{"id": "hesperides", "nom": "Le labo du Jardin des Hespérides", "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
 			"pas": 1.0, "par_semaine": 2,
-			"apporte": "Tout le labo : un cran par modification, deux par semaine, jusqu'à la borne de l'espèce et au-delà (les curiosités de laboratoire)."}
+			"apporte": "Tout le labo : un cran par modification, deux par semaine, jusqu'à la borne de l'espèce et au-delà (les curiosités de laboratoire).",
+			"arrivee": [
+				{"qui": "narration", "texte": "Jeanne Étique est passée à l'Atelier. Elle a laissé une carte d'invitation au Jardin des Hespérides."},
+				{"qui": "jeanne", "texte": "Votre variété marquée m'a intriguée. Chez moi, l'éditeur avance d'un cran entier, deux fois par semaine. Et si vous poussiez un trait plus loin que l'espèce ?"},
+				{"qui": "line", "texte": "Plus loin que l'espèce, c'est encore une sauge, une tomate ?"},
+				{"qui": "jeanne", "texte": "Pas tout à fait. Ces plantes-là, je les range dans la vitrine des curiosités."},
+				{"qui": "carl", "texte": "On essaiera sur une lignée. Le simulateur nous dira comment elle pousse."},
+				{"qui": "narration", "texte": "Au labo : un cran par modification, deux modifications par semaine, et un trait peut dépasser la borne de l'espèce."}]}
 	],
+	"_note_personnages": "Qui parle dans les scènes de passage d'un labo à l'autre (arrivee) : nom affiché, portrait (godot/art/personnages, docs/jeu/personnages) et côté de la boîte de dialogue. « narration » n'a ni nom ni portrait.",
+	"personnages": {
+		"line": {"nom": "Line", "portrait": "personnages/line", "cote": "gauche"},
+		"carl": {"nom": "Carl", "portrait": "personnages/carl", "cote": "droite"},
+		"abel": {"nom": "Abel Yeille", "portrait": "personnages/abel_yeille", "cote": "gauche"},
+		"germaine": {"nom": "Germaine Ation", "portrait": "personnages/germaine_ation", "cote": "gauche"},
+		"jeanne": {"nom": "Jeanne Étique", "portrait": "personnages/jeanne_etique", "cote": "gauche"}
+	},
 	"_note_genes": "Arbre des gènes (docs/jeu/seed_master.md §6.14), réglages de jeu, pas des faits botaniques. Les points viennent de réussites observées, chacune comptée une seule fois (par héros quand « par_heros »). Un trait se trouve quand une étude révèle une plante qui le porte de façon marquée (|valeur| ≥ seuil_trouvaille, en écarts-types additifs), puis s'ouvre pour prix_trait points.",
 	"genes": {
 		"prix_trait": 2,

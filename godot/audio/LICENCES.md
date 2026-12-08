@@ -22,5 +22,5 @@ une diffusion). La CC0 n'exige rien ; on cite VSCO par correction.
 
 ## Bruitages
 
-`bruitages/page_*.ogg` sont synthétisés par le projet à partir de bruit (`outils/synth_page.py`), sans aucun
+`bruitages/page_*.ogg` et `bruitages/plume_*.ogg` sont synthétisés par le projet à partir de bruit (`outils/synth_page.py`, `outils/synth_plume.py`), sans aucun
 enregistrement extérieur : œuvre du projet, aucune mention requise.

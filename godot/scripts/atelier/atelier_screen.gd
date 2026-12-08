@@ -120,6 +120,16 @@ var lab_sign: float = 1.0
 ## Planche d'où l'on vient (retour après le bilan) et dernier bilan.
 var _before_week: String = "atelier"
 var last_week: Dictionary = {}
+## Le carnet d'objectifs : le cartouche du haut, son détail déplié, ce qu'il montrait (pour la plume).
+var carnet_button: Button
+var carnet_detail: PanelContainer
+var _carnet_sig: String = ""
+var _carnet_seen: Vector2i = Vector2i(-1, -1)   # (labo, objectifs cochés) au dernier affichage
+var _carnet_t: float = 0.0
+## La scène de passage d'un labo à l'autre (lecteur de dialogues du récit) et sa réplique courante.
+var lab_scene: Control
+var _scene_lines: Array = []
+var _scene_i: int = 0
 
 
 func _ready() -> void:
@@ -191,6 +201,11 @@ func _build() -> void:
 	scroll.add_child(side_box)
 	add_child(_top_bar())
 	add_child(_bottom_bar())
+	carnet_detail = PanelContainer.new()
+	carnet_detail.name = "Atelier_Carnet_Detail"
+	carnet_detail.add_theme_stylebox_override("panel", UiStyle.panel_box(0.97))
+	carnet_detail.visible = false
+	add_child(carnet_detail)
 	# La fenêtre : la planche floutée derrière, une carte au centre.
 	modal = Control.new()
 	modal.name = "Atelier_Modal"
@@ -266,6 +281,11 @@ func _top_bar() -> Control:
 	top_label = wk[1]
 	v.add_child(wk[0])
 	h.add_child(v)
+	carnet_button = UiStyle.button("", 14, HORIZONTAL_ALIGNMENT_LEFT)
+	carnet_button.name = "Atelier_Carnet"
+	carnet_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	carnet_button.pressed.connect(_toggle_carnet)
+	h.add_child(carnet_button)
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(spacer)
@@ -368,6 +388,7 @@ func _refresh() -> void:
 		(time_labels[hero] as Label).text = "%d/%d" % [state.time_left(hero), state.budget(hero)]
 	credit_label.text = str(state.credits)
 	rep_label.text = str(state.reputation)
+	_refresh_carnet()
 
 
 # --------------------------------------------- planches ------------------------------------------
@@ -400,6 +421,7 @@ func go(where: String) -> void:
 	_arrived = true
 	place = where
 	modal.visible = false
+	carnet_detail.visible = false
 	pois.enabled = true
 	zone_open = ""
 	var art: String = ART_HUB
@@ -1159,14 +1181,10 @@ func _lab_header() -> Control:
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_l.clip_text = true
 	row.add_child(name_l)
-	var tip: String = String(state.lab().get("apporte", ""))
+	var tip: String = _carnet_tip()
 	if not state.is_last_lab():
 		var goals: Array = state.lab_goals()
 		var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
-		var lines: PackedStringArray = []
-		for g: Dictionary in goals:
-			lines.append("%s %s%s" % ["✓" if bool(g["fait"]) else "○", String(g["texte"]), (" (%s)" % g["compte"]) if String(g["compte"]) != "" else ""])
-		tip += "\n\nPour ouvrir %s :\n%s\n\n%s" % [_lower_first(state.lab_name(state.labo + 1)), "\n".join(lines), String(state.lab(state.labo + 1).get("apporte", ""))]
 		var prog: Label = UiStyle.caps_label("Labo suivant · %d / %d" % [n_done, goals.size()], 12, UiStyle.TEXT_DIM)
 		prog.name = "Labo_Progression"
 		prog.tooltip_text = tip
@@ -1175,6 +1193,166 @@ func _lab_header() -> Control:
 	name_l.tooltip_text = tip
 	name_l.mouse_filter = Control.MOUSE_FILTER_PASS
 	return row
+
+
+## Ce que permet le labo et, s'il en reste un après, les objectifs cochés ou non pour l'ouvrir.
+func _carnet_tip() -> String:
+	var tip: String = String(state.lab().get("apporte", ""))
+	if not state.is_last_lab():
+		var lines: PackedStringArray = []
+		for g: Dictionary in state.lab_goals():
+			lines.append("%s %s%s" % ["✓" if bool(g["fait"]) else "○", String(g["texte"]), (" (%s)" % g["compte"]) if String(g["compte"]) != "" else ""])
+		tip += "\n\nPour ouvrir %s :\n%s\n\n%s" % [_lower_first(state.lab_name(state.labo + 1)), "\n".join(lines), String(state.lab(state.labo + 1).get("apporte", ""))]
+	return tip
+
+
+# --------------------------------------------- carnet d'objectifs --------------------------------
+
+## Le cartouche du haut : le chapitre et les objectifs cochés ; au survol, le détail ; un clic le déplie.
+## Une plume gratte quand un objectif se coche (comparé à ce que montrait le carnet juste avant).
+func _refresh_carnet() -> void:
+	if carnet_button == null:
+		return
+	var goals: Array = state.lab_goals() if not state.is_last_lab() else []
+	var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
+	var sig: String = "%d|%s|%s" % [state.labo, state.voie, ",".join(goals.map(func(g: Dictionary) -> String: return "%s:%s" % [g["fait"], g["compte"]]))]
+	if sig == _carnet_sig:
+		return
+	_carnet_sig = sig
+	if _carnet_seen.x == state.labo and n_done > _carnet_seen.y:
+		Sfx.play_one_of(self, Sfx.PLUME, Sfx.PLUME_DB)
+	_carnet_seen = Vector2i(state.labo, n_done)
+	var chap: String = "Chapitre %d" % (state.labo + 1)
+	carnet_button.text = ("%s · %d/%d" % [chap, n_done, goals.size()]) if not goals.is_empty() else chap
+	carnet_button.tooltip_text = "Carnet d'objectifs · %s · %s\n\n%s\n\nClic : déplier le carnet." % [chap, state.lab_name(), _carnet_tip()]
+	_fill_carnet()
+
+
+func _process(delta: float) -> void:
+	# Les objectifs se lisent dans la partie : on regarde deux fois par seconde si le carnet a changé.
+	_carnet_t += delta
+	if _carnet_t >= 0.5:
+		_carnet_t = 0.0
+		_refresh_carnet()
+
+
+func _toggle_carnet() -> void:
+	carnet_detail.visible = not carnet_detail.visible
+	if carnet_detail.visible:
+		_fill_carnet()
+		var r: Rect2 = carnet_button.get_global_rect()
+		carnet_detail.position = Vector2(r.position.x, r.end.y + 14.0) - get_global_rect().position
+		carnet_detail.reset_size()
+
+
+## Le carnet déplié : le chapitre, le labo, une ligne par objectif (coché ou non), et ce qu'apporte la suite.
+func _fill_carnet() -> void:
+	for c: Node in carnet_detail.get_children():
+		carnet_detail.remove_child(c)
+		c.queue_free()
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size = Vector2(420, 0)
+	carnet_detail.add_child(v)
+	v.add_child(UiStyle.caps_label("Carnet d'objectifs · Chapitre %d" % (state.labo + 1), 12, UiStyle.TEXT_DIM))
+	v.add_child(UiStyle.serif_label(state.lab_name(), 20, UiStyle.TITLE))
+	if state.is_last_lab():
+		v.add_child(_carnet_text(String(state.lab().get("apporte", ""))))
+		v.add_child(_carnet_text("Il n'y a plus de labo à ouvrir : tous les gestes sont permis.", true))
+		return
+	var goals: Array = state.lab_goals()
+	for gi: int in goals.size():
+		var g: Dictionary = goals[gi]
+		var row: HBoxContainer = HBoxContainer.new()
+		row.name = "Carnet_Objectif_%d" % gi
+		row.add_theme_constant_override("separation", 8)
+		var mark: Label = UiStyle.serif_label("✓" if bool(g["fait"]) else "○", 18, UiStyle.ACCENT if bool(g["fait"]) else UiStyle.TEXT_DIM)
+		mark.custom_minimum_size = Vector2(20, 0)
+		row.add_child(mark)
+		var t: Label = _carnet_text(String(g["texte"]) + ((" (%s)" % g["compte"]) if String(g["compte"]) != "" else ""))
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(t)
+		v.add_child(row)
+	v.add_child(HSeparator.new())
+	v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine. %s" % [_lower_first(state.lab_name(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
+
+
+func _carnet_text(t: String, italic: bool = false) -> Label:
+	var l: Label = UiStyle.serif_label(t, 15, UiStyle.TEXT_DIM if italic else UiStyle.TEXT, 400, italic)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(380, 0)
+	return l
+
+
+# --------------------------------------------- scène de passage ----------------------------------
+
+## La scène de dialogue à l'ouverture d'un labo, sur le papier du carnet, par-dessus le bilan de la semaine.
+func _play_lab_scene(i: int) -> void:
+	_scene_lines = state.lab_scene(i)
+	_scene_i = 0
+	if _scene_lines.is_empty():
+		return
+	if lab_scene != null:
+		lab_scene.queue_free()
+	lab_scene = Control.new()
+	lab_scene.name = "Atelier_Scene_Labo"
+	lab_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lab_scene.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(lab_scene)
+	var veil: ColorRect = ColorRect.new()
+	veil.color = Color(0.05, 0.04, 0.02, 0.45)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lab_scene.add_child(veil)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.offset_bottom = -110
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 14)
+	lab_scene.add_child(col)
+	var sp: Control = Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(sp)
+	var title: Label = UiStyle.serif_label("Chapitre %d · %s" % [i + 1, state.lab_name(i)], 30, UiStyle.PAPER, 400, true)
+	title.name = "Scene_Titre"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", UiStyle.PAPER)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	title.add_theme_constant_override("shadow_offset_x", 2)
+	title.add_theme_constant_override("shadow_offset_y", 2)
+	col.add_child(title)
+	var center: CenterContainer = CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(center)
+	var box: DialogueBox = DialogueBox.new()
+	box.name = "Scene_Dialogue"
+	box.set_paper("texture_carnet")
+	box.advanced.connect(_next_scene_line)
+	center.add_child(box)
+	lab_scene.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			box.click())
+	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
+	_show_scene_line()
+
+
+func _show_scene_line() -> void:
+	var rep: Dictionary = _scene_lines[_scene_i]
+	var who: Dictionary = state.speaker(String(rep.get("qui", "narration")))
+	(lab_scene.find_child("Scene_Dialogue", true, false) as DialogueBox).show_line(rep, String(who.get("nom", "")), String(who.get("cote", "")), String(who.get("portrait", "")))
+
+
+func _next_scene_line() -> void:
+	_scene_i += 1
+	if _scene_i < _scene_lines.size():
+		_show_scene_line()
+		return
+	lab_scene.queue_free()
+	lab_scene = null
+	_refresh()
+	if place == "laboratoire":
+		_render_lab()
 
 
 static func _lower_first(t: String) -> String:
@@ -2065,6 +2243,8 @@ func _do_end_week() -> void:
 	if place != "bilan":
 		_before_week = place
 	go("bilan")
+	if String(last_week.get("labo", "")) != "":
+		_play_lab_scene(state.labo)
 
 
 ## Icône d'une ligne du bilan, d'après ce qu'elle raconte.
@@ -2104,6 +2284,13 @@ func _shot(path: String) -> void:
 		# DENDRO_ATELIER_NIVEAU=<0..2> : le labo du récit (par défaut le dernier, qui permet tout).
 		state.labo = int(OS.get_environment("DENDRO_ATELIER_NIVEAU")) if OS.get_environment("DENDRO_ATELIER_NIVEAU") != "" else state.labs().size() - 1
 		_refresh()
+		# DENDRO_ATELIER_CARNET=1 : le carnet déplié ; DENDRO_ATELIER_SCENE=<n> : la n-ième réplique de la scène d'arrivée.
+		if OS.get_environment("DENDRO_ATELIER_CARNET") == "1":
+			_toggle_carnet()
+		if OS.get_environment("DENDRO_ATELIER_SCENE") != "":
+			_play_lab_scene(state.labo)
+			for k: int in int(OS.get_environment("DENDRO_ATELIER_SCENE")):
+				_next_scene_line()
 		if panel == "genes":
 			# L'arbre en cours de partie : toutes les plantes étudiées (trouvailles, réussites), un trait ouvert.
 			for q: Dictionary in state.live_plants():

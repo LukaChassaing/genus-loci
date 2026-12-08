@@ -847,6 +847,20 @@ func _check_lab() -> String:
 	return "%s : %s ouvre ses portes. %s" % [date_text(), nom.substr(0, 1).to_lower() + nom.substr(1), String(lab().get("apporte", ""))]
 
 
+## La scène de dialogue jouée à l'ouverture du labo `i` (« arrivee », par voie quand elle en dépend) : [{qui, texte}].
+func lab_scene(i: int = -1) -> Array:
+	var a: Variant = lab(i).get("arrivee", [])
+	if a is Dictionary:
+		var d: Dictionary = a
+		a = d.get(voie, d.values()[0] if not d.is_empty() else [])
+	return a as Array
+
+
+## Qui parle dans une scène : nom, portrait, côté ; « narration » ou inconnu : sans nom ni portrait.
+func speaker(qui: String) -> Dictionary:
+	return (cfg.get("personnages", {}) as Dictionary).get(qui, {"nom": "", "portrait": "", "cote": ""})
+
+
 ## Une partie d'avant les trois labos commence au labo où ses réussites la placent.
 func _place_in_labs() -> void:
 	labo = 0

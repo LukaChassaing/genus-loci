@@ -9,11 +9,13 @@
 - `bruitages/` : sons ponctuels, joués par `scripts/audio/sfx.gd` (classe `Sfx`).
   - `page_01.ogg` … `page_08.ogg` : le passage d'une planche à l'autre, une page qui se tourne ; une variante tirée
     au hasard à chaque passage, jamais deux fois de suite la même, hauteur ±5 %.
+  - `plume_01.ogg` … `plume_04.ogg` : un objectif coché au carnet, une plume qui trace une coche.
 - `outils/` : de quoi refaire les musiques et les bruitages.
   - `compose_menu.py` : la partition du thème du menu et l'échantillonneur qui la joue.
   - `echantillonneur.py` : le même échantillonneur, en module, pour les ambiances (instruments chargés à la demande).
   - `compose_ambiances.py` : les ambiances des planches, une fiche par lieu.
   - `synth_page.py` : les bruitages de passage, synthétisés à partir de bruit.
+  - `synth_plume.py` : la coche du carnet, synthétisée à partir de bruit.
   - `telecharger_echantillons.sh` : récupère les banques d'instruments libres (hors du dépôt).
 - `LICENCES.md` : origines et licences des sons.
 
@@ -118,3 +120,10 @@ Une page qui se tourne, synthétisée par `outils/synth_page.py` sans enregistre
 
 Crête à −12 dBFS ; le jeu les joue à −4 dB (`Sfx.PAGE_DB`). Le premier affichage de l'atelier n'en joue pas. Une
 première version (un souffle de vent et des feuilles, 2,4 à 3,6 s) a été jugée trop violente et remplacée le même jour.
+
+## La coche du carnet (`bruitages/plume_*.ogg`, 2026-12-08)
+
+Une plume qui trace une coche, synthétisée par `outils/synth_plume.py` sans enregistrement extérieur : un petit trait
+qui descend, la plume à peine levée, puis un grand trait qui remonte. Chaque trait est un grattement aigu filtré,
+avec les accrocs irréguliers de la pointe sur le grain du papier. Quatre variantes de 0,33 à 0,37 s, crête −14 dBFS.
+Le jeu en joue une quand un objectif du carnet se coche.

@@ -210,6 +210,33 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_tab = "modifier"
 	scr._place_scene()
 	check.call("atelier: labo de l'Atelier, pas d'onglet Modifier, son nom et la progression", scr.find_child("Labo_Onglet_modifier", true, false) == null and scr.find_child("Labo_Onglet_croiser", true, false) != null and scr.lab_tab == "etudier" and (scr.find_child("Labo_Nom", true, false) as Label).text == s.lab_name() and scr.find_child("Labo_Progression", true, false) != null and scr.find_child("Labo_VersModifier", true, false) == null)
+	# Le carnet d'objectifs : le cartouche du haut (chapitre, objectifs cochés), déplié au clic, une ligne par objectif.
+	scr._refresh()
+	var n_goals: int = s.lab_goals().size()
+	check.call("atelier: carnet, le cartouche dit le chapitre et les objectifs", scr.carnet_button.text.begins_with("Chapitre 1 · ") and scr.carnet_button.text.ends_with("/%d" % n_goals) and scr.carnet_button.tooltip_text.contains("Pour ouvrir le labo de la Coopérative"))
+	scr.carnet_button.pressed.emit()
+	await tree_ref.process_frame
+	check.call("atelier: carnet déplié, une ligne par objectif", scr.carnet_detail.visible and scr.carnet_detail.find_children("Carnet_Objectif_*", "", true, false).size() == n_goals)
+	scr.carnet_button.pressed.emit()
+	check.call("atelier: carnet replié au second clic", not scr.carnet_detail.visible)
+	# La scène de passage : le lecteur de dialogues, une réplique après l'autre, puis elle se ferme.
+	s.labo = 1
+	var lines: Array = s.lab_scene(1)
+	scr._play_lab_scene(1)
+	await tree_ref.process_frame
+	var dlg: DialogueBox = scr.find_child("Scene_Dialogue", true, false) as DialogueBox
+	check.call("atelier: scène d'arrivée au labo de la Coopérative, première réplique", lines.size() >= 3 and dlg != null and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text.contains("Chapitre 2"))
+	scr._next_scene_line()
+	check.call("atelier: scène, Abel parle avec son nom", dlg.current_text() == String(lines[1]["texte"]) and String(lines[1]["qui"]) == "abel" and s.speaker("abel")["nom"] == "Abel Yeille")
+	for k: int in lines.size() - 1:
+		scr._next_scene_line()
+	check.call("atelier: scène finie, elle se ferme", scr.lab_scene == null)
+	s.voie = "conservatoire"
+	check.call("atelier: voie du Conservatoire, c'est Germaine qui écrit", (s.lab_scene(1) as Array).any(func(r: Dictionary) -> bool: return r["qui"] == "germaine") and s.lab_name(1) == "Le labo du Conservatoire")
+	s.voie = "cooperative"
+	check.call("atelier: scène d'arrivée aux Hespérides, Jeanne parle", (s.lab_scene(2) as Array).any(func(r: Dictionary) -> bool: return r["qui"] == "jeanne") and s.lab_scene(0).is_empty())
+	s.labo = 0
+	scr._place_scene()
 	s.labo = s.labs().size() - 1
 	scr.lab_tab = "etudier"
 	scr._place_scene()

@@ -12,6 +12,12 @@ const PAGES: Array[String] = [
 	"res://audio/bruitages/page_07.ogg", "res://audio/bruitages/page_08.ogg",
 ]
 const PAGE_DB: float = -4.0
+## Un objectif coché au carnet : une plume qui trace une coche (audio/outils/synth_plume.py), quatre variantes.
+const PLUME: Array[String] = [
+	"res://audio/bruitages/plume_01.ogg", "res://audio/bruitages/plume_02.ogg", "res://audio/bruitages/plume_03.ogg",
+	"res://audio/bruitages/plume_04.ogg",
+]
+const PLUME_DB: float = -3.0
 
 static var _last: Dictionary = {}
 
