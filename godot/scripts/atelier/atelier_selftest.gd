@@ -228,7 +228,27 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: labo, l'aperçu du port pleureur", scr.find_child("Labo_Apercu", true, false) is TraitPreview and (scr.find_child("Labo_Apercu", true, false) as TraitPreview).axis == "pleureur")
 	scr._show_genes()
 	await tree_ref.process_frame
-	check.call("atelier: l'arbre des gènes, ses rameaux, un trait ouvert et un trait à trouver", scr.modal.visible and scr.find_child("Genes_Traits", true, false) != null and scr.find_child("Gene_froid", true, false) != null and scr.find_child("Gene_secheresse", true, false) != null and scr.find_child("Genes_Reussites", true, false) != null)
+	var gv: GeneTreeView = scr.find_child("Genes_Traits", true, false) as GeneTreeView
+	check.call("atelier: l'arbre des gènes dessiné, ses rameaux, un trait ouvert et un trait à trouver", scr.modal.visible and gv != null and gv.node_index("froid") >= 0 and gv.node_index("secheresse") >= 0 and gv.node_index("rameau:Fleurs") >= 0 and gv.node_index("rameau:Parentés") >= 0 and scr.find_child("Genes_Reussites", true, false) != null)
+	# Un trait trouvé : sa fiche, le bouton, et l'arbre s'allume jusqu'à lui.
+	var found_k: String = ""
+	for nd: Dictionary in gv.nodes:
+		if String(nd["state"]) == "trouve":
+			found_k = String(nd["key"])
+			break
+	if found_k == "":
+		var cand: String = "couleur_fleurs" if not s.is_open("couleur_fleurs") else "colonnaire"
+		s.genes["trouves"][cand] = {"plante": pear, "nom": s.plant_name(pear), "j": s.day, "valeur": 1.2}
+		scr._show_genes()
+		gv = scr.find_child("Genes_Traits", true, false) as GeneTreeView
+		found_k = cand
+	s.genes["points"] = s.trait_price()
+	scr._gene_card(gv.node_at(gv.node_index(found_k)))
+	var ob: Button = scr.find_child("Gene_Ouvrir_" + found_k, true, false) as Button
+	check.call("atelier: arbre des gènes, la fiche d'un trait trouvé et son bouton", ob != null and not ob.disabled, found_k)
+	if ob != null:
+		ob.pressed.emit()
+	check.call("atelier: arbre des gènes, ouvrir depuis la fiche allume le bourgeon", s.is_open(found_k) and String(gv.node_at(gv.node_index(found_k))["state"]) == "ouvert" and s.gene_points() == 0, found_k)
 	scr._close()
 	scr.lab_tab = "varietes"
 	scr._place_scene()

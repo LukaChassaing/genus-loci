@@ -1662,139 +1662,177 @@ static func _gene_tree_data() -> Dictionary:
 	return d if d is Dictionary else {}
 
 
-## Un bourgeon de l'arbre : un cadre avec le nom du trait et son état ; s'il est trouvé, le bouton pour l'ouvrir.
-func _gene_bud(label: String, state_txt: String, mode: String, tip: String, axis: String = "") -> Control:
-	var card: PanelContainer = PanelContainer.new()
-	card.name = "Gene_" + (axis if axis != "" else label.validate_node_name().replace(" ", "_"))
-	var bg: Color = Color(0.08, 0.10, 0.05, 0.55)
-	var line: Color = Color(UiStyle.LINE, 0.45)
-	match mode:
-		"ouvert":
-			bg = Color(0.50, 0.40, 0.16, 0.55)
-			line = UiStyle.LINE_HI
-		"trouve":
-			bg = Color(0.20, 0.26, 0.12, 0.80)
-			line = UiStyle.ACCENT
-	var sb: StyleBoxFlat = UiStyle.box(bg, line, 1, 10.0, 6.0)
-	card.add_theme_stylebox_override("panel", sb)
-	card.custom_minimum_size = Vector2(150, 0)
-	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	card.tooltip_text = tip
-	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(v)
-	var dim: bool = mode == "venir" or mode == "atrouver"
-	var t: Label = UiStyle.serif_label(label, 15, UiStyle.TEXT_DIM if dim else UiStyle.TITLE, 400, mode == "venir")
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(t)
-	var st: Label = UiStyle.serif_label(state_txt, 12, UiStyle.ACCENT if mode == "ouvert" or mode == "trouve" else UiStyle.TEXT_DIM, 400, true)
-	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(st)
-	if mode == "trouve":
-		var ok: bool = state.gene_points() >= state.trait_price()
-		var b: Button = UiStyle.button("Ouvrir · %d points" % state.trait_price(), 13, HORIZONTAL_ALIGNMENT_CENTER)
-		b.name = "Gene_Ouvrir_" + axis
-		b.disabled = not ok
-		b.tooltip_text = "" if ok else "Il faut %d points de gènes." % state.trait_price()
-		b.pressed.connect(func() -> void:
-			var err: String = state.open_trait(axis)
-			state.save()
-			_show_genes()
-			if err != "":
-				message.text = err
-				modal_box.add_child(message))
-		if ok:
-			SunHover.attach(b)
-		v.add_child(b)
-	return card
+## Couleur de chaque famille de traits, des Parentés et des Alliances (l'arbre des gènes dessiné).
+const GENE_COLORS: Dictionary = {"Fleurs": Color(0.95, 0.55, 0.72), "Fruits": Color(0.93, 0.36, 0.30), "Feuilles": Color(0.46, 0.80, 0.34),
+	"Silhouette": Color(0.88, 0.76, 0.46), "Écorce": Color(0.82, 0.50, 0.32), "Rythme": Color(0.99, 0.78, 0.30), "Résistances": Color(0.50, 0.76, 0.98),
+	"Parentés": Color(0.74, 0.56, 0.96), "Alliances": Color(0.36, 0.84, 0.78)}
+const GENE_GROUP_TEXT: Dictionary = {
+	"traits": "Ce qu'on voit sur la plante. Un trait se trouve sur une plante étudiée qui le porte, puis s'ouvre contre des points de gènes ; ouvert, on le modifie au laboratoire.",
+	"parentes": "Croiser deux espèces proches du même genre.",
+	"alliances": "Ce que le domaine de Line apporte à celui de Carl, et l'inverse.",
+}
+
+var gene_view: GeneTreeView
+var gene_card: VBoxContainer
 
 
-func _show_genes() -> void:
-	modal_width = minf(1080.0, size.x - 80.0)
-	_open("L'arbre des gènes")
+## Les branches de l'arbre pour la vue : les rameaux des Traits (data/atelier/arbre_genes.json, états de la partie),
+## puis les Parentés et les Alliances (à venir).
+func _gene_branches() -> Array:
 	var data: Dictionary = _gene_tree_data()
 	var traits: Dictionary = {}
 	for a: Dictionary in state.all_traits():
 		traits[String(a["id"])] = a
-	var head: HBoxContainer = HBoxContainer.new()
-	head.add_theme_constant_override("separation", 18)
-	head.add_child(AtelierIcons.value("vigueur", "%d point%s de gènes" % [state.gene_points(), "s" if state.gene_points() > 1 else ""], 18, UiStyle.ACCENT, 24)[0])
-	head.add_child(AtelierIcons.value("reputation", "un trait s'ouvre pour %d points" % state.trait_price(), 14, UiStyle.TEXT_DIM, 18)[0])
-	head.name = "Genes_Points"
-	modal_box.add_child(head)
-	_text("On ne crée pas un trait, on le trouve : quand le labo étudie une plante qui porte un trait de façon marquée, le trait apparaît ici. Ouvert, on peut le modifier au laboratoire. Les points viennent des réussites de Line et de Carl.", 14, UiStyle.TEXT_DIM, true)
-	modal_box.add_child(UiStyle.caps_label("Traits", 14, UiStyle.ACCENT))
-	var grid: GridContainer = GridContainer.new()
-	grid.name = "Genes_Traits"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 10)
-	modal_box.add_child(grid)
+	var out: Array = []
 	for r: Dictionary in data.get("rameaux", []):
-		var name_box: HBoxContainer = AtelierIcons.value(String(r.get("icone", "vigueur")), String(r["nom"]), 16, UiStyle.TEXT, 22)[0]
-		name_box.custom_minimum_size = Vector2(130, 0)
-		grid.add_child(name_box)
-		var flow: HFlowContainer = HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 8)
-		flow.add_theme_constant_override("v_separation", 8)
-		flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(flow)
+		var leaves: Array = []
 		for t: Dictionary in r.get("traits", []):
 			var axis: String = String(t.get("axe", ""))
 			if axis == "" or not traits.has(axis):
-				flow.add_child(_gene_bud(String(t.get("nom", "?")), "à venir", "venir", "Ce trait arrive dans une prochaine version du jeu."))
-				continue
-			var label: String = String(traits[axis]["label"])
-			if state.is_open(axis):
-				flow.add_child(_gene_bud(label, "ouvert", "ouvert", "%s\nOn peut le modifier au laboratoire (onglet Modifier)." % String(AXIS_HELP.get(axis, "")), axis))
+				leaves.append({"key": "venir:" + String(t.get("nom", "?")), "label": String(t.get("nom", "?")), "state": "venir", "axis": "", "group": "traits"})
+			elif state.is_open(axis):
+				leaves.append({"key": axis, "label": String(traits[axis]["label"]), "state": "ouvert", "axis": axis, "group": "traits"})
 			elif state.is_found(axis):
 				var f: Dictionary = state.genes["trouves"][axis]
-				flow.add_child(_gene_bud(label, "trouvé sur %s" % String(f.get("nom", "")), "trouve", "%s\nTrouvé le %s." % [String(AXIS_HELP.get(axis, "")), state.date_text(int(f.get("j", 0)))], axis))
+				leaves.append({"key": axis, "label": String(traits[axis]["label"]), "state": "trouve", "axis": axis, "group": "traits",
+					"sub": "Trouvé sur %s, le %s." % [String(f.get("nom", "")), state.date_text(int(f.get("j", 0)))]})
 			else:
-				flow.add_child(_gene_bud(label, "à trouver", "atrouver", "%s\nÉtudie des plantes au laboratoire : une plante qui porte ce trait de façon marquée le révèle." % String(AXIS_HELP.get(axis, "")), axis))
-	for sec: Array in [["Parentés", "parentes", "Croiser deux espèces proches du même genre."], ["Alliances", "alliances", "Ce que le domaine de Line apporte à celui de Carl, et l'inverse."]]:
-		modal_box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
-		var h: HBoxContainer = HBoxContainer.new()
-		h.add_theme_constant_override("separation", 14)
-		var lab: VBoxContainer = VBoxContainer.new()
-		lab.custom_minimum_size = Vector2(240, 0)
-		lab.add_child(UiStyle.caps_label(String(sec[0]), 14, UiStyle.ACCENT))
-		var d: Label = UiStyle.serif_label(String(sec[2]), 13, UiStyle.TEXT_DIM, 400, true)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lab.add_child(d)
-		h.add_child(lab)
-		var flow2: HFlowContainer = HFlowContainer.new()
-		flow2.add_theme_constant_override("h_separation", 8)
-		flow2.add_theme_constant_override("v_separation", 8)
-		flow2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				leaves.append({"key": axis, "label": String(traits[axis]["label"]), "state": "atrouver", "axis": axis, "group": "traits"})
+		var nom: String = String(r["nom"])
+		out.append({"key": nom, "label": nom, "icon": String(r.get("icone", "vigueur")), "color": GENE_COLORS.get(nom, UiStyle.ACCENT), "group": "traits", "leaves": leaves})
+	for sec: Array in [["Parentés", "parentes", "planter"], ["Alliances", "alliances", "reputation"]]:
+		var leaves2: Array = []
 		for n: String in data.get(String(sec[1]), []):
-			flow2.add_child(_gene_bud(n, "à venir", "venir", "Arrive dans une prochaine version du jeu."))
-		h.add_child(flow2)
-		modal_box.add_child(h)
-	modal_box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
-	modal_box.add_child(UiStyle.caps_label("Réussites", 14, UiStyle.ACCENT))
-	var jal: Array = (state.genes.get("jalons", {}) as Dictionary).values()
-	if jal.is_empty():
-		_text("Pas encore de réussite. Étudier une plante, croiser, accomplir une demande : chaque première fois rapporte des points.", 14, UiStyle.TEXT_DIM, true)
-	jal.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["j"]) > int(b["j"]))
-	var list: VBoxContainer = VBoxContainer.new()
-	list.name = "Genes_Reussites"
-	list.add_theme_constant_override("separation", 4)
-	modal_box.add_child(list)
-	for e: Dictionary in jal:
-		var hero: String = String(e.get("heros", ""))
-		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		row.add_child(UiStyle.caps_label(hero, 12, HERO_COLORS.get(hero, UiStyle.ACCENT)))
-		var l: Label = UiStyle.serif_label("%s : %s · +%d" % [String(e.get("texte", "")), String(e.get("detail", "")), int(e.get("points", 0))], 14)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(l)
-		row.add_child(UiStyle.serif_label(state.date_text(int(e.get("j", 0))), 13, UiStyle.TEXT_DIM, 400, true))
-		list.add_child(row)
+			leaves2.append({"key": "%s:%s" % [sec[1], n], "label": n, "state": "venir", "axis": "", "group": String(sec[1])})
+		out.append({"key": String(sec[0]), "label": String(sec[0]), "icon": String(sec[2]), "color": GENE_COLORS[String(sec[0])], "group": String(sec[1]), "leaves": leaves2})
+	return out
+
+
+func _show_genes() -> void:
+	modal_width = minf(1220.0, size.x - 60.0)
+	_open("L'arbre des gènes")
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	modal_box.add_child(row)
+	gene_card = VBoxContainer.new()
+	gene_card.name = "Genes_Fiche"
+	gene_card.custom_minimum_size = Vector2(270, 0)
+	gene_card.add_theme_constant_override("separation", 8)
+	row.add_child(gene_card)
+	gene_view = GeneTreeView.new()
+	gene_view.name = "Genes_Traits"
+	gene_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gene_view.custom_minimum_size = Vector2(0, clampf(size.y - 200.0, 430.0, 640.0))
+	gene_view.setup(_gene_branches(), state.gene_points(), state.trait_price())
+	gene_view.hovered.connect(func(n: Dictionary) -> void:
+		_gene_card(n if not n.is_empty() else gene_view.node_at(gene_view.selected)))
+	gene_view.picked.connect(_gene_card)
+	row.add_child(gene_view)
+	_gene_card({})
 	_fit_modal_later()
+
+
+## La fiche à gauche de l'arbre : le bourgeon survolé ou choisi (et, pour un trait trouvé, le bouton pour l'ouvrir) ;
+## sans bourgeon, ce qu'est l'arbre et la liste des réussites.
+func _gene_card(n: Dictionary) -> void:
+	if gene_card == null:
+		return
+	for c: Node in gene_card.get_children():
+		gene_card.remove_child(c)
+		c.queue_free()
+	var add_text: Callable = func(t: String, px: int, col: Color, it: bool) -> Label:
+		var l: Label = UiStyle.serif_label(t, px, col, 400, it)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		gene_card.add_child(l)
+		return l
+	if n.is_empty():
+		add_text.call("Survole un bourgeon pour le lire ; clique pour le garder ici.", 15, UiStyle.TEXT, true)
+		add_text.call("On ne crée pas un trait, on le trouve : quand le labo étudie une plante qui porte un trait de façon marquée, il s'allume dans l'arbre. Les points viennent des réussites de Line et de Carl.", 13, UiStyle.TEXT_DIM, true)
+		gene_card.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+		gene_card.add_child(UiStyle.caps_label("Réussites", 13, UiStyle.ACCENT))
+		var sc: ScrollContainer = ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		gene_card.add_child(sc)
+		var list: VBoxContainer = VBoxContainer.new()
+		list.name = "Genes_Reussites"
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_theme_constant_override("separation", 6)
+		sc.add_child(list)
+		var jal: Array = (state.genes.get("jalons", {}) as Dictionary).values()
+		jal.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["j"]) > int(b["j"]))
+		if jal.is_empty():
+			var l0: Label = UiStyle.serif_label("Pas encore de réussite. Étudier une plante, croiser, accomplir une demande : chaque première fois rapporte des points.", 13, UiStyle.TEXT_DIM, 400, true)
+			l0.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			list.add_child(l0)
+		for e: Dictionary in jal:
+			var hero: String = String(e.get("heros", ""))
+			var l: Label = UiStyle.serif_label("%s · %s : %s  +%d" % [hero, String(e.get("texte", "")), String(e.get("detail", "")), int(e.get("points", 0))], 13, UiStyle.TEXT, 400, false)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.add_theme_color_override("font_color", Color(HERO_COLORS.get(hero, UiStyle.TEXT)).lerp(UiStyle.TEXT, 0.5))
+			list.add_child(l)
+		return
+	var col: Color = n.get("color", UiStyle.ACCENT)
+	var kind: String = String(n.get("kind", ""))
+	var st: String = String(n.get("state", ""))
+	var t: Label = add_text.call(String(n.get("label", "")), 24, col.lightened(0.2), false)
+	t.name = "Genes_Fiche_Titre"
+	var d: Dictionary = n.get("data", {})
+	match kind:
+		"root":
+			add_text.call("Tout part d'ici. En haut, les Traits : ce qu'on voit sur la plante. À gauche, les Parentés ; à droite, les Alliances.", 14, UiStyle.TEXT, true)
+		"hub":
+			var leaves: Array = d.get("leaves", [])
+			var no: int = leaves.filter(func(l: Dictionary) -> bool: return String(l["state"]) == "ouvert").size()
+			var nf: int = leaves.filter(func(l: Dictionary) -> bool: return String(l["state"]) == "trouve").size()
+			gene_card.add_child(UiStyle.caps_label("%d ouvert%s · %d trouvé%s · %d en tout" % [no, "s" if no > 1 else "", nf, "s" if nf > 1 else "", leaves.size()], 12, col))
+			add_text.call(String(GENE_GROUP_TEXT.get(String(d.get("group", "traits")), "")), 14, UiStyle.TEXT, true)
+		_:
+			var words: Dictionary = {"ouvert": "Ouvert", "trouve": "Trouvé, prêt à ouvrir", "atrouver": "À trouver", "venir": "À venir"}
+			gene_card.add_child(UiStyle.caps_label(String(words.get(st, "")), 12, col if st != "venir" else UiStyle.TEXT_DIM))
+			var axis: String = String(d.get("axis", ""))
+			var group: String = String(d.get("group", "traits"))
+			if axis != "":
+				add_text.call(String(AXIS_HELP.get(axis, "")), 14, UiStyle.TEXT, true)
+			elif group != "traits":
+				add_text.call(String(GENE_GROUP_TEXT.get(group, "")), 14, UiStyle.TEXT, true)
+			match st:
+				"ouvert":
+					add_text.call("On peut le modifier au laboratoire, onglet Modifier.", 13, UiStyle.TEXT_DIM, true)
+				"trouve":
+					add_text.call(String(d.get("sub", "")), 13, UiStyle.TEXT_DIM, true)
+					var ok: bool = state.gene_points() >= state.trait_price()
+					var b: Button = UiStyle.button("Ouvrir · %d points" % state.trait_price(), 16, HORIZONTAL_ALIGNMENT_CENTER)
+					b.name = "Gene_Ouvrir_" + axis
+					b.disabled = not ok
+					b.tooltip_text = "" if ok else "Il faut %d points de gènes." % state.trait_price()
+					b.pressed.connect(func() -> void: _gene_open(axis))
+					if ok:
+						SunHover.attach(b)
+					gene_card.add_child(b)
+					if not ok:
+						add_text.call("Il te faut %d points de gènes (tu en as %d)." % [state.trait_price(), state.gene_points()], 13, UiStyle.URGENT, true)
+				"atrouver":
+					add_text.call("Étudie au laboratoire des plantes de différentes espèces : une plante qui porte ce trait de façon marquée le fait trouver.", 13, UiStyle.TEXT_DIM, true)
+				_:
+					add_text.call("Arrive dans une prochaine version du jeu.", 13, UiStyle.TEXT_DIM, true)
+
+
+## Ouvrir un trait trouvé depuis la fiche : l'arbre s'allume jusqu'à lui.
+func _gene_open(axis: String) -> void:
+	var err: String = state.open_trait(axis)
+	state.save()
+	if err != "":
+		_gene_card(gene_view.node_at(gene_view.node_index(axis)))
+		var l: Label = UiStyle.serif_label(err, 13, UiStyle.URGENT, 400, true)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		gene_card.add_child(l)
+		return
+	gene_view.setup(_gene_branches(), state.gene_points(), state.trait_price())
+	gene_view.selected = gene_view.node_index(axis)
+	gene_view.burst(axis)
+	_gene_card(gene_view.node_at(gene_view.selected))
+	_refresh()
 
 
 # --------------------------------------------- fenêtres ------------------------------------------
@@ -1994,6 +2032,12 @@ func _shot(path: String) -> void:
 			sim_result["date"] = state.date_text(state.day + 42)
 			_fill_side()
 			_render_sim_screen()
+		# DENDRO_ATELIER_GENE=<clé> : choisit ce bourgeon de l'arbre des gènes (sa fiche à gauche).
+		if OS.get_environment("DENDRO_ATELIER_GENE") != "" and gene_view != null:
+			for f: int in 3:
+				await get_tree().process_frame
+			gene_view.selected = gene_view.node_index(OS.get_environment("DENDRO_ATELIER_GENE"))
+			_gene_card(gene_view.node_at(gene_view.selected))
 		# DENDRO_ATELIER_DEFIL=<px> : fait défiler la fenêtre ouverte (capture du bas de l'arbre des gènes).
 		if OS.get_environment("DENDRO_ATELIER_DEFIL") != "":
 			for f: int in 4:

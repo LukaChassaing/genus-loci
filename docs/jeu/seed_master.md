@@ -501,6 +501,19 @@ Ils viennent de **réussites observées**, chacune comptée une seule fois et lu
   - le catalogue des variétés réelles et l'herbier (étape 2 bis) ;
   - les noms réels comme repères (« comme le cerisier pleureur du Japon ») attendent leurs sources.
 
+#### L'arbre des gènes dessiné (2026-12-08)
+
+Le propriétaire voulait un mélange de deux références : un graphe de nœuds reliés dont les chemins s'allument, et un éventail de branches nommées depuis une base, avec une fiche de détail. Il le voulait « très graphique, coloré, très plaisant à manipuler ». La fenêtre de l'arbre est donc devenue une vue dessinée (`godot/scripts/atelier/gene_tree_view.gd`) :
+- **La disposition.** Une **graine** en bas au centre. Les **Traits** s'ouvrent en éventail vers le haut, un rameau par famille, chacune avec sa couleur : Fleurs rose, Fruits rouge, Feuilles vert, Silhouette blé, Écorce cuivre, Rythme ambre, Résistances bleu glacier. Les **Parentés** (violet) partent à gauche, les **Alliances** (turquoise) à droite. Des arcs de repère, comme des cernes, rythment l'éventail.
+- **Les états d'un bourgeon** :
+  - ouvert : halo, fond coloré, chemin doré où **la sève coule** ;
+  - trouvé : anneau qui tourne, halo qui pulse, pastille du prix ;
+  - à trouver : sobre ;
+  - à venir : en pointillé pâle.
+- **La manipulation** : un bourgeon survolé grossit et la lumière remonte sa branche jusqu'à la graine. Un clic le garde dans la **fiche** de gauche (description, état, plante où il a été trouvé, bouton « Ouvrir »). Ouvrir un trait fait **éclore** le bourgeon et allume son chemin.
+- **Sans bourgeon choisi**, la fiche montre la liste des réussites. Les points sont rappelés sous la graine.
+- Reste à faire : la planche peinte en fond. La vue est dessinée en code, sur le fond de la fenêtre.
+
 #### Revue UI/UX du labo (2026-12-08)
 
 Relue avec la joueuse occasionnelle en tête (captures des quatre onglets et de l'arbre). Corrigé :
