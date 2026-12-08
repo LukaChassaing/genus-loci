@@ -820,7 +820,7 @@ func _discover(id: int) -> void:
 		var v: float = float(z.get(k, 0.0))
 		if absf(v) >= seuil:
 			(genes["trouves"] as Dictionary)[k] = {"plante": id, "nom": plant_name(id), "j": day, "valeur": v}
-			(genes["nouvelles"] as Array).append("Trouvaille : %s porte un trait remarquable, « %s » (%s). On peut l'ouvrir dans l'arbre des gènes." % [plant_name(id), String(a["label"]).to_lower(), String(a["plus"] if v > 0.0 else a["moins"])])
+			(genes["nouvelles"] as Array).append("Trouvaille : %s porte un caractère remarquable, « %s » (%s). Ouvre-le dans l'arbre des gènes pour pouvoir le modifier dans l'éditeur de génome." % [plant_name(id), String(a["label"]).to_lower(), String(a["plus"] if v > 0.0 else a["moins"])])
 			_award("premiere_trouvaille", place_hero(String(p["lieu"])), String(a["label"]).to_lower())
 
 

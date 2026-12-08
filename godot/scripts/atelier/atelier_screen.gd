@@ -809,6 +809,9 @@ func _scene_week() -> void:
 # un par geste : Étudier (lire les valeurs génétiques), Croiser (deux parents fleuris), Modifier (une édition ciblée
 # sur un axe), Variétés (ce que le labo a obtenu, et aller les semer).
 
+## Ce que fait chaque onglet du labo (info-bulle) ; « Modifier » est l'éditeur de génome.
+const LAB_TAB_TIPS: Dictionary = {"etudier": "Lire les caractères d'une plante (ce qu'elle transmettra).", "croiser": "Croiser deux plantes de la même espèce qui ont fleuri.",
+	"modifier": "L'éditeur de génome : changer un caractère ouvert dans l'arbre des gènes.", "varietes": "Les variétés obtenues, prêtes à semer."}
 const LAB_TABS: Array = [["etudier", "Étudier", "vigueur"], ["croiser", "Croiser", "fleur"], ["modifier", "Modifier", "temperature"], ["varietes", "Variétés", "semer"]]
 
 ## Une barre de valeur génétique : la moyenne de l'espèce au milieu, la valeur en point plein ; pour un croisement,
@@ -1111,6 +1114,7 @@ func _scene_lab() -> void:
 	for t: Array in LAB_TABS:
 		var b: Button = UiStyle.button(String(t[1]), 15, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Labo_Onglet_" + String(t[0])
+		b.tooltip_text = String(LAB_TAB_TIPS.get(String(t[0]), ""))
 		b.icon = AtelierIcons.texture(String(t[2]))
 		b.add_theme_constant_override("icon_max_width", 20)
 		b.toggle_mode = true
@@ -1304,7 +1308,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	right.add_child(grid)
 	var hidden: int = state.heredity_axes(espece).size() - axes.size()
 	if hidden > 0:
-		grid.tooltip_text = "%d autre%s trait%s de cette espèce se trouve%s et s'ouvre%s dans l'arbre des gènes (bouton « Gènes »)." % [hidden, "s" if hidden > 1 else "", "s" if hidden > 1 else "", "nt" if hidden > 1 else "", "nt" if hidden > 1 else ""]
+		grid.tooltip_text = "Cette espèce a %d autre%s caractère%s modifiable%s ici. Découvre-les en faisant étudier des plantes qui les portent, puis ouvre-les dans l'arbre des gènes (bouton « Gènes »)." % [hidden, "s" if hidden > 1 else "", "s" if hidden > 1 else "", "s" if hidden > 1 else ""]
 	if lab_axis == "":
 		return
 	var ax: Dictionary = axes.filter(func(a: Dictionary) -> bool: return String(a["id"]) == lab_axis)[0]
@@ -1697,7 +1701,7 @@ const GENE_COLORS: Dictionary = {"Fleurs": Color(0.95, 0.55, 0.72), "Fruits": Co
 	"Silhouette": Color(0.88, 0.76, 0.46), "Écorce": Color(0.82, 0.50, 0.32), "Rythme": Color(0.99, 0.78, 0.30), "Résistances": Color(0.50, 0.76, 0.98),
 	"Parentés": Color(0.74, 0.56, 0.96), "Alliances": Color(0.36, 0.84, 0.78)}
 const GENE_GROUP_TEXT: Dictionary = {
-	"traits": "Ce qu'on voit sur la plante. Un trait se trouve sur une plante étudiée qui le porte, puis s'ouvre contre des points de gènes ; ouvert, on le modifie au laboratoire.",
+	"traits": "Les caractères que tu peux modifier dans l'éditeur de génome (onglet Modifier du labo). Tu les découvres en jouant : fais étudier au labo une plante qui porte un caractère de façon marquée, puis ouvre-le ici avec des points de gènes.",
 	"parentes": "Croiser deux espèces proches du même genre.",
 	"alliances": "Ce que le domaine de Line apporte à celui de Carl, et l'inverse.",
 }
@@ -1801,7 +1805,7 @@ func _gene_card_dark(n: Dictionary) -> void:
 		return l
 	if n.is_empty():
 		add_text.call("Survole un bourgeon pour le lire ; clique pour le garder ici.", 15, UiStyle.TEXT, true)
-		add_text.call("Un trait se trouve sur une plante : quand le labo étudie une plante qui le porte de façon marquée, il s'allume dans l'arbre. Les points viennent des réussites de Line et de Carl.", 13, UiStyle.TEXT_DIM, true)
+		add_text.call("Chaque bourgeon est un caractère (couleur des fleurs, port pleureur…) que tu pourras modifier dans l'éditeur de génome, onglet Modifier du labo. Pour en découvrir un, fais étudier en jouant une plante qui le porte de façon marquée : il apparaît ici, et tu l'ouvres avec des points de gènes. Les points se gagnent avec les réussites de Line et de Carl.", 13, UiStyle.TEXT_DIM, true)
 		gene_card.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 		add_caps.call("Réussites", 13, UiStyle.ACCENT)
 		var sc: ScrollContainer = ScrollContainer.new()
@@ -1852,7 +1856,7 @@ func _gene_card_dark(n: Dictionary) -> void:
 				add_text.call(String(GENE_GROUP_TEXT.get(group, "")), 14, UiStyle.TEXT, true)
 			match st:
 				"ouvert":
-					add_text.call("On peut le modifier au laboratoire, onglet Modifier.", 13, UiStyle.TEXT_DIM, true)
+					add_text.call("Tu peux le modifier dans l'éditeur de génome, onglet Modifier du labo.", 13, UiStyle.TEXT_DIM, true)
 				"trouve":
 					add_text.call(String(d.get("sub", "")), 13, UiStyle.TEXT_DIM, true)
 					var ok: bool = state.gene_points() >= state.trait_price()
@@ -1867,7 +1871,7 @@ func _gene_card_dark(n: Dictionary) -> void:
 					if not ok:
 						add_text.call("Il te faut %d points de gènes (tu en as %d)." % [state.trait_price(), state.gene_points()], 13, UiStyle.URGENT, true)
 				"atrouver":
-					add_text.call("Étudie au laboratoire des plantes de différentes espèces : une plante qui porte ce trait de façon marquée le fait trouver.", 13, UiStyle.TEXT_DIM, true)
+					add_text.call("Pas encore découvert. En jouant, fais étudier au labo des plantes de différentes espèces : dès qu'une plante porte ce caractère de façon marquée, il apparaît ici, prêt à être ouvert.", 13, UiStyle.TEXT_DIM, true)
 				_:
 					add_text.call("Arrive dans une prochaine version du jeu.", 13, UiStyle.TEXT_DIM, true)
 
