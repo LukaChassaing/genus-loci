@@ -230,6 +230,14 @@ static func run(host: Node, check: Callable) -> void:
 	await tree_ref.process_frame
 	var gv: GeneTreeView = scr.find_child("Genes_Traits", true, false) as GeneTreeView
 	check.call("atelier: l'arbre des gènes dessiné, ses rameaux, un trait ouvert et un trait à trouver", scr.modal.visible and gv != null and gv.node_index("froid") >= 0 and gv.node_index("secheresse") >= 0 and gv.node_index("rameau:Fleurs") >= 0 and gv.node_index("rameau:Parentés") >= 0 and scr.find_child("Genes_Reussites", true, false) != null)
+	# La fiche a une largeur fixe : l'arbre (sa graine) ne bouge pas, quelle que soit la fiche affichée.
+	var roots_x: Array = []
+	for key: String in ["", "racine", "rameau:Résistances", "pleureur", "froid", "parentes:Groseilliers"]:
+		scr._gene_card(gv.node_at(gv.node_index(key)) if key != "" else {})
+		await tree_ref.process_frame
+		await tree_ref.process_frame
+		roots_x.append(snappedf(gv.get_global_rect().position.x, 0.5))
+	check.call("atelier: arbre des gènes, l'arbre ne bouge pas avec la fiche", roots_x.all(func(x: float) -> bool: return is_equal_approx(x, float(roots_x[0]))), str(roots_x))
 	# Un trait trouvé : sa fiche, le bouton, et l'arbre s'allume jusqu'à lui.
 	var found_k: String = ""
 	for nd: Dictionary in gv.nodes:

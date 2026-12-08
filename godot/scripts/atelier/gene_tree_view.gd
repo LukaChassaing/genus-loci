@@ -32,7 +32,7 @@ var _font: Font
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(760, 520)
+	custom_minimum_size = Vector2(600, 520)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = UiStyle.font(400)
 

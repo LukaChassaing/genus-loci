@@ -1674,6 +1674,8 @@ const GENE_GROUP_TEXT: Dictionary = {
 
 var gene_view: GeneTreeView
 var gene_card: VBoxContainer
+## Largeur fixe de la fiche à gauche de l'arbre des gènes.
+const GENE_CARD_W: float = 280.0
 
 
 ## Les branches de l'arbre pour la vue : les rameaux des Traits (data/atelier/arbre_genes.json, états de la partie),
@@ -1714,15 +1716,18 @@ func _show_genes() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	modal_box.add_child(row)
+	# Largeurs fixes : la fiche ne s'élargit jamais avec son texte (tout y passe à la ligne), l'arbre garde sa place.
 	gene_card = VBoxContainer.new()
 	gene_card.name = "Genes_Fiche"
-	gene_card.custom_minimum_size = Vector2(270, 0)
+	gene_card.custom_minimum_size = Vector2(GENE_CARD_W, 0)
+	gene_card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	gene_card.clip_contents = true
 	gene_card.add_theme_constant_override("separation", 8)
 	row.add_child(gene_card)
 	gene_view = GeneTreeView.new()
 	gene_view.name = "Genes_Traits"
 	gene_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gene_view.custom_minimum_size = Vector2(0, clampf(size.y - 200.0, 430.0, 640.0))
+	gene_view.custom_minimum_size = Vector2(modal_width - GENE_CARD_W - 40.0, clampf(size.y - 200.0, 430.0, 640.0))
 	gene_view.setup(_gene_branches(), state.gene_points(), state.trait_price())
 	gene_view.hovered.connect(func(n: Dictionary) -> void:
 		_gene_card(n if not n.is_empty() else gene_view.node_at(gene_view.selected)))
@@ -1740,6 +1745,11 @@ func _gene_card(n: Dictionary) -> void:
 	for c: Node in gene_card.get_children():
 		gene_card.remove_child(c)
 		c.queue_free()
+	var add_caps: Callable = func(t: String, px: int, col: Color) -> void:
+		var c: Label = UiStyle.caps_label(t, px, col)
+		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c.custom_minimum_size.x = 0
+		gene_card.add_child(c)
 	var add_text: Callable = func(t: String, px: int, col: Color, it: bool) -> Label:
 		var l: Label = UiStyle.serif_label(t, px, col, 400, it)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1749,7 +1759,7 @@ func _gene_card(n: Dictionary) -> void:
 		add_text.call("Survole un bourgeon pour le lire ; clique pour le garder ici.", 15, UiStyle.TEXT, true)
 		add_text.call("On ne crée pas un trait, on le trouve : quand le labo étudie une plante qui porte un trait de façon marquée, il s'allume dans l'arbre. Les points viennent des réussites de Line et de Carl.", 13, UiStyle.TEXT_DIM, true)
 		gene_card.add_child(UiStyle.rule(UiStyle.LINE_DIM))
-		gene_card.add_child(UiStyle.caps_label("Réussites", 13, UiStyle.ACCENT))
+		add_caps.call("Réussites", 13, UiStyle.ACCENT)
 		var sc: ScrollContainer = ScrollContainer.new()
 		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1785,11 +1795,11 @@ func _gene_card(n: Dictionary) -> void:
 			var leaves: Array = d.get("leaves", [])
 			var no: int = leaves.filter(func(l: Dictionary) -> bool: return String(l["state"]) == "ouvert").size()
 			var nf: int = leaves.filter(func(l: Dictionary) -> bool: return String(l["state"]) == "trouve").size()
-			gene_card.add_child(UiStyle.caps_label("%d ouvert%s · %d trouvé%s · %d en tout" % [no, "s" if no > 1 else "", nf, "s" if nf > 1 else "", leaves.size()], 12, col))
+			add_caps.call("%d ouvert%s · %d trouvé%s · %d en tout" % [no, "s" if no > 1 else "", nf, "s" if nf > 1 else "", leaves.size()], 12, col)
 			add_text.call(String(GENE_GROUP_TEXT.get(String(d.get("group", "traits")), "")), 14, UiStyle.TEXT, true)
 		_:
 			var words: Dictionary = {"ouvert": "Ouvert", "trouve": "Trouvé, prêt à ouvrir", "atrouver": "À trouver", "venir": "À venir"}
-			gene_card.add_child(UiStyle.caps_label(String(words.get(st, "")), 12, col if st != "venir" else UiStyle.TEXT_DIM))
+			add_caps.call(String(words.get(st, "")), 12, col if st != "venir" else UiStyle.TEXT_DIM)
 			var axis: String = String(d.get("axis", ""))
 			var group: String = String(d.get("group", "traits"))
 			if axis != "":
