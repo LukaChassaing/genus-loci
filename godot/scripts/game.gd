@@ -8,7 +8,7 @@ const TITLE_SCENE: String = "res://title.tscn"
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const UI_SCALES: Array[float] = [0.85, 1.0, 1.15, 1.3]
 const AUTOMATION_VARS: Array[String] = ["DENDRO_SHOT", "DENDRO_SELFTEST", "DENDRO_BENCH", "DENDRO_YEARS", "DENDRO_SAVE", "DENDRO_LOAD"]
-const SHELL_SCREENS: Array[String] = ["title", "setup", "plate0", "plate1", "options", "load", "load_confirm"]
+const SHELL_SCREENS: Array[String] = ["title", "story", "curios", "setup", "plate0", "plate1", "options", "load", "load_confirm"]
 
 ## Émis quand un réglage change (panneau Options) : le Hud suit le mode Expert.
 signal settings_changed

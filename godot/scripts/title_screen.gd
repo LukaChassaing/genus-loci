@@ -8,16 +8,21 @@ extends Control
 ## Debug hook: DENDRO_SCREEN=title|setup|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
+## Le menu principal : le mode Récit (la campagne de l'atelier), le mode Curiosités (ce qui se joue à part),
+## les options. Moins d'entrées, moins de distraction (décision du propriétaire, 2026-12-09).
 const MENU_ENTRIES: Array = [
-	["Atelier", "atelier", true],
-	["Concours", "concours", true],
 	["Récit", "recit", true],
-	["Arboretum", "arboretum", true],
-	["Charger", "charger", true],
-	["Planches", "planches", true],
-	["Laboratoire", "laboratoire", false],
+	["Curiosités", "curiosites", true],
 	["Options", "options", true],
 	["Quitter", "quitter", true],
+]
+## Le mode Curiosités : les éléments de jeu indépendants du récit. [libellé, id, phrase]
+const CURIO_ENTRIES: Array = [
+	["Arboretum", "arboretum", "Choisir une espèce et un sol, et la regarder pousser des années."],
+	["Charger un arbre", "charger", "Reprendre un arbre sauvegardé de l'arboretum."],
+	["Le concours d'essai", "concours", "Une édition d'été seule : trois épreuves, un jury, Haute-Culture."],
+	["La Mémoire du bois", "memoire", "Le premier récit : un chêne couché par la tempête, et l'année de son semis."],
+	["Planches", "planches", "Les planches des espèces."],
 ]
 
 var backdrop: PaintedBackdrop
@@ -204,11 +209,15 @@ func show_menu() -> void:
 
 func _on_menu(which: String) -> void:
 	match which:
+		"recit":
+			show_story()
+		"curiosites":
+			show_curios()
 		"atelier":
 			Game.go_atelier()
 		"concours":
 			Game.go_contest()
-		"recit":
+		"memoire":
 			show_recit()
 		"arboretum":
 			show_setup()
@@ -220,6 +229,80 @@ func _on_menu(which: String) -> void:
 			show_options()
 		"quitter":
 			Game.quit_game()
+
+
+## Le mode Récit : la campagne de l'atelier (Bloomery). Reprendre la partie, ou en commencer une nouvelle
+## (un second clic confirme l'effacement de la partie en cours).
+func show_story() -> void:
+	_clear_column()
+	_set_plates(false)
+	page = "story"
+	var v: VBoxContainer = VBoxContainer.new()
+	v.name = "Page_Recit"
+	v.add_theme_constant_override("separation", 12)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col_content.add_child(v)
+	v.add_child(UiStyle.caps_label("Le mode Récit", 13))
+	v.add_child(UiStyle.rule())
+	var intro: Label = UiStyle.serif_label("Line et Carl, l'Atelier des serres de Clairsève, trois laboratoires et trois ans de concours pour battre Haute-Culture.", 16, UiStyle.TEXT_DIM, 400, true)
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(intro)
+	var has: bool = FileAccess.file_exists(AtelierState.SAVE_PATH)
+	if has:
+		var r: Button = UiStyle.button("Reprendre", 20)
+		r.name = "Recit_reprendre"
+		r.custom_minimum_size = Vector2(0, 46)
+		r.pressed.connect(func() -> void: Game.go_atelier())
+		v.add_child(r)
+		menu_buttons.append(r)
+	var c: Button = UiStyle.button("Nouvelle partie", 20)
+	c.name = "Recit_nouvelle"
+	c.custom_minimum_size = Vector2(0, 46)
+	c.pressed.connect(func() -> void:
+		if has and not c.has_meta("confirm"):
+			c.set_meta("confirm", true)
+			c.text = "Effacer la partie en cours ? Cliquer encore"
+			return
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(AtelierState.SAVE_PATH))
+		Game.atelier = null
+		Game.go_atelier())
+	v.add_child(c)
+	menu_buttons.append(c)
+	var back: Button = UiStyle.button("Retour", 18)
+	back.pressed.connect(show_menu)
+	v.add_child(back)
+	UiStyle.focus_later(menu_buttons[0])
+
+
+## Le mode Curiosités : ce qui se joue à part du récit, une phrase sous chaque entrée.
+func show_curios() -> void:
+	_clear_column()
+	_set_plates(false)
+	backdrop_setup.visible = false
+	backdrop.visible = true
+	page = "curiosites"
+	var v: VBoxContainer = VBoxContainer.new()
+	v.name = "Page_Curiosites"
+	v.add_theme_constant_override("separation", 8)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col_content.add_child(v)
+	v.add_child(UiStyle.caps_label("Le mode Curiosités", 13))
+	v.add_child(UiStyle.rule())
+	for e: Array in CURIO_ENTRIES:
+		var b: Button = UiStyle.button(e[0], 19)
+		b.name = "Curio_" + String(e[1])
+		b.custom_minimum_size = Vector2(0, 42)
+		b.pressed.connect(_on_menu.bind(String(e[1])))
+		SunHover.attach(b)
+		v.add_child(b)
+		menu_buttons.append(b)
+		var l: Label = UiStyle.serif_label(String(e[2]), 14, UiStyle.TEXT_DIM, 400, true)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	var back: Button = UiStyle.button("Retour", 18)
+	back.pressed.connect(show_menu)
+	v.add_child(back)
+	UiStyle.focus_later(menu_buttons[0])
 
 
 ## « Récit » : la Mémoire du bois. Reprendre la partie en cours, ou en commencer une (la précédente est effacée).
@@ -259,7 +342,7 @@ func show_recit() -> void:
 	v.add_child(c)
 	menu_buttons.append(c)
 	var back: Button = UiStyle.button("Retour", 18)
-	back.pressed.connect(show_menu)
+	back.pressed.connect(show_curios)
 	v.add_child(back)
 	UiStyle.focus_later(menu_buttons[0])
 
@@ -274,7 +357,7 @@ func show_setup() -> void:
 	setup = ArboretumSetup.new()
 	setup.launched.connect(func(sp: int, soil: int, seed_value: int, years: int) -> void:
 		Game.start_simulation(sp, soil, seed_value, years))
-	setup.back_requested.connect(show_menu)
+	setup.back_requested.connect(show_curios)
 	setup.species_changed.connect(_update_species_info)
 	_col_content.add_child(setup)
 	_update_species_info(setup.species)
@@ -337,7 +420,7 @@ func show_load() -> void:
 	_title_block.visible = true
 	saves = SaveBrowser.new("load")
 	saves.load_requested.connect(func(path: String) -> void: Game.load_save(path))
-	saves.closed.connect(show_menu)
+	saves.closed.connect(show_curios)
 	_col_content.add_child(saves)
 
 
@@ -359,7 +442,7 @@ func show_plates(index: int) -> void:
 	_title_block.visible = false
 	if plates == null:
 		plates = PlateView.new()
-		plates.closed.connect(show_menu)
+		plates.closed.connect(show_curios)
 		add_child(plates)
 	plates.set_species(index)
 	_set_plates(true)
@@ -374,7 +457,10 @@ func _set_plates(on: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
-		if page != "menu":
+		if page in ["setup", "load", "plates", "recit"]:
+			show_curios()
+			get_viewport().set_input_as_handled()
+		elif page != "menu":
 			show_menu()
 			get_viewport().set_input_as_handled()
 
@@ -391,6 +477,10 @@ func _run_screen_hook(scr: String) -> void:
 			var kv: String = OS.get_environment("DENDRO_MENU_HOVER_K")
 			(hb.get_node("SunHover") as SunHover).set_lit(float(kv) if kv != "" else 1.0)
 	match scr:
+		"story":
+			show_story()
+		"curios":
+			show_curios()
 		"setup":
 			show_setup()
 		"options":
