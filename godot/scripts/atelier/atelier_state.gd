@@ -58,6 +58,10 @@ var voie_choisie: bool = false
 var labo_debut: int = 0
 ## Modifications du génome faites, par semaine (numéro de semaine en texte -> nombre).
 var modifs: Dictionary = {}
+## La cagette du Marché : espèce -> fruits mûrs récoltés, pas encore vendus ni livrés.
+var cagette: Dictionary = {}
+## Les ventes au Marché : [{j, espece, n, credits}].
+var ventes: Array = []
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
 var sims: Dictionary = {}
 
@@ -412,9 +416,9 @@ func act(id: int, action: String) -> String:
 		var ripe: int = int((m["mesures"] as Dictionary).get("murs", 0))
 		if ripe <= 0:
 			return "Rien de mûr à récolter."
-		credits += ripe * int(cfg.get("prix_fruit_mur", 1))
+		_to_cagette(String(p["espece"]), ripe)  # les fruits vont dans la cagette, on les vend au Marché
 		stock[String(p["espece"])] = int(stock.get(String(p["espece"]), 0)) + 1  # Line garde des graines
-		journal.append("%s : récolte de %d fruits mûrs (%s)." % [date_text(), ripe, ContestEdition.common_name(String(p["espece"]))])
+		journal.append("%s : récolte de %d %s, dans la cagette du Marché." % [date_text(), ripe, market_plural(String(p["espece"]))])
 	(p["actions"] as Array).append({"j": day, "a": action, "v": value})
 	_apply(sim, action, value)
 	used[hero] = int(used.get(hero, 0)) + cost(action)
@@ -527,10 +531,13 @@ func _change_text(id: int, a: Dictionary, b: Dictionary) -> String:
 	return ""
 
 
-## Demandes : [{…, etat: "en cours" | "accomplie" | "manquée"}] au jour courant.
-func requests() -> Array:
+## Demandes : [{…, etat: "en cours" | "accomplie" | "manquée"}] au jour courant. `ou` : « mairie » (les demandes des
+## habitants) ou « marche » (les demandes des marchands, `ou` dans les données).
+func requests(ou: String = "mairie") -> Array:
 	var out: Array = []
 	for r: Dictionary in cfg.get("demandes", []):
+		if String(r.get("ou", "mairie")) != ou:
+			continue
 		var e: Dictionary = r.duplicate()
 		var id: String = String(r["id"])
 		if done.has(id):
@@ -544,6 +551,8 @@ func requests() -> Array:
 
 
 func _request_deadline(r: Dictionary) -> int:
+	if not r.has("avant"):
+		return 1 << 30  # sans date limite
 	var d: int = int(r["avant"]) - int(cfg.get("jour_depart", 0))
 	return d if d >= 0 else d + DAYS_PER_YEAR
 
@@ -554,6 +563,8 @@ func _check_requests() -> Array:
 		var id: String = String(r["id"])
 		if done.has(id) or day > _request_deadline(r) + int(cfg.get("jours_semaine", 7)):
 			continue
+		if r.has("livrer"):
+			continue  # une demande de marchand se livre depuis la cagette (deliver)
 		var zones: Array = r.get("lieux", [r.get("lieu", "")])
 		for p: Dictionary in live_plants().filter(func(q: Dictionary) -> bool: return String(q["lieu"]) in zones):
 			if r.has("espece") and String(p["espece"]) != String(r["espece"]):
@@ -831,8 +842,11 @@ func _goal_count(g: Dictionary) -> int:
 			var id: String = String(g.get("id", ""))
 			return (genes.get("jalons", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k == id or k.begins_with(id + ":")).size()
 		"demandes":
-			var ids: Array = (cfg.get("demandes", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
+			var ou: String = String(g.get("ou", ""))
+			var ids: Array = (cfg.get("demandes", []) as Array).filter(func(r: Dictionary) -> bool: return ou == "" or String(r.get("ou", "mairie")) == ou).map(func(r: Dictionary) -> String: return String(r["id"]))
 			return done.keys().filter(func(k: String) -> bool: return k in ids).size()
+		"ventes":
+			return market_earnings_since(labo_debut)
 		"semis":
 			return plants.filter(func(p: Dictionary) -> bool: return String(variety(String(p.get("variete", ""))).get("origine", "")) == origine).size()
 		"trait_marque":
@@ -1131,10 +1145,157 @@ func copy_for_view(id: int) -> TreeSim:
 	return null if sim == null else sim.fork_weather(weather)
 
 
+# ------------------------------------------------ marché -----------------------------------------
+# Le Marché de Clairsève (partie.json, « marche ») : récolter remplit la cagette ; au Marché, on vend (prix par espèce,
+# plus cher hors de la pleine saison) ou on livre les demandes des marchands. Réglages de jeu, pas des faits.
+
+func market() -> Dictionary:
+	return cfg.get("marche", {})
+
+
+func _market_entry(espece: String) -> Dictionary:
+	var m: Dictionary = market()
+	return (m.get("prix", {}) as Dictionary).get(species_of(espece), m.get("prix_defaut", {"prix": 1, "par": 1}))
+
+
+## Le nom au pluriel d'une espèce au Marché (« tomates »).
+func market_plural(espece: String) -> String:
+	return String(_market_entry(espece).get("pluriel", ContestEdition.common_name(species_of(espece)).to_lower()))
+
+
+func _to_cagette(espece: String, n: int) -> void:
+	var k: String = species_of(espece)
+	cagette[k] = int(cagette.get(k, 0)) + n
+
+
+## Ce qu'il y a dans la cagette : [espèce] (triées), celles qui en ont au moins un.
+func cagette_species() -> Array:
+	var out: Array = cagette.keys().filter(func(k: String) -> bool: return int(cagette[k]) > 0)
+	out.sort()
+	return out
+
+
+## Le prix d'une espèce au jour `g` (aujourd'hui par défaut) : {prix (crédits par lot), par (pièces par lot), saison
+## (« pleine », « hors », ou "" sans fenêtre), debut, fin (jours de l'année de la pleine saison)}.
+func market_price(espece: String, g: int = -1) -> Dictionary:
+	var e: Dictionary = _market_entry(espece)
+	var base: int = int(e.get("prix", 1))
+	var out: Dictionary = {"prix": base, "par": maxi(1, int(e.get("par", 1))), "saison": ""}
+	var ps: Array = e.get("pleine_saison", [])
+	if ps.size() == 2:
+		var d: int = doy_of(day if g < 0 else g)
+		var a: int = int(ps[0])
+		var b: int = int(ps[1])
+		var full: bool = (d >= a and d <= b) if a <= b else (d >= a or d <= b)
+		out["saison"] = "pleine" if full else "hors"
+		out["debut"] = a
+		out["fin"] = b
+		if not full:
+			out["prix"] = roundi(float(base) * float(market().get("bonus_hors_saison", 2.0)))
+	return out
+
+
+## Ce que rapporte la vente de `n` pièces (toute la cagette de l'espèce si n < 0) : {lots, pieces, credits}.
+func sale_quote(espece: String, n: int = -1) -> Dictionary:
+	var have: int = int(cagette.get(species_of(espece), 0))
+	n = have if n < 0 else mini(n, have)
+	var pr: Dictionary = market_price(espece)
+	var lots: int = n / int(pr["par"])
+	return {"lots": lots, "pieces": lots * int(pr["par"]), "credits": lots * int(pr["prix"])}
+
+
+## Vendre au Marché `n` pièces d'une espèce de la cagette (toutes si n < 0), par lots entiers. Renvoie "" ou la raison.
+func sell(espece: String, n: int = -1) -> String:
+	var k: String = species_of(espece)
+	if int(cagette.get(k, 0)) <= 0:
+		return "Il n'y a pas de %s dans la cagette." % market_plural(k)
+	var q: Dictionary = sale_quote(k, n)
+	if int(q["lots"]) <= 0:
+		return "Il faut %d %s pour un lot." % [int(market_price(k)["par"]), market_plural(k)]
+	cagette[k] = int(cagette[k]) - int(q["pieces"])
+	credits += int(q["credits"])
+	ventes.append({"j": day, "espece": k, "n": int(q["pieces"]), "credits": int(q["credits"])})
+	journal.append("%s : vente au Marché de %d %s, %d crédits." % [date_text(), int(q["pieces"]), market_plural(k), int(q["credits"])])
+	return ""
+
+
+## Les crédits gagnés en vendant au Marché depuis le jour `g`.
+func market_earnings_since(g: int) -> int:
+	var n: int = 0
+	for v: Dictionary in ventes:
+		if int(v.get("j", 0)) >= g:
+			n += int(v.get("credits", 0))
+	return n
+
+
+func _request(id: String) -> Dictionary:
+	for r: Dictionary in cfg.get("demandes", []):
+		if String(r["id"]) == id:
+			return r
+	return {}
+
+
+## Ce qu'une demande de marchand prendrait dans la cagette : {espèce: nombre}, ou {} s'il n'y a pas assez.
+func delivery_take(r: Dictionary) -> Dictionary:
+	var liv: Dictionary = r.get("livrer", {})
+	var n: int = int(liv.get("n", 1))
+	if liv.has("espece"):
+		var k: String = String(liv["espece"])
+		return {k: n} if int(cagette.get(k, 0)) >= n else {}
+	var want: int = int(liv.get("especes", 1))
+	var ok: Array = cagette_species().filter(func(k: String) -> bool: return int(cagette[k]) >= n)
+	if ok.size() < want:
+		return {}
+	ok.sort_custom(func(a: String, b: String) -> bool: return int(cagette[a]) > int(cagette[b]) or (int(cagette[a]) == int(cagette[b]) and a < b))
+	var out: Dictionary = {}
+	for k: String in ok.slice(0, want):
+		out[k] = n
+	return out
+
+
+## Où en est la cagette pour une demande de marchand, en une ligne (« dans la cagette : 8 / 20 tomates »).
+func delivery_progress(r: Dictionary) -> String:
+	var liv: Dictionary = r.get("livrer", {})
+	var n: int = int(liv.get("n", 1))
+	if liv.has("espece"):
+		return "dans la cagette : %d / %d %s" % [mini(int(cagette.get(String(liv["espece"]), 0)), n), n, market_plural(String(liv["espece"]))]
+	var want: int = int(liv.get("especes", 1))
+	var have: int = cagette_species().filter(func(k: String) -> bool: return int(cagette[k]) >= n).size()
+	return "dans la cagette : %d / %d légumes avec au moins %d pièces" % [mini(have, want), want, n]
+
+
+## Livrer une demande de marchand depuis la cagette. Renvoie "" ou la raison du refus.
+func deliver(id: String) -> String:
+	var r: Dictionary = _request(id)
+	if r.is_empty() or not r.has("livrer"):
+		return "Demande introuvable."
+	if done.has(id):
+		return "Demande déjà livrée."
+	if day > _request_deadline(r):
+		return "Trop tard : la date est passée."
+	var take: Dictionary = delivery_take(r)
+	if take.is_empty():
+		return "Pas assez dans la cagette (%s)." % delivery_progress(r)
+	for k: String in take.keys():
+		cagette[k] = int(cagette[k]) - int(take[k])
+	done[id] = day
+	var rew: Dictionary = r.get("recompense", {})
+	credits += int(rew.get("credits", 0))
+	reputation += int(rew.get("reputation", 0))
+	journal.append("%s : demande livrée au Marché : %s (+%d crédits)" % [date_text(), String(r["texte"]), int(rew.get("credits", 0))])
+	_award("demande", String(r.get("heros", "Line")), String(r["texte"]), id)
+	for m: String in _take_gene_news():
+		journal.append(m)
+	return ""
+
+
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs}
+	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs}
+	d["cagette"] = cagette
+	d["ventes"] = ventes
+	return d
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -1166,6 +1327,14 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	# Une partie d'avant le choix B, déjà au-delà du premier labo, garde la Coopérative.
 	s.voie_choisie = bool(d.get("voie_choisie", s.labo >= 1))
 	s.labo_debut = int(d.get("labo_debut", 0))
+	# Parties d'avant le Marché : la cagette est vide, aucune vente (JSON relit les nombres en flottants).
+	var cg: Variant = d.get("cagette", {})
+	if cg is Dictionary:
+		for k: String in (cg as Dictionary).keys():
+			s.cagette[k] = int(cg[k])
+	var vt: Variant = d.get("ventes", [])
+	if vt is Array:
+		s.ventes = vt
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]
