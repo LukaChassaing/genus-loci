@@ -27,6 +27,8 @@ MODES = {
     "majeur": [0, 2, 4, 5, 7, 9, 11],
     "dorien": [0, 2, 3, 5, 7, 9, 10],
     "lydien": [0, 2, 4, 6, 7, 9, 11],
+    "eolien": [0, 2, 3, 5, 7, 8, 10],
+    "mixolydien": [0, 2, 4, 5, 7, 9, 10],
 }
 RANGES = {"PIANO": (67, 86), "FLUTE": (72, 91), "OBOE": (65, 84), "CLARINET": (58, 79), "CELLO_SOLO": (50, 67),
           "MARIMBA": (65, 86), "VIOLINS": (67, 86), "GLOCK": (79, 96)}
@@ -78,6 +80,62 @@ PIECES = {
                    B=["6", "3", "4", "1", "2_7", "5", "1", "5"],
                    lead={"A": "PIANO", "B": "PIANO", "A2": "PIANO"},
                    pad=["CELLOS"], arp="PIANO", bass=None, sparkle=None),
+    # La carte de Clairsève : la majeur, la promenade ; hautbois, flûte, clarinette, harpe, éclats de glockenspiel.
+    "carte": dict(tonic=57, mode="majeur", bpm=88, seed=8,
+                  A=["1", "4", "1", "5", "6", "4", [("2_7", 2), ("5", 2)], "1"],
+                  B=["4", "5", "3", "6", "4", "1", "2_7", "5"],
+                  lead={"A": "OBOE", "B": "FLUTE", "A2": "CLARINET"},
+                  pad=["VIOLINS", "CELLOS"], arp="HARP", bass="BASS", sparkle="GLOCK"),
+    # Le Marché : sol majeur, animé ; clarinette et hautbois, marimba, basse marchante.
+    "marche": dict(tonic=55, mode="majeur", bpm=98, seed=9,
+                   A=["1", "5", "1", "4", "1", "5", "4", "1"],
+                   B=["4", "1", "5", "1", "4", "1", "2_7", "5"],
+                   lead={"A": "CLARINET", "B": "OBOE", "A2": "FLUTE"},
+                   pad=["VIOLAS", "CELLOS"], arp="MARIMBA", bass="BASS", sparkle=None),
+    # Le Parc des Vieux Arbres : mi éolien, grave et lent ; violoncelles, clarinette, harpe lente.
+    "parc": dict(tonic=52, mode="eolien", bpm=60, seed=10,
+                 A=["1", "6", "3", "7", "1", "6", "4", "5"],
+                 B=["6", "3", "7", "1", "6", "4", "7", "5"],
+                 lead={"A": "CELLO_SOLO", "B": "CLARINET", "A2": "CELLO_SOLO"},
+                 lead_range={"CELLO_SOLO": (57, 74)},
+                 pad=["VIOLAS", "CELLOS"], arp="HARP", arp_slow=True, bass="BASS", sparkle=None),
+    # L'Arène des Prés : ré majeur, la fête ; flûte et violons, marimba, glockenspiel.
+    "arene_pres": dict(tonic=50, mode="majeur", bpm=104, seed=11,
+                       A=["1", "4", "5", "1", "6", "4", "5", "1"],
+                       B=["4", "5", "6", "3", "4", "1", "2_7", "5"],
+                       lead={"A": "FLUTE", "B": "VIOLINS", "A2": "FLUTE"},
+                       pad=["VIOLAS", "CELLOS"], arp="MARIMBA", bass="BASS", sparkle="GLOCK"),
+    # L'Arène de Sablerive : la mixolydien, chaleur du Sud ; hautbois, clarinette, harpe et marimba.
+    "arene_sablerive": dict(tonic=57, mode="mixolydien", bpm=92, seed=12,
+                            A=["1", "7", "4", "1", "1", "7", "4", "5"],
+                            B=["4", "7", "1", "5", "4", "7", "4", "1"],
+                            lead={"A": "OBOE", "B": "CLARINET", "A2": "OBOE"},
+                            pad=["VIOLAS", "CELLOS"], arp="HARP", arp_b="MARIMBA", bass="BASS", sparkle=None),
+    # L'Arène de Montcimes : mi éolien, l'air froid ; flûte et violons, harpe lente, glockenspiel.
+    "arene_montcimes": dict(tonic=52, mode="eolien", bpm=64, seed=13,
+                            A=["1", "3", "7", "4", "1", "3", "6", "5"],
+                            B=["6", "7", "1", "3", "6", "7", "4", "5"],
+                            lead={"A": "FLUTE", "B": "VIOLINS", "A2": "FLUTE"},
+                            pad=["VIOLINS", "CELLOS"], arp="HARP", arp_slow=True, bass="CELLOS", sparkle="GLOCK"),
+    # Le labo de la Coopérative : si bémol majeur, l'atelier qui tourne ; marimba, clarinette, piano.
+    "labo_cooperative": dict(tonic=58, mode="majeur", bpm=86, seed=14,
+                             A=["1", "4", "2_7", "5", "1", "6", "4", "5"],
+                             B=["6", "4", "1", "5", "6", "4", "2_7", "5"],
+                             lead={"A": "MARIMBA", "B": "CLARINET", "A2": "PIANO"},
+                             pad=["VIOLAS", "CELLOS"], arp="HARP", bass="BASS", sparkle=None),
+    # Le labo du Conservatoire : sol dorien, les variétés anciennes ; violoncelles, hautbois, harpe lente.
+    "labo_conservatoire": dict(tonic=55, mode="dorien", bpm=66, seed=15,
+                               A=["1", "4", "1", "7", "3", "4", "1", "7"],
+                               B=["3", "7", "4", "1", "3", "4", "7", "1"],
+                               lead={"A": "CELLO_SOLO", "B": "OBOE", "A2": "CELLO_SOLO"},
+                               lead_range={"CELLO_SOLO": (57, 74)},
+                               pad=["VIOLAS", "CELLOS"], arp="HARP", arp_slow=True, bass="BASS", sparkle=None),
+    # Le Jardin des Hespérides : ré lydien, l'émerveillement ; violons, flûte, piano, glockenspiel.
+    "labo_hesperides": dict(tonic=50, mode="lydien", bpm=72, seed=16,
+                            A=["1", "2", "1", "5", "6", "2", "3", "5"],
+                            B=["6", "2", "5", "1", "6", "2", "3", "5"],
+                            lead={"A": "VIOLINS", "B": "FLUTE", "A2": "PIANO"},
+                            pad=["VIOLAS", "CELLOS"], arp="HARP", bass="BASS", sparkle="GLOCK"),
 }
 
 RHYTHMS = [[2, 2], [3, 1], [1, 1, 2], [2, 1, 1], [4], [1.5, 0.5, 2], [2, 1.5, 0.5]]

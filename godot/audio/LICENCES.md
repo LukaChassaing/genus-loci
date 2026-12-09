@@ -1,7 +1,7 @@
 # Sons embarqués : origines et licences
 
 `musique/menu.ogg` et les ambiances des planches (`musique/atelier.ogg`, `line.ogg`, `carl.ogg`, `laboratoire.ogg`,
-`grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg`) sont des œuvres du projet : partitions écrites dans `outils/compose_menu.py` et
+`grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg`, `carte.ogg`, `marche.ogg`, `parc.ogg`, `arene_*.ogg`, `labo_*.ogg`) et les petits motifs `bruitages/{carte_tiree,medaille,deuxieme,objectif,trait,labo,semaine}.ogg` (`outils/compose_jingles.py`) sont des œuvres du projet : partitions écrites dans `outils/compose_menu.py` et
 `outils/compose_ambiances.py`, jouées par un échantillonneur du projet. Les sons d'instruments viennent de deux banques libres, téléchargées le 2026-12-07
 (licence vérifiée dans le fichier de licence de chaque dépôt). Elles ne sont pas dans le dépôt, seul le rendu l'est.
 
@@ -22,5 +22,5 @@ une diffusion). La CC0 n'exige rien ; on cite VSCO par correction.
 
 ## Bruitages
 
-`bruitages/page_*.ogg` et `bruitages/plume_*.ogg` sont synthétisés par le projet à partir de bruit (`outils/synth_page.py`, `outils/synth_plume.py`), sans aucun
+`bruitages/page_*.ogg`, `bruitages/plume_*.ogg` et les bruitages des gestes (`eventail`, `carte`, `arroser`, `tailler`, `semer`, `recolter`, `pailler`, `arracher`, `tampon`, `pieces`, `clic` ; `outils/synth_bruitages.py`) sont synthétisés par le projet à partir de bruit et de sinusoïdes amorties (`outils/synth_page.py`, `outils/synth_plume.py`, `outils/synth_bruitages.py`), sans aucun
 enregistrement extérieur : œuvre du projet, aucune mention requise.

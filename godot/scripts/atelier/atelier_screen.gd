@@ -426,8 +426,23 @@ func _domain(d: String) -> Dictionary:
 ## La musique d'ambiance de chaque planche (audio/outils/compose_ambiances.py) ; le carnet sert aux demandes, au
 ## journal et au bilan.
 const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
-	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier", "arene": "atelier",
-	"parc": "carl"}
+	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "carte",
+	"parc": "parc", "marche": "marche"}
+## L'ambiance de chaque arène, par édition.
+const ARENA_MUSIC: Dictionary = {"ete": "arene_pres", "automne": "arene_sablerive", "hiver": "arene_montcimes"}
+## Le son de chaque geste sur une plante.
+const ACT_SFX: Dictionary = {"arroser": "arroser", "pailler": "pailler", "recolter": "recolter", "tailler": "tailler",
+	"equilibrer": "tailler", "arracher": "arracher"}
+
+
+## L'ambiance d'une planche : celle de l'arène ouverte, celle du labo atteint (une par labo et par voie), ou celle du lieu.
+func _ambiance(to: String) -> String:
+	if to == "arene":
+		return String(ARENA_MUSIC.get(arena_ed, "atelier"))
+	if to == "laboratoire":
+		var art: String = state.lab_art().get_file()
+		return art if art.begins_with("labo_") else "laboratoire"
+	return String(AMBIANCES.get(to, "atelier"))
 
 
 ## Le son d'un passage de planche : une page qui se tourne (variante tirée au hasard), et le fondu
@@ -435,7 +450,7 @@ const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "ca
 func _plate_sound(from: String, to: String) -> void:
 	if from != to and from != "":
 		Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
-	Music.play_on(self, "res://audio/musique/%s.ogg" % String(AMBIANCES.get(to, "atelier")), 2.5, Music.AMBIANCE_DB)
+	Music.play_on(self, "res://audio/musique/%s.ogg" % _ambiance(to), 2.5, Music.AMBIANCE_DB)
 
 
 func go(where: String) -> void:
@@ -1370,6 +1385,7 @@ func _play_lab_scene(i: int) -> void:
 	_scene_i = 0
 	if _scene_lines.is_empty():
 		return
+	Sfx.cue(self, "labo")
 	if lab_scene != null:
 		lab_scene.queue_free()
 	lab_scene = Control.new()
@@ -1570,6 +1586,7 @@ func _lab_cross(v: VBoxContainer) -> void:
 		"Coûte %d unités du temps de %s ; donne %d sachets de graines" % [state.cost("croiser"), hero, int(state.cfg.get("graines_croisement", 3))], func() -> void:
 			var err: String = state.cross(lab_a, lab_b)
 			if err == "":
+				Sfx.cue(self, "trait")
 				lab_a = -1
 				lab_b = -1
 				lab_tab = "varietes"
@@ -1740,6 +1757,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 		("Coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Coûte %d unités de temps et %d crédits ; donne %d sachets" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]), func() -> void:
 			var err: String = state.edit(lab_pick, lab_axis, lab_sign)
 			if err == "":
+				Sfx.cue(self, "trait")
 				lab_tab = "varietes"
 			_after_lab(err)))
 	(cost_row.get_child(cost_row.get_child_count() - 1) as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1877,6 +1895,7 @@ func open_zone(z: String) -> void:
 			var err: String = state.sow(z, String(choices[ob.selected]))
 			if err == "":
 				zone_pick = int(state.live_plants(z)[-1]["id"])
+				Sfx.cue(self, "semer")
 			_after_zone(err))
 		left.add_child(sb)
 	if state.is_greenhouse(z):
@@ -1954,7 +1973,10 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 		b.tooltip_text = "Coûte %d unité%s du temps de %s" % [state.cost(act), "s" if state.cost(act) > 1 else "", hero]
 		b.pressed.connect(func() -> void:
 			var before: int = int(state.cagette.get(String(p["espece"]), 0))
-			_after_zone(state.act(id, act))
+			var err_act: String = state.act(id, act)
+			if err_act == "":
+				Sfx.cue(self, String(ACT_SFX.get(act, "clic")))
+			_after_zone(err_act)
 			if act == "recolter":
 				_harvest_note(String(p["espece"]), before))
 		grid.add_child(b)
@@ -2235,6 +2257,8 @@ func _gene_card_dark(n: Dictionary) -> void:
 func _gene_open(axis: String) -> void:
 	var err: String = state.open_trait(axis)
 	state.save()
+	if err == "":
+		Sfx.cue(self, "trait")
 	if err != "":
 		_gene_card(gene_view.node_at(gene_view.node_index(axis)))
 		var l: Label = UiStyle.serif_label(err, 13, UiStyle.URGENT, 400, true)
@@ -2587,6 +2611,8 @@ static func _times_text(x: float) -> String:
 
 
 func _after_market(err: String) -> void:
+	if err == "":
+		Sfx.cue(self, "pieces")
 	state.save()
 	_refresh()
 	_fill_side()
@@ -2678,6 +2704,9 @@ func _do_end_week() -> void:
 	pois.enabled = true
 	last_week = state.end_week()
 	state.save()
+	Sfx.cue(self, "semaine")
+	if (last_week.get("demandes", []) as Array).any(func(l: String) -> bool: return l.begins_with("Demande accomplie")):
+		Sfx.cue(self, "objectif")
 	if place != "bilan":
 		_before_week = place
 	go("bilan")
@@ -3109,6 +3138,8 @@ func _show_draw(key: String, animate: bool) -> void:
 				tw.parallel().tween_property(node, "position", pos, 0.45).set_delay(0.03 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				tw.parallel().tween_property(node, "rotation", ang, 0.45).set_delay(0.03 * i)
 				tw.parallel().tween_property(node, "modulate:a", 1.0, 0.25).set_delay(0.03 * i)
+				if i == 0:
+					tw.parallel().tween_callback(func() -> void: Sfx.cue(self, "eventail"))
 			else:
 				node.position = pos
 				node.rotation = ang
@@ -3131,8 +3162,10 @@ func _show_draw(key: String, animate: bool) -> void:
 			tw.tween_property(back, "scale", Vector2(1, 1), 0.18)
 			tw.tween_interval(0.25)
 			tw.tween_property(back, "scale", Vector2(0, 1), 0.16)
-			tw.tween_callback(func() -> void: Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB))
+			tw.tween_callback(func() -> void: Sfx.cue(self, "carte"))
 			tw.tween_property(front, "scale", Vector2(1, 1), 0.16)
+			if kind == "criteres":
+				tw.tween_callback(func() -> void: Sfx.cue(self, "carte_tiree"))
 		elif drawn_node != null:
 			drawn_node.modulate.a = 0.35
 		k += 1
@@ -3255,6 +3288,8 @@ func _show_register(key: String) -> void:
 		b.button_pressed = id in reg
 		b.pressed.connect(func() -> void:
 			var err: String = state.contest_toggle(key, id)
+			if err == "":
+				Sfx.cue(self, "tampon")
 			state.save()
 			_show_register(key)
 			if err != "":
@@ -3303,6 +3338,7 @@ func _show_jury_result(key: String) -> void:
 	_open(String(d["categorie"].get("titre", "")), String(d["categorie"].get("heros", "")))
 	var l: Label = _text(_jury_line(j), 20, UiStyle.ACCENT)
 	l.name = "Jury_Resultat"
+	Sfx.cue(self, "medaille" if int(j.get("rang", 2)) == 1 else "deuxieme")
 	_text("Haute-Culture présentait : %s." % String(j["rival"].get("resume", "")), 15, UiStyle.TEXT_DIM, true)
 	var b: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	b.name = "Jury_Continuer"

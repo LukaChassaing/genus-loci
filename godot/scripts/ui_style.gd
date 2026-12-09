@@ -426,6 +426,8 @@ static func button(text: String, size: int = 18, align: HorizontalAlignment = HO
 	b.add_theme_font_size_override("font_size", maxi(size, FONT_MIN))
 	apply_button(func(n: String, sb: StyleBox) -> void: b.add_theme_stylebox_override(n, sb),
 		func(n: String, c: Color) -> void: b.add_theme_color_override(n, c), 18.0, 9.0)
+	# Un clic de bois, très doux (le lecteur vit sous Game : il survit au bouton qui disparaît).
+	b.pressed.connect(func() -> void: Sfx.cue(Game, "clic"))
 	return b
 
 

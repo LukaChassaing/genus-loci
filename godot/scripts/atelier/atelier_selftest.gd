@@ -816,3 +816,16 @@ static func _contests(check: Callable) -> void:
 	var sorted_j: Array = jours.duplicate()
 	sorted_j.sort()
 	check.call("concours: les inscriptions ouvertes viennent dans l'ordre des jurys", jours == sorted_j)
+	# Les sons : chaque bruitage de Sfx.CUES et chaque ambiance des planches existe.
+	var missing: Array = []
+	for nm: String in Sfx.CUES.keys():
+		var nv: int = int(Sfx.CUES[nm][0])
+		for k: int in maxi(nv, 1):
+			var path: String = "res://audio/bruitages/%s.ogg" % nm if nv == 0 else "res://audio/bruitages/%s_%02d.ogg" % [nm, k + 1]
+			if not ResourceLoader.exists(path):
+				missing.append(path)
+	var musics: Array = AtelierScreen.AMBIANCES.values() + AtelierScreen.ARENA_MUSIC.values() + ["laboratoire", "labo_cooperative", "labo_conservatoire", "labo_hesperides"]
+	for mu: String in musics:
+		if not ResourceLoader.exists("res://audio/musique/%s.ogg" % mu):
+			missing.append(mu)
+	check.call("sons : tous les bruitages et toutes les ambiances des planches existent", missing.is_empty(), str(missing))

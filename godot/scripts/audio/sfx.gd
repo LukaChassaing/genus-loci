@@ -19,7 +19,30 @@ const PLUME: Array[String] = [
 ]
 const PLUME_DB: float = -3.0
 
+## Les gestes, les cartes et les petits motifs musicaux (audio/outils/synth_bruitages.py, compose_jingles.py) :
+## nom → [nombre de variantes (0 : un seul fichier, joué sans écart de hauteur), volume en dB].
+const CUES: Dictionary = {
+	"eventail": [4, -8.0], "carte": [4, -5.0], "arroser": [3, -7.0], "tailler": [4, -6.0], "semer": [3, -4.0],
+	"recolter": [3, -6.0], "pailler": [3, -7.0], "arracher": [3, -5.0], "tampon": [3, -5.0], "pieces": [3, -8.0],
+	"clic": [4, -14.0], "carte_tiree": [0, -6.0], "medaille": [0, -4.0], "deuxieme": [0, -5.0], "objectif": [0, -6.0],
+	"trait": [0, -6.0], "labo": [0, -4.0], "semaine": [0, -9.0],
+}
+
 static var _last: Dictionary = {}
+
+
+## Joue le son `name` de CUES (une variante au hasard) sous `parent`. Renvoie le lecteur, ou null.
+static func cue(parent: Node, name: String) -> Sfx:
+	if not CUES.has(name):
+		return null
+	var n: int = int(CUES[name][0])
+	var paths: Array[String] = []
+	if n == 0:
+		paths.append("res://audio/bruitages/%s.ogg" % name)
+	else:
+		for k: int in n:
+			paths.append("res://audio/bruitages/%s_%02d.ogg" % [name, k + 1])
+	return play_one_of(parent, paths, float(CUES[name][1]), 0.05 if n > 0 else 0.0)
 
 
 ## Joue une variante de `paths` sous `parent` (volume `db`, hauteur ± `pitch_spread`). Renvoie le lecteur, ou null.

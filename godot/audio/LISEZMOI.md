@@ -4,18 +4,25 @@
 
 - `musique/` : musiques de fond, jouées en boucle par `scripts/audio/music.gd` (classe `Music`).
   - `menu.ogg` : musique de l'écran titre, « Clairsève, matin de printemps ».
-  - `atelier.ogg`, `line.ogg`, `carl.ogg`, `laboratoire.ogg`, `grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg` :
-    les ambiances des planches de l'atelier (le carnet sert aux demandes, au journal et au bilan).
+  - `atelier.ogg`, `line.ogg`, `carl.ogg`, `laboratoire.ogg`, `grainotheque.ogg`, `simulateur.ogg`, `carnet.ogg`,
+    `carte.ogg`, `marche.ogg`, `parc.ogg`, `arene_pres.ogg`, `arene_sablerive.ogg`, `arene_montcimes.ogg`,
+    `labo_cooperative.ogg`, `labo_conservatoire.ogg`, `labo_hesperides.ogg` : les ambiances des planches (le carnet sert
+    aux demandes, au journal et au bilan ; une par arène et une par labo).
 - `bruitages/` : sons ponctuels, joués par `scripts/audio/sfx.gd` (classe `Sfx`).
   - `page_01.ogg` … `page_08.ogg` : le passage d'une planche à l'autre, une page qui se tourne ; une variante tirée
     au hasard à chaque passage, jamais deux fois de suite la même, hauteur ±5 %.
   - `plume_01.ogg` … `plume_04.ogg` : un objectif coché au carnet, une plume qui trace une coche.
+  - les gestes et les cartes (`<nom>_01.ogg` … : `eventail`, `carte`, `arroser`, `tailler`, `semer`, `recolter`,
+    `pailler`, `arracher`, `tampon`, `pieces`, `clic`) et les petits motifs (`carte_tiree`, `medaille`, `deuxieme`,
+    `objectif`, `trait`, `labo`, `semaine`), joués par `Sfx.cue(nœud, nom)` d'après la table `Sfx.CUES`.
 - `outils/` : de quoi refaire les musiques et les bruitages.
   - `compose_menu.py` : la partition du thème du menu et l'échantillonneur qui la joue.
   - `echantillonneur.py` : le même échantillonneur, en module, pour les ambiances (instruments chargés à la demande).
   - `compose_ambiances.py` : les ambiances des planches, une fiche par lieu.
   - `synth_page.py` : les bruitages de passage, synthétisés à partir de bruit.
   - `synth_plume.py` : la coche du carnet, synthétisée à partir de bruit.
+  - `synth_bruitages.py` : les bruitages des gestes et des cartes, synthétisés à partir de bruit et de sinusoïdes.
+  - `compose_jingles.py` : les petits motifs, joués par l'échantillonneur.
   - `telecharger_echantillons.sh` : récupère les banques d'instruments libres (hors du dépôt).
 - `LICENCES.md` : origines et licences des sons.
 
@@ -93,6 +100,15 @@ mode, tempo, deux grilles d'accords A et B, instruments du chant et de l'accompa
 | La grainothèque | si bémol majeur, 72 | clarinette, piano, clarinette | harpe, violoncelles, contrebasse |
 | Le simulateur | do lydien, 66 | violons, flûte, piano | harpe lente, altos et violoncelles, glockenspiel |
 | Le carnet | mi bémol majeur, 68 | piano | main gauche du piano, violoncelles |
+| La carte de Clairsève | la majeur, 88 | hautbois, flûte, clarinette | harpe, violons et violoncelles, contrebasse, glockenspiel |
+| Le Marché | sol majeur, 98 | clarinette, hautbois, flûte | marimba, altos et violoncelles, contrebasse |
+| Le Parc des Vieux Arbres | mi éolien, 60 | violoncelles, clarinette, violoncelles | harpe lente, altos et violoncelles, contrebasse |
+| L'Arène des Prés | ré majeur, 104 | flûte, violons, flûte | marimba, altos et violoncelles, contrebasse, glockenspiel |
+| L'Arène de Sablerive | la mixolydien, 92 | hautbois, clarinette, hautbois | harpe (marimba dans B), altos et violoncelles, contrebasse |
+| L'Arène de Montcimes | mi éolien, 64 | flûte, violons, flûte | harpe lente, violons et violoncelles, glockenspiel |
+| Le labo de la Coopérative | si bémol majeur, 86 | marimba, clarinette, piano | harpe, altos et violoncelles, contrebasse |
+| Le labo du Conservatoire | sol dorien, 66 | violoncelles, hautbois, violoncelles | harpe lente, altos et violoncelles, contrebasse |
+| Le Jardin des Hespérides | ré lydien, 72 | violons, flûte, piano | harpe, altos et violoncelles, contrebasse, glockenspiel |
 
 - **Forme** : introduction (4 mesures, sans chant), A (8), B (8), A' (8), coda (4), soit 32 mesures en boucle.
 - **Pas de frottement** : une note d'accompagnement qui sonnerait à un ou deux demi-tons d'une note du chant, dans
@@ -127,3 +143,26 @@ Une plume qui trace une coche, synthétisée par `outils/synth_plume.py` sans en
 qui descend, la plume à peine levée, puis un grand trait qui remonte. Chaque trait est un grattement aigu filtré,
 avec les accrocs irréguliers de la pointe sur le grain du papier. Quatre variantes de 0,33 à 0,37 s, crête −14 dBFS.
 Le jeu en joue une quand un objectif du carnet se coche.
+
+## Gestes, cartes et petits motifs (2026-12-10)
+
+**Bruitages des gestes** (`outils/synth_bruitages.py`, sans enregistrement extérieur, 3 ou 4 variantes chacun, crête
+−12 dBFS) : l'éventail de cartes qui s'ouvre (rafale de petits claquements de carton qui traverse de gauche à droite),
+la carte retournée (souffle bref puis claquement), l'arrosoir (ruissellement et petites bulles), le sécateur (deux
+claquements métalliques), les graines semées (pluie de petits grains), la cueillette (« pop » et froissement), la
+paille (craquements), l'arrachage (déchirement grave et terre qui retombe), le tampon d'inscription (choc mat), les
+pièces (tintements inharmoniques), le clic des boutons (bois, très doux). Volumes de jeu dans `Sfx.CUES`.
+
+**Petits motifs** (`outils/compose_jingles.py`, mêmes banques que les musiques, petite salle, crête −10 dBFS) : la
+carte tirée (glockenspiel et harpe en arpège), la médaille (flûte et violons, accord tenu), la deuxième place
+(clarinette qui descend), l'objectif accompli (deux notes de marimba), le trait trouvé (grappe de glockenspiel), le
+nouveau labo (glissando de harpe et accord), la fin de semaine (deux notes de glockenspiel très douces).
+
+**Dans le jeu** : semer, arroser, pailler, récolter, tailler, équilibrer, arracher ; inscrire une plante (tampon) ;
+vendre ou livrer au Marché (pièces) ; croiser, modifier un génome, ouvrir un trait (trait) ; finir la semaine
+(semaine, et objectif si une demande est accomplie) ; arriver dans un labo (labo) ; le tirage (éventail à chaque
+paquet, carte à chaque retournement, carte tirée à la fin) ; le résultat du jury (médaille ou deuxième place) ; chaque
+bouton (clic). L'auto-test vérifie que chaque son et chaque ambiance existe.
+
+**Contrôlé sans écoute** : durée, crête, niveau moyen et centroïde spectral de chaque fichier (le tampon et
+l'arrachage, d'abord trop aigus, ont été rééquilibrés vers le grave). À écouter en jeu.
