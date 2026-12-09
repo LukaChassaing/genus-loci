@@ -301,7 +301,6 @@ func _grow_plant(p: Dictionary, upto: int) -> TreeSim:
 		k += 1
 	events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["j"]) < int(b["j"]) or (int(a["j"]) == int(b["j"]) and int(a["o"]) < int(b["o"])))
 	var at: int = debut
-	var away: bool = false  # au jardin d'un concours : ni la serre ni ses réglages
 	for ev: Dictionary in events:
 		var j: int = int(ev["j"])
 		if j > upto:
@@ -310,17 +309,9 @@ func _grow_plant(p: Dictionary, upto: int) -> TreeSim:
 			sim.advance_days(float(j - at))
 			at = j
 		if ev.has("serre"):
-			if not away:
-				_apply_serre(sim, ev["serre"])
+			_apply_serre(sim, ev["serre"])
 		else:
-			var a: String = String(ev["act"]["a"])
-			_apply(sim, a, float(ev["act"]["v"]))
-			if a == "terrain":
-				away = true
-			elif a == "retour":
-				away = false
-				if glass:
-					_apply_serre(sim, serre_at(j))
+			_apply(sim, String(ev["act"]["a"]), float(ev["act"]["v"]))
 	if upto > at:
 		sim.advance_days(float(upto - at))
 	return sim
@@ -368,10 +359,6 @@ func _apply(sim: TreeSim, action: String, value: float) -> void:
 			sim.garden_action("harvest", 0.0)
 		"tailler":
 			sim.prune_op("thin", value)
-		"terrain":
-			_send_to_terrain(sim, int(value))
-		"retour":
-			sim.clear_site()
 
 
 ## Reconstruit toutes les plantes depuis le journal (chargement d'une partie, ou contrôle de l'auto-test).
@@ -417,9 +404,6 @@ func act(id: int, action: String) -> String:
 	var p: Dictionary = plant(id)
 	if p.is_empty() or bool(p.get("retiree", false)):
 		return "Plante introuvable."
-	var away: String = away_at(id)
-	if away != "":
-		return "Cette plante est au jardin du concours (%s) jusqu'au jury." % away
 	var hero: String = place_hero(String(p["lieu"]))
 	if time_left(hero) < cost(action):
 		return "%s n'a plus le temps cette semaine." % hero
@@ -485,7 +469,6 @@ func end_week() -> Dictionary:
 		for id: int in sims.keys():
 			(sims[id] as TreeSim).advance_days(1.0)
 		_judge_day(day + d + 1)
-		_terrain_day(day + d + 1)
 		if not sims.is_empty():
 			var t: float = (sims.values()[0] as TreeSim).get_temperature_c()
 			tmin = minf(tmin, t)
@@ -1335,36 +1318,33 @@ static func _lower_first(t: String) -> String:
 # ---------------------------------------------- simulateur ---------------------------------------
 
 ## Projette une plante jusqu'au jour `target` de la partie sous `n` météos futures possibles (même passé).
-## `entry` (une catégorie de contest_entries où la plante est inscrite) : l'épreuve de cette catégorie, et le
-## séjour au jardin du concours avant le jury, sous son climat.
+## `entry` (une catégorie de contest_entries) : la note du jury de cette catégorie (thèmes de l'année).
 func forecast(id: int, target: int, n: int = 8, entry: Dictionary = {}) -> Dictionary:
 	var p: Dictionary = plant(id)
 	var sim: TreeSim = sims.get(id)
 	if sim == null or target <= day:
 		return {"texte": "", "mesures": []}
 	var kind: String = ContestJury.KIND_GARDEN if bool(p["lit"]) else ContestJury.KIND_BLOOM
-	var leave: int = -1
-	var ed_i: int = -1
-	if not entry.is_empty():
-		kind = String(entry["categorie"].get("type", kind))
-		leave = departure_day(int(entry["annee"]), entry["edition"], entry["categorie"])
-		ed_i = edition_index(entry["edition"])
+	var cat: Dictionary = entry.get("categorie", {})
+	var themed: bool = cat.has("lieu")
+	var theme: Dictionary = jury_theme(int(entry["annee"]), entry["edition"], cat) if themed else {}
 	var ms: Array = []
 	var forks: Array = []
 	for k: int in n:
 		var f: TreeSim = sim.fork_weather(FORECAST_SEED_BASE + k * 7919 + day)
-		if leave > day and leave < target:
-			f.advance_days(float(leave - day))
-			_send_to_terrain(f, ed_i)
-			f.advance_days(float(target - leave))
-		else:
-			f.advance_days(float(target - day))
-		ms.append(ContestJury.measure(kind, f))
+		f.advance_days(float(target - day))
+		ms.append(contest_measure(cat, theme, f) if themed else ContestJury.measure(kind, f))
 		forks.append(f)
-	var txt: String = ContestEdition.forecast_text(kind, ms).replace("le jour du jury", "le " + date_text(target))
 	# L'avenir « médian » : la projection dont la note est au milieu des autres (pour la montrer).
 	var order: Array = range(n)
 	order.sort_custom(func(a: int, b: int) -> bool: return float(ms[a]["raw"]) < float(ms[b]["raw"]))
+	var txt: String
+	if themed:
+		var cond: String = String(cat["lieu"].get("condition", ""))
+		var ok: int = forks.filter(func(f: TreeSim) -> bool: return ContestJury.condition_met(cond, f)).size()
+		txt = "Sur %d années simulées, le %s : %s %d fois sur %d. Au milieu des projections : %s." % [n, date_text(target), String(cat["lieu"].get("texte", "")), ok, n, String(ms[order[n / 2]]["resume"])]
+	else:
+		txt = ContestEdition.forecast_text(kind, ms).replace("le jour du jury", "le " + date_text(target))
 	return {"texte": txt, "mesures": ms, "median": forks[order[n / 2]] if n > 0 else null}
 
 
@@ -1672,11 +1652,9 @@ func contest_entries() -> Array:
 			var g: int = game_day(yy, int(cat["jour_jury"]))
 			var j: Dictionary = (_contest_data()["jury"] as Dictionary).get(key, {})
 			var etat: String = "inscriptions" if day < g else ("à choisir" if int(j.get("choix", -3)) == -1 else "jugée")
-			if etat == "inscriptions" and day >= departure_day(yy, ed, cat) and stay_days(ed, cat) > 0:
-				etat = "au terrain"
 			out.append({"edition": ed, "categorie": cat, "cle": key, "annee": yy, "jour": g, "etat": etat})
 	# D'abord les choix à faire, puis les inscriptions ouvertes (jury le plus proche d'abord), puis les résultats.
-	var rank: Dictionary = {"à choisir": 0, "au terrain": 1, "inscriptions": 1, "jugée": 2}
+	var rank: Dictionary = {"à choisir": 0, "inscriptions": 1, "jugée": 2}
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ra: int = int(rank.get(String(a["etat"]), 3))
 		var rb: int = int(rank.get(String(b["etat"]), 3))
@@ -1687,127 +1665,6 @@ func contest_entries() -> Array:
 ## Une édition existe-t-elle déjà dans la partie (« ouvre » : à partir d'un labo) ?
 func edition_open(ed: Dictionary) -> bool:
 	return labo >= int((ed.get("ouvre", {}) as Dictionary).get("labo", 0))
-
-
-## Les terrains des éditions (« terrain » : son nom ; « climat » : une station réelle de « stations » ;
-## « sejour_jours »). Les plantes inscrites partent au jardin du concours « sejour_jours » avant le jury et y
-## vivent le climat du terrain : la météo du jour à Clairsève, décalée mois par mois de l'écart entre les
-## normales de la station du terrain et celles de Clairsève (TreeSim.set_site). Les catégories « cueillette »
-## (des fruits cueillis sur l'arbre de l'atelier) ne voyagent pas.
-func terrain_name(ed: Dictionary) -> String:
-	return String(ed.get("terrain", ed.get("titre", "")))
-
-
-func stay_days(ed: Dictionary, cat: Dictionary) -> int:
-	if bool(cat.get("cueillette", false)):
-		return 0
-	return int(ed.get("sejour_jours", 0))
-
-
-## Le jour de la partie où les plantes inscrites partent pour le terrain (le jour du jury s'il n'y a pas de séjour).
-func departure_day(y: int, ed: Dictionary, cat: Dictionary) -> int:
-	return game_day(y, int(cat["jour_jury"]) - stay_days(ed, cat))
-
-
-func edition_index(ed: Dictionary) -> int:
-	var eds: Array = contest_cfg().get("editions", [])
-	for i: int in eds.size():
-		if String(eds[i]["id"]) == String(ed.get("id", "")):
-			return i
-	return -1
-
-
-func _edition_of(cat: Dictionary) -> Dictionary:
-	for ed: Dictionary in contest_cfg().get("editions", []):
-		if cat in ed.get("categories", []):
-			return ed
-	return {}
-
-
-## Le climat du terrain par rapport à celui de Clairsève : {latitude, dtn, dtx, pluie} (12 mois), ou {} (le même).
-func terrain_site(ed: Dictionary) -> Dictionary:
-	var st: String = String(ed.get("climat", ""))
-	var stations: Dictionary = contest_cfg().get("stations", {})
-	var home: String = String(contest_cfg().get("climat_maison", ""))
-	if st == "" or st == home or not stations.has(st) or not stations.has(home):
-		return {}
-	var a: Dictionary = stations[home]
-	var b: Dictionary = stations[st]
-	var dtn: PackedFloat32Array = PackedFloat32Array()
-	var dtx: PackedFloat32Array = PackedFloat32Array()
-	var pm: PackedFloat32Array = PackedFloat32Array()
-	for m: int in 12:
-		dtn.append(float(b["tn"][m]) - float(a["tn"][m]))
-		dtx.append(float(b["tx"][m]) - float(a["tx"][m]))
-		pm.append(float(b["pluie"][m]) / maxf(float(a["pluie"][m]), 0.1))
-	return {"latitude": float(b["latitude"]), "dtn": dtn, "dtx": dtx, "pluie": pm}
-
-
-## Emmène une plante (ou une copie) au jardin de l'édition `ed_i` : hors de la serre, sous le climat du terrain.
-func _send_to_terrain(sim: TreeSim, ed_i: int) -> void:
-	var eds: Array = contest_cfg().get("editions", [])
-	if ed_i < 0 or ed_i >= eds.size():
-		return
-	sim.clear_greenhouse()
-	var site: Dictionary = terrain_site(eds[ed_i])
-	if not site.is_empty():
-		sim.set_site(float(site["latitude"]), site["dtn"], site["dtx"], site["pluie"])
-
-
-## Le jour `g` : les plantes inscrites partent pour les terrains dont c'est le jour de départ ; celles dont le
-## jury vient de passer rentrent (dans le journal de chaque plante, pour qu'on la reconstruise pareil).
-func _terrain_day(g: int) -> void:
-	var y: int = year_of(g)
-	var eds: Array = contest_cfg().get("editions", [])
-	for i: int in eds.size():
-		var ed: Dictionary = eds[i]
-		if not edition_open(ed):
-			continue
-		for cat: Dictionary in ed.get("categories", []):
-			if stay_days(ed, cat) <= 0:
-				continue
-			var key: String = contest_key(y, ed, cat)
-			var leave: bool = departure_day(y, ed, cat) == g
-			var back: bool = game_day(y, int(cat["jour_jury"])) == g
-			if not leave and not back:
-				continue
-			for id: Variant in contest_registered(key):
-				var p: Dictionary = plant(int(id))
-				var sim: TreeSim = sims.get(int(id))
-				if p.is_empty() or sim == null:
-					continue
-				if leave:
-					(p["actions"] as Array).append({"j": g, "a": "terrain", "v": float(i)})
-					_send_to_terrain(sim, i)
-				else:
-					(p["actions"] as Array).append({"j": g, "a": "retour", "v": 0.0})
-					sim.clear_site()
-					if is_greenhouse(String(p["lieu"])):
-						_apply_serre(sim, serre_at(g))
-
-
-## Le séjour d'une catégorie de contest_entries, en une phrase ("" sans séjour).
-func stay_text(e: Dictionary) -> String:
-	var n: int = stay_days(e["edition"], e["categorie"])
-	if n <= 0:
-		return ""
-	var leave: int = departure_day(int(e["annee"]), e["edition"], e["categorie"])
-	var dur: String = "%d semaine%s" % [n / 7, "s" if n >= 14 else ""] if n % 7 == 0 else "%d jours" % n
-	return "%s pour %s le %s : %s sur place." % ["Parties" if day >= leave else "Départ", terrain_name(e["edition"]), date_text(leave), dur]
-
-
-## La plante est-elle partie au jardin d'un concours ? Le nom du terrain, ou "".
-func away_at(id: int) -> String:
-	var p: Dictionary = plant(id)
-	var where: String = ""
-	for act: Dictionary in p.get("actions", []):
-		if String(act["a"]) == "terrain":
-			var eds: Array = contest_cfg().get("editions", [])
-			var i: int = int(act["v"])
-			where = terrain_name(eds[i]) if i >= 0 and i < eds.size() else "?"
-		elif String(act["a"]) == "retour":
-			where = ""
-	return where
 
 
 ## L'âge d'une plante aujourd'hui, en années (âge de pépinière à la plantation, plus le temps passé).
@@ -1826,6 +1683,8 @@ func contest_entry(key: String) -> Dictionary:
 func contest_eligible(cat: Dictionary) -> Array:
 	var esp: Array = cat.get("especes", [])
 	var amax: float = float(cat.get("age_max", 9999))
+	if esp.is_empty():
+		return live_plants().filter(func(p: Dictionary) -> bool: return plant_age_years(p) <= amax)
 	return live_plants().filter(func(p: Dictionary) -> bool: return String(p["espece"]) in esp and plant_age_years(p) <= amax)
 
 
@@ -1838,8 +1697,6 @@ func contest_registered(key: String) -> Array:
 ## Inscrire ou désinscrire une plante. Renvoie "" ou la raison du refus.
 func contest_toggle(key: String, id: int) -> String:
 	var e: Dictionary = contest_entry(key)
-	if not e.is_empty() and String(e["etat"]) == "au terrain":
-		return "Les plantes inscrites sont parties pour %s le %s." % [terrain_name(e["edition"]), date_text(departure_day(int(e["annee"]), e["edition"], e["categorie"]))]
 	if e.is_empty() or String(e["etat"]) != "inscriptions":
 		return "Les inscriptions de cette catégorie sont closes."
 	var ins: Dictionary = _contest_data()["inscrits"]
@@ -1852,7 +1709,7 @@ func contest_toggle(key: String, id: int) -> String:
 		return "Cette plante ne peut pas concourir dans cette catégorie."
 	var n: int = int(contest_cfg().get("par_categorie", 3))
 	if contest_registered(key).size() >= n:
-		return "%d plantes au plus par catégorie." % n
+		return "%d plantes au plus par concours." % n
 	list.append(id)
 	ins[key] = list
 	return ""
@@ -1861,8 +1718,8 @@ func contest_toggle(key: String, id: int) -> String:
 ## L'entrée de Haute-Culture, poussée jusqu'au jour du jury de l'année `y`, sous la météo de la partie
 ## (même graine, même calendrier que les plantes de l'atelier : reseed_weather_at).
 ## `graine` : une des graines de son entrée (« graines » : elle en cultive plusieurs et présente la meilleure).
-func rival_sim(cat: Dictionary, y: int, graine: int = -1) -> TreeSim:
-	var r: Dictionary = cat.get("rivale", {})
+func rival_sim(cat: Dictionary, y: int, graine: int = -1, rivale: Dictionary = {}) -> TreeSim:
+	var r: Dictionary = rivale if not rivale.is_empty() else cat.get("rivale", {})
 	var sim: TreeSim = TreeSim.new()
 	var idx: int = sim.find_species(String(r.get("espece", "")))
 	if idx < 0:
@@ -1874,24 +1731,48 @@ func rival_sim(cat: Dictionary, y: int, graine: int = -1) -> TreeSim:
 	sim.reset(gr)
 	var age: int = int(r.get("age", 0))
 	sim.reseed_weather_at(weather, y - age)
-	var ed: Dictionary = _edition_of(cat)
-	var stay: int = stay_days(ed, cat)
-	var go: Callable = func() -> void: _send_to_terrain(sim, edition_index(ed))
 	if sim.is_bed():
-		ContestJury._grow_bed(sim, r, int(cat["jour_jury"]), stay, go)
+		ContestJury._grow_bed(sim, r, int(cat["jour_jury"]))
 	else:
-		var total: int = age * DAYS_PER_YEAR + int(cat["jour_jury"])
-		sim.advance_days(float(total - stay))
-		if stay > 0:
-			go.call()
-			sim.advance_days(float(stay))
+		sim.advance_days(float(age * DAYS_PER_YEAR + int(cat["jour_jury"])))
 	return sim
 
 
 ## Les graines des plantes que Haute-Culture cultive pour une catégorie (« graines », ou la seule « graine »).
-func rival_seeds(cat: Dictionary) -> Array:
-	var r: Dictionary = cat.get("rivale", {})
+func rival_seeds(cat: Dictionary, rivale: Dictionary = {}) -> Array:
+	var r: Dictionary = rivale if not rivale.is_empty() else cat.get("rivale", {})
 	return r.get("graines", [r.get("graine", 1)])
+
+
+## Les entrées que Haute-Culture cultive pour une catégorie (« rivales », ou la seule « rivale »).
+func rival_entries(cat: Dictionary) -> Array:
+	return cat.get("rivales", [cat.get("rivale", {})])
+
+
+## Le thème du jury de l'année `y` pour une catégorie à thèmes ({mesure, texte}), ou {} : un par an, tiré
+## d'après la météo de la partie, l'année et l'édition (le même à chaque chargement).
+func jury_theme(y: int, ed: Dictionary, cat: Dictionary) -> Dictionary:
+	var th: Array = cat.get("themes", [])
+	if th.is_empty():
+		return {}
+	var h: int = absi(weather * 7919 + y * 104729 + String(ed.get("id", "")).hash() % 997)
+	return th[h % th.size()]
+
+
+## La règle d'une catégorie de contest_entries, en une phrase : les deux thèmes, ou la consigne.
+func contest_rules(e: Dictionary) -> String:
+	var cat: Dictionary = e["categorie"]
+	if not cat.has("lieu"):
+		return String(cat.get("consigne", ""))
+	var t: Dictionary = jury_theme(int(e["annee"]), e["edition"], cat)
+	return "Thème du lieu : %s. Thème du jury : %s." % [String(cat["lieu"].get("texte", "")), String(t.get("texte", ""))]
+
+
+## La note d'une plante dans une catégorie : thème du lieu et thème du jury de l'année, ou l'épreuve (« type »).
+func contest_measure(cat: Dictionary, theme: Dictionary, sim: TreeSim) -> Dictionary:
+	if cat.has("lieu"):
+		return ContestJury.judge(String(cat["lieu"].get("condition", "")), String(theme.get("mesure", "")), sim)
+	return ContestJury.measure(String(cat.get("type", ContestJury.KIND_BLOOM)), sim)
 
 
 ## Le jour `g` de la partie : le jury passe dans les catégories dont c'est le jour (mesures gardées ; le choix
@@ -1908,23 +1789,24 @@ func _judge_day(g: int) -> void:
 			var jury: Dictionary = _contest_data()["jury"]
 			if jury.has(key):
 				continue
-			var kind: String = String(cat.get("type", ContestJury.KIND_BLOOM))
-			var res: Dictionary = {"jour": g, "mesures": {}, "choix": -1, "nouveau": true}
+			var theme: Dictionary = jury_theme(y, ed, cat)
+			var res: Dictionary = {"jour": g, "mesures": {}, "choix": -1, "nouveau": true, "theme": String(theme.get("texte", ""))}
 			for id: Variant in contest_registered(key):
 				var sim: TreeSim = sims.get(int(id))
 				if sim == null:
 					continue
-				var m: Dictionary = ContestJury.measure(kind, sim)
+				var m: Dictionary = contest_measure(cat, theme, sim)
 				(res["mesures"] as Dictionary)[str(int(id))] = {"raw": float(m["raw"]), "resume": String(m["resume"])}
 			# Haute-Culture cultive elle aussi plusieurs plantes et présente la meilleure.
 			var rm: Dictionary = {"raw": 0.0, "resume": ""}
-			for gr: Variant in rival_seeds(cat):
-				var rs: TreeSim = rival_sim(cat, y, int(gr))
-				if rs == null:
-					continue
-				var m2: Dictionary = ContestJury.measure(kind, rs)
-				if float(m2["raw"]) > float(rm["raw"]) or String(rm["resume"]) == "":
-					rm = m2
+			for r: Dictionary in rival_entries(cat):
+				for gr: Variant in rival_seeds(cat, r):
+					var rs: TreeSim = rival_sim(cat, y, int(gr), r)
+					if rs == null:
+						continue
+					var m2: Dictionary = contest_measure(cat, theme, rs)
+					if float(m2["raw"]) > float(rm["raw"]) or String(rm["resume"]) == "":
+						rm = m2
 			res["rival"] = {"raw": float(rm["raw"]), "resume": String(rm["resume"])}
 			jury[key] = res
 			if (res["mesures"] as Dictionary).is_empty():

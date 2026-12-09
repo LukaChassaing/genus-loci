@@ -2856,14 +2856,14 @@ func _gare_art() -> String:
 ## La prochaine catégorie où la plante `id` est inscrite et pas encore jugée.
 func _next_jury_of(id: int) -> Dictionary:
 	for e: Dictionary in state.contest_entries():
-		if String(e["etat"]) in ["inscriptions", "au terrain"] and id in state.contest_registered(String(e["cle"])):
+		if String(e["etat"]) == "inscriptions" and id in state.contest_registered(String(e["cle"])):
 			return e
 	return {}
 
 
 func _fill_gare_side() -> void:
 	side_box.add_child(UiStyle.serif_label("Les concours", 26, UiStyle.TITLE))
-	_side_text("Inscris jusqu'à %d plantes par catégorie, jusqu'à la veille du jury. Le jour du jury, tu choisis celle que tu présentes. Au simulateur, une plante inscrite se projette jusqu'à son jury d'un clic." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
+	_side_text("Chaque concours a deux thèmes : celui du lieu, que la plante doit remplir le jour du jury pour concourir, et celui du jury, qui change chaque année et classe les plantes. Inscris jusqu'à %d plantes, jusqu'à la veille du jury ; le jour du jury, tu choisis celle que tu présentes. Au simulateur, une plante inscrite se projette jusqu'à son jury d'un clic." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
 	side_box.add_child(UiStyle.rule())
 	var shown: Dictionary = {}
 	for e: Dictionary in state.contest_entries():
@@ -2876,13 +2876,11 @@ func _fill_gare_side() -> void:
 		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hl.custom_minimum_size = Vector2(10, 0)
 		side_box.add_child(hl)
-		if String(ed.get("climat_texte", "")) != "":
-			_side_text(String(ed["climat_texte"]), 14, UiStyle.TEXT_DIM, true)
 		var t: Array = state.edition_total(int(e["annee"]), ed)
 		if int(t[2]) == 0:
-			_side_text("Aucune catégorie jugée pour l'instant.", 15)
+			_side_text("Pas encore jugée.", 15)
 		else:
-			var l: Label = _side_text("Clairsève %d · Haute-Culture %d (%d catégorie%s jugée%s sur %d)." % [roundi(float(t[0])), roundi(float(t[1])), int(t[2]), "s" if int(t[2]) > 1 else "", "s" if int(t[2]) > 1 else "", int(t[3])], 15)
+			var l: Label = _side_text("Clairsève %d · Haute-Culture %d." % [roundi(float(t[0])), roundi(float(t[1]))], 15)
 			l.name = "Gare_Total"
 
 
@@ -2902,7 +2900,7 @@ func _scene_gare() -> void:
 		var cat: Dictionary = e["categorie"]
 		var key: String = String(e["cle"])
 		var note: PanelContainer = _paper()
-		note.name = "Gare_" + String(cat["id"])
+		note.name = "Gare_" + String(e["edition"]["id"])
 		note.custom_minimum_size = Vector2(r.size.x / grid.columns - 16, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
@@ -2915,7 +2913,7 @@ func _scene_gare() -> void:
 		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(tl)
 		v.add_child(h)
-		var c: Label = UiStyle.serif_label(("%s Jury le %s. %s" % [String(cat.get("consigne", "")), state.date_text(int(e["jour"])), state.stay_text(e)]).strip_edges(), 14, ink, 400, true)
+		var c: Label = UiStyle.serif_label("%s Jury le %s." % [state.contest_rules(e), state.date_text(int(e["jour"]))], 14, ink, 400, true)
 		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(c)
 		var reg: Array = state.contest_registered(key)
@@ -2926,16 +2924,11 @@ func _scene_gare() -> void:
 				il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(il)
 				var b: Button = UiStyle.button("Inscrire des plantes", 15, HORIZONTAL_ALIGNMENT_CENTER)
-				b.name = "Gare_Inscrire_" + String(cat["id"])
+				b.name = "Gare_Inscrire_" + String(e["edition"]["id"])
 				b.icon = AtelierIcons.texture("reputation")
 				b.add_theme_constant_override("icon_max_width", 20)
 				b.pressed.connect(_show_register.bind(key))
 				v.add_child(b)
-			"au terrain":
-				var al: Label = UiStyle.serif_label(("Sur le terrain : " + ", ".join(names) + ".") if not names.is_empty() else "Aucune plante inscrite.", 14, ink)
-				al.name = "Gare_Terrain_" + String(cat["id"])
-				al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				v.add_child(al)
 			"à choisir":
 				var cb: Button = UiStyle.button("Choisir la plante présentée", 15, HORIZONTAL_ALIGNMENT_CENTER)
 				cb.pressed.connect(_show_jury.bind(key))
@@ -2943,7 +2936,7 @@ func _scene_gare() -> void:
 			_:
 				var j: Dictionary = state.jury_result(key)
 				var res: Label = UiStyle.serif_label(_jury_line(j), 14, Color(0.25, 0.45, 0.20) if int(j.get("rang", 2)) == 1 else ink, 600, true)
-				res.name = "Gare_Resultat_" + String(cat["id"])
+				res.name = "Gare_Resultat_" + String(e["edition"]["id"])
 				res.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(res)
 		grid.add_child(note)
@@ -2967,10 +2960,7 @@ func _show_register(key: String) -> void:
 	var cat: Dictionary = e["categorie"]
 	modal_width = 640.0
 	_open(String(cat["titre"]), String(cat.get("heros", "")))
-	_text("%s Jury le %s. Coche jusqu'à %d plantes : le jour du jury, tu choisiras celle que tu présentes." % [String(cat.get("consigne", "")), state.date_text(int(e["jour"])), int(state.contest_cfg().get("par_categorie", 3))], 15, UiStyle.TEXT_DIM, true)
-	var stay: String = state.stay_text(e)
-	if stay != "":
-		_text(stay + " " + String(e["edition"].get("climat_texte", "")), 15, UiStyle.TEXT_DIM, true)
+	_text("%s Jury le %s. Coche jusqu'à %d plantes : le jour du jury, tu choisiras celle que tu présentes." % [state.contest_rules(e), state.date_text(int(e["jour"])), int(state.contest_cfg().get("par_categorie", 3))], 15, UiStyle.TEXT_DIM, true)
 	var el: Array = state.contest_eligible(cat)
 	if el.is_empty():
 		_text("Aucune plante de l'atelier ne peut concourir ici. Espèces admises : %s." % ", ".join((cat.get("especes", []) as Array).map(func(x: Variant) -> String: return ContestEdition.common_name(String(x)))), 15)
@@ -3010,7 +3000,8 @@ func _show_jury(key: String) -> void:
 		go("terrain")
 	modal_width = 680.0
 	_open("Jour du jury : %s" % String(cat.get("titre", "")), String(cat.get("heros", "")))
-	_text("%s, %s. Le jury a relevé l'état de chaque plante inscrite. Choisis celle que tu présentes face à Haute-Culture." % [String(d["edition"].get("titre", "")), state.date_text(int(j.get("jour", state.day)))], 15, UiStyle.TEXT_DIM, true)
+	var th: String = (" Thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""
+	_text("%s, %s.%s Le jury a relevé l'état de chaque plante inscrite. Choisis celle que tu présentes face à Haute-Culture." % [String(d["edition"].get("titre", "")), state.date_text(int(j.get("jour", state.day))), th], 15, UiStyle.TEXT_DIM, true)
 	for pid: String in (j.get("mesures", {}) as Dictionary).keys():
 		var m: Dictionary = j["mesures"][pid]
 		var b: Button = UiStyle.button("%s : %s" % [state.plant_name(int(pid)), String(m.get("resume", ""))], 15, HORIZONTAL_ALIGNMENT_LEFT)

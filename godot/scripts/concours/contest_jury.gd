@@ -41,8 +41,7 @@ static func grow(epreuve: Dictionary, entry: Dictionary, weather_seed: int) -> T
 	return sim
 
 
-## `stay` jours avant le jury, `go` emmène le lit au jardin du concours (le séjour sur le terrain).
-static func _grow_bed(sim: TreeSim, entry: Dictionary, jury_day: int, stay: int = 0, go: Callable = Callable()) -> void:
+static func _grow_bed(sim: TreeSim, entry: Dictionary, jury_day: int) -> void:
 	sim.garden_action("auto", 0.0)  # le jardinier automatique sèmerait et récolterait à sa guise
 	var sow: int = int(entry.get("semis", 0))
 	var water: bool = bool(entry.get("arroser", false))
@@ -53,15 +52,10 @@ static func _grow_bed(sim: TreeSim, entry: Dictionary, jury_day: int, stay: int 
 	sim.garden_action("sow", 0.0)
 	if bool(entry.get("pailler", false)):
 		sim.garden_action("mulch", MULCH_COVER)
-	var leave: int = jury_day - stay if stay > 0 and go.is_valid() else -1
 	while day < jury_day:
 		var step: int = mini(7, jury_day - day)
-		if leave > day and leave < day + step:
-			step = leave - day
 		sim.advance_days(float(step))
 		day += step
-		if day == leave:
-			go.call()
 		if water and step == 7:
 			sim.garden_action("water", WEEKLY_WATER_MM)
 
@@ -145,3 +139,106 @@ static func scores(raws: Array) -> Array:
 	for r: float in raws:
 		out.append(0.0 if best <= 0.0 else round(100.0 * r / best))
 	return out
+
+
+# ------------------------------------------------ thèmes ------------------------------------------
+# Les concours de l'atelier : chaque édition impose un thème du lieu (une condition : la plante le remplit le
+# jour du jury ou ne concourt pas) et un thème du jury, tiré chaque année, qui classe les plantes. Tout se lit
+# dans ce que le moteur expose (fleurs, leur couleur, fruits, taille) ; seuils et pondérations : réglages de jeu.
+
+## Réglage de jeu : une plante est « en fleur » à partir de cette densité de fleurs (0..1 du moteur).
+const IN_BLOOM: float = 0.1
+## Réglage de jeu : un panier de potager de ce volume (dm³) compte comme un arbre pleinement chargé.
+const FULL_BASKET_DM3: float = 5.0
+
+
+## Les conditions de lieu connues : en fleur, fruits mûrs.
+static func condition_met(cond: String, sim: TreeSim) -> bool:
+	if sim == null or not bool(sim.get_vitality().get("alive", true)):
+		return false
+	match cond:
+		"en_fleur":
+			return sim.get_flower_density() >= IN_BLOOM
+		"fruits_murs":
+			return _fruit_load(sim) > 0.0
+	return true
+
+
+## Ce que dit le jury d'une plante qui ne remplit pas la condition du lieu.
+static func condition_text(cond: String) -> String:
+	match cond:
+		"en_fleur":
+			return "pas en fleur le jour du jury"
+		"fruits_murs":
+			return "pas de fruits mûrs le jour du jury"
+	return ""
+
+
+## La note d'une plante pour un thème : {raw, resume}. Hors condition du lieu : 0 et la raison.
+static func judge(cond: String, theme: String, sim: TreeSim) -> Dictionary:
+	if sim == null:
+		return {"raw": 0.0, "resume": "absente"}
+	if not bool(sim.get_vitality().get("alive", true)):
+		return {"raw": 0.0, "resume": "la plante est morte"}
+	if not condition_met(cond, sim):
+		return {"raw": 0.0, "resume": condition_text(cond)}
+	var reserve: float = clampf(float(sim.get_vitality().get("reserve", 1.0)), 0.0, 1.0)
+	var fd: float = clampf(sim.get_flower_density(), 0.0, 1.0)
+	var col: Color = sim.get_flower_color()
+	var pct: int = int(round(fd * 100.0))
+	match theme:
+		"fleurs":
+			return {"raw": fd * (0.6 + 0.4 * reserve), "resume": "en fleur à %d %%" % pct}
+		"fleurs_bleues", "fleurs_blanches", "fleurs_roses", "fleurs_jaunes":
+			var k: float = colour_match(theme, col)
+			return {"raw": fd * k * (0.6 + 0.4 * reserve), "resume": "en fleur à %d %%, fleurs %s" % [pct, colour_name(col)]}
+		"fruits":
+			var ld: float = _fruit_load(sim)
+			return {"raw": ld * (0.6 + 0.4 * reserve), "resume": "chargée de fruits mûrs à %d %%" % int(round(ld * 100.0))}
+		"calibre":
+			var m: Dictionary = measure(KIND_GARDEN, sim)
+			var cm: float = float((m["mesures"] as Dictionary).get("calibre_cm", 0.0))
+			return {"raw": cm, "resume": "calibre moyen %s cm" % UiStyle.num(cm, 1) if cm > 0.0 else "pas de légume mûr à mesurer"}
+		"hauteur":
+			var h: float = sim.get_height_m()
+			return {"raw": h, "resume": "%s m de haut" % UiStyle.num(h, 2)}
+	return {"raw": 0.0, "resume": "thème inconnu"}
+
+
+## Les fruits mûrs, 0..1 : un arbre, sa charge de fruits comptée quand ils sont mûrs ; un lit de potager, le
+## volume de ses récoltes mûres rapporté à FULL_BASKET_DM3.
+static func _fruit_load(sim: TreeSim) -> float:
+	if sim.is_bed():
+		var m: Dictionary = measure(KIND_GARDEN, sim)
+		return clampf(float(m["raw"]) / FULL_BASKET_DM3, 0.0, 1.0)
+	var fd: float = clampf(sim.get_fruit_density(), 0.0, 1.0)
+	var mat: float = clampf((sim.get_fruit_ripeness() - 0.5) / 0.4, 0.0, 1.0)
+	return fd * mat
+
+
+## À quel point une couleur de fleur répond au thème, 0..1 (teinte et saturation ; réglage de jeu).
+static func colour_match(theme: String, c: Color) -> float:
+	var h: float = c.h
+	var s: float = c.s
+	match theme:
+		"fleurs_blanches":
+			return clampf((c.v - 0.75) / 0.15, 0.0, 1.0) * clampf((0.25 - s) / 0.15, 0.0, 1.0)
+		"fleurs_bleues":
+			return _band(h, 0.55, 0.80) * clampf(s / 0.25, 0.0, 1.0)
+		"fleurs_roses":
+			return maxf(_band(h, 0.85, 1.0), _band(h + 1.0, 1.0, 1.04)) * clampf((s - 0.12) / 0.2, 0.0, 1.0)
+		"fleurs_jaunes":
+			return _band(h, 0.09, 0.2) * clampf((s - 0.15) / 0.25, 0.0, 1.0)
+	return 1.0
+
+
+## 1 dans [a, b], décroît jusqu'à 0 à 0,04 de part et d'autre.
+static func _band(h: float, a: float, b: float) -> float:
+	return clampf(minf((h - a + 0.04) / 0.04, (b + 0.04 - h) / 0.04), 0.0, 1.0)
+
+
+static func colour_name(c: Color) -> String:
+	for t: String in ["fleurs_blanches", "fleurs_bleues", "fleurs_roses", "fleurs_jaunes"]:
+		if colour_match(t, c) >= 0.5:
+			return {"fleurs_blanches": "blanches", "fleurs_bleues": "bleues", "fleurs_roses": "roses", "fleurs_jaunes": "jaunes"}[t]
+	return "d'une autre couleur"
