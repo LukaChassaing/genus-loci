@@ -681,3 +681,4 @@ Le propriétaire a demandé des propositions « qu'on ajustera par la suite ». 
 - **Les planches des labos (2026-12-09).** « Oui, les planches » : trois planches, car le labo 2 a deux voies (Coopérative, Conservatoire).
 - **Le choix B (2026-12-09).** « Oui, le choix B » : deux lettres, une réponse pour toute la partie (§6.15).
 - **Les deux carnets (2026-12-09).** « Oui, les deux carnets » : un carnet par voie au deuxième labo, avec ce que le jeu compte déjà (§6.15).
+- **Montcimes (2026-12-09).** « Hautvergier => Montcimes » : le terrain de montagne du concours de printemps s'appelle Montcimes.

@@ -55,7 +55,7 @@ La vallée relie les villes du concours. Chaque édition a lieu sur un **terrain
 | **Haute-Culture** | les Prés | la championne ; la Grande Finale s'y tient (acte III) |
 | **Les Prés de la Fête** | les Prés | terrain du concours d'été (acte I) |
 | **Sablerive** | le Sud (collines sèches) | terrain du concours d'automne (acte II) : la sécheresse |
-| **Hautvergier** | la Montagne | terrain du concours de printemps (acte II) : le gel tardif |
+| **Montcimes** | la Montagne | terrain du concours de printemps (acte II) : le gel tardif |
 | **Le Jardin des Hespérides** | les Prés, sur la colline | le grand laboratoire (acte III) |
 
 ### 3.2 Clairsève (carte de la ville, à la manière de *Bladesong*)
@@ -138,7 +138,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
   - le **choix C · « Le budget de Paul »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
 - **Les concours** :
   - l'**Édition d'automne à Sablerive** : la sécheresse ; grosse courge, fruits d'automne, graines gardées ;
-  - l'**Édition de printemps à Hautvergier** : le gel tardif ; floraison, jeunes plants, meilleure greffe. Clairsève peut y battre Haute-Culture dans plusieurs catégories.
+  - l'**Édition de printemps à Montcimes** : le gel tardif ; floraison, jeunes plants, meilleure greffe. Clairsève peut y battre Haute-Culture dans plusieurs catégories.
 - **La fin d'acte** : Jeanne Étique, qui a suivi Clairsève, l'invite au Jardin des Hespérides.
 
 ### Acte III · Le Jardin des Hespérides (laboratoire 3 : tout)

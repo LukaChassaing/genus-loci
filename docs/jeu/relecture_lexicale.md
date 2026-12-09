@@ -112,7 +112,7 @@ Seuls Clairsève et Concordia sont hors de cette liste (Concordia a sa propre se
 |---|---|---|
 | Les Prés de la Fête (concours d'été, acte I) | **Pré-Lude** | le prélude : le premier grand concours |
 | Sablerive (sécheresse) | **Aride-en-Ciel** | arc-en-ciel ; le Sud sec |
-| Hautvergier (gel tardif) | **Gelée-Royale** ou **Givre-en-Mai** | la gelée royale fait écho aux abeilles d'Abel ; le gel de mai |
+| Montcimes (gel tardif ; anciennement Hautvergier) | décidé : **Montcimes** (propriétaire, 2026-12-09). Écartés : Gelée-Royale, Givre-en-Mai | |
 | Le Parc des Vieux Arbres | **Les Vieilles Branches** | « salut, vieille branche » |
 | La Gare des navettes | **La Gare des Boutures** | on y part comme une bouture qu'on envoie ailleurs |
 | Le Marché | **Le Marché des Quatre-Saisons** | la marchande des quatre-saisons |
