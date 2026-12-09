@@ -260,22 +260,25 @@ static func run(host: Node, check: Callable) -> void:
 	s.voie = "conservatoire"
 	s.voie_choisie = true
 	var ids1: Array = s.map_places().map(func(l: Dictionary) -> String: return String(l["id"]))
-	check.call("carte: au deuxième labo, voie du Conservatoire, le Conservatoire s'ouvre, pas la Coopérative", "conservatoire" in ids1 and not "cooperative" in ids1 and ids1.size() == 9)
+	check.call("carte: au deuxième labo, voie du Conservatoire, le Conservatoire s'ouvre, pas la Coopérative", "conservatoire" in ids1 and not "cooperative" in ids1 and ids1.size() == 11 and "arene_sablerive" in ids1 and "arene_montcimes" in ids1)
 	s.labo = 2
-	check.call("carte: au dernier labo, le Jardin des Hespérides et le Belvédère", s.map_places().size() == 11)
+	check.call("carte: au dernier labo, le Jardin des Hespérides et le Belvédère", s.map_places().size() == 13)
 	scr.go("carte")
 	await tree_ref.process_frame
-	check.call("carte: la planche de la carte, un point par lieu ouvert", scr.place == "carte" and scr.pois.pois.size() == 11 and scr.bg_under.visible)
+	check.call("carte: la planche de la carte, un point par lieu ouvert", scr.place == "carte" and scr.pois.pois.size() == 13 and scr.bg_under.visible)
 	scr._on_poi("lieu_marche")
 	check.call("carte: le Marché mène à sa planche", scr.place == "marche" and not scr.modal.visible)
 	scr.go("carte")
-	scr._on_poi("lieu_gare")
-	check.call("carte: la Gare mène aux concours, une fiche par catégorie", scr.place == "gare" and scr.find_child("Gare_Tableau", true, false) != null and scr.find_child("Gare_" + String(s.contest_entries()[0]["edition"]["id"]), true, false) != null)
-	var open_e: Array = s.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions")
-	var ib: Button = scr.find_child("Gare_Inscrire_" + String(open_e[0]["edition"]["id"]), true, false) as Button if not open_e.is_empty() else null
+	scr._on_poi("lieu_arene_pres")
+	check.call("carte: l'Arène des Prés mène à son concours", scr.place == "arene" and scr.arena_ed == "ete" and scr.find_child("Arene_Tableau", true, false) != null and scr.find_child("Arene_ete", true, false) != null)
+	await tree_ref.process_frame
+	check.call("carte: la première visite retourne les cartes du tirage", scr.modal.visible and scr.find_child("Tirage_Cartes", true, false) != null)
+	scr._close()
+	var ae: Dictionary = scr._arena_entry()
+	var ib: Button = scr.find_child("Arene_Inscrire_ete", true, false) as Button
 	if ib != null:
 		ib.pressed.emit()
-	check.call("carte: la Gare, la fenêtre d'inscription liste les plantes admises", ib != null and scr.modal.visible and scr.find_children("Gare_Plante_*", "", true, false).size() == s.contest_eligible(open_e[0]["categorie"]).size())
+	check.call("carte: dans l'arène, la fenêtre d'inscription liste les plantes admises", ib != null and scr.modal.visible and scr.find_children("Arene_Plante_*", "", true, false).size() == s.contest_eligible(ae["categorie"]).size())
 	scr._close()
 	scr.go("carte")
 	scr._on_poi("lieu_belvedere")

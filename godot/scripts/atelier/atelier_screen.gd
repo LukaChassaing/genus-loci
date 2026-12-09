@@ -426,7 +426,7 @@ func _domain(d: String) -> Dictionary:
 ## La musique d'ambiance de chaque planche (audio/outils/compose_ambiances.py) ; le carnet sert aux demandes, au
 ## journal et au bilan.
 const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
-	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier", "gare": "atelier",
+	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier", "arene": "atelier",
 	"parc": "carl"}
 
 
@@ -479,10 +479,8 @@ func go(where: String) -> void:
 			art = ART_WEEK
 		"marche":
 			art = _market_art()
-		"gare":
-			art = _gare_art()
-		"terrain":
-			art = terrain_art if terrain_art != "" and Game.load_art(terrain_art) != null else _gare_art()
+		"arene":
+			art = _arena_art()
 		"carte":
 			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
 			for l: Dictionary in state.map_places():
@@ -500,7 +498,7 @@ func go(where: String) -> void:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
-	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "marche", "gare"]
+	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "marche", "arene"]
 	_layout()
 	_refresh()
 	_fill_side()
@@ -576,8 +574,8 @@ func _fill_side() -> void:
 			_fill_parc_side()
 		"marche":
 			_fill_market_side()
-		"gare":
-			_fill_gare_side()
+		"arene":
+			_fill_arena_side()
 	_place_frames()
 
 
@@ -789,16 +787,16 @@ func _place_scene() -> void:
 			_scene_lab()
 		"marche":
 			_scene_market()
-		"gare":
-			_scene_gare()
+		"arene":
+			_scene_arena()
 			_reveal_new_draw.call_deferred()
 
 
-## La première fois qu'on voit un tirage à la Gare, les cartes se retournent (une seule à la fois).
+## La première fois qu'on voit le tirage d'une arène, les cartes se retournent.
 func _reveal_new_draw() -> void:
 	if modal.visible:
 		return
-	var key: String = state.next_unseen_draw()
+	var key: String = state.next_unseen_draw(arena_ed)
 	if key != "":
 		state.mark_draw_seen(key)
 		state.save()
@@ -845,7 +843,7 @@ func _scene_requests() -> void:
 	var ink: Color = Color(0.20, 0.16, 0.10)
 	for q: Dictionary in state.requests():
 		var note: PanelContainer = _paper()
-		note.custom_minimum_size = Vector2(r.size.x / grid.columns - 16, 0)
+		note.custom_minimum_size = Vector2(r.size.x, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
 		note.add_child(v)
@@ -2337,7 +2335,7 @@ func _on_poi(id: String) -> void:
 			go(id)
 		"genes":
 			_show_genes()
-		"marche", "gare":
+		"marche":
 			go(id)
 
 
@@ -2345,6 +2343,10 @@ func _on_poi(id: String) -> void:
 func _go_place(id: String) -> void:
 	var l: Dictionary = state.map_place(id)
 	if l.is_empty() or not state.place_open(l):
+		return
+	if l.has("edition"):
+		arena_ed = String(l["edition"])
+		go("arene")
 		return
 	if l.has("planche"):
 		go(String(l["planche"]))
@@ -2610,7 +2612,7 @@ func _scene_market() -> void:
 	var ink: Color = Color(0.20, 0.16, 0.10)
 	for q: Dictionary in state.requests("marche"):
 		var note: PanelContainer = _paper()
-		note.custom_minimum_size = Vector2(r.size.x / grid.columns - 16, 0)
+		note.custom_minimum_size = Vector2(r.size.x, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
 		note.add_child(v)
@@ -2846,23 +2848,34 @@ func _shot(path: String) -> void:
 		print("[atelier] capture %d -> %s" % [img.save_png(path), path])
 	get_tree().quit()
 
-# --------------------------------------------- la Gare : les concours ----------------------------
-# On y inscrit des plantes aux catégories de chaque édition (partie.json, `concours`) ; le tableau montre les
-# catégories, les plantes inscrites, puis les résultats. Le jour du jury, une fenêtre fait choisir la plante.
+# --------------------------------------------- les arènes : les concours --------------------------
+# Une arène par édition (partie.json, `carte` : les lieux à « edition » ; `concours`) : on y voit le tirage de
+# l'année, on y inscrit ses plantes, le jury s'y tient, puis le résultat. La planche est celle de l'édition.
 
-const GARE_NOTES: int = 4
-## Le terrain du concours dont on montre le jury (planche de l'édition).
-var terrain_art: String = ""
-## La planche où revenir après le dernier jury (le bilan de la semaine, ou la Gare).
+## L'édition de l'arène ouverte (« ete », « automne », « hiver »).
+var arena_ed: String = "ete"
+## La planche où revenir après le dernier jury (le bilan de la semaine, ou l'arène).
 var _jury_return: String = ""
 
 
-func _gare_art() -> String:
-	var c: Dictionary = state.contest_cfg()
-	var art: String = String(c.get("planche", ""))
-	if art != "" and Game.load_art(art) != null:
-		return art
-	return String(c.get("planche_secours", ART_REQUESTS))
+func _arena_edition() -> Dictionary:
+	for ed: Dictionary in state.contest_cfg().get("editions", []):
+		if String(ed["id"]) == arena_ed:
+			return ed
+	return {}
+
+
+func _arena_art() -> String:
+	var art: String = String(_arena_edition().get("planche", ""))
+	return art if art != "" and Game.load_art(art) != null else ART_HUB
+
+
+## Le concours de l'arène ouverte (une entrée de contest_entries), ou {}.
+func _arena_entry() -> Dictionary:
+	for e: Dictionary in state.contest_entries():
+		if String(e["edition"]["id"]) == arena_ed:
+			return e
+	return {}
 
 
 ## La prochaine catégorie où la plante `id` est inscrite et pas encore jugée.
@@ -2873,27 +2886,35 @@ func _next_jury_of(id: int) -> Dictionary:
 	return {}
 
 
-func _fill_gare_side() -> void:
-	side_box.add_child(UiStyle.serif_label("Les concours", 26, UiStyle.TITLE))
-	_side_text("Chaque concours a deux thèmes : celui du lieu, que la plante doit remplir le jour du jury pour concourir, et celui du jury, qui change chaque année et classe les plantes. Inscris jusqu'à %d plantes, jusqu'à la veille du jury ; le jour du jury, tu choisis celle que tu présentes. Au simulateur, une plante inscrite se projette jusqu'à son jury d'un clic." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
+func _fill_arena_side() -> void:
+	var ed: Dictionary = _arena_edition()
+	side_box.add_child(UiStyle.serif_label(_place_title(), 26, UiStyle.TITLE))
+	side_box.add_child(UiStyle.caps_label(String(ed.get("titre", "")), 13, UiStyle.ACCENT))
+	_side_text("Chaque année, Ève Aluation tire une carte Famille (les plantes admises) et une carte Critère (ce que le jury mesure). Inscris jusqu'à %d plantes, jusqu'à la veille du jury ; le jour du jury, tu choisis celle que tu présentes. Au simulateur, une plante inscrite se projette jusqu'à son jury d'un clic." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
 	side_box.add_child(UiStyle.rule())
-	var shown: Dictionary = {}
-	for e: Dictionary in state.contest_entries():
-		var ed: Dictionary = e["edition"]
-		var k: String = "%d:%s" % [int(e["annee"]), String(ed["id"])]
-		if shown.has(k):
+	# Les résultats des années passées dans cette arène.
+	var any: bool = false
+	for key: String in (state.concours.get("jury", {}) as Dictionary).keys():
+		if key.get_slice(":", 1) != arena_ed or not (state.jury_result(key) as Dictionary).has("notes"):
 			continue
-		shown[k] = true
-		var hl: Label = UiStyle.caps_label("%s · %s" % [String(ed["titre"]), String(ed.get("terrain", ""))], 13, UiStyle.ACCENT)
-		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hl.custom_minimum_size = Vector2(10, 0)
-		side_box.add_child(hl)
-		var t: Array = state.edition_total(int(e["annee"]), ed)
-		if int(t[2]) == 0:
-			_side_text("Pas encore jugée.", 15)
-		else:
-			var l: Label = _side_text("Clairsève %d · Haute-Culture %d." % [roundi(float(t[0])), roundi(float(t[1]))], 15)
-			l.name = "Gare_Total"
+		any = true
+		var d: Dictionary = state._contest_def(key)
+		var l: Label = _side_text("An %d, %s : %s" % [int(d["annee"]) - int(state.cfg.get("annee_base", 100)) + 1, String(d["categorie"].get("titre", "")), _jury_line(state.jury_result(key))], 14)
+		l.name = "Arene_Total"
+	if not any:
+		_side_text("Pas encore de résultat ici.", 15)
+
+
+## Le nom de l'arène ouverte (le lieu de la carte qui y mène).
+func _place_title() -> String:
+	return _place_title_of(arena_ed)
+
+
+func _place_title_of(ed_id: String) -> String:
+	for l: Dictionary in (state.cfg.get("carte", {}) as Dictionary).get("lieux", []):
+		if String(l.get("edition", "")) == ed_id:
+			return String(l["nom"])
+	return ed_id
 
 
 # ------------------------------------------------ cartes -----------------------------------------
@@ -2928,7 +2949,7 @@ func _contest_card(c: Dictionary, kind: String, w: float, etat: String = "") -> 
 	v.add_theme_constant_override("separation", int(maxf(1.0, w * 0.03)))
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
-	if w >= 100.0:
+	if w >= 100.0 and kind in ["familles", "criteres"]:
 		var cap: Label = UiStyle.caps_label("Famille" if kind == "familles" else "Critère", int(maxf(9.0, w * 0.065)), CARD_GOLD)
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(cap)
@@ -2972,10 +2993,9 @@ func _show_draw(key: String, flip: bool) -> void:
 	var cat: Dictionary = d["categorie"]
 	if not cat.has("critere"):
 		return
-	var terrain: String = String(d["edition"].get("terrain", ""))
 	modal_width = 900.0
-	_open("Le tirage : %s" % terrain, "")
-	_text("Ève Aluation tire une carte Famille et une carte Critère. %s ne garde dans son paquet que les cartes possibles à sa date. Jury le %s." % [terrain.substr(0, 1).to_upper() + terrain.substr(1), state.date_text(state.game_day(int(d["annee"]), int(cat["jour_jury"])))], 15, UiStyle.TEXT_DIM, true)
+	_open("Le tirage : %s" % _place_title_of(String(d["edition"].get("id", ""))), "")
+	_text("Ève Aluation tire une carte Famille et une carte Critère, dans le paquet de l'arène : on en a retiré les cartes impossibles à sa date. Jury le %s." % state.date_text(state.game_day(int(d["annee"]), int(cat["jour_jury"]))), 15, UiStyle.TEXT_DIM, true)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "Tirage_Cartes"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2984,12 +3004,12 @@ func _show_draw(key: String, flip: bool) -> void:
 	var k: int = 0
 	for pair: Array in [[cat["famille"], "familles"], [cat["critere"], "criteres"]]:
 		var slot: Control = Control.new()
-		slot.custom_minimum_size = Vector2(170, round(170 * 1.45))
-		var front: PanelContainer = _contest_card(pair[0], pair[1], 170.0, "tiree")
+		slot.custom_minimum_size = Vector2(150, round(150 * 1.45))
+		var front: PanelContainer = _contest_card(pair[0], pair[1], 150.0, "tiree")
 		slot.add_child(front)
 		row.add_child(slot)
 		if flip:
-			var back: PanelContainer = _card_back(170.0)
+			var back: PanelContainer = _card_back(150.0)
 			slot.add_child(back)
 			front.scale = Vector2(0, 1)
 			var tw: Tween = create_tween()
@@ -2999,7 +3019,7 @@ func _show_draw(key: String, flip: bool) -> void:
 			tw.tween_callback(func() -> void: Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB))
 		k += 1
 	_text("%s : %s\n%s : %s" % [String(cat["famille"]["titre"]), String(cat["famille"]["texte"]), String(cat["critere"]["titre"]), String(cat["critere"]["texte"])], 15, UiStyle.TEXT, false)
-	modal_box.add_child(UiStyle.caps_label("Le paquet de %s" % terrain, 13, UiStyle.ACCENT))
+	modal_box.add_child(UiStyle.caps_label("Le paquet de cette arène (estompées : les cartes retirées ici)", 13, UiStyle.ACCENT))
 	for kind: String in ["familles", "criteres"]:
 		var g: HFlowContainer = HFlowContainer.new()
 		g.add_theme_constant_override("h_separation", 6)
@@ -3007,29 +3027,28 @@ func _show_draw(key: String, flip: bool) -> void:
 		var ex: Array = cat.get("exclut", [])
 		for c: Dictionary in state.cards(kind):
 			var drawn: bool = String(c["id"]) == String(cat["famille" if kind == "familles" else "critere"]["id"])
-			g.add_child(_contest_card(c, kind, 58.0, "tiree" if drawn else ("retiree" if String(c["id"]) in ex else "")))
+			g.add_child(_contest_card(c, kind, 66.0, "tiree" if drawn else ("retiree" if String(c["id"]) in ex else "")))
 		modal_box.add_child(g)
 	modal_box.add_child(message)
 
 
-func _scene_gare() -> void:
-	var r: Rect2 = _art_rect(BOARD)
+## La fiche du concours de l'arène, posée sur sa planche.
+func _scene_arena() -> void:
+	var r: Rect2 = _art_rect(Rect2(0.06, 0.14, 0.40, 0.72))
 	var grid: GridContainer = GridContainer.new()
-	grid.name = "Gare_Tableau"
-	grid.columns = 2
+	grid.name = "Arene_Tableau"
+	grid.columns = 1
 	grid.position = r.position
 	grid.size = r.size
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 16)
 	scene_layer.add_child(grid)
 	var ink: Color = Color(0.20, 0.16, 0.10)
-	# Le tableau montre les quatre catégories les plus proches (jury à venir, ou jugé depuis peu).
-	for e: Dictionary in state.contest_entries().slice(0, GARE_NOTES):
+	var entry: Dictionary = _arena_entry()
+	for e: Dictionary in ([entry] if not entry.is_empty() else []):
 		var cat: Dictionary = e["categorie"]
 		var key: String = String(e["cle"])
 		var note: PanelContainer = _paper()
-		note.name = "Gare_" + String(e["edition"]["id"])
-		note.custom_minimum_size = Vector2(r.size.x / grid.columns - 16, 0)
+		note.name = "Arene_" + String(e["edition"]["id"])
+		note.custom_minimum_size = Vector2(r.size.x, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
 		note.add_child(v)
@@ -3053,7 +3072,7 @@ func _scene_gare() -> void:
 			jl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			side.add_child(jl)
 			var db: Button = UiStyle.button("Le tirage", 14, HORIZONTAL_ALIGNMENT_CENTER)
-			db.name = "Gare_Tirage_" + String(e["edition"]["id"])
+			db.name = "Arene_Tirage_" + String(e["edition"]["id"])
 			db.pressed.connect(_show_draw.bind(key, false))
 			side.add_child(db)
 			row.add_child(side)
@@ -3070,7 +3089,7 @@ func _scene_gare() -> void:
 				il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(il)
 				var b: Button = UiStyle.button("Inscrire des plantes", 15, HORIZONTAL_ALIGNMENT_CENTER)
-				b.name = "Gare_Inscrire_" + String(e["edition"]["id"])
+				b.name = "Arene_Inscrire_" + String(e["edition"]["id"])
 				b.icon = AtelierIcons.texture("reputation")
 				b.add_theme_constant_override("icon_max_width", 20)
 				b.pressed.connect(_show_register.bind(key))
@@ -3082,7 +3101,7 @@ func _scene_gare() -> void:
 			_:
 				var j: Dictionary = state.jury_result(key)
 				var res: Label = UiStyle.serif_label(_jury_line(j), 14, Color(0.25, 0.45, 0.20) if int(j.get("rang", 2)) == 1 else ink, 600, true)
-				res.name = "Gare_Resultat_" + String(e["edition"]["id"])
+				res.name = "Arene_Resultat_" + String(e["edition"]["id"])
 				res.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(res)
 		grid.add_child(note)
@@ -3114,7 +3133,7 @@ func _show_register(key: String) -> void:
 	for p: Dictionary in el:
 		var id: int = int(p["id"])
 		var b: Button = UiStyle.button(state.plant_name(id), 15, HORIZONTAL_ALIGNMENT_LEFT)
-		b.name = "Gare_Plante_%d" % id
+		b.name = "Arene_Plante_%d" % id
 		b.toggle_mode = true
 		b.button_pressed = id in reg
 		b.pressed.connect(func() -> void:
@@ -3139,11 +3158,12 @@ func _show_jury(key: String) -> void:
 	var j: Dictionary = state.jury_result(key)
 	var d: Dictionary = state._contest_def(key)
 	var cat: Dictionary = d["categorie"]
-	# Le jury se tient sur le terrain de l'édition : sa planche derrière la fenêtre.
-	terrain_art = String(d["edition"].get("planche", ""))
-	if place != "terrain":
-		_jury_return = place
-		go("terrain")
+	# Le jury se tient dans l'arène de l'édition : sa planche derrière la fenêtre.
+	var back_to: String = place
+	if place != "arene" or arena_ed != String(d["edition"].get("id", "")):
+		arena_ed = String(d["edition"].get("id", ""))
+		_jury_return = back_to
+		go("arene")
 	modal_width = 680.0
 	_open("Jour du jury : %s" % String(cat.get("titre", "")), String(cat.get("heros", "")))
 	var th: String = (" Thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""

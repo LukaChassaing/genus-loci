@@ -1835,9 +1835,11 @@ func resolve_cat(y: int, ed: Dictionary, cat: Dictionary) -> Dictionary:
 
 
 ## Le premier tirage pas encore montré au joueur ou à la joueuse ("" s'il n'y en a pas).
-func next_unseen_draw() -> String:
+func next_unseen_draw(ed_id: String = "") -> String:
 	var seen: Dictionary = concours.get("vus", {})
 	for e: Dictionary in contest_entries():
+		if ed_id != "" and String(e["edition"]["id"]) != ed_id:
+			continue
 		if (e["categorie"] as Dictionary).has("critere") and String(e["etat"]) == "inscriptions" and not seen.has(String(e["cle"])):
 			return String(e["cle"])
 	return ""
