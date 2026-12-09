@@ -127,8 +127,14 @@ static func run(host: Node, check: Callable) -> void:
 	host.call("_open_pause_menu", false)
 	await tree.process_frame
 	var pm: PauseMenu = host.get_node_or_null("PauseMenu") as PauseMenu
-	check.call("pause: overlay opens with 7 entries", pm != null and pm.buttons.size() == 7, str(pm.buttons.size() if pm != null else -1))
+	check.call("pause: overlay opens with 8 entries", pm != null and pm.buttons.size() == 8, str(pm.buttons.size() if pm != null else -1))
 	if pm != null:
+		pm._on_entry("plant_plate")
+		await tree.process_frame
+		var ppl: PlantPlate = pm.find_child("PlantPlate", true, false) as PlantPlate
+		check.call("pause: Planche de cette plante opens the plate of the 3D plant", ppl != null and ppl.sim == host.get("sim") and not ppl.layout().is_empty())
+		pm._show_menu_again()
+		await tree.process_frame
 		pm._on_entry("save")
 		await tree.process_frame
 		var psb: SaveBrowser = pm.get_node_or_null("Control/PanelContainer/SaveBrowser") as SaveBrowser
