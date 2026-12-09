@@ -1912,7 +1912,11 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = state.time_left(hero) < state.cost(act)
 		b.tooltip_text = "Coûte %d unité%s du temps de %s" % [state.cost(act), "s" if state.cost(act) > 1 else "", hero]
-		b.pressed.connect(func() -> void: _after_zone(state.act(id, act)))
+		b.pressed.connect(func() -> void:
+			var before: int = int(state.cagette.get(String(p["espece"]), 0))
+			_after_zone(state.act(id, act))
+			if act == "recolter":
+				_harvest_note(String(p["espece"]), before))
 		grid.add_child(b)
 	var proj: Button = UiStyle.button("Projeter", 15, HORIZONTAL_ALIGNMENT_LEFT)
 	proj.icon = AtelierIcons.texture("temperature")
@@ -2322,18 +2326,33 @@ func _market_art() -> String:
 
 func _market_price_text(sp: String) -> String:
 	var pr: Dictionary = state.market_price(sp)
-	var each: String = "%d crédit%s %s" % [int(pr["prix"]), "s" if int(pr["prix"]) > 1 else "", "pièce" if int(pr["par"]) == 1 else "les %d" % int(pr["par"])]
-	match String(pr["saison"]):
-		"pleine":
-			return "%s, pleine saison (jusqu'au %s)" % [each, ContestEdition.date_text(int(pr["fin"]))]
-		"hors":
-			return "%s, hors saison (pleine saison du %s au %s)" % [each, ContestEdition.date_text(int(pr["debut"])), ContestEdition.date_text(int(pr["fin"]))]
-	return each
+	var unit: String = "pièce" if int(pr["par"]) == 1 else "les %d" % int(pr["par"])
+	var t: String = "%s %s" % [_credits_text(int(pr["base"])), unit]
+	if String(pr["saison"]) != "":
+		t = "Récolte du %s au %s : %s. Récolte hors de ces dates : %s %s." % [ContestEdition.date_text(int(pr["debut"])), ContestEdition.date_text(int(pr["fin"])), t, _credits_text(int(pr["hors"])), unit]
+	var h: int = state.off_season_count(sp)
+	if h > 0:
+		t += " Dont %d récoltées hors saison." % h
+	return t
+
+
+## Après une récolte, dans la fenêtre de la zone : où sont partis les fruits (pas une erreur, donc pas en rouge).
+func _harvest_note(espece: String, before: int) -> void:
+	var n: int = int(state.cagette.get(espece, 0)) - before
+	if n <= 0 or message == null:
+		return
+	message.text = "%d %s dans la cagette : vends-les au Marché (bouton Carte)." % [n, state.market_plural(espece)]
+	message.add_theme_color_override("font_color", UiStyle.ACCENT)
+	message.name = "Zone_Recolte"
+
+
+static func _credits_text(n: int) -> String:
+	return "%d crédit%s" % [n, "s" if n > 1 else ""]
 
 
 func _fill_market_side() -> void:
 	side_box.add_child(UiStyle.serif_label("Le Marché", 26, UiStyle.TITLE))
-	_side_text("Récolter met les fruits mûrs dans la cagette. Ici, tu les vends ou tu les livres aux marchands. Hors de sa pleine saison, une espèce se vend %s plus cher." % _times_text(float(state.market().get("bonus_hors_saison", 2.0))), 14, UiStyle.TEXT_DIM, true)
+	_side_text("Récolter met les fruits mûrs dans la cagette. Ici, tu les vends ou tu les livres aux marchands. Le prix se fixe le jour de la récolte : récoltée hors de la pleine saison de son espèce, une récolte se vend %s plus cher." % _times_text(float(state.market().get("bonus_hors_saison", 2.0))), 14, UiStyle.TEXT_DIM, true)
 	side_box.add_child(UiStyle.rule())
 	side_box.add_child(UiStyle.caps_label("La cagette", 13, UiStyle.ACCENT))
 	var list: Array = state.cagette_species()

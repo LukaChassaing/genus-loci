@@ -174,6 +174,10 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("zone_potager")
 	await tree_ref.process_frame
 	check.call("atelier: le cadre du potager ouvre sa fenêtre, plante et aperçu 3D", scr.modal.visible and scr.zone_open == "potager" and scr.find_child("Zone_Plante_%d" % tom, true, false) != null and scr.find_child("Apercu_3D", true, false) != null)
+	s.cagette["solanum_lycopersicum"] = int(s.cagette.get("solanum_lycopersicum", 0)) + 3
+	scr._harvest_note("solanum_lycopersicum", int(s.cagette["solanum_lycopersicum"]) - 3)
+	check.call("marché: après une récolte, la fenêtre dit que les fruits sont dans la cagette", scr.find_child("Zone_Recolte", true, false) != null and scr.message.text.begins_with("3 tomates dans la cagette"), scr.message.text)
+	s.cagette.erase("solanum_lycopersicum")
 	scr._on_poi("zone_serre")
 	await tree_ref.process_frame
 	check.call("atelier: la fenêtre de la serre a ses réglages", scr.find_child("Serre_Regler", true, false) != null and scr.find_child("Serre_humidite", true, false) != null)
@@ -511,6 +515,18 @@ static func _market(check: Callable) -> void:
 	var sv: String = m.sell(tom, 4)
 	check.call("marché: vendre 4 tomates en pleine saison crédite, vide la cagette d'autant, s'écrit au journal", sv == "" and m.credits == cr1 + 4 * int(p_in["prix"]) and int(m.cagette[tom]) == 6 and int(m.ventes[-1]["n"]) == 4 and String(m.journal[-1]).contains("vente au Marché"), sv)
 	check.call("marché: les crédits gagnés au Marché se comptent", m.market_earnings_since(g_in) == 4 * int(p_in["prix"]) and m.market_earnings_since(g_in + 1) == 0)
+	# Le prix se fixe à la récolte : des tomates récoltées hors saison gardent leur prix ; garder des tomates de pleine
+	# saison dans la cagette ne les fait pas monter.
+	m.day = g_out
+	m._to_cagette(tom, 3)
+	m.day = g_in
+	var cr_h: int = m.credits
+	var sh: String = m.sell(tom, 4)
+	check.call("marché: 3 tomates récoltées hors saison au prix hors saison, 1 au prix de pleine saison", sh == "" and m.credits == cr_h + 3 * int(p_out["prix"]) + int(p_in["prix"]) and m.off_season_count(tom) == 0 and int(m.cagette[tom]) == 5, sh)
+	m.day = g_out
+	var cr_k: int = m.credits
+	m.sell(tom, 1)
+	check.call("marché: vendue hors saison, une tomate de pleine saison garde son prix", m.credits == cr_k + int(p_in["prix"]))
 	var lot_sp: String = ""
 	for k: String in (m.market()["prix"] as Dictionary).keys():
 		if int(((m.market()["prix"] as Dictionary)[k] as Dictionary).get("par", 1)) > 1:
@@ -546,8 +562,9 @@ static func _market(check: Callable) -> void:
 	m.cagette[lettuce] = 50
 	check.call("marché: une demande à date passée est manquée, sans date limite elle ne l'est jamais", String(miss["etat"]) == "manquée" and m.deliver("marche_laitues").contains("Trop tard") and late.all(func(q: Dictionary) -> bool: return q.has("avant") or String(q["etat"]) != "manquée"))
 	# La sauvegarde : la cagette et les ventes sont relues ; une partie d'avant le Marché a une cagette vide.
+	m.cagette_hors[lettuce] = 7
 	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
-	check.call("marché: cagette et ventes relues", back.cagette == m.cagette and back.ventes.size() == m.ventes.size() and back.market_earnings_since(0) == m.market_earnings_since(0) and back.cagette[lettuce] is int)
+	check.call("marché: cagette et ventes relues", back.cagette == m.cagette and back.off_season_count(lettuce) == 7 and back.ventes.size() == m.ventes.size() and back.market_earnings_since(0) == m.market_earnings_since(0) and back.cagette[lettuce] is int)
 	var old: Dictionary = m.to_dict()
 	old.erase("cagette")
 	old.erase("ventes")
