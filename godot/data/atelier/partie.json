@@ -354,6 +354,20 @@
 				{"qui": "carl", "texte": "On essaiera sur une lignée. Le simulateur nous dira comment elle pousse."},
 				{"qui": "narration", "texte": "Au labo : un cran par modification, deux modifications par semaine, et un trait peut dépasser la borne de l'espèce."}]}
 	],
+	"_note_carte": "La carte de Clairsève (docs/jeu/recit.md §3.2), planche atelier/carte_clairseve : un lieu par zone cliquable (coordonnées de la planche, 0 à 1). « planche » : la planche de l'atelier où mène le lieu ; « a_venir » : le lieu n'est pas encore jouable, le texte dit ce qu'on y fera ; « ouvre » : le lieu n'apparaît qu'à partir d'un labo, et pour une voie du choix B. Sans « ouvre », le lieu est ouvert dès le début (acte I).",
+	"carte": {"planche": "atelier/carte_clairseve", "lieux": [
+		{"id": "atelier", "nom": "L'Atelier des serres", "planche": "atelier", "zone": [[0.31, 0.28], [0.62, 0.28], [0.62, 0.46], [0.31, 0.46]]},
+		{"id": "line", "nom": "Les jardins de Line", "planche": "line", "zone": [[0.27, 0.47], [0.65, 0.47], [0.65, 0.58], [0.27, 0.58]]},
+		{"id": "carl", "nom": "Le domaine de Carl", "planche": "carl", "zone": [[0.01, 0.52], [0.27, 0.52], [0.27, 0.59], [0.34, 0.59], [0.34, 0.76], [0.01, 0.76]]},
+		{"id": "grainotheque", "nom": "La Grainothèque", "planche": "grainotheque", "zone": [[0.655, 0.34], [0.75, 0.34], [0.75, 0.46], [0.655, 0.46]]},
+		{"id": "mairie", "nom": "La Mairie", "planche": "demandes", "zone": [[0.31, 0.05], [0.52, 0.05], [0.52, 0.27], [0.31, 0.27]]},
+		{"id": "marche", "nom": "Le Marché", "a_venir": "Le Marché arrive plus tard : on y vendra les récoltes et on y trouvera les demandes des marchands.", "zone": [[0.66, 0.53], [0.94, 0.53], [0.94, 0.74], [0.66, 0.74]]},
+		{"id": "parc", "nom": "Le Parc des Vieux Arbres", "a_venir": "Le Parc des Vieux Arbres arrive plus tard : on y étudiera de très vieux arbres pour trouver des traits rares.", "zone": [[0.01, 0.25], [0.29, 0.25], [0.29, 0.5], [0.01, 0.5]]},
+		{"id": "gare", "nom": "La Gare des navettes", "a_venir": "La Gare arrive plus tard : les navettes mèneront aux terrains de concours de la vallée.", "zone": [[0.76, 0.38], [0.99, 0.38], [0.99, 0.5], [0.76, 0.5]]},
+		{"id": "cooperative", "nom": "La Coopérative", "planche": "laboratoire", "ouvre": {"labo": 1, "voie": "cooperative"}, "zone": [[0.73, 0.15], [0.94, 0.15], [0.94, 0.33], [0.73, 0.33]]},
+		{"id": "conservatoire", "nom": "Le Conservatoire", "planche": "laboratoire", "ouvre": {"labo": 1, "voie": "conservatoire"}, "zone": [[0.38, 0.59], [0.55, 0.59], [0.55, 0.84], [0.38, 0.84]]},
+		{"id": "hesperides", "nom": "Le Jardin des Hespérides", "planche": "laboratoire", "ouvre": {"labo": 2}, "zone": [[0.57, 0.04], [0.77, 0.04], [0.77, 0.15], [0.57, 0.15]]},
+		{"id": "belvedere", "nom": "Le Belvédère", "ouvre": {"labo": 2}, "a_venir": "Le Belvédère arrive plus tard : on y verra la carte de la vallée, ses terrains de concours et Haute-Culture.", "zone": [[0.09, 0.06], [0.21, 0.06], [0.21, 0.22], [0.09, 0.22]]}]},
 	"_note_personnages": "Qui parle dans les scènes de passage d'un labo à l'autre (arrivee) : nom affiché, portrait (godot/art/personnages, docs/jeu/personnages) et côté de la boîte de dialogue. « narration » n'a ni nom ni portrait.",
 	"personnages": {
 		"line": {"nom": "Line", "portrait": "personnages/line", "cote": "gauche"},

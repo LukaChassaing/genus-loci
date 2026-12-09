@@ -905,6 +905,26 @@ func lab_art(i: int = -1) -> String:
 	return String(d.get("planche", ""))
 
 
+## Les lieux de la carte de Clairsève ouverts maintenant (selon le labo atteint et la voie du choix B).
+func map_places() -> Array:
+	return ((cfg.get("carte", {}) as Dictionary).get("lieux", []) as Array).filter(func(l: Dictionary) -> bool: return place_open(l))
+
+
+func place_open(l: Dictionary) -> bool:
+	var o: Dictionary = l.get("ouvre", {})
+	if labo < int(o.get("labo", 0)):
+		return false
+	var v: String = String(o.get("voie", ""))
+	return v == "" or (voie_choisie and voie == v)
+
+
+func map_place(id: String) -> Dictionary:
+	for l: Dictionary in (cfg.get("carte", {}) as Dictionary).get("lieux", []):
+		if String(l["id"]) == id:
+			return l
+	return {}
+
+
 ## La scène de dialogue jouée à l'ouverture du labo `i` (« arrivee », par voie quand elle en dépend) : [{qui, texte}].
 func lab_scene(i: int = -1) -> Array:
 	var a: Variant = lab(i).get("arrivee", [])

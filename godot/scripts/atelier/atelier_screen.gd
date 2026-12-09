@@ -76,6 +76,8 @@ var place: String = "atelier"
 ## Vrai dès la première planche affichée (le premier affichage ne fait pas de bruit de passage).
 var _arrived: bool = false
 var bg: TextureRect
+## Sous la carte : la planche de l'atelier, assombrie (la table où la carte est posée).
+var bg_under: TextureRect
 var pois: PoiLayer
 ## Les cadres des zones, toujours visibles, sur les planches des domaines.
 var markers: Control
@@ -172,6 +174,15 @@ func _build() -> void:
 	fallback.color = Color(0.22, 0.30, 0.22)
 	fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fallback)
+	bg_under = TextureRect.new()
+	bg_under.name = "Atelier_SousCarte"
+	bg_under.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg_under.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg_under.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg_under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg_under.modulate = Color(0.42, 0.38, 0.32)
+	bg_under.visible = false
+	add_child(bg_under)
 	bg = TextureRect.new()
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
@@ -248,6 +259,12 @@ func _layout() -> void:
 	var w: float = maxf(size.x, size.y * ar)
 	var h: float = w / ar
 	var r: Rect2 = Rect2((size - Vector2(w, h)) * 0.5, Vector2(w, h))
+	if place == "carte":
+		# La carte est posée entière entre les deux barres (aucun lieu sous une barre), comme un parchemin sur la table.
+		var avail: Rect2 = Rect2(24.0, 96.0, size.x - 48.0, maxf(100.0, size.y - 96.0 - 84.0))
+		h = minf(avail.size.y, avail.size.x / ar)
+		w = h * ar
+		r = Rect2(avail.position + (avail.size - Vector2(w, h)) * 0.5, Vector2(w, h))
 	bg.position = r.position
 	bg.size = r.size
 	pois.art_rect = r
@@ -343,7 +360,7 @@ func _bottom_bar() -> Control:
 	h.add_child(back_button)
 	# [id, libellé, actif] : les entrées « à venir » restent visibles mais inactives (comme le menu principal).
 	for e: Array in [["line", "Line", true], ["carl", "Carl", true], ["grainotheque", "Grainothèque", true], ["simulateur", "Simulateur", true],
-			["demandes", "Demandes", true], ["journal", "Journal", true], ["genes", "Gènes", true], ["carte", "Carte", false]]:
+			["demandes", "Demandes", true], ["journal", "Journal", true], ["genes", "Gènes", true], ["carte", "Carte", true]]:
 		var b: Button = UiStyle.button(e[1], 15, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Barre_" + String(e[0])
 		var ic: String = String(BAR_ICONS.get(String(e[0]), ""))
@@ -409,7 +426,7 @@ func _domain(d: String) -> Dictionary:
 ## La musique d'ambiance de chaque planche (audio/outils/compose_ambiances.py) ; le carnet sert aux demandes, au
 ## journal et au bilan.
 const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
-	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet"}
+	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier"}
 
 
 ## Le son d'un passage de planche : une page qui se tourne (variante tirée au hasard), et le fondu
@@ -459,8 +476,15 @@ func go(where: String) -> void:
 			art = ART_JOURNAL
 		"bilan":
 			art = ART_WEEK
+		"carte":
+			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
+			for l: Dictionary in state.map_places():
+				list.append({"id": "lieu_" + String(l["id"]), "etiquette": String(l["nom"]), "zone": l["zone"]})
 	var tex: Texture2D = Game.load_art(art)
 	bg.texture = tex if tex != null else Game.load_art(ART_HUB)
+	bg_under.visible = where == "carte"
+	if bg_under.visible and bg_under.texture == null:
+		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
 	side.visible = where in ["grainotheque", "simulateur", "laboratoire"]
@@ -2247,11 +2271,31 @@ func _on_poi(id: String) -> void:
 		stock_pick = ""
 		_fill_side()
 		return
+	if id.begins_with("lieu_"):
+		_go_place(id.trim_prefix("lieu_"))
+		return
 	match id:
-		"line", "carl", "grainotheque", "simulateur", "demandes", "journal", "laboratoire":
+		"line", "carl", "grainotheque", "simulateur", "demandes", "journal", "laboratoire", "carte":
 			go(id)
 		"genes":
 			_show_genes()
+
+
+## Un lieu de la carte : la planche de l'atelier où il mène, ou une fenêtre qui dit ce qu'on y fera plus tard.
+func _go_place(id: String) -> void:
+	var l: Dictionary = state.map_place(id)
+	if l.is_empty() or not state.place_open(l):
+		return
+	if l.has("planche"):
+		go(String(l["planche"]))
+		return
+	modal_width = 640.0
+	_open(String(l["nom"]))
+	_text(String(l.get("a_venir", "")))
+	var b: Button = UiStyle.button("Revenir à la carte", 16, HORIZONTAL_ALIGNMENT_CENTER)
+	b.name = "Carte_Revenir"
+	b.pressed.connect(_close)
+	modal_box.add_child(b)
 
 
 # --------------------------------------------- semaine -------------------------------------------

@@ -244,6 +244,36 @@ static func run(host: Node, check: Callable) -> void:
 	s.voie = "cooperative"
 	check.call("atelier: une planche peinte par labo, par voie au deuxième", s.lab_art(0) == "atelier/laboratoire" and s.lab_art(1) == "atelier/labo_cooperative" and s.lab_art(2) == "atelier/labo_hesperides" and Game.load_art(s.lab_art(1)) != null and Game.load_art(s.lab_art(2)) != null and Game.load_art("atelier/labo_conservatoire") != null)
 	check.call("atelier: scène d'arrivée aux Hespérides, Jeanne parle", (s.lab_scene(2) as Array).any(func(r: Dictionary) -> bool: return r["qui"] == "jeanne") and s.lab_scene(0).is_empty())
+	# La carte de Clairsève : les lieux s'ouvrent avec les labos et la voie ; un lieu mène à sa planche ou dit ce qu'on y fera.
+	s.labo = 0
+	s.voie_choisie = false
+	var ids0: Array = s.map_places().map(func(l: Dictionary) -> String: return String(l["id"]))
+	check.call("carte: au premier labo, l'atelier et les lieux de l'acte I, sans labo 2 ni Hespérides", ids0.size() == 8 and "mairie" in ids0 and "marche" in ids0 and not "cooperative" in ids0 and not "hesperides" in ids0, str(ids0))
+	s.labo = 1
+	s.voie = "conservatoire"
+	s.voie_choisie = true
+	var ids1: Array = s.map_places().map(func(l: Dictionary) -> String: return String(l["id"]))
+	check.call("carte: au deuxième labo, voie du Conservatoire, le Conservatoire s'ouvre, pas la Coopérative", "conservatoire" in ids1 and not "cooperative" in ids1 and ids1.size() == 9)
+	s.labo = 2
+	check.call("carte: au dernier labo, le Jardin des Hespérides et le Belvédère", s.map_places().size() == 11)
+	scr.go("carte")
+	await tree_ref.process_frame
+	check.call("carte: la planche de la carte, un point par lieu ouvert", scr.place == "carte" and scr.pois.pois.size() == 11 and scr.bg_under.visible)
+	scr._on_poi("lieu_marche")
+	check.call("carte: le Marché dit ce qu'on y fera", scr.modal.visible and scr.find_child("Carte_Revenir", true, false) != null)
+	scr._close()
+	scr._on_poi("lieu_mairie")
+	check.call("carte: la Mairie mène aux demandes", scr.place == "demandes" and not scr.bg_under.visible)
+	scr.go("carte")
+	scr._on_poi("lieu_hesperides")
+	check.call("carte: le Jardin des Hespérides mène au labo", scr.place == "laboratoire")
+	s.labo = 0
+	scr.go("carte")
+	scr._on_poi("lieu_hesperides")
+	check.call("carte: un lieu fermé ne mène nulle part", scr.place == "carte")
+	s.voie = "cooperative"
+	scr.go("laboratoire")
+	scr.lab_pick = ca
 	s.labo = 0
 	scr._place_scene()
 	s.labo = s.labs().size() - 1
