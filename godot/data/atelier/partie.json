@@ -26,7 +26,6 @@
 	"arrosage_mm": 15.0,
 	"paillage": 0.8,
 	"taille_eclaircie": 0.15,
-	"prix_fruit_mur": 1,
 	"lieux": {
 		"potager": {
 			"titre": "Le potager",
@@ -169,8 +168,29 @@
 				"potager",
 				"serre"
 			]
-		}
+		},
+		{"id": "marche_laitues", "ou": "marche", "heros": "Line", "texte": "Le primeur veut 12 laitues avant le 30 juin.",
+			"livrer": {"espece": "lactuca_sativa", "n": 12}, "avant": 180, "recompense": {"credits": 15, "reputation": 1}},
+		{"id": "marche_courgettes", "ou": "marche", "heros": "Line", "texte": "La cantine de l'école veut 6 courgettes avant le 31 août.",
+			"livrer": {"espece": "cucurbita_pepo", "n": 6}, "avant": 242, "recompense": {"credits": 15, "reputation": 1}},
+		{"id": "marche_tomates", "ou": "marche", "heros": "Line", "texte": "Le primeur veut 20 tomates mûres avant le 30 septembre.",
+			"livrer": {"espece": "solanum_lycopersicum", "n": 20}, "avant": 272, "recompense": {"credits": 20, "reputation": 1}},
+		{"id": "marche_panier", "ou": "marche", "heros": "Line", "texte": "La cantine de l'école veut un panier de trois légumes différents, 5 de chaque, sans date limite.",
+			"livrer": {"especes": 3, "n": 5}, "recompense": {"credits": 20, "reputation": 1}}
 	],
+	"_note_marche": "Le Marché de Clairsève (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md §3.2). Récolter met les fruits mûrs dans la cagette ; au Marché, on les vend ou on les livre aux demandes des marchands (« demandes » avec « ou »: « marche » et « livrer » : une espèce et un nombre, ou « especes » différentes, « n » de chaque ; sans « avant », pas de date limite). « prix » : crédits par lot de « par » pièces, en pleine saison ; hors de la « pleine_saison » (jours de l'année, du premier au dernier inclus), le prix est multiplié par « bonus_hors_saison ». « pluriel » : le nom affiché. Prix, lots, fenêtres de pleine saison, demandes et récompenses sont des RÉGLAGES DE JEU, pas des faits (ni des prix réels, ni des saisons de récolte sourcées).",
+	"marche": {
+		"planche": "atelier/marche",
+		"planche_secours": "atelier/demandes",
+		"bonus_hors_saison": 2.0,
+		"prix_defaut": {"prix": 1, "par": 1},
+		"prix": {
+			"solanum_lycopersicum": {"prix": 2, "par": 1, "pleine_saison": [212, 272], "pluriel": "tomates"},
+			"cucurbita_pepo": {"prix": 3, "par": 1, "pleine_saison": [181, 272], "pluriel": "courgettes"},
+			"lactuca_sativa": {"prix": 2, "par": 1, "pleine_saison": [134, 287], "pluriel": "laitues"},
+			"phaseolus_vulgaris": {"prix": 3, "par": 50, "pleine_saison": [181, 272], "pluriel": "gousses de haricot"}
+		}
+	},
 	"domaines": {
 		"line": {
 			"titre": "Les jardins de Line",
@@ -295,7 +315,7 @@
 	"graines_croisement": 3,
 	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
 	"prix_modification": 10,
-	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine), par voie quand elle en dépend ; « recoltes » compte les récoltes depuis l'ouverture du labo, « trouvailles » les traits trouvés sur des plantes des lieux donnés (au Parc, aussi les traits rares relevés sur les vieux arbres), « semis » les plantes semées d'une variété de cette origine (« ancienne » : graines du Parc), « axes » limite « trait_marque » à certains traits, « espece » limite « varietes ». Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, posé à son ouverture). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « choix » : le choix B du récit, posé à l'ouverture du labo (répliques « avant », une option par voie). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
+	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine), par voie quand elle en dépend ; « recoltes » compte les récoltes depuis l'ouverture du labo, « ventes » les crédits gagnés au Marché depuis l'ouverture du labo, « ou » limite « demandes » à la Mairie ou au Marché, « trouvailles » les traits trouvés sur des plantes des lieux donnés (au Parc, aussi les traits rares relevés sur les vieux arbres), « semis » les plantes semées d'une variété de cette origine (« ancienne » : graines du Parc), « axes » limite « trait_marque » à certains traits, « espece » limite « varietes ». Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, posé à son ouverture). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « choix » : le choix B du récit, posé à l'ouverture du labo (répliques « avant », une option par voie). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
 	"laboratoires": [
 		{"id": "atelier", "nom": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
 			"apporte": "Étudier une plante, croiser deux plantes de la même espèce, semer les variétés obtenues.",
@@ -337,7 +357,8 @@
 				"cooperative": [
 					{"type": "varietes", "origine": "edition", "espece": "solanum_lycopersicum", "n": 1, "texte": "Modifier une lignée de tomates dans l'éditeur de génome"},
 					{"type": "semis", "origine": "edition", "texte": "Semer une variété modifiée"},
-					{"type": "recoltes", "n": 3, "texte": "Récolter trois fois des fruits mûrs"},
+					{"type": "ventes", "n": 50, "texte": "Vendre au Marché pour 50 crédits"},
+					{"type": "demandes", "ou": "marche", "n": 1, "texte": "Livrer une demande d'un marchand"},
 					{"type": "trait_marque", "origine": "croisement", "seuil": 1.5, "axes": ["fruits", "recolte"], "texte": "Obtenir par croisement une variété nettement marquée sur les fruits ou la récolte"}],
 				"conservatoire": [
 					{"type": "varietes", "origine": "edition", "n": 1, "texte": "Modifier une lignée dans l'éditeur de génome"},
@@ -363,7 +384,7 @@
 		{"id": "carl", "nom": "Le domaine de Carl", "planche": "carl", "zone": [[0.01, 0.53], [0.27, 0.53], [0.27, 0.7], [0.36, 0.7], [0.36, 0.83], [0.01, 0.83]]},
 		{"id": "grainotheque", "nom": "La Grainothèque", "planche": "grainotheque", "zone": [[0.63, 0.37], [0.73, 0.37], [0.73, 0.5], [0.63, 0.5]]},
 		{"id": "mairie", "nom": "La Mairie", "planche": "demandes", "zone": [[0.34, 0.05], [0.55, 0.05], [0.55, 0.28], [0.34, 0.28]]},
-		{"id": "marche", "nom": "Le Marché", "a_venir": "Le Marché arrive plus tard : on y vendra les récoltes et on y trouvera les demandes des marchands.", "zone": [[0.68, 0.58], [0.94, 0.58], [0.94, 0.77], [0.68, 0.77]]},
+		{"id": "marche", "nom": "Le Marché", "planche": "marche", "zone": [[0.68, 0.58], [0.94, 0.58], [0.94, 0.77], [0.68, 0.77]]},
 		{"id": "parc", "nom": "Le Parc des Vieux Arbres", "planche": "parc", "zone": [[0.01, 0.27], [0.29, 0.27], [0.29, 0.52], [0.01, 0.52]]},
 		{"id": "gare", "nom": "La Gare des navettes", "a_venir": "La Gare arrive plus tard : les navettes mèneront aux terrains de concours de la vallée.", "zone": [[0.74, 0.42], [0.99, 0.42], [0.99, 0.55], [0.74, 0.55]]},
 		{"id": "cooperative", "nom": "La Coopérative", "planche": "laboratoire", "ouvre": {"labo": 1, "voie": "cooperative"}, "zone": [[0.71, 0.16], [0.98, 0.16], [0.98, 0.4], [0.71, 0.4]]},

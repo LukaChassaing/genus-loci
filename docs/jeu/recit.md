@@ -203,6 +203,7 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 - la tranche du concours d'été ;
 - le simulateur et ses huit météos ;
 - le lecteur de dialogues sur parchemin (`dialogue_box.gd`) ;
+- la carte de Clairsève et le Marché : la cagette des récoltes, la vente, les demandes des marchands (seed_master.md §6.15) ;
 - les climats Prés, Sud et Montagne du moteur.
 
 **À construire, dans l'ordre proposé** :

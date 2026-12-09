@@ -10,7 +10,7 @@ extends Control
 ##
 ## L'état de la partie vit dans l'autoload Game (`Game.atelier`), pour survivre à un passage en vue 3D.
 ## Crochets de test : DENDRO_ATELIER_SHOT=<png> (capture ; DENDRO_ATELIER_BILAN=1 : après une semaine),
-## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc> (y va après seize
+## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc|marche> (y va après seize
 ## semaines ; « genes » : l'arbre des gènes, plantes étudiées), DENDRO_ATELIER_LABO=<onglet>, DENDRO_ATELIER_AXE=<trait>
 ## (onglet Modifier, trait choisi, ouvert pour la capture), DENDRO_ATELIER_Z=<trait>=<valeur> (valeur génétique de
 ## la plante choisie), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
@@ -477,6 +477,8 @@ func go(where: String) -> void:
 			art = ART_JOURNAL
 		"bilan":
 			art = ART_WEEK
+		"marche":
+			art = _market_art()
 		"carte":
 			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
 			for l: Dictionary in state.map_places():
@@ -491,7 +493,7 @@ func go(where: String) -> void:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
-	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc"]
+	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "marche"]
 	_layout()
 	_refresh()
 	_fill_side()
@@ -565,6 +567,8 @@ func _fill_side() -> void:
 			_fill_lab_side()
 		"parc":
 			_fill_parc_side()
+		"marche":
+			_fill_market_side()
 	_place_frames()
 
 
@@ -761,6 +765,8 @@ func _place_scene() -> void:
 			_scene_week()
 		"laboratoire":
 			_scene_lab()
+		"marche":
+			_scene_market()
 
 
 func _scene_sim() -> void:
@@ -1911,7 +1917,11 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = state.time_left(hero) < state.cost(act)
 		b.tooltip_text = "Coûte %d unité%s du temps de %s" % [state.cost(act), "s" if state.cost(act) > 1 else "", hero]
-		b.pressed.connect(func() -> void: _after_zone(state.act(id, act)))
+		b.pressed.connect(func() -> void:
+			var before: int = int(state.cagette.get(String(p["espece"]), 0))
+			_after_zone(state.act(id, act))
+			if act == "recolter":
+				_harvest_note(String(p["espece"]), before))
 		grid.add_child(b)
 	var proj: Button = UiStyle.button("Projeter", 15, HORIZONTAL_ALIGNMENT_LEFT)
 	proj.icon = AtelierIcons.texture("temperature")
@@ -2291,6 +2301,8 @@ func _on_poi(id: String) -> void:
 			go(id)
 		"genes":
 			_show_genes()
+		"marche":
+			go(id)
 
 
 ## Un lieu de la carte : la planche de l'atelier où il mène, ou une fenêtre qui dit ce qu'on y fera plus tard.
@@ -2461,6 +2473,142 @@ func _parc_show_card() -> void:
 		(side.get_child(0) as ScrollContainer).ensure_control_visible(card)
 
 
+# --------------------------------------------- marché --------------------------------------------
+# La planche du Marché : à droite, la cagette et les ventes ; sur le tableau, les demandes des marchands.
+
+## La planche du Marché ; tant qu'elle n'est pas peinte, celle de secours (le tableau des demandes).
+func _market_art() -> String:
+	var m: Dictionary = state.market()
+	var art: String = String(m.get("planche", ""))
+	if art != "" and Game.load_art(art) != null:
+		return art
+	return String(m.get("planche_secours", ART_REQUESTS))
+
+
+func _market_price_text(sp: String) -> String:
+	var pr: Dictionary = state.market_price(sp)
+	var unit: String = "pièce" if int(pr["par"]) == 1 else "les %d" % int(pr["par"])
+	var t: String = "%s %s" % [_credits_text(int(pr["base"])), unit]
+	if String(pr["saison"]) != "":
+		t = "Récolte du %s au %s : %s. Récolte hors de ces dates : %s %s." % [ContestEdition.date_text(int(pr["debut"])), ContestEdition.date_text(int(pr["fin"])), t, _credits_text(int(pr["hors"])), unit]
+	var h: int = state.off_season_count(sp)
+	if h > 0:
+		t += " Dont %d récoltées hors saison." % h
+	return t
+
+
+## Après une récolte, dans la fenêtre de la zone : où sont partis les fruits (pas une erreur, donc pas en rouge).
+func _harvest_note(espece: String, before: int) -> void:
+	var n: int = int(state.cagette.get(espece, 0)) - before
+	if n <= 0 or message == null:
+		return
+	message.text = "%d %s dans la cagette : vends-les au Marché (bouton Carte)." % [n, state.market_plural(espece)]
+	message.add_theme_color_override("font_color", UiStyle.ACCENT)
+	message.name = "Zone_Recolte"
+
+
+static func _credits_text(n: int) -> String:
+	return "%d crédit%s" % [n, "s" if n > 1 else ""]
+
+
+func _fill_market_side() -> void:
+	side_box.add_child(UiStyle.serif_label("Le Marché", 26, UiStyle.TITLE))
+	_side_text("Récolter met les fruits mûrs dans la cagette. Ici, tu les vends ou tu les livres aux marchands. Le prix se fixe le jour de la récolte : récoltée hors de la pleine saison de son espèce, une récolte se vend %s plus cher." % _times_text(float(state.market().get("bonus_hors_saison", 2.0))), 14, UiStyle.TEXT_DIM, true)
+	side_box.add_child(UiStyle.rule())
+	side_box.add_child(UiStyle.caps_label("La cagette", 13, UiStyle.ACCENT))
+	var list: Array = state.cagette_species()
+	if list.is_empty():
+		_side_text("La cagette est vide. Récolte au potager ou dans la serre : les fruits mûrs arrivent ici.", 15)
+	for sp: String in list:
+		var n: int = int(state.cagette[sp])
+		var card: VBoxContainer = VBoxContainer.new()
+		card.name = "Marche_" + sp
+		card.add_theme_constant_override("separation", 4)
+		card.add_child(AtelierIcons.value("fruit", "%s · %d" % [ContestEdition.common_name(sp), n], 18, UiStyle.ACCENT)[0])
+		var pl: Label = UiStyle.serif_label(_market_price_text(sp), 14, UiStyle.TEXT_DIM, 400, true)
+		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(pl)
+		var q: Dictionary = state.sale_quote(sp)
+		var b: Button = UiStyle.button("Vendre %d : %d crédits" % [int(q["pieces"]), int(q["credits"])] if int(q["lots"]) > 0 else "Un lot : %d pièces" % int(state.market_price(sp)["par"]), 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.tooltip_text = "Vendre %d %s pour %d crédits" % [int(q["pieces"]), state.market_plural(sp), int(q["credits"])]
+		b.name = "Marche_Vendre_" + sp
+		b.icon = AtelierIcons.texture("credits")
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.disabled = int(q["lots"]) <= 0
+		b.pressed.connect(func() -> void: _after_market(state.sell(sp)))
+		card.add_child(b)
+		side_box.add_child(card)
+	side_box.add_child(UiStyle.rule())
+	var since: int = state.market_earnings_since(0)
+	_side_text("Gagné au Marché depuis le début : %d crédits." % since, 14, UiStyle.TEXT_DIM, true)
+
+
+static func _times_text(x: float) -> String:
+	return "deux fois" if is_equal_approx(x, 2.0) else "%s fois" % UiStyle.num(x, 1)
+
+
+func _after_market(err: String) -> void:
+	state.save()
+	_refresh()
+	_fill_side()
+	_place_scene()
+	var msg: Label = scene_layer.find_child("Marche_Message", true, false) as Label
+	if msg != null:
+		msg.text = err
+
+
+## Les demandes des marchands, épinglées sur le tableau : ce qu'il faut, où en est la cagette, et « Livrer ».
+func _scene_market() -> void:
+	var r: Rect2 = _art_rect(BOARD)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.position = r.position
+	box.size = r.size
+	box.add_theme_constant_override("separation", 10)
+	scene_layer.add_child(box)
+	var grid: GridContainer = GridContainer.new()
+	grid.name = "Marche_Demandes"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	box.add_child(grid)
+	var ink: Color = Color(0.20, 0.16, 0.10)
+	for q: Dictionary in state.requests("marche"):
+		var note: PanelContainer = _paper()
+		note.custom_minimum_size = Vector2(r.size.x / grid.columns - 16, 0)
+		var v: VBoxContainer = VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		note.add_child(v)
+		var st: String = String(q["etat"])
+		var stl: Label = UiStyle.serif_label(st, 14, Color(0.25, 0.45, 0.20) if st == "accomplie" else (Color(0.55, 0.30, 0.20) if st == "manquée" else ink), 600, true)
+		v.add_child(stl)
+		var l: Label = UiStyle.serif_label(String(q["texte"]), 15, ink)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+		var rew: Dictionary = q.get("recompense", {})
+		var rw: HBoxContainer = HBoxContainer.new()
+		rw.add_theme_constant_override("separation", 14)
+		rw.add_child(AtelierIcons.value("credits", "+%d" % int(rew.get("credits", 0)), 14, ink, 20)[0])
+		rw.add_child(AtelierIcons.value("reputation", "+%d" % int(rew.get("reputation", 0)), 14, ink, 20)[0])
+		v.add_child(rw)
+		if st == "en cours":
+			var pg: Label = UiStyle.serif_label(state.delivery_progress(q), 14, ink, 400, true)
+			pg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(pg)
+			var id: String = String(q["id"])
+			var b: Button = UiStyle.button("Livrer", 15, HORIZONTAL_ALIGNMENT_CENTER)
+			b.name = "Marche_Livrer_" + id
+			b.icon = AtelierIcons.texture("recolter")
+			b.add_theme_constant_override("icon_max_width", 20)
+			b.disabled = state.delivery_take(q).is_empty()
+			b.pressed.connect(func() -> void: _after_market(state.deliver(id)))
+			v.add_child(b)
+		grid.add_child(note)
+	var msg: Label = UiStyle.serif_label("", 15, UiStyle.URGENT, 400, true)
+	msg.name = "Marche_Message"
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(msg)
+
+
 # --------------------------------------------- semaine -------------------------------------------
 
 func _on_end_week() -> void:
@@ -2555,6 +2703,13 @@ func _shot(path: String) -> void:
 				state.genes["points"] = maxi(state.gene_points(), state.trait_price() + 1)
 				state.open_trait(k)
 				break
+		if panel == "marche":
+			# Le Marché en cours de partie : les récoltes mûres dans la cagette, et de quoi livrer une demande.
+			for q: Dictionary in state.live_plants("potager") + state.live_plants("serre"):
+				state.used.clear()
+				state.act(int(q["id"]), "recolter")
+			for k: Array in [["solanum_lycopersicum", 24], ["cucurbita_pepo", 7], ["lactuca_sativa", 14], ["phaseolus_vulgaris", 130]]:
+				state._to_cagette(String(k[0]), int(k[1]))
 		if panel.begins_with("zone:"):
 			var z: String = panel.trim_prefix("zone:")
 			go(String(_lieu(z).get("domaine", "line")))
