@@ -134,7 +134,7 @@ impl Heredity {
                         colour_relevant(&probe, p)
                     } else {
                         // A multiplicative trait at zero (block unused by this species) is not heritable here.
-                        field_shown(g, p) && field_mut(&mut probe, p).is_some_and(|f| a.additive > 0.0 || *f != 0.0)
+                        field_shown(g, p) && field_value(&mut probe, p).is_some_and(|f| a.additive > 0.0 || f != 0.0)
                     }
                 })
             })
@@ -155,30 +155,24 @@ impl Heredity {
                 if let Some(c) = &axis.colour {
                     shift_colour(&mut out, path, c, s);
                 } else if field_shown(g, path) {
-                    if let Some(f) = field_mut(&mut out, path) {
+                    with_field(&mut out, path, |f| {
                         if axis.additive > 0.0 {
                             *f += s * axis.additive;
                         } else if *f != 0.0 {
                             *f *= (1.0 + s * axis.cv_a).max(0.05);
                         }
-                        if let Some((lo, hi)) = field_bounds(path) {
-                            *f = f.clamp(lo, hi);
-                        }
-                    }
+                    });
                 }
             }
             for (path, k) in &axis.rel {
                 if field_shown(g, path) {
-                    if let Some(f) = field_mut(&mut out, path) {
-                        *f *= (1.0 + k * v).max(0.05);
-                        if let Some((lo, hi)) = field_bounds(path) {
-                            *f = f.clamp(lo, hi);
-                        }
-                    }
+                    with_field(&mut out, path, |f| *f *= (1.0 + k * v).max(0.05));
                 }
             }
         }
         out.reproduction.fruit_set = out.reproduction.fruit_set.min(g.reproduction.fruit_set.max(1.0));
+        // Extra petals only (a double flower): below the species count the flower stays single.
+        out.floral.petal_count = out.floral.petal_count.max(g.floral.petal_count);
         out.tolerances.drought = out.tolerances.drought.clamp(0.0, 1.0);
         if let Some(c) = out.crop.as_mut() {
             c.depletion_p = c.depletion_p.clamp(0.05, 0.95);
@@ -303,8 +297,74 @@ pub fn field_mut<'a>(g: &'a mut Genome, path: &str) -> Option<&'a mut f32> {
         "architecture.gravitropism" => &mut g.architecture.gravitropism,
         "architecture.phototropism" => &mut g.architecture.phototropism,
         "architecture.shoot_floor_y" => &mut g.architecture.shoot_floor_y,
+        "architecture.internode_length_m" => &mut g.architecture.internode_length_m,
+        "architecture.hydraulic_path_max_m" => &mut g.architecture.hydraulic_path_max_m,
+        "leaf.length_cm" => &mut g.leaf.length_cm,
+        "leaf.width_cm" => &mut g.leaf.width_cm,
+        "leaf.serration" => &mut g.leaf.serration,
+        "floral.flower_size_cm" => &mut g.floral.flower_size_cm,
+        "reproduction.flower_cluster_cm" => &mut g.reproduction.flower_cluster_cm,
         _ => return None,
     })
+}
+
+/// The count fields (integers) an axis may name: the axis computes on a
+/// real number, the count is rounded back.
+fn count_mut<'a>(g: &'a mut Genome, path: &str) -> Option<&'a mut u8> {
+    if g.crop.is_some() {
+        return None;
+    }
+    Some(match path {
+        "leaf.lobes" => &mut g.leaf.lobes,
+        "floral.petal_count" => &mut g.floral.petal_count,
+        _ => return None,
+    })
+}
+
+/// Rounding step of a count: the lobes of a pinnate leaf (oak) are counted on
+/// both sides, so an even count stays even (one more lobe on each side).
+fn count_step(g: &Genome, path: &str, n: u8) -> f32 {
+    if path == "leaf.lobes" && !g.leaf.palmate && n % 2 == 0 {
+        2.0
+    } else {
+        1.0
+    }
+}
+
+/// Value of a numeric field (real or count); `None` if the path does not
+/// reach a field of this genome.
+fn field_value(g: &mut Genome, path: &str) -> Option<f32> {
+    if let Some(f) = field_mut(g, path) {
+        return Some(*f);
+    }
+    count_mut(g, path).map(|n| *n as f32)
+}
+
+/// Applies `f` to a numeric field, then the bounds of the field. A count is
+/// changed as a real number and rounded back to its step.
+fn with_field(g: &mut Genome, path: &str, f: impl FnOnce(&mut f32)) {
+    let bounds = field_bounds(path);
+    let clamp = |x: &mut f32| {
+        if let Some((lo, hi)) = bounds {
+            *x = x.clamp(lo, hi);
+        }
+    };
+    if let Some(x) = field_mut(g, path) {
+        f(x);
+        clamp(x);
+        return;
+    }
+    let n0 = match count_mut(g, path) {
+        Some(n) => *n,
+        None => return,
+    };
+    let step = count_step(g, path, n0);
+    let mut x = n0 as f32;
+    f(&mut x);
+    clamp(&mut x);
+    if let Some(n) = count_mut(g, path) {
+        *n = ((x / step).round() * step).clamp(0.0, 255.0) as u8;
+    }
 }
 
 /// Bounds kept by an axis on a field it moves (angles stay angles, a
@@ -316,6 +376,8 @@ fn field_bounds(path: &str) -> Option<(f32, f32)> {
         "architecture.sag_max_droop_deg" => (0.0, 90.0),
         "architecture.shoot_floor_y" => (-0.95, -0.3),
         "architecture.apical_dominance_young" | "architecture.apical_dominance_mature" | "architecture.apical_dominance_branches" => (0.05, 0.98),
+        "leaf.serration" => (0.0, 1.0),
+        "floral.petal_count" => (3.0, 40.0),
         _ => return None,
     })
 }
@@ -323,9 +385,20 @@ fn field_bounds(path: &str) -> Option<(f32, f32)> {
 /// Does this field show on this genome? The crown architecture is a trait of
 /// woody plants (trees, shrubs, small fruits): the habit of an herb (meadow
 /// sage) is not offered.
+///
+/// Flower size and petals: flowers with a coloured corolla only (not catkins,
+/// cones nor the greenish flowers of a vine). Extra petals: radial flowers
+/// drawn one by one (`FloralTraits::architectural`), not the lipped corolla
+/// of a sage.
 fn field_shown(g: &Genome, path: &str) -> bool {
-    use crate::genome::SpeciesCategory as C;
-    !path.starts_with("architecture.") || path == "architecture.max_shoot_length_m" || !matches!(g.category, C::Herb | C::Vegetable)
+    use crate::genome::{SpeciesCategory as C, Symmetry};
+    match path {
+        "floral.flower_size_cm" | "reproduction.flower_cluster_cm" => g.crop.is_none() && g.reproduction.showy_corolla,
+        "floral.petal_count" => {
+            g.crop.is_none() && g.reproduction.showy_corolla && g.floral.symmetry == Symmetry::Actinomorphic && g.floral.architectural()
+        }
+        _ => !path.starts_with("architecture.") || path == "architecture.max_shoot_length_m" || !matches!(g.category, C::Herb | C::Vegetable),
+    }
 }
 
 /// Does this colour field exist and show on this genome? The tree fruit
