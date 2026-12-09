@@ -10,7 +10,7 @@ extends Control
 ##
 ## L'état de la partie vit dans l'autoload Game (`Game.atelier`), pour survivre à un passage en vue 3D.
 ## Crochets de test : DENDRO_ATELIER_SHOT=<png> (capture ; DENDRO_ATELIER_BILAN=1 : après une semaine),
-## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal> (y va après seize
+## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc> (y va après seize
 ## semaines ; « genes » : l'arbre des gènes, plantes étudiées), DENDRO_ATELIER_LABO=<onglet>, DENDRO_ATELIER_AXE=<trait>
 ## (onglet Modifier, trait choisi, ouvert pour la capture), DENDRO_ATELIER_Z=<trait>=<valeur> (valeur génétique de
 ## la plante choisie), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
@@ -426,7 +426,8 @@ func _domain(d: String) -> Dictionary:
 ## La musique d'ambiance de chaque planche (audio/outils/compose_ambiances.py) ; le carnet sert aux demandes, au
 ## journal et au bilan.
 const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
-	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier"}
+	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier",
+	"parc": "carl"}
 
 
 ## Le son d'un passage de planche : une page qui se tourne (variante tirée au hasard), et le fondu
@@ -480,6 +481,9 @@ func go(where: String) -> void:
 			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
 			for l: Dictionary in state.map_places():
 				list.append({"id": "lieu_" + String(l["id"]), "etiquette": String(l["nom"]), "zone": l["zone"]})
+		"parc":
+			art = _parc_art()
+			list = _parc_pois()
 	var tex: Texture2D = Game.load_art(art)
 	bg.texture = tex if tex != null else Game.load_art(ART_HUB)
 	bg_under.visible = where == "carte"
@@ -487,7 +491,7 @@ func go(where: String) -> void:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
-	side.visible = where in ["grainotheque", "simulateur", "laboratoire"]
+	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc"]
 	_layout()
 	_refresh()
 	_fill_side()
@@ -559,6 +563,8 @@ func _fill_side() -> void:
 			_fill_sim_side()
 		"laboratoire":
 			_fill_lab_side()
+		"parc":
+			_fill_parc_side()
 	_place_frames()
 
 
@@ -616,7 +622,8 @@ func _fill_stock_side() -> void:
 	card.add_child(UiStyle.serif_label(state.seed_name(stock_pick), 22, UiStyle.ACCENT))
 	if not state.variety(stock_pick).is_empty():
 		var vv: Dictionary = state.variety(stock_pick)
-		card.add_child(AtelierIcons.value("vigueur", "obtenue au labo : " + state.variety_origin(vv), 14, UiStyle.TEXT_DIM)[0])
+		var how: String = "variété ancienne : " if String(vv.get("origine", "")) == "ancienne" else "obtenue au labo : "
+		card.add_child(AtelierIcons.value("vigueur", how + state.variety_origin(vv), 14, UiStyle.TEXT_DIM)[0])
 	card.add_child(UiStyle.serif_label(state.category(stock_pick), 14, UiStyle.TEXT_DIM, 400, true))
 	var age: int = state.nursery_age(stock_pick)
 	card.add_child(AtelierIcons.value("planter", "se sème le jour même" if age == 0 else "plant de %d an%s" % [age, "s" if age > 1 else ""], 15)[0])
@@ -2274,8 +2281,13 @@ func _on_poi(id: String) -> void:
 	if id.begins_with("lieu_"):
 		_go_place(id.trim_prefix("lieu_"))
 		return
+	if id.begins_with("arbre_"):
+		parc_pick = id.trim_prefix("arbre_")
+		_fill_side()
+		_parc_show_card()
+		return
 	match id:
-		"line", "carl", "grainotheque", "simulateur", "demandes", "journal", "laboratoire", "carte":
+		"line", "carl", "grainotheque", "simulateur", "demandes", "journal", "laboratoire", "carte", "parc":
 			go(id)
 		"genes":
 			_show_genes()
@@ -2296,6 +2308,157 @@ func _go_place(id: String) -> void:
 	b.name = "Carte_Revenir"
 	b.pressed.connect(_close)
 	modal_box.add_child(b)
+
+
+# --------------------------------------- le Parc des Vieux Arbres ---------------------------------
+# La planche du Parc (atelier/parc, ou sa planche de repli tant qu'elle n'est pas peinte) et, dans le panneau, les
+# vieux arbres : les étudier, récolter leurs graines anciennes (partie.json, `parc`).
+
+## Le vieil arbre choisi dans le panneau du Parc.
+var parc_pick: String = ""
+
+
+func _parc_art() -> String:
+	var art: String = String(state.parc_cfg().get("planche", "atelier/parc"))
+	if Game.load_art(art) == null:
+		art = String(state.parc_cfg().get("planche_repli", ART_HUB))
+	return art
+
+
+## Les vieux arbres cliquables sur la planche (ceux qui ont une « zone » dans les données, quand la planche est peinte).
+func _parc_pois() -> Array:
+	var out: Array = []
+	if Game.load_art(String(state.parc_cfg().get("planche", "atelier/parc"))) == null:
+		return out
+	for a: Dictionary in state.old_trees():
+		if a.has("zone"):
+			out.append({"id": "arbre_" + String(a["id"]), "etiquette": String(a["nom"]), "zone": a["zone"]})
+	return out
+
+
+func _fill_parc_side() -> void:
+	var hero: String = state.parc_hero()
+	side_box.add_child(UiStyle.serif_label(String(state.parc_cfg().get("titre", "Le Parc des Vieux Arbres")), 26, UiStyle.TITLE))
+	_side_text("Les plus vieux arbres de %s. On ne les plante pas, on ne les arrache pas : %s les étudie et récolte leurs graines." % [String(state.cfg.get("ville", "Clairsève")), hero], 14, UiStyle.TEXT_DIM, true)
+	side_box.add_child(AtelierIcons.value("temps", "%s : %d/%d cette semaine" % [hero, state.time_left(hero), state.budget(hero)], 15)[0])
+	side_box.add_child(UiStyle.rule())
+	var trees: Array = state.old_trees()
+	if trees.is_empty():
+		_side_text("Aucun vieil arbre dans les données.")
+		return
+	if parc_pick == "" or state.old_tree(parc_pick).is_empty():
+		parc_pick = String(trees[0]["id"])
+	for a: Dictionary in trees:
+		var id: String = String(a["id"])
+		var tag: String = " · étudié" if state.old_tree_studied(id) else ""
+		var b: Button = UiStyle.button(String(a["nom"]) + tag, 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Parc_Arbre_" + id
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.tooltip_text = "%s, %d ans%s" % [ContestEdition.common_name(String(a["espece"])), state.old_tree_age(id), " : étudié" if tag != "" else ""]
+		b.icon = AtelierIcons.texture("vigueur")
+		b.add_theme_constant_override("icon_max_width", 20)
+		b.toggle_mode = true
+		b.button_pressed = id == parc_pick
+		b.pressed.connect(func() -> void:
+			parc_pick = id
+			_fill_side()
+			_parc_show_card())
+		side_box.add_child(b)
+	side_box.add_child(UiStyle.rule())
+	_parc_card(parc_pick, hero)
+
+
+## La fiche d'un vieil arbre : ce qu'on en sait, l'étude, la récolte des graines anciennes.
+func _parc_card(id: String, hero: String) -> void:
+	var a: Dictionary = state.old_tree(id)
+	var espece: String = String(a["espece"])
+	var card: VBoxContainer = VBoxContainer.new()
+	card.name = "Parc_Carte"
+	card.add_theme_constant_override("separation", 8)
+	side_box.add_child(card)
+	card.add_child(UiStyle.serif_label(String(a["nom"]), 22, UiStyle.ACCENT))
+	card.add_child(UiStyle.serif_label("%s · %d ans" % [ContestEdition.common_name(espece), state.old_tree_age(id)], 14, UiStyle.TEXT_DIM, 400, true))
+	var msg: Label = UiStyle.serif_label("", 14, UiStyle.URGENT, 400, true)
+	msg.name = "Parc_Message"
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var studied: bool = state.old_tree_studied(id)
+	if not studied:
+		var t: Label = UiStyle.serif_label("Étudier ce vieil arbre (%d temps de %s) : tu lis ses traits, et s'il porte un trait rare, il rejoint l'arbre des gènes." % [state.cost("etudier"), hero], 14, UiStyle.TEXT, 400, false)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(t)
+		var sb: Button = UiStyle.button("Étudier · %d" % state.cost("etudier"), 16, HORIZONTAL_ALIGNMENT_CENTER)
+		sb.name = "Parc_Etudier"
+		sb.icon = AtelierIcons.texture("vigueur")
+		sb.add_theme_constant_override("icon_max_width", 22)
+		sb.disabled = state.time_left(hero) < state.cost("etudier")
+		sb.tooltip_text = "Coûte %d unité du temps de %s" % [state.cost("etudier"), hero]
+		sb.pressed.connect(func() -> void: _after_parc(state.study_old(id)))
+		card.add_child(sb)
+		card.add_child(msg)
+		return
+	var dt: Label = UiStyle.serif_label(_distinct_text(espece, state.old_tree_values(id)), 15, UiStyle.ACCENT, 400, true)
+	dt.name = "Parc_Distingue"
+	dt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(dt)
+	var rare: Array = state.old_tree_rare(id)
+	if not rare.is_empty():
+		var names: Array = []
+		for ax: Dictionary in state.heredity_axes(espece):
+			if String(ax["id"]) in rare:
+				names.append("« %s »" % String(ax["label"]).to_lower())
+		var rl: Label = UiStyle.serif_label("Trait%s rare%s relevé%s au Parc : %s." % ["s" if rare.size() > 1 else "", "s" if rare.size() > 1 else "", "s" if rare.size() > 1 else "", ", ".join(names)], 14, UiStyle.TEXT, 400, false)
+		rl.name = "Parc_Rares"
+		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(rl)
+	card.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	var v: Dictionary = state.old_variety(id)
+	var vname: String = String(v.get("nom", a.get("variete", a["nom"])))
+	var n: int = int(state.parc_cfg().get("sachets", 2))
+	var ht: Label = UiStyle.serif_label("Récolter des graines anciennes (%d temps de %s, une fois par an) : %d sachets de la variété « %s » dans la grainothèque. Les graines viennent d'une pollinisation par d'autres arbres : en moyenne, les plants portent ses traits à moitié." % [state.cost("graines_anciennes"), hero, n, vname], 14, UiStyle.TEXT, 400, false)
+	ht.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(ht)
+	var why: String = state.harvest_old_problem(id)
+	var hb: Button = UiStyle.button("Récolter des graines · %d" % state.cost("graines_anciennes"), 16, HORIZONTAL_ALIGNMENT_CENTER)
+	hb.name = "Parc_Graines"
+	hb.icon = AtelierIcons.texture("semer")
+	hb.add_theme_constant_override("icon_max_width", 22)
+	hb.disabled = why != ""
+	hb.tooltip_text = why if why != "" else "Coûte %d unité du temps de %s" % [state.cost("graines_anciennes"), hero]
+	hb.pressed.connect(func() -> void: _after_parc(state.harvest_old(id)))
+	card.add_child(hb)
+	if why != "" and not state.time_left(hero) < state.cost("graines_anciennes"):
+		card.add_child(UiStyle.serif_label(why, 13, UiStyle.TEXT_DIM, 400, true))
+		(card.get_child(card.get_child_count() - 1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not v.is_empty():
+		var key: String = "%s@%d" % [espece, int(v["id"])]
+		var zone: String = _zone_for(key)
+		var go_b: Button = UiStyle.button("Aller semer · %d sachet%s" % [int(state.stock.get(key, 0)), "s" if int(state.stock.get(key, 0)) > 1 else ""], 15, HORIZONTAL_ALIGNMENT_CENTER)
+		go_b.name = "Parc_Semer"
+		go_b.disabled = int(state.stock.get(key, 0)) <= 0
+		go_b.pressed.connect(func() -> void:
+			go(String(_lieu(zone).get("domaine", "carl")))
+			open_zone(zone))
+		card.add_child(go_b)
+	card.add_child(msg)
+
+
+func _after_parc(err: String) -> void:
+	state.save()
+	_refresh()
+	_fill_side()
+	var msg: Label = side_box.find_child("Parc_Message", true, false) as Label
+	if msg != null:
+		msg.text = err
+	_parc_show_card()
+
+
+## Fait défiler le panneau jusqu'à la fiche de l'arbre choisi (la liste des arbres peut la pousser hors de l'écran).
+func _parc_show_card() -> void:
+	await get_tree().process_frame
+	var card: Control = side_box.find_child("Parc_Carte", true, false) as Control
+	if card != null and is_instance_valid(card):
+		(side.get_child(0) as ScrollContainer).ensure_control_visible(card)
 
 
 # --------------------------------------------- semaine -------------------------------------------
@@ -2424,6 +2587,19 @@ func _shot(path: String) -> void:
 					state.edit(lab_a, "precocite", 1.0)
 				_fill_side()
 				_render_lab()
+		if panel == "parc":
+			# DENDRO_ATELIER_ARBRE=<id> : ce vieil arbre, étudié (le premier par défaut) ; DENDRO_ATELIER_GRAINES=1 : ses graines récoltées.
+			var arb: String = OS.get_environment("DENDRO_ATELIER_ARBRE")
+			parc_pick = arb if arb != "" else String(state.old_trees()[0]["id"])
+			state.used.clear()
+			state.study_old(parc_pick)
+			if OS.get_environment("DENDRO_ATELIER_GRAINES") == "1":
+				state.harvest_old(parc_pick)
+			_refresh()
+			_fill_side()
+			for f: int in 3:
+				await get_tree().process_frame
+			_parc_show_card()
 		if panel == "simulateur":
 			sim_pick = int(state.live_plants("potager")[0]["id"])
 			sim_result = state.forecast(sim_pick, state.day + 42)
