@@ -800,7 +800,7 @@ func _reveal_new_draw() -> void:
 	if key != "":
 		state.mark_draw_seen(key)
 		state.save()
-		_show_draw(key, true)
+		_show_draw(key, OS.get_environment("DENDRO_ATELIER_SHOT") == "")  # en capture, les cartes déjà retournées
 
 
 func _scene_sim() -> void:
@@ -2953,14 +2953,23 @@ func _contest_card(c: Dictionary, kind: String, w: float, etat: String = "") -> 
 		var cap: Label = UiStyle.caps_label("Famille" if kind == "familles" else "Critère", int(maxf(9.0, w * 0.065)), CARD_GOLD)
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(cap)
-	var art: Texture2D = Game.load_art("cartes/" + String(c.get("id", ""))) if w >= 80.0 else null
+	var art: Texture2D = Game.load_art("cartes/" + String(c.get("id", "")))
 	if w < 80.0:
-		# Petite carte du paquet : un liseré de couleur, le titre prend la place.
-		var band: ColorRect = ColorRect.new()
-		band.color = CARD_TINT.get(kind, CARD_GOLD)
-		band.custom_minimum_size = Vector2(0, 5)
-		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(band)
+		# Petite carte du paquet : une vignette basse (ou un liseré de couleur), le titre prend le reste.
+		if art != null:
+			var th: TextureRect = TextureRect.new()
+			th.texture = art
+			th.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			th.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			th.custom_minimum_size = Vector2(0, round(w * 0.55))
+			th.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(th)
+		else:
+			var band: ColorRect = ColorRect.new()
+			band.color = CARD_TINT.get(kind, CARD_GOLD)
+			band.custom_minimum_size = Vector2(0, 5)
+			band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(band)
 	elif art != null:
 		var tr: TextureRect = TextureRect.new()
 		tr.texture = art
