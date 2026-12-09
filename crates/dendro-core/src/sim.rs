@@ -15,7 +15,7 @@
 //! not feed back into growth (no reproductive cost, a simplification).
 
 use crate::fmath::DMath;
-use crate::climate::{self, Climate, ClimateParams, Greenhouse, Weather};
+use crate::climate::{self, Climate, ClimateParams, Greenhouse, SiteShift, Weather};
 use crate::genome::Genome;
 use crate::growth::ShootSystem;
 use crate::mesh::{self, LeafCluster, MeshData, TubeSeg, TubeStyle};
@@ -111,6 +111,9 @@ pub struct Simulation {
     /// A simplified greenhouse around the plant (`climate::Greenhouse`), or
     /// open air (None, the default).
     greenhouse: Option<Greenhouse>,
+    /// Another site whose climate the plant lives from today on
+    /// (`climate::SiteShift`), or home (None, the default).
+    site: Option<SiteShift>,
     pub(crate) genome: Genome,
     pub(crate) seed: u64,
     pub(crate) climate: Climate,
@@ -204,6 +207,7 @@ impl Simulation {
         Simulation {
             climate: Climate::new(climate, seed),
             greenhouse: None,
+            site: None,
             soil,
             stress_prev: 0.0,
             hyp_sum: 0.0,
@@ -295,6 +299,9 @@ impl Simulation {
             self.wind_new_year();
         }
         let mut w = self.climate.day(year, doy, self.drought);
+        if let Some(site) = self.site {
+            w = site.apply(w, doy);
+        }
         if let Some(g) = self.greenhouse {
             w = g.apply(w, climate::extraterrestrial_radiation_mj(self.climate.params().latitude_deg, doy));
         }
@@ -654,6 +661,17 @@ impl Simulation {
     /// through the greenhouse's controls (`climate::Greenhouse::apply`).
     pub fn set_greenhouse(&mut self, g: Option<Greenhouse>) {
         self.greenhouse = g;
+    }
+
+    /// Takes the plant to another site from today on (None: back home). The
+    /// weather drawn at home is unchanged; the plant lives it shifted to the
+    /// other site's normals (`climate::SiteShift::apply`).
+    pub fn set_site(&mut self, site: Option<SiteShift>) {
+        self.site = site;
+    }
+
+    pub fn site(&self) -> Option<SiteShift> {
+        self.site
     }
 
     pub fn greenhouse(&self) -> Option<Greenhouse> {

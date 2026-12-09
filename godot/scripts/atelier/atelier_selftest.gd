@@ -799,4 +799,33 @@ static func _contests(check: Callable) -> void:
 	check.call("concours: fruits d'automne, le jury lit les fruits et leur maturité", fm.has("raw") and (fm["mesures"] as Dictionary).has("maturite") and String(fm["resume"]) != "")
 	var rp: TreeSim = u.rival_sim(fr["categorie"], u.year_of(0))
 	check.call("concours: fruits d'automne, le poirier de Haute-Culture a des fruits au jour du jury", rp.get_fruit_density() > 0.02, "%s, maturité %s" % [rp.get_fruit_density(), rp.get_fruit_ripeness()])
+	check.call("concours: les fruits cueillis ne partent pas au terrain", u.stay_days(fr["edition"], fr["categorie"]) == 0 and u.stay_text(fr) == "")
+	# Le séjour au jardin du concours : à Montcimes, six semaines avant le jury, sous le climat de la montagne.
+	var young: Dictionary = u.contest_eligible(ja["categorie"])[0]
+	var twin2: Dictionary = u._add_plant("verger", "prunus_domestica", int(young["graine"]), int(young["age"]), -1, young["z"])
+	var jk: String = String(ja["cle"])
+	check.call("concours: inscrire un jeune arbre à Montcimes", u.contest_toggle(jk, int(young["id"])) == "" and u.stay_text(ja).contains("Montcimes"))
+	var leave: int = u.departure_day(int(ja["annee"]), ja["edition"], ja["categorie"])
+	var guard3: int = 0
+	while u.day < leave + 7 and guard3 < 20:
+		u.used.clear()
+		u.end_week()
+		guard3 += 1
+	var away_sim: TreeSim = u.sims[int(young["id"])]
+	var home_sim: TreeSim = u.sims[int(twin2["id"])]
+	var dt: float = away_sim.get_temperature_c() - home_sim.get_temperature_c()
+	check.call("concours: à Montcimes, la plante inscrite vit un climat plus froid que sa jumelle restée à l'atelier", dt < -2.0 and dt > -8.0, "%s °C" % dt)
+	check.call("concours: partie au terrain, la catégorie est « au terrain » et les inscriptions sont closes", String(u.contest_entry(jk)["etat"]) == "au terrain" and u.contest_toggle(jk, int(young["id"])).contains("parties"))
+	check.call("concours: une plante au terrain ne se soigne pas à l'atelier", u.act(int(young["id"]), "tailler").contains("jardin du concours") and u.away_at(int(young["id"])) == "Montcimes")
+	u.save_path = SAVE
+	var u2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(u.to_dict())))
+	check.call("concours: rechargée, la plante est toujours au terrain (séjour rejoué)", absf((u2.sims[int(young["id"])] as TreeSim).get_temperature_c() - away_sim.get_temperature_c()) < 1e-3)
+	var fc: Dictionary = u.forecast(int(young["id"]), int(ja["jour"]), 2, u.contest_entry(jk))
+	check.call("concours: le simulateur projette l'épreuve de la catégorie jusqu'au jury", String(fc["texte"]) != "")
+	guard3 = 0
+	while u.day <= int(ja["jour"]) and guard3 < 20:
+		u.used.clear()
+		u.end_week()
+		guard3 += 1
+	check.call("concours: après le jury, la plante rentre à l'atelier", u.away_at(int(young["id"])) == "" and absf(away_sim.get_temperature_c() - home_sim.get_temperature_c()) < 0.5, "%s / %s" % [away_sim.get_temperature_c(), home_sim.get_temperature_c()])
 	check.call("concours: l'édition revient l'année suivante", nx.all(func(e: Dictionary) -> bool: return int(e["annee"]) == int(verger["annee"]) + 1 and String(e["etat"]) == "inscriptions"))

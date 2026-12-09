@@ -697,7 +697,7 @@ func _fill_sim_side() -> void:
 		jb.tooltip_text = "%s · %s" % [String(jury["categorie"]["titre"]), String(jury["edition"]["titre"])]
 		jb.pressed.connect(func() -> void:
 			sim_days = int(jury["jour"]) - state.day
-			sim_result = state.forecast(sim_pick, int(jury["jour"]))
+			sim_result = state.forecast(sim_pick, int(jury["jour"]), 8, jury)
 			sim_result["date"] = state.date_text(int(jury["jour"]))
 			_fill_side()
 			_render_sim_screen())
@@ -2856,7 +2856,7 @@ func _gare_art() -> String:
 ## La prochaine catégorie où la plante `id` est inscrite et pas encore jugée.
 func _next_jury_of(id: int) -> Dictionary:
 	for e: Dictionary in state.contest_entries():
-		if String(e["etat"]) == "inscriptions" and id in state.contest_registered(String(e["cle"])):
+		if String(e["etat"]) in ["inscriptions", "au terrain"] and id in state.contest_registered(String(e["cle"])):
 			return e
 	return {}
 
@@ -2876,6 +2876,8 @@ func _fill_gare_side() -> void:
 		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hl.custom_minimum_size = Vector2(10, 0)
 		side_box.add_child(hl)
+		if String(ed.get("climat_texte", "")) != "":
+			_side_text(String(ed["climat_texte"]), 14, UiStyle.TEXT_DIM, true)
 		var t: Array = state.edition_total(int(e["annee"]), ed)
 		if int(t[2]) == 0:
 			_side_text("Aucune catégorie jugée pour l'instant.", 15)
@@ -2913,7 +2915,7 @@ func _scene_gare() -> void:
 		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(tl)
 		v.add_child(h)
-		var c: Label = UiStyle.serif_label("%s Jury le %s." % [String(cat.get("consigne", "")), state.date_text(int(e["jour"]))], 14, ink, 400, true)
+		var c: Label = UiStyle.serif_label(("%s Jury le %s. %s" % [String(cat.get("consigne", "")), state.date_text(int(e["jour"])), state.stay_text(e)]).strip_edges(), 14, ink, 400, true)
 		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(c)
 		var reg: Array = state.contest_registered(key)
@@ -2929,6 +2931,11 @@ func _scene_gare() -> void:
 				b.add_theme_constant_override("icon_max_width", 20)
 				b.pressed.connect(_show_register.bind(key))
 				v.add_child(b)
+			"au terrain":
+				var al: Label = UiStyle.serif_label(("Sur le terrain : " + ", ".join(names) + ".") if not names.is_empty() else "Aucune plante inscrite.", 14, ink)
+				al.name = "Gare_Terrain_" + String(cat["id"])
+				al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				v.add_child(al)
 			"à choisir":
 				var cb: Button = UiStyle.button("Choisir la plante présentée", 15, HORIZONTAL_ALIGNMENT_CENTER)
 				cb.pressed.connect(_show_jury.bind(key))
@@ -2961,6 +2968,9 @@ func _show_register(key: String) -> void:
 	modal_width = 640.0
 	_open(String(cat["titre"]), String(cat.get("heros", "")))
 	_text("%s Jury le %s. Coche jusqu'à %d plantes : le jour du jury, tu choisiras celle que tu présentes." % [String(cat.get("consigne", "")), state.date_text(int(e["jour"])), int(state.contest_cfg().get("par_categorie", 3))], 15, UiStyle.TEXT_DIM, true)
+	var stay: String = state.stay_text(e)
+	if stay != "":
+		_text(stay + " " + String(e["edition"].get("climat_texte", "")), 15, UiStyle.TEXT_DIM, true)
 	var el: Array = state.contest_eligible(cat)
 	if el.is_empty():
 		_text("Aucune plante de l'atelier ne peut concourir ici. Espèces admises : %s." % ", ".join((cat.get("especes", []) as Array).map(func(x: Variant) -> String: return ContestEdition.common_name(String(x)))), 15)

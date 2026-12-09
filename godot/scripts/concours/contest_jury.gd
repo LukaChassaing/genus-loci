@@ -41,7 +41,8 @@ static func grow(epreuve: Dictionary, entry: Dictionary, weather_seed: int) -> T
 	return sim
 
 
-static func _grow_bed(sim: TreeSim, entry: Dictionary, jury_day: int) -> void:
+## `stay` jours avant le jury, `go` emmène le lit au jardin du concours (le séjour sur le terrain).
+static func _grow_bed(sim: TreeSim, entry: Dictionary, jury_day: int, stay: int = 0, go: Callable = Callable()) -> void:
 	sim.garden_action("auto", 0.0)  # le jardinier automatique sèmerait et récolterait à sa guise
 	var sow: int = int(entry.get("semis", 0))
 	var water: bool = bool(entry.get("arroser", false))
@@ -52,10 +53,15 @@ static func _grow_bed(sim: TreeSim, entry: Dictionary, jury_day: int) -> void:
 	sim.garden_action("sow", 0.0)
 	if bool(entry.get("pailler", false)):
 		sim.garden_action("mulch", MULCH_COVER)
+	var leave: int = jury_day - stay if stay > 0 and go.is_valid() else -1
 	while day < jury_day:
 		var step: int = mini(7, jury_day - day)
+		if leave > day and leave < day + step:
+			step = leave - day
 		sim.advance_days(float(step))
 		day += step
+		if day == leave:
+			go.call()
 		if water and step == 7:
 			sim.garden_action("water", WEEKLY_WATER_MM)
 

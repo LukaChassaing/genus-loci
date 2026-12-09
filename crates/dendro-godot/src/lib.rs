@@ -78,6 +78,23 @@ impl TreeSim {
     fn clear_greenhouse(&mut self) {
         self.backend.set_greenhouse(None);
     }
+    /// Takes the plant to another site from today on: its latitude and, month by month
+    /// (January first, 12 values each), what to add to the daily minimum and maximum
+    /// (degC) and what to multiply the rain by. Returns false if a table is not 12 long.
+    #[func]
+    fn set_site(&mut self, latitude_deg: f64, dtn_c: PackedFloat32Array, dtx_c: PackedFloat32Array, precip_mult: PackedFloat32Array) -> bool {
+        let t = |a: &PackedFloat32Array| -> Option<[f32; 12]> { a.as_slice().try_into().ok() };
+        let (Some(dtn_c), Some(dtx_c), Some(precip_mult)) = (t(&dtn_c), t(&dtx_c), t(&precip_mult)) else {
+            return false;
+        };
+        self.backend.set_site(Some(dendro_core::SiteShift { latitude_deg: latitude_deg as f32, dtn_c, dtx_c, precip_mult }));
+        true
+    }
+    /// Back home.
+    #[func]
+    fn clear_site(&mut self) {
+        self.backend.set_site(None);
+    }
 
     /// A copy of this plant, same past, whose future weather is another draw (`weather_seed`).
     /// The game's simulator projects a real plant under several possible futures with it.

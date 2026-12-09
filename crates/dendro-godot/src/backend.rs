@@ -233,6 +233,11 @@ impl Backend {
         self.sim.set_greenhouse(g);
     }
 
+    /// Another site's climate from today on (None: back home; `dendro_core::SiteShift`).
+    pub fn set_site(&mut self, site: Option<dendro_core::SiteShift>) {
+        self.sim.set_site(site);
+    }
+
     /// A copy of the live simulation whose future weather is drawn with another seed
     /// (`Simulation::fork_weather`); its own timeline starts from today.
     pub fn forked(&self, weather_seed: u64) -> Backend {

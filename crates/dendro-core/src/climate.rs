@@ -411,6 +411,63 @@ impl Greenhouse {
     }
 }
 
+/// Another site lived on the same days: the weather drawn at home, shifted
+/// by the month-by-month difference between the two sites' station normals
+/// (used by the game for a plant taken to a contest ground for a few weeks).
+///
+/// Same weather situation on both sites: a cold spring or a wet week at home
+/// is a cold spring or a wet week there too (the daily anomalies are shared;
+/// a game simplification, no correlation between the two stations measured).
+/// Temperatures: the daily Tmin / Tmax plus the difference of the monthly
+/// normals of Tn / Tx (linear between mid-months). Rain: each day's amount
+/// times the ratio of the monthly normals (the rain days stay those of home:
+/// only the totals follow the other site). PET: Hargreaves-Samani on the
+/// shifted temperatures with the Ra of the site's latitude; day length of the
+/// site's latitude.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SiteShift {
+    pub latitude_deg: f32,
+    /// Monthly additions to the daily minimum / maximum (degC, January first).
+    pub dtn_c: [f32; 12],
+    pub dtx_c: [f32; 12],
+    /// Monthly multipliers of the rain amounts.
+    pub precip_mult: [f32; 12],
+}
+
+/// Value of a monthly table on day `doy` (0-based), linear between the
+/// middles of the months (wrapping round the year).
+pub fn monthly_at(v: &[f32; 12], doy: u32) -> f32 {
+    let x = (doy as f32 + 0.5) / 365.0 * 12.0 - 0.5;
+    let x = x.rem_euclid(12.0);
+    let i = x.floor() as usize % 12;
+    let f = x - x.floor();
+    v[i] * (1.0 - f) + v[(i + 1) % 12] * f
+}
+
+impl SiteShift {
+    pub fn apply(&self, w: Weather, doy: u32) -> Weather {
+        let mut tmin = w.tmin_c + monthly_at(&self.dtn_c, doy);
+        let mut tmax = w.tmax_c + monthly_at(&self.dtx_c, doy);
+        if tmax - tmin < tempgen::MIN_DTR_C {
+            let mid = 0.5 * (tmax + tmin);
+            tmax = mid + 0.5 * tempgen::MIN_DTR_C;
+            tmin = mid - 0.5 * tempgen::MIN_DTR_C;
+        }
+        let temp = 0.5 * (tmin + tmax);
+        let ra = extraterrestrial_radiation_mj(self.latitude_deg, doy);
+        let pet = hargreaves_pet_mm(temp, tmax - tmin, ra);
+        Weather {
+            temp_c: temp,
+            tmin_c: tmin,
+            tmax_c: tmax,
+            precip_mm: w.precip_mm * monthly_at(&self.precip_mult, doy).max(0.0),
+            pet_mm: pet,
+            photoperiod_h: photoperiod_h(self.latitude_deg, doy),
+            ..w
+        }
+    }
+}
+
 /// Cooling of a cold spring and warming of a dry summer (degC; stylised,
 /// no source).
 const COLD_SPRING_C: f32 = 2.5;

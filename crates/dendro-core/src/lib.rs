@@ -51,7 +51,7 @@ pub mod tempgen;
 pub mod vitality;
 pub mod wind;
 
-pub use climate::{ClimateParams, Greenhouse, Weather};
+pub use climate::{ClimateParams, Greenhouse, SiteShift, Weather};
 pub use crop::{BedState, CropEnd, CropHabit, CropRecord, CropState, CropTraits, GardenAction, HarvestOrgan, LeafKind, PlantInstance, ProduceInstance, ProduceShape, ProduceSurface, ProduceTraits, SoilPhTraits};
 pub use heredity::{Breeding, Heredity, HeredityAxis};
 pub use stems::StemReport;
