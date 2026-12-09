@@ -92,6 +92,12 @@ PIECES = {
                    B=["4", "1", "5", "1", "4", "1", "2_7", "5"],
                    lead={"A": "CLARINET", "B": "OBOE", "A2": "FLUTE"},
                    pad=["VIOLAS", "CELLOS"], arp="MARIMBA", bass="BASS", sparkle=None),
+    # La vue 3D d'une plante (le simu) : la bémol majeur, lent ; on regarde pousser ; piano, flûte, harpe lente.
+    "plante": dict(tonic=56, mode="majeur", bpm=62, seed=17,
+                   A=["1", "4", "6", "5", "1", "4", "2_7", "5"],
+                   B=["6", "4", "1", "5", "6", "4", [("2_7", 2), ("5", 2)], "1"],
+                   lead={"A": "PIANO", "B": "FLUTE", "A2": "PIANO"},
+                   pad=["VIOLAS", "CELLOS"], arp="HARP", arp_slow=True, bass="BASS", sparkle="GLOCK"),
     # Le Parc des Vieux Arbres : mi éolien, grave et lent ; violoncelles, clarinette, harpe lente.
     "parc": dict(tonic=52, mode="eolien", bpm=60, seed=10,
                  A=["1", "6", "3", "7", "1", "6", "4", "5"],

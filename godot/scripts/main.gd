@@ -162,6 +162,8 @@ func _ready() -> void:
 	_build_tree_nodes()
 	cam = OrbitCamera.new()
 	add_child(cam)
+	# L'ambiance de la vue 3D (audio/outils/compose_ambiances.py, « plante ») ; fondu enchaîné depuis l'atelier.
+	Music.play_on(self, "res://audio/musique/plante.ogg", 2.5, Music.AMBIANCE_DB)
 	hud = Hud.new()
 	add_child(hud)
 	hud.play_toggled.connect(func(on: bool) -> void: playing = on)

@@ -824,7 +824,7 @@ static func _contests(check: Callable) -> void:
 			var path: String = "res://audio/bruitages/%s.ogg" % nm if nv == 0 else "res://audio/bruitages/%s_%02d.ogg" % [nm, k + 1]
 			if not ResourceLoader.exists(path):
 				missing.append(path)
-	var musics: Array = AtelierScreen.AMBIANCES.values() + AtelierScreen.ARENA_MUSIC.values() + ["laboratoire", "labo_cooperative", "labo_conservatoire", "labo_hesperides"]
+	var musics: Array = AtelierScreen.AMBIANCES.values() + AtelierScreen.ARENA_MUSIC.values() + ["laboratoire", "labo_cooperative", "labo_conservatoire", "labo_hesperides", "plante"]
 	for mu: String in musics:
 		if not ResourceLoader.exists("res://audio/musique/%s.ogg" % mu):
 			missing.append(mu)

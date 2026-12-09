@@ -8,6 +8,7 @@
     `carte.ogg`, `marche.ogg`, `parc.ogg`, `arene_pres.ogg`, `arene_sablerive.ogg`, `arene_montcimes.ogg`,
     `labo_cooperative.ogg`, `labo_conservatoire.ogg`, `labo_hesperides.ogg` : les ambiances des planches (le carnet sert
     aux demandes, au journal et au bilan ; une par arène et une par labo).
+  - `plante.ogg` : l'ambiance de la vue 3D d'une plante (le simu, `scripts/main.gd`).
 - `bruitages/` : sons ponctuels, joués par `scripts/audio/sfx.gd` (classe `Sfx`).
   - `page_01.ogg` … `page_08.ogg` : le passage d'une planche à l'autre, une page qui se tourne ; une variante tirée
     au hasard à chaque passage, jamais deux fois de suite la même, hauteur ±5 %.
@@ -109,6 +110,7 @@ mode, tempo, deux grilles d'accords A et B, instruments du chant et de l'accompa
 | Le labo de la Coopérative | si bémol majeur, 86 | marimba, clarinette, piano | harpe, altos et violoncelles, contrebasse |
 | Le labo du Conservatoire | sol dorien, 66 | violoncelles, hautbois, violoncelles | harpe lente, altos et violoncelles, contrebasse |
 | Le Jardin des Hespérides | ré lydien, 72 | violons, flûte, piano | harpe, altos et violoncelles, contrebasse, glockenspiel |
+| La vue 3D d'une plante | la bémol majeur, 62 | piano, flûte, piano | harpe lente, altos et violoncelles, contrebasse, glockenspiel |
 
 - **Forme** : introduction (4 mesures, sans chant), A (8), B (8), A' (8), coda (4), soit 32 mesures en boucle.
 - **Pas de frottement** : une note d'accompagnement qui sonnerait à un ou deux demi-tons d'une note du chant, dans
