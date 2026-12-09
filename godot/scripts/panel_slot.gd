@@ -40,6 +40,9 @@ func _init() -> void:
 	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# La place de la barre est toujours réservée : sinon, à la limite, la barre qui paraît élargit l'emplacement, le
+	# texte se replie sur moins de lignes, la barre disparaît, l'emplacement rétrécit... et le panneau oscille.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_scroll)
 	# Marge à droite : la barre de défilement (grande échelle d'interface) ne recouvre pas le texte.

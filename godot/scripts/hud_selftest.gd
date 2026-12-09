@@ -105,6 +105,17 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("panneau ouvert : à droite, entre les barres, hors de la zone 3D", rects.size() == 1 and fr.end.x <= rects[0].position.x
 		and rects[0].position.y >= hud._info_panel.get_global_rect().end.y and rects[0].end.y <= hud._bottom_panel.get_global_rect().position.y + 0.5
 		and rects[0].size.x >= PanelSlot.WIDTH - 0.5 and rects[0].size.x <= PanelSlot.WIDTH + 24.0, "%s free %s" % [str(rects), str(fr)])
+	# La largeur et la hauteur de l'emplacement ne bougent plus d'une image à l'autre (la barre de défilement ne
+	# fait plus osciller le repli du texte), à toutes les hauteurs de place.
+	hud.open_panel("meca")
+	var sizes: Dictionary = {}
+	for i: int in 40:
+		await tree.process_frame
+		if i >= 4:
+			sizes[str(hud.slot.size)] = true
+	check.call("panneau Mécanique : taille stable d'une image à l'autre", sizes.size() == 1, str(sizes.keys()))
+	check.call("emplacement : la place de la barre de défilement est réservée",
+		hud.slot._scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_RESERVE)
 	hud.open_panel("")
 
 	# --- Mode Expert : bouton, touche I, réglage des options ; la colonne pousse la zone 3D.
