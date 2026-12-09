@@ -2953,8 +2953,15 @@ func _contest_card(c: Dictionary, kind: String, w: float, etat: String = "") -> 
 		var cap: Label = UiStyle.caps_label("Famille" if kind == "familles" else "Critère", int(maxf(9.0, w * 0.065)), CARD_GOLD)
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(cap)
-	var art: Texture2D = Game.load_art("cartes/" + String(c.get("id", "")))
-	if art != null:
+	var art: Texture2D = Game.load_art("cartes/" + String(c.get("id", ""))) if w >= 80.0 else null
+	if w < 80.0:
+		# Petite carte du paquet : un liseré de couleur, le titre prend la place.
+		var band: ColorRect = ColorRect.new()
+		band.color = CARD_TINT.get(kind, CARD_GOLD)
+		band.custom_minimum_size = Vector2(0, 5)
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(band)
+	elif art != null:
 		var tr: TextureRect = TextureRect.new()
 		tr.texture = art
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -2968,7 +2975,7 @@ func _contest_card(c: Dictionary, kind: String, w: float, etat: String = "") -> 
 		cr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(cr)
-	var t: Label = UiStyle.serif_label(String(c.get("titre", "")), int(maxf(9.0, w * 0.085)), CARD_INK, 600)
+	var t: Label = UiStyle.serif_label(String(c.get("titre", "")), int(maxf(10.0, w * 0.085)) if w >= 80.0 else 11, CARD_INK, 600)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.custom_minimum_size = Vector2(w * 0.8, 0)
@@ -3027,7 +3034,7 @@ func _show_draw(key: String, flip: bool) -> void:
 		var ex: Array = cat.get("exclut", [])
 		for c: Dictionary in state.cards(kind):
 			var drawn: bool = String(c["id"]) == String(cat["famille" if kind == "familles" else "critere"]["id"])
-			g.add_child(_contest_card(c, kind, 66.0, "tiree" if drawn else ("retiree" if String(c["id"]) in ex else "")))
+			g.add_child(_contest_card(c, kind, 74.0, "tiree" if drawn else ("retiree" if String(c["id"]) in ex else "")))
 		modal_box.add_child(g)
 	modal_box.add_child(message)
 

@@ -20,7 +20,7 @@ Une fiche par personnage, avec son portrait : [`personnages/`](personnages/READM
 |---|---|---|
 | **Line** | la cadette, vive et impatiente | potager, fleurs, plantes ; cycles courts |
 | **Carl** | l'aîné, chaleureux et patient | arbres, fruitiers ; cycles longs |
-| **Paul Itique** | le maire de Clairsève, enthousiaste et un peu brouillon | il a inscrit la ville ; il tient le budget (choix de l'acte II) |
+| **Paul Itique** | le maire de Clairsève, enthousiaste et un peu brouillon | pour attirer du monde en ville, il ouvre l'Arène des Prés et inscrit Clairsève au Grand Concours ; il tient le budget (choix de l'acte II) |
 | **Germaine Ation** | l'ancienne grainetière, mémoire des variétés anciennes | voie du Conservatoire (acte II) ; les trouvailles dans les vieux arbres |
 | **Abel Yeille** | l'apiculteur qui dirige la coopérative maraîchère | voie de la Coopérative (acte II) ; les ruches, le marché |
 | **Jeanne Étique** | la directrice du Jardin des Hespérides, savante et malicieuse | le grand laboratoire (acte III) ; les curiosités, les Parentés |
@@ -53,9 +53,9 @@ La vallée relie les villes du concours. Chaque édition a lieu sur un **terrain
 |---|---|---|
 | **Clairsève** | les Prés | notre ville, sur ses toits-jardins |
 | **Haute-Culture** | les Prés | la championne ; la Grande Finale s'y tient (acte III) |
-| **Les Prés de la Fête** | les Prés | terrain du concours d'été (acte I) |
-| **Sablerive** | le Sud (collines sèches) | terrain du concours d'automne (acte II) : la sécheresse |
-| **Montcimes** | la Montagne | terrain du concours de printemps (acte II) : le gel tardif |
+| **Les Prés de la Fête** | les Prés | l'Arène des Prés, aux portes de Clairsève : le concours d'été (acte I) |
+| **Sablerive** | le Sud (collines sèches) | l'Arène de Sablerive : le concours d'automne (acte II) |
+| **Montcimes** | la Montagne | l'Arène de Montcimes : le concours d'hiver (acte II), le plus dur : presque rien ne fleurit en mars |
 | **Le Jardin des Hespérides** | les Prés, sur la colline | le grand laboratoire (acte III) |
 
 ### 3.2 Clairsève (carte de la ville, à la manière de *Bladesong*)
@@ -73,7 +73,8 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres ; leurs graines anciennes (codé, seed_master.md §6.15) |
 | **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
 | **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | le labo du Conservatoire (laboratoire 2, voie B) |
-| **La Gare des navettes** | acte I | partir vers un terrain de concours (carte de la vallée) |
+| **L'Arène des Prés** | acte I | l'arène de concours botaniques ouverte par Paul Itique, aux portes de Clairsève : on y inscrit ses plantes à l'Édition d'été |
+| **Les Arènes de Sablerive et de Montcimes** | acte II | au bout des routes du Sud et de la montagne, sur les bords de la carte : les Éditions d'automne et d'hiver |
 | **Le Belvédère** | acte III | la vue sur la vallée ; on y voit le Jardin des Hespérides et Haute-Culture |
 
 ## 4. La boucle de jeu, maîtrisée
@@ -103,7 +104,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 ### Prologue · L'inscription (15 min)
 
-- Paul Itique annonce que Clairsève est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
+- Pour attirer du monde en ville, Paul Itique a ouvert l'Arène des Prés, une arène de concours botaniques aux portes de Clairsève, et il annonce que la ville est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
 - **Ce qu'on apprend** : la semaine, le temps de Line et Carl, semer une tomate, tailler un merisier, projeter au simulateur.
 - Premier passage par la carte de Clairsève : l'Atelier, les Jardins de Line, le Domaine de Carl, la Grainothèque.
 - **Fin** : Rose et Narcisse Haute-Tige passent « voir les petits nouveaux ». Ils sont moqueurs, mais polis.
@@ -112,7 +113,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 - **Le labo de l'Atelier**. On lit une plante, on croise deux plantes de la même espèce, on sème la variété, on recroise.
 - **Carnet d'objectifs** : étudier deux plantes ; réussir un croisement ; faire fleurir une variété obtenue ; accomplir deux demandes ; s'inscrire au concours d'été.
-- **Les lieux qui s'ouvrent** : la Mairie, le Marché, le Parc des Vieux Arbres, la Gare des navettes.
+- **Les lieux qui s'ouvrent** : la Mairie, le Marché, le Parc des Vieux Arbres, l'Arène des Prés.
 - **Les concours** :
   - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Haute-Culture ;
   - l'**Édition d'été aux Prés de la Fête** (sauges, tomates, floraison du verger : la tranche jouable actuelle). Elle est réglée pour qu'on la perde au total la première fois, avec une médaille possible : prix du public ou jeune arbre.
@@ -209,7 +210,7 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 **À construire, dans l'ordre proposé** :
 1. Les **laboratoires 1, 2 et 3** : les gestes, le pas, la borne et la cadence en données ; une modification à pas et à borne donnés dans le moteur (§6.15).
 2. Le **carnet d'objectifs** et les **chapitres** : objectifs lus dans le moteur ; scènes de passage, avec le lecteur de dialogues.
-3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Mairie, Marché, Parc des Vieux Arbres, Gare.
+3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Mairie, Marché, Parc des Vieux Arbres, Arène des Prés.
 4. **Les concours branchés sur les plantes de l'atelier**, en quatre phases, et le calendrier des éditions par terrain.
 5. **Les choix** A à D, avec leurs effets (données), et le journal du parcours.
 6. **Les fins** et **les saisons libres** (thèmes de l'année, Haute-Culture qui apprend, défis).
