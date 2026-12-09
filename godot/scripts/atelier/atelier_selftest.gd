@@ -104,15 +104,50 @@ static func run(host: Node, check: Callable) -> void:
 	var g0: TreeSim = s._grow_plant(p0, s.day)
 	var gz: TreeSim = s._grow_plant(pz, s.day)
 	check.call("atelier: labo, une plante sans valeurs pousse comme la moyenne de l'espèce", g0.get_height_m() == gz.get_height_m() and g0.get_flower_density() == gz.get_flower_density())
-	# Modifier le génome : une plante étudiée, un axe d'un cran, une variété en sachets ; la plante ne change pas.
+	check.call("atelier: labo, un croisement garde la moyenne des parents (z_parent)", absf(float((s.varietes[0]["z_parent"] as Dictionary)["precocite"]) - mid) < 1e-6)
+	# Garder des graines (on ne modifie jamais une plante, seulement des graines) : un sachet au nom du merisier B, avec
+	# sa propre clé ; ses valeurs suivent la règle des demi-frères (la moitié de la mère), pas une copie de la mère.
+	s.used.clear()
+	var before: Dictionary = s.values_of(cb).duplicate()
+	var n_var0: int = s.varietes.size()
+	var carl_avant: int = s.time_left("Carl")
+	check.call("atelier: garder des graines, un geste de la plante", s.actions_for(s.plant(cb)).any(func(a: Array) -> bool: return String(a[0]) == "garder_graines") and s.keep_seeds_problem(cb) == "", s.keep_seeds_problem(cb))
+	var kg: String = s.act(cb, "garder_graines")
+	var sachet: Dictionary = s.seed_variety_of(cb)
+	var skey: String = AtelierState.variety_key(sachet) if not sachet.is_empty() else ""
+	var gardees: int = int(s.cfg.get("graines_gardees", 2))
+	check.call("atelier: garder des graines donne un sachet à son nom, distinct des graines de l'espèce", kg == "" and s.varietes.size() == n_var0 + 1 and String(sachet.get("origine", "")) == "graines" and int(s.stock.get(skey, 0)) == gardees and skey != "prunus_avium" and String(sachet.get("nom", "")) == "Graines de " + s.plant_name(cb) and s.time_left("Carl") == carl_avant - s.cost("garder_graines") and (s.plant(cb)["actions"] as Array).filter(func(a: Dictionary) -> bool: return String(a["a"]) == "garder_graines").is_empty(), kg + " " + skey)
+	var half_ok: bool = not sachet.is_empty()
+	var marked: bool = false
+	for k: String in before.keys():
+		half_ok = half_ok and absf(float((sachet["z"] as Dictionary).get(k, 0.0)) - 0.5 * float(before[k])) < 1e-6
+		marked = marked or absf(float(before[k])) > 1e-3
+	check.call("atelier: graines gardées, les valeurs attendues sont la moitié de celles de la mère, pas une copie", half_ok and marked and sachet["z"] != before and s.values_of(cb) == before and s.seed_known(skey), str(sachet.get("z", {})))
+	check.call("atelier: graines gardées, une fois par an et par plante", s.keep_seeds(cb).contains("cette année") and int(s.stock.get(skey, 0)) == gardees)
+	# Pollinisation libre : chaque plant a pour mère le merisier B et pour père un arbre tiré dans l'espèce
+	# (heredity_sample), croisés par le moteur (heredity_cross). Demi-frères : moyenne z_mère/2, variance 1/4 (le père)
+	# + 1/2 (la ségrégation) = 3/4 pour un arbre.
+	var n_tirages: int = 400
+	var sum: float = 0.0
+	var sum2: float = 0.0
+	var zm: float = float(before["precocite"])
+	for i: int in n_tirages:
+		var x: float = float(s.draw_values("prunus_avium", skey, 90001 + 7 * i)["precocite"])
+		sum += x
+		sum2 += x * x
+	var mean_d: float = sum / n_tirages
+	var var_d: float = sum2 / n_tirages - mean_d * mean_d
+	check.call("atelier: graines gardées, les plants sont des demi-frères (moyenne z_mère/2, variance 3/4)", absf(mean_d - 0.5 * zm) < 4.0 * sqrt(0.75 / n_tirages) and absf(var_d - 0.75) < 4.0 * 0.75 * sqrt(2.0 / (n_tirages - 1)), "moyenne %.3f (attendu %.3f), variance %.3f" % [mean_d, 0.5 * zm, var_d])
+	# Modifier le génome : le labo refuse une plante, il modifie un sachet (un axe d'un cran) ; aucune plante ne change.
 	s.used.clear()
 	s.modifs.clear()
 	s.credits = 50
-	var before: Dictionary = s.values_of(cb).duplicate()
-	check.call("atelier: labo, modifier demande une plante étudiée", s.edit_problem(pear) != "")
-	var ed: String = s.edit(cb, "fruits", 1.0)
+	check.call("atelier: labo, modifier refuse une plante, même étudiée", s.edit_problem(cb).contains("graines") and s.edit(cb, "fruits", 1.0).contains("graines") and s.edit_seed_problem(skey) == "", s.edit_problem(cb) + " / " + s.edit_seed_problem(skey))
+	var sb: Dictionary = (sachet["z"] as Dictionary).duplicate()
+	var ed: String = s.edit_seed(skey, "fruits", 1.0)
 	var ev: Dictionary = s.varietes[-1]
-	check.call("atelier: labo, modifier le génome donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(before["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(before["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 10)) and int(s.stock.get("prunus_avium@2", 0)) == 3, ed)
+	check.call("atelier: labo, modifier un sachet donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(sb["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(sb["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 10)) and int(s.stock.get(AtelierState.variety_key(ev), 0)) == 3 and int(s.stock.get(skey, 0)) == gardees - 1, ed)
+	check.call("atelier: labo, la variété modifiée garde le sachet de départ (z_parent) et le dit", ev.get("z_parent", {}) == sb and String(ev.get("source", "")) == skey and s.variety_origin(ev).contains(String(sachet["nom"])))
 	# L'arbre des gènes (§6.14) : les quatre traits du départ sont ouverts ; étudier, croiser, modifier rapportent des
 	# points (une seule fois) ; un trait se trouve sur une plante étudiée qui le porte, puis s'ouvre contre des points.
 	var opened0: Array = (s.genes["ouverts"] as Array).duplicate()
@@ -122,10 +157,17 @@ static func run(host: Node, check: Callable) -> void:
 	s.used.clear()
 	s.study(cb)  # déjà étudiée : aucun nouveau point
 	check.call("atelier: gènes, une réussite ne compte qu'une fois", s.gene_points() == pts_before)
-	check.call("atelier: gènes, un trait non ouvert ne se modifie pas", s.edit(ca, "froid", 1.0).contains("pas encore ouvert"))
+	s.used.clear()
+	var kga: String = s.keep_seeds(ca)
+	var ska: String = AtelierState.variety_key(s.seed_variety_of(ca)) if kga == "" else ""
+	check.call("atelier: gènes, un trait non ouvert ne se modifie pas", s.edit_seed(ska, "froid", 1.0).contains("pas encore ouvert"), kga)
 	# Une plante qui porte nettement la résistance au froid : l'étude la révèle.
 	(s.plant(pear)["z"] as Dictionary)["froid"] = 1.8
 	(s.genes["trouves"] as Dictionary).erase("froid")  # un merisier étudié plus haut a pu le révéler déjà
+	# Des graines du poirier (gardées hors du geste : il n'a peut-être pas fleuri) : inconnues tant qu'il n'est pas étudié.
+	var pkey: String = AtelierState.variety_key(s._seed_variety_for(pear))
+	s.stock[pkey] = 2
+	check.call("atelier: labo, un sachet d'une plante pas étudiée ne se modifie pas", not s.seed_known(pkey) and s.seed_values(pkey).is_empty() and s.edit_seed_problem(pkey).contains("Étudie d'abord"), s.edit_seed_problem(pkey))
 	s.used.clear()
 	var est2: String = s.study(pear)
 	check.call("atelier: gènes, l'étude d'une plante qui porte un trait le fait trouver", est2 == "" and s.is_found("froid") and int(s.genes["trouves"]["froid"]["plante"]) == pear, est2)
@@ -137,14 +179,39 @@ static func run(host: Node, check: Callable) -> void:
 	s.used.clear()
 	s.modifs.clear()
 	s.credits = 50
-	var ed2: String = s.edit(pear, "froid", 1.0)
+	check.call("atelier: labo, un sachet d'une plante étudiée a des valeurs connues", s.seed_known(pkey) and absf(float(s.seed_values(pkey)["froid"]) - 0.9) < 1e-6)
+	var ed2: String = s.edit_seed(pkey, "froid", 1.0)
 	var ev2: Dictionary = s.varietes[-1]
-	var pv: Dictionary = s.trait_preview("pyrus_communis" if String(s.plant(pear)["espece"]) == "pyrus_communis" else String(s.plant(pear)["espece"]), ev2["z"])
-	var p0v: Dictionary = s.trait_preview(String(s.plant(pear)["espece"]), s.values_of(pear))
+	var pv: Dictionary = s.trait_preview(String(s.plant(pear)["espece"]), ev2["z"])
+	var p0v: Dictionary = s.trait_preview(String(s.plant(pear)["espece"]), s.seed_values(pkey))
 	check.call("atelier: gènes, modifier un trait ouvert ; l'aperçu du moteur suit (gèle plus bas)", ed2 == "" and float(pv["frost_c"]) < float(p0v["frost_c"]), ed2)
 	var copy2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	check.call("atelier: labo, variétés et études relues", copy2.varietes.size() == 3 and copy2.is_studied(ca) and (copy2.sims[int(kid["id"])] as TreeSim).get_height_m() == (s.sims[int(kid["id"])] as TreeSim).get_height_m())
+	check.call("atelier: labo, variétés et études relues", copy2.varietes.size() == s.varietes.size() and copy2.seed_variety_of(cb)["id"] == sachet["id"] and copy2.keep_seeds_problem(cb).contains("cette année") and copy2.is_studied(ca) and (copy2.sims[int(kid["id"])] as TreeSim).get_height_m() == (s.sims[int(kid["id"])] as TreeSim).get_height_m())
 	check.call("atelier: gènes, l'arbre est relu", copy2.is_open("froid") and copy2.is_found("froid") and copy2.gene_points() == s.gene_points() and (copy2.genes["jalons"] as Dictionary).size() == (s.genes["jalons"] as Dictionary).size())
+	# Une sauvegarde d'avant les sachets : des génomes modifiés directement sur une plante (variété « edition » de
+	# parents [plante], sans z_parent ni source), une plante semée de cette variété, et le journal des actions.
+	var old_d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
+	var old_v: Array = (old_d["varietes"] as Array).filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) != "graines" and not v.has("source"))
+	var old_id: int = 1
+	for v: Dictionary in old_v:
+		v.erase("z_parent")
+		old_id = maxi(old_id, int(v["id"]) + 1)
+	old_v.append({"id": old_id, "espece": "prunus_avium", "nom": "Merisier Clairsève n°%d" % old_id, "z": {"fruits": 1.2}, "parents": [cb], "j": 0, "origine": "edition", "axe": "fruits", "sens": 1.0, "curiosite": false})
+	old_d["varietes"] = old_v
+	var old_stock: Dictionary = {}
+	for k: String in (old_d["stock"] as Dictionary).keys():
+		if not k.contains("@") or s.variety(k).is_empty() or (String(s.variety(k).get("origine", "")) != "graines" and not s.variety(k).has("source")):
+			old_stock[k] = old_d["stock"][k]
+	old_stock["prunus_avium@%d" % old_id] = 2
+	old_d["stock"] = old_stock
+	var old_back: AtelierState = AtelierState.from_dict(old_d)
+	var same_old: bool = old_back.sims.size() == s.sims.size()
+	for id: int in s.sims.keys():
+		var oc: TreeSim = old_back.sims.get(id)
+		same_old = same_old and oc != null and oc.get_height_m() == (s.sims[id] as TreeSim).get_height_m() and oc.get_flower_density() == (s.sims[id] as TreeSim).get_flower_density() and oc.get_days_elapsed() == (s.sims[id] as TreeSim).get_days_elapsed()
+	var old_ve: Dictionary = old_back.variety("prunus_avium@%d" % old_id)
+	var origins_ok: bool = old_back.varietes.all(func(v: Dictionary) -> bool: return old_back.variety_origin(v) != "")
+	check.call("atelier: une sauvegarde d'avant les sachets (génomes modifiés sur une plante) se relit à l'identique", same_old and old_back.variety_origin(old_ve).begins_with("génome de " + old_back.plant_name(cb)) and origins_ok and old_back.lab_seeds().has("prunus_avium@%d" % old_id) and old_back.seed_known("prunus_avium@%d" % old_id), old_back.variety_origin(old_ve))
 	# Étape 2 (§6.14) : couleur des fleurs, ports pleureur et colonnaire ; la distance à l'espèce et les curiosités.
 	var pear_sp: String = String(s.plant(pear)["espece"])
 	var pax: Array = s.heredity_axes(pear_sp).map(func(a: Dictionary) -> String: return String(a["id"]))
@@ -152,13 +219,13 @@ static func run(host: Node, check: Callable) -> void:
 	var pink: Dictionary = s.trait_preview(pear_sp, {"couleur_fleurs": 3.0})
 	var base_c: Dictionary = s.trait_preview(pear_sp, {})
 	check.call("atelier: gènes, l'aperçu des fleurs rosit et le port retombe", (pink["flower_colour"] as Color).g < (base_c["flower_colour"] as Color).g - 0.2 and float(s.trait_preview(pear_sp, {"pleureur": 3.0})["twig_deg"]) > float(base_c["twig_deg"]) + 30.0)
-	(s.plant(pear)["z"] as Dictionary)["fruits"] = 2.9
+	(s.variety(pkey)["z"] as Dictionary)["fruits"] = 2.9
 	check.call("atelier: gènes, une plante à la borne de l'espèce reste viable", not bool(s.distance(pear_sp, {"fruits": 3.0})["curiosite"]) and absf(float(s.distance(pear_sp, {"fruits": 3.0})["distance"]) - 1.0) < 1e-4)
 	s.used.clear()
 	s.modifs.clear()
 	s.credits = 50
 	var n_var: int = s.varietes.size()
-	var ed3: String = s.edit(pear, "fruits", 1.0)
+	var ed3: String = s.edit_seed(pkey, "fruits", 1.0)
 	var ev3: Dictionary = s.varietes[-1]
 	check.call("atelier: gènes, au-delà de la borne, une curiosité de laboratoire sans graines", ed3 == "" and s.varietes.size() == n_var + 1 and bool(ev3.get("curiosite", false)) and not s.stock.has("%s@%d" % [pear_sp, int(ev3["id"])]) and String(s.journal[-1]).contains("curiosité"), ed3)
 
@@ -189,6 +256,7 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("zone_verger")
 	await tree_ref.process_frame
 	check.call("atelier: le verger de Carl, choix de l'arbre", scr.zone_open == "verger" and scr.find_child("Zone_Plante_%d" % tree, true, false) != null)
+	check.call("atelier: la fenêtre d'une plante propose « Garder des graines »", not scr.find_children("Action_*_garder_graines", "", true, false).is_empty())
 	scr._close()
 	scr._on_poi("grainotheque")
 	await tree_ref.process_frame
@@ -333,9 +401,14 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: labo, le bouton Croiser tient dans la paillasse", bench != null and xb != null and xb.get_global_rect().end.y <= bench.get_global_rect().end.y + 0.5, "%s / %s" % [xb.get_global_rect() if xb else null, bench.get_global_rect() if bench else null])
 	scr.lab_tab = "modifier"
 	scr.lab_axis = "fruits"
+	scr.lab_seed = ""
+	scr._fill_side()
 	scr._place_scene()
 	check.call("atelier: labo, onglet Modifier, l'aperçu et le bouton", scr.find_child("Labo_Apercu", true, false) is TraitPreview and scr.find_child("Labo_Axe_fruits", true, false) != null and scr.find_child("Labo_Modifier", true, false) != null and scr.find_child("Labo_Axe_secheresse", true, false) == null)
+	check.call("atelier: labo, onglet Modifier, les sachets à droite et pas les plantes ; celui de la plante choisie", scr.find_child("Labo_Sachet_" + ska.replace("@", "_v"), true, false) != null and scr.find_child("Labo_Plante_%d" % ca, true, false) == null and scr.lab_seed == ska and (scr.find_child("Labo_SachetNom", true, false) as Label).text == s.seed_name(ska), scr.lab_seed)
+	s.stock[pkey] = 1
 	scr.lab_pick = pear
+	scr.lab_seed = pkey
 	scr.lab_axis = "fruits"
 	scr.lab_sign = 1.0
 	scr._place_scene()
@@ -525,16 +598,21 @@ static func _three_labs(check: Callable) -> void:
 	# Le deuxième labo : un demi-cran, jusqu'à 2 écarts-types, une modification par semaine.
 	t.used.clear()
 	t.credits = 100
-	(t.plant(ca)["z"] as Dictionary)["fruits"] = 1.8
-	var e1: String = t.edit(ca, "fruits", 1.0)
+	# Le labo modifie un sachet : des graines gardées sur le merisier étudié (hors du geste : il n'a pas fleuri en mars).
+	var tk: String = AtelierState.variety_key(t._seed_variety_for(ca))
+	t.stock[tk] = 5
+	var tz: Dictionary = t.variety(tk)["z"]
+	tz["fruits"] = 1.8
+	check.call("labos: le labo refuse une plante, il accepte un sachet", t.edit(ca, "fruits", 1.0).contains("graines") and t.edit_seed_problem(tk) == "", t.edit_seed_problem(tk))
+	var e1: String = t.edit_seed(tk, "fruits", 1.0)
 	check.call("labos: au deuxième labo, un demi-cran borné à 2 écarts-types", e1 == "" and absf(float(t.varietes[-1]["z"]["fruits"]) - 2.0) < 1e-4, e1)
 	t.used.clear()
-	check.call("labos: une seule modification par semaine au deuxième labo", t.edit_problem(ca).contains("semaine prochaine") and t.edits_left() == 0, t.edit_problem(ca))
+	check.call("labos: une seule modification par semaine au deuxième labo", t.edit_seed_problem(tk).contains("semaine prochaine") and t.edits_left() == 0, t.edit_seed_problem(tk))
 	t.modifs.clear()
-	(t.plant(ca)["z"] as Dictionary)["fruits"] = 0.0
-	check.call("labos: le pas du deuxième labo est un demi-cran", absf(float(t.edit_preview(ca, "fruits", -1.0)["fruits"]) + 0.5) < 1e-4)
-	(t.plant(ca)["z"] as Dictionary)["fruits"] = 2.0
-	check.call("labos: à la borne du deuxième labo, plus loin est impossible", t.edit(ca, "fruits", 1.0).contains("plus loin"))
+	tz["fruits"] = 0.0
+	check.call("labos: le pas du deuxième labo est un demi-cran", absf(float(t.edit_seed_preview(tk, "fruits", -1.0)["fruits"]) + 0.5) < 1e-4)
+	tz["fruits"] = 2.0
+	check.call("labos: à la borne du deuxième labo, plus loin est impossible", t.edit_seed(tk, "fruits", 1.0).contains("plus loin"))
 	# Le passage au troisième labo, puis tout le labo : un cran, au-delà de l'espèce, deux par semaine.
 	t.plants.append({"id": 999, "lieu": "verger", "espece": "prunus_avium", "variete": "prunus_avium@%d" % int(t.varietes[-1]["id"]), "retiree": true, "slot": -1, "z": {}})
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "x", "z": {"vigueur": 1.6}, "parents": [1, 2], "j": 0, "origine": "croisement"})
@@ -579,11 +657,11 @@ static func _three_labs(check: Callable) -> void:
 	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().is_empty() and not t.lab_ready())
 	t.used.clear()
 	t.modifs.clear()
-	(t.plant(ca)["z"] as Dictionary)["fruits"] = 2.9
-	var e3: String = t.edit(ca, "fruits", 1.0)
+	tz["fruits"] = 2.9
+	var e3: String = t.edit_seed(tk, "fruits", 1.0)
 	check.call("labos: au dernier labo, un cran au-delà de l'espèce (curiosité)", e3 == "" and absf(float(t.varietes[-1]["z"]["fruits"]) - 3.9) < 1e-4 and bool(t.varietes[-1]["curiosite"]), e3)
 	t.used.clear()
-	check.call("labos: deux modifications par semaine au dernier labo", t.edits_left() == 1 and t.edit_problem(ca) == "", t.edit_problem(ca))
+	check.call("labos: deux modifications par semaine au dernier labo", t.edits_left() == 1 and t.edit_seed_problem(tk) == "", t.edit_seed_problem(tk))
 	# Sauvegarde, et une partie d'avant les labos placée selon ses réussites.
 	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
 	check.call("labos: le labo, la voie et la cadence sont relus", back.labo == 2 and back.voie == "conservatoire" and back.edits_left() == t.edits_left())
