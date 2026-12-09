@@ -119,13 +119,19 @@ impl SoilExtra {
             self.tsol = vec![t_mean; soil.layers.len()];
         }
         let t_prev = self.t_prev.unwrap_or(t_mean);
-        let amp0 = (t_max - t_min).max(0.0) * (1.0 - MULCH_AMPL * self.mulch.clamp(0.0, 1.0));
+        // Mulch damps the daily swing of the soil, both ways: the same factor
+        // on the cooling term and on the warming half-amplitude, so the mean
+        // soil temperature still relaxes to the air. (Damping only the warming
+        // term made a mulched bed drift ~15 degC below the air, frozen in
+        // summer: fixed 2026-12-09.) No mulch: factor 1, unchanged.
+        let f = 1.0 - MULCH_AMPL * self.mulch.clamp(0.0, 1.0);
+        let amp0 = (t_max - t_min).max(0.0) * f;
         for (i, l) in soil.layers.iter().enumerate() {
             let k = Self::damping(0.5 * (l.top + l.bottom));
             let amp = amp0 * k;
             let ts = self.tsol[i];
             // ampl(z)/ampl(0) = k.
-            self.tsol[i] = ts - k * (t_prev - t_min) + RELAX * (t_prev - ts) + 0.5 * amp;
+            self.tsol[i] = ts - f * k * (t_prev - t_min) + RELAX * (t_prev - ts) + 0.5 * amp;
         }
         self.t_prev = Some(t_mean);
     }

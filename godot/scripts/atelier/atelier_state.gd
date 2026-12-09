@@ -1630,14 +1630,36 @@ func contest_entries() -> Array:
 	var out: Array = []
 	var y: int = year_of(day)
 	for ed: Dictionary in contest_cfg().get("editions", []):
+		if not edition_open(ed):
+			continue
 		for cat: Dictionary in ed.get("categories", []):
-			var yy: int = y if game_day(y, int(cat["jour_jury"])) + 60 >= day else y + 1
+			# L'édition de l'année, tant que son jury est à venir ou jugé depuis moins de 60 jours ; sinon (ou si
+			# l'édition s'est ouverte après son jury, sans rien juger), celle de l'an prochain.
+			var g0: int = game_day(y, int(cat["jour_jury"]))
+			var judged: bool = (_contest_data()["jury"] as Dictionary).has(contest_key(y, ed, cat))
+			var yy: int = y if day < g0 or (judged and g0 + 60 >= day) else y + 1
 			var key: String = contest_key(yy, ed, cat)
 			var g: int = game_day(yy, int(cat["jour_jury"]))
 			var j: Dictionary = (_contest_data()["jury"] as Dictionary).get(key, {})
 			var etat: String = "inscriptions" if day < g else ("à choisir" if int(j.get("choix", -3)) == -1 else "jugée")
 			out.append({"edition": ed, "categorie": cat, "cle": key, "annee": yy, "jour": g, "etat": etat})
+	# D'abord les choix à faire, puis les inscriptions ouvertes (jury le plus proche d'abord), puis les résultats.
+	var rank: Dictionary = {"à choisir": 0, "inscriptions": 1, "jugée": 2}
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: int = int(rank.get(String(a["etat"]), 3))
+		var rb: int = int(rank.get(String(b["etat"]), 3))
+		return ra < rb or (ra == rb and int(a["jour"]) < int(b["jour"])))
 	return out
+
+
+## Une édition existe-t-elle déjà dans la partie (« ouvre » : à partir d'un labo) ?
+func edition_open(ed: Dictionary) -> bool:
+	return labo >= int((ed.get("ouvre", {}) as Dictionary).get("labo", 0))
+
+
+## L'âge d'une plante aujourd'hui, en années (âge de pépinière à la plantation, plus le temps passé).
+func plant_age_years(p: Dictionary) -> float:
+	return float(p.get("age", 0)) + float(day - int(p.get("debut", 0))) / float(DAYS_PER_YEAR)
 
 
 func contest_entry(key: String) -> Dictionary:
@@ -1650,7 +1672,8 @@ func contest_entry(key: String) -> Dictionary:
 ## Les plantes vivantes qu'on peut inscrire dans une catégorie (espèce admise).
 func contest_eligible(cat: Dictionary) -> Array:
 	var esp: Array = cat.get("especes", [])
-	return live_plants().filter(func(p: Dictionary) -> bool: return String(p["espece"]) in esp)
+	var amax: float = float(cat.get("age_max", 9999))
+	return live_plants().filter(func(p: Dictionary) -> bool: return String(p["espece"]) in esp and plant_age_years(p) <= amax)
 
 
 func contest_registered(key: String) -> Array:
@@ -1714,6 +1737,8 @@ func rival_seeds(cat: Dictionary) -> Array:
 func _judge_day(g: int) -> void:
 	var y: int = year_of(g)
 	for ed: Dictionary in contest_cfg().get("editions", []):
+		if not edition_open(ed):
+			continue
 		for cat: Dictionary in ed.get("categories", []):
 			if game_day(y, int(cat["jour_jury"])) != g:
 				continue

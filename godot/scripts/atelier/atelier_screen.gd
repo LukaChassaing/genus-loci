@@ -2836,6 +2836,9 @@ func _shot(path: String) -> void:
 # On y inscrit des plantes aux catégories de chaque édition (partie.json, `concours`) ; le tableau montre les
 # catégories, les plantes inscrites, puis les résultats. Le jour du jury, une fenêtre fait choisir la plante.
 
+const GARE_NOTES: int = 4
+
+
 func _gare_art() -> String:
 	var c: Dictionary = state.contest_cfg()
 	var art: String = String(c.get("planche", ""))
@@ -2886,7 +2889,8 @@ func _scene_gare() -> void:
 	grid.add_theme_constant_override("v_separation", 16)
 	scene_layer.add_child(grid)
 	var ink: Color = Color(0.20, 0.16, 0.10)
-	for e: Dictionary in state.contest_entries():
+	# Le tableau montre les quatre catégories les plus proches (jury à venir, ou jugé depuis peu).
+	for e: Dictionary in state.contest_entries().slice(0, GARE_NOTES):
 		var cat: Dictionary = e["categorie"]
 		var key: String = String(e["cle"])
 		var note: PanelContainer = _paper()

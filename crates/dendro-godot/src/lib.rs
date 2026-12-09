@@ -462,6 +462,11 @@ impl TreeSim {
     fn get_fruit_density(&self) -> f64 {
         self.backend.fruit_density()
     }
+    /// Fruit ripeness 0..1 this year (0 green, 1 ripe).
+    #[func]
+    fn get_fruit_ripeness(&self) -> f64 {
+        self.backend.fruit_ripeness()
+    }
     #[func]
     fn get_flower_color(&self) -> Color {
         let c = self.backend.flower_color();

@@ -472,6 +472,10 @@ impl Backend {
         self.sim.fruit_density() as f64
     }
 
+    pub fn fruit_ripeness(&self) -> f64 {
+        self.sim.fruit_ripeness() as f64
+    }
+
     pub fn flower_color(&self) -> [f32; 4] {
         let c = self.sim.flower_color();
         [c[0], c[1], c[2], 1.0]

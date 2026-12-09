@@ -270,7 +270,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("carte: le Marché mène à sa planche", scr.place == "marche" and not scr.modal.visible)
 	scr.go("carte")
 	scr._on_poi("lieu_gare")
-	check.call("carte: la Gare mène aux concours, une fiche par catégorie", scr.place == "gare" and scr.find_child("Gare_Tableau", true, false) != null and scr.find_child("Gare_verger", true, false) != null)
+	check.call("carte: la Gare mène aux concours, une fiche par catégorie", scr.place == "gare" and scr.find_child("Gare_Tableau", true, false) != null and scr.find_child("Gare_" + String(s.contest_entries()[0]["categorie"]["id"]), true, false) != null)
 	var open_e: Array = s.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions")
 	var ib: Button = scr.find_child("Gare_Inscrire_" + String(open_e[0]["categorie"]["id"]), true, false) as Button if not open_e.is_empty() else null
 	if ib != null:
@@ -768,4 +768,35 @@ static func _contests(check: Callable) -> void:
 		t.end_week()
 		guard += 1
 	var nx: Array = t.contest_entries()
+	# Les éditions d'automne (Sablerive) et de printemps (Montcimes) : au deuxième labo.
+	var u: AtelierState = AtelierState.new_game(4)
+	check.call("concours: au premier labo, seule l'édition d'été", u.contest_entries().all(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "ete"))
+	u.labo = 1
+	var ids: Array = u.contest_entries().map(func(e: Dictionary) -> String: return String(e["categorie"]["id"]))
+	check.call("concours: au deuxième labo, l'automne et le printemps s'ajoutent", "fruits" in ids and "courges" in ids and "jeune_arbre" in ids and "fraisiers" in ids and ids.size() == 7, str(ids))
+	var jours: Array = u.contest_entries().map(func(e: Dictionary) -> int: return int(e["jour"]))
+	var sorted_j: Array = jours.duplicate()
+	sorted_j.sort()
+	check.call("concours: les inscriptions ouvertes viennent dans l'ordre des jurys", jours == sorted_j)
+	# Une édition ouverte après son jury (rien de jugé) montre celle de l'an prochain.
+	var late: AtelierState = AtelierState.new_game(4)
+	var guard2: int = 0
+	while late.doy() < 160 and guard2 < 30:
+		late.end_week()
+		guard2 += 1
+	late.labo = 1
+	var ja2: Dictionary = late.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["categorie"]["id"]) == "jeune_arbre")[0]
+	check.call("concours: une édition ouverte après son jury montre l'an prochain", String(ja2["etat"]) == "inscriptions" and int(ja2["annee"]) == late.year_of(late.day) + 1)
+	var ja: Dictionary = u.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["categorie"]["id"]) == "jeune_arbre")[0]
+	check.call("concours: jeune arbre, les arbres de 12 ans ne sont pas admis", u.contest_eligible(ja["categorie"]).is_empty())
+	u.stock["prunus_domestica"] = 1
+	u.sow("verger", "prunus_domestica")
+	check.call("concours: jeune arbre, un prunier planté en partie est admis", u.contest_eligible(ja["categorie"]).size() == 1)
+	var fr: Dictionary = u.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["categorie"]["id"]) == "fruits")[0]
+	var pear: Dictionary = u.contest_eligible(fr["categorie"])[0]
+	var ps: TreeSim = u.sims[int(pear["id"])]
+	var fm: Dictionary = ContestJury.measure(ContestJury.KIND_FRUIT, ps)
+	check.call("concours: fruits d'automne, le jury lit les fruits et leur maturité", fm.has("raw") and (fm["mesures"] as Dictionary).has("maturite") and String(fm["resume"]) != "")
+	var rp: TreeSim = u.rival_sim(fr["categorie"], u.year_of(0))
+	check.call("concours: fruits d'automne, le poirier de Haute-Culture a des fruits au jour du jury", rp.get_fruit_density() > 0.02, "%s, maturité %s" % [rp.get_fruit_density(), rp.get_fruit_ripeness()])
 	check.call("concours: l'édition revient l'année suivante", nx.all(func(e: Dictionary) -> bool: return int(e["annee"]) == int(verger["annee"]) + 1 and String(e["etat"]) == "inscriptions"))

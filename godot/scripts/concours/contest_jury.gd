@@ -19,6 +19,7 @@ const MULCH_COVER: float = 0.8
 const KIND_BLOOM: String = "floraison"
 const KIND_GARDEN: String = "potager"
 const KIND_YOUNG_TREE: String = "jeune_arbre"
+const KIND_FRUIT: String = "fruits"
 
 
 ## Fait pousser une entrée et renvoie le TreeSim au jour du jury.
@@ -104,6 +105,15 @@ static func measure(kind: String, sim: TreeSim) -> Dictionary:
 			# Réglage de jeu : la vigueur d'un jeune arbre = sa taille (hauteur et couronne) pondérée par ses réserves.
 			var raw_t: float = (h + cr) * (0.5 + 0.5 * reserve)
 			return {"raw": raw_t, "resume": "%s m de haut, couronne de %s m, tronc de %s cm" % [UiStyle.num(h, 2), UiStyle.num(2.0 * cr, 1), UiStyle.num(d, 1)], "mesures": {"hauteur_m": h, "couronne_m": 2.0 * cr, "tronc_cm": d, "vigueur": reserve}}
+		KIND_FRUIT:
+			var fd: float = clampf(sim.get_fruit_density(), 0.0, 1.0)
+			var ripe: float = clampf(sim.get_fruit_ripeness(), 0.0, 1.0)
+			# Réglage de jeu : les fruits visibles comptent quand ils sont mûrs (maturité de 0,5 à 0,9 : en proportion),
+			# la vigueur pour le reste.
+			var mat: float = clampf((ripe - 0.5) / 0.4, 0.0, 1.0)
+			var raw_f: float = fd * mat * (0.6 + 0.4 * reserve)
+			var t: String = "pas de fruits" if fd < 0.02 else ("chargé de fruits mûrs (%d %%)" % int(round(fd * 100.0)) if mat >= 1.0 else "fruits encore verts (%d %%)" % int(round(fd * 100.0)))
+			return {"raw": raw_f, "resume": t, "mesures": {"fruits": fd, "maturite": ripe, "vigueur": reserve}}
 	return {"raw": 0.0, "resume": "épreuve inconnue", "mesures": {}}
 
 

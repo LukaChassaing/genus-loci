@@ -272,3 +272,31 @@ fn p6_more_nitrogen_after_broad_beans() {
     let leek = after("allium_ampeloprasum");
     assert!(faba > leek + 10.0, "N after faba {faba:.0}, after leek {leek:.0} kg/ha");
 }
+
+/// Mulch damps the daily swing of the soil temperature without shifting its
+/// mean: over a summer, a mulched bed stays within 2 degC of a bare one on
+/// average (it drifted ~15 degC below, frozen in July, before 2026-12-09),
+/// and its day-to-day changes are smaller.
+#[test]
+fn p2_mulch_damps_the_soil_temperature_without_freezing_it() {
+    let run = |mulch: f32| -> Vec<f32> {
+        let mut s = Simulation::new(genome("solanum_lycopersicum"), 31);
+        s.garden(GardenAction::Auto(false));
+        s.advance_days(75);
+        assert!(s.sow(None, 3.0, false));
+        s.garden(GardenAction::Mulch(mulch));
+        let mut top = Vec::new();
+        for _ in 0..120 {
+            s.advance_days(1);
+            top.push(s.soil_temperatures()[0]);
+        }
+        top
+    };
+    let bare = run(0.0);
+    let mulched = run(0.8);
+    let mean = |v: &[f32]| v.iter().sum::<f32>() / v.len() as f32;
+    let swing = |v: &[f32]| v.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f32>() / (v.len() - 1) as f32;
+    assert!((mean(&mulched) - mean(&bare)).abs() < 2.0, "mean {} vs {}", mean(&mulched), mean(&bare));
+    assert!(mean(&mulched) > 5.0, "a mulched bed is not frozen in summer: {}", mean(&mulched));
+    assert!(swing(&mulched) < swing(&bare), "swing {} vs {}", swing(&mulched), swing(&bare));
+}
