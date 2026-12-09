@@ -93,7 +93,9 @@ var _envelope_age: float = 10.0
 
 var playing: bool = true
 var benching: bool = false     # DENDRO_BENCH time-lapse: the death of the trunk does not pause it
-var speed_dps: float = 30.0
+var speed_dps: float = 1.0
+## La nuit, 0 (jour) à 1 (nuit noire), quand le jour et la nuit se suivent (_update_daylight).
+var _night: float = 0.0
 var accumulator: float = 0.0
 var mesh_dirty: bool = true
 var since_rebuild: float = 1.0
@@ -972,6 +974,36 @@ func _update_soil_envelope() -> void:
 	envelope_ms += float(Time.get_ticks_usec() - t0) / 1000.0
 
 
+## Le jour et la nuit, quand la simulation va à moins d'un jour par seconde : l'heure est la fraction de jour
+## que le moteur garde en réserve (TreeSim.get_day_fraction). Le soleil suit sa hauteur réelle à la latitude
+## du site (déclinaison, angle horaire) ; la nuit, la lumière tombe et le décor s'assombrit ; les échanges
+## gazeux des feuilles suivent la lumière, au prorata de sin(hauteur du soleil) rapporté à midi : un
+## découpage horaire du bilan journalier du moteur, pas un calcul heure par heure de la photosynthèse.
+func _update_daylight(doy: int) -> void:
+	var diurnal: bool = speed_dps < 0.97
+	if not diurnal:
+		flux.view.daylight = 1.0
+		hud.hour_text = ""
+		_night = 0.0
+		return
+	var hour: float = 24.0 * sim.get_day_fraction()
+	var lat: float = deg_to_rad(sim.get_latitude_deg())
+	var decl: float = deg_to_rad(23.44) * sin(TAU * (284.0 + float(doy)) / 365.0)
+	var ha: float = deg_to_rad(15.0 * (hour - 12.0))
+	var sin_b: float = sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha)
+	var sin_noon: float = maxf(0.05, sin(lat) * sin(decl) + cos(lat) * cos(decl))
+	var elev: float = rad_to_deg(asin(clampf(sin_b, -1.0, 1.0)))
+	flux.view.daylight = clampf(sin_b / sin_noon, 0.0, 1.0)
+	hud.hour_text = " · %d h" % int(floor(hour))
+	# Le soleil : sa hauteur, et l'azimut qui tourne avec l'heure (est le matin, ouest le soir).
+	sun.rotation_degrees.x = -maxf(elev, 3.0)
+	sun.rotation_degrees.y = 62.0 - 15.0 * (hour - 12.0)
+	# La nuit : de 0 (soleil levé) à 1 (soleil à 6° sous l'horizon), comme le crépuscule civil.
+	_night = smoothstep(2.0, -6.0, elev)
+	sun.light_energy *= 1.0 - 0.95 * _night
+	env.ambient_light_color = env.ambient_light_color.lerp(Color(0.16, 0.20, 0.32), _night)
+
+
 ## Everything that follows the simulation state but is not geometry: backdrop, light, bark age, root
 ## clipping, soil horizons / moisture, seasonal ground, falling leaves.
 func _update_view_state(delta: float) -> void:
@@ -983,6 +1015,7 @@ func _update_view_state(delta: float) -> void:
 	sun.light_energy = lerpf(1.0, 1.25, warm)
 	var season: float = sin(TAU * (float(doy) - 80.0) / 365.0)
 	sun.rotation_degrees.x = -(40.0 + 13.0 * season)
+	_update_daylight(doy)
 
 	# Roots are clipped at the plug (radius / depth uniforms).
 	for m: ShaderMaterial in [root_mat, fine_root_mat]:
@@ -1026,6 +1059,7 @@ func _update_view_state(delta: float) -> void:
 	landscape.set_extent(soil.radius, cam.distance if cam != null else 6.0)
 	landscape.visible = not soil.xray
 	backdrop.set_dim(0.5 if soil.xray else (0.2 if flux.enabled else 0.0))
+	backdrop.set_night(_night)
 
 	# Falling leaves.
 	var h: float = tree_h
@@ -1110,6 +1144,7 @@ func _simulate() -> void:
 #   DENDRO_SPECIES=picea_abies  species: registry id (data/species/<id>.ron) or latin name; an index still works
 #   DENDRO_YEARS=60       years to fast-forward (default 40)
 #   DENDRO_DOY=300        day of year to stop at (default 200 = mid-July)
+#   DENDRO_HOUR=14        at 1 h/s, this hour of the day (day / night, leaf gas exchange)
 #   DENDRO_CAM=leaves|flowers|trunk|low|roots|wide|default   camera preset (wide = whole block; roots = root view through the wedge;
 #                         flowers = blossoms/fruit, also the fallback of leaves when the crown is bare)
 #   DENDRO_SEED=n         fixed random seed (weather and phenology vary a lot between seeds)
@@ -1200,6 +1235,11 @@ func _screenshot_and_quit(path: String) -> void:
 		sim.set_drought(true)
 		_advance_days_direct(dry_years * 365.0)
 	_advance_days_direct(doy - 1.0)
+	# DENDRO_HOUR=<0..23> : la simulation à 1 h/s, à cette heure du jour (le jour et la nuit, les échanges des feuilles).
+	var hour_env: String = OS.get_environment("DENDRO_HOUR")
+	if hour_env != "":
+		hud.speed_slider.value = hud.speed_slider.min_value
+		sim.advance_days(float(hour_env) / 24.0)
 	_apply_view_env()
 	_rebuild_meshes(true)
 	for i: int in 4:
@@ -1570,7 +1610,7 @@ func _run_selftest() -> void:
 
 	# 2. Speed extremes.
 	hud.speed_slider.value = hud.speed_slider.min_value
-	_check("speed min = 1 day/s", absf(speed_dps - 1.0) < 0.01, "%.3f" % speed_dps)
+	_check("speed min = 1 hour/s", absf(speed_dps - 1.0 / 24.0) < 0.002, "%.4f" % speed_dps)
 	hud.speed_slider.value = hud.speed_slider.max_value
 	_check("speed max = 10 years/s", absf(speed_dps - 3650.0) < 1.0, "%.1f" % speed_dps)
 	hud.speed_slider.value = 0.5

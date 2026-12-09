@@ -47,6 +47,7 @@ uniform float autumn = 0.0;
 uniform float winter = 0.0;
 uniform float snow = 0.0;
 uniform float dim = 0.0;
+uniform float night = 0.0;          // 0 day .. 1 night (1 h/s: the sun below the horizon)
 uniform float lod = 0.0;
 uniform float cut_v = 0.6;          // screen v of the landscape's cut line (the trunk base)
 uniform vec4 top : source_color = vec4(0.17, 0.34, 0.55, 1.0);
@@ -94,6 +95,8 @@ void fragment() {
 		float keep = 1.0 - smoothstep(cut_v - 0.004, cut_v + 0.004, UV.y);
 		c = mix(c, pc, keep);
 	}
+	// La nuit : la peinture et le ciel passent au bleu sombre (la lune n'est pas dessinée).
+	c = mix(c, c * vec3(0.16, 0.20, 0.34) + vec3(0.01, 0.015, 0.035), night);
 	vec2 q = UV - 0.5;
 	c *= 1.0 - vignette * smoothstep(0.25, 0.85, length(q * vec2(1.3, 1.0)));
 	c += (hash(floor(FRAGCOORD.xy)) - 0.5) * 0.012;  // paper grain
@@ -153,6 +156,11 @@ func snow_cover() -> float:
 ## Darken the painting (calques: flux, soil): pale dashes must read on it.
 func set_dim(v: float) -> void:
 	_mat.set_shader_parameter("dim", v)
+
+
+## La nuit, 0 (jour) à 1 (nuit) : quand la simulation va à 1 h/s, le jour et la nuit se suivent.
+func set_night(v: float) -> void:
+	_mat.set_shader_parameter("night", v)
 
 
 var _mountains: bool = false

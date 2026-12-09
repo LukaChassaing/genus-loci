@@ -11,6 +11,8 @@ extends CanvasLayer
 
 signal play_toggled(playing: bool)
 signal speed_changed(days_per_second: float)
+## L'heure du jour (« · 14 h »), affichée quand la simulation va assez lentement pour voir le jour et la nuit.
+var hour_text: String = ""
 signal drought_toggled(active: bool)
 signal new_seed_requested
 signal soil_selected(index: int)
@@ -307,13 +309,16 @@ func _build_bottom_bar(root: Control) -> void:
 	_on_play_toggled(true)
 	h.add_child(UiStyle.label("Vitesse", "DimLabel"))
 	_speed_slider = _no_focus(HSlider.new()) as HSlider
-	_speed_slider.min_value = 0.0
+	# De 1 heure à 10 ans par seconde ; 1 jour par seconde au départ. Sous 1 jour par seconde, le jour et la
+	# nuit se suivent (main.gd : soleil, nuit, échanges des feuilles au rythme de la lumière).
+	# Arrondie au cran du curseur (0,001), pour que le maximum tombe pile sur un cran.
+	_speed_slider.min_value = snappedf(log(1.0 / 24.0) / log(MAX_SPEED_DAYS), 0.001)
 	_speed_slider.max_value = 1.0
 	_speed_slider.step = 0.001
-	_speed_slider.value = log(30.0) / log(MAX_SPEED_DAYS)
+	_speed_slider.value = 0.0
 	_speed_slider.custom_minimum_size = Vector2(150, 0)
 	_speed_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_speed_slider.tooltip_text = "Vitesse de la simulation : de 1 jour à 10 ans par seconde"
+	_speed_slider.tooltip_text = "Vitesse de la simulation : de 1 heure à 10 ans par seconde. Sous 1 jour par seconde, le jour et la nuit se suivent."
 	_speed_slider.value_changed.connect(_on_speed_changed)
 	speed_slider = _speed_slider
 	h.add_child(_speed_slider)
@@ -960,6 +965,9 @@ func _on_speed_changed(v: float) -> void:
 
 
 static func _speed_text(dps: float) -> String:
+	if dps < 0.97:
+		var hh: int = maxi(1, roundi(dps * 24.0))
+		return "%d h/s" % hh
 	if dps < 28.0:
 		var n: int = maxi(1, roundi(dps))
 		return "%d jour/s" % n if n == 1 else "%d jours/s" % n
@@ -996,7 +1004,7 @@ func update_from(sim: TreeSim, delta: float = 0.0) -> void:
 	var ph: int = clampi(sim.get_phase(), 0, 5)
 	var ever: bool = sim.get_evergreen()
 	var season: String = (SEASONS_SHORT_EVERGREEN if ever else SEASONS_SHORT)[ph] if alive else "tronc mort"
-	_ident.text = "· %s ans · %s, an %d · %s" % [UiStyle.num(age, 1), date_text(doy), year, season]
+	_ident.text = "· %s ans · %s%s, an %d · %s" % [UiStyle.num(age, 1), date_text(doy), hour_text, year, season]
 	if sim.is_bed():
 		# Arc « potager » : une planche n'a ni âge d'arbre ni phase de feuillage ; le stade de la culture en place.
 		_ident.text = "· planche · %s, an %d · %s" % [date_text(doy), year, GardenView.stage_text(sim.get_bed_info(), String(sim.get_produce_traits().get("organ", "")))]

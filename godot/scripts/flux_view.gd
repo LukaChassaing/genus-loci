@@ -246,6 +246,10 @@ var only: PackedStringArray = PackedStringArray()
 ## Last values from TreeSim.get_flux (real units), for the panel.
 var values: Dictionary = {}
 var levels: Dictionary = {}
+## La lumière du moment, 0 (nuit) à 1 (midi) : les échanges des feuilles (CO₂ absorbé, O₂ et vapeur
+## rejetés) suivent la lumière ; la respiration de l'écorce et des racines continue jour et nuit.
+## 1 quand la simulation va vite (le bilan du jour).
+var daylight: float = 1.0
 var phases: Dictionary = {"xylem": 0.0, "phloem": 0.0, "myco": 0.0, "gas": 0.0}
 var sugar_dir: float = -1.0
 var geometry_dirty: bool = true
@@ -530,7 +534,7 @@ func _push(view_dist: float) -> void:
 	hin.set_shader_parameter("level_b", feed)
 	hin.set_shader_parameter("on_a", on_y)
 	hin.set_shader_parameter("on_b", on_y)
-	var rates: PackedFloat32Array = PackedFloat32Array([levels["co2"], levels["o2"], levels["vapour"], levels["resp_wood"],
+	var rates: PackedFloat32Array = PackedFloat32Array([levels["co2"] * daylight, levels["o2"] * daylight, levels["vapour"] * daylight, levels["resp_wood"],
 		levels["resp_root"] * (1.0 - float(values.get("root_hypoxia", 0.0))), levels["resp_root"]])
 	var ons: PackedFloat32Array = PackedFloat32Array()
 	for kk: String in ["co2", "o2", "vapour", "co2", "o2", "co2"]:

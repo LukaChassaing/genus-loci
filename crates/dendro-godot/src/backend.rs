@@ -367,6 +367,21 @@ impl Backend {
         self.sim.advance_days(whole as u32)
     }
 
+    /// Fraction 0..1 of the day carried over by `advance_days` (the time of day: 0 = midnight).
+    pub fn day_fraction(&self) -> f64 {
+        self.carry_days
+    }
+
+    /// Latitude of the site (degrees).
+    pub fn latitude_deg(&self) -> f64 {
+        self.sim.climate_params().latitude_deg as f64
+    }
+
+    /// Day length (h) today at the site (dendro_core::climate::photoperiod_h).
+    pub fn photoperiod_h(&self) -> f64 {
+        dendro_core::climate::photoperiod_h(self.sim.climate_params().latitude_deg, self.sim.day_of_year()) as f64
+    }
+
     pub fn set_drought(&mut self, active: bool) {
         self.drought = active;
         self.sim.set_drought(active);

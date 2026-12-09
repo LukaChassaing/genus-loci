@@ -345,6 +345,20 @@ impl TreeSim {
     fn advance_days(&mut self, days: f64) -> bool {
         prof::time("sim", || self.backend.advance_days(days))
     }
+    /// Time of day 0..1 (0 = midnight): the fraction of a day carried by advance_days.
+    #[func]
+    fn get_day_fraction(&self) -> f64 {
+        self.backend.day_fraction()
+    }
+    #[func]
+    fn get_latitude_deg(&self) -> f64 {
+        self.backend.latitude_deg()
+    }
+    /// Day length (h) today at the site.
+    #[func]
+    fn get_photoperiod_h(&self) -> f64 {
+        self.backend.photoperiod_h()
+    }
     #[func]
     fn set_drought(&mut self, active: bool) {
         self.backend.set_drought(active);
