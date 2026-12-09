@@ -32,6 +32,7 @@ Les planches botaniques (écran « Planches ») sont entièrement dessinées par
 | `personnages/*` | Les portraits des personnages du récit, 640 × 960 (2:3), buste sur fond gris chaud, peints au couteau. `line` et `carl` ont été repeints en jardiniers souriants à partir des références du canon visuel ; les sept autres (Paul Itique, Germaine Ation, Abel Yeille, Jeanne Étique, les jumeaux Haute-Tige, Simon Métrie, Ève Aluation) ont été peints dans ChatGPT le 2026-12-08 avec ces deux références jointes. Fiches et prompts : `docs/jeu/personnages/`. Pas encore utilisés par le jeu. |
 | `paysages/pres`, `paysages/coteaux`, `paysages/cimes` | Les horizons du simulateur, un par région (§6.13 de `docs/jeu/seed_master.md`) : ciel, puis un horizon lointain en trois tiers (jardins, vergers, forêt) au-dessus d'une prairie plate et vide. L'horizon de chaque tableau est mesuré et noté dans `scripts/backdrop.gd` (`REGIONS`). Fruitiers en feuilles (pas de fleurs : la saison est un étalonnage). Générés dans ChatGPT le 2026-12-07. |
 
+| `planches/fond_planche` | Le fond de la planche botanique d'une plante (`scripts/plant_plate.gd`), 1672 × 941 : papier crème au couteau, bords déchirés, double filet vert et filet or, feuilles dans les quatre coins, centre vide ; une fine bande de bois autour. Sans texte. Généré dans ChatGPT le 2026-12-09 avec `atelier/atelier_serres` comme modèle de style. La planche dessine son propre papier si le fichier manque. |
 
 ## Ouverture et écran de démarrage
 

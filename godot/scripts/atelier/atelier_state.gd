@@ -748,6 +748,51 @@ static func variety_key(v: Dictionary) -> String:
 	return "%s@%d" % [String(v["espece"]), int(v["id"])]
 
 
+## Nom latin d'une variété (LatinNames) : l'espèce, et une épithète tirée d'après les axes les plus changés entre la
+## variété et ce dont elle part (z_parent ; pour une modification d'avant les sachets, la plante modifiée). Le tirage ne
+## dépend que de l'id de la variété : le même nom revient à chaque chargement, sans être stocké. Les sachets de graines
+## gardées n'ont pas de variété botanique : le nom de l'espèce. Les noms déjà pris par les variétés plus anciennes
+## sont évités.
+func variety_latin(v: Dictionary) -> String:
+	var espece: String = String(v.get("espece", ""))
+	if v.is_empty() or String(v.get("origine", "")) == "graines":
+		return LatinNames.species_latin(espece)
+	var deja: Array = []
+	for w: Dictionary in varietes:
+		if int(w["id"]) >= int(v["id"]):
+			break
+		if String(w.get("origine", "")) != "graines":
+			deja.append(variety_latin(w))
+	var zp: Dictionary = v.get("z_parent", {})
+	if zp.is_empty() and not v.has("z_parent") and (v.get("parents", []) as Array).size() == 1:
+		zp = plant(int((v["parents"] as Array)[0])).get("z", {})
+	return String(LatinNames.latin_for(espece, zp, v.get("z", {}), int(v["id"]), deja)["affichage"])
+
+
+## Nom latin d'une plante : celui de sa variété, sinon celui de son espèce.
+func plant_latin(id: int) -> String:
+	var p: Dictionary = plant(id)
+	if p.is_empty():
+		return ""
+	var key: String = String(p.get("variete", ""))
+	return variety_latin(variety(key)) if key != "" else LatinNames.species_latin(String(p["espece"]))
+
+
+## Les parents d'une plante, en mots, pour sa planche.
+func plant_parents_text(id: int) -> String:
+	var v: Dictionary = variety(String(plant(id).get("variete", "")))
+	if v.is_empty():
+		return "semis de la grainothèque"
+	var names: Array = (v.get("parents", []) as Array).map(func(i: Variant) -> String: return plant_name(int(i)))
+	match String(v.get("origine", "")):
+		"croisement":
+			return "croisement de %s" % " et ".join(PackedStringArray(names))
+		"graines":
+			return "graines gardées de %s" % ", ".join(PackedStringArray(names))
+		_:
+			return "graines modifiées au labo (%s)" % ", ".join(PackedStringArray(names))
+
+
 ## Les valeurs de la mère d'un sachet de graines gardées (lues sur la plante, gardée dans `plants` même arrachée).
 func seed_mother_values(v: Dictionary) -> Dictionary:
 	return plant(int(v.get("mere", -1))).get("z", {})

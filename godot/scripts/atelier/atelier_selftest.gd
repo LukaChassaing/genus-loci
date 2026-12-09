@@ -147,6 +147,9 @@ static func run(host: Node, check: Callable) -> void:
 	var ed: String = s.edit_seed(skey, "fruits", 1.0)
 	var ev: Dictionary = s.varietes[-1]
 	check.call("atelier: labo, modifier un sachet donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(sb["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(sb["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 10)) and int(s.stock.get(AtelierState.variety_key(ev), 0)) == 3 and int(s.stock.get(skey, 0)) == gardees - 1, ed)
+	var lat: String = s.variety_latin(ev)
+	check.call("atelier: nom latin, la variété modifiée a son épithète (« Prunus avium var. … »), le même à chaque lecture, le sachet garde le nom de l'espèce",
+		lat.begins_with("Prunus avium var. ") and s.variety_latin(ev) == lat and s.variety_latin(sachet) == "Prunus avium" and s.plant_latin(cb) == "Prunus avium", lat)
 	check.call("atelier: labo, la variété modifiée garde le sachet de départ (z_parent) et le dit", ev.get("z_parent", {}) == sb and String(ev.get("source", "")) == skey and s.variety_origin(ev).contains(String(sachet["nom"])))
 	# L'arbre des gènes (§6.14) : les quatre traits du départ sont ouverts ; étudier, croiser, modifier rapportent des
 	# points (une seule fois) ; un trait se trouve sur une plante étudiée qui le porte, puis s'ouvre contre des points.
@@ -257,6 +260,15 @@ static func run(host: Node, check: Callable) -> void:
 	await tree_ref.process_frame
 	check.call("atelier: le verger de Carl, choix de l'arbre", scr.zone_open == "verger" and scr.find_child("Zone_Plante_%d" % tree, true, false) != null)
 	check.call("atelier: la fenêtre d'une plante propose « Garder des graines »", not scr.find_children("Action_*_garder_graines", "", true, false).is_empty())
+	check.call("atelier: la fenêtre d'une plante montre son nom latin et un bouton « Planche »", scr.find_child("Latin_%d" % tree, true, false) != null and scr.find_child("Planche_%d" % tree, true, false) != null)
+	scr._open_plant_plate(tree)
+	await tree_ref.process_frame
+	var pp: PlantPlate = scr.find_child("PlanchePlante", true, false) as PlantPlate
+	check.call("atelier: « Planche » ouvre la planche de la plante, son nom latin en titre", pp != null and pp.info.get("latin", "") == s.plant_latin(tree), str(pp.info if pp != null else {}))
+	if pp != null:
+		pp.closed.emit()
+		await tree_ref.process_frame
+	check.call("atelier: la planche se referme", scr.find_child("PlanchePlante", true, false) == null)
 	scr._close()
 	scr._on_poi("grainotheque")
 	await tree_ref.process_frame

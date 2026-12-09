@@ -233,6 +233,9 @@ static func run(host: Node, check: Callable) -> void:
 	await GardenSelftest.run(host, check)  # arc « potager » : planches, fruits, coupe du sol, petits fruits, illustrations
 	await ContestSelftest.run(host, check)  # concours : jury, édition, simulateur, écran
 	check.call("concours : l'auto-test est allé au bout (pas d'erreur de script)", ContestSelftest.finished)
+	await LatinNamesSelftest.run(host, check)  # noms latins des variétés : réserve, accord, tirage
+	check.call("noms latins : l'auto-test est allé au bout (pas d'erreur de script)", LatinNamesSelftest.finished)
+	await PlantPlateSelftest.run(host, check)  # planche botanique de la plante observée
 	await AtelierSelftest.run(host, check)  # atelier : semaine, actions, journal rejoué, labo, simulateur, écran
 	check.call("atelier : l'auto-test est allé au bout (pas d'erreur de script)", AtelierSelftest.finished)
 

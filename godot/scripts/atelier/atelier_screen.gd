@@ -2025,6 +2025,9 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 			live.spinning = false
 			live.turn(-(e as InputEventMouseMotion).relative.x * 0.01))
 	box.add_child(UiStyle.serif_label(state.plant_name(id), 24, UiStyle.ACCENT))
+	var latin_l: Label = UiStyle.serif_label(state.plant_latin(id), 15, UiStyle.TEXT_DIM, 400, true)
+	latin_l.name = "Latin_%d" % id
+	box.add_child(latin_l)
 	var since: String = "planche semée le %s" % state.date_text(int(p["debut"])) if bool(p["lit"]) else "arrivée le %s (%d an%s à l'arrivée)" % [state.date_text(int(p["debut"])), int(p["age"]), "s" if int(p["age"]) > 1 else ""]
 	box.add_child(UiStyle.serif_label("%s · %s" % [state.category(String(p["espece"])), since], 14, UiStyle.TEXT_DIM, 400, true))
 	var st: Dictionary = state.status(id)
@@ -2078,6 +2081,13 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 		sim_result = {}
 		go("simulateur"))
 	grid.add_child(proj)
+	var plate_b: Button = UiStyle.button("Planche", 15, HORIZONTAL_ALIGNMENT_LEFT)
+	plate_b.name = "Planche_%d" % id
+	plate_b.icon = AtelierIcons.texture("fleur")
+	plate_b.add_theme_constant_override("icon_max_width", 22)
+	plate_b.tooltip_text = "La planche botanique de cette plante : son port, sa feuille, sa fleur, ses cernes et ce qui la distingue de l'espèce."
+	plate_b.pressed.connect(_open_plant_plate.bind(id))
+	grid.add_child(plate_b)
 	var view: Button = UiStyle.button("Voir en 3D", 15, HORIZONTAL_ALIGNMENT_LEFT)
 	view.name = "Zone_3D"
 	view.pressed.connect(func() -> void:
@@ -3445,3 +3455,25 @@ func _show_jury_result(key: String) -> void:
 			_jury_return = ""
 		_show_next_jury())
 	modal_box.add_child(b)
+
+
+## La planche botanique d'une plante (PlantPlate) : une copie de la plante, son nom latin, ses parents, et ses valeurs
+## génétiques si le labo l'a étudiée.
+func _open_plant_plate(id: int) -> void:
+	var p: Dictionary = state.plant(id)
+	var copy: TreeSim = state.copy_for_view(id)
+	if p.is_empty() or copy == null:
+		return
+	var pp: PlantPlate = PlantPlate.new()
+	pp.name = "PlanchePlante"
+	pp.closable = true
+	pp.setup(copy, {"nom": state.plant_name(id), "latin": state.plant_latin(id), "age": state.plant_age_years(p),
+		"parents": state.plant_parents_text(id), "ecarts": state.values_of(id) if state.is_studied(id) else {}})
+	pp.closed.connect(pp.queue_free)
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 30
+	layer.name = "PlancheCalque"
+	add_child(layer)
+	layer.add_child(pp)
+	pp.closed.connect(layer.queue_free)
+	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)

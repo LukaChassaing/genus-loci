@@ -341,6 +341,8 @@ func marked_axes() -> Array:
 		if absf(z) < MARKED:
 			continue
 		var ax: Dictionary = engine.get(id, {})
+		if sim != null and ax.is_empty():
+			continue  # un axe que l'espèce n'exprime pas (lobes d'un merisier) : rien à montrer
 		var lab: Variant = labels.get(id, ax.get("label", id))
 		var label: String = String(lab["label"]) if lab is Dictionary else String(lab)
 		var word: String = String(ax.get("plus" if z > 0.0 else "moins", ""))
