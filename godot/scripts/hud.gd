@@ -220,9 +220,14 @@ func _no_focus(c: Control) -> Control:
 ## La vue 3D d'une plante de l'atelier : pas de choix d'espèce, de terrain ni de graine (la plante est celle du
 ## jardin), et un bouton permanent pour revenir à l'atelier.
 func set_plant_view() -> void:
+	hide_site_controls()
+	back_button.visible = true
+
+
+## Cache « Arbre et site » (espèce, terrain, nouvelle graine) du menu ≡ : le récit choisit l'arbre.
+func hide_site_controls() -> void:
 	for n: Control in _site_nodes:
 		n.visible = false
-	back_button.visible = true
 
 
 func _bar_button(text: String, tip: String, toggle: bool = true) -> Button:

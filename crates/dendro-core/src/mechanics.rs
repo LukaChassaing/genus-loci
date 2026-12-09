@@ -209,6 +209,18 @@ const GREENHILL: f32 = 0.792;
 /// drag and its Vogel exponent (Vollsinger et al. 2005 tested whole
 /// juvenile crowns), so letting twigs bend too would count it twice.
 pub const FLEX_MIN_DIAMETER_M: f32 = 0.025;
+/// In a sapling, the woody stem sections at least this thick bend (with
+/// only [`FLEX_MIN_DIAMETER_M`] nothing would in a stem under 2.5 cm at the
+/// collar: no natural frequency, no sway; play test 2026-12-09); see
+/// [`SAPLING_FLEX_COLLAR_SHARE`]. Estimated **[à sourcer]**: the
+/// thickness of a current-year shoot (twig radius 2-2.5 mm in the species
+/// data).
+pub const SAPLING_FLEX_MIN_DIAMETER_M: f32 = 0.004;
+/// Stem sections thinner than this share of the collar diameter stay rigid
+/// (between [`SAPLING_FLEX_MIN_DIAMETER_M`] and [`FLEX_MIN_DIAMETER_M`]):
+/// the stem threshold reaches the usual one at a 6.25 cm collar, so older
+/// trees are unchanged. Estimated **[à sourcer]**.
+pub const SAPLING_FLEX_COLLAR_SHARE: f32 = 0.4;
 /// Large-deflection iterations: at most this many fixed-point steps, run
 /// only when the axes turn by more than `LARGE_DEFLECTION_MIN_RAD`; stop
 /// when no rotation changes by more than `LARGE_DEFLECTION_TOL_RAD`;
@@ -790,6 +802,12 @@ impl MechanicsModel {
             trunk_top = cur;
         }
         let structural_d = LIMB_MIN_DIAMETER_M.max(LIMB_DBH_FRACTION * site.dbh_m);
+        // Stem sections bend from a threshold that grows with the collar
+        // (`SAPLING_FLEX_COLLAR_SHARE` of its diameter, between the sapling
+        // and the usual threshold): no rigid seedling, and no jump in
+        // stiffness the year the collar passes the usual threshold.
+        let collar_d = segments.first().map_or(1.0, |s| 2.0 * s.radius_m);
+        let stem_flex_d = (SAPLING_FLEX_COLLAR_SHARE * collar_d).clamp(SAPLING_FLEX_MIN_DIAMETER_M, FLEX_MIN_DIAMETER_M);
         let leaf_total: f32 = segments.iter().map(|s| s.leaf_weight.max(0.0)).sum();
         let rho = traits.green_density_kg_m3;
         let e = traits.green_moe_gpa * 1e9;
@@ -816,7 +834,11 @@ impl MechanicsModel {
             } else {
                 SegmentRole::Branch
             };
-            let flexible = !s.dead && s.leaf_weight <= 0.0 && d >= FLEX_MIN_DIAMETER_M && len > 0.0;
+            // A sapling whose stem is thinner than the threshold at the collar
+            // would have no flexible wood at all (f0 = 0, no deflection, a
+            // rigid seedling in any wind): there the woody stem itself bends.
+            let flex_d = if on_trunk[i] { stem_flex_d } else { FLEX_MIN_DIAMETER_M };
+            let flexible = !s.dead && s.leaf_weight <= 0.0 && d >= flex_d && len > 0.0;
             wood_mass += mass;
             if on_trunk[i] {
                 stem_mass += mass;

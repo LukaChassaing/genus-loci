@@ -476,6 +476,8 @@ Recalibration liée à l'acclimatation de la tige au vent (M1, deuxième étape 
 
 Recalibrations liées au générateur de température WGEN (même méthode : retrouver les dates moyennes déjà calées) : chêne `gdd_budburst` 270 → 308, `bloom_gdd` 260 → 298 ; merisier `gdd_budburst` 185 → 233, `bloom_gdd` 172 → 218 (voir « Phénologie » et « Écarts connus »).
 
+- **Flexion des jeunes tiges (`mechanics.rs`, `SAPLING_FLEX_MIN_DIAMETER_M` = 4 mm, `SAPLING_FLEX_COLLAR_SHARE` = 0,4 ; 2026-12-09) — [à sourcer].** Seules les sections d'au moins 2,5 cm (`FLEX_MIN_DIAMETER_M`) pliaient : un jeune arbre sous 2,5 cm au collet n'avait aucune fréquence propre ni flèche et restait figé au vent (retour de test). Les sections de la tige plient maintenant à partir de 40 % du diamètre au collet, entre 4 mm (l'épaisseur d'une pousse de l'année, rayon des rameaux de 2 à 2,5 mm dans les données des espèces) et 2,5 cm ; au-delà de 6,25 cm au collet, rien ne change. Valeurs choisies pour la continuité (pas de saut de raideur d'une année à l'autre, test `sapling_sway`), pas mesurées : chêne de 1,5 m à 10 m/s, f₀ 1,8 Hz et 18 cm de flèche au sommet.
+
 ## Écarts connus
 
 Écarts à la physiologie repérés dans le cœur et laissés pour plus tard (par ordre d'importance estimée) :

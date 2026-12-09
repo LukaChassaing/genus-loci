@@ -20,6 +20,8 @@ var pending: Dictionary = {}
 var atelier: AtelierState = null
 ## Scène où revenir quand on quitte la vue 3D ouverte depuis une autre scène (l'atelier) ; "" : l'écran titre.
 var back_to: String = ""
+## Où rouvrir l'atelier au retour de la vue 3D d'une plante (AtelierScreen._open_3d) : planche, zone, choix.
+var atelier_view: Dictionary = {}
 var _art_cache: Dictionary = {}
 
 

@@ -420,7 +420,20 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_seed = ""
 	scr._fill_side()
 	scr._place_scene()
-	check.call("atelier: labo, onglet Modifier, l'aperçu et le bouton", scr.find_child("Labo_Apercu", true, false) is TraitPreview and scr.find_child("Labo_Axe_fruits", true, false) != null and scr.find_child("Labo_Modifier", true, false) != null and scr.find_child("Labo_Axe_secheresse", true, false) == null)
+	var etabli: GenomeBench = scr.find_child("Labo_Etabli", true, false) as GenomeBench
+	check.call("atelier: labo, onglet Modifier, l'établi du génome, l'aperçu et le bouton", etabli != null and scr.find_child("Labo_Apercu", true, false) is TraitPreview and etabli.has_locus("fruits") and scr.find_child("Labo_Modifier", true, false) != null and not etabli.has_locus("secheresse") and etabli.has_locus("secheresse", false))
+	if etabli != null:
+		# Choisir un trait ou un sens met l'établi à jour sur place (le même nœud, pas de reconstruction).
+		var opened: Array = etabli.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != etabli.axis)
+		if not opened.is_empty():
+			var other: String = String(opened[0]["id"])
+			etabli.select(other)
+			etabli.axis_picked.emit(other)
+			etabli.set_sign(-1.0)
+			etabli.sign_picked.emit(-1.0)
+			check.call("atelier: labo, choisir un trait et un sens dans l'établi, sans reconstruire l'onglet", scr.find_child("Labo_Etabli", true, false) == etabli and scr.lab_axis == other and is_equal_approx(scr.lab_sign, -1.0) and (scr.find_child("Labo_Apercu", true, false) as TraitPreview).axis == other)
+			scr.lab_axis = "fruits"
+			scr.lab_sign = 1.0
 	check.call("atelier: labo, onglet Modifier, les sachets à droite et pas les plantes ; celui de la plante choisie", scr.find_child("Labo_Sachet_" + ska.replace("@", "_v"), true, false) != null and scr.find_child("Labo_Plante_%d" % ca, true, false) == null and scr.lab_seed == ska and (scr.find_child("Labo_SachetNom", true, false) as Label).text == s.seed_name(ska), scr.lab_seed)
 	s.stock[pkey] = 1
 	scr.lab_pick = pear
@@ -513,6 +526,13 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("journal")
 	await tree_ref.process_frame
 	check.call("atelier: le journal en fenêtre sur la planche du carnet", scr.place == "journal" and scr.modal.visible and scr.find_child("Journal_Pages", true, false) != null)
+	# Retour de la vue 3D : l'atelier se rouvre sur la planche d'où on l'avait ouverte.
+	Game.atelier_view = {"place": "simulateur", "zone": "", "sim_pick": scr.sim_pick, "lab_tab": scr.lab_tab, "lab_pick": scr.lab_pick, "arena_ed": scr.arena_ed}
+	scr._restore_view()
+	await tree_ref.process_frame
+	check.call("atelier: au retour de la vue 3D, on retrouve la planche d'où on l'avait ouverte", scr.place == "simulateur" and Game.atelier_view.is_empty())
+	scr._on_poi("journal")
+	await tree_ref.process_frame
 	var jfrom: String = scr._before_journal
 	scr._close()
 	await tree_ref.process_frame

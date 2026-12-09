@@ -166,6 +166,8 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout)
 	go("atelier")
+	if OS.get_environment("DENDRO_ATELIER_SHOT") == "":
+		_restore_view()
 	if state.choice_pending():
 		# Une partie fermée avant de répondre au choix B le retrouve en rouvrant l'atelier.
 		_play_lab_scene.call_deferred(state.labo)
@@ -176,6 +178,31 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	UiStyle.paper = false
+
+
+## La vue 3D d'une copie de plante ; « ◂ L'atelier » y ramène sur la même planche (et la même fenêtre de zone).
+func _open_3d(copy: TreeSim) -> void:
+	state.save()
+	Game.atelier_view = {"place": place, "zone": zone_open, "sim_pick": sim_pick, "lab_tab": lab_tab, "lab_pick": lab_pick, "arena_ed": arena_ed}
+	Game.open_plant_view(copy, "res://atelier.tscn", String(state.cfg.get("region", "pres")))
+
+
+## Au retour de la vue 3D : la planche (et la fenêtre de zone) d'où on l'avait ouverte.
+func _restore_view() -> void:
+	var v: Dictionary = Game.atelier_view
+	Game.atelier_view = {}
+	if v.is_empty():
+		return
+	sim_pick = int(v.get("sim_pick", sim_pick))
+	lab_tab = String(v.get("lab_tab", lab_tab))
+	lab_pick = int(v.get("lab_pick", lab_pick))
+	arena_ed = String(v.get("arena_ed", arena_ed))
+	var where: String = String(v.get("place", "atelier"))
+	if where != "atelier":
+		go(where)
+	var z: String = String(v.get("zone", ""))
+	if z != "":
+		open_zone(z)
 
 
 # --------------------------------------------- layout --------------------------------------------
@@ -814,8 +841,7 @@ func _fill_sim_side() -> void:
 	view.pressed.connect(func() -> void:
 		var copy: TreeSim = state.copy_for_view(sim_pick)
 		if copy != null:
-			state.save()
-			Game.open_plant_view(copy, "res://atelier.tscn", String(state.cfg.get("region", "pres"))))
+			_open_3d(copy))
 	side_box.add_child(view)
 	_side_text("La vue 3D montre une copie : ce qu'on y fait ne change pas la plante de l'atelier.", 13, UiStyle.TEXT_DIM, true)
 
@@ -1099,6 +1125,13 @@ const AXIS_HELP: Dictionary = {
 	"couleur_fleurs": "La couleur des pétales : vers le rose vif, ou vers le blanc. Seulement chez les plantes à vraies fleurs colorées, pas à chatons. Dans le jeu, le trait est progressif : on recroise pour l'intensifier.",
 	"pleureur": "Les rameaux visent plus bas, ploient davantage, la flèche s'arque : un port retombant. Dans le jeu, le trait est progressif : on recroise pour l'intensifier.",
 	"colonnaire": "Des branches plus serrées contre le tronc, plus dressées, une couronne étroite. Dans le jeu, le trait est progressif : on recroise pour l'intensifier.",
+	"lobes_feuille": "Le nombre de lobes de la feuille, chez les espèces aux feuilles déjà lobées (chêne, érable, vigne).",
+	"taille_feuille": "La longueur et la largeur du limbe.",
+	"dentelure": "Les dents du bord de la feuille, plus ou moins marquées.",
+	"taille_fleur": "Le diamètre des fleurs et la taille des bouquets.",
+	"fleur_double": "Des pétales en plus : la fleur devient double.",
+	"hauteur": "Des entre-nœuds plus longs et une hauteur limite plus haute : un arbre plus grand.",
+	"etalement": "Une couronne plus large, des branches plus ouvertes.",
 }
 
 
@@ -1834,7 +1867,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation", 16)
 	v.add_child(row)
 	var left: Control = _lab_vignette("pick", mother, 160)
-	left.size_flags_stretch_ratio = 0.42
+	left.size_flags_stretch_ratio = 0.30
 	row.add_child(left)
 	var right: VBoxContainer = VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1849,93 +1882,53 @@ func _lab_edit(v: VBoxContainer) -> void:
 		right.add_child(_lab_label("On ne modifie que des graines qu'on connaît : étudie d'abord %s, la plante sur laquelle ces graines ont été gardées." % state.plant_name(mother), 15, UiStyle.TEXT_DIM, true))
 		right.add_child(_lab_button("Étudier %s · %d" % [state.plant_name(mother), state.cost("etudier")], "vigueur", "Labo_Etudier", false, "", func() -> void: _after_lab(state.study(mother))))
 		return
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	for a: Dictionary in axes:
+	# L'établi du génome : l'hélice du sachet (une perle par caractère de l'espèce), la réglette du trait choisi,
+	# l'aperçu avant / après. Il se met à jour sur place : choisir un trait ou un sens ne reconstruit pas l'onglet.
+	var now: Dictionary = state.seed_values(key)
+	var loci: Array = []
+	for a: Dictionary in state.heredity_axes(espece):
 		var k: String = String(a["id"])
-		var b: Button = UiStyle.button(String(a["label"]), 14, HORIZONTAL_ALIGNMENT_LEFT)
-		b.name = "Labo_Axe_" + k
-		b.icon = AtelierIcons.texture(String(RAMEAU_ICONS.get(String(a["rameau"]), "vigueur")))
-		b.add_theme_constant_override("icon_max_width", 18)
-		b.toggle_mode = true
-		b.button_pressed = k == lab_axis
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = String(AXIS_HELP.get(k, ""))
-		b.pressed.connect(func() -> void:
-			lab_axis = k
-			_after_lab(""))
-		grid.add_child(b)
-	right.add_child(grid)
-	var hidden: int = state.heredity_axes(espece).size() - axes.size()
-	if hidden > 0:
-		grid.tooltip_text = "Cette espèce a %d autre%s caractère%s modifiable%s ici. Découvre-les en faisant étudier des plantes qui les portent, puis ouvre-les dans l'arbre des gènes (bouton « Gènes »)." % [hidden, "s" if hidden > 1 else "", "s" if hidden > 1 else "", "s" if hidden > 1 else ""]
+		var open: bool = state.is_open(k)
+		var rameau: String = String(a.get("rameau", ""))
+		var l: Dictionary = {"id": k, "label": String(a["label"]), "color": GENE_COLORS.get(rameau, Color(0.8, 0.8, 0.6)), "icon": String(RAMEAU_ICONS.get(rameau, "vigueur")),
+			"open": open, "plus": String(a.get("plus", "")), "moins": String(a.get("moins", "")), "now": now, "help": String(AXIS_HELP.get(k, ""))}
+		if open:
+			var ap: Dictionary = state.edit_seed_preview(key, k, 1.0)
+			var am: Dictionary = state.edit_seed_preview(key, k, -1.0)
+			l["after_plus"] = ap
+			l["after_minus"] = am
+			l["pv_now"] = state.trait_preview(espece, now)
+			l["pv_plus"] = state.trait_preview(espece, ap)
+			l["pv_minus"] = state.trait_preview(espece, am)
+			l["dist_plus"] = state.distance(espece, ap)
+			l["dist_minus"] = state.distance(espece, am)
+		loci.append(l)
+	var gb: GenomeBench = GenomeBench.new()
+	gb.name = "Labo_Etabli"
+	gb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gb.setup(loci, lab_axis, lab_sign, state._probe.heredity_max_sigma(), state.lab_bound(), state._probe.heredity_edit_max_sigma())
+	right.add_child(gb)
 	if lab_axis == "":
 		return
-	var ax: Dictionary = axes.filter(func(a: Dictionary) -> bool: return String(a["id"]) == lab_axis)[0]
-	var sg_row: HBoxContainer = HBoxContainer.new()
-	sg_row.add_theme_constant_override("separation", 6)
-	for s: Array in [[1.0, "Plus", String(ax["plus"])], [-1.0, "Moins", String(ax["moins"])]]:
-		var b: Button = UiStyle.button(String(s[2]).capitalize() if String(s[2]) != "" else String(s[1]), 14, HORIZONTAL_ALIGNMENT_CENTER)
-		b.text = String(s[2]) if String(s[2]) != "" else String(s[1])
-		b.name = "Labo_Sens_" + String(s[1])
-		b.toggle_mode = true
-		b.button_pressed = is_equal_approx(lab_sign, float(s[0]))
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void:
-			lab_sign = float(s[0])
-			_after_lab(""))
-		sg_row.add_child(b)
-	right.add_child(sg_row)
-	var now: Dictionary = state.seed_values(key)
-	var after: Dictionary = state.edit_seed_preview(key, lab_axis, lab_sign)
-	var pb: Dictionary = state.trait_preview(espece, now)
-	var pa: Dictionary = state.trait_preview(espece, after)
-	var labels: HBoxContainer = HBoxContainer.new()
-	for t: String in ["Ce sachet", "La variété visée"]:
-		var l: Label = UiStyle.caps_label(t, 11, UiStyle.TEXT_DIM)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		labels.add_child(l)
-	right.add_child(labels)
-	var prev: TraitPreview = TraitPreview.new(lab_axis, pb, pa)
-	prev.name = "Labo_Apercu"
-	prev.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_child(prev)
 	var one: GridContainer = GridContainer.new()
 	one.columns = 3
 	one.add_theme_constant_override("h_separation", 14)
-	var t: float = float(after.get(lab_axis, 0.0))
-	var cur: float = float(now.get(lab_axis, 0.0))
-	prev.tooltip_text = "%s\nIntensité visée : %s." % [TraitPreview.caption(lab_axis, pb, pa), _trait_words(ax, t)]
-	prev.mouse_filter = Control.MOUSE_FILTER_PASS
-	var dn: Dictionary = state.distance(espece, now)
-	var da: Dictionary = state.distance(espece, after)
 	one.add_child(UiStyle.serif_label("Distance à l'espèce", 13, UiStyle.TEXT_DIM))
-	var gauge: DistanceGauge = DistanceGauge.new(float(dn["distance"]), float(da["distance"]))
+	var dn: Dictionary = state.distance(espece, now)
+	var gauge: DistanceGauge = DistanceGauge.new(float(dn["distance"]), float(dn["distance"]))
 	gauge.name = "Labo_Distance"
 	gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gauge.tooltip_text = ("Le trait le plus éloigné de l'espèce fixe la distance : ici, %s.\n" % state.axis_label(espece, String(da.get("axe", ""))).to_lower() if String(da.get("axe", "")) != "" else "") + "À gauche du trait, une variété de l'espèce : on la sème, on la plante, elle concourt. Au-delà, on sort de l'espèce : c'est une curiosité de laboratoire, gardée dans la vitrine du labo, sans graines."
 	gauge.mouse_filter = Control.MOUSE_FILTER_PASS
 	one.add_child(gauge)
-	var curious: bool = bool(da["curiosite"]) and not is_equal_approx(t, cur)
-	var far: String = String(da.get("axe", ""))
-	var far_txt: String = (" · " + state.axis_label(espece, far).to_lower()) if far != "" and far != lab_axis and not curious else ""
-	var dl: Label = UiStyle.serif_label("%d %% → %d %%%s%s" % [int(round(100.0 * float(dn["distance"]))), int(round(100.0 * float(da["distance"]))), " · curiosité" if curious else "", far_txt], 13, Color(0.82, 0.58, 0.90) if curious else UiStyle.TEXT_DIM, 400, true)
-	if curious:
-		# Avant la modification : la variété visée serait trop loin de l'espèce (§6.14).
-		dl.name = "Labo_Curiosite"
-		dl.tooltip_text = "Trop loin de l'espèce : ce sera une curiosité de laboratoire. Elle ira dans la vitrine du labo, sans graines : on ne pourra ni la semer ni la planter."
-		dl.mouse_filter = Control.MOUSE_FILTER_PASS
+	var dl: Label = UiStyle.serif_label("", 13, UiStyle.TEXT_DIM, 400, true)
+	dl.mouse_filter = Control.MOUSE_FILTER_PASS
 	one.add_child(dl)
 	right.add_child(one)
+	var why_l: Label = _lab_label("", 14, UiStyle.URGENT, true)
+	why_l.name = "Labo_Pourquoi"
+	right.add_child(why_l)
 	var price: int = int(state.cfg.get("prix_modification", 10))
-	var why: String = state.edit_seed_problem(key)
-	if why == "" and is_equal_approx(t, cur):
-		why = "Déjà au plus loin dans ce sens."
-	if why != "":
-		right.add_child(_lab_label(why, 14, UiStyle.URGENT, true))
 	var cost_row: HBoxContainer = HBoxContainer.new()
 	cost_row.add_theme_constant_override("separation", 14)
 	var tbox: Control = AtelierIcons.value("temps", "%d" % state.cost("modifier"), 15)[0]
@@ -1953,14 +1946,62 @@ func _lab_edit(v: VBoxContainer) -> void:
 	lbox.tooltip_text = "Modifications encore possibles cette semaine.\n" + _edit_rule_text()
 	lbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	cost_row.add_child(lbox)
-	cost_row.add_child(_lab_button("Modifier le génome", "temperature", "Labo_Modifier", why != "",
-		("Prend un sachet, coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Prend un sachet, coûte %d unités de temps et %d crédits ; donne %d sachets de la variété nouvelle" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]), func() -> void:
-			var err: String = state.edit_seed(key, lab_axis, lab_sign)
-			if err == "":
-				Sfx.cue(self, "trait")
-				lab_tab = "varietes"
-			_after_lab(err)))
-	(cost_row.get_child(cost_row.get_child_count() - 1) as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var go_b: Button = _lab_button("Modifier le génome", "temperature", "Labo_Modifier", true, "", func() -> void: pass)
+	for c: Dictionary in go_b.pressed.get_connections():
+		go_b.pressed.disconnect(c["callable"])
+	go_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cost_row.add_child(go_b)
+	var refresh: Callable = func() -> void:
+		_edit_refresh(key, espece, gb, gauge, dl, why_l, go_b, dn, price)
+	gb.axis_picked.connect(func(id: String) -> void:
+		lab_axis = id
+		Sfx.cue(self, "clic")
+		refresh.call())
+	gb.sign_picked.connect(func(sg: float) -> void:
+		lab_sign = sg
+		Sfx.cue(self, "clic")
+		refresh.call())
+	gb.locked_picked.connect(func(_id: String) -> void: _show_genes())
+	go_b.pressed.connect(func() -> void:
+		var err: String = state.edit_seed(key, lab_axis, lab_sign)
+		if err != "":
+			_after_lab(err)
+			return
+		go_b.disabled = true
+		Sfx.cue(self, "trait")
+		gb.play_edit(func() -> void:
+			lab_tab = "varietes"
+			_after_lab("")))
+	refresh.call()
+
+
+## Après un choix de trait ou de sens dans l'établi : la jauge, la phrase de distance, le refus éventuel et le bouton,
+## sans reconstruire l'onglet.
+func _edit_refresh(key: String, espece: String, gb: GenomeBench, gauge: DistanceGauge, dl: Label, why_l: Label, go_b: Button, dn: Dictionary, price: int) -> void:
+	var l: Dictionary = gb.locus(lab_axis)
+	if l.is_empty() or not bool(l["open"]):
+		return
+	var da: Dictionary = l["dist_plus"] if lab_sign > 0.0 else l["dist_minus"]
+	var t: float = gb.target()
+	var cur: float = gb.current()
+	gauge.now = float(dn["distance"])
+	gauge.after = float(da["distance"])
+	gauge.queue_redraw()
+	gauge.tooltip_text = ("Le trait le plus éloigné de l'espèce fixe la distance : ici, %s.\n" % state.axis_label(espece, String(da.get("axe", ""))).to_lower() if String(da.get("axe", "")) != "" else "") + "À gauche du trait, une variété de l'espèce : on la sème, on la plante, elle concourt. Au-delà, on sort de l'espèce : c'est une curiosité de laboratoire, gardée dans la vitrine du labo, sans graines."
+	var curious: bool = bool(da["curiosite"]) and not is_equal_approx(t, cur)
+	var far: String = String(da.get("axe", ""))
+	var far_txt: String = (" · " + state.axis_label(espece, far).to_lower()) if far != "" and far != lab_axis and not curious else ""
+	dl.text = "%d %% → %d %%%s%s" % [int(round(100.0 * float(dn["distance"]))), int(round(100.0 * float(da["distance"]))), " · curiosité" if curious else "", far_txt]
+	dl.add_theme_color_override("font_color", Color(0.62, 0.36, 0.72) if curious else UiStyle.on(UiStyle.TEXT_DIM))
+	dl.name = "Labo_Curiosite" if curious else "Labo_DistanceTexte"
+	dl.tooltip_text = "Trop loin de l'espèce : ce sera une curiosité de laboratoire. Elle ira dans la vitrine du labo, sans graines : on ne pourra ni la semer ni la planter." if curious else ""
+	var why: String = state.edit_seed_problem(key)
+	if why == "" and is_equal_approx(t, cur):
+		why = "Déjà au plus loin dans ce sens."
+	why_l.text = why
+	why_l.visible = why != ""
+	go_b.disabled = why != ""
+	go_b.tooltip_text = why if why != "" else (("Prend un sachet, coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Prend un sachet, coûte %d unités de temps et %d crédits ; donne %d sachets de la variété nouvelle" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]))
 
 
 ## Une valeur génétique en mots, avec les mots du trait (« un peu plus précoce », « dans la moyenne »).
@@ -2208,8 +2249,7 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 	view.pressed.connect(func() -> void:
 		var copy: TreeSim = state.copy_for_view(id)
 		if copy != null:
-			state.save()
-			Game.open_plant_view(copy, "res://atelier.tscn", String(state.cfg.get("region", "pres"))))
+			_open_3d(copy))
 	grid.add_child(view)
 	box.add_child(grid)
 
@@ -2846,7 +2886,17 @@ func _after_market(err: String) -> void:
 func _order_place_label(where: String) -> String:
 	if where == "grainotheque":
 		return "Aller à la grainothèque"
-	return "Aller à %s" % _lower_first(String(_lieu(where).get("titre", where)))
+	return "Aller " + _to_place(String(_lieu(where).get("titre", where)))
+
+
+## « Le potager » → « au potager » ; « La serre » → « à la serre » ; « Les … » → « aux … ».
+static func _to_place(titre: String) -> String:
+	var t: String = _lower_first(titre)
+	if t.begins_with("le "):
+		return "au " + t.substr(3)
+	if t.begins_with("les "):
+		return "aux " + t.substr(4)
+	return "à " + t
 
 
 func _go_order_place(where: String) -> void:
@@ -3378,7 +3428,8 @@ func _show_draw(key: String, animate: bool) -> void:
 	var big: float = minf(190.0, sz.y * 0.25)
 	var slots: Array = [Vector2(sz.x * 0.30, sz.y * 0.25), Vector2(sz.x * 0.70, sz.y * 0.25)]
 	var ex: Array = cat.get("exclut", [])
-	var tw: Tween = create_tween() if animate else null
+	# L'animation appartient à la scène du tirage : fermée avant la fin, ses étapes ne s'exécutent plus.
+	var tw: Tween = layer.create_tween() if animate else null
 	var k: int = 0
 	for kind: String in ["familles", "criteres"]:
 		var drawn: Dictionary = cat["famille" if kind == "familles" else "critere"]
@@ -3460,6 +3511,8 @@ func _show_draw(key: String, animate: bool) -> void:
 	ok.pressed.connect(_close_draw)
 	root.add_child(ok)
 	var say: Callable = func() -> void:
+		if not is_instance_valid(box):
+			return
 		box.show_line({"qui": "eve", "texte": said}, String(who.get("nom", "Ève Aluation")), "gauche", String(who.get("portrait", "personnages/eve_aluation")))
 		box._hint.visible = false  # le bouton Continuer est dans le bandeau
 	box.set_meta("replique", said)

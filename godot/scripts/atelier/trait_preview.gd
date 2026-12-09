@@ -11,6 +11,9 @@ var before: Dictionary = {}
 var after: Dictionary = {}
 var ink: Color = UiStyle.TEXT
 var gold: Color = UiStyle.ACCENT
+## Sur le panneau de nuit de l'établi du génome (GenomeBench) : encre claire, cadres sombres, et pas de cadres
+## dessinés (l'établi les pose lui-même).
+var dark: bool = false
 
 
 func _init(a: String, b: Dictionary, c: Dictionary) -> void:
@@ -32,14 +35,18 @@ func _ratio(k: String) -> float:
 
 
 func _draw() -> void:
-	ink = UiStyle.on(UiStyle.TEXT)
-	gold = UiStyle.on(UiStyle.ACCENT)
+	ink = UiStyle.TEXT if dark else UiStyle.on(UiStyle.TEXT)
+	gold = UiStyle.ACCENT if dark else UiStyle.on(UiStyle.ACCENT)
 	var w: float = size.x
 	var h: float = size.y
 	var half: float = w * 0.5
 	# Les deux cadres et la flèche.
 	for i: int in 2:
 		var r: Rect2 = Rect2(i * half + 6, 4, half - 12 - (14 if i == 0 else 0), h - 8)
+		if dark:
+			draw_rect(r, Color(0.0, 0.0, 0.0, 0.22))
+			draw_rect(r, Color(gold, 0.30 if i == 0 else 0.6), false, 1.0)
+			continue
 		draw_rect(r, Color(UiStyle.P_LINE, 0.10) if UiStyle.paper else Color(0, 0, 0, 0.18))
 		draw_rect(r, Color(ink, 0.25), false, 1.0)
 	var ax: float = half - 10
@@ -130,8 +137,14 @@ func _draw_one(d: Dictionary, box: Rect2, is_after: bool) -> void:
 					draw_circle(p + Vector2(cos(ang), sin(ang)) * pr, pr * 0.85, fc)
 					draw_arc(p + Vector2(cos(ang), sin(ang)) * pr, pr * 0.85, 0.0, TAU, 16, Color(0, 0, 0, 0.18), 1.0)
 				draw_circle(p, pr * 0.45, Color(0.95, 0.80, 0.35))
-		"pleureur", "colonnaire":
+		"pleureur", "colonnaire", "etalement":
 			_draw_habit(d, box)
+		"lobes_feuille", "taille_feuille", "dentelure":
+			_draw_leaf(d, box, is_after)
+		"taille_fleur", "fleur_double":
+			_draw_flower(d, box, is_after)
+		"hauteur":
+			_draw_height(d, box, is_after)
 		"secheresse":
 			var v: float = _f(d, "drought")
 			if bool(d.get("bed", false)):
@@ -143,6 +156,68 @@ func _draw_one(d: Dictionary, box: Rect2, is_after: bool) -> void:
 				var col3: Color = Color(0.45, 0.70, 0.95, 0.25 + 0.75 * fill)
 				draw_circle(p, 8.0, col3)
 				draw_colored_polygon(PackedVector2Array([p + Vector2(-7, -3), p + Vector2(7, -3), p + Vector2(0, -16)]), col3)
+
+
+## Une feuille tracée comme sur la planche botanique (PlantPlate.leaf_outline) : lobes, dents, longueur et largeur
+## que le moteur exprimerait ; la taille suit la longueur du limbe (avant = la même échelle).
+func _draw_leaf(d: Dictionary, box: Rect2, is_after: bool) -> void:
+	var lp: Dictionary = {"lobes": int(round(_f(d, "leaf_lobes"))), "serration": _f(d, "leaf_serration"), "palmate": false, "type": 0,
+		"length_m": maxf(_f(d, "leaf_length_cm"), 0.5) * 0.01, "width_m": maxf(_f(d, "leaf_width_cm"), 0.3) * 0.01}
+	var s: float = clampf(_f(d, "leaf_length_cm") / maxf(_f(before, "leaf_length_cm"), 0.1), 0.55, 1.5) if is_after else 1.0
+	var length: float = minf(box.size.x * 0.82, box.size.y * 1.6) * 0.78 * s
+	var pts: PackedVector2Array = PlantPlate.leaf_outline(lp, length)
+	if pts.size() < 3:
+		return
+	# Base à gauche, pointe à droite, légèrement relevée.
+	var xf: Transform2D = Transform2D(-0.18, Vector2(box.get_center().x - length * 0.5, box.get_center().y + length * 0.08))
+	var poly: PackedVector2Array = xf * pts
+	var green: Color = Color(0.40, 0.62, 0.30)
+	draw_colored_polygon(poly, green)
+	draw_polyline(poly + PackedVector2Array([poly[0]]), Color(0.20, 0.34, 0.14), 1.2, true)
+	draw_line(xf * Vector2(-10, 0), xf * Vector2(length * 0.96, 0), Color(0.85, 0.92, 0.55, 0.8), 1.4)
+
+
+## Une fleur : autant de pétales que le moteur en donne, à la taille de la fleur (l'après à l'échelle de l'avant).
+func _draw_flower(d: Dictionary, box: Rect2, is_after: bool) -> void:
+	var fc: Color = d.get("flower_colour", Color(1, 0.92, 0.95))
+	var s: float = clampf(_f(d, "flower_cm") / maxf(_f(before, "flower_cm"), 0.05), 0.5, 1.6) if is_after else 1.0
+	var r: float = minf(box.size.y, box.size.x) * 0.26 * s
+	var n: int = clampi(int(round(_f(d, "petals"))), 3, 40)
+	var c: Vector2 = box.get_center()
+	# Plus de 8 pétales : en rangs (fleur double), le rang du dessous plus grand.
+	var rows: int = clampi(int(ceil(float(n) / 8.0)), 1, 4)
+	var per: int = int(ceil(float(n) / float(rows)))
+	for row: int in rows:
+		var rr: float = r * (1.0 - 0.22 * row)
+		var off: float = PI / float(per) * row
+		var shade: Color = fc.darkened(0.12 * float(rows - 1 - row))
+		for q: int in per:
+			var a: float = TAU * q / per + off - PI * 0.5
+			var pc: Vector2 = c + Vector2(cos(a), sin(a)) * rr * 0.62
+			var petal: PackedVector2Array = PackedVector2Array()
+			for k: int in 14:
+				var t: float = TAU * k / 14.0
+				petal.append(pc + Vector2(cos(t) * rr * 0.42, sin(t) * rr * 0.26).rotated(a))
+			draw_colored_polygon(petal, shade)
+			draw_polyline(petal + PackedVector2Array([petal[0]]), Color(0, 0, 0, 0.15), 1.0, true)
+	draw_circle(c, r * 0.20, Color(0.95, 0.80, 0.35))
+
+
+## La hauteur : une silhouette posée sur une règle, haute comme le moteur le permet (hauteur limite).
+func _draw_height(d: Dictionary, box: Rect2, is_after: bool) -> void:
+	var ratio: float = clampf(_f(d, "height_limit_m") / maxf(_f(before, "height_limit_m"), 0.05), 0.5, 1.5) if is_after else 1.0
+	var base: Vector2 = Vector2(box.get_center().x, box.end.y - 4)
+	var h: float = (box.size.y - 12.0) * 0.72 * ratio
+	var wood: Color = Color(0.48, 0.34, 0.20)
+	draw_line(Vector2(box.position.x + 6, base.y), Vector2(box.end.x - 6, base.y), Color(ink, 0.35), 1.0)
+	for k: int in 5:
+		var y: float = base.y - (box.size.y - 12.0) * 0.72 * 1.4 * k / 4.0
+		if y > box.position.y:
+			draw_line(Vector2(box.position.x + 6, y), Vector2(box.position.x + 14, y), Color(ink, 0.35), 1.0)
+	draw_line(base, base - Vector2(0, h), wood, 3.0)
+	var crown: Vector2 = base - Vector2(0, h * 0.72)
+	draw_circle(crown, h * 0.30, Color(0.36, 0.55, 0.24))
+	draw_circle(crown + Vector2(h * 0.14, -h * 0.12), h * 0.20, Color(0.30, 0.48, 0.20))
 
 
 ## Une silhouette d'arbre : un tronc, des charpentières qui partent à l'angle de consigne du moteur (depuis la
@@ -185,6 +260,9 @@ static func caption(a: String, b: Dictionary, c: Dictionary) -> String:
 		return "%+d %%" % int(round(100.0 * (float(c.get(k, 0.0)) / x - 1.0))) if absf(x) > 1e-6 else "—"
 	match a:
 		"fruits":
+			# Sans masse de fruit dans les données de l'espèce (champ facultatif), seulement les fleurs qui nouent.
+			if f.call(b, "fruit_g") <= 0.0:
+				return "Fleurs qui nouent : %s" % pct.call("fruit_set")
 			return "Fruit moyen : %s g → %s g%s" % [_n(f.call(b, "fruit_g")), _n(f.call(c, "fruit_g")), "" if bed else " · fleurs qui nouent : %s" % pct.call("fruit_set")]
 		"couleur_fruits":
 			return "La couleur du fruit mûr, aujourd'hui et dans la variété visée."
@@ -210,6 +288,20 @@ static func caption(a: String, b: Dictionary, c: Dictionary) -> String:
 			return "Les rameaux visent %d° → %d° depuis la verticale (au-delà de 90°, ils retombent)" % [int(round(f.call(b, "twig_deg"))), int(round(f.call(c, "twig_deg")))]
 		"colonnaire":
 			return "Branches insérées à %d° → %d° du tronc ; couronne %s" % [int(round(f.call(b, "branch_deg"))), int(round(f.call(c, "branch_deg"))), pct.call("spread")]
+		"lobes_feuille":
+			return "Lobes de la feuille : %d → %d" % [int(round(f.call(b, "leaf_lobes"))), int(round(f.call(c, "leaf_lobes")))]
+		"taille_feuille":
+			return "Feuille de %s × %s cm → %s × %s cm" % [_n(f.call(b, "leaf_length_cm")), _n(f.call(b, "leaf_width_cm")), _n(f.call(c, "leaf_length_cm")), _n(f.call(c, "leaf_width_cm"))]
+		"dentelure":
+			return "Dents du bord de la feuille : %s → %s (sur 1)" % [_n(f.call(b, "leaf_serration"), 2), _n(f.call(c, "leaf_serration"), 2)]
+		"taille_fleur":
+			return "Fleur de %s cm → %s cm" % [_n(f.call(b, "flower_cm")), _n(f.call(c, "flower_cm"))]
+		"fleur_double":
+			return "Pétales par fleur : %d → %d" % [int(round(f.call(b, "petals"))), int(round(f.call(c, "petals")))]
+		"hauteur":
+			return "Hauteur que l'arbre peut atteindre : %s m → %s m" % [_n(f.call(b, "height_limit_m")), _n(f.call(c, "height_limit_m"))]
+		"etalement":
+			return "Couronne : largeur %s ; branches à %d° → %d° du tronc" % [pct.call("spread"), int(round(f.call(b, "branch_deg"))), int(round(f.call(c, "branch_deg")))]
 		"secheresse":
 			if bed:
 				return "Réserve d'eau épuisable sans souffrir : %d %% → %d %%" % [int(round(100.0 * f.call(b, "drought"))), int(round(100.0 * f.call(c, "drought")))]

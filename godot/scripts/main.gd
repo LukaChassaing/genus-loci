@@ -169,6 +169,9 @@ func _ready() -> void:
 	if cfg.has("plante"):
 		hud.set_plant_view()
 		hud.back_requested.connect(Game.go_title)
+	elif cfg.has("story"):
+		# Un passage du récit : l'arbre est celui du récit, pas de choix d'espèce, de terrain ni de graine.
+		hud.hide_site_controls()
 	hud.play_toggled.connect(func(on: bool) -> void: playing = on)
 	hud.speed_changed.connect(func(d: float) -> void: speed_dps = d)
 	hud.drought_toggled.connect(func(on: bool) -> void: sim.set_drought(on))

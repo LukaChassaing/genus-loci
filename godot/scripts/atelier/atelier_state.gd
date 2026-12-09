@@ -1967,7 +1967,8 @@ func contest_signed(key: String) -> bool:
 
 
 ## S'inscrire à un concours (ou se désinscrire) sans avoir encore de plante à présenter : le jour du jury, les
-## plantes inscrites concourent, ou à défaut toutes celles de l'atelier qui sont alors admises. Renvoie "" ou la
+## plantes inscrites concourent, ou à défaut les plus âgées de celles qui sont alors admises (au plus
+## « par_categorie »). Renvoie "" ou la
 ## raison du refus.
 func contest_signup(key: String, on: bool = true) -> String:
 	var e: Dictionary = contest_entry(key)
@@ -1987,13 +1988,16 @@ func contests_signed() -> Array:
 	return contest_entries().filter(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions" and contest_signed(String(e["cle"])))
 
 
-## Les plantes qui concourront au jury `key` : les inscrites, ou à défaut (inscription sans plante) celles de
-## l'atelier admises dans la catégorie ce jour-là.
+## Les plantes qui concourront au jury `key` : les inscrites, ou à défaut (inscription sans plante) les plus âgées
+## de celles de l'atelier admises dans la catégorie ce jour-là, au plus « par_categorie ».
 func contest_candidates(key: String, cat: Dictionary) -> Array:
 	var reg: Array = contest_registered(key)
 	if not reg.is_empty() or not (_contest_data()["engages"] as Dictionary).has(key):
 		return reg
-	return contest_eligible(cat).map(func(p: Dictionary) -> int: return int(p["id"]))
+	# Au plus « par_categorie » plantes, comme une inscription choisie : les plus âgées d'abord.
+	var el: Array = contest_eligible(cat)
+	el.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return plant_age_years(a) > plant_age_years(b) or (is_equal_approx(plant_age_years(a), plant_age_years(b)) and int(a["id"]) < int(b["id"])))
+	return el.slice(0, int(contest_cfg().get("par_categorie", 3))).map(func(p: Dictionary) -> int: return int(p["id"]))
 
 
 ## Inscrire ou désinscrire une plante. Renvoie "" ou la raison du refus.
