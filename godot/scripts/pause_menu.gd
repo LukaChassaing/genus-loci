@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## In-game pause overlay (Esc): Reprendre, Sauvegarder, Charger, Planche de l'espèce, Options, Retour au menu
+## In-game pause overlay (Esc): Reprendre, Sauvegarder, Charger, Planche de l'espèce, Planche de cette plante, Options, Retour au menu
 ## (autosaves first), Quitter.
 ## Dims and blurs the frozen game view, or shows godot/art/pause_backdrop.* when that image exists.
 
@@ -85,12 +85,14 @@ func _show_menu() -> void:
 	var sp: Control = Control.new()
 	sp.custom_minimum_size = Vector2(0, 6)
 	_menu_box.add_child(sp)
-	var entries: Array = [["Reprendre", "resume"], ["Sauvegarder", "save"], ["Charger", "load"], ["Planche de l'espèce", "plate"], ["Options", "options"], ["Retour au menu", "title"], ["Quitter", "quit"]]
+	var entries: Array = [["Reprendre", "resume"], ["Sauvegarder", "save"], ["Charger", "load"], ["Planche de l'espèce", "plate"], ["Planche de cette plante", "plant_plate"], ["Options", "options"], ["Retour au menu", "title"], ["Quitter", "quit"]]
 	for e: Array in entries:
 		var b: Button = UiStyle.button(e[0], 19)
 		b.custom_minimum_size = Vector2(0, 44)
 		b.name = "Pause_" + (e[1] as String)
 		b.pressed.connect(_on_entry.bind(e[1] as String))
+		if e[1] == "plant_plate" and _scene_sim() == null:
+			b.disabled = true
 		if e[1] == "plate" and not PlateView.has_plate(species):
 			b.disabled = true
 			b.tooltip_text = "Planche pas encore dessinée pour cette espèce"
@@ -105,6 +107,8 @@ func _on_entry(which: String) -> void:
 			close()
 		"plate":
 			_open_sub(_make_plate())
+		"plant_plate":
+			_open_sub(_make_plant_plate())
 		"options":
 			var o: OptionsPanel = OptionsPanel.new()
 			o.closed.connect(_show_menu_again)
@@ -150,6 +154,24 @@ func _make_plate() -> Control:
 	return pv
 
 
+func _scene_sim() -> TreeSim:
+	return get_parent().get("sim") as TreeSim if get_parent() != null else null
+
+
+## Planche de la plante de la vue 3D : ses vraies mesures, sa feuille, son port. Les valeurs génétiques ne sont pas
+## connues ici (pas de laboratoire dans la vue libre) : la ligne « ce qui la distingue » le dit.
+func _make_plant_plate() -> Control:
+	var pp: PlantPlate = PlantPlate.new()
+	pp.name = "PlantPlate"
+	pp.closable = true
+	pp.setup(_scene_sim(), {})
+	pp.closed.connect(_show_menu_again)
+	root.add_child(pp)
+	_panel.visible = false
+	_sub = pp
+	return pp
+
+
 func _open_sub(c: Control) -> void:
 	if _menu_box != null:
 		_menu_box.queue_free()
@@ -157,7 +179,7 @@ func _open_sub(c: Control) -> void:
 	if c.get_parent() == null:
 		_panel.add_child(c)
 	_sub = c
-	_panel.visible = c is not PlateView
+	_panel.visible = c is not PlateView and c is not PlantPlate
 
 
 func _show_menu_again() -> void:
