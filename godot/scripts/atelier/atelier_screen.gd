@@ -481,6 +481,8 @@ func go(where: String) -> void:
 			art = _market_art()
 		"gare":
 			art = _gare_art()
+		"terrain":
+			art = terrain_art if terrain_art != "" and Game.load_art(terrain_art) != null else _gare_art()
 		"carte":
 			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
 			for l: Dictionary in state.map_places():
@@ -2837,6 +2839,10 @@ func _shot(path: String) -> void:
 # catégories, les plantes inscrites, puis les résultats. Le jour du jury, une fenêtre fait choisir la plante.
 
 const GARE_NOTES: int = 4
+## Le terrain du concours dont on montre le jury (planche de l'édition).
+var terrain_art: String = ""
+## La planche où revenir après le dernier jury (le bilan de la semaine, ou la Gare).
+var _jury_return: String = ""
 
 
 func _gare_art() -> String:
@@ -2987,6 +2993,11 @@ func _show_jury(key: String) -> void:
 	var j: Dictionary = state.jury_result(key)
 	var d: Dictionary = state._contest_def(key)
 	var cat: Dictionary = d["categorie"]
+	# Le jury se tient sur le terrain de l'édition : sa planche derrière la fenêtre.
+	terrain_art = String(d["edition"].get("planche", ""))
+	if place != "terrain":
+		_jury_return = place
+		go("terrain")
 	modal_width = 680.0
 	_open("Jour du jury : %s" % String(cat.get("titre", "")), String(cat.get("heros", "")))
 	_text("%s, %s. Le jury a relevé l'état de chaque plante inscrite. Choisis celle que tu présentes face à Haute-Culture." % [String(d["edition"].get("titre", "")), state.date_text(int(j.get("jour", state.day)))], 15, UiStyle.TEXT_DIM, true)
@@ -3013,5 +3024,8 @@ func _show_jury_result(key: String) -> void:
 	b.name = "Jury_Continuer"
 	b.pressed.connect(func() -> void:
 		_close()
+		if state.juries_waiting().is_empty() and _jury_return != "":
+			go(_jury_return)
+			_jury_return = ""
 		_show_next_jury())
 	modal_box.add_child(b)
