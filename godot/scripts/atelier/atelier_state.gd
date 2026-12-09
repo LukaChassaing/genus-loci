@@ -64,6 +64,9 @@ var cagette: Dictionary = {}
 var cagette_hors: Dictionary = {}
 ## Les ventes au Marché : [{j, espece, n, credits}].
 var ventes: Array = []
+## Les concours (partie.json, `concours`) : {"inscrits": {clé: [id de plante]}, "jury": {clé: résultat}} ;
+## clé = "<année>:<édition>:<catégorie>", pour que chaque édition revienne chaque année.
+var concours: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
 var sims: Dictionary = {}
 ## Le Parc des Vieux Arbres : {releves: {axe: {arbre, j}}, recoltes: {arbre: année}}. Les études des vieux arbres
@@ -465,6 +468,7 @@ func end_week() -> Dictionary:
 	for d: int in n:
 		for id: int in sims.keys():
 			(sims[id] as TreeSim).advance_days(1.0)
+		_judge_day(day + d + 1)
 		if not sims.is_empty():
 			var t: float = (sims.values()[0] as TreeSim).get_temperature_c()
 			tmin = minf(tmin, t)
@@ -483,6 +487,7 @@ func end_week() -> Dictionary:
 			_award("variete_en_fleur", place_hero(String(p["lieu"])), plant_name(int(p["id"])))
 	var gains: Array = _take_gene_news()
 	var lab_msg: String = _check_lab()
+	var juries: Array = _take_jury_news()
 	var head: String = "Semaine %d (%s → %s)" % [week() - 1, start_txt, date_text()]
 	journal.append(head + (" : " + "; ".join(lines) if not lines.is_empty() else " : rien de notable."))
 	for r: String in reqs:
@@ -491,7 +496,9 @@ func end_week() -> Dictionary:
 		journal.append(r)
 	if lab_msg != "":
 		journal.append(lab_msg)
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs, "genes": gains, "labo": lab_msg}
+	for r: String in juries:
+		journal.append(r)
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "genes": gains, "labo": lab_msg}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -1513,6 +1520,7 @@ func to_dict() -> Dictionary:
 	d["cagette"] = cagette
 	d["cagette_hors"] = cagette_hors
 	d["ventes"] = ventes
+	d["concours"] = concours
 	return d
 
 
@@ -1546,6 +1554,7 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	# Une partie d'avant le choix B, déjà au-delà du premier labo, garde la Coopérative.
 	s.voie_choisie = bool(d.get("voie_choisie", s.labo >= 1))
 	s.labo_debut = int(d.get("labo_debut", 0))
+	s.concours = d.get("concours", {})
 	# Parties d'avant le Marché : la cagette est vide, aucune vente (JSON relit les nombres en flottants).
 	var cg: Variant = d.get("cagette", {})
 	if cg is Dictionary:
@@ -1589,3 +1598,234 @@ static func load_game(path: String = SAVE_PATH) -> AtelierState:
 		return null
 	var d: Variant = JSON.parse_string(f.get_as_text())
 	return AtelierState.from_dict(d) if d is Dictionary else null
+
+# ------------------------------------------------ concours ---------------------------------------
+# Les éditions de la vallée jouées avec les plantes de l'atelier (partie.json, `concours`) : on inscrit des
+# plantes à la Gare ; le jour du jury, le jury (ContestJury) mesure chaque plante inscrite et l'entrée de
+# Haute-Culture, qui pousse sous la même météo que la partie ; on choisit ensuite la plante présentée.
+
+func contest_cfg() -> Dictionary:
+	return cfg.get("concours", {})
+
+
+func _contest_data() -> Dictionary:
+	for k: String in ["inscrits", "jury"]:
+		if not concours.has(k) or not concours[k] is Dictionary:
+			concours[k] = {}
+	return concours
+
+
+## Le jour de la partie où tombe le jour de l'année `doy_` de l'année `y`.
+func game_day(y: int, doy_: int) -> int:
+	return (y - int(cfg.get("annee_base", 100))) * DAYS_PER_YEAR + doy_ - int(cfg.get("jour_depart", 0))
+
+
+func contest_key(y: int, ed: Dictionary, cat: Dictionary) -> String:
+	return "%d:%s:%s" % [y, String(ed["id"]), String(cat["id"])]
+
+
+## Les catégories à afficher maintenant : l'édition de l'année, ou celle de l'an prochain une fois le jury
+## passé depuis plus de 60 jours. [{edition, categorie, cle, annee, jour (jour de partie du jury), etat}]
+func contest_entries() -> Array:
+	var out: Array = []
+	var y: int = year_of(day)
+	for ed: Dictionary in contest_cfg().get("editions", []):
+		for cat: Dictionary in ed.get("categories", []):
+			var yy: int = y if game_day(y, int(cat["jour_jury"])) + 60 >= day else y + 1
+			var key: String = contest_key(yy, ed, cat)
+			var g: int = game_day(yy, int(cat["jour_jury"]))
+			var j: Dictionary = (_contest_data()["jury"] as Dictionary).get(key, {})
+			var etat: String = "inscriptions" if day < g else ("à choisir" if int(j.get("choix", -3)) == -1 else "jugée")
+			out.append({"edition": ed, "categorie": cat, "cle": key, "annee": yy, "jour": g, "etat": etat})
+	return out
+
+
+func contest_entry(key: String) -> Dictionary:
+	for e: Dictionary in contest_entries():
+		if String(e["cle"]) == key:
+			return e
+	return {}
+
+
+## Les plantes vivantes qu'on peut inscrire dans une catégorie (espèce admise).
+func contest_eligible(cat: Dictionary) -> Array:
+	var esp: Array = cat.get("especes", [])
+	return live_plants().filter(func(p: Dictionary) -> bool: return String(p["espece"]) in esp)
+
+
+func contest_registered(key: String) -> Array:
+	return ((_contest_data()["inscrits"] as Dictionary).get(key, []) as Array).filter(func(id: Variant) -> bool:
+		var p: Dictionary = plant(int(id))
+		return not p.is_empty() and not bool(p.get("retiree", false)))
+
+
+## Inscrire ou désinscrire une plante. Renvoie "" ou la raison du refus.
+func contest_toggle(key: String, id: int) -> String:
+	var e: Dictionary = contest_entry(key)
+	if e.is_empty() or String(e["etat"]) != "inscriptions":
+		return "Les inscriptions de cette catégorie sont closes."
+	var ins: Dictionary = _contest_data()["inscrits"]
+	var list: Array = (ins.get(key, []) as Array).map(func(x: Variant) -> int: return int(x))
+	if id in list:
+		list.erase(id)
+		ins[key] = list
+		return ""
+	if not contest_eligible(e["categorie"]).any(func(p: Dictionary) -> bool: return int(p["id"]) == id):
+		return "Cette plante ne peut pas concourir dans cette catégorie."
+	var n: int = int(contest_cfg().get("par_categorie", 3))
+	if contest_registered(key).size() >= n:
+		return "%d plantes au plus par catégorie." % n
+	list.append(id)
+	ins[key] = list
+	return ""
+
+
+## L'entrée de Haute-Culture, poussée jusqu'au jour du jury de l'année `y`, sous la météo de la partie
+## (même graine, même calendrier que les plantes de l'atelier : reseed_weather_at).
+## `graine` : une des graines de son entrée (« graines » : elle en cultive plusieurs et présente la meilleure).
+func rival_sim(cat: Dictionary, y: int, graine: int = -1) -> TreeSim:
+	var r: Dictionary = cat.get("rivale", {})
+	var sim: TreeSim = TreeSim.new()
+	var idx: int = sim.find_species(String(r.get("espece", "")))
+	if idx < 0:
+		return null
+	sim.set_species(idx)
+	var gr: int = graine if graine >= 0 else int(r.get("graine", 1))
+	# Ses plantes varient comme celles de l'atelier : valeurs génétiques tirées comme pour une graine de la grainothèque.
+	sim.set_breeding(draw_values(String(r["espece"]), "", gr))
+	sim.reset(gr)
+	var age: int = int(r.get("age", 0))
+	sim.reseed_weather_at(weather, y - age)
+	if sim.is_bed():
+		ContestJury._grow_bed(sim, r, int(cat["jour_jury"]))
+	else:
+		sim.advance_days(float(age * DAYS_PER_YEAR + int(cat["jour_jury"])))
+	return sim
+
+
+## Les graines des plantes que Haute-Culture cultive pour une catégorie (« graines », ou la seule « graine »).
+func rival_seeds(cat: Dictionary) -> Array:
+	var r: Dictionary = cat.get("rivale", {})
+	return r.get("graines", [r.get("graine", 1)])
+
+
+## Le jour `g` de la partie : le jury passe dans les catégories dont c'est le jour (mesures gardées ; le choix
+## de la plante présentée vient après, dans le bilan).
+func _judge_day(g: int) -> void:
+	var y: int = year_of(g)
+	for ed: Dictionary in contest_cfg().get("editions", []):
+		for cat: Dictionary in ed.get("categories", []):
+			if game_day(y, int(cat["jour_jury"])) != g:
+				continue
+			var key: String = contest_key(y, ed, cat)
+			var jury: Dictionary = _contest_data()["jury"]
+			if jury.has(key):
+				continue
+			var kind: String = String(cat.get("type", ContestJury.KIND_BLOOM))
+			var res: Dictionary = {"jour": g, "mesures": {}, "choix": -1, "nouveau": true}
+			for id: Variant in contest_registered(key):
+				var sim: TreeSim = sims.get(int(id))
+				if sim == null:
+					continue
+				var m: Dictionary = ContestJury.measure(kind, sim)
+				(res["mesures"] as Dictionary)[str(int(id))] = {"raw": float(m["raw"]), "resume": String(m["resume"])}
+			# Haute-Culture cultive elle aussi plusieurs plantes et présente la meilleure.
+			var rm: Dictionary = {"raw": 0.0, "resume": ""}
+			for gr: Variant in rival_seeds(cat):
+				var rs: TreeSim = rival_sim(cat, y, int(gr))
+				if rs == null:
+					continue
+				var m2: Dictionary = ContestJury.measure(kind, rs)
+				if float(m2["raw"]) > float(rm["raw"]) or String(rm["resume"]) == "":
+					rm = m2
+			res["rival"] = {"raw": float(rm["raw"]), "resume": String(rm["resume"])}
+			jury[key] = res
+			if (res["mesures"] as Dictionary).is_empty():
+				_score(key, -2)
+
+
+## Les jurys passés cette semaine (une ligne de journal chacun), puis marqués comme lus.
+func _take_jury_news() -> Array:
+	var out: Array = []
+	for key: String in (_contest_data()["jury"] as Dictionary).keys():
+		var j: Dictionary = concours["jury"][key]
+		if not bool(j.get("nouveau", false)):
+			continue
+		j["nouveau"] = false
+		var e: Dictionary = _contest_def(key)
+		var t: String = String(e["categorie"].get("titre", key))
+		if int(j["choix"]) == -2:
+			out.append("%s : jury de « %s » (%s). Aucune plante de Clairsève inscrite : Haute-Culture l'emporte." % [date_text(int(j["jour"])), t, String(e["edition"].get("titre", ""))])
+		else:
+			out.append("%s : jury de « %s » (%s). Choisis la plante à présenter." % [date_text(int(j["jour"])), t, String(e["edition"].get("titre", ""))])
+	return out
+
+
+## Édition et catégorie d'une clé "<année>:<édition>:<catégorie>".
+func _contest_def(key: String) -> Dictionary:
+	var parts: PackedStringArray = key.split(":")
+	for ed: Dictionary in contest_cfg().get("editions", []):
+		if String(ed["id"]) != parts[1]:
+			continue
+		for cat: Dictionary in ed.get("categories", []):
+			if String(cat["id"]) == parts[2]:
+				return {"edition": ed, "categorie": cat, "annee": int(parts[0])}
+	return {"edition": {}, "categorie": {}, "annee": int(parts[0])}
+
+
+## Les jurys qui attendent le choix de la plante présentée.
+func juries_waiting() -> Array:
+	return (_contest_data()["jury"] as Dictionary).keys().filter(func(k: String) -> bool: return int(concours["jury"][k].get("choix", -3)) == -1)
+
+
+func jury_result(key: String) -> Dictionary:
+	return (_contest_data()["jury"] as Dictionary).get(key, {})
+
+
+## Présenter la plante `id` au jury de `key` : les notes (la meilleure entrée reçoit 100), la médaille, les
+## récompenses, le journal. Renvoie "" ou la raison du refus.
+func present(key: String, id: int) -> String:
+	var j: Dictionary = jury_result(key)
+	if j.is_empty() or int(j.get("choix", -3)) != -1:
+		return "Il n'y a pas de choix à faire pour ce jury."
+	if not (j["mesures"] as Dictionary).has(str(id)):
+		return "Cette plante n'était pas inscrite."
+	_score(key, id)
+	return ""
+
+
+func _score(key: String, id: int) -> void:
+	var j: Dictionary = concours["jury"][key]
+	var ours: float = float((j["mesures"] as Dictionary).get(str(id), {}).get("raw", 0.0)) if id >= 0 else 0.0
+	var notes: Array = ContestJury.scores([ours, float(j["rival"]["raw"])])
+	j["choix"] = id
+	j["notes"] = notes
+	var e: Dictionary = _contest_def(key)
+	var cat: Dictionary = e["categorie"]
+	var first: bool = id >= 0 and float(notes[0]) >= float(notes[1]) and ours > 0.0
+	j["rang"] = 1 if first else 2
+	if id < 0:
+		return
+	var rew: Dictionary = (contest_cfg().get("recompenses", {}) as Dictionary).get("premier" if first else "second", {})
+	credits += int(rew.get("credits", 0))
+	reputation += int(rew.get("reputation", 0))
+	var hero: String = String(cat.get("heros", "Line"))
+	if first:
+		_award("medaille", hero, "%s (%s)" % [String(cat.get("titre", "")), plant_name(id)], key)
+	journal.append("%s : « %s », %s présente %s. Clairsève %d, Haute-Culture %d : %s. +%d crédits, +%d réputation." % [
+		date_text(int(j["jour"])), String(cat.get("titre", "")), hero, plant_name(id), roundi(float(notes[0])), roundi(float(notes[1])),
+		"première place" if first else "deuxième place", int(rew.get("credits", 0)), int(rew.get("reputation", 0))])
+
+
+## Le total d'une édition (année, édition) sur les catégories jugées : [Clairsève, Haute-Culture, jugées, total].
+func edition_total(y: int, ed: Dictionary) -> Array:
+	var a: float = 0.0
+	var b: float = 0.0
+	var n: int = 0
+	for cat: Dictionary in ed.get("categories", []):
+		var j: Dictionary = jury_result(contest_key(y, ed, cat))
+		if j.has("notes"):
+			a += float(j["notes"][0])
+			b += float(j["notes"][1])
+			n += 1
+	return [a, b, n, (ed.get("categories", []) as Array).size()]

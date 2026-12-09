@@ -426,7 +426,7 @@ func _domain(d: String) -> Dictionary:
 ## La musique d'ambiance de chaque planche (audio/outils/compose_ambiances.py) ; le carnet sert aux demandes, au
 ## journal et au bilan.
 const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
-	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier",
+	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "atelier", "gare": "atelier",
 	"parc": "carl"}
 
 
@@ -479,6 +479,8 @@ func go(where: String) -> void:
 			art = ART_WEEK
 		"marche":
 			art = _market_art()
+		"gare":
+			art = _gare_art()
 		"carte":
 			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
 			for l: Dictionary in state.map_places():
@@ -496,7 +498,7 @@ func go(where: String) -> void:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
-	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "marche"]
+	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "marche", "gare"]
 	_layout()
 	_refresh()
 	_fill_side()
@@ -572,6 +574,8 @@ func _fill_side() -> void:
 			_fill_parc_side()
 		"marche":
 			_fill_market_side()
+		"gare":
+			_fill_gare_side()
 	_place_frames()
 
 
@@ -674,7 +678,7 @@ func _fill_sim_side() -> void:
 	var sl: HSlider = HSlider.new()
 	sl.name = "Sim_Jours"
 	sl.min_value = 7
-	sl.max_value = 182
+	sl.max_value = maxf(182.0, float(sim_days))
 	sl.step = 7
 	sl.value = sim_days
 	var lab: Array = AtelierIcons.value("semaine", "Jusqu'au %s" % state.date_text(state.day + sim_days), 16)
@@ -683,6 +687,19 @@ func _fill_sim_side() -> void:
 		(lab[1] as Label).text = "Jusqu'au %s" % state.date_text(state.day + sim_days))
 	side_box.add_child(sl)
 	side_box.add_child(lab[0])
+	# Une plante inscrite à un concours : projeter jusqu'au jour de son jury, d'un clic.
+	var jury: Dictionary = _next_jury_of(sim_pick)
+	if not jury.is_empty():
+		var jb: Button = UiStyle.button("Jusqu'au jury : %s" % state.date_text(int(jury["jour"])), 15, HORIZONTAL_ALIGNMENT_CENTER)
+		jb.name = "Sim_Jury"
+		jb.tooltip_text = "%s · %s" % [String(jury["categorie"]["titre"]), String(jury["edition"]["titre"])]
+		jb.pressed.connect(func() -> void:
+			sim_days = int(jury["jour"]) - state.day
+			sim_result = state.forecast(sim_pick, int(jury["jour"]))
+			sim_result["date"] = state.date_text(int(jury["jour"]))
+			_fill_side()
+			_render_sim_screen())
+		side_box.add_child(jb)
 	var proj: Button = UiStyle.button("Projeter", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	proj.name = "Sim_Projeter"
 	proj.icon = AtelierIcons.texture("temperature")
@@ -770,6 +787,8 @@ func _place_scene() -> void:
 			_scene_lab()
 		"marche":
 			_scene_market()
+		"gare":
+			_scene_gare()
 
 
 func _scene_sim() -> void:
@@ -2304,7 +2323,7 @@ func _on_poi(id: String) -> void:
 			go(id)
 		"genes":
 			_show_genes()
-		"marche":
+		"marche", "gare":
 			go(id)
 
 
@@ -2647,6 +2666,7 @@ func _do_end_week() -> void:
 	go("bilan")
 	if String(last_week.get("labo", "")) != "":
 		_play_lab_scene(state.labo)
+	_show_next_jury()
 
 
 ## Icône d'une ligne du bilan, d'après ce qu'elle raconte.
@@ -2681,6 +2701,12 @@ func _shot(path: String) -> void:
 		state.sow("serre", "phaseolus_vulgaris")
 		state.sow("verger", "prunus_domestica")
 		state.sow("foret", "quercus_robur")
+		# DENDRO_ATELIER_JURY=1 : tout ce qui peut concourir est inscrit, puis la fenêtre du jour du jury s'ouvre.
+		var jury_shot: bool = OS.get_environment("DENDRO_ATELIER_JURY") == "1"
+		if jury_shot:
+			for e: Dictionary in state.contest_entries():
+				for q: Dictionary in state.contest_eligible(e["categorie"]):
+					state.contest_toggle(String(e["cle"]), int(q["id"]))
 		for w: int in 16:
 			state.end_week()
 		# DENDRO_ATELIER_NIVEAU=<0..2> : le labo du récit (par défaut le dernier, qui permet tout).
@@ -2693,6 +2719,8 @@ func _shot(path: String) -> void:
 		state.voie_choisie = OS.get_environment("DENDRO_ATELIER_CHOIX") != "1"
 		if OS.get_environment("DENDRO_ATELIER_VOIE") != "":
 			state.voie = OS.get_environment("DENDRO_ATELIER_VOIE")
+		if jury_shot:
+			_show_next_jury.call_deferred()
 		# DENDRO_ATELIER_SURVOL=<id> : un point cliquable survolé (info-bulle d'un médaillon de la carte).
 		if OS.get_environment("DENDRO_ATELIER_SURVOL") != "":
 			if panel == "carte":
@@ -2803,3 +2831,183 @@ func _shot(path: String) -> void:
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		print("[atelier] capture %d -> %s" % [img.save_png(path), path])
 	get_tree().quit()
+
+# --------------------------------------------- la Gare : les concours ----------------------------
+# On y inscrit des plantes aux catégories de chaque édition (partie.json, `concours`) ; le tableau montre les
+# catégories, les plantes inscrites, puis les résultats. Le jour du jury, une fenêtre fait choisir la plante.
+
+func _gare_art() -> String:
+	var c: Dictionary = state.contest_cfg()
+	var art: String = String(c.get("planche", ""))
+	if art != "" and Game.load_art(art) != null:
+		return art
+	return String(c.get("planche_secours", ART_REQUESTS))
+
+
+## La prochaine catégorie où la plante `id` est inscrite et pas encore jugée.
+func _next_jury_of(id: int) -> Dictionary:
+	for e: Dictionary in state.contest_entries():
+		if String(e["etat"]) == "inscriptions" and id in state.contest_registered(String(e["cle"])):
+			return e
+	return {}
+
+
+func _fill_gare_side() -> void:
+	side_box.add_child(UiStyle.serif_label("Les concours", 26, UiStyle.TITLE))
+	_side_text("Inscris jusqu'à %d plantes par catégorie, jusqu'à la veille du jury. Le jour du jury, tu choisis celle que tu présentes. Au simulateur, une plante inscrite se projette jusqu'à son jury d'un clic." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
+	side_box.add_child(UiStyle.rule())
+	var shown: Dictionary = {}
+	for e: Dictionary in state.contest_entries():
+		var ed: Dictionary = e["edition"]
+		var k: String = "%d:%s" % [int(e["annee"]), String(ed["id"])]
+		if shown.has(k):
+			continue
+		shown[k] = true
+		var hl: Label = UiStyle.caps_label("%s · %s" % [String(ed["titre"]), String(ed.get("terrain", ""))], 13, UiStyle.ACCENT)
+		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hl.custom_minimum_size = Vector2(10, 0)
+		side_box.add_child(hl)
+		var t: Array = state.edition_total(int(e["annee"]), ed)
+		if int(t[2]) == 0:
+			_side_text("Aucune catégorie jugée pour l'instant.", 15)
+		else:
+			var l: Label = _side_text("Clairsève %d · Haute-Culture %d (%d catégorie%s jugée%s sur %d)." % [roundi(float(t[0])), roundi(float(t[1])), int(t[2]), "s" if int(t[2]) > 1 else "", "s" if int(t[2]) > 1 else "", int(t[3])], 15)
+			l.name = "Gare_Total"
+
+
+func _scene_gare() -> void:
+	var r: Rect2 = _art_rect(BOARD)
+	var grid: GridContainer = GridContainer.new()
+	grid.name = "Gare_Tableau"
+	grid.columns = 2
+	grid.position = r.position
+	grid.size = r.size
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	scene_layer.add_child(grid)
+	var ink: Color = Color(0.20, 0.16, 0.10)
+	for e: Dictionary in state.contest_entries():
+		var cat: Dictionary = e["categorie"]
+		var key: String = String(e["cle"])
+		var note: PanelContainer = _paper()
+		note.name = "Gare_" + String(cat["id"])
+		note.custom_minimum_size = Vector2(r.size.x / grid.columns - 16, 0)
+		var v: VBoxContainer = VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		note.add_child(v)
+		var h: HBoxContainer = HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		h.add_child(_portrait(String(cat.get("heros", "Line")), 36))
+		var tl: Label = UiStyle.serif_label(String(cat["titre"]), 16, ink, 600)
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(tl)
+		v.add_child(h)
+		var c: Label = UiStyle.serif_label("%s Jury le %s." % [String(cat.get("consigne", "")), state.date_text(int(e["jour"]))], 14, ink, 400, true)
+		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(c)
+		var reg: Array = state.contest_registered(key)
+		var names: Array = reg.map(func(id: Variant) -> String: return state.plant_name(int(id)))
+		match String(e["etat"]):
+			"inscriptions":
+				var il: Label = UiStyle.serif_label(("Inscrites : " + ", ".join(names) + ".") if not names.is_empty() else "Aucune plante inscrite.", 14, ink)
+				il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				v.add_child(il)
+				var b: Button = UiStyle.button("Inscrire des plantes", 15, HORIZONTAL_ALIGNMENT_CENTER)
+				b.name = "Gare_Inscrire_" + String(cat["id"])
+				b.icon = AtelierIcons.texture("reputation")
+				b.add_theme_constant_override("icon_max_width", 20)
+				b.pressed.connect(_show_register.bind(key))
+				v.add_child(b)
+			"à choisir":
+				var cb: Button = UiStyle.button("Choisir la plante présentée", 15, HORIZONTAL_ALIGNMENT_CENTER)
+				cb.pressed.connect(_show_jury.bind(key))
+				v.add_child(cb)
+			_:
+				var j: Dictionary = state.jury_result(key)
+				var res: Label = UiStyle.serif_label(_jury_line(j), 14, Color(0.25, 0.45, 0.20) if int(j.get("rang", 2)) == 1 else ink, 600, true)
+				res.name = "Gare_Resultat_" + String(cat["id"])
+				res.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				v.add_child(res)
+		grid.add_child(note)
+
+
+static func _jury_line(j: Dictionary) -> String:
+	if not j.has("notes"):
+		return ""
+	var a: int = roundi(float(j["notes"][0]))
+	var b: int = roundi(float(j["notes"][1]))
+	if int(j.get("choix", -1)) == -2:
+		return "Pas d'entrée de Clairsève. Haute-Culture %d." % b
+	return "%s : Clairsève %d, Haute-Culture %d." % ["Médaille d'or" if int(j.get("rang", 2)) == 1 else "Deuxième place", a, b]
+
+
+## La fenêtre d'inscription : les plantes admises, à cocher (au plus « par_categorie »).
+func _show_register(key: String) -> void:
+	var e: Dictionary = state.contest_entry(key)
+	if e.is_empty():
+		return
+	var cat: Dictionary = e["categorie"]
+	modal_width = 640.0
+	_open(String(cat["titre"]), String(cat.get("heros", "")))
+	_text("%s Jury le %s. Coche jusqu'à %d plantes : le jour du jury, tu choisiras celle que tu présentes." % [String(cat.get("consigne", "")), state.date_text(int(e["jour"])), int(state.contest_cfg().get("par_categorie", 3))], 15, UiStyle.TEXT_DIM, true)
+	var el: Array = state.contest_eligible(cat)
+	if el.is_empty():
+		_text("Aucune plante de l'atelier ne peut concourir ici. Espèces admises : %s." % ", ".join((cat.get("especes", []) as Array).map(func(x: Variant) -> String: return ContestEdition.common_name(String(x)))), 15)
+	var reg: Array = state.contest_registered(key)
+	for p: Dictionary in el:
+		var id: int = int(p["id"])
+		var b: Button = UiStyle.button(state.plant_name(id), 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Gare_Plante_%d" % id
+		b.toggle_mode = true
+		b.button_pressed = id in reg
+		b.pressed.connect(func() -> void:
+			var err: String = state.contest_toggle(key, id)
+			state.save()
+			_show_register(key)
+			if err != "":
+				message.text = err
+			_place_scene())
+		modal_box.add_child(b)
+	modal_box.add_child(message)
+
+
+## Le jour du jury : on choisit la plante présentée parmi les inscrites, d'après ce que le jury a relevé.
+func _show_next_jury() -> void:
+	var w: Array = state.juries_waiting()
+	if not w.is_empty():
+		_show_jury(String(w[0]))
+
+
+func _show_jury(key: String) -> void:
+	var j: Dictionary = state.jury_result(key)
+	var d: Dictionary = state._contest_def(key)
+	var cat: Dictionary = d["categorie"]
+	modal_width = 680.0
+	_open("Jour du jury : %s" % String(cat.get("titre", "")), String(cat.get("heros", "")))
+	_text("%s, %s. Le jury a relevé l'état de chaque plante inscrite. Choisis celle que tu présentes face à Haute-Culture." % [String(d["edition"].get("titre", "")), state.date_text(int(j.get("jour", state.day)))], 15, UiStyle.TEXT_DIM, true)
+	for pid: String in (j.get("mesures", {}) as Dictionary).keys():
+		var m: Dictionary = j["mesures"][pid]
+		var b: Button = UiStyle.button("%s : %s" % [state.plant_name(int(pid)), String(m.get("resume", ""))], 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Jury_Plante_" + pid
+		b.pressed.connect(func() -> void:
+			state.present(key, int(pid))
+			state.save()
+			_show_jury_result(key))
+		modal_box.add_child(b)
+
+
+func _show_jury_result(key: String) -> void:
+	var j: Dictionary = state.jury_result(key)
+	var d: Dictionary = state._contest_def(key)
+	modal_width = 620.0
+	_open(String(d["categorie"].get("titre", "")), String(d["categorie"].get("heros", "")))
+	var l: Label = _text(_jury_line(j), 20, UiStyle.ACCENT)
+	l.name = "Jury_Resultat"
+	_text("Haute-Culture présentait : %s." % String(j["rival"].get("resume", "")), 15, UiStyle.TEXT_DIM, true)
+	var b: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
+	b.name = "Jury_Continuer"
+	b.pressed.connect(func() -> void:
+		_close()
+		_show_next_jury())
+	modal_box.add_child(b)

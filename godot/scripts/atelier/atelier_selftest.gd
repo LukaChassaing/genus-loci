@@ -20,6 +20,7 @@ static func run(host: Node, check: Callable) -> void:
 	await _three_labs(check)
 	_parc(check)
 	_market(check)
+	_contests(check)
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
@@ -269,7 +270,16 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("carte: le Marché mène à sa planche", scr.place == "marche" and not scr.modal.visible)
 	scr.go("carte")
 	scr._on_poi("lieu_gare")
-	check.call("carte: la Gare dit ce qu'on y fera", scr.modal.visible and scr.find_child("Carte_Revenir", true, false) != null)
+	check.call("carte: la Gare mène aux concours, une fiche par catégorie", scr.place == "gare" and scr.find_child("Gare_Tableau", true, false) != null and scr.find_child("Gare_verger", true, false) != null)
+	var open_e: Array = s.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions")
+	var ib: Button = scr.find_child("Gare_Inscrire_" + String(open_e[0]["categorie"]["id"]), true, false) as Button if not open_e.is_empty() else null
+	if ib != null:
+		ib.pressed.emit()
+	check.call("carte: la Gare, la fenêtre d'inscription liste les plantes admises", ib != null and scr.modal.visible and scr.find_children("Gare_Plante_*", "", true, false).size() == s.contest_eligible(open_e[0]["categorie"]).size())
+	scr._close()
+	scr.go("carte")
+	scr._on_poi("lieu_belvedere")
+	check.call("carte: le Belvédère dit ce qu'on y fera", scr.modal.visible and scr.find_child("Carte_Revenir", true, false) != null)
 	scr._close()
 	scr._on_poi("lieu_mairie")
 	check.call("carte: la Mairie mène aux demandes", scr.place == "demandes" and not scr.bg_under.visible)
@@ -678,3 +688,84 @@ static func _market(check: Callable) -> void:
 	var ob: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(old)))
 	check.call("marché: une partie d'avant le Marché, cagette vide, aucune vente", ob.cagette.is_empty() and ob.ventes.is_empty() and ob.sell(tom) != "")
 
+
+## Les concours joués avec les plantes de l'atelier : inscriptions, jury au jour exact, Haute-Culture sous la
+## même météo, choix de la plante présentée, notes, récompenses, sauvegarde.
+static func _contests(check: Callable) -> void:
+	var t: AtelierState = AtelierState.new_game(4)
+	t.save_path = SAVE
+	var es: Array = t.contest_entries()
+	check.call("concours: l'édition d'été, trois catégories ouvertes aux inscriptions", es.size() == 3 and es.all(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions"))
+	var verger: Dictionary = es.filter(func(e: Dictionary) -> bool: return String(e["categorie"]["id"]) == "verger")[0]
+	var vk: String = String(verger["cle"])
+	var trees: Array = t.contest_eligible(verger["categorie"])
+	check.call("concours: le verger de départ peut concourir en floraison du verger", trees.size() == 3)
+	for p: Dictionary in trees:
+		t.contest_toggle(vk, int(p["id"]))
+	check.call("concours: trois arbres inscrits", t.contest_registered(vk).size() == 3)
+	t.contest_toggle(vk, int(trees[0]["id"]))
+	check.call("concours: un deuxième clic désinscrit", t.contest_registered(vk).size() == 2)
+	t.contest_toggle(vk, int(trees[0]["id"]))
+	var tk: String = String(es.filter(func(e: Dictionary) -> bool: return String(e["categorie"]["id"]) == "tomates")[0]["cle"])
+	check.call("concours: un arbre ne s'inscrit pas aux tomates", t.contest_toggle(tk, int(trees[0]["id"])) != "")
+	# Haute-Culture pousse sous la météo de la partie : un merisier de l'atelier, même graine, même âge, fleurit pareil.
+	var cat: Dictionary = verger["categorie"]
+	var twin: Dictionary = t._add_plant("verger", "prunus_avium", int(cat["rivale"]["graine"]), int(cat["rivale"]["age"]), -1, t.draw_values("prunus_avium", "", int(cat["rivale"]["graine"])))
+	var jury_day: int = int(verger["jour"])
+	# Avancer jusqu'au jury, jour par jour, comme la semaine (les semaines entières, puis le reste).
+	var guard: int = 0
+	while t.day + 7 < jury_day and guard < 60:
+		t.used.clear()
+		t.end_week()
+		guard += 1
+	var twin_sim: TreeSim = t.sims[int(twin["id"])]
+	var rest: int = jury_day - t.day
+	twin_sim.advance_days(float(rest))
+	var rs: TreeSim = t.rival_sim(cat, t.year_of(jury_day))
+	check.call("concours: Haute-Culture pousse sous la même météo que l'atelier (température du jour, floraison)", absf(twin_sim.get_temperature_c() - rs.get_temperature_c()) < 1e-3 and absf(twin_sim.get_flower_density() - rs.get_flower_density()) < 1e-4, "%s °C / %s °C" % [twin_sim.get_temperature_c(), rs.get_temperature_c()])
+	t.plants.erase(twin)
+	t.sims.erase(int(twin["id"]))
+	# Le jury passe au jour exact, pendant la semaine qui le contient.
+	t.used.clear()
+	var wk: Dictionary = t.end_week()
+	var j: Dictionary = t.jury_result(vk)
+	check.call("concours: le jury passe le jour exact et mesure les trois arbres", int(j.get("jour", -1)) == jury_day and (j["mesures"] as Dictionary).size() == 3 and j.has("rival"), str(j.get("jour")))
+	check.call("concours: le bilan annonce le jury et attend le choix", (wk["demandes"] as Array).any(func(l: String) -> bool: return l.contains("Choisis la plante")) and vk in t.juries_waiting())
+	check.call("concours: la fiche de la Gare dit qu'il faut choisir", String(t.contest_entry(vk)["etat"]) == "à choisir")
+	var best: String = ""
+	var bv: float = -1.0
+	for pid: String in (j["mesures"] as Dictionary).keys():
+		if float(j["mesures"][pid]["raw"]) > bv:
+			bv = float(j["mesures"][pid]["raw"])
+			best = pid
+	var c0: int = t.credits
+	check.call("concours: une plante non inscrite ne se présente pas", t.present(vk, 99999) != "")
+	check.call("concours: présenter la meilleure plante", t.present(vk, int(best)) == "" and (t.jury_result(vk)["notes"] as Array).size() == 2 and t.credits > c0 and not vk in t.juries_waiting())
+	check.call("concours: on ne présente qu'une fois", t.present(vk, int(best)) != "")
+	check.call("concours: le journal dit la note et la place", String(t.journal[-1]).contains("Haute-Culture") and String(t.journal[-1]).contains("place"))
+	var rang: int = int(t.jury_result(vk)["rang"])
+	check.call("concours: première place, médaille dans l'arbre des gènes ; deuxième, pas de médaille", (rang == 1) == (t.genes["jalons"] as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with("medaille")))
+	# Une catégorie sans plante inscrite : Haute-Culture l'emporte, sans choix à faire.
+	guard = 0
+	while t.doy() < 256 and guard < 40:
+		t.used.clear()
+		t.end_week()
+		guard += 1
+	var jt: Dictionary = t.jury_result(tk)
+	check.call("concours: sans plante inscrite, pas de choix, Haute-Culture l'emporte", int(jt.get("choix", 0)) == -2 and float(jt["notes"][0]) == 0.0 and not tk in t.juries_waiting())
+	var ed: Dictionary = verger["edition"]
+	var tot: Array = t.edition_total(int(verger["annee"]), ed)
+	check.call("concours: le total de l'édition additionne les catégories jugées", int(tot[2]) >= 2 and int(tot[3]) == 3)
+	var t2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	check.call("concours: inscriptions et résultats gardés à la sauvegarde", t2.jury_result(vk).has("notes") and int(t2.jury_result(vk)["choix"]) == int(best))
+	var old: Dictionary = t.to_dict()
+	old.erase("concours")
+	check.call("concours: une sauvegarde d'avant les concours se relit", AtelierState.from_dict(old).contest_entries().size() == 3)
+	# L'an prochain, l'édition revient, avec de nouvelles inscriptions.
+	guard = 0
+	while t.doy() > 59 and guard < 60:
+		t.used.clear()
+		t.end_week()
+		guard += 1
+	var nx: Array = t.contest_entries()
+	check.call("concours: l'édition revient l'année suivante", nx.all(func(e: Dictionary) -> bool: return int(e["annee"]) == int(verger["annee"]) + 1 and String(e["etat"]) == "inscriptions"))

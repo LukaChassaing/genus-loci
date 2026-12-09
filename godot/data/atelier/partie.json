@@ -386,7 +386,7 @@
 		{"id": "mairie", "nom": "La Mairie", "phrase": "Les demandes des habitants.", "planche": "demandes", "point": [0.461, 0.175], "zone": [[0.431, 0.145], [0.491, 0.145], [0.491, 0.205], [0.431, 0.205]]},
 		{"id": "marche", "nom": "Le Marché", "phrase": "Vendre la cagette, livrer les marchands.", "planche": "marche", "point": [0.733, 0.723], "zone": [[0.703, 0.693], [0.763, 0.693], [0.763, 0.753], [0.703, 0.753]]},
 		{"id": "parc", "nom": "Le Parc des Vieux Arbres", "phrase": "Étudier les vieux arbres, récolter leurs graines.", "planche": "parc", "point": [0.179, 0.425], "zone": [[0.149, 0.395], [0.209, 0.395], [0.209, 0.455], [0.149, 0.455]]},
-		{"id": "gare", "nom": "La Gare des navettes", "phrase": "Plus tard : les navettes vers les concours.", "a_venir": "La Gare arrive plus tard : les navettes mèneront aux terrains de concours de la vallée.", "point": [0.783, 0.563], "zone": [[0.753, 0.533], [0.813, 0.533], [0.813, 0.593], [0.753, 0.593]]},
+		{"id": "gare", "nom": "La Gare des navettes", "phrase": "Inscrire des plantes aux concours de la vallée.", "planche": "gare", "point": [0.783, 0.563], "zone": [[0.753, 0.533], [0.813, 0.533], [0.813, 0.593], [0.753, 0.593]]},
 		{"id": "cooperative", "nom": "La Coopérative", "phrase": "Le labo de la Coopérative.", "planche": "laboratoire", "ouvre": {"labo": 1, "voie": "cooperative"}, "point": [0.807, 0.266], "zone": [[0.777, 0.236], [0.837, 0.236], [0.837, 0.296], [0.777, 0.296]]},
 		{"id": "conservatoire", "nom": "Le Conservatoire", "phrase": "Le labo du Conservatoire.", "planche": "laboratoire", "ouvre": {"labo": 1, "voie": "conservatoire"}, "point": [0.461, 0.781], "zone": [[0.431, 0.751], [0.491, 0.751], [0.491, 0.811], [0.431, 0.811]]},
 		{"id": "hesperides", "nom": "Le Jardin des Hespérides", "phrase": "Le labo du Jardin des Hespérides.", "planche": "laboratoire", "ouvre": {"labo": 2}, "point": [0.712, 0.128], "zone": [[0.682, 0.098], [0.742, 0.098], [0.742, 0.158], [0.682, 0.158]]},
@@ -404,6 +404,20 @@
 			{"id": "pin", "nom": "Le grand pin du talus", "espece": "pinus_sylvestris", "age": 140, "graine": 9103, "variete": "Pin du talus", "marques": {"secheresse": 1.3}},
 			{"id": "poirier", "nom": "Le vieux poirier du kiosque", "espece": "pyrus_communis", "age": 90, "graine": 9104, "variete": "Poirier du kiosque", "marques": {"couleur_fruits": 1.6}},
 			{"id": "pommier", "nom": "Le pommier de l'ancien verger", "espece": "malus_domestica", "age": 80, "graine": 9105, "variete": "Pommier de l'ancien verger", "marques": {"couleur_fleurs": 1.8, "recolte": -1.1}}
+		]
+	},
+	"_note_concours": "Les concours de la vallée joués avec les plantes de l'atelier (docs/jeu/recit.md §5, docs/jeu/seed_master.md §3.2 ter). Chaque édition revient chaque année ; chaque catégorie a son jour de jury (jour de l'année), les espèces admises, le héros qui s'en occupe et l'entrée de Haute-Culture (espèce, graines des plantes qu'elle cultive, comme Clairsève, dont elle présente la meilleure, âge en années ; pour un potager : jour de semis, arrosage, paillage). On inscrit jusqu'à « par_categorie » plantes à la Gare, jusqu'à la veille du jury ; le jour du jury, le jury mesure toutes les plantes inscrites et l'entrée de Haute-Culture, sous la météo de la partie ; on choisit ensuite la plante à présenter. Jours, âges, graines, entrées de Haute-Culture et récompenses sont des RÉGLAGES DE JEU, pas des faits. Les terrains (Prés, Sablerive, Montcimes) ne changent pas encore le climat : les plantes poussent à Clairsève.",
+	"concours": {
+		"planche": "atelier/gare",
+		"planche_secours": "atelier/demandes",
+		"par_categorie": 3,
+		"recompenses": {"premier": {"credits": 20, "reputation": 2}, "second": {"credits": 5, "reputation": 1}},
+		"editions": [
+			{"id": "ete", "titre": "L'Édition d'été", "terrain": "les Prés de la Fête", "categories": [
+				{"id": "verger", "titre": "Floraison du verger", "heros": "Carl", "type": "floraison", "consigne": "Un arbre du verger, en pleine fleur le jour du jury.", "especes": ["prunus_avium", "prunus_domestica", "pyrus_communis", "malus_domestica"], "jour_jury": 115, "rivale": {"espece": "prunus_avium", "graine": 21, "graines": [21, 22, 23], "age": 12}},
+				{"id": "sauges", "titre": "Beauté florale : les sauges", "heros": "Line", "type": "floraison", "consigne": "La sauge la plus fleurie le jour du jury.", "especes": ["salvia_officinalis", "salvia_pratensis", "salvia_lavandulifolia", "salvia_fruticosa", "salvia_austriaca", "salvia_verbenaca", "salvia_nemorosa", "salvia_verticillata", "salvia_glutinosa", "salvia_rosmarinus"], "jour_jury": 140, "rivale": {"espece": "salvia_officinalis", "graine": 21, "graines": [21, 22, 23], "age": 3}},
+				{"id": "tomates", "titre": "Potager : les tomates", "heros": "Line", "type": "potager", "consigne": "Le plus beau panier de tomates mûres le jour du jury.", "especes": ["solanum_lycopersicum"], "jour_jury": 250, "rivale": {"espece": "solanum_lycopersicum", "graine": 21, "graines": [21, 22, 23], "semis": 110, "arroser": true, "pailler": false}}
+			]}
 		]
 	},
 	"_note_personnages": "Qui parle dans les scènes de passage d'un labo à l'autre (arrivee) : nom affiché, portrait (godot/art/personnages, docs/jeu/personnages) et côté de la boîte de dialogue. « narration » n'a ni nom ni portrait.",
@@ -425,7 +439,7 @@
 			"premiere_edition": {"points": 1, "texte": "premier génome modifié"},
 			"variete_en_fleur": {"points": 2, "par_heros": true, "texte": "une variété obtenue fleurit"},
 			"variete_superieure": {"points": 2, "texte": "une variété dépasse ses parents"},
-			"demande": {"points": 2, "texte": "demande accomplie"}
+			"demande": {"points": 2, "texte": "demande accomplie"}, "medaille": {"points": 2, "texte": "une médaille au concours"}
 		}
 	}
 }
