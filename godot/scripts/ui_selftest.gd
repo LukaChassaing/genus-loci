@@ -22,14 +22,14 @@ static func run(host: Node, check: Callable) -> void:
 		off += 0 if bool(e[2]) else 1
 	check.call("title: one button per menu entry", title.menu_buttons.size() == TitleScreen.MENU_ENTRIES.size(), str(title.menu_buttons.size()))
 	check.call("title: entries à venir disabled", disabled == off, "%d of %d" % [disabled, off])
-	var charger: bool = false
-	for b: Button in title.menu_buttons:
-		charger = charger or (b.text == "Charger" and not b.disabled)
-	check.call("title: Charger entry enabled", charger)
-	check.call("title: first entry is Atelier and enabled", title.menu_buttons[0].text == "Atelier" and not title.menu_buttons[0].disabled)
-	check.call("title: second entry is Concours and enabled", title.menu_buttons[1].text == "Concours" and not title.menu_buttons[1].disabled)
-	check.call("title: third entry is Récit and enabled", title.menu_buttons[2].text == "Récit" and not title.menu_buttons[2].disabled)
-	check.call("title: fourth entry is Arboretum and enabled", title.menu_buttons[3].text == "Arboretum" and not title.menu_buttons[3].disabled)
+	check.call("title: deux modes, Récit puis Curiosités, puis Options et Quitter", title.menu_buttons.size() == 4 and title.menu_buttons[0].text == "Récit" and title.menu_buttons[1].text == "Curiosités" and title.menu_buttons[2].text == "Options" and title.menu_buttons[3].text == "Quitter" and disabled == 0)
+	title.show_story()
+	await tree.process_frame
+	check.call("title: le mode Récit propose une nouvelle partie", title.page == "story" and title.find_child("Recit_nouvelle", true, false) != null)
+	title.show_curios()
+	await tree.process_frame
+	var cur: Array = title.menu_buttons.map(func(b: Button) -> String: return b.text)
+	check.call("title: le mode Curiosités rassemble l'arboretum, les arbres sauvegardés, le concours d'essai, la Mémoire du bois, les planches", title.page == "curiosites" and cur.size() == TitleScreen.CURIO_ENTRIES.size() and "Arboretum" in cur and "Charger un arbre" in cur and "La Mémoire du bois" in cur, str(cur))
 	title.show_recit()
 	await tree.process_frame
 	check.call("title: récit page opens", title.page == "recit" and title.menu_buttons.size() >= 1)
