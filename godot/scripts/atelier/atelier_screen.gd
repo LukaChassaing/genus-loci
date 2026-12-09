@@ -482,7 +482,10 @@ func go(where: String) -> void:
 		"carte":
 			art = String((state.cfg.get("carte", {}) as Dictionary).get("planche", ART_HUB))
 			for l: Dictionary in state.map_places():
-				list.append({"id": "lieu_" + String(l["id"]), "etiquette": String(l["nom"]), "zone": l["zone"]})
+				var poi: Dictionary = {"id": "lieu_" + String(l["id"]), "etiquette": String(l["nom"]), "zone": l["zone"], "phrase": String(l.get("phrase", ""))}
+				if l.has("point"):
+					poi["point"] = l["point"]
+				list.append(poi)
 		"parc":
 			art = _parc_art()
 			list = _parc_pois()
@@ -2690,6 +2693,12 @@ func _shot(path: String) -> void:
 		state.voie_choisie = OS.get_environment("DENDRO_ATELIER_CHOIX") != "1"
 		if OS.get_environment("DENDRO_ATELIER_VOIE") != "":
 			state.voie = OS.get_environment("DENDRO_ATELIER_VOIE")
+		# DENDRO_ATELIER_SURVOL=<id> : un point cliquable survolé (info-bulle d'un médaillon de la carte).
+		if OS.get_environment("DENDRO_ATELIER_SURVOL") != "":
+			if panel == "carte":
+				go(panel)
+			pois.hovered = OS.get_environment("DENDRO_ATELIER_SURVOL")
+			pois.queue_redraw()
 		if OS.get_environment("DENDRO_ATELIER_SCENE") != "":
 			_play_lab_scene(state.labo)
 			for k: int in int(OS.get_environment("DENDRO_ATELIER_SCENE")):
