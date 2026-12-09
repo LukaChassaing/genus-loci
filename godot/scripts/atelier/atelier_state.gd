@@ -760,6 +760,10 @@ func half_sib_mean(espece: String, zm: Dictionary) -> Dictionary:
 	for a: Dictionary in heredity_axes(espece):
 		var k: String = String(a["id"])
 		out[k] = 0.5 * float(zm.get(k, 0.0))
+	# Les valeurs de la mère sur des axes que l'espèce n'exprime pas (tirées pour tous les axes) suivent la même règle.
+	for k: String in zm.keys():
+		if not out.has(k):
+			out[k] = 0.5 * float(zm[k])
 	return out
 
 
