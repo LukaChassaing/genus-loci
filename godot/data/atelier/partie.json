@@ -17,6 +17,7 @@
 		"pailler": 1,
 		"recolter": 1,
 		"tailler": 2,
+		"equilibrer": 2,
 		"arracher": 1,
 		"etudier": 1,
 		"croiser": 2,
@@ -26,6 +27,7 @@
 	"arrosage_mm": 15.0,
 	"paillage": 0.8,
 	"taille_eclaircie": 0.15,
+	"taille_equilibre": 0.2,
 	"lieux": {
 		"potager": {
 			"titre": "Le potager",
@@ -412,25 +414,45 @@
 		"planche_secours": "atelier/demandes",
 		"par_categorie": 3,
 		"recompenses": {"premier": {"credits": 20, "reputation": 2}, "second": {"credits": 5, "reputation": 1}},
-		"_note_themes": "Chaque édition est un seul concours : le thème du lieu (« lieu » : une condition que la plante remplit le jour du jury, sinon elle ne concourt pas) et le thème du jury (« themes » : un par an, tiré d'après la météo de la partie et l'année), qui classe les plantes. Mesures : ContestJury.judge. Dates, thèmes et entrées de Haute-Culture (« rivales » : elle cultive chacune, graine par graine, et présente la meilleure) sont des réglages de jeu.",
+		"_note_cartes": "Les concours à cartes : à chaque édition, Ève Aluation tire une carte Famille (quelles plantes concourent) et une carte Critère (ce que le jury mesure), tirées d'après la météo de la partie, l'année et l'édition (le même tirage à chaque chargement). Une famille retire les critères qu'elle ne peut pas remplir (« exclut ») ; le lieu retire les cartes impossibles à sa date (« exclut ») et les paires impossibles (« paires_exclues ») d'après les floraisons et maturités mesurées dans le moteur (docs/jeu/seed_master.md). Mesures : ContestJury.judge. Dates, exclusions et entrées de Haute-Culture : réglages de jeu.",
+		"jour_taille_rivale": 40,
+		"cartes": {
+			"familles": [
+				{"id": "fruitiers", "titre": "Les fruitiers", "texte": "Cerisiers, pruniers, poiriers, pommiers.", "categories": ["Fruitiers"], "exclut": ["calibre", "panier"]},
+				{"id": "sauges", "titre": "Les sauges", "texte": "Toutes les sauges, romarin compris.", "prefixe": "salvia_", "exclut": ["fruits", "calibre", "panier", "tronc"]},
+				{"id": "rosiers", "titre": "Les rosiers", "texte": "Les églantiers et les rosiers sauvages.", "prefixe": "rosa_", "exclut": ["calibre", "panier", "tronc"]},
+				{"id": "petits_fruits", "titre": "Les petits fruits", "texte": "Fraisiers, groseilliers, cassis, myrtilles, framboisiers, ronces.", "categories": ["Petits fruits"], "exclut": ["calibre", "panier", "tronc", "fleurs_bleues", "fleurs_jaunes"]},
+				{"id": "potager", "titre": "Le potager", "texte": "Légumes et aromatiques, cultivés en planche.", "categories": ["Légumes et aromatiques"], "exclut": ["fleurs", "fleurs_bleues", "fleurs_blanches", "fleurs_roses", "fleurs_jaunes", "hauteur", "largeur", "tronc", "symetrie"]},
+				{"id": "arbres", "titre": "Les arbres", "texte": "Feuillus et résineux de la forêt.", "categories": ["Feuillus", "Résineux"], "exclut": ["fleurs_bleues", "fleurs_blanches", "fleurs_roses", "fruits", "calibre", "panier"]},
+				{"id": "toutes", "titre": "Toutes les plantes", "texte": "N'importe quelle plante de l'atelier."}
+			],
+			"criteres": [
+				{"id": "fleurs", "titre": "La plus fleurie", "texte": "Le plus de fleurs ouvertes le jour du jury.", "mesure": "fleurs"},
+				{"id": "fleurs_bleues", "titre": "Fleurs bleues", "texte": "Le plus de fleurs bleues ou violettes.", "mesure": "fleurs_bleues"},
+				{"id": "fleurs_blanches", "titre": "Fleurs blanches", "texte": "Le plus de fleurs blanches.", "mesure": "fleurs_blanches"},
+				{"id": "fleurs_roses", "titre": "Fleurs roses", "texte": "Le plus de fleurs roses ou rouges.", "mesure": "fleurs_roses"},
+				{"id": "fleurs_jaunes", "titre": "Fleurs jaunes", "texte": "Le plus de fleurs jaunes.", "mesure": "fleurs_jaunes"},
+				{"id": "fruits", "titre": "La plus chargée", "texte": "Le plus de fruits mûrs le jour du jury.", "mesure": "fruits"},
+				{"id": "calibre", "titre": "Les plus gros légumes", "texte": "Le plus gros calibre moyen des légumes mûrs.", "mesure": "calibre"},
+				{"id": "panier", "titre": "Le plus beau panier", "texte": "Le plus grand volume de récoltes mûres.", "mesure": "panier"},
+				{"id": "hauteur", "titre": "La plus haute", "texte": "La plante la plus haute.", "mesure": "hauteur"},
+				{"id": "largeur", "titre": "La plus large", "texte": "La couronne la plus large.", "mesure": "largeur"},
+				{"id": "tronc", "titre": "Le plus gros tronc", "texte": "Le tronc le plus épais, pour un arbre de 10 ans au plus.", "mesure": "tronc", "age_max": 10},
+				{"id": "symetrie", "titre": "La plus symétrique", "texte": "La couronne la plus régulière tout autour du tronc. Haute-Culture équilibre ses arbres l'hiver d'avant.", "mesure": "symetrie", "taille_rivale": 0.2}
+			]
+		},
 		"editions": [
 			{"id": "ete", "titre": "L'Édition d'été", "terrain": "les Prés de la Fête", "planche": "concours/pres_printemps", "categories": [
-				{"id": "concours", "titre": "Les Prés en fleurs", "heros": "Line", "jour_jury": 172,
-					"lieu": {"condition": "en_fleur", "texte": "une plante en fleur au début de l'été"},
-					"themes": [{"mesure": "fleurs", "texte": "la plus fleurie"}, {"mesure": "fleurs_bleues", "texte": "le plus de fleurs bleues"}, {"mesure": "fleurs_blanches", "texte": "le plus de fleurs blanches"}, {"mesure": "fleurs_roses", "texte": "le plus de fleurs roses"}],
-					"rivales": [{"espece": "rosa_rubiginosa", "graines": [21, 22], "age": 3}, {"espece": "salvia_nemorosa", "graines": [21, 22], "age": 3}, {"espece": "rubus_fruticosus", "graines": [21, 22], "age": 3}, {"espece": "salvia_verticillata", "graines": [21, 22], "age": 3}]}
+				{"id": "concours", "tirage": true, "heros": "Line", "jour_jury": 172, "exclut": [], "paires_exclues": [["fruitiers", "fleurs"], ["fruitiers", "fleurs_bleues"], ["fruitiers", "fleurs_blanches"], ["fruitiers", "fleurs_roses"], ["fruitiers", "fleurs_jaunes"], ["arbres", "fleurs"], ["arbres", "fleurs_jaunes"]],
+					"rivales": [{"espece": "prunus_domestica", "graines": [21, 22], "age": 6}, {"espece": "salvia_nemorosa", "graines": [21, 22], "age": 3}, {"espece": "salvia_verticillata", "graines": [21, 22], "age": 3}, {"espece": "rosa_rubiginosa", "graines": [21, 22], "age": 3}, {"espece": "rosa_arvensis", "graines": [21, 22], "age": 3}, {"espece": "fragaria_ananassa", "graines": [21, 22], "age": 2}, {"espece": "rubus_fruticosus", "graines": [21, 22], "age": 3}, {"espece": "lactuca_sativa", "graines": [21, 22], "semis": 90, "arroser": true}, {"espece": "quercus_robur", "graines": [21, 22], "age": 8}]}
 			]},
 			{"id": "automne", "titre": "L'Édition d'automne", "terrain": "Sablerive", "planche": "concours/sablerive", "ouvre": {"labo": 1}, "categories": [
-				{"id": "concours", "titre": "Les récoltes de Sablerive", "heros": "Carl", "jour_jury": 280,
-					"lieu": {"condition": "fruits_murs", "texte": "des fruits ou des légumes mûrs en arrière-saison"},
-					"themes": [{"mesure": "fruits", "texte": "la plus chargée en fruits mûrs"}, {"mesure": "calibre", "texte": "les plus gros légumes"}, {"mesure": "hauteur", "texte": "la plus haute"}],
-					"rivales": [{"espece": "pyrus_communis", "graines": [31, 32], "age": 12}, {"espece": "malus_domestica", "graines": [31, 32], "age": 12}, {"espece": "cucurbita_pepo", "graines": [31, 32], "semis": 75, "arroser": true, "pailler": true}, {"espece": "solanum_lycopersicum", "graines": [31, 32], "semis": 110, "arroser": true}]}
+				{"id": "concours", "tirage": true, "heros": "Carl", "jour_jury": 280, "exclut": ["rosiers", "fleurs_blanches", "fleurs_roses", "fleurs_jaunes"], "paires_exclues": [["petits_fruits", "fleurs"], ["arbres", "fleurs"]],
+					"rivales": [{"espece": "pyrus_communis", "graines": [31, 32], "age": 12}, {"espece": "malus_domestica", "graines": [31, 32], "age": 12}, {"espece": "prunus_domestica", "graines": [31, 32], "age": 6}, {"espece": "salvia_rosmarinus", "graines": [31, 32], "age": 3}, {"espece": "rubus_idaeus", "graines": [31, 32], "age": 3}, {"espece": "cucurbita_pepo", "graines": [31, 32], "semis": 75, "arroser": true, "pailler": true}, {"espece": "solanum_lycopersicum", "graines": [31, 32], "semis": 110, "arroser": true}, {"espece": "quercus_robur", "graines": [31, 32], "age": 8}]}
 			]},
 			{"id": "hiver", "titre": "L'Édition d'hiver", "terrain": "Montcimes", "planche": "concours/montcimes", "ouvre": {"labo": 1}, "categories": [
-				{"id": "concours", "titre": "Les fleurs de Montcimes", "heros": "Carl", "jour_jury": 70,
-					"lieu": {"condition": "en_fleur", "texte": "une plante en fleur avant la fin de l'hiver"},
-					"themes": [{"mesure": "fleurs", "texte": "la plus fleurie"}, {"mesure": "fleurs_bleues", "texte": "le plus de fleurs bleues"}] ,
-					"rivales": [{"espece": "corylus_avellana", "graines": [41, 42], "age": 8}, {"espece": "salvia_rosmarinus", "graines": [41, 42], "age": 3}]}
+				{"id": "concours", "tirage": true, "heros": "Carl", "jour_jury": 70, "exclut": ["fruitiers", "rosiers", "petits_fruits", "potager", "fruits", "calibre", "panier", "fleurs_blanches", "fleurs_roses"], "paires_exclues": [["sauges", "fleurs_jaunes"]],
+					"rivales": [{"espece": "corylus_avellana", "graines": [41, 42], "age": 8}, {"espece": "salvia_rosmarinus", "graines": [41, 42], "age": 3}, {"espece": "pinus_sylvestris", "graines": [41, 42], "age": 8}, {"espece": "larix_decidua", "graines": [41, 42], "age": 8}]}
 			]}
 		]
 	},

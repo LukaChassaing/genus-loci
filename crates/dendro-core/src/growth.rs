@@ -2194,6 +2194,31 @@ impl ShootSystem {
         }
         sectors.iter().sum::<f32>() / 8.0
     }
+
+    /// Regularity of the crown around the stem, 0..1: one minus the
+    /// coefficient of variation of the farthest leafy tip over the 8 azimuth
+    /// sectors of [`Self::crown_radius`] (1: the same reach on every side;
+    /// 0: no crown, or reaches as uneven as their mean). A game measure (the
+    /// contest's "symmetry" card), not a published index.
+    pub fn crown_symmetry(&self) -> f32 {
+        let mut sectors = [0.0f32; 8];
+        for n in self.nodes.iter().filter(|n| !n.is_snag()) {
+            let e = n.end(self.ext);
+            let r = e.horizontal_len();
+            if r <= 0.0 {
+                continue;
+            }
+            let ang = e.z.datan2(e.x) + PI;
+            let s = ((ang / (2.0 * PI) * 8.0) as usize).min(7);
+            sectors[s] = sectors[s].max(r);
+        }
+        let mean = sectors.iter().sum::<f32>() / 8.0;
+        if mean <= 1e-4 {
+            return 0.0;
+        }
+        let var = sectors.iter().map(|r| (r - mean) * (r - mean)).sum::<f32>() / 8.0;
+        (1.0 - var.sqrt() / mean).clamp(0.0, 1.0)
+    }
 }
 
 #[cfg(test)]

@@ -443,6 +443,10 @@ impl Backend {
         self.sim.crown_radius_m() as f64
     }
 
+    pub fn crown_symmetry(&self) -> f64 {
+        self.sim.crown_symmetry() as f64
+    }
+
     pub fn root_depth_m(&self) -> f64 {
         self.sim.root_depth_m() as f64
     }

@@ -440,6 +440,11 @@ impl TreeSim {
     fn get_crown_radius_m(&self) -> f64 {
         self.backend.crown_radius_m()
     }
+    /// Regularity of the crown around the stem, 0..1 (1: the same reach on every side).
+    #[func]
+    fn get_crown_symmetry(&self) -> f64 {
+        self.backend.crown_symmetry()
+    }
     #[func]
     fn get_root_depth_m(&self) -> f64 {
         self.backend.root_depth_m()

@@ -6,7 +6,7 @@ extends RefCounted
 ## Nom de l'icône -> glyphe de repli.
 const GLYPHS: Dictionary = {
 	"temps": "◷", "credits": "◈", "reputation": "★", "semaine": "▦", "temperature": "°",
-	"arroser": "≈", "pailler": "≋", "recolter": "◒", "tailler": "✂", "semer": "∴", "planter": "↟",
+	"arroser": "≈", "pailler": "≋", "recolter": "◒", "tailler": "✂", "equilibrer": "◎", "semer": "∴", "planter": "↟",
 	"arracher": "⤒", "fleur": "✿", "fruit": "●", "gel": "✳", "vigueur": "♥",
 }
 

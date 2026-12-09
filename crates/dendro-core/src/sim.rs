@@ -752,6 +752,11 @@ impl Simulation {
         self.shoots.crown_radius()
     }
 
+    /// Regularity of the crown around the stem, 0..1 (`Shoots::crown_symmetry`).
+    pub fn crown_symmetry(&self) -> f32 {
+        self.shoots.crown_symmetry()
+    }
+
     /// Maximum rooting depth (m, positive); on a bed, the crop's.
     pub fn root_depth_m(&self) -> f32 {
         if let Some(b) = &self.bed {

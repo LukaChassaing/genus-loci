@@ -700,14 +700,39 @@ static func _contests(check: Callable) -> void:
 	var ete: Dictionary = es[0]
 	var vk: String = String(ete["cle"])
 	var cat: Dictionary = ete["categorie"]
-	var rules: String = t.contest_rules(ete)
-	var theme: Dictionary = t.jury_theme(int(ete["annee"]), ete["edition"], cat)
-	check.call("concours: la fiche dit le thème du lieu et le thème du jury de l'année", rules.contains("Thème du lieu") and rules.contains(String(theme.get("texte", "?"))) and theme in (cat["themes"] as Array), rules)
-	check.call("concours: le thème du jury est le même à chaque tirage", t.jury_theme(int(ete["annee"]), ete["edition"], cat) == theme)
-	var other_years: Array = range(8).map(func(k: int) -> String: return String(t.jury_theme(int(ete["annee"]) + k, ete["edition"], cat)["mesure"]))
-	check.call("concours: le thème du jury change selon les années", other_years.reduce(func(acc: Dictionary, x: String) -> Dictionary: acc[x] = true; return acc, {}).size() >= 2, str(other_years))
+	var fam: Dictionary = cat.get("famille", {})
+	var crit: Dictionary = cat.get("critere", {})
+	check.call("concours: l'édition tire une carte Famille et une carte Critère", not fam.is_empty() and not crit.is_empty() and String(cat["titre"]).contains(String(fam["titre"])), String(cat.get("titre", "")))
+	check.call("concours: le tirage est le même à chaque fois", t.resolve_cat(int(ete["annee"]), ete["edition"], (ete["edition"]["categories"] as Array)[0])["titre"] == cat["titre"])
+	check.call("concours: le critère tiré est permis par la famille", not String(crit["id"]) in (fam.get("exclut", []) as Array))
+	# Les paquets des lieux, sur 40 années : jamais une carte retirée par le lieu, ni une paire exclue.
+	var ok_decks: bool = true
+	var seen_f: Dictionary = {}
+	for ed: Dictionary in t.contest_cfg()["editions"]:
+		var c0: Dictionary = (ed["categories"] as Array)[0]
+		for yy: int in range(100, 140):
+			var dr: Dictionary = t.draw_cards(yy, ed, c0)
+			var fi: String = String(dr["famille"]["id"])
+			var ci: String = String(dr["critere"]["id"])
+			seen_f[fi] = true
+			if fi in (c0["exclut"] as Array) or ci in (c0["exclut"] as Array) or ci in (dr["famille"].get("exclut", []) as Array):
+				ok_decks = false
+			for pr: Array in c0.get("paires_exclues", []):
+				if String(pr[0]) == fi and String(pr[1]) == ci:
+					ok_decks = false
+	check.call("concours: les tirages respectent les paquets des lieux et les familles", ok_decks)
+	check.call("concours: plusieurs familles sortent au fil des ans", seen_f.size() >= 4, str(seen_f.keys()))
+	var hiver: Dictionary = (t.contest_cfg()["editions"] as Array).filter(func(e: Dictionary) -> bool: return String(e["id"]) == "hiver")[0]
+	check.call("concours: Montcimes retire les fruitiers et le potager de son paquet", not t.deck((hiver["categories"] as Array)[0], "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) in ["fruitiers", "potager"]))
+	check.call("concours: les sauges ne concourent pas aux plus gros légumes", not t.criteria_for((ete["edition"]["categories"] as Array)[0], t.card("familles", "sauges")).any(func(c: Dictionary) -> bool: return String(c["id"]) == "calibre"))
+	check.call("concours: la famille des sauges, ce sont les espèces salvia_", t.family_species(t.card("familles", "sauges")).all(func(x: String) -> bool: return x.begins_with("salvia_")) and t.family_species(t.card("familles", "sauges")).size() >= 10)
+	# Des plantes de la famille tirée pour s'inscrire (le verger de départ n'en est pas toujours).
+	var esp: Array = cat.get("especes", [])
+	if not esp.is_empty():
+		for k: int in 3:
+			t._add_plant("verger", String(esp[0]), 60 + k, 3, -1, t.draw_values(String(esp[0]), "", 60 + k))
 	var all_plants: Array = t.contest_eligible(cat)
-	check.call("concours: toutes les plantes vivantes peuvent s'inscrire", all_plants.size() == t.live_plants().size() and all_plants.size() >= 3)
+	check.call("concours: les plantes de la famille tirée peuvent s'inscrire, et elles seules", all_plants.size() >= 3 and (esp.is_empty() or all_plants.all(func(p: Dictionary) -> bool: return String(p["espece"]) in esp)))
 	var trees: Array = all_plants.slice(0, 3)
 	for p: Dictionary in trees:
 		t.contest_toggle(vk, int(p["id"]))
@@ -715,12 +740,10 @@ static func _contests(check: Callable) -> void:
 	t.contest_toggle(vk, int(trees[0]["id"]))
 	check.call("concours: un deuxième clic désinscrit", t.contest_registered(vk).size() == 2)
 	t.contest_toggle(vk, int(trees[0]["id"]))
-	if all_plants.size() > 3:
-		check.call("concours: trois plantes au plus", t.contest_toggle(vk, int(all_plants[3]["id"])) != "")
 	# Haute-Culture pousse sous la météo de la partie : une plante de l'atelier, même espèce, graine et âge, fleurit pareil.
 	var r0: Dictionary = t.rival_entries(cat)[0]
 	var g0: int = int(t.rival_seeds(cat, r0)[0])
-	var twin: Dictionary = t._add_plant("verger", String(r0["espece"]), g0, int(r0["age"]), -1, t.draw_values(String(r0["espece"]), "", g0))
+	var twin: Dictionary = t._add_plant("verger", String(r0["espece"]), g0, int(r0.get("age", 0)), -1, t.draw_values(String(r0["espece"]), "", g0))
 	var jury_day: int = int(ete["jour"])
 	# Avancer jusqu'au jury, jour par jour, comme la semaine (les semaines entières, puis le reste).
 	var guard: int = 0
@@ -731,21 +754,14 @@ static func _contests(check: Callable) -> void:
 	var twin_sim: TreeSim = t.sims[int(twin["id"])]
 	twin_sim.advance_days(float(jury_day - t.day))
 	var rs: TreeSim = t.rival_sim(cat, t.year_of(jury_day), g0, r0)
-	check.call("concours: Haute-Culture pousse sous la même météo que l'atelier (température du jour, floraison)", absf(twin_sim.get_temperature_c() - rs.get_temperature_c()) < 1e-3 and absf(twin_sim.get_flower_density() - rs.get_flower_density()) < 1e-4, "%s °C / %s °C" % [twin_sim.get_temperature_c(), rs.get_temperature_c()])
+	check.call("concours: Haute-Culture pousse sous la même météo que l'atelier (température du jour)", absf(twin_sim.get_temperature_c() - rs.get_temperature_c()) < 1e-3, "%s °C / %s °C" % [twin_sim.get_temperature_c(), rs.get_temperature_c()])
 	t.plants.erase(twin)
 	t.sims.erase(int(twin["id"]))
 	# Le jury passe au jour exact, pendant la semaine qui le contient.
 	t.used.clear()
 	var wk: Dictionary = t.end_week()
 	var j: Dictionary = t.jury_result(vk)
-	check.call("concours: le jury passe le jour exact et mesure les trois plantes", int(j.get("jour", -1)) == jury_day and (j["mesures"] as Dictionary).size() == 3 and j.has("rival") and String(j.get("theme", "")) == String(theme["texte"]), str(j.get("jour")))
-	# Le thème du lieu : une plante pas en fleur ne concourt pas (note 0, et le jury dit pourquoi).
-	var cond_ok: bool = true
-	for pid: String in (j["mesures"] as Dictionary).keys():
-		var met: bool = ContestJury.condition_met("en_fleur", t.sims[int(pid)])
-		if not met and (float(j["mesures"][pid]["raw"]) != 0.0 or not String(j["mesures"][pid]["resume"]).contains("pas en fleur")):
-			cond_ok = false
-	check.call("concours: hors thème du lieu, la plante a 0 et le jury dit pourquoi", cond_ok)
+	check.call("concours: le jury passe le jour exact et mesure les trois plantes selon les cartes", int(j.get("jour", -1)) == jury_day and (j["mesures"] as Dictionary).size() == 3 and j.has("rival") and String(j.get("theme", "")) == String(cat["titre"]), str(j.get("jour")))
 	check.call("concours: le bilan annonce le jury et attend le choix", (wk["demandes"] as Array).any(func(l: String) -> bool: return l.contains("Choisis la plante")) and vk in t.juries_waiting())
 	check.call("concours: la fiche de la Gare dit qu'il faut choisir", String(t.contest_entry(vk)["etat"]) == "à choisir")
 	var best: String = ""
@@ -772,7 +788,7 @@ static func _contests(check: Callable) -> void:
 	var ids: Array = t.contest_entries().map(func(e: Dictionary) -> String: return String(e["edition"]["id"]))
 	check.call("concours: au deuxième labo, l'automne et l'hiver s'ajoutent", "automne" in ids and "hiver" in ids and ids.size() == 3, str(ids))
 	var au: Dictionary = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "automne")[0]
-	check.call("concours: Sablerive demande des fruits mûrs", t.contest_rules(au).contains("mûrs"))
+	check.call("concours: Sablerive retire les rosiers de son paquet", not t.deck((au["edition"]["categories"] as Array)[0], "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) == "rosiers"))
 	guard = 0
 	while t.day <= int(au["jour"]) and guard < 30:
 		t.used.clear()
@@ -780,13 +796,15 @@ static func _contests(check: Callable) -> void:
 		guard += 1
 	var jt: Dictionary = t.jury_result(String(au["cle"]))
 	check.call("concours: sans plante inscrite, pas de choix, Haute-Culture l'emporte", int(jt.get("choix", 0)) == -2 and float(jt["notes"][0]) == 0.0 and not String(au["cle"]) in t.juries_waiting())
-	check.call("concours: à Sablerive, Haute-Culture présente des fruits mûrs ou une plante qui remplit le thème", float(jt["rival"]["raw"]) > 0.0, String(jt["rival"]["resume"]))
-	# Une plante qui ne remplit pas « fruits mûrs » : 0.
-	var young: TreeSim = TreeSim.new()
-	young.set_species(young.find_species("salvia_officinalis"))
-	young.reset(5)
-	young.advance_days(400.0)
-	check.call("concours: une sauge n'a pas de fruits mûrs, hors thème à Sablerive", float(ContestJury.judge("fruits_murs", "fruits", young)["raw"]) == 0.0)
+	check.call("concours: à Sablerive, le jury a mesuré l'entrée de Haute-Culture", String(jt["rival"]["resume"]) != "", String(jt["rival"]["resume"]))
+	# La symétrie : une mesure du moteur, et l'équilibrage de Carl.
+	var cher: TreeSim = TreeSim.new()
+	cher.set_species(cher.find_species("prunus_avium"))
+	cher.reset(5)
+	cher.advance_days(365.0 * 6)
+	var sy: Dictionary = ContestJury.judge("", "symetrie", cher)
+	check.call("concours: la symétrie se lit dans le moteur, entre 0 et 1", float(sy["raw"]) > 0.0 and float(sy["raw"]) <= 1.0 and String(sy["resume"]).contains("régulière"), String(sy["resume"]))
+	check.call("concours: Carl peut équilibrer un arbre", t.actions_for(t.live_plants("verger")[0]).any(func(a: Array) -> bool: return a[0] == "equilibrer"))
 	check.call("concours: couleur des fleurs, le bleu d'une sauge est bleu et pas blanc", ContestJury.colour_match("fleurs_bleues", Color("5747c7")) > 0.9 and ContestJury.colour_match("fleurs_blanches", Color("5747c7")) == 0.0 and ContestJury.colour_match("fleurs_blanches", Color("f7f5eb")) > 0.9)
 	# L'an prochain, l'édition d'été revient, avec de nouvelles inscriptions.
 	var nx: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "ete")

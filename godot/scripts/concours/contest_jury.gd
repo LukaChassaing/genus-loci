@@ -202,6 +202,18 @@ static func judge(cond: String, theme: String, sim: TreeSim) -> Dictionary:
 		"hauteur":
 			var h: float = sim.get_height_m()
 			return {"raw": h, "resume": "%s m de haut" % UiStyle.num(h, 2)}
+		"symetrie":
+			var sy: float = sim.get_crown_symmetry()
+			return {"raw": sy, "resume": "couronne régulière à %d %%" % int(round(sy * 100.0))}
+		"largeur":
+			var w: float = 2.0 * sim.get_crown_radius_m()
+			return {"raw": w, "resume": "couronne de %s m" % UiStyle.num(w, 1)}
+		"tronc":
+			var dcm: float = sim.get_trunk_diameter_cm()
+			return {"raw": dcm, "resume": "tronc de %s cm" % UiStyle.num(dcm, 1)}
+		"panier":
+			var mg: Dictionary = measure(KIND_GARDEN, sim) if sim.is_bed() else {"raw": 0.0, "resume": "pas un légume"}
+			return {"raw": float(mg["raw"]), "resume": String(mg["resume"])}
 	return {"raw": 0.0, "resume": "thème inconnu"}
 
 
