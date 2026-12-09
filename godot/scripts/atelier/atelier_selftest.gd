@@ -435,6 +435,46 @@ static func run(host: Node, check: Callable) -> void:
 			scr.lab_axis = "fruits"
 			scr.lab_sign = 1.0
 	check.call("atelier: labo, onglet Modifier, les sachets à droite et pas les plantes ; celui de la plante choisie", scr.find_child("Labo_Sachet_" + ska.replace("@", "_v"), true, false) != null and scr.find_child("Labo_Plante_%d" % ca, true, false) == null and scr.lab_seed == ska and (scr.find_child("Labo_SachetNom", true, false) as Label).text == s.seed_name(ska), scr.lab_seed)
+	# Les vrais clics dans l'établi : une perle ouverte choisit le trait, la moitié gauche de la réglette le sens.
+	await tree_ref.process_frame
+	etabli = scr.find_child("Labo_Etabli", true, false) as GenomeBench
+	if etabli != null:
+		etabli.set_sign(1.0)
+		scr.lab_sign = 1.0
+		var others: Array = etabli.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != etabli.axis)
+		if not others.is_empty():
+			var oid: String = String(others[0]["id"])
+			var click_bead: InputEventMouseButton = InputEventMouseButton.new()
+			click_bead.button_index = MOUSE_BUTTON_LEFT
+			click_bead.pressed = true
+			click_bead.position = etabli._bead_pos(etabli._index(oid))
+			etabli._gui_input(click_bead)
+			var click_half: InputEventMouseButton = InputEventMouseButton.new()
+			click_half.button_index = MOUSE_BUTTON_LEFT
+			click_half.pressed = true
+			click_half.position = Vector2(etabli.size.x * 0.25, GenomeBench.HELIX_H + 40.0)
+			etabli._gui_input(click_half)
+			check.call("atelier: labo, un clic sur une perle choisit le trait, un clic à gauche de la réglette le sens « moins »", scr.lab_axis == oid and is_equal_approx(scr.lab_sign, -1.0) and etabli.axis == oid, "%s %s" % [scr.lab_axis, scr.lab_sign])
+		# « Modifier le génome » : l'animation se joue, puis la variété nouvelle est là et l'onglet Variétés s'ouvre.
+		scr.lab_axis = "fruits"
+		scr.lab_sign = 1.0
+		s.used.clear()
+		s.credits = maxi(s.credits, 999)
+		s.modifs.clear()
+		s.stock[ska] = maxi(int(s.stock.get(ska, 0)), 2)
+		scr._place_scene()
+		await tree_ref.process_frame
+		var mb: Button = scr.find_child("Labo_Modifier", true, false) as Button
+		var nv: int = s.varietes.size()
+		var nst: int = int(s.stock[ska])
+		check.call("atelier: labo, le bouton Modifier le génome est actif sur un sachet connu", mb != null and not mb.disabled, s.edit_seed_problem(ska))
+		if mb != null and not mb.disabled:
+			mb.pressed.emit()
+			await tree_ref.create_timer(1.5).timeout
+			check.call("atelier: labo, modifier le génome : la variété nouvelle, un sachet de moins, l'onglet Variétés", s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and scr.lab_tab == "varietes", "%d/%d, %s" % [s.varietes.size(), nv + 1, scr.lab_tab])
+		scr.lab_tab = "modifier"
+		scr.lab_seed = ska
+		scr._place_scene()
 	s.stock[pkey] = 1
 	scr.lab_pick = pear
 	scr.lab_seed = pkey

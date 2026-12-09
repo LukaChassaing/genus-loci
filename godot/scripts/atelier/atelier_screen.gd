@@ -3503,7 +3503,7 @@ func _show_draw(key: String, animate: bool) -> void:
 	var who: Dictionary = state.speaker("eve")
 	var fam: Dictionary = cat["famille"]
 	var cri: Dictionary = cat["critere"]
-	var said: String = "Ce concours mettra à l'honneur %s : %s Et le jury primera %s : %s" % [String(fam["titre"]).to_lower(), _sentence(String(fam.get("texte", ""))), _critere_phrase(String(cri["titre"])), _sentence(String(cri.get("texte", "")))]
+	var said: String = "Ce concours mettra à l'honneur %s : %s Et le jury primera %s : %s" % [String(fam["titre"]).to_lower(), _lower_first(_sentence(String(fam.get("texte", "")))), _critere_phrase(String(cri["titre"])), _lower_first(_sentence(String(cri.get("texte", ""))))]
 	var ok: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	ok.name = "Tirage_Continuer"
 	ok.size = Vector2(150, 40)

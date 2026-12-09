@@ -2210,6 +2210,16 @@ func _run_selftest() -> void:
 		and wb.y > 1.0 and float(_sway.get("freq_hz", 0.0)) > 0.05, "%s %s %s" % [wa, wb, _sway])
 	_check("sway: wood, wound and overlay materials share the shader sway", wood_mi.material_override is ShaderMaterial
 		and prune_tool.wound_mi.material_override is ShaderMaterial and mech_mi.material_override is ShaderMaterial)
+	# A sapling bends in a storm (play test 2026-12-09: a 3.5-year oak stood still; nothing under 2.5 cm bent).
+	sim.set_species(sim.find_species("quercus_robur"))
+	_apply_seed(133)
+	_advance_days_direct(3.0 * 365.0 + 175.0)
+	_sway = {}
+	_storm_show = 40.0
+	_update_wind(5.0)
+	_check("sway: a 3.5-year oak bends several centimetres in a 40 m/s gust", float(_sway.get("freq_hz", 0.0)) > 0.05 and WindSway.last_a.z > 0.05,
+		"f0 %.2f Hz, bend %.3f m, h %.2f m" % [float(_sway.get("freq_hz", 0.0)), WindSway.last_a.z, sim.get_height_m()])
+	_storm_show = 0.0
 	# A known tree for the storm: an 80-year oak in winter (seed 7).
 	sim.set_species(sim.find_species("quercus_robur"))
 	_apply_seed(7)

@@ -384,11 +384,16 @@ func _labels() -> void:
 		var p: Vector2 = n["pos"]
 		var cands: Array = [Vector2(0, r + px + 2), Vector2(0, -r - 6), Vector2(r + 8 + w * 0.5, px * 0.35), Vector2(-r - 8 - w * 0.5, px * 0.35)]
 		var best: Vector2 = cands[0]
+		var found: bool = false
 		for c: Vector2 in cands:
 			var rect: Rect2 = Rect2(p + c + Vector2(-w * 0.5, -px), Vector2(w, px + 4))
 			if _free(rect, i) or i == hover:
 				best = c
+				found = true
 				break
+		# Pas de place libre : le nom d'un bourgeon se lit au survol plutôt que par-dessus un autre.
+		if not found and kind == "leaf" and i != selected:
+			continue
 		_placed.append(Rect2(p + best + Vector2(-w * 0.5, -px), Vector2(w, px + 4)))
 		_text(label, p + best, px, lc)
 
