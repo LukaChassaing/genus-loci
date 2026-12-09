@@ -439,6 +439,7 @@ func _plate_sound(from: String, to: String) -> void:
 
 
 func go(where: String) -> void:
+	_close_draw()
 	_plate_sound(place if _arrived else "", where)
 	_arrived = true
 	place = where
@@ -794,7 +795,7 @@ func _place_scene() -> void:
 
 ## La première fois qu'on voit le tirage d'une arène, les cartes se retournent.
 func _reveal_new_draw() -> void:
-	if modal.visible:
+	if modal.visible or draw_scene != null:
 		return
 	var key: String = state.next_unseen_draw(arena_ed)
 	if key != "":
@@ -2890,7 +2891,7 @@ func _fill_arena_side() -> void:
 	var ed: Dictionary = _arena_edition()
 	side_box.add_child(UiStyle.serif_label(_place_title(), 26, UiStyle.TITLE))
 	side_box.add_child(UiStyle.caps_label(String(ed.get("titre", "")), 13, UiStyle.ACCENT))
-	_side_text("Chaque année, Ève Aluation tire une carte Famille (les plantes admises) et une carte Critère (ce que le jury mesure). Inscris jusqu'à %d plantes, jusqu'à la veille du jury ; le jour du jury, tu choisis celle que tu présentes. Au simulateur, une plante inscrite se projette jusqu'à son jury d'un clic." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
+	_side_text("Inscris jusqu'à %d plantes de la famille tirée ; le jour du jury, présentes-en une." % int(state.contest_cfg().get("par_categorie", 3)), 15, UiStyle.TEXT_DIM, true)
 	side_box.add_child(UiStyle.rule())
 	# Les résultats des années passées dans cette arène.
 	var any: bool = false
@@ -2918,134 +2919,234 @@ func _place_title_of(ed_id: String) -> String:
 
 
 # ------------------------------------------------ cartes -----------------------------------------
-# Les cartes des concours : papier ivoire, cadre doré, illustration peinte (art/cartes/<id>, ou un aplat en
-# attendant), le titre écrit par le jeu dans le cartouche.
+# Les cartes des concours : papier ivoire, cadre doré, illustration peinte (art/cartes/<id>) dans un filet doré,
+# le titre dans un cartouche vert et or. Le tirage est une scène : Ève Aluation, deux éventails de cartes (les
+# cartes retirées par l'arène en sépia sombre), la carte tirée qui sort de l'éventail et se retourne.
 
 const CARD_PAPER: Color = Color(0.95, 0.91, 0.82)
-const CARD_GOLD: Color = Color(0.68, 0.52, 0.22)
-const CARD_INK: Color = Color(0.22, 0.17, 0.10)
+const CARD_GOLD: Color = Color(0.74, 0.58, 0.24)
+const CARD_GREEN: Color = Color(0.17, 0.27, 0.16)
 const CARD_TINT: Dictionary = {"familles": Color(0.55, 0.66, 0.45), "criteres": Color(0.50, 0.60, 0.76)}
+const SEPIA_SHADER: String = """
+shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	float g = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	COLOR = vec4(vec3(g * 0.95, g * 0.78, g * 0.58) * 0.68, c.a);
+}
+"""
+var _sepia: ShaderMaterial = null
 
 
-## Une carte de `w` pixels de large (hauteur 1,45 w). `etat` : "" ; "tiree" (cadre vif) ; "retiree" (estompée).
+func _sepia_material() -> ShaderMaterial:
+	if _sepia == null:
+		var sh: Shader = Shader.new()
+		sh.code = SEPIA_SHADER
+		_sepia = ShaderMaterial.new()
+		_sepia.shader = sh
+	return _sepia
+
+
+func _card_box(bg: Color, border: Color, bw: int, radius: int, margin: float) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(margin)
+	return sb
+
+
+## Une carte de `w` pixels de large (hauteur 1,5 w). `etat` : "" ; "tiree" (lueur dorée) ; "retiree" (sépia sombre).
 func _contest_card(c: Dictionary, kind: String, w: float, etat: String = "") -> PanelContainer:
-	var h: float = round(w * 1.45)
+	var h: float = round(w * 1.5)
 	var p: PanelContainer = PanelContainer.new()
 	p.name = "Carte_" + String(c.get("id", "?"))
 	p.custom_minimum_size = Vector2(w, h)
 	p.size = Vector2(w, h)
 	p.pivot_offset = Vector2(w, h) * 0.5
-	p.tooltip_text = "%s : %s" % [String(c.get("titre", "")), String(c.get("texte", ""))]
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = CARD_PAPER
-	sb.border_color = UiStyle.ACCENT if etat == "tiree" else CARD_GOLD
-	sb.set_border_width_all(4 if etat == "tiree" else (3 if w >= 100.0 else 2))
-	sb.set_corner_radius_all(int(maxf(3.0, w * 0.06)))
-	sb.set_content_margin_all(maxf(3.0, w * 0.05))
-	sb.shadow_color = Color(0, 0, 0, 0.25)
-	sb.shadow_size = 3
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb: StyleBoxFlat = _card_box(CARD_PAPER, CARD_GOLD, int(maxf(2.0, w * 0.03)), int(maxf(3.0, w * 0.07)), maxf(3.0, w * 0.06))
+	sb.shadow_color = Color(1.0, 0.85, 0.4, 0.7) if etat == "tiree" else Color(0, 0, 0, 0.35)
+	sb.shadow_size = int(w * 0.09) if etat == "tiree" else int(maxf(2.0, w * 0.03))
 	p.add_theme_stylebox_override("panel", sb)
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", int(maxf(1.0, w * 0.03)))
+	v.add_theme_constant_override("separation", int(maxf(2.0, w * 0.04)))
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
-	if w >= 100.0 and kind in ["familles", "criteres"]:
-		var cap: Label = UiStyle.caps_label("Famille" if kind == "familles" else "Critère", int(maxf(9.0, w * 0.065)), CARD_GOLD)
-		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(cap)
+	# L'illustration dans un filet doré.
+	var frame: PanelContainer = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _card_box(CARD_GREEN, CARD_GOLD, int(maxf(1.0, w * 0.015)), int(maxf(2.0, w * 0.03)), maxf(1.0, w * 0.015)))
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(frame)
 	var art: Texture2D = Game.load_art("cartes/" + String(c.get("id", "")))
-	if w < 80.0:
-		# Petite carte du paquet : une vignette basse (ou un liseré de couleur), le titre prend le reste.
-		if art != null:
-			var th: TextureRect = TextureRect.new()
-			th.texture = art
-			th.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			th.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			th.custom_minimum_size = Vector2(0, round(w * 0.55))
-			th.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_child(th)
-		else:
-			var band: ColorRect = ColorRect.new()
-			band.color = CARD_TINT.get(kind, CARD_GOLD)
-			band.custom_minimum_size = Vector2(0, 5)
-			band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_child(band)
-	elif art != null:
+	var pic: Control
+	if art != null:
 		var tr: TextureRect = TextureRect.new()
 		tr.texture = art
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(tr)
+		pic = tr
 	else:
 		var cr: ColorRect = ColorRect.new()
 		cr.color = CARD_TINT.get(kind, CARD_GOLD)
-		cr.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(cr)
-	var t: Label = UiStyle.serif_label(String(c.get("titre", "")), int(maxf(10.0, w * 0.085)) if w >= 80.0 else 11, CARD_INK, 600)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(w * 0.8, 0)
-	v.add_child(t)
+		pic = cr
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(pic)
+	# Le cartouche du titre (ni au dos ni sur les petites cartes des éventails : l'illustration suffit).
+	if kind in ["familles", "criteres"] and w >= 80.0:
+		var cart: PanelContainer = PanelContainer.new()
+		cart.add_theme_stylebox_override("panel", _card_box(CARD_GREEN, CARD_GOLD, int(maxf(1.0, w * 0.012)), int(maxf(2.0, w * 0.04)), maxf(2.0, w * 0.03)))
+		cart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t: Label = UiStyle.serif_label(String(c.get("titre", "")), int(clampf(w * 0.09, 9.0, 22.0)), Color(0.98, 0.86, 0.52), 600)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(w * 0.78, round(w * 0.24))
+		cart.add_child(t)
+		v.add_child(cart)
+		if etat == "retiree":
+			t.modulate = Color(0.55, 0.47, 0.38)
 	if etat == "retiree":
-		p.modulate = Color(1, 1, 1, 0.28)
+		p.material = _sepia_material()
+		v.use_parent_material = true
+		frame.use_parent_material = true
+		pic.use_parent_material = true
 	return p
 
 
-## Le dos d'une carte (art/cartes/dos, ou le cadre doré seul).
+## Le dos d'une carte (art/cartes/dos).
 func _card_back(w: float) -> PanelContainer:
 	var p: PanelContainer = _contest_card({"id": "dos", "titre": ""}, "", w)
 	p.name = "Carte_dos"
-	p.tooltip_text = ""
 	return p
 
 
-## Le tirage d'une édition : les deux cartes (retournées une à une si `flip`), puis le paquet du lieu, les cartes
-## retirées par le lieu estompées.
-func _show_draw(key: String, flip: bool) -> void:
+## La scène du tirage (une couche par-dessus tout l'écran) ; null quand elle est fermée.
+var draw_scene: CanvasLayer = null
+
+
+func _close_draw() -> void:
+	if draw_scene != null:
+		draw_scene.queue_free()
+		draw_scene = null
+	pois.enabled = true
+
+
+## Le tirage d'une édition. `animate` : les éventails s'ouvrent, la carte tirée en sort et se retourne ; sinon
+## l'état final d'emblée (captures, auto-test).
+func _show_draw(key: String, animate: bool) -> void:
 	var d: Dictionary = state._contest_def(key)
 	var cat: Dictionary = d["categorie"]
 	if not cat.has("critere"):
 		return
-	modal_width = 900.0
-	_open("Le tirage : %s" % _place_title_of(String(d["edition"].get("id", ""))), "")
-	_text("Ève Aluation tire une carte Famille et une carte Critère, dans le paquet de l'arène : on en a retiré les cartes impossibles à sa date. Jury le %s." % state.date_text(state.game_day(int(d["annee"]), int(cat["jour_jury"]))), 15, UiStyle.TEXT_DIM, true)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Tirage_Cartes"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 36)
-	modal_box.add_child(row)
+	_close_draw()
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "Tirage"
+	layer.layer = 20
+	add_child(layer)
+	draw_scene = layer
+	var sz: Vector2 = get_viewport_rect().size
+	var root: Control = Control.new()
+	root.size = sz
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(root)
+	pois.enabled = false
+	var dim: ColorRect = ColorRect.new()
+	dim.color = Color(0.05, 0.06, 0.04, 0.80)
+	dim.size = sz
+	root.add_child(dim)
+	# Ève Aluation, en grand, et une seule réplique.
+	var eve: TextureRect = TextureRect.new()
+	eve.texture = Game.load_art("personnages/eve_aluation")
+	eve.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	eve.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var eh: float = sz.y * 0.74
+	eve.size = Vector2(eh * 0.62, eh)
+	eve.position = Vector2(sz.x * 0.03, sz.y * 0.05)
+	root.add_child(eve)
+	var line: Label = UiStyle.serif_label("« %s… et %s ! »" % [String(cat["famille"]["titre"]), String(cat["critere"]["titre"]).to_lower()], 22, Color(0.98, 0.90, 0.70), 600, true)
+	line.name = "Tirage_Replique"
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.position = Vector2(sz.x * 0.03, sz.y * 0.05 + eh + 10)
+	line.size = Vector2(eh * 0.62 + 40, 60)
+	root.add_child(line)
+	var cards_layer: Control = Control.new()
+	cards_layer.name = "Tirage_Cartes"
+	cards_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cards_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(cards_layer)
+	var big: float = minf(200.0, sz.y * 0.27)
+	var slots: Array = [Vector2(sz.x * 0.47, sz.y * 0.28), Vector2(sz.x * 0.78, sz.y * 0.28)]
+	var ex: Array = cat.get("exclut", [])
+	var tw: Tween = create_tween() if animate else null
 	var k: int = 0
-	for pair: Array in [[cat["famille"], "familles"], [cat["critere"], "criteres"]]:
-		var slot: Control = Control.new()
-		slot.custom_minimum_size = Vector2(150, round(150 * 1.45))
-		var front: PanelContainer = _contest_card(pair[0], pair[1], 150.0, "tiree")
-		slot.add_child(front)
-		row.add_child(slot)
-		if flip:
-			var back: PanelContainer = _card_back(150.0)
-			slot.add_child(back)
-			front.scale = Vector2(0, 1)
-			var tw: Tween = create_tween()
-			tw.tween_interval(0.5 + 0.7 * k)
-			tw.tween_property(back, "scale", Vector2(0, 1), 0.22)
-			tw.tween_property(front, "scale", Vector2(1, 1), 0.22)
-			tw.tween_callback(func() -> void: Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB))
-		k += 1
-	_text("%s : %s\n%s : %s" % [String(cat["famille"]["titre"]), String(cat["famille"]["texte"]), String(cat["critere"]["titre"]), String(cat["critere"]["texte"])], 15, UiStyle.TEXT, false)
-	modal_box.add_child(UiStyle.caps_label("Le paquet de cette arène (estompées : les cartes retirées ici)", 13, UiStyle.ACCENT))
 	for kind: String in ["familles", "criteres"]:
-		var g: HFlowContainer = HFlowContainer.new()
-		g.add_theme_constant_override("h_separation", 6)
-		g.add_theme_constant_override("v_separation", 6)
-		var ex: Array = cat.get("exclut", [])
-		for c: Dictionary in state.cards(kind):
-			var drawn: bool = String(c["id"]) == String(cat["famille" if kind == "familles" else "critere"]["id"])
-			g.add_child(_contest_card(c, kind, 74.0, "tiree" if drawn else ("retiree" if String(c["id"]) in ex else "")))
-		modal_box.add_child(g)
-	modal_box.add_child(message)
+		var drawn: Dictionary = cat["famille" if kind == "familles" else "critere"]
+		var deck_cards: Array = state.cards(kind)
+		var n: int = deck_cards.size()
+		var small: float = minf(66.0, sz.y * 0.09)
+		var centre: Vector2 = Vector2(slots[k].x, sz.y * 0.72)
+		var spread: float = deg_to_rad(6.5 if n > 8 else 9.0)
+		var radius: float = small * 4.0
+		var drawn_node: Control = null
+		var drawn_fan_pos: Vector2 = Vector2.ZERO
+		for i: int in n:
+			var c: Dictionary = deck_cards[i]
+			var is_drawn: bool = String(c["id"]) == String(drawn["id"])
+			var node: PanelContainer = _contest_card(c, kind, small, "retiree" if String(c["id"]) in ex else "")
+			cards_layer.add_child(node)
+			var ang: float = (float(i) - float(n - 1) * 0.5) * spread
+			var pos: Vector2 = centre + Vector2(sin(ang), -cos(ang)) * radius + Vector2(0, radius) - node.size * 0.5
+			if is_drawn:
+				drawn_node = node
+				drawn_fan_pos = pos
+			if animate:
+				node.position = centre - node.size * 0.5 + Vector2(0, 40)
+				node.rotation = 0.0
+				node.modulate.a = 0.0
+				tw.parallel().tween_property(node, "position", pos, 0.45).set_delay(0.03 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.parallel().tween_property(node, "rotation", ang, 0.45).set_delay(0.03 * i)
+				tw.parallel().tween_property(node, "modulate:a", 1.0, 0.25).set_delay(0.03 * i)
+			else:
+				node.position = pos
+				node.rotation = ang
+		# La carte tirée : elle sort de l'éventail, puis la grande carte se retourne à sa place.
+		var front: PanelContainer = _contest_card(drawn, kind, big, "tiree")
+		front.name = "Tirage_" + kind
+		front.position = slots[k] - front.size * 0.5
+		cards_layer.add_child(front)
+		if animate:
+			var back: PanelContainer = _card_back(big)
+			back.position = front.position
+			back.scale = Vector2(0, 1)
+			cards_layer.add_child(back)
+			front.scale = Vector2(0, 1)
+			tw.tween_interval(0.35)
+			if drawn_node != null:
+				tw.tween_property(drawn_node, "position", drawn_fan_pos + Vector2(0, -small * 0.6), 0.25)
+				tw.parallel().tween_property(drawn_node, "scale", Vector2(1.25, 1.25), 0.25)
+				tw.tween_property(drawn_node, "modulate:a", 0.0, 0.2)
+			tw.tween_property(back, "scale", Vector2(1, 1), 0.18)
+			tw.tween_interval(0.25)
+			tw.tween_property(back, "scale", Vector2(0, 1), 0.16)
+			tw.tween_callback(func() -> void: Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB))
+			tw.tween_property(front, "scale", Vector2(1, 1), 0.16)
+		elif drawn_node != null:
+			drawn_node.modulate.a = 0.35
+		k += 1
+	var ok: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
+	ok.name = "Tirage_Continuer"
+	ok.position = Vector2(sz.x * 0.625 - 70, sz.y * 0.91)
+	ok.size = Vector2(140, 40)
+	ok.pressed.connect(_close_draw)
+	root.add_child(ok)
+	if animate:
+		line.modulate.a = 0.0
+		ok.modulate.a = 0.0
+		tw.tween_property(line, "modulate:a", 1.0, 0.3)
+		tw.parallel().tween_property(ok, "modulate:a", 1.0, 0.3)
 
 
 ## La fiche du concours de l'arène, posée sur sa planche.
@@ -3089,7 +3190,7 @@ func _scene_arena() -> void:
 			side.add_child(jl)
 			var db: Button = UiStyle.button("Le tirage", 14, HORIZONTAL_ALIGNMENT_CENTER)
 			db.name = "Arene_Tirage_" + String(e["edition"]["id"])
-			db.pressed.connect(_show_draw.bind(key, false))
+			db.pressed.connect(_show_draw.bind(key, true))
 			side.add_child(db)
 			row.add_child(side)
 			v.add_child(row)

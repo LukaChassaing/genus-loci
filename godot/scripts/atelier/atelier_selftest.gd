@@ -272,8 +272,8 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("lieu_arene_pres")
 	check.call("carte: l'Arène des Prés mène à son concours", scr.place == "arene" and scr.arena_ed == "ete" and scr.find_child("Arene_Tableau", true, false) != null and scr.find_child("Arene_ete", true, false) != null)
 	await tree_ref.process_frame
-	check.call("carte: la première visite retourne les cartes du tirage", scr.modal.visible and scr.find_child("Tirage_Cartes", true, false) != null)
-	scr._close()
+	check.call("carte: la première visite montre le tirage : Ève, les deux éventails, les deux cartes tirées", scr.draw_scene != null and scr.find_child("Tirage_familles", true, false) != null and scr.find_child("Tirage_criteres", true, false) != null and scr.find_child("Tirage_Replique", true, false) != null)
+	scr._close_draw()
 	var ae: Dictionary = scr._arena_entry()
 	var ib: Button = scr.find_child("Arene_Inscrire_ete", true, false) as Button
 	if ib != null:
