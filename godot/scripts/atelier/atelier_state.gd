@@ -607,7 +607,7 @@ func _check_requests() -> Array:
 				done[id] = day
 				var rew: Dictionary = r.get("recompense", {})
 				credits += int(rew.get("credits", 0))
-				reputation += int(rew.get("reputation", 0))
+				gain_reputation(int(rew.get("reputation", 0)))
 				msgs.append("Demande accomplie : %s (+%d crédits)" % [r["texte"], int(rew.get("credits", 0))])
 				_award("demande", String(r.get("heros", place_hero(String(zones[0])))), String(r["texte"]), id)
 				break
@@ -1740,7 +1740,7 @@ func deliver(id: String) -> String:
 	done[id] = day
 	var rew: Dictionary = r.get("recompense", {})
 	credits += int(rew.get("credits", 0))
-	reputation += int(rew.get("reputation", 0))
+	gain_reputation(int(rew.get("reputation", 0)))
 	journal.append("%s : demande livrée au Marché : %s (+%d crédits)" % [date_text(), String(r["texte"]), int(rew.get("credits", 0))])
 	_award("demande", String(r.get("heros", "Line")), String(r["texte"]), id)
 	for m: String in _take_gene_news():
@@ -1844,7 +1844,7 @@ func contest_cfg() -> Dictionary:
 
 
 func _contest_data() -> Dictionary:
-	for k: String in ["inscrits", "jury"]:
+	for k: String in ["inscrits", "jury", "engages"]:
 		if not concours.has(k) or not concours[k] is Dictionary:
 			concours[k] = {}
 	return concours
@@ -1919,6 +1919,41 @@ func contest_registered(key: String) -> Array:
 		return not p.is_empty() and not bool(p.get("retiree", false)))
 
 
+## Clairsève est-elle inscrite à ce concours (inscription sans plante, ou au moins une plante inscrite) ?
+func contest_signed(key: String) -> bool:
+	return (_contest_data()["engages"] as Dictionary).has(key) or not contest_registered(key).is_empty()
+
+
+## S'inscrire à un concours (ou se désinscrire) sans avoir encore de plante à présenter : le jour du jury, les
+## plantes inscrites concourent, ou à défaut toutes celles de l'atelier qui sont alors admises. Renvoie "" ou la
+## raison du refus.
+func contest_signup(key: String, on: bool = true) -> String:
+	var e: Dictionary = contest_entry(key)
+	if e.is_empty() or String(e["etat"]) != "inscriptions":
+		return "Les inscriptions de ce concours sont closes."
+	var eng: Dictionary = _contest_data()["engages"]
+	if on:
+		eng[key] = true
+	else:
+		eng.erase(key)
+		(_contest_data()["inscrits"] as Dictionary).erase(key)
+	return ""
+
+
+## Les concours où Clairsève est inscrite et dont le jury est à venir (contest_entries), jury le plus proche d'abord.
+func contests_signed() -> Array:
+	return contest_entries().filter(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions" and contest_signed(String(e["cle"])))
+
+
+## Les plantes qui concourront au jury `key` : les inscrites, ou à défaut (inscription sans plante) celles de
+## l'atelier admises dans la catégorie ce jour-là.
+func contest_candidates(key: String, cat: Dictionary) -> Array:
+	var reg: Array = contest_registered(key)
+	if not reg.is_empty() or not (_contest_data()["engages"] as Dictionary).has(key):
+		return reg
+	return contest_eligible(cat).map(func(p: Dictionary) -> int: return int(p["id"]))
+
+
 ## Inscrire ou désinscrire une plante. Renvoie "" ou la raison du refus.
 func contest_toggle(key: String, id: int) -> String:
 	var e: Dictionary = contest_entry(key)
@@ -1937,6 +1972,7 @@ func contest_toggle(key: String, id: int) -> String:
 		return "%d plantes au plus par concours." % n
 	list.append(id)
 	ins[key] = list
+	(_contest_data()["engages"] as Dictionary)[key] = true
 	return ""
 
 
@@ -2106,7 +2142,7 @@ func _judge_day(g: int) -> void:
 				continue
 			var cat: Dictionary = resolve_cat(y, ed, cat0)
 			var res: Dictionary = {"jour": g, "mesures": {}, "choix": -1, "nouveau": true, "theme": String(cat.get("titre", "")) if cat.has("critere") else ""}
-			for id: Variant in contest_registered(key):
+			for id: Variant in contest_candidates(key, cat):
 				var sim: TreeSim = sims.get(int(id))
 				if sim == null:
 					continue
@@ -2173,7 +2209,7 @@ func present(key: String, id: int) -> String:
 	if j.is_empty() or int(j.get("choix", -3)) != -1:
 		return "Il n'y a pas de choix à faire pour ce jury."
 	if not (j["mesures"] as Dictionary).has(str(id)):
-		return "Cette plante n'était pas inscrite."
+		return "Cette plante ne concourait pas."
 	_score(key, id)
 	return ""
 
@@ -2192,6 +2228,7 @@ func _score(key: String, id: int) -> void:
 		return
 	var rew: Dictionary = (contest_cfg().get("recompenses", {}) as Dictionary).get("premier" if first else "second", {})
 	credits += int(rew.get("credits", 0))
+	var rank0: int = rank_index()
 	reputation += int(rew.get("reputation", 0))
 	var hero: String = String(cat.get("heros", "Line"))
 	if first:
@@ -2199,6 +2236,53 @@ func _score(key: String, id: int) -> void:
 	journal.append("%s : « %s », %s présente %s. Clairsève %d, Haute-Culture %d : %s. +%d crédits, +%d réputation." % [
 		date_text(int(j["jour"])), String(cat.get("titre", "")), hero, plant_name(id), roundi(float(notes[0])), roundi(float(notes[1])),
 		"première place" if first else "deuxième place", int(rew.get("credits", 0)), int(rew.get("reputation", 0))])
+	_note_rank(rank0)
+
+
+# ------------------------------------------------ rangs de jardinier --------------------------------------------
+# La réputation (demandes, concours) fait monter de rang (partie.json, `rangs` : seuil et nom).
+
+func ranks() -> Array:
+	return cfg.get("rangs", [{"seuil": 0, "titre": "Semis"}])
+
+
+## L'indice du rang atteint avec `rep` de réputation (la réputation de la partie par défaut).
+func rank_index(rep: int = -1) -> int:
+	var r: int = reputation if rep < 0 else rep
+	var k: int = 0
+	var list: Array = ranks()
+	for i: int in list.size():
+		if r >= int(list[i].get("seuil", 0)):
+			k = i
+	return k
+
+
+func rank_title(i: int = -1) -> String:
+	var list: Array = ranks()
+	return String(list[clampi(rank_index() if i < 0 else i, 0, list.size() - 1)].get("titre", ""))
+
+
+## Le rang suivant : {titre, seuil, reste} ; {} au dernier rang.
+func next_rank() -> Dictionary:
+	var list: Array = ranks()
+	var i: int = rank_index() + 1
+	if i >= list.size():
+		return {}
+	var s: int = int(list[i].get("seuil", 0))
+	return {"titre": String(list[i].get("titre", "")), "seuil": s, "reste": s - reputation}
+
+
+## Gagner de la réputation (une ligne de journal quand le rang monte).
+func gain_reputation(n: int) -> void:
+	var k0: int = rank_index()
+	reputation += n
+	_note_rank(k0)
+
+
+func _note_rank(k0: int) -> void:
+	var k: int = rank_index()
+	if k > k0:
+		journal.append("%s : nouveau rang de jardinier, %s (%d de réputation)." % [date_text(), rank_title(k), reputation])
 
 
 ## Le total d'une édition (année, édition) sur les catégories jugées : [Clairsève, Haute-Culture, jugées, total].

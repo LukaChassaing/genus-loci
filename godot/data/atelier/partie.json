@@ -132,7 +132,7 @@
 			"avant": 151,
 			"recompense": {
 				"credits": 10,
-				"reputation": 1
+				"reputation": 10
 			},
 			"lieux": [
 				"fleurs",
@@ -149,7 +149,7 @@
 			"avant": 129,
 			"recompense": {
 				"credits": 10,
-				"reputation": 1
+				"reputation": 10
 			},
 			"lieux": [
 				"verger"
@@ -165,7 +165,7 @@
 			"avant": 226,
 			"recompense": {
 				"credits": 15,
-				"reputation": 1
+				"reputation": 10
 			},
 			"lieux": [
 				"potager",
@@ -173,13 +173,13 @@
 			]
 		},
 		{"id": "marche_laitues", "ou": "marche", "heros": "Line", "texte": "Le primeur veut 12 laitues avant le 30 juin.",
-			"livrer": {"espece": "lactuca_sativa", "n": 12}, "avant": 180, "recompense": {"credits": 15, "reputation": 1}},
+			"livrer": {"espece": "lactuca_sativa", "n": 12}, "avant": 180, "recompense": {"credits": 15, "reputation": 10}},
 		{"id": "marche_courgettes", "ou": "marche", "heros": "Line", "texte": "La cantine de l'école veut 6 courgettes avant le 31 août.",
-			"livrer": {"espece": "cucurbita_pepo", "n": 6}, "avant": 242, "recompense": {"credits": 15, "reputation": 1}},
+			"livrer": {"espece": "cucurbita_pepo", "n": 6}, "avant": 242, "recompense": {"credits": 15, "reputation": 10}},
 		{"id": "marche_tomates", "ou": "marche", "heros": "Line", "texte": "Le primeur veut 20 tomates mûres avant le 30 septembre.",
-			"livrer": {"espece": "solanum_lycopersicum", "n": 20}, "avant": 272, "recompense": {"credits": 20, "reputation": 1}},
+			"livrer": {"espece": "solanum_lycopersicum", "n": 20}, "avant": 272, "recompense": {"credits": 20, "reputation": 10}},
 		{"id": "marche_panier", "ou": "marche", "heros": "Line", "texte": "La cantine de l'école veut un panier de trois légumes différents, 5 de chaque, sans date limite.",
-			"livrer": {"especes": 3, "n": 5}, "recompense": {"credits": 20, "reputation": 1}}
+			"livrer": {"especes": 3, "n": 5}, "recompense": {"credits": 20, "reputation": 10}}
 	],
 	"_note_marche": "Le Marché de Clairsève (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md §3.2). Récolter met les fruits mûrs dans la cagette ; au Marché, on les vend ou on les livre aux demandes des marchands (« demandes » avec « ou »: « marche » et « livrer » : une espèce et un nombre, ou « especes » différentes, « n » de chaque ; sans « avant », pas de date limite). « prix » : crédits par lot de « par » pièces, en pleine saison ; hors de la « pleine_saison » (jours de l'année, du premier au dernier inclus), le prix est multiplié par « bonus_hors_saison ». « pluriel » : le nom affiché. Prix, lots, fenêtres de pleine saison, demandes et récompenses sont des RÉGLAGES DE JEU, pas des faits (ni des prix réels, ni des saisons de récolte sourcées).",
 	"marche": {
@@ -412,10 +412,19 @@
 			{"id": "pommier", "nom": "Le pommier de l'ancien verger", "espece": "malus_domestica", "age": 80, "graine": 9105, "variete": "Pommier de l'ancien verger", "marques": {"couleur_fleurs": 1.8, "recolte": -1.1}}
 		]
 	},
+	"_note_rangs": "Le rang de jardinier : la réputation gagnée (demandes : +10 ; concours : +100 pour une première place, +30 pour une deuxième) fait passer d'un rang au suivant. Seuils et noms : RÉGLAGES DE JEU (retours de test du 2026-12-09 : un objectif à long terme, que les concours font avancer bien plus que les demandes).",
+	"rangs": [
+		{"seuil": 0, "titre": "Semis"},
+		{"seuil": 30, "titre": "Bouture"},
+		{"seuil": 100, "titre": "Greffon"},
+		{"seuil": 220, "titre": "Jeune arbre"},
+		{"seuil": 400, "titre": "Arbre de plein vent"},
+		{"seuil": 650, "titre": "Arbre remarquable"}
+	],
 	"_note_concours": "Les concours de la vallée joués avec les plantes de l'atelier (docs/jeu/recit.md §5, docs/jeu/seed_master.md §3.2 ter). Chaque édition revient chaque année ; chaque catégorie a son jour de jury (jour de l'année), les espèces admises, le héros qui s'en occupe et l'entrée de Haute-Culture (espèce, graines des plantes qu'elle cultive, comme Clairsève, dont elle présente la meilleure, âge en années ; pour un potager : jour de semis, arrosage, paillage). « ouvre » : l'édition n'existe qu'à partir d'un labo ; « planche » : le terrain peint derrière la fenêtre du jury ; « age_max » : âge maximal (en années) d'une plante inscrite. On inscrit jusqu'à « par_categorie » plantes à la Gare, jusqu'à la veille du jury ; le jour du jury, le jury mesure toutes les plantes inscrites et l'entrée de Haute-Culture, sous la météo de la partie ; on choisit ensuite la plante à présenter. Jours, âges, graines, entrées de Haute-Culture et récompenses sont des RÉGLAGES DE JEU, pas des faits. Les terrains (Prés, Sablerive, Montcimes) ne changent pas encore le climat : les plantes poussent à Clairsève.",
 	"concours": {
 		"par_categorie": 3,
-		"recompenses": {"premier": {"credits": 20, "reputation": 2}, "second": {"credits": 5, "reputation": 1}},
+		"recompenses": {"premier": {"credits": 20, "reputation": 100}, "second": {"credits": 5, "reputation": 30}},
 		"_note_cartes": "Les concours à cartes : à chaque édition, Ève Aluation tire une carte Famille (quelles plantes concourent) et une carte Critère (ce que le jury mesure), tirées d'après la météo de la partie, l'année et l'édition (le même tirage à chaque chargement). Une famille retire les critères qu'elle ne peut pas remplir (« exclut ») ; le lieu retire les cartes impossibles à sa date (« exclut ») et les paires impossibles (« paires_exclues ») d'après les floraisons et maturités mesurées dans le moteur (docs/jeu/seed_master.md). Mesures : ContestJury.judge. Dates, exclusions et entrées de Haute-Culture : réglages de jeu.",
 		"jour_taille_rivale": 40,
 		"cartes": {

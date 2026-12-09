@@ -41,7 +41,7 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = 20240611 + tile
 		var nl: int = clampi(roundi(leaves), 3, 14)
-		var twig_col: Color = Color(0.40, 0.36, 0.30)
+		var twig_col: Color = Color(0.36, 0.31, 0.25)
 		# Twigs: [base, tip, leaves, blade length, side bias]
 		var twigs: Array[Array] = []
 		if tile == 0:
@@ -55,7 +55,10 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		for tw: Array in twigs:
 			var p0: Vector2 = tw[0]
 			var p1: Vector2 = tw[1]
-			_stalk(data, n, p0, p0.lerp(p1, 0.5) + Vector2(0.015, 0.0), p1, 0.0045, twig_col)
+			# The shoot painted in the card: about 4-6 px wide in the 256 px tile, tapering to the tip, so that it
+			# survives mip-mapping and alpha testing as a continuous stem (at 2 px it broke into a dotted hairline,
+			# read in game as "secondary branches too thin to see"; play test 2026-12-09).
+			_stalk(data, n, p0, p0.lerp(p1, 0.5) + Vector2(0.015, 0.0), p1, 0.0115, twig_col, 0.006)
 			var axis: Vector2 = (p1 - p0).normalized()
 			var cnt: int = tw[2]
 			var bl: float = tw[3]
@@ -115,7 +118,7 @@ static func make_needle_cluster_texture(needle_len: float = 0.12, tufted: float 
 		for sh: Array in shoots:
 			var p0: Vector2 = sh[0]
 			var p1: Vector2 = sh[1]
-			_stalk(data, n, p0, p0.lerp(p1, 0.5), p1, 0.006, Color(0.45, 0.36, 0.26))
+			_stalk(data, n, p0, p0.lerp(p1, 0.5), p1, 0.010, Color(0.45, 0.36, 0.26), 0.006)
 			var axis: Vector2 = (p1 - p0).normalized()
 			var side_n: Vector2 = Vector2(-axis.y, axis.x)
 			var length: float = (p1 - p0).length()
@@ -512,12 +515,12 @@ static func _put(data: PackedByteArray, n: int, xi: int, yi: int, r: float, g: f
 
 
 ## A short stalk (quadratic curve) from `a` to `c` through control point `b`, UV units.
-static func _stalk(data: PackedByteArray, n: int, a: Vector2, b: Vector2, c: Vector2, half_w: float, col: Color) -> void:
+static func _stalk(data: PackedByteArray, n: int, a: Vector2, b: Vector2, c: Vector2, half_w: float, col: Color, half_w_tip: float = -1.0) -> void:
 	var steps: int = 60
 	for i: int in steps + 1:
 		var t: float = float(i) / float(steps)
 		var p: Vector2 = a.lerp(b, t).lerp(b.lerp(c, t), t)
-		var rpx: float = half_w * n
+		var rpx: float = (half_w if half_w_tip < 0.0 else lerpf(half_w, half_w_tip, t)) * n
 		for dy: int in range(-ceili(rpx) - 1, ceili(rpx) + 2):
 			for dx: int in range(-ceili(rpx) - 1, ceili(rpx) + 2):
 				var px: int = int(p.x * n) + dx

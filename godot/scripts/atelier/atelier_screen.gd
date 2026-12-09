@@ -90,6 +90,9 @@ var top_label: Label
 var time_labels: Dictionary = {}
 var credit_label: Label
 var rep_label: Label
+var rep_box: Control
+## Le rang affiché la dernière fois (-1 : pas encore affiché).
+var _rank_seen: int = -1
 var back_button: Button
 var modal: Control
 var modal_box: VBoxContainer
@@ -330,7 +333,8 @@ func _top_bar() -> Control:
 	h.add_child(cv[0])
 	var rv: Array = AtelierIcons.value("reputation", "", 17, UiStyle.ACCENT)
 	rep_label = rv[1]
-	(rv[0] as Control).tooltip_text = "Réputation"
+	rep_label.name = "Atelier_Rang"
+	rep_box = rv[0]
 	h.add_child(rv[0])
 	for c: Control in [cv[0], rv[0]]:
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -412,8 +416,31 @@ func _refresh() -> void:
 	for hero: String in time_labels.keys():
 		(time_labels[hero] as Label).text = "%d/%d" % [state.time_left(hero), state.budget(hero)]
 	credit_label.text = str(state.credits)
-	rep_label.text = str(state.reputation)
+	_refresh_rank()
 	_refresh_carnet()
+
+
+## La réputation et le rang de jardinier, en haut : « Greffon · 120 » ; au survol, le rang suivant et comment y
+## arriver. Un rang gagné se fête (petit motif, le chiffre qui pulse).
+func _refresh_rank() -> void:
+	var k: int = state.rank_index()
+	rep_label.text = "%s · %d" % [state.rank_title(k), state.reputation]
+	var nx: Dictionary = state.next_rank()
+	var tip: String = "Rang de jardinier : %s (%d de réputation)." % [state.rank_title(k), state.reputation]
+	if not nx.is_empty():
+		tip += "\nRang suivant : %s, à %d (encore %d)." % [String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]
+	else:
+		tip += "\nC'est le plus haut rang."
+	var rew: Dictionary = state.contest_cfg().get("recompenses", {})
+	tip += "\n\nLa réputation se gagne en accomplissant les demandes (+10) et surtout aux concours : +%d pour une première place, +%d pour une deuxième." % [int((rew.get("premier", {}) as Dictionary).get("reputation", 0)), int((rew.get("second", {}) as Dictionary).get("reputation", 0))]
+	rep_box.tooltip_text = tip
+	if _rank_seen >= 0 and k > _rank_seen:
+		Sfx.cue(self, "trait")
+		rep_label.pivot_offset = rep_label.size * 0.5
+		var tw: Tween = create_tween()
+		tw.tween_property(rep_label, "scale", Vector2(1.35, 1.35), 0.18)
+		tw.tween_property(rep_label, "scale", Vector2.ONE, 0.3)
+	_rank_seen = k
 
 
 # --------------------------------------------- planches ------------------------------------------
@@ -1364,7 +1391,7 @@ func _refresh_carnet() -> void:
 		return
 	var goals: Array = state.lab_goals() if not state.is_last_lab() else []
 	var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
-	var sig: String = "%d|%s|%s" % [state.labo, state.voie, ",".join(goals.map(func(g: Dictionary) -> String: return "%s:%s" % [g["fait"], g["compte"]]))]
+	var sig: String = "%d|%s|%s|%d|%s" % [state.labo, state.voie, ",".join(goals.map(func(g: Dictionary) -> String: return "%s:%s" % [g["fait"], g["compte"]])), state.reputation, ",".join(state.contests_signed().map(func(e: Dictionary) -> String: return String(e["cle"])))]
 	if sig == _carnet_sig:
 		return
 	_carnet_sig = sig
@@ -1375,6 +1402,12 @@ func _refresh_carnet() -> void:
 	carnet_button.text = ("%s · %d/%d" % [chap, n_done, goals.size()]) if not goals.is_empty() else chap
 	carnet_button.tooltip_text = "Carnet d'objectifs · %s · %s\n\n%s\n\nClic : déplier le carnet." % [chap, state.lab_name(), _carnet_tip()]
 	_fill_carnet()
+
+
+## Le carnet se redessine tout de suite (une inscription, un rang).
+func _refresh_carnet_now() -> void:
+	_carnet_sig = ""
+	_refresh_carnet()
 
 
 func _process(delta: float) -> void:
@@ -1405,6 +1438,7 @@ func _fill_carnet() -> void:
 	carnet_detail.add_child(v)
 	v.add_child(UiStyle.caps_label("Carnet d'objectifs · Chapitre %d" % (state.labo + 1), 12, UiStyle.TEXT_DIM))
 	v.add_child(UiStyle.serif_label(state.lab_name(), 20, UiStyle.TITLE))
+	_carnet_contests(v)
 	if state.is_last_lab():
 		v.add_child(_carnet_text(String(state.lab().get("apporte", ""))))
 		v.add_child(_carnet_text("Il n'y a plus de labo à ouvrir : tous les gestes sont permis.", true))
@@ -1424,6 +1458,36 @@ func _fill_carnet() -> void:
 		v.add_child(row)
 	v.add_child(HSeparator.new())
 	v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine. %s" % [_lower_first(state.lab_name(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
+
+
+## Dans le carnet : le rang de jardinier visé, puis les concours où Clairsève est inscrite (jury, plantes admises).
+func _carnet_contests(v: VBoxContainer) -> void:
+	var nx: Dictionary = state.next_rank()
+	var rk: Label = _carnet_text(("Rang de jardinier : %s. Prochain rang, %s, à %d de réputation (encore %d)." % [state.rank_title(), String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]) if not nx.is_empty() else ("Rang de jardinier : %s, le plus haut." % state.rank_title()))
+	rk.name = "Carnet_Rang"
+	v.add_child(rk)
+	var list: Array = state.contests_signed()
+	if list.is_empty():
+		v.add_child(HSeparator.new())
+		return
+	v.add_child(UiStyle.caps_label("Concours inscrits", 12, UiStyle.TEXT_DIM))
+	for i: int in list.size():
+		var e: Dictionary = list[i]
+		var key: String = String(e["cle"])
+		var n_el: int = state.contest_eligible(e["categorie"]).size()
+		var n_reg: int = state.contest_registered(key).size()
+		var who: String = ("%d plante%s inscrite%s" % [n_reg, "s" if n_reg > 1 else "", "s" if n_reg > 1 else ""]) if n_reg > 0 else (("%d plante%s admise%s à l'atelier" % [n_el, "s" if n_el > 1 else "", "s" if n_el > 1 else ""]) if n_el > 0 else "aucune plante admise pour l'instant")
+		var row: HBoxContainer = HBoxContainer.new()
+		row.name = "Carnet_Concours_%d" % i
+		row.add_theme_constant_override("separation", 8)
+		var mark: Label = UiStyle.serif_label("○" if n_reg + n_el == 0 else "◐", 18, UiStyle.TEXT_DIM if n_reg + n_el == 0 else UiStyle.ACCENT)
+		mark.custom_minimum_size = Vector2(20, 0)
+		row.add_child(mark)
+		var t: Label = _carnet_text("%s, %s : jury le %s, %s." % [_place_title_of(String(e["edition"]["id"])), String(e["categorie"].get("titre", "")), state.date_text(int(e["jour"])), who])
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(t)
+		v.add_child(row)
+	v.add_child(HSeparator.new())
 
 
 func _carnet_text(t: String, italic: bool = false) -> Label:
@@ -3377,10 +3441,23 @@ func _scene_arena() -> void:
 		var names: Array = reg.map(func(id: Variant) -> String: return state.plant_name(int(id)))
 		match String(e["etat"]):
 			"inscriptions":
-				var il: Label = UiStyle.serif_label(("Inscrites : " + ", ".join(names) + ".") if not names.is_empty() else "Aucune plante inscrite.", 14, ink)
+				var signed: bool = state.contest_signed(key)
+				var itxt: String = ("Plantes inscrites : " + ", ".join(names) + ".") if not names.is_empty() else ("Clairsève est inscrite, sans plante choisie : le jour du jury, toutes les plantes de l'atelier admises concourront." if signed else "Clairsève n'est pas inscrite.")
+				var il: Label = UiStyle.serif_label(itxt, 14, ink)
+				il.name = "Arene_Etat_" + String(e["edition"]["id"])
 				il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(il)
-				var b: Button = UiStyle.button("Inscrire des plantes", 15, HORIZONTAL_ALIGNMENT_CENTER)
+				var sb: Button = UiStyle.button("Se désinscrire" if signed else "S'inscrire au concours", 15, HORIZONTAL_ALIGNMENT_CENTER)
+				sb.name = "Arene_Engager_" + String(e["edition"]["id"])
+				sb.pressed.connect(func() -> void:
+					var err: String = state.contest_signup(key, not state.contest_signed(key))
+					if err == "":
+						Sfx.cue(self, "tampon")
+					state.save()
+					_place_scene()
+					_refresh_carnet_now())
+				v.add_child(sb)
+				var b: Button = UiStyle.button("Choisir les plantes", 15, HORIZONTAL_ALIGNMENT_CENTER)
 				b.name = "Arene_Inscrire_" + String(e["edition"]["id"])
 				b.icon = AtelierIcons.texture("reputation")
 				b.add_theme_constant_override("icon_max_width", 20)
@@ -3420,7 +3497,22 @@ func _show_register(key: String) -> void:
 	_text("%s Jury le %s. Coche jusqu'à %d plantes : le jour du jury, tu choisiras celle que tu présentes." % [state.contest_rules(e), state.date_text(int(e["jour"])), int(state.contest_cfg().get("par_categorie", 3))], 15, UiStyle.TEXT_DIM, true)
 	var el: Array = state.contest_eligible(cat)
 	if el.is_empty():
-		_text("Aucune plante de l'atelier ne peut concourir ici. Espèces admises : %s." % ", ".join((cat.get("especes", []) as Array).map(func(x: Variant) -> String: return ContestEdition.common_name(String(x)))), 15)
+		var esp: Array = cat.get("especes", [])
+		var which: String = ", ".join(esp.slice(0, 8).map(func(x: Variant) -> String: return ContestEdition.common_name(String(x)))) + (", …" if esp.size() > 8 else "")
+		_text("Aucune plante de l'atelier ne peut encore concourir ici (espèces admises : %s). Tu peux quand même inscrire Clairsève : sème ou plante d'ici le jury, les plantes admises ce jour-là concourront." % which, 15)
+		if not state.contest_signed(key):
+			var sb: Button = UiStyle.button("Inscrire Clairsève sans plante", 15, HORIZONTAL_ALIGNMENT_CENTER)
+			sb.name = "Arene_Engager_Fenetre"
+			sb.pressed.connect(func() -> void:
+				state.contest_signup(key, true)
+				Sfx.cue(self, "tampon")
+				state.save()
+				_show_register(key)
+				_place_scene()
+				_refresh_carnet_now())
+			modal_box.add_child(sb)
+		else:
+			_text("Clairsève est inscrite : ce concours est dans le carnet d'objectifs.", 15, UiStyle.ACCENT, true)
 	var reg: Array = state.contest_registered(key)
 	for p: Dictionary in el:
 		var id: int = int(p["id"])

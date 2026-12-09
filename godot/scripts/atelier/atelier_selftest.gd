@@ -767,7 +767,7 @@ static func _market(check: Callable) -> void:
 	var cr3: int = m.credits
 	var rep3: int = m.reputation
 	var dv: String = m.deliver("marche_tomates")
-	check.call("marché: 20 tomates livrées, la demande est accomplie et récompensée", dv == "" and m.done.has("marche_tomates") and int(m.cagette[tom]) == 5 and m.credits == cr3 + 20 and m.reputation == rep3 + 1 and (m.genes["jalons"] as Dictionary).has("demande:marche_tomates"), dv)
+	check.call("marché: 20 tomates livrées, la demande est accomplie et récompensée", dv == "" and m.done.has("marche_tomates") and int(m.cagette[tom]) == 5 and m.credits == cr3 + 20 and m.reputation == rep3 + 10 and (m.genes["jalons"] as Dictionary).has("demande:marche_tomates"), dv)
 	check.call("marché: une demande ne se livre qu'une fois", m.deliver("marche_tomates") != "")
 	m.cagette = {tom: 5, lettuce: 5, "cucurbita_pepo": 4}
 	check.call("marché: le panier veut trois légumes différents, 5 de chaque", m.deliver("marche_panier") != "")
@@ -872,10 +872,13 @@ static func _contests(check: Callable) -> void:
 			bv = float(j["mesures"][pid]["raw"])
 			best = pid
 	check.call("concours: une plante non inscrite ne se présente pas", t.present(vk, 99999) != "")
+	var rep_before: int = t.reputation
 	check.call("concours: présenter la meilleure plante", t.present(vk, int(best)) == "" and (t.jury_result(vk)["notes"] as Array).size() == 2 and not vk in t.juries_waiting())
 	check.call("concours: on ne présente qu'une fois", t.present(vk, int(best)) != "")
-	check.call("concours: le journal dit la note et la place", String(t.journal[-1]).contains("Haute-Culture") and String(t.journal[-1]).contains("place"))
+	# (Une ligne « nouveau rang » peut suivre celle du jury.)
+	check.call("concours: le journal dit la note et la place", t.journal.slice(-2).any(func(l: String) -> bool: return l.contains("Haute-Culture") and l.contains("place")))
 	var rang: int = int(t.jury_result(vk)["rang"])
+	check.call("concours: +100 de réputation pour une première place, +30 pour une deuxième", t.reputation - rep_before == (100 if rang == 1 else 30), "%d -> %d, rang %d" % [rep_before, t.reputation, rang])
 	check.call("concours: première place, médaille dans l'arbre des gènes ; deuxième, pas de médaille", (rang == 1) == (t.genes["jalons"] as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with("medaille")))
 	var tot: Array = t.edition_total(int(ete["annee"]), ete["edition"])
 	check.call("concours: le total de l'édition", int(tot[2]) == 1 and int(tot[3]) == 1)
@@ -898,6 +901,36 @@ static func _contests(check: Callable) -> void:
 	var jt: Dictionary = t.jury_result(String(au["cle"]))
 	check.call("concours: sans plante inscrite, pas de choix, Haute-Culture l'emporte", int(jt.get("choix", 0)) == -2 and float(jt["notes"][0]) == 0.0 and not String(au["cle"]) in t.juries_waiting())
 	check.call("concours: à Sablerive, le jury a mesuré l'entrée de Haute-Culture", String(jt["rival"]["resume"]) != "", String(jt["rival"]["resume"]))
+	# S'inscrire sans plante (Montcimes) : le concours entre au carnet ; le jour du jury, les plantes admises concourent.
+	var hv: Dictionary = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "hiver")[0]
+	var hk: String = String(hv["cle"])
+	check.call("concours: pas inscrite au départ", not t.contest_signed(hk) and not t.contests_signed().any(func(e: Dictionary) -> bool: return String(e["cle"]) == hk))
+	check.call("concours: s'inscrire sans plante", t.contest_signup(hk) == "" and t.contest_signed(hk) and t.contest_registered(hk).is_empty() and t.contests_signed().any(func(e: Dictionary) -> bool: return String(e["cle"]) == hk))
+	var t3: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	check.call("concours: l'inscription sans plante est gardée à la sauvegarde", t3.contest_signed(hk))
+	var hesp: Array = (hv["categorie"] as Dictionary).get("especes", [])
+	var hsp: String = String(hesp[0]) if not hesp.is_empty() else String(t.live_plants()[0]["espece"])
+	var newcomer: Dictionary = t._add_plant("verger", hsp, 77, 2, -1, t.draw_values(hsp, "", 77))
+	var amax: float = float((hv["categorie"] as Dictionary).get("age_max", 9999))
+	guard = 0
+	while t.day <= int(hv["jour"]) and guard < 60:
+		t.used.clear()
+		t.end_week()
+		guard += 1
+	var jh: Dictionary = t.jury_result(hk)
+	var admitted: bool = t.plant_age_years(t.plant(int(newcomer["id"]))) <= amax
+	check.call("concours: inscrite sans plante, le jury mesure les plantes admises ce jour-là", (not admitted) or (jh.get("mesures", {}) as Dictionary).has(str(int(newcomer["id"]))), "%s ; %s" % [hk, str((jh.get("mesures", {}) as Dictionary).keys())])
+	# Les rangs de jardinier : seuils croissants, la réputation fait monter, le journal le dit.
+	var rk: AtelierState = AtelierState.new_game(5)
+	var rl: Array = rk.ranks()
+	var inc: bool = rl.size() >= 5
+	for i: int in range(1, rl.size()):
+		inc = inc and int(rl[i]["seuil"]) > int(rl[i - 1]["seuil"])
+	check.call("rangs: au moins cinq rangs, seuils croissants, on commence au premier", inc and rk.rank_index() == 0 and rk.rank_title() == String(rl[0]["titre"]))
+	var nj: int = rk.journal.size()
+	rk.gain_reputation(int(rl[1]["seuil"]))
+	check.call("rangs: la réputation fait monter de rang, et le journal le dit", rk.rank_index() == 1 and rk.journal.size() == nj + 1 and String(rk.journal[-1]).contains(String(rl[1]["titre"])))
+	check.call("rangs: le rang suivant et ce qu'il reste", int(rk.next_rank().get("reste", -1)) == int(rl[2]["seuil"]) - rk.reputation)
 	# La symétrie : une mesure du moteur, et l'équilibrage de Carl.
 	var cher: TreeSim = TreeSim.new()
 	cher.set_species(cher.find_species("prunus_avium"))
