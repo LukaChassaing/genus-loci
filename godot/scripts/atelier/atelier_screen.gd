@@ -117,6 +117,8 @@ var lab_b: int = -1
 var lab_tex: Dictionary = {}
 ## Onglet de la paillasse ("etudier", "croiser", "modifier", "varietes") ; axe et sens de la modification.
 var lab_tab: String = "etudier"
+## Onglet Modifier : le sachet de la grainothèque choisi (clé "<espece>@<id>").
+var lab_seed: String = ""
 var lab_axis: String = ""
 var lab_sign: float = 1.0
 ## Planche d'où l'on vient (retour après le bilan) et dernier bilan.
@@ -432,7 +434,7 @@ const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "ca
 const ARENA_MUSIC: Dictionary = {"ete": "arene_pres", "automne": "arene_sablerive", "hiver": "arene_montcimes"}
 ## Le son de chaque geste sur une plante.
 const ACT_SFX: Dictionary = {"arroser": "arroser", "pailler": "pailler", "recolter": "recolter", "tailler": "tailler",
-	"equilibrer": "tailler", "arracher": "arracher"}
+	"equilibrer": "tailler", "arracher": "arracher", "garder_graines": "recolter"}
 
 
 ## L'ambiance d'une planche : celle de l'arène ouverte, celle du labo atteint (une par labo et par voie), ou celle du lieu.
@@ -606,7 +608,7 @@ func _zone_for(sp: String) -> String:
 func _fill_stock_side() -> void:
 	var t: Label = UiStyle.serif_label("La grainothèque", 26, UiStyle.TITLE)
 	side_box.add_child(t)
-	_side_text("Clique les bocaux pour les graines, les pots pour les plants de pépinière. Récolter un fruit mûr rend des graines de la même plante.", 14, UiStyle.TEXT_DIM, true)
+	_side_text("Clique les bocaux pour les graines, les pots pour les plants de pépinière. Récolter une planche rend une poignée de graines de l'espèce ; « Garder des graines » sur une plante qui a fleuri donne des sachets à son nom, que le labo peut modifier.", 14, UiStyle.TEXT_DIM, true)
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	for g: Array in [["graines", "Graines", "semer"], ["plants", "Plants", "planter"]]:
@@ -649,8 +651,9 @@ func _fill_stock_side() -> void:
 	card.add_child(UiStyle.serif_label(state.seed_name(stock_pick), 22, UiStyle.ACCENT))
 	if not state.variety(stock_pick).is_empty():
 		var vv: Dictionary = state.variety(stock_pick)
-		var how: String = "variété ancienne : " if String(vv.get("origine", "")) == "ancienne" else "obtenue au labo : "
-		card.add_child(AtelierIcons.value("vigueur", how + state.variety_origin(vv), 14, UiStyle.TEXT_DIM)[0])
+		var how: String = {"ancienne": "variété ancienne : ", "graines": ""}.get(String(vv.get("origine", "")), "obtenue au labo : ")
+		var origin_t: String = how + state.variety_origin(vv)
+		card.add_child(AtelierIcons.value("vigueur", origin_t.substr(0, 1).to_upper() + origin_t.substr(1), 14, UiStyle.TEXT_DIM)[0])
 	card.add_child(UiStyle.serif_label(state.category(stock_pick), 14, UiStyle.TEXT_DIM, 400, true))
 	var age: int = state.nursery_age(stock_pick)
 	card.add_child(AtelierIcons.value("planter", "se sème le jour même" if age == 0 else "plant de %d an%s" % [age, "s" if age > 1 else ""], 15)[0])
@@ -924,7 +927,7 @@ func _scene_week() -> void:
 
 ## Ce que fait chaque onglet du labo (info-bulle) ; « Modifier » est l'éditeur de génome.
 const LAB_TAB_TIPS: Dictionary = {"etudier": "Lire les caractères d'une plante (ce qu'elle transmettra).", "croiser": "Croiser deux plantes de la même espèce qui ont fleuri.",
-	"modifier": "L'éditeur de génome : changer un caractère ouvert dans l'arbre des gènes.", "varietes": "Les variétés obtenues, prêtes à semer."}
+	"modifier": "L'éditeur de génome : prendre un sachet de graines et changer un caractère ouvert dans l'arbre des gènes. Les plantes ne changent pas.", "varietes": "Les variétés obtenues, prêtes à semer."}
 const LAB_TABS: Array = [["etudier", "Étudier", "vigueur"], ["croiser", "Croiser", "fleur"], ["modifier", "Modifier", "temperature"], ["varietes", "Variétés", "semer"]]
 
 ## Une barre de valeur génétique : la moyenne de l'espèce au milieu, la valeur en point plein ; pour un croisement,
@@ -1026,6 +1029,9 @@ func _fill_lab_side() -> void:
 	(side_box.get_child(side_box.get_child_count() - 1) as Control).tooltip_text = "Choisis une plante, puis un geste sur la paillasse."
 	(side_box.get_child(side_box.get_child_count() - 1) as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 	side_box.add_child(UiStyle.rule())
+	if lab_tab == "modifier" and state.lab_has("modifier"):
+		_fill_lab_seeds()
+		return
 	var lp: Array = state.live_plants()
 	if lp.is_empty():
 		_side_text("Aucune plante dans l'atelier.")
@@ -1061,6 +1067,51 @@ func _fill_lab_side() -> void:
 	side_box.add_child(gb)
 
 
+## L'onglet Modifier : à droite, les sachets de la grainothèque que le labo peut modifier (graines gardées sur une
+## plante, variétés obtenues), au lieu des plantes.
+func _fill_lab_seeds() -> void:
+	(side_box.get_child(0) as Control).tooltip_text = "Choisis un sachet de graines, puis le caractère à changer."
+	var seeds: Array = state.lab_seeds()
+	if seeds.is_empty():
+		_side_text("Aucun sachet à modifier. Garde des graines d'une plante qui a fleuri (dans sa zone, ou dans l'onglet Étudier), ou obtiens une variété en croisant deux plantes.", 14, UiStyle.TEXT_DIM, true)
+	for key: String in seeds:
+		var v: Dictionary = state.variety(key)
+		var n: int = int(state.stock.get(key, 0))
+		var tag: String = "" if state.seed_known(key) else " · à étudier"
+		var b: Button = UiStyle.button("%s · %d%s" % [String(v["nom"]), n, tag], 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Labo_Sachet_" + key.replace("@", "_v")  # « @ » est interdit dans un nom de nœud
+		b.icon = AtelierIcons.texture("semer")
+		b.add_theme_constant_override("icon_max_width", 20)
+		b.tooltip_text = state.variety_origin(v)
+		b.toggle_mode = true
+		b.button_pressed = key == lab_seed
+		b.pressed.connect(func() -> void:
+			lab_seed = key
+			_after_lab(""))
+		side_box.add_child(b)
+	side_box.add_child(UiStyle.rule())
+	var back: Button = UiStyle.button("Revenir aux plantes", 15, HORIZONTAL_ALIGNMENT_LEFT)
+	back.name = "Labo_VersPlantes"
+	back.icon = AtelierIcons.texture("planter")
+	back.add_theme_constant_override("icon_max_width", 20)
+	back.pressed.connect(func() -> void:
+		lab_tab = "etudier"
+		_after_lab(""))
+	side_box.add_child(back)
+
+
+## Le sachet que montre l'onglet Modifier : celui choisi s'il est encore là, sinon celui de la plante choisie, sinon
+## le premier.
+func _current_lab_seed() -> String:
+	var seeds: Array = state.lab_seeds()
+	if lab_seed in seeds:
+		return lab_seed
+	var own: Dictionary = state.seed_variety_of(lab_pick)
+	if not own.is_empty() and AtelierState.variety_key(own) in seeds:
+		return AtelierState.variety_key(own)
+	return String(seeds[0]) if not seeds.is_empty() else ""
+
+
 func _after_lab(err: String) -> void:
 	state.save()
 	_refresh()
@@ -1076,8 +1127,11 @@ func _render_lab() -> void:
 	_place_scene()
 	var want: Dictionary = {}
 	match lab_tab:
-		"etudier", "modifier":
+		"etudier":
 			want["pick"] = lab_pick
+		"modifier":
+			# Le sachet n'est pas une plante : on dessine sa mère, s'il a été gardé sur une plante de l'atelier.
+			want["pick"] = int(state.variety(_current_lab_seed()).get("mere", -1))
 		"croiser":
 			want["lab_a"] = lab_a
 			want["lab_b"] = lab_b
@@ -1537,7 +1591,10 @@ func _lab_study(v: VBoxContainer) -> void:
 			lab_tab = "croiser"
 			_after_lab("")))
 		if state.lab_has("modifier"):
-			h.add_child(_lab_button("Modifier…", "temperature", "Labo_VersModifier", false, "Modifier le génome de cette plante", func() -> void:
+			var own: Dictionary = state.seed_variety_of(lab_pick)
+			h.add_child(_lab_button("Modifier ses graines…", "temperature", "Labo_VersModifier", false, "Le labo modifie un sachet de graines de cette plante, pas la plante elle-même", func() -> void:
+				if not own.is_empty():
+					lab_seed = AtelierState.variety_key(own)
 				lab_tab = "modifier"
 				_after_lab("")))
 		right.add_child(h)
@@ -1545,6 +1602,17 @@ func _lab_study(v: VBoxContainer) -> void:
 		right.add_child(_lab_label("Pas encore étudiée : on ne voit que la plante elle-même.", 14, UiStyle.TEXT_DIM, true))
 		right.add_child(_lab_button("Étudier · %d" % state.cost("etudier"), "vigueur", "Labo_Etudier", state.time_left(hero) < state.cost("etudier"),
 			"Coûte %d unité du temps de %s" % [state.cost("etudier"), hero], func() -> void: _after_lab(state.study(lab_pick))))
+	# Garder des graines : un sachet à son nom dans la grainothèque, que l'onglet Modifier peut changer.
+	var why_g: String = state.keep_seeds_problem(lab_pick)
+	var keep: Button = _lab_button("Garder des graines · %d" % state.cost("garder_graines"), "semer", "Labo_GarderGraines", why_g != "",
+		why_g if why_g != "" else "Coûte %d unité du temps de %s ; donne %d sachets « Graines de %s ». Le pollen vient d'une plante quelconque du voisinage : les plants ressembleront à moitié à celle-ci." % [state.cost("garder_graines"), hero, int(state.cfg.get("graines_gardees", 2)), state.plant_name(lab_pick)], func() -> void:
+			var err: String = state.keep_seeds(lab_pick)
+			if err == "":
+				Sfx.cue(self, "recolter")
+				lab_seed = AtelierState.variety_key(state.seed_variety_of(lab_pick))
+			_after_lab(err))
+	keep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	right.add_child(keep)
 
 
 func _lab_cross(v: VBoxContainer) -> void:
@@ -1623,12 +1691,25 @@ const RAMEAU_ICONS: Dictionary = {"Fleurs": "fleur", "Fruits": "fruit", "Feuille
 
 
 ## L'onglet Modifier, visuel (§6.14) : on choisit un trait ouvert (une carte par trait, avec son icône), on voit
-## « aujourd'hui → la variété visée » dessiné d'après le moteur, on choisit le sens avec les mots du trait.
+## « ce sachet → la variété visée » dessiné d'après le moteur, on choisit le sens avec les mots du trait. Le labo modifie
+## un sachet de graines (choisi à droite), jamais une plante.
 func _lab_edit(v: VBoxContainer) -> void:
-	var p: Dictionary = state.plant(lab_pick)
-	if p.is_empty():
-		v.add_child(_lab_label("Choisis une plante dans la liste. Modifier le génome copie une variante de gène trouvée sur une autre plante. On obtient une nouvelle variété, en graines ; la plante elle-même ne change pas.", 16, UiStyle.TEXT_DIM, true))
+	var key: String = _current_lab_seed()
+	lab_seed = key
+	var sv: Dictionary = state.variety(key)
+	if sv.is_empty():
+		v.add_child(_lab_label("Le labo modifie des graines, pas une plante. Garde des graines d'une plante qui a fleuri (bouton « Garder des graines », dans sa zone ou dans l'onglet Étudier) : son sachet apparaît à droite. On le modifie, et on obtient une nouvelle variété, en sachets.", 16, UiStyle.TEXT_DIM, true))
+		var why_g: String = state.keep_seeds_problem(lab_pick) if lab_pick >= 0 else "Choisis d'abord une plante dans l'onglet Étudier."
+		if lab_pick >= 0 and not state.plant(lab_pick).is_empty():
+			v.add_child(_lab_button("Garder des graines de %s · %d" % [state.plant_name(lab_pick), state.cost("garder_graines")], "semer", "Labo_GarderGraines", why_g != "", why_g, func() -> void:
+				var err: String = state.keep_seeds(lab_pick)
+				if err == "":
+					Sfx.cue(self, "recolter")
+					lab_seed = AtelierState.variety_key(state.seed_variety_of(lab_pick))
+				_after_lab(err)))
 		return
+	var mother: int = int(sv.get("mere", -1))
+	var p: Dictionary = {"espece": String(sv["espece"]), "lieu": String(state.plant(mother).get("lieu", ""))}
 	var espece: String = String(p["espece"])
 	var axes: Array = state.heredity_axes(espece).filter(func(a: Dictionary) -> bool: return state.is_open(String(a["id"])))
 	if lab_axis == "" or not lab_axis in axes.map(func(a: Dictionary) -> String: return String(a["id"])):
@@ -1637,17 +1718,21 @@ func _lab_edit(v: VBoxContainer) -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 16)
 	v.add_child(row)
-	var left: Control = _lab_vignette("pick", lab_pick, 160)
+	var left: Control = _lab_vignette("pick", mother, 160)
 	left.size_flags_stretch_ratio = 0.42
 	row.add_child(left)
 	var right: VBoxContainer = VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 5)
 	row.add_child(right)
-	right.add_child(UiStyle.serif_label(state.plant_name(lab_pick), 22, UiStyle.ACCENT))
-	if not state.is_studied(lab_pick):
-		right.add_child(_lab_label("On ne modifie que ce qu'on connaît : étudie d'abord la plante.", 15, UiStyle.TEXT_DIM, true))
-		right.add_child(_lab_button("Étudier · %d" % state.cost("etudier"), "vigueur", "Labo_Etudier", false, "", func() -> void: _after_lab(state.study(lab_pick))))
+	var title: Label = UiStyle.serif_label(String(sv["nom"]), 22, UiStyle.ACCENT)
+	title.name = "Labo_SachetNom"
+	title.tooltip_text = "%s. %d sachet%s dans la grainothèque ; modifier en prend un." % [state.variety_origin(sv).substr(0, 1).to_upper() + state.variety_origin(sv).substr(1), int(state.stock.get(key, 0)), "s" if int(state.stock.get(key, 0)) > 1 else ""]
+	title.mouse_filter = Control.MOUSE_FILTER_PASS
+	right.add_child(title)
+	if not state.seed_known(key):
+		right.add_child(_lab_label("On ne modifie que des graines qu'on connaît : étudie d'abord %s, la plante sur laquelle ces graines ont été gardées." % state.plant_name(mother), 15, UiStyle.TEXT_DIM, true))
+		right.add_child(_lab_button("Étudier %s · %d" % [state.plant_name(mother), state.cost("etudier")], "vigueur", "Labo_Etudier", false, "", func() -> void: _after_lab(state.study(mother))))
 		return
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 3
@@ -1688,12 +1773,12 @@ func _lab_edit(v: VBoxContainer) -> void:
 			_after_lab(""))
 		sg_row.add_child(b)
 	right.add_child(sg_row)
-	var now: Dictionary = state.values_of(lab_pick)
-	var after: Dictionary = state.edit_preview(lab_pick, lab_axis, lab_sign)
+	var now: Dictionary = state.seed_values(key)
+	var after: Dictionary = state.edit_seed_preview(key, lab_axis, lab_sign)
 	var pb: Dictionary = state.trait_preview(espece, now)
 	var pa: Dictionary = state.trait_preview(espece, after)
 	var labels: HBoxContainer = HBoxContainer.new()
-	for t: String in ["Aujourd'hui", "La variété visée"]:
+	for t: String in ["Ce sachet", "La variété visée"]:
 		var l: Label = UiStyle.caps_label(t, 11, UiStyle.TEXT_DIM)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1731,7 +1816,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	one.add_child(dl)
 	right.add_child(one)
 	var price: int = int(state.cfg.get("prix_modification", 10))
-	var why: String = state.edit_problem(lab_pick)
+	var why: String = state.edit_seed_problem(key)
 	if why == "" and is_equal_approx(t, cur):
 		why = "Déjà au plus loin dans ce sens."
 	if why != "":
@@ -1739,7 +1824,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	var cost_row: HBoxContainer = HBoxContainer.new()
 	cost_row.add_theme_constant_override("separation", 14)
 	var tbox: Control = AtelierIcons.value("temps", "%d" % state.cost("modifier"), 15)[0]
-	tbox.tooltip_text = "Temps de %s cette semaine" % state.place_hero(String(p["lieu"]))
+	tbox.tooltip_text = "Temps de %s cette semaine" % state.seed_hero(key)
 	tbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	cost_row.add_child(tbox)
 	var cbox: Control = AtelierIcons.value("credits", "%d" % price, 15)[0]
@@ -1754,8 +1839,8 @@ func _lab_edit(v: VBoxContainer) -> void:
 	lbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	cost_row.add_child(lbox)
 	cost_row.add_child(_lab_button("Modifier le génome", "temperature", "Labo_Modifier", why != "",
-		("Coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Coûte %d unités de temps et %d crédits ; donne %d sachets" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]), func() -> void:
-			var err: String = state.edit(lab_pick, lab_axis, lab_sign)
+		("Prend un sachet, coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Prend un sachet, coûte %d unités de temps et %d crédits ; donne %d sachets de la variété nouvelle" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]), func() -> void:
+			var err: String = state.edit_seed(key, lab_axis, lab_sign)
 			if err == "":
 				Sfx.cue(self, "trait")
 				lab_tab = "varietes"
@@ -1776,7 +1861,7 @@ static func _trait_words(ax: Dictionary, v: float) -> String:
 
 func _lab_varieties(v: VBoxContainer) -> void:
 	if state.varietes.is_empty():
-		v.add_child(_lab_label("Aucune variété pour l'instant. Croise deux plantes ou modifie un génome : la variété arrive en sachets dans la grainothèque.", 16, UiStyle.TEXT_DIM, true))
+		v.add_child(_lab_label("Aucune variété pour l'instant. Croise deux plantes, ou garde des graines d'une plante et modifie le sachet : la variété arrive en sachets dans la grainothèque.", 16, UiStyle.TEXT_DIM, true))
 		return
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1966,11 +2051,16 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 		var act: String = String(a[0])
 		var b: Button = UiStyle.button("%s · %d" % [a[1], state.cost(act)], 15, HORIZONTAL_ALIGNMENT_LEFT)
 		b.name = "Action_%d_%s" % [id, act]
-		b.icon = AtelierIcons.texture(act)
+		b.icon = AtelierIcons.texture("semer" if act == "garder_graines" else act)
 		b.add_theme_constant_override("icon_max_width", 22)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = state.time_left(hero) < state.cost(act)
 		b.tooltip_text = "Coûte %d unité%s du temps de %s" % [state.cost(act), "s" if state.cost(act) > 1 else "", hero]
+		if act == "garder_graines":
+			# Un sachet au nom de cette plante dans la grainothèque ; le labo pourra le modifier.
+			var why_g: String = state.keep_seeds_problem(id)
+			b.disabled = why_g != ""
+			b.tooltip_text = why_g if why_g != "" else "%s ; donne %d sachets « Graines de %s » dans la grainothèque. Le pollen vient d'une plante quelconque du voisinage : les plants ressembleront à moitié à celle-ci. Le labo pourra modifier ces graines." % [b.tooltip_text, int(state.cfg.get("graines_gardees", 2)), state.plant_name(id)]
 		b.pressed.connect(func() -> void:
 			var before: int = int(state.cagette.get(String(p["espece"]), 0))
 			var err_act: String = state.act(id, act)
@@ -2815,14 +2905,20 @@ func _shot(path: String) -> void:
 					lab_axis = OS.get_environment("DENDRO_ATELIER_AXE")
 					if not state.is_open(lab_axis):
 						(state.genes["ouverts"] as Array).append(lab_axis)
-				# DENDRO_ATELIER_Z=<trait>=<valeur> : la valeur génétique de la plante choisie (capture de la jauge).
+				if lab_tab in ["modifier", "varietes"]:
+					# Des graines gardées sur le parent A (même hors floraison, pour la capture) : le sachet à modifier.
+					var sv: Dictionary = state._seed_variety_for(lab_a)
+					lab_seed = AtelierState.variety_key(sv)
+					state.stock[lab_seed] = maxi(int(state.stock.get(lab_seed, 0)), int(state.cfg.get("graines_gardees", 2)))
+				# DENDRO_ATELIER_Z=<trait>=<valeur> : la valeur génétique du sachet choisi, ou de la plante (capture de la jauge).
 				var zset: PackedStringArray = OS.get_environment("DENDRO_ATELIER_Z").split("=")
 				if zset.size() == 2:
-					(state.plant(lab_pick)["z"] as Dictionary)[zset[0]] = float(zset[1])
+					var zt: Dictionary = state.variety(lab_seed).get("z", state.plant(lab_pick)["z"])
+					zt[zset[0]] = float(zset[1])
 				if lab_tab == "varietes":
 					state.cross(lab_a, lab_b)
 					state.used.clear()
-					state.edit(lab_a, "precocite", 1.0)
+					state.edit_seed(lab_seed, "precocite", 1.0)
 				_fill_side()
 				_render_lab()
 		if panel == "parc":

@@ -15,6 +15,8 @@ const SAVE_PATH: String = "user://atelier.json"
 const DAYS_PER_YEAR: int = 365
 ## Graine de base des météos possibles du simulateur (distinctes de la vraie).
 const FORECAST_SEED_BASE: int = 700000
+## Décalage de la graine du père tiré pour une graine gardée (pollinisation libre), distinct de celle de la plante.
+const FATHER_SALT: int = 1000003
 
 var cfg: Dictionary = {}
 ## Graine de la météo de la partie.
@@ -39,7 +41,11 @@ var journal: Array = []
 ## Fichier de sauvegarde (l'auto-test en utilise un autre).
 var save_path: String = SAVE_PATH
 ## Variétés obtenues au laboratoire : [{id, espece, nom, z (moyenne des parents), parents: [id, id], j}]. Leurs
-## sachets sont dans `stock` sous la clé "<espece>@<id>".
+## sachets sont dans `stock` sous la clé "<espece>@<id>". Origines : « croisement » ; « edition » (un sachet modifié :
+## `source` = sa clé ; les parties d'avant le geste « Garder des graines » ont des éditions faites sur une plante,
+## `parents` = [plante], relues telles quelles) ; « ancienne » (Parc des Vieux Arbres) ; « graines » (graines gardées
+## sur une plante : `mere` = son id, `annee` = la dernière année gardée). Une variété née au labo porte `z_parent` :
+## les valeurs du sachet de départ, ou la moyenne des parents d'un croisement.
 var varietes: Array = []
 ## Plantes étudiées au laboratoire : id de plante (texte) -> jour de l'étude.
 var etudes: Dictionary = {}
@@ -194,12 +200,17 @@ func population(espece: String) -> int:
 
 
 ## Valeurs génétiques d'une nouvelle plante (moyenne de sa population) : tirées dans la population de l'espèce
-## pour une graine de la grainothèque, autour de la moyenne des parents pour une variété du labo.
+## pour une graine de la grainothèque, autour de la moyenne des parents pour une variété du labo. Une graine gardée
+## sur une plante (pollinisation libre) a pour mère cette plante et pour père une plante tirée dans la population de
+## l'espèce, un père neuf à chaque semis : en moyenne la moitié des valeurs de la mère (demi-frères, docs/sources.md).
 func draw_values(espece: String, key: String, graine: int) -> Dictionary:
 	var n: int = population(espece)
 	var v: Dictionary = variety(key)
 	if v.is_empty():
 		return _probe.heredity_sample(graine, n)
+	if String(v.get("origine", "")) == "graines":
+		var pere: Dictionary = _probe.heredity_sample(graine + FATHER_SALT, n)
+		return _probe.heredity_cross(seed_mother_values(v), pere, graine, n)
 	return _probe.heredity_cross(v["z"], v["z"], graine, n)
 
 
@@ -375,8 +386,8 @@ func rebuild() -> void:
 ## Ce qu'on peut faire sur une plante : [[action, libellé]].
 func actions_for(p: Dictionary) -> Array:
 	if bool(p["lit"]):
-		return [["arroser", "Arroser"], ["pailler", "Pailler"], ["recolter", "Récolter"], ["arracher", "Arracher"]]
-	return [["tailler", "Tailler"], ["equilibrer", "Équilibrer"], ["arracher", "Arracher"]]
+		return [["arroser", "Arroser"], ["pailler", "Pailler"], ["recolter", "Récolter"], ["garder_graines", "Garder des graines"], ["arracher", "Arracher"]]
+	return [["tailler", "Tailler"], ["equilibrer", "Équilibrer"], ["garder_graines", "Garder des graines"], ["arracher", "Arracher"]]
 
 
 ## Sème ou plante une espèce de la grainothèque dans un lieu. Renvoie "" ou la raison du refus.
@@ -406,6 +417,8 @@ func act(id: int, action: String) -> String:
 	var p: Dictionary = plant(id)
 	if p.is_empty() or bool(p.get("retiree", false)):
 		return "Plante introuvable."
+	if action == "garder_graines":
+		return keep_seeds(id)  # rien ne change sur la plante : rien à rejouer dans son journal
 	var hero: String = place_hero(String(p["lieu"]))
 	if time_left(hero) < cost(action):
 		return "%s n'a plus le temps cette semaine." % hero
@@ -487,7 +500,8 @@ func end_week() -> Dictionary:
 			lines.append(l)
 	var reqs: Array = _check_requests()
 	for p: Dictionary in live_plants():
-		if String(p.get("variete", "")) != "" and has_flowered(int(p["id"])):
+		var pv: Dictionary = variety(String(p.get("variete", "")))
+		if not pv.is_empty() and String(pv.get("origine", "")) != "graines" and has_flowered(int(p["id"])):
 			_award("variete_en_fleur", place_hero(String(p["lieu"])), plant_name(int(p["id"])))
 	var gains: Array = _take_gene_news()
 	var lab_msg: String = _check_lab()
@@ -659,7 +673,9 @@ func plant_name(id: int) -> String:
 	if p.is_empty():
 		return ""
 	var key: String = String(p.get("variete", ""))
-	return "%s n°%d" % [seed_name(key) if key != "" else ContestEdition.common_name(String(p["espece"])), id]
+	# Une plante semée de graines gardées porte le nom de l'espèce, pas « Graines de… ».
+	var named: bool = key != "" and String(variety(key).get("origine", "")) != "graines"
+	return "%s n°%d" % [seed_name(key) if named else ContestEdition.common_name(String(p["espece"])), id]
 
 
 ## Pourquoi on ne peut pas croiser A et B ("" si on peut).
@@ -705,7 +721,7 @@ func cross(a: int, b: int) -> String:
 		mid[k] = (cross_prediction(a, b)[k] as Array)[0]
 	var vid: int = varietes.size() + 1
 	var nom: String = "%s %s n°%d" % [ContestEdition.common_name(espece), String(cfg.get("ville", "Clairsève")), vid]
-	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": mid, "parents": [a, b], "j": day, "origine": "croisement"})
+	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": mid, "z_parent": mid.duplicate(), "parents": [a, b], "j": day, "origine": "croisement"})
 	stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
 	journal.append("%s : croisement de %s et %s, la variété %s rejoint la grainothèque." % [date_text(), plant_name(a), plant_name(b), nom])
 	_award("premier_croisement", hero, nom)
@@ -714,18 +730,163 @@ func cross(a: int, b: int) -> String:
 	return ""
 
 
-## Pourquoi on ne peut pas modifier le génome de cette plante ("" si on peut).
+# ------------------------------------------ garder des graines -----------------------------------
+# On ne modifie jamais une plante, seulement des graines : « Garder des graines » met en sachet les graines d'une plante
+# qui a fleuri (ou porte des fruits) cette année. Pollinisation libre : la mère est la plante, le père une plante
+# quelconque de l'espèce ; les plants du sachet sont des demi-frères (docs/sources.md).
+
+## Le sachet de graines gardées sur cette plante ({} tant qu'on n'en a pas gardé).
+func seed_variety_of(id: int) -> Dictionary:
+	for v: Dictionary in varietes:
+		if String(v.get("origine", "")) == "graines" and int(v.get("mere", -1)) == id:
+			return v
+	return {}
+
+
+## La clé de la grainothèque d'une variété ("<espece>@<id>").
+static func variety_key(v: Dictionary) -> String:
+	return "%s@%d" % [String(v["espece"]), int(v["id"])]
+
+
+## Les valeurs de la mère d'un sachet de graines gardées (lues sur la plante, gardée dans `plants` même arrachée).
+func seed_mother_values(v: Dictionary) -> Dictionary:
+	return plant(int(v.get("mere", -1))).get("z", {})
+
+
+## Ce qu'on attend des graines gardées sur une plante de valeurs `zm` : la moitié de chaque valeur (le père est en
+## moyenne la moyenne de l'espèce).
+func half_sib_mean(espece: String, zm: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for a: Dictionary in heredity_axes(espece):
+		var k: String = String(a["id"])
+		out[k] = 0.5 * float(zm.get(k, 0.0))
+	return out
+
+
+## Une plante peut-elle donner des graines cette année ? Une fleur fécondée donne la graine : il faut qu'elle ait fleuri
+## (une planche : sa floraison, lue dans le moteur) ou qu'elle porte des fruits.
+func bears_seeds(id: int) -> bool:
+	var sim: TreeSim = sims.get(id)
+	if sim == null:
+		return false
+	return has_flowered(id) or sim.get_fruit_density() > 0.0 or sim.get_fruit_ripeness() > 0.0
+
+
+## Pourquoi on ne peut pas garder des graines de cette plante ("" si on peut).
+func keep_seeds_problem(id: int) -> String:
+	var p: Dictionary = plant(id)
+	if p.is_empty() or bool(p.get("retiree", false)):
+		return "Plante introuvable."
+	if not bears_seeds(id):
+		return "%s n'a ni fleuri ni porté de fruits cette année : pas encore de graines." % plant_name(id)
+	if int(seed_variety_of(id).get("annee", -1)) == year_of(day):
+		return "Graines déjà gardées cette année sur %s : reviens l'an prochain." % plant_name(id)
+	var hero: String = place_hero(String(p["lieu"]))
+	if time_left(hero) < cost("garder_graines"):
+		return "%s n'a plus le temps cette semaine." % hero
+	return ""
+
+
+## Le sachet de cette plante, créé s'il n'existe pas encore (sans coût ni contrôle : voir `keep_seeds`).
+func _seed_variety_for(id: int) -> Dictionary:
+	var v: Dictionary = seed_variety_of(id)
+	if not v.is_empty():
+		return v
+	var p: Dictionary = plant(id)
+	var espece: String = String(p["espece"])
+	v = {"id": varietes.size() + 1, "espece": espece, "nom": "Graines de %s" % plant_name(id), "z": half_sib_mean(espece, values_of(id)), "parents": [id], "mere": id, "j": day, "origine": "graines", "annee": -1}
+	varietes.append(v)
+	return v
+
+
+## Garder des graines : des sachets à son nom dans la grainothèque (une fois par an et par plante). La plante ne change
+## pas. Renvoie "" ou la raison du refus.
+func keep_seeds(id: int) -> String:
+	var why: String = keep_seeds_problem(id)
+	if why != "":
+		return why
+	var hero: String = place_hero(String(plant(id)["lieu"]))
+	used[hero] = int(used.get(hero, 0)) + cost("garder_graines")
+	var v: Dictionary = _seed_variety_for(id)
+	v["annee"] = year_of(day)
+	var n: int = int(cfg.get("graines_gardees", 2))
+	var key: String = variety_key(v)
+	stock[key] = int(stock.get(key, 0)) + n
+	journal.append("%s : %s garde des graines de %s : %d sachets « %s » rejoignent la grainothèque." % [date_text(), hero, plant_name(id), n, String(v["nom"])])
+	return ""
+
+
+# ------------------------------------------ modifier un sachet -----------------------------------
+
+## Les valeurs connues d'un sachet : celles d'une variété du labo, ou, pour des graines gardées, ce qu'on attend des
+## graines d'une mère étudiée ({} si on ne les connaît pas).
+func seed_values(key: String) -> Dictionary:
+	var v: Dictionary = variety(key)
+	return v.get("z", {}) if seed_known(key) else {}
+
+
+## Connaît-on les valeurs de ce sachet ? Graines gardées : si la mère est étudiée ; une variété du labo ou ancienne :
+## oui ; une graine de l'espèce, tirée au hasard dans la population : non.
+func seed_known(key: String) -> bool:
+	var v: Dictionary = variety(key)
+	if v.is_empty():
+		return false
+	if String(v.get("origine", "")) == "graines":
+		return is_studied(int(v.get("mere", -1)))
+	return true
+
+
+## Les sachets que le labo peut modifier : graines gardées sur une plante et variétés obtenues, qui restent dans la
+## grainothèque (les curiosités n'ont pas de graines). Graines gardées d'abord.
+func lab_seeds() -> Array:
+	var out: Array = []
+	for v: Dictionary in varietes:
+		var key: String = variety_key(v)
+		if not bool(v.get("curiosite", false)) and int(stock.get(key, 0)) > 0:
+			out.append(key)
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var ga: bool = String(variety(a).get("origine", "")) == "graines"
+		var gb: bool = String(variety(b).get("origine", "")) == "graines"
+		return ga and not gb or (ga == gb and int(variety(a)["id"]) < int(variety(b)["id"])))
+	return out
+
+
+## Qui fait la modification d'un sachet : celui qui s'occupe de la mère, sinon le héros du labo.
+func seed_hero(key: String) -> String:
+	var m: Dictionary = plant(int(variety(key).get("mere", -1)))
+	return place_hero(String(m["lieu"])) if not m.is_empty() else lab_hero()
+
+
+## Pourquoi on ne peut pas modifier le génome de cette plante : le labo ne modifie que des graines. Gardé pour les
+## appels d'avant les sachets ; toujours un refus.
 func edit_problem(id: int) -> String:
 	var p: Dictionary = plant(id)
 	if p.is_empty() or bool(p.get("retiree", false)):
-		return "Choisis une plante."
+		return "Choisis un sachet de graines."
 	if not lab_has("modifier"):
 		return "%s ne modifie pas les génomes : l'éditeur de génome arrive au labo suivant." % lab_name()
-	if not is_studied(id):
-		return "Étudie d'abord la plante : on ne modifie que ce qu'on connaît."
+	return "Le labo modifie des graines, pas une plante : garde d'abord des graines de %s, puis choisis son sachet." % plant_name(id)
+
+
+## Une plante ne se modifie pas (voir `edit_seed`). Renvoie toujours la raison du refus.
+func edit(id: int, _axis: String = "", _sign: float = 1.0) -> String:
+	return edit_problem(id)
+
+
+## Pourquoi on ne peut pas modifier ce sachet ("" si on peut).
+func edit_seed_problem(key: String) -> String:
+	var v: Dictionary = variety(key)
+	if v.is_empty() or bool(v.get("curiosite", false)):
+		return "Choisis un sachet de graines gardées ou d'une variété."
+	if not lab_has("modifier"):
+		return "%s ne modifie pas les génomes : l'éditeur de génome arrive au labo suivant." % lab_name()
+	if int(stock.get(key, 0)) <= 0:
+		return "Plus de sachet « %s » dans la grainothèque." % String(v["nom"])
+	if not seed_known(key):
+		return "Étudie d'abord %s : on ne modifie que des graines qu'on connaît." % plant_name(int(v.get("mere", -1)))
 	if edits_left() <= 0:
 		return "%s permet %s par semaine : la suivante, ce sera la semaine prochaine." % [lab_name(), _count_text(int(lab().get("par_semaine", 1)), "modification", "modifications")]
-	var hero: String = place_hero(String(p["lieu"]))
+	var hero: String = seed_hero(key)
 	if time_left(hero) < cost("modifier"):
 		return "%s n'a plus le temps cette semaine." % hero
 	if credits < int(cfg.get("prix_modification", 10)):
@@ -733,41 +894,44 @@ func edit_problem(id: int) -> String:
 	return ""
 
 
-## Les valeurs qu'aurait la plante après une modification de l'axe `axis` (sens +1 ou -1).
-func edit_preview(id: int, axis: String, sign: float) -> Dictionary:
-	return _probe.heredity_edit_with(values_of(id), axis, sign, lab_step(), lab_bound())
+## Les valeurs qu'aurait la variété tirée de ce sachet après une modification de l'axe `axis` (sens +1 ou -1).
+func edit_seed_preview(key: String, axis: String, sign: float) -> Dictionary:
+	return _probe.heredity_edit_with(seed_values(key), axis, sign, lab_step(), lab_bound())
 
 
-## Modifier le génome : une édition ciblée sur un axe donne une variété nouvelle (ses graines), la plante elle-même
-## ne change pas. Renvoie "" ou la raison du refus.
-func edit(id: int, axis: String, sign: float) -> String:
-	var why: String = edit_problem(id)
+## Modifier le génome d'un sachet : le labo prend un sachet, une édition ciblée sur un axe donne une variété nouvelle
+## (ses sachets), au-delà de la borne de l'espèce une curiosité sans graines. Aucune plante ne change. Renvoie "" ou
+## la raison du refus.
+func edit_seed(key: String, axis: String, sign: float) -> String:
+	var why: String = edit_seed_problem(key)
 	if why != "":
 		return why
-	var p: Dictionary = plant(id)
-	var axes: Array = heredity_axes(String(p["espece"])).map(func(a: Dictionary) -> String: return String(a["id"]))
+	var src: Dictionary = variety(key)
+	var espece: String = String(src["espece"])
+	var axes: Array = heredity_axes(espece).map(func(a: Dictionary) -> String: return String(a["id"]))
 	if not axis in axes:
 		return "Ce trait ne change rien chez cette espèce."
 	if not is_open(axis):
 		return "Ce trait n'est pas encore ouvert dans l'arbre des gènes."
-	var z: Dictionary = edit_preview(id, axis, sign)
-	if is_equal_approx(float(z.get(axis, 0.0)), float(values_of(id).get(axis, 0.0))):
+	var z0: Dictionary = seed_values(key)
+	var z: Dictionary = edit_seed_preview(key, axis, sign)
+	if is_equal_approx(float(z.get(axis, 0.0)), float(z0.get(axis, 0.0))):
 		return "Déjà au plus loin dans ce sens."
-	var hero: String = place_hero(String(p["lieu"]))
+	var hero: String = seed_hero(key)
 	used[hero] = int(used.get(hero, 0)) + cost("modifier")
 	credits -= int(cfg.get("prix_modification", 10))
 	modifs[str(week())] = int(modifs.get(str(week()), 0)) + 1
-	var espece: String = String(p["espece"])
+	stock[key] = int(stock[key]) - 1
 	var vid: int = varietes.size() + 1
 	var nom: String = "%s %s n°%d" % [ContestEdition.common_name(espece), String(cfg.get("ville", "Clairsève")), vid]
 	var curious: bool = bool(distance(espece, z).get("curiosite", false))
-	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": z, "parents": [id], "j": day, "origine": "edition", "axe": axis, "sens": signf(sign), "curiosite": curious})
+	varietes.append({"id": vid, "espece": espece, "nom": nom, "z": z, "z_parent": z0.duplicate(), "parents": [], "source": key, "j": day, "origine": "edition", "axe": axis, "sens": signf(sign), "curiosite": curious})
 	if curious:
 		# Au-delà de la borne de l'espèce : une curiosité de laboratoire, pour le plaisir ; pas de graines (§6.14).
-		journal.append("%s : modification du génome de %s (%s). Trop loin de l'espèce, %s est une curiosité de laboratoire : elle rejoint la vitrine du labo, sans graines." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
+		journal.append("%s : modification d'un sachet « %s » (%s). Trop loin de l'espèce, %s est une curiosité de laboratoire : elle rejoint la vitrine du labo, sans graines." % [date_text(), String(src["nom"]), axis_label(espece, axis), nom])
 	else:
 		stock["%s@%d" % [espece, vid]] = int(cfg.get("graines_croisement", 3))
-		journal.append("%s : modification du génome de %s (%s), la variété %s rejoint la grainothèque." % [date_text(), plant_name(id), axis_label(espece, axis), nom])
+		journal.append("%s : modification d'un sachet « %s » (%s), la variété %s rejoint la grainothèque." % [date_text(), String(src["nom"]), axis_label(espece, axis), nom])
 	_award("premiere_edition", hero, nom)
 	for m: String in _take_gene_news():
 		journal.append(m)
@@ -881,7 +1045,8 @@ func _goal_count(g: Dictionary) -> int:
 		"trait_marque":
 			var seuil: float = float(g.get("seuil", 1.5))
 			return varietes.filter(func(v: Dictionary) -> bool:
-				if (origine != "" and String(v.get("origine", "")) != origine) or bool(v.get("curiosite", false)):
+				# Des graines gardées ne sont pas une variété obtenue : elles ne comptent pas.
+				if (origine != "" and String(v.get("origine", "")) != origine) or bool(v.get("curiosite", false)) or String(v.get("origine", "")) == "graines":
 					return false
 				var axes: Array = g.get("axes", [])
 				var z: Dictionary = v.get("z", {})
@@ -1003,8 +1168,16 @@ func variety_origin(v: Dictionary) -> String:
 	var par: Array = v.get("parents", [])
 	if String(v.get("origine", "")) == "ancienne":
 		return "graines récoltées sur %s, au Parc des Vieux Arbres" % _lower_first(String(old_tree(String(v.get("arbre", ""))).get("nom", "un vieil arbre")))
-	if String(v.get("origine", "croisement")) == "edition":
+	if String(v.get("origine", "")) == "graines":
+		return "graines gardées sur %s ; le pollen vient d'une plante quelconque du voisinage" % plant_name(int(v.get("mere", -1)))
+	if String(v.get("origine", "croisement")) == "edition" and v.has("source"):
+		var src: Dictionary = variety(String(v["source"]))
+		return "sachet « %s » modifié : %s %s" % [String(src.get("nom", "?")), axis_label(String(v["espece"]), String(v.get("axe", ""))).to_lower(), "en plus" if float(v.get("sens", 1.0)) > 0.0 else "en moins"]
+	if String(v.get("origine", "croisement")) == "edition" and not par.is_empty():
+		# Parties d'avant les sachets : le génome d'une plante modifié.
 		return "génome de %s modifié : %s %s" % [plant_name(int(par[0])), axis_label(String(v["espece"]), String(v.get("axe", ""))).to_lower(), "en plus" if float(v.get("sens", 1.0)) > 0.0 else "en moins"]
+	if par.size() < 2:
+		return "obtenue au labo"
 	return "croisement de %s et %s" % [plant_name(int(par[0])), plant_name(int(par[1]))]
 
 
@@ -1108,7 +1281,7 @@ func _check_better_than_parents(id: int) -> void:
 	if v.is_empty():
 		return
 	var par: Array = v.get("parents", [])
-	if par.is_empty():
+	if par.is_empty() and not v.has("z_parent"):
 		return  # graines anciennes : pas de parents au labo
 	var z: Dictionary = values_of(id)
 	for a: Dictionary in heredity_axes(String(p["espece"])):
@@ -1118,6 +1291,8 @@ func _check_better_than_parents(id: int) -> void:
 		var best: float = -INF
 		for q: Variant in par:
 			best = maxf(best, float(values_of(int(q)).get(k, 0.0)))
+		if par.is_empty():
+			best = float((v["z_parent"] as Dictionary).get(k, 0.0))  # un sachet modifié : comparé au sachet de départ
 		if float(z.get(k, 0.0)) > best + 0.25:
 			_award("variete_superieure", place_hero(String(p["lieu"])), "%s (%s)" % [plant_name(id), String(a["label"]).to_lower()])
 			return

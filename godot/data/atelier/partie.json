@@ -22,7 +22,8 @@
 		"etudier": 1,
 		"croiser": 2,
 		"modifier": 2,
-		"graines_anciennes": 1
+		"graines_anciennes": 1,
+		"garder_graines": 1
 	},
 	"arrosage_mm": 15.0,
 	"paillage": 0.8,
@@ -315,7 +316,8 @@
 	},
 	"_note_serre": "La serre du jeu est une version simplifiée du moteur (climate::Greenhouse) : chauffage (plancher), aération (plafond), humidité de l'air ; pas de pluie sous le verre. Pour l'instant, seules les planches de potager vont sous le verre : le moteur ne sait arroser que le potager, et il ne pleut pas dans la serre.",
 	"graines_croisement": 3,
-	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; modifier le génome d'une plante étudiée (un axe, un pas) donne aussi une variété. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
+	"graines_gardees": 2,
+	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; garder des graines d'une plante qui a fleuri ou porte des fruits cette année (couts.garder_graines, une fois par an et par plante) donne graines_gardees sachets à son nom, en pollinisation libre (la mère est la plante, le père une plante quelconque de l'espèce : en moyenne la moitié des valeurs de la mère, docs/sources.md) ; modifier le génome d'un sachet (un axe, un pas) prend un sachet et donne une variété. On ne modifie jamais une plante. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
 	"prix_modification": 10,
 	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine), par voie quand elle en dépend ; « recoltes » compte les récoltes depuis l'ouverture du labo, « ventes » les crédits gagnés au Marché depuis l'ouverture du labo, « ou » limite « demandes » à la Mairie ou au Marché, « trouvailles » les traits trouvés sur des plantes des lieux donnés (au Parc, aussi les traits rares relevés sur les vieux arbres), « semis » les plantes semées d'une variété de cette origine (« ancienne » : graines du Parc), « axes » limite « trait_marque » à certains traits, « espece » limite « varietes ». Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, posé à son ouverture). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « choix » : le choix B du récit, posé à l'ouverture du labo (répliques « avant », une option par voie). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
 	"laboratoires": [
