@@ -123,6 +123,8 @@ var lab_axis: String = ""
 var lab_sign: float = 1.0
 ## Planche d'où l'on vient (retour après le bilan) et dernier bilan.
 var _before_week: String = "atelier"
+## La planche d'où l'on a ouvert le journal : fermer le journal y ramène.
+var _before_journal: String = "atelier"
 var last_week: Dictionary = {}
 ## Le carnet d'objectifs : le cartouche du haut, son détail déplié, ce qu'il montrait (pour la plume).
 var carnet_button: Button
@@ -457,6 +459,8 @@ func _plate_sound(from: String, to: String) -> void:
 
 func go(where: String) -> void:
 	_close_draw()
+	if where == "journal" and place != "journal":
+		_before_journal = place if _arrived else "atelier"
 	_plate_sound(place if _arrived else "", where)
 	_arrived = true
 	place = where
@@ -2427,6 +2431,10 @@ func _close() -> void:
 	pois.enabled = true
 	zone_open = ""
 	live = null
+	if place == "journal":
+		# Le journal n'a rien d'autre que sa fenêtre : la fermer ramène à la planche d'où on l'a ouvert.
+		go(_before_journal if _before_journal != "journal" else "atelier")
+		return
 	_refresh()
 	_fill_side()
 
@@ -3135,6 +3143,10 @@ func _contest_card(c: Dictionary, kind: String, w: float, etat: String = "") -> 
 		cart.add_theme_stylebox_override("panel", _card_box(CARD_GREEN, CARD_GOLD, int(maxf(1.0, w * 0.012)), int(maxf(2.0, w * 0.04)), maxf(2.0, w * 0.03)))
 		cart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var t: Label = UiStyle.serif_label(String(c.get("titre", "")), int(clampf(w * 0.09, 9.0, 22.0)), Color(0.98, 0.86, 0.52), 600)
+		# Or clair sur le vert, même en mode papier (UiStyle.on assombrirait le titre).
+		t.add_theme_color_override("font_color", Color(0.99, 0.90, 0.60))
+		t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+		t.add_theme_constant_override("shadow_offset_y", 1)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -3192,28 +3204,13 @@ func _show_draw(key: String, animate: bool) -> void:
 	dim.color = Color(0.05, 0.06, 0.04, 0.80)
 	dim.size = sz
 	root.add_child(dim)
-	# Ève Aluation, en grand, et une seule réplique.
-	var eve: TextureRect = TextureRect.new()
-	eve.texture = Game.load_art("personnages/eve_aluation")
-	eve.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	eve.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var eh: float = sz.y * 0.74
-	eve.size = Vector2(eh * 0.62, eh)
-	eve.position = Vector2(sz.x * 0.03, sz.y * 0.05)
-	root.add_child(eve)
-	var line: Label = UiStyle.serif_label("« %s… et %s ! »" % [String(cat["famille"]["titre"]), String(cat["critere"]["titre"]).to_lower()], 22, Color(0.98, 0.90, 0.70), 600, true)
-	line.name = "Tirage_Replique"
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.position = Vector2(sz.x * 0.03, sz.y * 0.05 + eh + 10)
-	line.size = Vector2(eh * 0.62 + 40, 60)
-	root.add_child(line)
 	var cards_layer: Control = Control.new()
 	cards_layer.name = "Tirage_Cartes"
 	cards_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cards_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(cards_layer)
-	var big: float = minf(200.0, sz.y * 0.27)
-	var slots: Array = [Vector2(sz.x * 0.47, sz.y * 0.28), Vector2(sz.x * 0.78, sz.y * 0.28)]
+	var big: float = minf(190.0, sz.y * 0.25)
+	var slots: Array = [Vector2(sz.x * 0.30, sz.y * 0.25), Vector2(sz.x * 0.70, sz.y * 0.25)]
 	var ex: Array = cat.get("exclut", [])
 	var tw: Tween = create_tween() if animate else null
 	var k: int = 0
@@ -3222,7 +3219,7 @@ func _show_draw(key: String, animate: bool) -> void:
 		var deck_cards: Array = state.cards(kind)
 		var n: int = deck_cards.size()
 		var small: float = minf(66.0, sz.y * 0.09)
-		var centre: Vector2 = Vector2(slots[k].x, sz.y * 0.72)
+		var centre: Vector2 = Vector2(slots[k].x, sz.y * 0.50)
 		var spread: float = deg_to_rad(6.5 if n > 8 else 9.0)
 		var radius: float = small * 4.0
 		var drawn_node: Control = null
@@ -3275,17 +3272,56 @@ func _show_draw(key: String, animate: bool) -> void:
 		elif drawn_node != null:
 			drawn_node.modulate.a = 0.35
 		k += 1
+	# Ève Aluation annonce le tirage dans un bandeau de dialogue sur toute la largeur, en bas (il couvre la barre du
+	# bas : le seul bouton à cliquer est le sien).
+	var band_h: float = clampf(sz.y * 0.24, 150.0, 210.0)
+	var box: DialogueBox = DialogueBox.new()
+	box.name = "Tirage_Dialogue"
+	box.set_paper("texture_carnet")
+	box.position = Vector2(16, sz.y - band_h - 12)
+	box.size = Vector2(sz.x - 32, band_h)
+	box.custom_minimum_size = box.size
+	box.advanced.connect(_close_draw)
+	root.add_child(box)
+	var who: Dictionary = state.speaker("eve")
+	var fam: Dictionary = cat["famille"]
+	var cri: Dictionary = cat["critere"]
+	var said: String = "Ce concours mettra à l'honneur %s : %s Et le jury primera %s : %s" % [String(fam["titre"]).to_lower(), _sentence(String(fam.get("texte", ""))), _critere_phrase(String(cri["titre"])), _sentence(String(cri.get("texte", "")))]
 	var ok: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	ok.name = "Tirage_Continuer"
-	ok.position = Vector2(sz.x * 0.625 - 70, sz.y * 0.91)
-	ok.size = Vector2(140, 40)
+	ok.size = Vector2(150, 40)
+	ok.position = Vector2(sz.x - 16 - 24 - ok.size.x, sz.y - 12 - 18 - ok.size.y)
 	ok.pressed.connect(_close_draw)
 	root.add_child(ok)
+	var say: Callable = func() -> void:
+		box.show_line({"qui": "eve", "texte": said}, String(who.get("nom", "Ève Aluation")), "gauche", String(who.get("portrait", "personnages/eve_aluation")))
+	box.set_meta("replique", said)
 	if animate:
-		line.modulate.a = 0.0
+		box.modulate.a = 0.0
 		ok.modulate.a = 0.0
-		tw.tween_property(line, "modulate:a", 1.0, 0.3)
+		tw.tween_callback(say)
+		tw.tween_property(box, "modulate:a", 1.0, 0.3)
 		tw.parallel().tween_property(ok, "modulate:a", 1.0, 0.3)
+	else:
+		say.call()
+	UiStyle.focus_later(ok)
+
+
+## Une phrase terminée par un point.
+static func _sentence(t: String) -> String:
+	t = t.strip_edges()
+	if t == "":
+		return ""
+	return t if t.ends_with(".") or t.ends_with("!") or t.ends_with("?") else t + "."
+
+
+## « La plus large » → « la plus large » ; « Fleurs bleues » → « les fleurs bleues ».
+static func _critere_phrase(titre: String) -> String:
+	var l: String = titre.to_lower()
+	for art: String in ["la ", "le ", "les ", "l'"]:
+		if l.begins_with(art):
+			return l
+	return "les " + l
 
 
 ## La fiche du concours de l'arène, posée sur sa planche.

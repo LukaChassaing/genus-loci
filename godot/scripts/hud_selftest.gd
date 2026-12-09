@@ -118,6 +118,17 @@ static func run(host: Node, check: Callable) -> void:
 		hud.slot._scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_RESERVE)
 	hud.open_panel("")
 
+	# --- Vue d'une plante de l'atelier : ni espèce, ni terrain, ni graine ; un retour à l'atelier dans la barre.
+	check.call("arboretum : réglages de site visibles, pas de retour à l'atelier", hud.species_option.is_visible_in_tree() == hud._menu.visible and not hud.back_button.visible)
+	hud.set_plant_view()
+	var hidden_all: bool = true
+	for n: Control in hud._site_nodes:
+		hidden_all = hidden_all and not n.visible
+	check.call("vue d'une plante : espèce, terrain et graine cachés, « ◂ L'atelier » dans la barre du bas", hidden_all and hud._site_nodes.size() == 4 and hud.back_button.visible and hud.back_button.is_visible_in_tree())
+	hud.back_button.visible = false
+	for n: Control in hud._site_nodes:
+		n.visible = true
+
 	# --- Mode Expert : bouton, touche I, réglage des options ; la colonne pousse la zone 3D.
 	var expert0: bool = hud.expert
 	hud.set_expert(false)

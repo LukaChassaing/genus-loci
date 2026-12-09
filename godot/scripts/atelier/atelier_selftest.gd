@@ -352,7 +352,11 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("lieu_arene_pres")
 	check.call("carte: l'Arène des Prés mène à son concours", scr.place == "arene" and scr.arena_ed == "ete" and scr.find_child("Arene_Tableau", true, false) != null and scr.find_child("Arene_ete", true, false) != null)
 	await tree_ref.process_frame
-	check.call("carte: la première visite montre le tirage : Ève, les deux éventails, les deux cartes tirées", scr.draw_scene != null and scr.find_child("Tirage_familles", true, false) != null and scr.find_child("Tirage_criteres", true, false) != null and scr.find_child("Tirage_Replique", true, false) != null)
+	check.call("carte: la première visite montre le tirage : Ève, les deux éventails, les deux cartes tirées", scr.draw_scene != null and scr.find_child("Tirage_familles", true, false) != null and scr.find_child("Tirage_criteres", true, false) != null and scr.find_child("Tirage_Dialogue", true, false) != null)
+	var tdlg: DialogueBox = scr.find_child("Tirage_Dialogue", true, false) as DialogueBox
+	check.call("carte: Ève annonce le tirage en bas, sur toute la largeur (« à l'honneur »), avec le nom du personnage", tdlg != null and String(tdlg.get_meta("replique", "")).contains("à l'honneur") and tdlg.size.x > scr.get_viewport_rect().size.x * 0.9 and tdlg.position.y > scr.get_viewport_rect().size.y * 0.6)
+	var tok: Button = scr.find_child("Tirage_Continuer", true, false) as Button
+	check.call("carte: le bouton Continuer du tirage est dans le bandeau d'Ève", tok != null and tdlg != null and Rect2(tdlg.position, tdlg.size).encloses(Rect2(tok.position, tok.size)))
 	scr._close_draw()
 	var ae: Dictionary = scr._arena_entry()
 	var ib: Button = scr.find_child("Arene_Inscrire_ete", true, false) as Button
@@ -488,6 +492,10 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("journal")
 	await tree_ref.process_frame
 	check.call("atelier: le journal en fenêtre sur la planche du carnet", scr.place == "journal" and scr.modal.visible and scr.find_child("Journal_Pages", true, false) != null)
+	var jfrom: String = scr._before_journal
+	scr._close()
+	await tree_ref.process_frame
+	check.call("atelier: fermer le journal ramène à la planche d'où on l'a ouvert", scr.place == jfrom and scr.place != "journal", jfrom)
 	scr.go("atelier")
 	await tree_ref.process_frame
 	check.call("atelier: retour à l'atelier", scr.place == "atelier" and not scr.side.visible and not scr.back_button.visible)

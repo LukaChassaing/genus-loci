@@ -166,6 +166,9 @@ func _ready() -> void:
 	Music.play_on(self, "res://audio/musique/plante.ogg", 2.5, Music.AMBIANCE_DB)
 	hud = Hud.new()
 	add_child(hud)
+	if cfg.has("plante"):
+		hud.set_plant_view()
+		hud.back_requested.connect(Game.go_title)
 	hud.play_toggled.connect(func(on: bool) -> void: playing = on)
 	hud.speed_changed.connect(func(d: float) -> void: speed_dps = d)
 	hud.drought_toggled.connect(func(on: bool) -> void: sim.set_drought(on))

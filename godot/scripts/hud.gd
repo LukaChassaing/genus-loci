@@ -30,6 +30,8 @@ signal root_view_requested
 signal save_requested
 signal load_requested
 signal pause_requested
+## « ◂ L'atelier » : revenir à l'atelier depuis la vue d'une plante.
+signal back_requested
 ## Un panneau s'ouvre dans l'emplacement unique ("" : fermé) ; objectifs d'observation du récit.
 signal panel_opened(id: String)
 
@@ -115,6 +117,10 @@ var _water_gauge: BulletGraph
 var _water_pct: Label
 var _speed_label: Label
 var _seed_label: Label
+## Les réglages « Arbre et site » du menu ≡ (espèce, terrain, graine), cachés dans la vue d'une plante de l'atelier.
+var _site_nodes: Array[Control] = []
+## « ◂ L'atelier » dans la barre du bas, visible dans la vue d'une plante de l'atelier.
+var back_button: Button
 var _play: Button
 var _speed_slider: HSlider
 # Cartes du mode Expert
@@ -211,6 +217,14 @@ func _no_focus(c: Control) -> Control:
 	return c
 
 
+## La vue 3D d'une plante de l'atelier : pas de choix d'espèce, de terrain ni de graine (la plante est celle du
+## jardin), et un bouton permanent pour revenir à l'atelier.
+func set_plant_view() -> void:
+	for n: Control in _site_nodes:
+		n.visible = false
+	back_button.visible = true
+
+
 func _bar_button(text: String, tip: String, toggle: bool = true) -> Button:
 	var b: Button = _no_focus(Button.new()) as Button
 	b.text = text
@@ -299,6 +313,12 @@ func _build_bottom_bar(root: Control) -> void:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	p.add_child(h)
+	# Retour à l'atelier (vue 3D d'une plante de l'atelier seulement, voir set_plant_view).
+	back_button = _bar_button("◂ L'atelier", "Revenir à l'atelier, là où la plante a été ouverte (Échap ouvre aussi le menu)", false)
+	back_button.name = "Hud_Retour"
+	back_button.visible = false
+	back_button.pressed.connect(func() -> void: back_requested.emit())
+	h.add_child(back_button)
 
 	_play = _bar_button("Pause", "Lecture / pause (Espace)")
 	_play.button_pressed = true
@@ -414,8 +434,11 @@ func _build_menus(root: Control) -> void:
 	m.add_theme_constant_override("separation", 5)
 	m.custom_minimum_size = Vector2(300, 0)
 	_menu.add_child(m)
-	m.add_child(UiStyle.label("ARBRE ET SITE (RELANCENT LA SIMULATION)", "CardTitle"))
+	var site_title: Label = UiStyle.label("ARBRE ET SITE (RELANCENT LA SIMULATION)", "CardTitle")
+	m.add_child(site_title)
+	_site_nodes.append(site_title)
 	var g: GridContainer = GridContainer.new()
+	_site_nodes.append(g)
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 4)
@@ -439,6 +462,7 @@ func _build_menus(root: Control) -> void:
 	var seed_row: HBoxContainer = HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 8)
 	m.add_child(seed_row)
+	_site_nodes.append(seed_row)
 	seed_button = _no_focus(Button.new()) as Button
 	seed_button.text = "Nouvelle graine"
 	seed_button.tooltip_text = "Un autre individu (autre graine, même espèce, même site)"
@@ -450,7 +474,9 @@ func _build_menus(root: Control) -> void:
 	_seed_label.tooltip_text = "Numéro de la graine : la même graine redonne le même arbre"
 	_seed_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	seed_row.add_child(_seed_label)
-	m.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	var site_rule: ColorRect = UiStyle.rule(UiStyle.LINE_DIM)
+	m.add_child(site_rule)
+	_site_nodes.append(site_rule)
 	m.add_child(UiStyle.label("AFFICHAGE", "CardTitle"))
 	guides_button = _no_focus(CheckBox.new()) as CheckBox
 	guides_button.text = "Repères d'échelle (G)"

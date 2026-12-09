@@ -464,7 +464,8 @@
 		"carl": {"nom": "Carl", "portrait": "personnages/carl", "cote": "droite"},
 		"abel": {"nom": "Abel Yeille", "portrait": "personnages/abel_yeille", "cote": "gauche"},
 		"germaine": {"nom": "Germaine Ation", "portrait": "personnages/germaine_ation", "cote": "gauche"},
-		"jeanne": {"nom": "Jeanne Étique", "portrait": "personnages/jeanne_etique", "cote": "gauche"}
+		"jeanne": {"nom": "Jeanne Étique", "portrait": "personnages/jeanne_etique", "cote": "gauche"},
+		"eve": {"nom": "Ève Aluation", "portrait": "personnages/eve_aluation", "cote": "gauche"}
 	},
 	"_note_genes": "Arbre des gènes (docs/jeu/seed_master.md §6.14), réglages de jeu, pas des faits botaniques. Les points viennent de réussites observées, chacune comptée une seule fois (par héros quand « par_heros »). Un trait se trouve quand une étude révèle une plante qui le porte de façon marquée (|valeur| ≥ seuil_trouvaille, en écarts-types additifs), puis s'ouvre pour prix_trait points.",
 	"genes": {
