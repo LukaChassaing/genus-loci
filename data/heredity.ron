@@ -6,9 +6,10 @@
 // Un descendant de A x B reçoit z = (zA + zB) / 2 + N(0, 1/2) (variance de ségrégation = V_A / 2, population
 // non consanguine) ; une plante de la grainothèque, z ~ N(0, 1).
 //
-// cv_a : coefficient de variation génétique additif du trait. Une seule valeur publiée a été relevée, celle de
-// la hauteur des arbres forestiers (médiane 8,5 %, Cornelius 1994), et seulement dans un résumé de recherche :
-// texte non consulté, [à sourcer]. Elle sert de proxy pour tous les axes, signalé axe par axe.
+// cv_a : coefficient de variation génétique additif du trait. Pour les onze premiers axes, une seule valeur
+// publiée a été relevée, celle de la hauteur des arbres forestiers (médiane 8,5 %, Cornelius 1994), et seulement
+// dans un résumé de recherche : texte non consulté, [à sourcer]. Elle y sert de proxy, signalé axe par axe.
+// Les axes ajoutés le 2026-12-09 (feuille, fleur, hauteur, étalement) citent leur source axe par axe.
 // max_sigma : borne de jeu provisoire, pas une plage publiée [à sourcer].
 //
 // edit_step : modification du génome (édition ciblée d'un gène qui agit sur un axe). Exemple réel : l'édition
@@ -163,6 +164,94 @@
             rel: [("architecture.crown_spread_ratio", -0.15), ("architecture.apical_dominance_young", 0.04),
                   ("architecture.apical_dominance_mature", 0.04)],
             rameau: "Silhouette", plus_fr: "plus étroit, plus élancé", moins_fr: "plus étalé",
+        ),
+        // ---- Forme de la feuille, fleur, taille et forme de l'arbre (2026-12-09) ----
+        // CV_A = racine de l'évolvabilité I_A = V_A / moyenne² (Hansen, Pélabon & Houle 2011).
+        // Feuilles : Alexandre et al. 2020 (Tree Genetics & Genomes 16: 32, co-auteur Kremer), chêne pédonculé
+        // in situ (Petite Charnie), Table 3. Intervalles de confiance très larges ; pour LL et NL, le modèle avec
+        // effet additif n'est pas meilleur (ΔAIC < 0) : ordre de grandeur, pas une mesure précise.
+        (
+            id: "lobes_feuille",
+            label_fr: "Lobes des feuilles",
+            // Q. robur, nombre de lobes (NL) : I_A = 0,0057, CV_A = 7,55 %. Seulement le NOMBRE de lobes (le
+            // génome n'a pas de champ de profondeur des lobes) ; seulement les feuilles déjà lobées (chêne,
+            // érable, vigne). Compte entier : un chêne (10 lobes, les deux côtés) garde un nombre pair, il faut
+            // près de 1,5 écart-type pour gagner une paire de lobes.
+            cv_a: 0.0755,
+            source: "Alexandre et al. 2020, Q. robur, nombre de lobes : I_A 0,0057 -> CV_A 7,55 %",
+            fields: [("leaf.lobes", 1.0)],
+            rameau: "Feuilles", plus_fr: "plus de lobes", moins_fr: "moins de lobes",
+        ),
+        (
+            id: "taille_feuille",
+            label_fr: "Taille des feuilles",
+            // Q. robur, longueur du limbe (LL) : I_A = 0,0124, CV_A = 11,1 % ; appliqué à la longueur et à la
+            // largeur ensemble (la forme reste, la feuille grandit). Aiguilles comprises (longueur des aiguilles).
+            cv_a: 0.111,
+            source: "Alexandre et al. 2020, Q. robur, longueur du limbe : I_A 0,0124 -> CV_A 11,1 %",
+            fields: [("leaf.length_cm", 1.0), ("leaf.width_cm", 1.0)],
+            rameau: "Feuilles", plus_fr: "feuilles plus grandes", moins_fr: "feuilles plus petites",
+        ),
+        (
+            id: "dentelure",
+            label_fr: "Dentelure des feuilles",
+            // Pas de CV_A publié trouvé pour la dentelure de la marge [à sourcer]. Proxy : la découpe de la
+            // feuille du chêne pédonculé (rapport de profondeur des lobes, LDR : I_A = 0,0276, CV_A = 16,6 %,
+            // Alexandre et al. 2020). Seulement les feuilles déjà dentées (une marge entière reste entière) ;
+            // bornée à 0..1.
+            cv_a: 0.166,
+            source: "proxy Alexandre et al. 2020 (découpe des lobes du chêne, CV_A 16,6 %) ; dentelure [à sourcer]",
+            fields: [("leaf.serration", 1.0)],
+            rameau: "Feuilles", plus_fr: "marge plus dentée", moins_fr: "marge plus lisse",
+        ),
+        (
+            id: "taille_fleur",
+            label_fr: "Taille des fleurs",
+            // Opedal 2018 (New Phytologist, méta-analyse des fleurs à pollinisateurs), Table 1 : taille de la
+            // fleur (diamètre de corolle, longueur des pétales), médiane de l'évolvabilité additive 0,60 %,
+            // CV_A = 7,7 %. Fleurs à corolle colorée seulement (pas les chatons).
+            cv_a: 0.077,
+            source: "Opedal 2018, taille de la fleur : évolvabilité additive médiane 0,60 % -> CV_A 7,7 %",
+            fields: [("floral.flower_size_cm", 1.0), ("reproduction.flower_cluster_cm", 1.0)],
+            rameau: "Fleurs", plus_fr: "fleurs plus grandes", moins_fr: "fleurs plus petites",
+        ),
+        (
+            id: "fleur_double",
+            label_fr: "Fleur double",
+            // Dans la réalité, la fleur double de la rose tient surtout à un gène à effet fort (des étamines
+            // deviennent des pétales) [à sourcer] ; le jeu le rend progressif, comme les ports. +2 pétales par
+            // écart-type additif, jamais moins que l'espèce, 40 au plus : réglages de jeu [à sourcer].
+            // Seulement les fleurs radiales dessinées une à une (rosiers), pas les corolles à lèvres des sauges.
+            // Les pétales sont dessinés sur un seul rang : la fleur a plus de pétales, plus étroits.
+            cv_a: 0.0,
+            source: "+2 pétales par écart-type : réglage de jeu [à sourcer]",
+            fields: [("floral.petal_count", 1.0)],
+            additive: 2.0,
+            rameau: "Fleurs", plus_fr: "plus de pétales", moins_fr: "fleur simple, comme l'espèce",
+        ),
+        (
+            id: "hauteur",
+            label_fr: "Hauteur",
+            // Cornelius 1994 : médiane du CV_A de la hauteur des arbres forestiers 8,5 % (résumé lu le
+            // 2026-12-09, texte non consulté). Entre-nœuds plus longs (pousses plus longues à vigueur égale) et
+            // limite hydraulique plus loin (hauteur adulte). Ne touche pas la longueur maximale d'une pousse,
+            // qui est l'axe Vigueur.
+            cv_a: 0.085,
+            source: "Cornelius 1994, hauteur des arbres : CV_A médian 8,5 % (résumé)",
+            fields: [("architecture.internode_length_m", 1.0), ("architecture.hydraulic_path_max_m", 1.0)],
+            rameau: "Silhouette", plus_fr: "plus haut", moins_fr: "plus bas",
+        ),
+        (
+            id: "etalement",
+            label_fr: "Étalement de la couronne",
+            // Couronne plus large et charpentières plus ouvertes (angle d'insertion). Pas de CV_A publié trouvé
+            // pour l'angle des branches [à sourcer] ; proxy : médiane de l'évolvabilité additive des traits
+            // végétatifs des plantes, 1,26 % (Opedal 2018, Table 1), CV_A = 11,2 %. Voisin inverse de
+            // Colonnaire, qui bouge les mêmes champs en degrés.
+            cv_a: 0.112,
+            source: "proxy Opedal 2018 (traits végétatifs, CV_A 11,2 %) ; angle des branches [à sourcer]",
+            fields: [("architecture.crown_spread_ratio", 1.0), ("architecture.branching_angle_deg", 1.0)],
+            rameau: "Silhouette", plus_fr: "couronne plus large", moins_fr: "couronne plus serrée",
         ),
     ],
 )

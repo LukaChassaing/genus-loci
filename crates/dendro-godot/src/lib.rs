@@ -187,7 +187,9 @@ impl TreeSim {
     }
     /// What the species selected for the next reset would look like with these genetic values, in
     /// the units the lab shows (the visual Modifier tab): `{fruit_colour (Color), fruit_g, fruit_set,
-    /// shoot_m, rue, budburst_gdd, bloom_gdd, ripening, frost_c, drought, flowers, bed}`.
+    /// shoot_m, rue, budburst_gdd, bloom_gdd, ripening, frost_c, drought, flowers, bed, branch_deg, limb_deg,
+    /// twig_deg, spread, leaf_lobes, leaf_length_cm, leaf_width_cm, leaf_serration, flower_cm, petals,
+    /// internode_m, height_limit_m}`.
     /// Beds: `ripening` is the fill-to-maturity degC.day, `frost_c` the lethal frost, `drought` the
     /// FAO-56 depletion fraction; trees: days to ripe fruit, leaf frost threshold, tolerance 0..1.
     #[func]
@@ -211,6 +213,18 @@ impl TreeSim {
         put("limb_deg", (0.5 * (g.architecture.limb_setpoint_low_deg + g.architecture.limb_setpoint_high_deg) as f64).to_variant());
         put("twig_deg", (g.architecture.twig_setpoint_deg as f64).to_variant());
         put("spread", (g.architecture.crown_spread_ratio as f64).to_variant());
+        // Leaf, flower and height axes (2026-12-09): leaf lobes (both sides), blade length and width
+        // (cm), margin serration 0..1; flower diameter (cm, the drawn one) and petals; internode (m)
+        // and hydraulic limit (m, adult height).
+        put("leaf_lobes", (g.leaf.lobes as i64).to_variant());
+        put("leaf_length_cm", (g.leaf.length_cm as f64).to_variant());
+        put("leaf_width_cm", (g.leaf.width_cm as f64).to_variant());
+        put("leaf_serration", (g.leaf.serration as f64).to_variant());
+        let flower_cm = if g.floral.flower_size_cm > 0.0 { g.floral.flower_size_cm } else { g.reproduction.flower_cluster_cm / 3.0 };
+        put("flower_cm", (flower_cm as f64).to_variant());
+        put("petals", (g.floral.petal_count as i64).to_variant());
+        put("internode_m", (g.architecture.internode_length_m as f64).to_variant());
+        put("height_limit_m", (g.architecture.hydraulic_path_max_m as f64).to_variant());
         match &g.crop {
             Some(c) => {
                 put("fruit_colour", rgb(g.produce.colour_at(1.0)));
