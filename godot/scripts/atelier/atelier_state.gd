@@ -60,6 +60,11 @@ var labo_debut: int = 0
 var modifs: Dictionary = {}
 ## Plantes vivantes : id -> TreeSim (reconstruites par `rebuild`, jamais sauvegardées).
 var sims: Dictionary = {}
+## Le Parc des Vieux Arbres : {releves: {axe: {arbre, j}}, recoltes: {arbre: année}}. Les études des vieux arbres
+## sont dans `etudes` sous la clé "parc:<arbre>" ; leurs valeurs génétiques viennent des données (`old_tree_values`).
+var parc: Dictionary = {}
+## Valeurs génétiques des vieux arbres, calculées depuis partie.json (jamais sauvegardées).
+var _parc_z: Dictionary = {}
 
 var _probe: TreeSim = TreeSim.new()
 
@@ -824,9 +829,20 @@ func _goal_count(g: Dictionary) -> int:
 						n += 1
 			return n
 		"trouvailles":
+			# Traits trouvés sur des plantes des lieux donnés ; au Parc, aussi les traits relevés sur les vieux
+			# arbres, même déjà trouvés ailleurs (le carnet ne se bloque pas).
 			var lieux: Array = g.get("lieux", [])
-			return (genes.get("trouves", {}) as Dictionary).values().filter(func(t: Dictionary) -> bool:
-				return lieux.is_empty() or String(plant(int(t.get("plante", -1))).get("lieu", "")) in lieux).size()
+			var seen: Dictionary = {}
+			var tr: Dictionary = genes.get("trouves", {})
+			for k: String in tr.keys():
+				var t: Dictionary = tr[k]
+				var where: String = String(t.get("lieu", plant(int(t.get("plante", -1))).get("lieu", "")))
+				if lieux.is_empty() or where in lieux:
+					seen[k] = true
+			if PARC in lieux:
+				for k: String in parc_releves().keys():
+					seen[k] = true
+			return seen.size()
 		"jalon":
 			var id: String = String(g.get("id", ""))
 			return (genes.get("jalons", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k == id or k.begins_with(id + ":")).size()
@@ -958,6 +974,8 @@ func axis_label(espece: String, axis: String) -> String:
 ## D'où vient une variété, en une ligne.
 func variety_origin(v: Dictionary) -> String:
 	var par: Array = v.get("parents", [])
+	if String(v.get("origine", "")) == "ancienne":
+		return "graines récoltées sur %s, au Parc des Vieux Arbres" % _lower_first(String(old_tree(String(v.get("arbre", ""))).get("nom", "un vieil arbre")))
 	if String(v.get("origine", "croisement")) == "edition":
 		return "génome de %s modifié : %s %s" % [plant_name(int(par[0])), axis_label(String(v["espece"]), String(v.get("axe", ""))).to_lower(), "en plus" if float(v.get("sens", 1.0)) > 0.0 else "en moins"]
 	return "croisement de %s et %s" % [plant_name(int(par[0])), plant_name(int(par[1]))]
@@ -1033,17 +1051,27 @@ func _take_gene_news() -> Array:
 ## Une étude peut révéler un trait pas encore trouvé : la plante le porte de façon marquée.
 func _discover(id: int) -> void:
 	var p: Dictionary = plant(id)
-	var seuil: float = float((cfg.get("genes", {}) as Dictionary).get("seuil_trouvaille", 1.0))
-	var z: Dictionary = values_of(id)
-	for a: Dictionary in heredity_axes(String(p["espece"])):
+	_discover_in(String(p["espece"]), values_of(id), plant_name(id), place_hero(String(p["lieu"])), {"plante": id, "lieu": String(p["lieu"])})
+
+
+func trouvaille_seuil() -> float:
+	return float((cfg.get("genes", {}) as Dictionary).get("seuil_trouvaille", 1.0))
+
+
+## Le cœur d'une trouvaille : `ref` dit où le trait a été trouvé ({plante, lieu} ou {arbre, lieu}).
+func _discover_in(espece: String, z: Dictionary, nom: String, hero: String, ref: Dictionary) -> void:
+	var seuil: float = trouvaille_seuil()
+	for a: Dictionary in heredity_axes(espece):
 		var k: String = String(a["id"])
 		if is_open(k) or is_found(k):
 			continue
 		var v: float = float(z.get(k, 0.0))
 		if absf(v) >= seuil:
-			(genes["trouves"] as Dictionary)[k] = {"plante": id, "nom": plant_name(id), "j": day, "valeur": v}
-			(genes["nouvelles"] as Array).append("Trouvaille : %s porte un caractère remarquable, « %s » (%s). Ouvre-le dans l'arbre des gènes pour pouvoir le modifier dans l'éditeur de génome." % [plant_name(id), String(a["label"]).to_lower(), String(a["plus"] if v > 0.0 else a["moins"])])
-			_award("premiere_trouvaille", place_hero(String(p["lieu"])), String(a["label"]).to_lower())
+			var rec: Dictionary = ref.duplicate()
+			rec.merge({"nom": nom, "j": day, "valeur": v}, true)
+			(genes["trouves"] as Dictionary)[k] = rec
+			(genes["nouvelles"] as Array).append("Trouvaille : %s porte un caractère remarquable, « %s » (%s). Ouvre-le dans l'arbre des gènes pour pouvoir le modifier dans l'éditeur de génome." % [nom, String(a["label"]).to_lower(), String(a["plus"] if v > 0.0 else a["moins"])])
+			_award("premiere_trouvaille", hero, String(a["label"]).to_lower())
 
 
 ## Une plante d'une variété du labo qui dépasse ses parents (les deux, pour un croisement) sur un trait ouvert.
@@ -1053,6 +1081,8 @@ func _check_better_than_parents(id: int) -> void:
 	if v.is_empty():
 		return
 	var par: Array = v.get("parents", [])
+	if par.is_empty():
+		return  # graines anciennes : pas de parents au labo
 	var z: Dictionary = values_of(id)
 	for a: Dictionary in heredity_axes(String(p["espece"])):
 		var k: String = String(a["id"])
@@ -1102,6 +1132,166 @@ func trait_preview(espece: String, z: Dictionary) -> Dictionary:
 	return _probe.heredity_preview(z)
 
 
+# ------------------------------------------ le Parc des Vieux Arbres -----------------------------
+# Des arbres fixes (partie.json, `parc`) : ni plantés ni arrachés, et pas simulés (le moteur ne fait pousser que les
+# plantes de Line et de Carl). On les étudie (une trouvaille possible) et on récolte leurs graines, qui donnent une
+# variété ancienne dans la grainothèque.
+
+const PARC: String = "parc"
+
+
+func parc_cfg() -> Dictionary:
+	return cfg.get("parc", {})
+
+
+func old_trees() -> Array:
+	return parc_cfg().get("arbres", [])
+
+
+func old_tree(id: String) -> Dictionary:
+	for a: Dictionary in old_trees():
+		if String(a["id"]) == id:
+			return a
+	return {}
+
+
+func parc_hero() -> String:
+	return String(parc_cfg().get("heros", "Carl"))
+
+
+## Valeurs génétiques d'un vieil arbre : tirées comme une graine de la grainothèque (graine fixe), puis ses traits
+## marqués (« marques »), réglés en données. Toujours les mêmes pour les mêmes données.
+func old_tree_values(id: String) -> Dictionary:
+	if _parc_z.has(id):
+		return _parc_z[id]
+	var a: Dictionary = old_tree(id)
+	if a.is_empty():
+		return {}
+	var z: Dictionary = draw_values(String(a["espece"]), "", int(a.get("graine", 1)))
+	var axes: Array = heredity_axes(String(a["espece"])).map(func(x: Dictionary) -> String: return String(x["id"]))
+	var m: Dictionary = a.get("marques", {})
+	for k: String in m.keys():
+		if k in axes:
+			z[k] = float(m[k])
+	_parc_z[id] = z
+	return z
+
+
+## Âge d'un vieil arbre aujourd'hui : son âge au début de la partie, plus les années passées.
+func old_tree_age(id: String) -> int:
+	return int(old_tree(id).get("age", 0)) + year_of(day) - year_of(0)
+
+
+func old_tree_studied(id: String) -> bool:
+	return etudes.has("parc:" + id)
+
+
+## Les traits relevés au Parc : {axe: {arbre, j}} (traits rares et marqués, sur un vieil arbre étudié).
+func parc_releves() -> Dictionary:
+	return parc.get("releves", {})
+
+
+## Les traits fermés au départ (à trouver), quelle que soit l'espèce.
+func _rare_axes() -> Array:
+	return _probe.get_all_heredity_axes().filter(func(a: Dictionary) -> bool: return not bool(a["ouvert"])).map(func(a: Dictionary) -> String: return String(a["id"]))
+
+
+## Les traits rares que porte un vieil arbre (marqués, fermés au départ) : [axe].
+func old_tree_rare(id: String) -> Array:
+	var a: Dictionary = old_tree(id)
+	if a.is_empty():
+		return []
+	var z: Dictionary = old_tree_values(id)
+	var rare: Array = _rare_axes()
+	var out: Array = []
+	for ax: Dictionary in heredity_axes(String(a["espece"])):
+		var k: String = String(ax["id"])
+		if k in rare and absf(float(z.get(k, 0.0))) >= trouvaille_seuil():
+			out.append(k)
+	return out
+
+
+## Étudier un vieil arbre : comme une étude au labo (du temps de Carl, une trouvaille possible) ; ses traits rares
+## sont relevés au Parc. Renvoie "" ou la raison du refus.
+func study_old(id: String) -> String:
+	var a: Dictionary = old_tree(id)
+	if a.is_empty():
+		return "Arbre introuvable."
+	if old_tree_studied(id):
+		return "Déjà étudié."
+	var hero: String = parc_hero()
+	if time_left(hero) < cost("etudier"):
+		return "%s n'a plus le temps cette semaine." % hero
+	used[hero] = int(used.get(hero, 0)) + cost("etudier")
+	etudes["parc:" + id] = day
+	var nom: String = String(a["nom"])
+	journal.append("%s : %s étudie %s au Parc des Vieux Arbres." % [date_text(), hero, _lower_first(nom)])
+	_award("premiere_etude", hero, _lower_first(nom))
+	_discover_in(String(a["espece"]), old_tree_values(id), nom, hero, {"arbre": id, "lieu": PARC})
+	if not parc.has("releves"):
+		parc["releves"] = {}
+	for k: String in old_tree_rare(id):
+		if not (parc["releves"] as Dictionary).has(k):
+			(parc["releves"] as Dictionary)[k] = {"arbre": id, "j": day}
+	for m: String in _take_gene_news():
+		journal.append(m)
+	return ""
+
+
+## La variété ancienne d'un vieil arbre ({} tant qu'on n'a pas récolté ses graines).
+func old_variety(id: String) -> Dictionary:
+	for v: Dictionary in varietes:
+		if String(v.get("origine", "")) == "ancienne" and String(v.get("arbre", "")) == id:
+			return v
+	return {}
+
+
+## Pourquoi on ne peut pas récolter les graines de ce vieil arbre ("" si on peut).
+func harvest_old_problem(id: String) -> String:
+	if old_tree(id).is_empty():
+		return "Arbre introuvable."
+	if not old_tree_studied(id):
+		return "Étudie d'abord cet arbre : on ne récolte que les graines d'un arbre qu'on connaît."
+	if int((parc.get("recoltes", {}) as Dictionary).get(id, -1)) == year_of(day):
+		return "Graines déjà récoltées cette année sur cet arbre : reviens l'an prochain."
+	if time_left(parc_hero()) < cost("graines_anciennes"):
+		return "%s n'a plus le temps cette semaine." % parc_hero()
+	return ""
+
+
+## Récolter des graines anciennes : des sachets de la variété ancienne de l'arbre dans la grainothèque (la variété
+## naît à la première récolte). Pollinisation libre : la variété vaut la moitié des valeurs de l'arbre, le père
+## étant un arbre quelconque (la moyenne de l'espèce). Renvoie "" ou la raison du refus.
+func harvest_old(id: String) -> String:
+	var why: String = harvest_old_problem(id)
+	if why != "":
+		return why
+	var a: Dictionary = old_tree(id)
+	var hero: String = parc_hero()
+	used[hero] = int(used.get(hero, 0)) + cost("graines_anciennes")
+	if not parc.has("recoltes"):
+		parc["recoltes"] = {}
+	(parc["recoltes"] as Dictionary)[id] = year_of(day)
+	var espece: String = String(a["espece"])
+	var v: Dictionary = old_variety(id)
+	if v.is_empty():
+		var half: Dictionary = {}
+		var z: Dictionary = old_tree_values(id)
+		for k: String in z.keys():
+			half[k] = 0.5 * float(z[k])
+		v = {"id": varietes.size() + 1, "espece": espece, "nom": String(a.get("variete", a["nom"])), "z": half, "parents": [], "j": day, "origine": "ancienne", "arbre": id}
+		varietes.append(v)
+	var key: String = "%s@%d" % [espece, int(v["id"])]
+	var n: int = int(parc_cfg().get("sachets", 2))
+	stock[key] = int(stock.get(key, 0)) + n
+	journal.append("%s : %s récolte des graines sur %s : %d sachets de la variété ancienne %s rejoignent la grainothèque." % [date_text(), hero, _lower_first(String(a["nom"])), n, String(v["nom"])])
+	return ""
+
+
+static func _lower_first(t: String) -> String:
+	return t.substr(0, 1).to_lower() + t.substr(1) if t != "" else t
+
+
 # ---------------------------------------------- simulateur ---------------------------------------
 
 ## Projette une plante jusqu'au jour `target` de la partie sous `n` météos futures possibles (même passé).
@@ -1134,7 +1324,7 @@ func copy_for_view(id: int) -> TreeSim:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs}
+	return {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc}
 
 
 static func from_dict(d: Dictionary) -> AtelierState:
@@ -1159,6 +1349,7 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.genes["points"] = int(s.genes["points"])
 	s.voie = String(d.get("voie", "cooperative"))
 	s.modifs = d.get("modifs", {})
+	s.parc = d.get("parc", {})
 	if d.has("labo"):
 		s.labo = clampi(int(d["labo"]), 0, maxi(0, s.labs().size() - 1))
 	else:

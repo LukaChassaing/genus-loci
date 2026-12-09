@@ -18,6 +18,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 3 and s.live_plants("potager").is_empty())
 	check.call("atelier: temps plein en début de semaine", s.time_left("Line") == s.budget("Line") and s.budget("Line") > 0)
 	await _three_labs(check)
+	_parc(check)
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
@@ -271,6 +272,24 @@ static func run(host: Node, check: Callable) -> void:
 	scr.go("carte")
 	scr._on_poi("lieu_hesperides")
 	check.call("carte: un lieu fermé ne mène nulle part", scr.place == "carte")
+	# Le Parc des Vieux Arbres : sa planche (ou la planche de repli), le panneau des vieux arbres, étudier, récolter.
+	scr._on_poi("lieu_parc")
+	await tree_ref.process_frame
+	var p_id: String = String(s.old_trees()[2]["id"])
+	check.call("parc: la carte mène au Parc, sa planche et son panneau", scr.place == "parc" and scr.side.visible and scr.bg.texture != null and scr.find_child("Parc_Arbre_" + p_id, true, false) != null and scr.find_child("Parc_Carte", true, false) != null)
+	check.call("parc: sans planche peinte, la planche de repli", Game.load_art("atelier/parc") != null or scr._parc_art() == String(s.parc_cfg()["planche_repli"]))
+	s.used.clear()
+	(scr.find_child("Parc_Arbre_" + p_id, true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	var p_study: Button = scr.find_child("Parc_Etudier", true, false) as Button
+	if p_study != null:
+		p_study.pressed.emit()
+		await tree_ref.process_frame
+	check.call("parc: étudier depuis le panneau, ses traits rares s'affichent", s.old_tree_studied(p_id) and scr.find_child("Parc_Rares", true, false) != null and scr.find_child("Parc_Graines", true, false) != null)
+	var p_vars: int = s.varietes.size()
+	(scr.find_child("Parc_Graines", true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("parc: récolter des graines depuis le panneau, la variété ancienne et son bouton Aller semer", s.varietes.size() == p_vars + 1 and not s.old_variety(p_id).is_empty() and scr.find_child("Parc_Semer", true, false) != null and (scr.find_child("Parc_Graines", true, false) as Button).disabled)
 	s.voie = "cooperative"
 	scr.go("laboratoire")
 	scr.lab_pick = ca
@@ -363,6 +382,77 @@ static func run(host: Node, check: Callable) -> void:
 	finished = true
 
 
+## Le Parc des Vieux Arbres (§6.15) : des arbres fixes qui portent un trait rare, qu'on étudie (temps de Carl,
+## trouvaille) et dont on récolte les graines (une variété ancienne, une fois par an), sans les simuler.
+static func _parc(check: Callable) -> void:
+	var t: AtelierState = AtelierState.new_game(4245)
+	t.save_path = SAVE
+	var trees: Array = t.old_trees()
+	var open0: Array = (t.genes["ouverts"] as Array).duplicate()
+	var all_ok: bool = trees.size() >= 3
+	var rare_axes: Dictionary = {}
+	var why: String = ""
+	for a: Dictionary in trees:
+		var id: String = String(a["id"])
+		var sp: String = String(a["espece"])
+		var axes: Array = t.heredity_axes(sp).map(func(x: Dictionary) -> String: return String(x["id"]))
+		var rare: Array = t.old_tree_rare(id)
+		var z: Dictionary = t.old_tree_values(id)
+		var ok: bool = t.species_index(sp) >= 0 and not rare.is_empty() and not bool(t.distance(sp, z)["curiosite"])
+		for k: String in rare:
+			ok = ok and k in axes and not k in open0 and absf(float(z[k])) >= t.trouvaille_seuil()
+			rare_axes[k] = true
+		if not ok:
+			why += "%s %s ; " % [id, str(rare)]
+		all_ok = all_ok and ok
+	check.call("parc: chaque vieil arbre porte au moins un trait rare marqué, fermé au départ, dans la borne de l'espèce", all_ok, why)
+	check.call("parc: les vieux arbres portent au moins trois traits rares différents", rare_axes.size() >= 3, str(rare_axes.keys()))
+	var t2: AtelierState = AtelierState.new_game(9999)
+	check.call("parc: les valeurs d'un vieil arbre viennent des données (les mêmes dans toutes les parties)", t2.old_tree_values(String(trees[0]["id"])) == t.old_tree_values(String(trees[0]["id"])))
+	check.call("parc: les vieux arbres ne sont pas des plantes de l'atelier (ni plantés, ni simulés)", t.live_plants().size() == 3 and t.sims.size() == 3 and t.live_plants(AtelierState.PARC).is_empty())
+	var parc_place: Dictionary = t.map_place("parc")
+	check.call("parc: sur la carte, le Parc mène à sa planche et s'ouvre dès le début", String(parc_place.get("planche", "")) == "parc" and not parc_place.has("a_venir") and t.place_open(parc_place))
+	# Étudier un vieil arbre : du temps de Carl, une trouvaille.
+	var id0: String = String(trees[0]["id"])
+	var id1: String = String(trees[1]["id"])
+	var carl0: int = t.time_left("Carl")
+	var line0: int = t.time_left("Line")
+	check.call("parc: on ne récolte pas les graines d'un arbre pas encore étudié", t.harvest_old(id0).contains("Étudie d'abord"))
+	var st: String = t.study_old(id0)
+	var k0: String = String(t.old_tree_rare(id0)[0])
+	check.call("parc: étudier un vieil arbre coûte du temps de Carl, pas de Line", st == "" and t.old_tree_studied(id0) and t.time_left("Carl") == carl0 - t.cost("etudier") and t.time_left("Line") == line0, st)
+	check.call("parc: l'étude fait trouver son trait rare, trouvé au Parc", t.is_found(k0) and String(t.genes["trouves"][k0].get("lieu", "")) == "parc" and String(t.genes["trouves"][k0].get("arbre", "")) == id0 and t.parc_releves().has(k0), str(t.genes["trouves"].get(k0, {})))
+	check.call("parc: une étude compte pour le carnet et la première étude", t.etudes.size() == 1 and (t.genes["jalons"] as Dictionary).has("premiere_etude"))
+	check.call("parc: un vieil arbre ne s'étudie qu'une fois", t.study_old(id0) != "")
+	# Récolter des graines anciennes : une variété ancienne en sachets, la moitié des valeurs de l'arbre, une fois par an.
+	var hv: String = t.harvest_old(id0)
+	var v: Dictionary = t.old_variety(id0)
+	var key: String = "%s@%d" % [String(v.get("espece", "")), int(v.get("id", 0))]
+	var n: int = int(t.parc_cfg().get("sachets", 2))
+	check.call("parc: récolter des graines anciennes, une variété ancienne en sachets", hv == "" and String(v.get("origine", "")) == "ancienne" and int(t.stock.get(key, 0)) == n and t.variety_origin(v).contains("Parc des Vieux Arbres"), hv)
+	check.call("parc: la variété ancienne vaut la moitié des valeurs de l'arbre (pollinisation libre)", absf(float(v["z"][k0]) - 0.5 * float(t.old_tree_values(id0)[k0])) < 1e-6)
+	check.call("parc: une seule récolte par an sur un arbre", t.harvest_old(id0).contains("cette année") and int(t.stock.get(key, 0)) == n)
+	# Semer la variété ancienne, comme une autre variété.
+	t.used.clear()
+	var zone: String = "foret" if t.category(String(v["espece"])) in ["Feuillus", "Résineux"] else "verger"
+	var sw: String = t.sow(zone, key)
+	var kid: Dictionary = t.live_plants(zone)[-1] if not t.live_plants(zone).is_empty() else {}
+	check.call("parc: la variété ancienne se sème (plant de pépinière) avec des valeurs autour de la variété", sw == "" and String(kid.get("variete", "")) == key and absf(float((kid["z"] as Dictionary).get(k0, 0.0)) - float(v["z"][k0])) < 3.0, sw)
+	t.used.clear()
+	t.study_old(id1)
+	check.call("parc: deux vieux arbres étudiés, au moins deux traits relevés", t.parc_releves().size() >= 2, str(t.parc_releves().keys()))
+	# Sauvegarde, puis l'année suivante : une nouvelle récolte remplit la même variété.
+	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	check.call("parc: études, relevés et récoltes relus", back.old_tree_studied(id0) and back.old_tree_studied(id1) and back.parc_releves().size() == t.parc_releves().size() and back.harvest_old_problem(id0).contains("cette année") and back.old_variety(id0)["id"] == v["id"])
+	back.day += AtelierState.DAYS_PER_YEAR
+	back.used.clear()
+	var hv2: String = back.harvest_old(id0)
+	check.call("parc: l'année suivante, une nouvelle récolte remplit la même variété", hv2 == "" and int(back.stock.get(key, 0)) == n + n - 1 and back.varietes.filter(func(x: Dictionary) -> bool: return String(x.get("origine", "")) == "ancienne").size() == 1 and back.old_tree_age(id0) == int(trees[0]["age"]) + 1, hv2)
+	var old_save: Dictionary = t.to_dict()
+	old_save.erase("parc")
+	check.call("parc: une sauvegarde d'avant le Parc se relit", AtelierState.from_dict(JSON.parse_string(JSON.stringify(old_save))).parc_releves().is_empty())
+
+
 ## Les trois labos du récit (§6.15) : gestes, pas, borne, cadence, et le passage d'un labo au suivant.
 static func _three_labs(check: Callable) -> void:
 	var t: AtelierState = AtelierState.new_game(4243)
@@ -410,10 +500,27 @@ static func _three_labs(check: Callable) -> void:
 	# Le passage au troisième labo, puis tout le labo : un cran, au-delà de l'espèce, deux par semaine.
 	t.plants.append({"id": 999, "lieu": "verger", "espece": "prunus_avium", "variete": "prunus_avium@%d" % int(t.varietes[-1]["id"]), "retiree": true, "slot": -1, "z": {}})
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "x", "z": {"vigueur": 1.6}, "parents": [1, 2], "j": 0, "origine": "croisement"})
-	# Le carnet du Conservatoire : des traits trouvés sur les arbres, une variété marquée sur une couleur ou le port pleureur.
-	check.call("labos: carnet du Conservatoire, quatre objectifs, la vigueur marquée ne compte pas", t.lab_goals().size() == 4 and not bool(t.lab_goals()[3]["fait"]) and String(t.lab_goals()[1]["texte"]).contains("arbres"))
-	(t.genes["trouves"] as Dictionary)["t_a"] = {"plante": ca, "j": t.day}
-	(t.genes["trouves"] as Dictionary)["t_b"] = {"plante": ca, "j": t.day}
+	# Le carnet du Conservatoire : des traits relevés sur les vieux arbres du Parc, une variété ancienne semée, une
+	# variété marquée sur une couleur ou le port pleureur.
+	check.call("labos: carnet du Conservatoire, cinq objectifs, la vigueur marquée ne compte pas", t.lab_goals().size() == 5 and not bool(t.lab_goals()[4]["fait"]) and String(t.lab_goals()[1]["texte"]).contains("vieux arbres du Parc") and String(t.lab_goals()[2]["texte"]).contains("variété ancienne"))
+	# Les traits des vieux arbres déjà trouvés sur un arbre du verger : ils ne comptent pas pour le Parc...
+	for a: Dictionary in t.old_trees():
+		for k: String in t.old_tree_rare(String(a["id"])):
+			(t.genes["trouves"] as Dictionary)[k] = {"plante": ca, "lieu": "verger", "nom": "x", "j": t.day}
+	check.call("labos: carnet du Conservatoire, un trait trouvé au verger ne compte pas pour le Parc", String(t.lab_goals()[1]["compte"]) == "0 / 2", str(t.lab_goals()[1]))
+	# ... mais étudier deux vieux arbres les relève quand même : le carnet ne se bloque pas.
+	var trees: Array = t.old_trees()
+	t.used.clear()
+	var so: String = t.study_old(String(trees[0]["id"])) + t.study_old(String(trees[1]["id"]))
+	check.call("labos: carnet du Conservatoire, deux vieux arbres étudiés relèvent deux traits, même déjà trouvés", so == "" and bool(t.lab_goals()[1]["fait"]), so + str(t.lab_goals()[1]))
+	check.call("labos: carnet du Conservatoire, pas encore de variété ancienne semée", not bool(t.lab_goals()[2]["fait"]))
+	t.used.clear()
+	var hv: String = t.harvest_old(String(trees[0]["id"]))
+	var anc: Dictionary = t.old_variety(String(trees[0]["id"]))
+	var anc_key: String = "%s@%d" % [String(anc.get("espece", "")), int(anc.get("id", 0))]
+	var anc_zone: String = "foret" if t.category(String(anc.get("espece", ""))) in ["Feuillus", "Résineux"] else "verger"
+	var sw: String = t.sow(anc_zone, anc_key)
+	check.call("labos: carnet du Conservatoire, semer une variété ancienne la fait revivre", hv == "" and sw == "" and bool(t.lab_goals()[2]["fait"]), hv + sw)
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "y", "z": {"couleur_fleurs": -1.7}, "parents": [1, 2], "j": 0, "origine": "croisement"})
 	check.call("labos: carnet du Conservatoire rempli", t.lab_ready(), str(t.lab_goals()))
 	# Le carnet de la Coopérative : des tomates modifiées, trois récoltes depuis l'ouverture du labo, une variété marquée sur les fruits.

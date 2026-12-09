@@ -70,7 +70,7 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **La Grainothèque** | prologue | graines, plants, variétés |
 | **La Mairie** | acte I | les demandes des habitants, le budget (choix de l'acte II) |
 | **Le Marché** | acte I | vendre ses récoltes (crédits), les demandes des marchands |
-| **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres |
+| **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres ; leurs graines anciennes (codé, seed_master.md §6.15) |
 | **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
 | **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | le labo du Conservatoire (laboratoire 2, voie B) |
 | **La Gare des navettes** | acte I | partir vers un terrain de concours (carte de la vallée) |
@@ -131,7 +131,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
   - Carnet : modifier une lignée de tomates ; nourrir le Marché (récoltes) ; ouvrir l'Alliance **Pollinisation** (les ruches augmentent la nouaison du verger) ; accomplir trois demandes.
   - Abel enseigne : « une plante, c'est d'abord ce qu'elle donne ».
 - **Voie B · le Conservatoire**
-  - Carnet : retrouver trois traits sur les vieux arbres du Parc (trouvailles) ; faire revivre une variété ancienne ; ouvrir la Parenté **Rosiers** ; accomplir trois demandes.
+  - Carnet : relever deux traits rares sur les vieux arbres du Parc (trouvailles) ; faire revivre une variété ancienne (semer des graines récoltées sur un vieil arbre) ; ouvrir la Parenté **Rosiers** ; accomplir trois demandes.
   - Germaine enseigne : « une variété, c'est une histoire qu'on garde ».
 - **Commun aux deux voies** :
   - l'**hiver rude**, puis un **gel tardif** au printemps de l'an 2. Le simulateur l'annonce sous plusieurs météos ; la résistance au froid devient décisive ;
