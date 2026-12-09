@@ -91,6 +91,10 @@ var time_labels: Dictionary = {}
 var credit_label: Label
 var rep_label: Label
 var rep_box: Control
+var cagette_button: Button
+var cagette_caption: Label
+var rank_caption: Label
+var _cagette_seen: int = -1
 ## Le rang affiché la dernière fois (-1 : pas encore affiché).
 var _rank_seen: int = -1
 var back_button: Button
@@ -301,7 +305,7 @@ func _top_bar() -> Control:
 	p.offset_right = -24
 	p.offset_top = 16
 	var h: HBoxContainer = HBoxContainer.new()
-	h.add_theme_constant_override("separation", 22)
+	h.add_theme_constant_override("separation", 14)
 	p.add_child(h)
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_child(UiStyle.caps_label("L'atelier des serres · %s" % state.cfg.get("ville", "Clairsève"), 12))
@@ -327,18 +331,40 @@ func _top_bar() -> Control:
 		hv.add_child(tv[0])
 		hv.tooltip_text = "Temps de %s cette semaine" % hero
 		h.add_child(hv)
+	# La cagette (un bouton vers le Marché) et, dessous, ce qu'elle permet ; la réputation et, dessous, le rang.
+	var cg: VBoxContainer = VBoxContainer.new()
+	cg.add_theme_constant_override("separation", 0)
+	cg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cagette_button = UiStyle.button("", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	cagette_button.name = "Atelier_Cagette"
+	cagette_button.icon = AtelierIcons.texture("recolter")
+	cagette_button.add_theme_constant_override("icon_max_width", 20)
+	cagette_button.pressed.connect(func() -> void: go("marche"))
+	cg.add_child(cagette_button)
+	cagette_caption = UiStyle.caps_label("cagette", 10, UiStyle.TEXT_DIM)
+	cagette_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cg.add_child(cagette_caption)
+	h.add_child(cg)
 	var cv: Array = AtelierIcons.value("credits", "", 17, UiStyle.ACCENT)
 	credit_label = cv[1]
 	(cv[0] as Control).tooltip_text = "Crédits"
 	h.add_child(cv[0])
 	var rv: Array = AtelierIcons.value("reputation", "", 17, UiStyle.ACCENT)
 	rep_label = rv[1]
-	rep_label.name = "Atelier_Rang"
-	rep_box = rv[0]
-	h.add_child(rv[0])
-	for c: Control in [cv[0], rv[0]]:
+	rep_label.name = "Atelier_Reputation"
+	var rb: VBoxContainer = VBoxContainer.new()
+	rb.add_theme_constant_override("separation", 0)
+	rb.mouse_filter = Control.MOUSE_FILTER_PASS
+	rb.add_child(rv[0])
+	rank_caption = UiStyle.caps_label("", 10, UiStyle.ACCENT)
+	rank_caption.name = "Atelier_Rang"
+	rank_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rb.add_child(rank_caption)
+	rep_box = rb
+	h.add_child(rb)
+	for c: Control in [cv[0], rb]:
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var end: Button = UiStyle.button("Finir la semaine", 18, HORIZONTAL_ALIGNMENT_CENTER)
+	var end: Button = UiStyle.button("Finir la semaine", 17, HORIZONTAL_ALIGNMENT_CENTER)
 	end.name = "Atelier_FinSemaine"
 	end.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	end.pressed.connect(_on_end_week)
@@ -417,14 +443,34 @@ func _refresh() -> void:
 		(time_labels[hero] as Label).text = "%d/%d" % [state.time_left(hero), state.budget(hero)]
 	credit_label.text = str(state.credits)
 	_refresh_rank()
+	_refresh_cagette()
 	_refresh_carnet()
+
+
+## La cagette, en haut : le nombre de pièces récoltées en attente ; un clic mène au Marché. Elle pulse quand elle se
+## remplit ou quand une commande peut être livrée.
+func _refresh_cagette() -> void:
+	var n: int = state.cagette_total()
+	var ready: int = state.orders_ready().size()
+	cagette_button.text = str(n)
+	cagette_caption.text = ("%d à livrer" % ready) if ready > 0 else "cagette"
+	cagette_caption.add_theme_color_override("font_color", UiStyle.on(UiStyle.ACCENT if ready > 0 else UiStyle.TEXT_DIM))
+	cagette_button.tooltip_text = "La cagette : ce que Line et Carl ont récolté (%d pièce%s).%s\nClic : aller au Marché pour vendre ou livrer." % [n, "s" if n > 1 else "", ("\n%d commande%s peu%s être livrée%s." % [ready, "s" if ready > 1 else "", "vent" if ready > 1 else "t", "s" if ready > 1 else ""]) if ready > 0 else ""]
+	var sig: int = n * 100 + ready
+	if _cagette_seen >= 0 and sig > _cagette_seen:
+		cagette_button.pivot_offset = cagette_button.size * 0.5
+		var tw: Tween = create_tween()
+		tw.tween_property(cagette_button, "scale", Vector2(1.12, 1.12), 0.15)
+		tw.tween_property(cagette_button, "scale", Vector2.ONE, 0.25)
+	_cagette_seen = sig
 
 
 ## La réputation et le rang de jardinier, en haut : « Greffon · 120 » ; au survol, le rang suivant et comment y
 ## arriver. Un rang gagné se fête (petit motif, le chiffre qui pulse).
 func _refresh_rank() -> void:
 	var k: int = state.rank_index()
-	rep_label.text = "%s · %d" % [state.rank_title(k), state.reputation]
+	rep_label.text = str(state.reputation)
+	rank_caption.text = state.rank_title(k)
 	var nx: Dictionary = state.next_rank()
 	var tip: String = "Rang de jardinier : %s (%d de réputation)." % [state.rank_title(k), state.reputation]
 	if not nx.is_empty():
@@ -436,10 +482,10 @@ func _refresh_rank() -> void:
 	rep_box.tooltip_text = tip
 	if _rank_seen >= 0 and k > _rank_seen:
 		Sfx.cue(self, "trait")
-		rep_label.pivot_offset = rep_label.size * 0.5
+		rank_caption.pivot_offset = rank_caption.size * 0.5
 		var tw: Tween = create_tween()
-		tw.tween_property(rep_label, "scale", Vector2(1.35, 1.35), 0.18)
-		tw.tween_property(rep_label, "scale", Vector2.ONE, 0.3)
+		tw.tween_property(rank_caption, "scale", Vector2(1.35, 1.35), 0.18)
+		tw.tween_property(rank_caption, "scale", Vector2.ONE, 0.3)
 	_rank_seen = k
 
 
@@ -891,9 +937,10 @@ func _scene_requests() -> void:
 	grid.add_theme_constant_override("v_separation", 16)
 	scene_layer.add_child(grid)
 	var ink: Color = Color(0.20, 0.16, 0.10)
+	var col_w: float = floorf((r.size.x - 16.0 * float(grid.columns - 1)) / float(grid.columns))
 	for q: Dictionary in state.requests():
 		var note: PanelContainer = _paper()
-		note.custom_minimum_size = Vector2(r.size.x, 0)
+		note.custom_minimum_size = Vector2(col_w, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
 		note.add_child(v)
@@ -2737,7 +2784,7 @@ func _harvest_note(espece: String, before: int) -> void:
 	var n: int = int(state.cagette.get(espece, 0)) - before
 	if n <= 0 or message == null:
 		return
-	message.text = "%d %s dans la cagette : vends-les au Marché (bouton Carte)." % [n, state.market_plural(espece)]
+	message.text = "%d %s dans la cagette : vends-les ou livre-les au Marché (clic sur la cagette, en haut)." % [n, state.market_plural(espece)]
 	message.add_theme_color_override("font_color", UiStyle.ACCENT)
 	message.name = "Zone_Recolte"
 
@@ -2748,7 +2795,8 @@ static func _credits_text(n: int) -> String:
 
 func _fill_market_side() -> void:
 	side_box.add_child(UiStyle.serif_label("Le Marché", 26, UiStyle.TITLE))
-	_side_text("Récolter met les fruits mûrs dans la cagette. Ici, tu les vends ou tu les livres aux marchands. Le prix se fixe le jour de la récolte : récoltée hors de la pleine saison de son espèce, une récolte se vend %s plus cher." % _times_text(float(state.market().get("bonus_hors_saison", 2.0))), 14, UiStyle.TEXT_DIM, true)
+	_side_text("1. Au jardin, « Récolter » une plante aux fruits mûrs les met dans la cagette (en haut de l'écran).\n2. Ici, vends la cagette contre des crédits, ou livre les commandes du tableau : elles rapportent plus, et de la réputation.\n3. Les crédits paient les modifications au labo.", 14, UiStyle.TEXT, false)
+	_side_text("Le prix se fixe le jour de la récolte : récoltée hors de la pleine saison de son espèce, une récolte se vend %s plus cher." % _times_text(float(state.market().get("bonus_hors_saison", 2.0))), 13, UiStyle.TEXT_DIM, true)
 	side_box.add_child(UiStyle.rule())
 	side_box.add_child(UiStyle.caps_label("La cagette", 13, UiStyle.ACCENT))
 	var list: Array = state.cagette_species()
@@ -2794,14 +2842,37 @@ func _after_market(err: String) -> void:
 		msg.text = err
 
 
+## Le bouton « y aller » d'une commande : la zone du jardin, ou la grainothèque.
+func _order_place_label(where: String) -> String:
+	if where == "grainotheque":
+		return "Aller à la grainothèque"
+	return "Aller à %s" % _lower_first(String(_lieu(where).get("titre", where)))
+
+
+func _go_order_place(where: String) -> void:
+	if where == "grainotheque":
+		go("grainotheque")
+		return
+	var hero: String = state.place_hero(where).to_lower()
+	go(hero if hero != "" else "line")
+	open_zone(where)
+
+
 ## Les demandes des marchands, épinglées sur le tableau : ce qu'il faut, où en est la cagette, et « Livrer ».
 func _scene_market() -> void:
 	var r: Rect2 = _art_rect(BOARD)
+	# Le tableau défile s'il y a plus de commandes que de place (jusqu'à la barre du bas).
+	var sc: ScrollContainer = ScrollContainer.new()
+	sc.name = "Marche_Defile"
+	sc.position = r.position
+	sc.size = Vector2(r.size.x + 14.0, maxf(r.size.y, get_viewport_rect().size.y - 96.0 - r.position.y))
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scene_layer.add_child(sc)
 	var box: VBoxContainer = VBoxContainer.new()
-	box.position = r.position
-	box.size = r.size
+	box.custom_minimum_size = Vector2(r.size.x, 0)
 	box.add_theme_constant_override("separation", 10)
-	scene_layer.add_child(box)
+	sc.add_child(box)
 	var grid: GridContainer = GridContainer.new()
 	grid.name = "Marche_Demandes"
 	grid.columns = 2
@@ -2809,14 +2880,24 @@ func _scene_market() -> void:
 	grid.add_theme_constant_override("v_separation", 16)
 	box.add_child(grid)
 	var ink: Color = Color(0.20, 0.16, 0.10)
+	var col_w: float = floorf((r.size.x - 16.0) / 2.0)
 	for q: Dictionary in state.requests("marche"):
 		var note: PanelContainer = _paper()
-		note.custom_minimum_size = Vector2(r.size.x, 0)
+		note.name = "Marche_Commande_" + String(q["id"])
+		note.custom_minimum_size = Vector2(col_w, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
 		note.add_child(v)
 		var st: String = String(q["etat"])
-		var stl: Label = UiStyle.serif_label(st, 14, Color(0.25, 0.45, 0.20) if st == "accomplie" else (Color(0.55, 0.30, 0.20) if st == "manquée" else ink), 600, true)
+		# En tête : l'état, ou le temps qui reste ; puis la commande, la récompense, la cagette, le conseil.
+		var head: String = st
+		if st == "en cours":
+			head = "sans date limite"
+			if q.has("avant"):
+				var left_d: int = state._request_deadline(q) - state.day
+				head = "avant le %s, %s" % [ContestEdition.date_text(int(q["avant"])), "aujourd'hui" if left_d <= 0 else "dans %d jour%s" % [left_d, "s" if left_d > 1 else ""]]
+		var stl: Label = UiStyle.serif_label(head, 14, Color(0.25, 0.45, 0.20) if st == "accomplie" else (Color(0.55, 0.30, 0.20) if st == "manquée" else ink), 600, true)
+		stl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(stl)
 		var l: Label = UiStyle.serif_label(String(q["texte"]), 15, ink)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2828,10 +2909,24 @@ func _scene_market() -> void:
 		rw.add_child(AtelierIcons.value("reputation", "+%d" % int(rew.get("reputation", 0)), 14, ink, 20)[0])
 		v.add_child(rw)
 		if st == "en cours":
-			var pg: Label = UiStyle.serif_label(state.delivery_progress(q), 14, ink, 400, true)
+			var dp: String = state.delivery_progress(q)
+			var pg: Label = UiStyle.serif_label(dp.left(1).to_upper() + dp.substr(1) + ".", 14, ink, 600)
 			pg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			v.add_child(pg)
+			var hint: Dictionary = state.order_hint(q)
+			var hl: Label = UiStyle.serif_label(String(hint["texte"]), 14, Color(0.30, 0.38, 0.18), 400, true)
+			hl.name = "Marche_Conseil_" + String(q["id"])
+			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			# Livrable : le bouton « Livrer » suffit.
+			hl.visible = state.delivery_take(q).is_empty()
+			v.add_child(hl)
 			var id: String = String(q["id"])
+			var where: String = String(hint["lieu"])
+			if where != "":
+				var gb: Button = UiStyle.button(_order_place_label(where), 14, HORIZONTAL_ALIGNMENT_CENTER)
+				gb.name = "Marche_Aller_" + id
+				gb.pressed.connect(_go_order_place.bind(where))
+				v.add_child(gb)
 			var b: Button = UiStyle.button("Livrer", 15, HORIZONTAL_ALIGNMENT_CENTER)
 			b.name = "Marche_Livrer_" + id
 			b.icon = AtelierIcons.texture("recolter")
@@ -2932,6 +3027,10 @@ func _shot(path: String) -> void:
 		_refresh()
 		# DENDRO_ATELIER_CARNET=1 : le carnet déplié ; DENDRO_ATELIER_SCENE=<n> : la n-ième réplique de la scène d'arrivée.
 		if OS.get_environment("DENDRO_ATELIER_CARNET") == "1":
+			for e: Dictionary in state.contest_entries():
+				if String(e["etat"]) == "inscriptions":
+					state.contest_signup(String(e["cle"]))
+					break
 			_toggle_carnet()
 		# DENDRO_ATELIER_CHOIX=1 : le choix B attend sa réponse ; sinon il est fait (DENDRO_ATELIER_VOIE, la Coopérative par défaut).
 		state.voie_choisie = OS.get_environment("DENDRO_ATELIER_CHOIX") != "1"
@@ -2971,6 +3070,9 @@ func _shot(path: String) -> void:
 			open_zone(z)
 		else:
 			_on_poi(panel)
+		# DENDRO_ATELIER_TIRAGE=1 : la scène du tirage de la première édition (état final).
+		if OS.get_environment("DENDRO_ATELIER_TIRAGE") == "1" and not state.contest_entries().is_empty():
+			_show_draw(String(state.contest_entries()[0]["cle"]), false)
 		if panel == "laboratoire":
 			var tom: Array = state.live_plants("potager").filter(func(q: Dictionary) -> bool: return String(q["espece"]) == "solanum_lycopersicum")
 			var cer: Array = state.live_plants("verger").filter(func(q: Dictionary) -> bool: return String(q["espece"]) == "prunus_avium")
@@ -3359,6 +3461,7 @@ func _show_draw(key: String, animate: bool) -> void:
 	root.add_child(ok)
 	var say: Callable = func() -> void:
 		box.show_line({"qui": "eve", "texte": said}, String(who.get("nom", "Ève Aluation")), "gauche", String(who.get("portrait", "personnages/eve_aluation")))
+		box._hint.visible = false  # le bouton Continuer est dans le bandeau
 	box.set_meta("replique", said)
 	if animate:
 		box.modulate.a = 0.0

@@ -248,7 +248,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: le cadre du potager ouvre sa fenêtre, plante et aperçu 3D", scr.modal.visible and scr.zone_open == "potager" and scr.find_child("Zone_Plante_%d" % tom, true, false) != null and scr.find_child("Apercu_3D", true, false) != null)
 	s.cagette["solanum_lycopersicum"] = int(s.cagette.get("solanum_lycopersicum", 0)) + 3
 	scr._harvest_note("solanum_lycopersicum", int(s.cagette["solanum_lycopersicum"]) - 3)
-	check.call("marché: après une récolte, la fenêtre dit que les fruits sont dans la cagette", scr.find_child("Zone_Recolte", true, false) != null and scr.message.text.begins_with("3 tomates dans la cagette"), scr.message.text)
+	check.call("marché: après une récolte, la fenêtre dit que les fruits sont dans la cagette", scr.find_child("Zone_Recolte", true, false) != null and scr.message.text.begins_with("3 tomates dans la cagette") and scr.message.text.contains("en haut"), scr.message.text)
 	s.cagette.erase("solanum_lycopersicum")
 	scr._on_poi("zone_serre")
 	await tree_ref.process_frame
@@ -482,8 +482,29 @@ static func run(host: Node, check: Callable) -> void:
 	var quote: Dictionary = s.sale_quote("solanum_lycopersicum")
 	(scr.find_child("Marche_Vendre_solanum_lycopersicum", true, false) as Button).pressed.emit()
 	check.call("marché: le bouton Vendre crédite et vide la cagette", s.credits == cr_m + int(quote["credits"]) and int(s.cagette["solanum_lycopersicum"]) == 30 - int(quote["pieces"]) and int(quote["credits"]) > 0)
+	# Les commandes : chacune dit comment la remplir, tiennent dans le tableau (deux colonnes), et mènent au jardin.
+	var board: Rect2 = scr._art_rect(scr.BOARD)
+	var fits: bool = true
+	for c: Node in (scr.find_child("Marche_Demandes", true, false) as Node).get_children():
+		fits = fits and (c as Control).get_global_rect().end.x <= board.end.x + 24.0
+	check.call("marché: les commandes tiennent dans le tableau", fits)
+	check.call("marché: chaque commande en cours dit comment la remplir", s.requests("marche").filter(func(q: Dictionary) -> bool: return String(q["etat"]) == "en cours").all(func(q: Dictionary) -> bool: return scr.find_child("Marche_Conseil_" + String(q["id"]), true, false) != null))
+	var lettuce_go: Button = scr.find_child("Marche_Aller_marche_laitues", true, false) as Button
+	if lettuce_go != null:
+		lettuce_go.pressed.emit()
+		await tree_ref.process_frame
+		check.call("marché: « Aller à… » ouvre la zone du jardin où remplir la commande", scr.place in ["line", "carl", "grainotheque"] and (scr.place == "grainotheque" or scr.zone_open != ""), "%s / %s" % [scr.place, scr.zone_open])
+		scr._close()
+	scr._refresh()
+	check.call("marché: la cagette en haut compte les pièces et mène au Marché", scr.cagette_button.text == str(s.cagette_total()))
+	var topbar: Control = scr.find_child("Atelier_Haut", true, false) as Control
+	check.call("atelier: la barre du haut tient dans l'écran (jusqu'au bouton Menu)", topbar.get_global_rect().end.x <= scr.get_viewport_rect().size.x - 8.0, str(topbar.get_global_rect()))
+	scr.cagette_button.pressed.emit()
+	await tree_ref.process_frame
+	check.call("marché: clic sur la cagette, on est au Marché", scr.place == "marche")
 	s.cagette["solanum_lycopersicum"] = 25
 	scr._place_scene()
+	check.call("marché: une commande livrable, le bouton Livrer remplace le conseil", not (scr.find_child("Marche_Conseil_marche_tomates", true, false) as Label).visible and not (scr.find_child("Marche_Livrer_marche_tomates", true, false) as Button).disabled)
 	var lb: Button = scr.find_child("Marche_Livrer_marche_tomates", true, false) as Button
 	check.call("marché: une demande de marchand se livre depuis le tableau", lb != null and not lb.disabled)
 	if lb != null:

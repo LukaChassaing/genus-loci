@@ -516,7 +516,11 @@ func end_week() -> Dictionary:
 		journal.append(lab_msg)
 	for r: String in juries:
 		journal.append(r)
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "genes": gains, "labo": lab_msg}
+	# Le Marché, au bilan (pas au journal) : les commandes livrables, sinon la cagette qui attend.
+	var market_lines: Array = orders_ready().map(func(q: Dictionary) -> String: return "Au Marché, de quoi livrer : %s" % String(q["texte"]))
+	if market_lines.is_empty() and cagette_total() > 0:
+		market_lines.append("La cagette attend au Marché : %d pièce%s à vendre." % [cagette_total(), "s" if cagette_total() > 1 else ""])
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries + market_lines, "genes": gains, "labo": lab_msg}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -1721,6 +1725,44 @@ func delivery_progress(r: Dictionary) -> String:
 	var want: int = int(liv.get("especes", 1))
 	var have: int = cagette_species().filter(func(k: String) -> bool: return int(cagette[k]) >= n).size()
 	return "dans la cagette : %d / %d légumes avec au moins %d pièces" % [mini(have, want), want, n]
+
+
+## Comment remplir une commande de marchand, en une phrase concrète, et où aller : {texte, lieu} (lieu : une zone
+## du jardin, « grainotheque », ou "" quand il n'y a qu'à livrer).
+func order_hint(r: Dictionary) -> Dictionary:
+	var liv: Dictionary = r.get("livrer", {})
+	var n: int = int(liv.get("n", 1))
+	if not delivery_take(r).is_empty():
+		return {"texte": "La cagette a de quoi livrer : clique sur « Livrer ».", "lieu": ""}
+	if not liv.has("espece"):
+		var veg: Array = live_plants().filter(func(p: Dictionary) -> bool: return place_hero(String(p["lieu"])) == "Line" and String(p["lieu"]) in ["potager", "serre"])
+		return {"texte": "Il faut %d légumes différents, au moins %d de chaque : sème plusieurs légumes au potager, puis récolte-les mûrs." % [int(liv.get("especes", 1)), n], "lieu": "potager" if veg.is_empty() else String(veg[0]["lieu"])}
+	var sp: String = String(liv["espece"])
+	var name: String = market_plural(sp)
+	var growing: Array = live_plants().filter(func(p: Dictionary) -> bool: return String(p["espece"]) == sp)
+	var in_box: int = int(cagette.get(sp, 0))
+	if not growing.is_empty():
+		return {"texte": "%d plant%s au jardin, %d dans la cagette : récolte les %s mûres (bouton Récolter de la plante), elles vont dans la cagette." % [growing.size(), "s" if growing.size() > 1 else "", in_box, name], "lieu": String(growing[0]["lieu"])}
+	var packets: int = 0
+	for k: String in stock.keys():
+		if species_of(k) == sp:
+			packets += int(stock[k])
+	if packets > 0:
+		return {"texte": "Aucun plant de %s au jardin : sème-en au potager (%d sachet%s à la grainothèque)." % [name, packets, "s" if packets > 1 else ""], "lieu": "potager"}
+	return {"texte": "Plus aucune graine de %s à la grainothèque ni de plant au jardin : cette commande ne peut pas être remplie." % name, "lieu": ""}
+
+
+## Les commandes de marchands qu'on peut livrer tout de suite.
+func orders_ready() -> Array:
+	return requests("marche").filter(func(q: Dictionary) -> bool: return String(q["etat"]) == "en cours" and not delivery_take(q).is_empty())
+
+
+## Le nombre de pièces dans la cagette.
+func cagette_total() -> int:
+	var t: int = 0
+	for k: String in cagette.keys():
+		t += int(cagette[k])
+	return t
 
 
 ## Livrer une demande de marchand depuis la cagette. Renvoie "" ou la raison du refus.
