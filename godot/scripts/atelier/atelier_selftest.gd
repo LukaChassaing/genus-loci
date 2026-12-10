@@ -147,7 +147,7 @@ static func run(host: Node, check: Callable) -> void:
 	var sb: Dictionary = (sachet["z"] as Dictionary).duplicate()
 	var ed: String = s.edit_seed(skey, "fruits", 1.0)
 	var ev: Dictionary = s.varietes[-1]
-	check.call("atelier: labo, modifier un sachet donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(sb["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(sb["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 10)) and int(s.stock.get(AtelierState.variety_key(ev), 0)) == 3 and int(s.stock.get(skey, 0)) == gardees - 1, ed)
+	check.call("atelier: labo, modifier un sachet donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(sb["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(sb["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 20)) and int(s.stock.get(AtelierState.variety_key(ev), 0)) == 3 and int(s.stock.get(skey, 0)) == gardees - 1, ed)
 	var lat: String = s.variety_latin(ev)
 	check.call("atelier: nom latin, la variété modifiée a son épithète (« Prunus avium var. … »), le même à chaque lecture, le sachet garde le nom de l'espèce",
 		lat.begins_with("Prunus avium var. ") and s.variety_latin(ev) == lat and s.variety_latin(sachet) == "Prunus avium" and s.plant_latin(cb) == "Prunus avium", lat)
@@ -563,14 +563,25 @@ static func run(host: Node, check: Callable) -> void:
 	var cpl: Button = scr.find_child("Bilan_Achat_plant", true, false) as Button
 	var csu: Button = scr.find_child("Bilan_Achat_surprise", true, false) as Button
 	var price_of: Callable = func(bt: Button) -> String: return ((bt.find_child("Prix", true, false) as Node).get_child(1) as Label).text
-	check.call("achats: le prix inscrit sur la carte, avec le symbole des crédits", price_of.call(cg) == "3" and price_of.call(cpl) == "8" and price_of.call(csu) == "15")
+	check.call("achats: « Achat rapide » au-dessus des cartes", scr.find_child("Bilan_Achats", true, false) != null and String((scr.find_child("Bilan_Achats", true, false).get_child(1).get_child(0) as Label).text) == "ACHAT RAPIDE")
+	check.call("achats: le prix inscrit sur la carte, avec le symbole des crédits", price_of.call(cg) == "3" and price_of.call(cpl) == "8" and price_of.call(csu) == "40")
 	check.call("achats: « Nouveau » sur ce que la semaine rend abordable", cpl.find_child("Nouveau", true, false) != null and cg.find_child("Nouveau", true, false) == null)
-	check.call("achats: trop cher, la carte dit combien il manque", csu.disabled and (csu.find_child("Manque", true, false) as Label).text == "il manque 3")
+	check.call("achats: trop cher, la carte dit combien il manque", csu.disabled and (csu.find_child("Manque", true, false) as Label).text == "il manque 28")
+	check.call("achats: le sachet proposé est celui de l'espèce la plus vendue (courgettes, +28)", (cg.find_child("Titre", true, false) as Label).text == "Un sachet de courgette", (cg.find_child("Titre", true, false) as Label).text)
+	var nz0: int = int(s.stock.get("cucurbita_pepo", 0))
+	cg.pressed.emit()
+	await tree_ref.process_frame
+	var cg2: Button = scr.find_child("Bilan_Achat_graine", true, false) as Button
+	check.call("achats: un clic sur la carte achète le sachet, le bilan reste ouvert", scr.place == "bilan" and s.credits == 9 and int(s.stock["cucurbita_pepo"]) == nz0 + 1 and cg2 != null and (cg2.find_child("Phrase", true, false) as Label).text == "acheté ! %d en stock" % (nz0 + 1), "%d %d" % [s.credits, int(s.stock["cucurbita_pepo"])])
+	s.credits = 12
+	cpl = scr.find_child("Bilan_Achat_plant", true, false) as Button
 	var card2: Control = scr.find_child("Bilan_Carte", true, false) as Control
 	check.call("achats: le bilan avec ses cartes tient dans l'écran", card2.get_global_rect().end.y <= scr.get_viewport_rect().size.y and card2.position.y >= 0.0, str(card2.get_global_rect()))
-	cpl.pressed.emit()
+	scr.go("grainotheque")
+	scr.stock_group = "acheter"
+	scr._fill_side()
 	await tree_ref.process_frame
-	check.call("achats: la carte mène à la grainothèque, onglet Acheter", scr.place == "grainotheque" and scr.stock_group == "acheter" and scr.find_child("Achat_Surprise", true, false) != null)
+	check.call("achats: l'onglet Acheter de la grainothèque", scr.find_child("Achat_Surprise", true, false) != null)
 	var buy: Button = scr.find_child("Achat_malus_domestica", true, false) as Button
 	var nm0: int = int(s.stock.get("malus_domestica", 0))
 	var had_buy: bool = buy != null
@@ -926,18 +937,32 @@ static func _shop(check: Callable) -> void:
 	check.call("boutique: un plant de pommier coûte 8 crédits", e1 == "" and a.credits == 9 and int(a.stock["malus_domestica"]) == 2, e1)
 	check.call("boutique: une espèce jamais eue ne s'achète pas en sachet", a.buy_seed(String(pool[0])) != "" and a.credits == 9)
 	check.call("boutique: pas de plant surprise sans les crédits", a.buy_surprise().has("erreur") and a.credits == 9)
-	a.credits = 15
+	check.call("boutique: le plant surprise coûte 40 crédits, la modification d'un génome 20", a.surprise_price() == 40 and int(a.cfg.get("prix_modification", 0)) == 20)
+	a.credits = 40
 	var r: Dictionary = a.buy_surprise()
 	var es: String = String(r.get("espece", ""))
 	check.call("boutique: le plant surprise donne une espèce jamais eue, qui rejoint la grainothèque", es in pool and a.credits == 0 and int(a.stock.get(es, 0)) == 1 and es in a.discovered_species() and a.surprise_pool().size() == pool.size() - 1, es)
 	var b: AtelierState = AtelierState.new_game(4245)
-	b.credits = 15
+	b.credits = 40
 	check.call("boutique: le tirage du plant surprise est le même pour la même partie", String(b.buy_surprise().get("espece", "")) == es)
 	a.save()
 	var a2: AtelierState = AtelierState.load_game(SAVE)
 	check.call("boutique: l'achat est gardé au rechargement", a2 != null and int(a2.stock.get(es, 0)) == 1 and a2.credits == 0)
-	var ids: Array = a.shop_offers().map(func(o: Dictionary) -> String: return String(o["id"]))
+	var offers0: Array = a.shop_offers()
+	var ids: Array = offers0.map(func(o: Dictionary) -> String: return String(o["id"]))
 	check.call("boutique: les cartes du bilan (pas de génome au premier labo)", ids == ["graine", "plant", "surprise"], str(ids))
+	# Achat rapide : l'espèce la plus vendue de la semaine, sinon une sans stock, sinon celle qui en a le moins.
+	var fake: Dictionary = {"especes": [{"espece": "phaseolus_vulgaris", "credits": 22}, {"espece": "solanum_lycopersicum", "credits": 3}]}
+	var g1: Dictionary = a.shop_offers(fake)[0]
+	check.call("boutique: achat rapide, le sachet de l'espèce la plus vendue de la semaine", String(g1["espece"]) == "phaseolus_vulgaris" and String(g1["titre"]) == "Un sachet de haricot" and String(g1["phrase"]) == "le plus vendu cette semaine" and int(g1["prix"]) == 3, str(g1))
+	a.stock["cucurbita_pepo"] = 0
+	var g2: Dictionary = a.shop_offers()[0]
+	check.call("boutique: achat rapide, sans vente, une espèce qui n'a plus rien en stock", String(g2["espece"]) == "cucurbita_pepo" and String(g2["phrase"]) == "plus aucun en stock", str(g2))
+	var p2: Dictionary = a.shop_offers()[1]
+	check.call("boutique: achat rapide, un plant de pépinière à 8 crédits", String(p2["id"]) == "plant" and String(p2["titre"]).begins_with("Un plant ") and int(p2["prix"]) == 8 and a.shop_kind(String(p2["espece"])) == "plant", str(p2))
+	a.labo = a.labs().size() - 1
+	var mo: Array = a.shop_offers().filter(func(o: Dictionary) -> bool: return String(o["id"]) == "modifier")
+	check.call("boutique: modifier un génome, 20 crédits et un sachet", mo.size() == 1 and int(mo[0]["prix"]) == 20 and int(mo[0]["sachets"]) == 1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 

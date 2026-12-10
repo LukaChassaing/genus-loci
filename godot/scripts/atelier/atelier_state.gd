@@ -943,8 +943,8 @@ func edit_seed_problem(key: String) -> String:
 	var hero: String = seed_hero(key)
 	if time_left(hero) < cost("modifier"):
 		return "%s n'a plus le temps cette semaine." % hero
-	if credits < int(cfg.get("prix_modification", 10)):
-		return "Pas assez de crédits (il en faut %d)." % int(cfg.get("prix_modification", 10))
+	if credits < int(cfg.get("prix_modification", 20)):
+		return "Pas assez de crédits (il en faut %d)." % int(cfg.get("prix_modification", 20))
 	return ""
 
 
@@ -973,7 +973,7 @@ func edit_seed(key: String, axis: String, sign: float) -> String:
 		return "Déjà au plus loin dans ce sens."
 	var hero: String = seed_hero(key)
 	used[hero] = int(used.get(hero, 0)) + cost("modifier")
-	credits -= int(cfg.get("prix_modification", 10))
+	credits -= int(cfg.get("prix_modification", 20))
 	modifs[str(week())] = int(modifs.get(str(week()), 0)) + 1
 	stock[key] = int(stock[key]) - 1
 	var vid: int = varietes.size() + 1
@@ -1666,22 +1666,47 @@ func buy_surprise() -> Dictionary:
 	return {"espece": espece}
 
 
-## Les achats possibles, pour les cartes du bilan : [{id, titre, phrase, prix, icone, aller}] ; « modifier » seulement
-## quand le labo modifie les génomes, « surprise » tant qu'il reste des espèces à découvrir.
-func shop_offers() -> Array:
+## Les achats rapides, pour les cartes du bilan : [{id, titre, phrase, prix, icone, aller, espece?, sachets?}].
+## Le sachet et le plant nomment une espèce déjà eue, choisie pour la semaine (`sale` : la vente du bilan) : la plus
+## vendue cette semaine, sinon une qui n'a plus rien en stock, sinon celle qui en a le moins ; ils s'achètent d'un
+## clic, sur la carte. « modifier » (des crédits et un sachet, au labo) seulement quand le labo modifie les
+## génomes ; « surprise » tant qu'il reste des espèces à découvrir.
+func shop_offers(sale: Dictionary = {}) -> Array:
 	var out: Array = []
-	var kinds: Dictionary = {}
-	for sp: String in discovered_species():
-		kinds[shop_kind(sp)] = true
-	if kinds.has("graine"):
-		out.append({"id": "graine", "titre": "Un sachet de graines", "phrase": "d'une espèce déjà semée", "prix": int((shop().get("prix", {}) as Dictionary).get("graine", 5)), "icone": "semer", "aller": "grainotheque"})
-	if kinds.has("plant"):
-		out.append({"id": "plant", "titre": "Un plant de pépinière", "phrase": "d'une espèce déjà plantée", "prix": int((shop().get("prix", {}) as Dictionary).get("plant", 5)), "icone": "planter", "aller": "grainotheque"})
+	var sold: Dictionary = {}
+	for r: Dictionary in sale.get("especes", []):
+		sold[String(r["espece"])] = int(r.get("credits", 0))
+	for kind: Array in [["graine", "Un sachet de ", "semer"], ["plant", "Un plant de ", "planter"]]:
+		var best: String = ""
+		var key: Array = []
+		for sp: String in discovered_species():
+			if shop_kind(sp) != String(kind[0]):
+				continue
+			var k: Array = [-int(sold.get(sp, 0)), int(stock.get(sp, 0)), sp]
+			if best == "" or k < key:
+				best = sp
+				key = k
+		if best == "":
+			continue
+		var n: int = int(stock.get(best, 0))
+		var why: String = "le plus vendu cette semaine" if sold.has(best) else ("plus aucun en stock" if n == 0 else "%d en stock" % n)
+		var nm: String = ContestEdition.common_name(best).to_lower()
+		var de: String = String(kind[1]).trim_suffix("de ") + ("d'" if "aeiouyéèêâîô".contains(nm.substr(0, 1)) else "de ")
+		out.append({"id": String(kind[0]), "titre": de + nm, "phrase": why, "prix": seed_price(best), "icone": String(kind[2]), "aller": "", "espece": best})
 	if lab_has("modifier"):
-		out.append({"id": "modifier", "titre": "Modifier un génome", "phrase": "un sachet, au labo", "prix": int(cfg.get("prix_modification", 10)), "icone": "vigueur", "aller": "laboratoire"})
+		out.append({"id": "modifier", "titre": "Modifier un génome", "phrase": "au labo", "prix": int(cfg.get("prix_modification", 20)), "sachets": 1, "icone": "vigueur", "aller": "laboratoire"})
 	if not surprise_pool().is_empty():
 		out.append({"id": "surprise", "titre": "Plant surprise", "phrase": "une espèce jamais vue", "prix": surprise_price(), "icone": "fleur", "aller": "grainotheque"})
 	return out
+
+
+## Un sachet qu'on peut modifier au labo (gardé ou d'une variété, connu, en stock) ?
+func has_editable_seed() -> bool:
+	for k: String in stock.keys():
+		var v: Dictionary = variety(k)
+		if int(stock[k]) > 0 and not v.is_empty() and not bool(v.get("curiosite", false)) and seed_known(k):
+			return true
+	return false
 
 
 # ------------------------------------------------ marché -----------------------------------------

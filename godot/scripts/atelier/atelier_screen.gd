@@ -114,6 +114,8 @@ var stock_group: String = "graines"
 var stock_pick: String = ""
 ## Ce que la grainothèque répond au dernier achat (onglet Acheter).
 var shop_msg: String = ""
+## Les cartes d'achat rapide déjà achetées dans ce bilan (id -> true), remis à zéro à chaque fin de semaine.
+var _quick_bought: Dictionary = {}
 ## Simulateur : plante choisie, horizon (jours), dernière projection.
 var sim_pick: int = -1
 var sim_days: int = 28
@@ -1218,7 +1220,7 @@ func _week_sale(v: VBoxContainer, sale: Dictionary, card: Control) -> void:
 ## prix inscrit avec le symbole des crédits. Une carte devenue abordable cette semaine porte « Nouveau » ; une carte
 ## trop chère dit combien il manque. Cliquer mène à la grainothèque (onglet Acheter) ou au labo (onglet Modifier).
 func _week_shop(v: VBoxContainer, before: int) -> void:
-	var offers: Array = state.shop_offers()
+	var offers: Array = state.shop_offers(last_week.get("vente", {}))
 	if offers.is_empty():
 		return
 	var w: float = v.custom_minimum_size.x
@@ -1228,7 +1230,7 @@ func _week_shop(v: VBoxContainer, before: int) -> void:
 	v.add_child(box)
 	box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
 	var head: HBoxContainer = HBoxContainer.new()
-	var ht: Label = UiStyle.caps_label("Ce que tes crédits achètent", 14, UiStyle.ACCENT)
+	var ht: Label = UiStyle.caps_label("Achat rapide", 14, UiStyle.ACCENT)
 	ht.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(ht)
 	var have: Array = AtelierIcons.value("credits", str(state.credits), 16, UiStyle.TEXT_DIM, 20)
@@ -1244,14 +1246,20 @@ func _week_shop(v: VBoxContainer, before: int) -> void:
 
 
 func _shop_card(o: Dictionary, before: int, cw: float) -> Button:
+	var id: String = String(o["id"])
 	var price: int = int(o["prix"])
+	var seeds: int = int(o.get("sachets", 0))
 	var afford: bool = state.credits >= price
+	var no_seed: bool = seeds > 0 and not state.has_editable_seed()
 	var fresh: bool = afford and before < price
+	var bought: bool = _quick_bought.has(id)
 	var b: Button = UiStyle.button("", 14, HORIZONTAL_ALIGNMENT_CENTER)
-	b.name = "Bilan_Achat_" + String(o["id"])
+	b.name = "Bilan_Achat_" + id
 	b.custom_minimum_size = Vector2(cw, 172)
-	b.disabled = not afford
-	b.tooltip_text = "%s, %s : %s." % [String(o["titre"]), String(o["phrase"]), _credits_text(price)] + ("" if afford else " Il manque %s." % _credits_text(price - state.credits))
+	b.disabled = not afford or no_seed
+	var cost_t: String = _credits_text(price) + (" et %d sachet de graines" % seeds if seeds > 0 else "")
+	var act: String = "Clique pour l'acheter tout de suite." if String(o["aller"]) == "" else ("Au labo." if String(o["aller"]) == "laboratoire" else "À la grainothèque.")
+	b.tooltip_text = "%s (%s) : %s. %s" % [String(o["titre"]), String(o["phrase"]), cost_t, act] + ("" if afford else " Il manque %s." % _credits_text(price - state.credits))
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for k: String in ["margin_left", "margin_right"]:
@@ -1268,11 +1276,16 @@ func _shop_card(o: Dictionary, before: int, cw: float) -> Button:
 	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ic)
 	var t: Label = UiStyle.serif_label(String(o["titre"]), 14, UiStyle.TEXT, 600)
+	t.name = "Titre"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.custom_minimum_size = Vector2(cw - 16.0, 0)
 	col.add_child(t)
-	var ph: Label = UiStyle.serif_label(String(o["phrase"]), 13, UiStyle.TEXT_DIM, 400, true)
+	var phrase: String = String(o["phrase"])
+	if bought:
+		phrase = "acheté ! %d en stock" % int(state.stock.get(String(o.get("espece", "")), 0))
+	var ph: Label = UiStyle.serif_label(phrase, 13, UiStyle.ACCENT if bought else UiStyle.TEXT_DIM, 400, true)
+	ph.name = "Phrase"
 	ph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ph.custom_minimum_size = Vector2(cw - 16.0, 0)
@@ -1281,32 +1294,57 @@ func _shop_card(o: Dictionary, before: int, cw: float) -> Button:
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(sp)
-	var pr: Array = AtelierIcons.value("credits", str(price), 24, UiStyle.ACCENT if afford else UiStyle.TEXT_OFF, 26)
-	(pr[0] as Control).name = "Prix"
-	(pr[0] as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
-	(pr[0] as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(pr[0])
+	# Le prix : le symbole des crédits et le nombre ; pour une modification, « + 1 » et l'icône du sachet.
+	var pc: Color = UiStyle.ACCENT if afford else UiStyle.TEXT_OFF
+	var pr: Array = AtelierIcons.value("credits", str(price), 24 if seeds == 0 else 21, pc, 26 if seeds == 0 else 22)
+	var prow: HBoxContainer = pr[0]
+	prow.name = "Prix"
+	prow.alignment = BoxContainer.ALIGNMENT_CENTER
+	prow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if seeds > 0:
+		var plus: Label = UiStyle.serif_label("+ %d" % seeds, 21, UiStyle.ACCENT if not no_seed else UiStyle.TEXT_OFF)
+		plus.name = "Sachets"
+		prow.add_child(plus)
+		prow.add_child(AtelierIcons.make("semer", 22))
+	col.add_child(prow)
+	var lack: String = ""
 	if not afford:
-		var miss: Label = UiStyle.serif_label("il manque %d" % (price - state.credits), 13, UiStyle.TEXT_DIM, 400, true)
+		lack = "il manque %d" % (price - state.credits)
+	elif no_seed:
+		lack = "il faut un sachet gardé"
+	if lack != "":
+		var miss: Label = UiStyle.serif_label(lack, 13, UiStyle.TEXT_DIM, 400, true)
 		miss.name = "Manque"
 		miss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(miss)
 		b.modulate.a = 0.7
-	if fresh:
+	if fresh and not bought:
 		var tag: Label = UiStyle.caps_label("Nouveau", 12, UiStyle.ACCENT)
 		tag.name = "Nouveau"
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tag.position = Vector2(8, 6)
 		b.add_child(tag)
-	b.pressed.connect(func() -> void:
-		if String(o["aller"]) == "grainotheque":
-			stock_group = "acheter"
-			stock_pick = ""
-			shop_msg = ""
-		else:
-			lab_tab = "modifier"
-		go(String(o["aller"])))
+	b.pressed.connect(func() -> void: _on_shop_card(o))
 	return b
+
+
+func _on_shop_card(o: Dictionary) -> void:
+	var where: String = String(o["aller"])
+	if where == "":
+		# Achat rapide : le sachet ou le plant s'achète sur la carte, le bilan reste ouvert.
+		if state.buy_seed(String(o["espece"])) == "":
+			_quick_bought[String(o["id"])] = true
+			state.save()
+			_refresh()
+			_place_scene()
+	elif where == "grainotheque":
+		stock_group = "acheter"
+		stock_pick = ""
+		shop_msg = ""
+		go(where)
+	else:
+		lab_tab = "modifier"
+		go(where)
 
 
 static func _credits_text(n: int) -> String:
@@ -2253,7 +2291,7 @@ func _lab_edit(v: VBoxContainer) -> void:
 	var why_l: Label = _lab_label("", 14, UiStyle.URGENT, true)
 	why_l.name = "Labo_Pourquoi"
 	right.add_child(why_l)
-	var price: int = int(state.cfg.get("prix_modification", 10))
+	var price: int = int(state.cfg.get("prix_modification", 20))
 	var cost_row: HBoxContainer = HBoxContainer.new()
 	cost_row.add_theme_constant_override("separation", 14)
 	var tbox: Control = AtelierIcons.value("temps", "%d" % state.cost("modifier"), 15)[0]
@@ -3152,6 +3190,7 @@ func _do_end_week() -> void:
 	modal.visible = false
 	pois.enabled = true
 	last_week = state.end_week()
+	_quick_bought.clear()
 	state.save()
 	Sfx.cue(self, "semaine")
 	if (last_week.get("demandes", []) as Array).any(func(l: String) -> bool: return l.begins_with("Demande accomplie")):
