@@ -22,19 +22,19 @@ signal closed
 const SAP: Color = Color(1.0, 0.86, 0.50)
 const CURIO: Color = Color(0.80, 0.56, 0.92)
 const NIGHT: Color = Color(0.030, 0.045, 0.040)
-const HELIX_POS: Vector3 = Vector3(0.0, 0.0, -1.6)
-const HELIX_H: float = 2.75
-const HELIX_Y0: float = 0.4
-const HELIX_R: float = 0.42
-const HELIX_TURNS: float = 2.6
-const RUNGS: int = 26
-const BEAD_R: float = 0.13
-const PLANT_H: float = 1.75
+const HELIX_POS: Vector3 = Vector3(0.0, 2.5, -1.3)
+const HELIX_H: float = 4.6
+const HELIX_Y0: float = -2.3
+const HELIX_R: float = 0.34
+const HELIX_TURNS: float = 3.5
+const RUNGS: int = 40
+const BEAD_R: float = 0.085
+const PLANT_H: float = 1.6
 const PLANT_W: float = 1.6
 const GROW_S: float = 6.0
-const PIVOT: Vector3 = Vector3(0.0, 0.85, -0.6)
-const RAIL_HALF: float = 1.05
-const SIDE_X: float = 1.85
+const PIVOT: Vector3 = Vector3(0.0, 1.2, -0.4)
+const RAIL_HALF: float = 1.6
+const SIDE_X: float = 1.95
 
 var state: AtelierState
 var key: String = ""
@@ -222,7 +222,7 @@ func _build_world() -> void:
 		pmat.roughness = 0.45
 		pmat.metallic = 0.3
 		ped.material_override = pmat
-		ped.position = Vector3(x, 0.15, 0.25)
+		ped.position = Vector3(x, 0.15, 0.7)
 		world.add_child(ped)
 		var ring: MeshInstance3D = MeshInstance3D.new()
 		var tm: TorusMesh = TorusMesh.new()
@@ -231,10 +231,10 @@ func _build_world() -> void:
 		tm.rings = 64
 		ring.mesh = tm
 		ring.material_override = _emissive(SAP if i == 1 else Color(0.75, 0.85, 0.70), 0.8)
-		ring.position = Vector3(x, 0.30, 0.25)
+		ring.position = Vector3(x, 0.30, 0.7)
 		world.add_child(ring)
 		var stand: Node3D = Node3D.new()
-		stand.position = Vector3(x, 0.30, 0.25)
+		stand.position = Vector3(x, 0.30, 0.7)
 		world.add_child(stand)
 		var mount: PlantMount = PlantMount.new()
 		mount.name = "Plante_%s" % ["Avant", "Apres"][i]
@@ -249,18 +249,18 @@ func _build_world() -> void:
 		spot.spot_angle = 26.0
 		spot.light_volumetric_fog_energy = 2.2
 		spot.shadow_enabled = true
-		spot.transform = Transform3D(Basis(), Vector3(x, 4.6, 1.2)).looking_at(Vector3(x, 0.6, 0.25), Vector3.UP)
+		spot.transform = Transform3D(Basis(), Vector3(x, 4.6, 1.6)).looking_at(Vector3(x, 0.6, 0.7), Vector3.UP)
 		world.add_child(spot)
 	# Les étincelles qui accompagnent la plante modifiée quand elle repousse.
 	sparks = _motes(SAP, 90, Vector3(0.7, 0.9, 0.7), 1.8)
-	sparks.position = Vector3(SIDE_X, 1.0, 0.25)
+	sparks.position = Vector3(SIDE_X, 1.0, 0.7)
 	sparks.emitting = false
 	world.add_child(sparks)
 
 
 ## La caméra de la vue d'ensemble, selon l'orbite (lacet, tangage, zoom) autour du centre de la scène.
 func _orbit_transform() -> Transform3D:
-	var off: Vector3 = Vector3(0.0, 1.6, 7.2) * _zoom
+	var off: Vector3 = Vector3(0.0, 1.0, 7.6) * _zoom
 	off = off.rotated(Vector3.RIGHT, _pitch).rotated(Vector3.UP, _yaw)
 	return Transform3D(Basis(), PIVOT + off).looking_at(PIVOT, Vector3.UP)
 
@@ -274,11 +274,13 @@ func _build_helix() -> void:
 	helix = Node3D.new()
 	helix.name = "Helice"
 	helix.position = HELIX_POS
+	# À l'horizontale, comme l'hélice de l'établi : l'axe local Y du dessin devient l'axe X du monde.
+	helix.rotation = Vector3(0.0, 0.0, -PI * 0.5)
 	world.add_child(helix)
 	# Les deux brins : des perles de sève, serrées.
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var n: int = 110
+	var n: int = 170
 	mm.instance_count = n * 2
 	var sm: SphereMesh = SphereMesh.new()
 	sm.radius = 0.034
@@ -406,8 +408,8 @@ func _build_rail() -> void:
 	rail_now = MeshInstance3D.new()
 	rail_now.name = "Reglette_Valeur"
 	var sm: SphereMesh = SphereMesh.new()
-	sm.radius = 0.045
-	sm.height = 0.09
+	sm.radius = 0.06
+	sm.height = 0.12
 	rail_now.mesh = sm
 	rail_now.material_override = _emissive(SAP, 2.0)
 	rail.add_child(rail_now)
@@ -428,8 +430,8 @@ func _place_rail() -> void:
 	rail.visible = i >= 0
 	if i < 0:
 		return
-	var y: float = bead_world(i).y
-	rail.position = Vector3(HELIX_POS.x, y, HELIX_POS.z + 0.85)
+	# Sous l'hélice, comme la réglette de l'établi.
+	rail.position = Vector3(0.0, HELIX_POS.y - 0.62, HELIX_POS.z + 0.35)
 	(rail_marks[0] as Node3D).position = Vector3(_rail_x(-species_bound), 0.0, 0.0)
 	(rail_marks[1] as Node3D).position = Vector3(_rail_x(species_bound), 0.0, 0.0)
 	(rail_marks[2] as Node3D).position = Vector3.ZERO
@@ -484,7 +486,8 @@ func _motes(c: Color, amount: int, extents: Vector3, life: float) -> GPUParticle
 ## Où est la perle d'un locus, dans le monde (sur l'axe de l'hélice, à la hauteur de son barreau).
 func bead_world(i: int) -> Vector3:
 	var t: float = (float(i) + 0.5) / float(maxi(loci.size(), 1))
-	return HELIX_POS + Vector3(0.0, HELIX_Y0 + HELIX_H * (0.08 + 0.84 * t), 0.0)
+	# Juste devant l'hélice, pour qu'aucun brin ne la cache.
+	return HELIX_POS + Vector3(-HELIX_H * 0.5 + HELIX_H * (0.05 + 0.90 * t), 0.0, HELIX_R + 0.12)
 
 
 func _build_beads() -> void:
@@ -497,8 +500,9 @@ func _build_beads() -> void:
 		var mi: MeshInstance3D = MeshInstance3D.new()
 		mi.name = "Perle_" + String(l["id"])
 		var sm: SphereMesh = SphereMesh.new()
-		sm.radius = BEAD_R
-		sm.height = BEAD_R * 2.0
+		var rr: float = BEAD_R if bool(l["open"]) else BEAD_R * 0.7
+		sm.radius = rr
+		sm.height = rr * 2.0
 		mi.mesh = sm
 		var c: Color = l["color"]
 		var m: StandardMaterial3D
@@ -506,13 +510,13 @@ func _build_beads() -> void:
 			m = _emissive(c, 1.8)
 		else:
 			m = StandardMaterial3D.new()
-			m.albedo_color = Color(c.darkened(0.55), 0.45)
+			m.albedo_color = Color(c.darkened(0.3), 0.55)
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.roughness = 0.05
 			m.metallic = 0.2
 			m.emission_enabled = true
-			m.emission = c.darkened(0.4)
-			m.emission_energy_multiplier = 0.25
+			m.emission = c.darkened(0.2)
+			m.emission_energy_multiplier = 0.5
 		mi.material_override = m
 		mi.position = bead_world(i)
 		world.add_child(mi)
@@ -588,7 +592,7 @@ func _build_ui() -> void:
 		var t: Label = _night_label("", 15, Color(0.95, 0.93, 0.84))
 		t.name = "Chambre_Etiquette_%s" % ["Avant", "Apres"][i]
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		t.custom_minimum_size = Vector2(300, 0)
+		t.custom_minimum_size = Vector2(220, 0)
 		add_child(t)
 		tags.append(t)
 	# Le pupitre, en bas.
@@ -650,12 +654,15 @@ func _build_ui() -> void:
 	day_slider.step = 1.0
 	day_slider.custom_minimum_size = Vector2(320, 22)
 	day_slider.value_changed.connect(func(v: float) -> void:
-		if not growing:
+		if not _editing:
+			growing = false
 			show_at(int(v)))
 	mid.add_child(day_slider)
-	replay_b = _night_button("⟳ Revoir la pousse", 14)
+	replay_b = _night_button("★ Le jour où ça se voit le plus", 14)
 	replay_b.name = "Chambre_Revoir"
-	replay_b.pressed.connect(func() -> void: regrow())
+	replay_b.pressed.connect(func() -> void:
+		if best_day >= 0:
+			show_at(best_day))
 	mid.add_child(replay_b)
 	var right: VBoxContainer = VBoxContainer.new()
 	right.custom_minimum_size = Vector2(300, 0)
@@ -700,7 +707,7 @@ func _build_ui() -> void:
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_box.add_child(result_label)
-	result_b = _night_button("Voir la variété", 17)
+	result_b = _night_button("Voir à la grainothèque", 17)
 	result_b.name = "Chambre_Voir"
 	result_b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	result_box.add_child(result_b)
@@ -825,14 +832,26 @@ func set_status(info: String, why: String, cost_items: Array, can_edit: bool) ->
 func regrow() -> void:
 	if state == null or locus().is_empty():
 		return
+	# On cherche, semaine après semaine, le jour où les deux plantes diffèrent le plus, puis on s'y place. La
+	# réglette de pousse reste libre : rien ne la fait avancer tout seul.
+	growing = false
+	best_day = -1
+	_best = -1.0
 	for i: int in 2:
 		sims[i] = state.trial_sim(espece, values(i == 1), graine)
 		grown[i] = 0
-	show_day = 0.0
-	growing = true
-	_remount_t = 0.0
-	best_day = -1
-	_best = -1.0
+	var d: int = 0
+	while d < total_days:
+		var step: int = mini(7, total_days - d)
+		for i: int in 2:
+			(sims[i] as TreeSim).advance_days(float(step))
+			grown[i] = d + step
+		d += step
+		var dd: float = difference()
+		if dd > _best + 1e-4:
+			_best = dd
+			best_day = d
+	show_at(maxi(best_day, 0))
 
 
 ## Combien les deux plantes diffèrent aujourd'hui, à vue : hauteur et couronne (relatives), feuillage, fleurs,
@@ -908,7 +927,7 @@ func _remount() -> void:
 func _tags() -> void:
 	var date: String = ContestEdition.date_text(posmod(int(show_day) - 1, 365))
 	var years: int = int(show_day) / 365
-	day_label.text = "%s%s%s" % ["★ " if int(show_day) == best_day and not growing else "", date, ("" if years == 0 else " · %de année" % (years + 1))]
+	day_label.text = "%s%s%s" % ["★ " if int(show_day) == best_day else "", date, ("" if years == 0 else " · %de année" % (years + 1))]
 	day_label.tooltip_text = "★ : le jour où les deux plantes diffèrent le plus." if int(show_day) == best_day else ""
 	if not day_slider.has_focus():
 		day_slider.set_value_no_signal(show_day)
@@ -929,7 +948,7 @@ func _tags() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if helix != null:
-		helix.rotate_y(delta * _spin)
+		helix.rotate_object_local(Vector3.UP, delta * _spin)
 		halo.rotate_object_local(Vector3.UP, delta * 1.3)
 		halo.rotation.x = PI * 0.5
 	for st: Node3D in stands:
@@ -961,10 +980,13 @@ func _process(delta: float) -> void:
 	# Les étiquettes suivent les socles.
 	for i: int in 2:
 		if i < stands.size() and cam != null and cam.is_inside_tree():
-			var p: Vector3 = (stands[i] as Node3D).global_position + Vector3(0.0, PLANT_H + 0.25, 0.0)
+			# Sur le côté extérieur du socle, à mi-hauteur de la plante.
+			var p: Vector3 = (stands[i] as Node3D).global_position + Vector3(-1.0 if i == 0 else 1.0, 0.75, 0.0)
 			if not cam.is_position_behind(p):
 				var sp: Vector2 = cam.unproject_position(p)
-				(tags[i] as Label).position = sp - Vector2(150, (tags[i] as Label).size.y)
+				var tg: Label = tags[i]
+				tg.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if i == 0 else HORIZONTAL_ALIGNMENT_LEFT
+				tg.position = sp - Vector2(tg.size.x if i == 0 else 0.0, tg.size.y * 0.5)
 
 
 func _move_cam(to: Transform3D) -> void:
@@ -987,7 +1009,7 @@ func pick_at(screen: Vector2) -> String:
 		var c: Vector3 = bead_world(i)
 		var oc: Vector3 = o - c
 		var b: float = oc.dot(d)
-		var r: float = BEAD_R * 1.8  # une cible un peu plus large que la perle
+		var r: float = BEAD_R * 1.5  # une cible un peu plus large que la perle, sans toucher la voisine
 		var disc: float = b * b - (oc.dot(oc) - r * r)
 		if disc < 0.0:
 			continue

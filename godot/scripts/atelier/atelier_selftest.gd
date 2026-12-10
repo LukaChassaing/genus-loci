@@ -289,7 +289,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: projeter donne une prévision et un avenir médian", scr.sim_result.has("median") and scr.find_child("Sim_Resultat", true, false) != null)
 	scr._on_poi("laboratoire")
 	await tree_ref.process_frame
-	check.call("atelier: la planche du laboratoire, sa paillasse", scr.place == "laboratoire" and scr.side.visible and scr.find_child("Labo_Paillasse", true, false) != null)
+	check.call("atelier: la planche du laboratoire, sa paillasse", scr.place == "laboratoire" and not scr.side.visible and scr.find_child("Labo_Paillasse", true, false) != null and scr.find_child("Labo_Gestes", true, false) != null)
 	scr.lab_pick = ca
 	s.labo = 0
 	scr.lab_tab = "modifier"
@@ -397,12 +397,38 @@ static func run(host: Node, check: Callable) -> void:
 	scr._place_scene()
 	s.labo = s.labs().size() - 1
 	scr.lab_tab = "etudier"
+	scr.lab_step = 1
 	scr._place_scene()
 	check.call("atelier: dernier labo, pas de progression affichée", scr.find_child("Labo_Progression", true, false) == null)
-	check.call("atelier: labo, onglet Étudier, ses quatre onglets", scr.find_child("Labo_Onglet_modifier", true, false) != null and scr.find_child("Labo_VersCroiser", true, false) != null)
+	check.call("labo: étape 1, les trois gestes en cartes peintes, pas de « Variétés »", ["etudier", "croiser", "modifier"].all(func(g: String) -> bool: return scr.find_child("Labo_Onglet_" + g, true, false) != null and scr.find_child("Labo_Onglet_" + g, true, false).find_child("Visuel", true, false) != null) and scr.find_child("Labo_Onglet_varietes", true, false) == null)
+	(scr.find_child("Labo_Onglet_etudier", true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("labo: étape 2, les plantes en cartes avec leur nom latin", scr.lab_step == 2 and scr.find_child("Labo_Plante_%d" % ca, true, false) != null and scr.find_child("Labo_Sujets", true, false) != null)
+	(scr.find_child("Labo_Plante_%d" % ca, true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	var rose: TraitRose = scr.find_child("Labo_Rose", true, false) as TraitRose
+	check.call("labo: étape 3, l'étude : la rose des caractères (un pétale par caractère ouvert), le nom latin", scr.lab_step == 3 and scr.lab_pick == ca and rose != null and rose.petals.size() == s.heredity_axes(String(s.plant(ca)["espece"])).filter(func(ax: Dictionary) -> bool: return s.is_open(String(ax["id"]))).size() and (scr.find_child("Labo_Latin", true, false) as Label).text == s.plant_latin(ca) and scr.find_child("Labo_VersCroiser", true, false) != null)
+	if rose != null and rose.petals.size() > 0:
+		var pc: Vector2 = rose._center() + Vector2.from_angle(rose._angle(0)) * rose._r_mean() * 0.6
+		check.call("labo: la rose, survoler un pétale le trouve", rose.petal_at(pc) == 0)
+	(scr.find_child("Labo_Etape_1", true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("labo: le fil des étapes ramène au choix du geste", scr.lab_step == 1 and scr.find_child("Labo_Gestes", true, false) != null)
+	# Croiser : deux cartes, la première devient A, la seconde B, puis l'étape 3.
+	scr.lab_a = -1
+	scr.lab_b = -1
+	(scr.find_child("Labo_Onglet_croiser", true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	(scr.find_child("Labo_Plante_%d" % ca, true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("labo: croiser, la première plante choisie est le parent A", scr.lab_a == ca and scr.lab_step == 2 and (scr.find_child("Labo_Plante_%d" % ca, true, false) as Node).find_child("Badge", true, false) != null)
+	(scr.find_child("Labo_Plante_%d" % cb, true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("labo: croiser, la seconde est le parent B, et l'on passe au croisement", scr.lab_b == cb and scr.lab_step == 3 and scr.find_child("Labo_Croiser", true, false) != null)
 	scr.lab_a = ca
 	scr.lab_b = cb
 	scr.lab_tab = "croiser"
+	scr.lab_step = 3
 	scr._place_scene()
 	check.call("atelier: labo, deux parents étudiés, la descendance prévue", scr.find_child("Labo_Prevision", true, false) != null and scr.find_child("Labo_Croiser", true, false) != null)
 	await tree_ref.process_frame
@@ -411,6 +437,7 @@ static func run(host: Node, check: Callable) -> void:
 	var xb: Control = scr.find_child("Labo_Croiser", true, false) as Control
 	check.call("atelier: labo, le bouton Croiser tient dans la paillasse", bench != null and xb != null and xb.get_global_rect().end.y <= bench.get_global_rect().end.y + 0.5, "%s / %s" % [xb.get_global_rect() if xb else null, bench.get_global_rect() if bench else null])
 	scr.lab_tab = "modifier"
+	scr.lab_step = 3
 	scr.lab_axis = "fruits"
 	scr.lab_seed = ""
 	scr._fill_side()
@@ -429,7 +456,14 @@ static func run(host: Node, check: Callable) -> void:
 			check.call("atelier: labo, choisir un trait et un sens dans l'établi, sans reconstruire l'onglet", scr.find_child("Labo_Etabli", true, false) == etabli and scr.lab_axis == other and is_equal_approx(scr.lab_sign, -1.0) and (scr.find_child("Labo_Apercu", true, false) as TraitPreview).axis == other)
 			scr.lab_axis = "fruits"
 			scr.lab_sign = 1.0
-	check.call("atelier: labo, onglet Modifier, les sachets à droite et pas les plantes ; celui de la plante choisie", scr.find_child("Labo_Sachet_" + ska.replace("@", "_v"), true, false) != null and scr.find_child("Labo_Plante_%d" % ca, true, false) == null and scr.lab_seed == ska and (scr.find_child("Labo_SachetNom", true, false) as Label).text == s.seed_name(ska), scr.lab_seed)
+	scr.lab_step = 2
+	scr._place_scene()
+	var sbtn: Button = scr.find_child("Labo_Sachet_" + ska.replace("@", "_v"), true, false) as Button
+	check.call("labo: modifier, étape 2 : les sachets en cartes, pas les plantes", sbtn != null and scr.find_child("Labo_Plante_%d" % ca, true, false) == null)
+	if sbtn != null:
+		sbtn.pressed.emit()
+	await tree_ref.process_frame
+	check.call("atelier: labo, onglet Modifier, le sachet choisi", scr.lab_step == 3 and scr.lab_seed == ska and (scr.find_child("Labo_SachetNom", true, false) as Label).text == s.seed_name(ska), scr.lab_seed)
 	# Les vrais clics dans l'établi : une perle ouverte choisit le trait, la moitié gauche de la réglette le sens.
 	await tree_ref.process_frame
 	etabli = scr.find_child("Labo_Etabli", true, false) as GenomeBench
@@ -520,7 +554,11 @@ static func run(host: Node, check: Callable) -> void:
 				ch.regrow()
 				for fr: int in 3:
 					await tree_ref.process_frame
-				check.call("éditeur: la pousse en accéléré avance", ch.growing and ch.show_day > 0.0 or not ch.growing)
+				check.call("éditeur: la réglette de pousse ne bouge pas toute seule ; on est au jour où les plantes diffèrent le plus", not ch.growing and ch.best_day > 0 and int(ch.show_day) == ch.best_day and ch.grown[0] == ch.best_day)
+				ch.day_slider.value = 30.0
+				check.call("éditeur: la réglette de pousse se déplace librement (retour en arrière)", int(ch.show_day) == 30 and ch.grown[1] == 30)
+				ch.replay_b.pressed.emit()
+				check.call("éditeur: « le jour où ça se voit le plus » y ramène", int(ch.show_day) == ch.best_day)
 				ch.go_b.pressed.emit()
 				await tree_ref.process_frame
 				check.call("éditeur: modifier joue la scène (le bouton se désactive)", ch._editing and ch.go_b.disabled)
@@ -533,8 +571,13 @@ static func run(host: Node, check: Callable) -> void:
 				check.call("éditeur: un clic passe la scène ; la variété nouvelle, un sachet de moins", not ch._editing and ch.result_box.visible and s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and ch.result_label.text.contains(String(s.varietes.back()["nom"])), "%d/%d" % [s.varietes.size(), nv + 1])
 				ch.result_b.pressed.emit()
 				await tree_ref.process_frame
-				check.call("atelier: labo, après la modification, l'onglet Variétés", scr.chamber == null and scr.lab_tab == "varietes", scr.lab_tab)
+				var nvk: String = AtelierState.variety_key(s.varietes.back())
+				check.call("atelier: après la modification, la grainothèque, la variété nouvelle choisie (ou la vitrine)", scr.chamber == null and scr.place == "grainotheque" and (scr.stock_pick == nvk or bool(s.varietes.back().get("curiosite", false))), "%s %s" % [scr.place, scr.stock_pick])
+				if scr.stock_pick == nvk:
+					check.call("grainothèque: la fiche d'une variété dit son nom latin et ce qui la distingue", scr.find_child("Graine_Latin", true, false) != null and scr.find_child("Graine_Distingue", true, false) != null)
+				scr.go("laboratoire")
 		scr.lab_tab = "modifier"
+		scr.lab_step = 3
 		scr.lab_seed = ska
 		scr._place_scene()
 	s.stock[pkey] = 1
@@ -580,10 +623,10 @@ static func run(host: Node, check: Callable) -> void:
 		ob.pressed.emit()
 	check.call("atelier: arbre des gènes, ouvrir depuis la fiche allume le bourgeon", s.is_open(found_k) and String(gv.node_at(gv.node_index(found_k))["state"]) == "ouvert" and s.gene_points() == 0, found_k)
 	scr._close()
-	scr.lab_tab = "varietes"
-	scr._place_scene()
-	check.call("atelier: labo, onglet Variétés, une ligne par variété", (scr.find_child("Labo_Varietes", true, false) as Node).get_child_count() == s.varietes.size())
-	check.call("atelier: labo, la curiosité dans la vitrine du labo", scr.find_child("Labo_Vitrine_%d" % int(ev3["id"]), true, false) != null)
+	scr.stock_pick = ""
+	scr.stock_group = "graines"
+	scr.go("grainotheque")
+	check.call("grainothèque: la curiosité dans la vitrine du labo, au bas de la grainothèque", scr.find_child("Labo_Vitrine_%d" % int(ev3["id"]), true, false) != null)
 	scr._on_poi("demandes")
 	await tree_ref.process_frame
 	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())
