@@ -948,6 +948,28 @@ func edit_seed_problem(key: String) -> String:
 	return ""
 
 
+## Une plante d'essai pour l'éditeur de génome : l'espèce, les valeurs génétiques `z`, la graine ; pas encore
+## poussée (jour 0 = 1er janvier de l'année courante). Une planche est semée par le jardinier du moteur à sa date.
+func trial_sim(espece: String, z: Dictionary, graine: int) -> TreeSim:
+	var sim: TreeSim = TreeSim.new()
+	sim.set_species(species_index(species_of(espece)))
+	sim.set_breeding(z)
+	sim.reset(graine)
+	sim.reseed_weather_at(weather, year_of(day))
+	if sim.is_bed():
+		sim.garden_action("auto", 0.0)
+	return sim
+
+
+## Combien de jours l'éditeur fait pousser la plante d'essai : une planche jusqu'à 110 jours après sa date de semis ;
+## un arbre ou une vivace jusqu'à l'été (fin juillet) de l'année qui suit son âge de pépinière.
+func trial_days(espece: String) -> int:
+	var d: int = sowing_doy(espece)
+	if d > 0:
+		return d + 110
+	return (nursery_age(species_of(espece)) + 1) * DAYS_PER_YEAR + 210
+
+
 ## Les valeurs qu'aurait la variété tirée de ce sachet après une modification de l'axe `axis` (sens +1 ou -1).
 func edit_seed_preview(key: String, axis: String, sign: float) -> Dictionary:
 	return _probe.heredity_edit_with(seed_values(key), axis, sign, lab_step(), lab_bound())

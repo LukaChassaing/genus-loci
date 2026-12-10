@@ -2331,17 +2331,67 @@ func _lab_edit(v: VBoxContainer) -> void:
 		Sfx.cue(self, "clic")
 		refresh.call())
 	gb.locked_picked.connect(func(_id: String) -> void: _show_genes())
-	go_b.pressed.connect(func() -> void:
+	go_b.pressed.connect(func() -> void: _open_chamber(key, espece, loci))
+	go_b.text = "Ouvrir l'éditeur de génome"
+	refresh.call()
+
+
+## L'éditeur de génome en 3D, plein écran (GenomeChamber) : on y choisit le trait et le sens, on voit pousser côte
+## à côte la plante du sachet et celle du sachet modifié, et la modification s'y joue.
+var chamber: GenomeChamber
+
+
+func _open_chamber(key: String, espece: String, loci: Array) -> void:
+	if chamber != null and is_instance_valid(chamber):
+		chamber.queue_free()
+	chamber = GenomeChamber.new()
+	add_child(chamber)
+	chamber.setup(state, key, loci, lab_axis, lab_sign)
+	_chamber_status(key, espece)
+	chamber.axis_picked.connect(func(id: String) -> void:
+		lab_axis = id
+		Sfx.cue(self, "clic")
+		_chamber_status(key, espece))
+	chamber.sign_picked.connect(func(sg: float) -> void:
+		lab_sign = sg
+		Sfx.cue(self, "clic")
+		_chamber_status(key, espece))
+	chamber.closed.connect(func() -> void:
+		chamber.queue_free()
+		chamber = null
+		_after_lab(""))
+	chamber.edit_requested.connect(func() -> void:
 		var err: String = state.edit_seed(key, lab_axis, lab_sign)
 		if err != "":
-			_after_lab(err)
+			_chamber_status(key, espece, err)
 			return
-		go_b.disabled = true
-		Sfx.cue(self, "trait")
-		gb.play_edit(func() -> void:
-			lab_tab = "varietes"
-			_after_lab("")))
-	refresh.call()
+		state.save()
+		_refresh()
+		var nv: Dictionary = state.varietes.back()
+		chamber.play_edit(String(nv["nom"]) + (" (une curiosité de laboratoire, sans graines)" if bool(nv.get("curiosite", false)) else ""), func() -> void: pass))
+	chamber.result_b.pressed.connect(func() -> void:
+		lab_tab = "varietes"
+		chamber.queue_free()
+		chamber = null
+		_after_lab(""))
+
+
+## Le pupitre de l'éditeur : la distance à l'espèce, la raison d'un refus, ce que coûte la modification.
+func _chamber_status(key: String, espece: String, err: String = "") -> void:
+	if chamber == null:
+		return
+	var l: Dictionary = chamber.locus()
+	var info: String = ""
+	if not l.is_empty() and bool(l["open"]):
+		var dn: Dictionary = state.distance(espece, state.seed_values(key))
+		var da: Dictionary = l["dist_plus"] if lab_sign > 0.0 else l["dist_minus"]
+		info = "Distance à l'espèce : %s → %s écart-type%s." % [UiStyle.num(float(dn["distance"]), 1), UiStyle.num(float(da["distance"]), 1), "s" if float(da["distance"]) >= 2.0 else ""]
+		if bool(da["curiosite"]):
+			info += " Au-delà de la borne de l'espèce : la variété serait une curiosité de laboratoire, sans graines."
+	var why: String = err if err != "" else state.edit_seed_problem(key)
+	var price: Array = ["credits", "bon", "Payé par le bon de modification acheté au bilan."] if state.bons > 0 else ["credits", str(int(state.cfg.get("prix_modification", 20))), "Crédits (%d avec un bon de modification, à l'achat spécial du bilan)" % state.special_price("modifier")]
+	var items: Array = [["temps", str(state.cost("modifier")), "Temps de %s cette semaine" % state.seed_hero(key)], price, ["semer", "1", "Un sachet de « %s »" % state.seed_name(key)]]
+	chamber.set_status(info, why if why != "" and err == "" and why.begins_with("Pas") else why, items, why == "")
 
 
 ## Après un choix de trait ou de sens dans l'établi : la jauge, la phrase de distance, le refus éventuel et le bouton,
@@ -3337,6 +3387,20 @@ func _shot(path: String) -> void:
 				if zset.size() == 2:
 					var zt: Dictionary = state.variety(lab_seed).get("z", state.plant(lab_pick)["z"])
 					zt[zset[0]] = float(zset[1])
+				if OS.get_environment("DENDRO_ATELIER_CHAMBRE") != "":
+					# L'éditeur de génome en 3D ; « modifier » : la modification en train de se jouer.
+					lab_tab = "modifier"
+					_fill_side()
+					await _render_lab()
+					var mb: Button = scene_layer.find_child("Labo_Modifier", true, false) as Button
+					if mb != null:
+						mb.pressed.emit()
+					await get_tree().create_timer(float(OS.get_environment("DENDRO_ATELIER_POUSSE")) if OS.get_environment("DENDRO_ATELIER_POUSSE") != "" else 6.5).timeout
+					if OS.get_environment("DENDRO_ATELIER_CHAMBRE") == "modifier" and chamber != null:
+						state.credits = maxi(state.credits, 50)
+						state.used.clear()
+						chamber.edit_requested.emit()
+						await get_tree().create_timer(float(OS.get_environment("DENDRO_ATELIER_TEMPS")) if OS.get_environment("DENDRO_ATELIER_TEMPS") != "" else 2.0).timeout
 				if lab_tab == "varietes":
 					state.cross(lab_a, lab_b)
 					state.used.clear()

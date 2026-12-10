@@ -464,9 +464,52 @@ static func run(host: Node, check: Callable) -> void:
 		var nst: int = int(s.stock[ska])
 		check.call("atelier: labo, le bouton Modifier le génome est actif sur un sachet connu", mb != null and not mb.disabled, s.edit_seed_problem(ska))
 		if mb != null and not mb.disabled:
+			# Le bouton ouvre l'éditeur de génome en 3D, plein écran.
 			mb.pressed.emit()
-			await tree_ref.create_timer(1.5).timeout
-			check.call("atelier: labo, modifier le génome : la variété nouvelle, un sachet de moins, l'onglet Variétés", s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and scr.lab_tab == "varietes", "%d/%d, %s" % [s.varietes.size(), nv + 1, scr.lab_tab])
+			await tree_ref.process_frame
+			await tree_ref.process_frame
+			var ch: GenomeChamber = scr.chamber
+			check.call("éditeur: le bouton ouvre l'éditeur de génome en 3D, une perle par caractère, deux socles", ch != null and ch.beads.size() == ch.loci.size() and ch.mounts.size() == 2 and ch.axis == "fruits")
+			if ch != null:
+				ch.show_at(ch.total_days)
+				var m0: PlantMount = ch.mounts[0]
+				var m1: PlantMount = ch.mounts[1]
+				check.call("éditeur: les deux plantes poussent par le moteur jusqu'à l'été, mêmes graine et météo", (m0.wood_mi.mesh != null or m0.bed) and (m1.wood_mi.mesh != null or m1.bed) and ch.grown[0] == ch.total_days and ch.grown[1] == ch.total_days and ch.values(false) != ch.values(true))
+				var oth: Array = ch.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != "fruits")
+				if not oth.is_empty():
+					var oid2: String = String(oth[0]["id"])
+					var ck: InputEventMouseButton = InputEventMouseButton.new()
+					ck.button_index = MOUSE_BUTTON_LEFT
+					ck.pressed = true
+					ck.position = ch.bead_screen(oid2)
+					ch._gui_input(ck)
+					check.call("éditeur: un clic sur une perle de l'hélice choisit le trait", ch.axis == oid2 and scr.lab_axis == oid2, "%s / %s" % [ch.axis, oid2])
+				ch.minus_b.pressed.emit()
+				check.call("éditeur: « moins » choisit le sens", is_equal_approx(scr.lab_sign, -1.0) and is_equal_approx(ch.sign, -1.0) and ch.minus_b.button_pressed and not ch.plus_b.button_pressed)
+				var locked: Array = ch.loci.filter(func(l: Dictionary) -> bool: return not bool(l["open"]))
+				if not locked.is_empty():
+					var ax0: String = ch.axis
+					ch.select(String(locked[0]["id"]))
+					check.call("éditeur: une perle à trouver ne se choisit pas", ch.axis == ax0)
+				ch.select("fruits")
+				scr.lab_axis = "fruits"
+				ch.plus_b.pressed.emit()
+				ch.regrow()
+				for fr: int in 3:
+					await tree_ref.process_frame
+				check.call("éditeur: la pousse en accéléré avance", ch.growing and ch.show_day > 0.0 or not ch.growing)
+				ch.go_b.pressed.emit()
+				await tree_ref.process_frame
+				check.call("éditeur: modifier joue la scène (le bouton se désactive)", ch._editing and ch.go_b.disabled)
+				var ckk: InputEventMouseButton = InputEventMouseButton.new()
+				ckk.button_index = MOUSE_BUTTON_LEFT
+				ckk.pressed = true
+				ckk.position = Vector2(10, 10)
+				ch._gui_input(ckk)
+				check.call("éditeur: un clic passe la scène ; la variété nouvelle, un sachet de moins", not ch._editing and ch.result_box.visible and s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and ch.result_label.text.contains(String(s.varietes.back()["nom"])), "%d/%d" % [s.varietes.size(), nv + 1])
+				ch.result_b.pressed.emit()
+				await tree_ref.process_frame
+				check.call("atelier: labo, après la modification, l'onglet Variétés", scr.chamber == null and scr.lab_tab == "varietes", scr.lab_tab)
 		scr.lab_tab = "modifier"
 		scr.lab_seed = ska
 		scr._place_scene()
