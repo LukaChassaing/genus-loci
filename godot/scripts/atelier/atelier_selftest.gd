@@ -972,15 +972,18 @@ static func _shop(check: Callable) -> void:
 	check.call("boutique: achat spécial, graines de saison et plant surprise (pas de bon au premier labo)", ids == ["saison", "surprise"], str(ids))
 	check.call("boutique: la date de semis vient du moteur", a.sowing_doy("solanum_lycopersicum") == 121 and a.sowing_doy("lactuca_sativa") == 91 and a.sowing_doy("malus_domestica") == 0)
 	var ss: Dictionary = a.season_seed()
-	check.call("boutique: graines de saison, l'espèce semée maintenant (épinard, 1er mars, au début de la partie)", String(ss.get("espece", "")) == "spinacia_oleracea" and String(ss.get("phrase", "")) == "épinard, à semer maintenant", str(ss))
+	check.call("boutique: graines de saison, l'espèce déjà eue semée le plus tôt (laitue, le 1er avril, début mars)", String(ss.get("espece", "")) == "lactuca_sativa" and String(ss.get("phrase", "")) == "laitue, à semer le 1er avril", str(ss))
+	check.call("boutique: les graines de saison ne font pas découvrir d'espèce (épinard, semé le 1er mars, jamais eu)", not "spinacia_oleracea" in a.discovered_species())
 	var o0: Dictionary = a.shop_offers()[0]
-	check.call("boutique: les graines de saison coûtent moins cher qu'à la grainothèque", int(o0["prix"]) == 3 and a.seed_price("spinacia_oleracea") == 4)
+	check.call("boutique: les graines de saison coûtent moins cher qu'à la grainothèque", int(o0["prix"]) == 3 and a.seed_price("lactuca_sativa") == 4)
+	var nl: int = int(a.stock.get("lactuca_sativa", 0))
 	var rs: Dictionary = a.buy_special("saison")
-	check.call("boutique: les graines de saison donnent un sachet, même d'une espèce jamais eue", String(rs.get("espece", "")) == "spinacia_oleracea" and a.credits == 13 and int(a.stock["spinacia_oleracea"]) == 1 and "spinacia_oleracea" in a.discovered_species(), str(rs))
-	pool = a.surprise_pool()
-	a.day += 7 * 22  # début août : plus rien ne se sème avant l'ail (1er novembre)
-	check.call("boutique: en été, les prochaines graines de saison (ail, 1er novembre)", String(a.season_seed().get("espece", "")) == "allium_sativum" and String(a.season_seed().get("phrase", "")).ends_with("le 1er novembre"), str(a.season_seed()))
-	a.day -= 7 * 22
+	check.call("boutique: acheter les graines de saison donne un sachet", String(rs.get("espece", "")) == "lactuca_sativa" and a.credits == 13 and int(a.stock["lactuca_sativa"]) == nl + 1, str(rs))
+	a.day += 7 * 4  # fin mars : la laitue (1er avril) se sème maintenant
+	check.call("boutique: à une semaine de la date, « à semer maintenant »", String(a.season_seed().get("phrase", "")) == "laitue, à semer maintenant", str(a.season_seed()))
+	a.day += 7 * 3  # mi-avril : la laitue est passée de moins de 21 jours, elle reste de saison
+	check.call("boutique: passée de peu, la date reste de saison", String(a.season_seed().get("espece", "")) == "lactuca_sativa", str(a.season_seed()))
+	a.day -= 7 * 7
 	check.call("boutique: pas de plant surprise sans les crédits", a.buy_special("surprise").has("erreur") and a.credits == 13)
 	check.call("boutique: le plant surprise coûte 40 crédits ; la modification 20 au labo, 15 en bon", a.surprise_price() == 40 and int(a.cfg.get("prix_modification", 0)) == 20 and a.special_price("modifier") == 15)
 	a.credits = 40
@@ -988,8 +991,7 @@ static func _shop(check: Callable) -> void:
 	var es: String = String(r.get("espece", ""))
 	check.call("boutique: le plant surprise donne une espèce jamais eue, qui rejoint la grainothèque", es in pool and a.credits == 0 and int(a.stock.get(es, 0)) == 1 and es in a.discovered_species() and a.surprise_pool().size() == pool.size() - 1, es)
 	var b: AtelierState = AtelierState.new_game(4245)
-	b.credits = 43
-	b.buy_special("saison")
+	b.credits = 40
 	check.call("boutique: le tirage du plant surprise est le même pour la même partie", String(b.buy_surprise().get("espece", "")) == es)
 	# Le bon de modification : moins cher au bilan, il paie la modification au labo.
 	a.labo = a.labs().size() - 1

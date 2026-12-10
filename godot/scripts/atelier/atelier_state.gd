@@ -1702,7 +1702,7 @@ func sowing_doy(espece: String) -> int:
 	return int(_probe.get_produce_traits().get("sowing_doy", 0)) if _probe.is_bed() else 0
 
 
-## Les graines de saison : parmi les espèces de planche qu'un lieu de l'atelier accueille (déjà eues ou non), celle
+## Les graines de saison : parmi les espèces de planche déjà eues (découvrir une espèce, c'est le plant surprise), celle
 ## dont la date de semis du moteur est la plus proche : passée depuis moins de `saison_retard` jours (on sème encore),
 ## sinon la prochaine. {espece, jours (0 : à semer maintenant), phrase} ; {} s'il n'y en a aucune.
 func season_seed() -> Dictionary:
@@ -1714,7 +1714,7 @@ func season_seed() -> Dictionary:
 	var best: String = ""
 	var wait: int = 0
 	var today: int = doy() + 1  # jour de l'année, compté à partir de 1 comme dans le moteur
-	for sp: String in _probe.get_species_ids():
+	for sp: String in discovered_species():
 		if not cats.has(category(sp)):
 			continue
 		var d: int = sowing_doy(sp)
@@ -1759,10 +1759,9 @@ func buy_special(id: String) -> Dictionary:
 		journal.append("%s : acheté un bon de modification (%s), à utiliser au labo." % [date_text(), _credit_word(float(price))])
 		return {}
 	var es: String = String(offer["espece"])
-	var fresh_sp: bool = not es in discovered_species()
 	credits -= price
 	stock[es] = int(stock.get(es, 0)) + 1
-	journal.append("%s : acheté des graines de saison, un sachet de %s (%s)%s." % [date_text(), ContestEdition.common_name(es).to_lower(), _credit_word(float(price)), " : une espèce que l'atelier n'avait jamais eue" if fresh_sp else ""])
+	journal.append("%s : acheté des graines de saison, un sachet de %s (%s)." % [date_text(), ContestEdition.common_name(es).to_lower(), _credit_word(float(price))])
 	return {"espece": es}
 
 
