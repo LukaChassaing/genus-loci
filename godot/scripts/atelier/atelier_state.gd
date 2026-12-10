@@ -64,11 +64,9 @@ var voie_choisie: bool = false
 var labo_debut: int = 0
 ## Modifications du génome faites, par semaine (numéro de semaine en texte -> nombre).
 var modifs: Dictionary = {}
-## Les ventes au Marché, une par semaine : [{j, semaine, credits, lignes: [{id, nom, espece, n, prix, calibre,
-## montant}]}] (parties d'avant : [{j, espece, n, credits}]).
+## Les ventes au Marché, une par semaine (voir `_sell_week`) ; les parties d'avant ont d'autres formes
+## ({j, espece, n, credits} ou {…, lignes}) : seuls j et credits en sont relus.
 var ventes: Array = []
-## La fraction de crédit pas encore payée (une cerise vaut moins d'un crédit) : reportée à la semaine suivante.
-var vente_reste: float = 0.0
 ## Les concours (partie.json, `concours`) : {"inscrits": {clé: [id de plante]}, "jury": {clé: résultat}} ;
 ## clé = "<année>:<édition>:<catégorie>", pour que chaque édition revienne chaque année.
 var concours: Dictionary = {}
@@ -511,11 +509,9 @@ func end_week() -> Dictionary:
 		journal.append(lab_msg)
 	for r: String in juries:
 		journal.append(r)
-	var market_lines: Array = []
-	if not (sale["lignes"] as Array).is_empty():
-		market_lines.append("Vendu au Marché : " + sale_text(sale) + ".")
+	if not (sale["especes"] as Array).is_empty():
 		journal.append("%s : vendu au Marché : %s." % [date_text(), sale_text(sale)])
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "ventes": market_lines, "vente": sale, "genes": gains, "labo": lab_msg}
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "vente": sale, "genes": gains, "labo": lab_msg}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -1580,17 +1576,17 @@ func copy_for_view(id: int) -> TreeSim:
 
 # ------------------------------------------------ marché -----------------------------------------
 # Le Marché de Clairsève (partie.json, « marche ») : chaque fin de semaine, Line et Carl cueillent ce qui est mûr
-# sur les plantes des espèces que le Marché achète, et le vendent. Une plante rapporte : nombre de fruits ×
-# prix d'un fruit × calibre (la masse d'un fruit de sa lignée, d'après son génome, sur celle de l'espèce). Le
-# nombre vient du moteur : les fruits cueillis d'un lit de potager, la récolte entière d'un légume-feuille ou
-# d'un haricot quand elle est prête, la charge de fruits mûrs d'un arbre (une fois par an). Prix, calibres
-# bornés, fruits au m² de couronne : réglages de jeu, pas des faits.
+# sur les plantes des espèces que le Marché achète, et le vendent, espèce par espèce. Le nombre de fruits vient du
+# moteur : les fruits cueillis d'un lit de potager, la récolte entière d'un légume-feuille ou d'un haricot quand
+# elle est prête, la charge de fruits mûrs d'un arbre (une fois par an). Courgettes et laitues se vendent à la
+# pièce (prix × calibre de la lignée), le reste au kilo (nombre × masse d'un fruit de la lignée × prix du kilo).
+# Prix, masses, calibres bornés, fruits au m² de couronne : réglages de jeu, pas des faits.
 
 func market() -> Dictionary:
 	return cfg.get("marche", {})
 
 
-## Ce que le Marché achète d'une espèce : {prix, pluriel, fruits_m2?}, ou {} s'il ne l'achète pas.
+## Ce que le Marché achète d'une espèce : {unite, prix, nom, pluriel, masse_g?, fruits_m2?}, ou {} s'il ne l'achète pas.
 func _market_entry(espece: String) -> Dictionary:
 	return (market().get("prix", {}) as Dictionary).get(species_of(espece), {})
 
@@ -1600,14 +1596,30 @@ func market_buys(espece: String) -> bool:
 	return not _market_entry(espece).is_empty()
 
 
-## Le prix d'un fruit (ou d'une pièce) de l'espèce, en crédits (peut être une fraction : une cerise).
-func market_unit_price(espece: String) -> float:
+## Vendue au kilo (true) ou à la pièce (false) ?
+func market_by_kg(espece: String) -> bool:
+	return String(_market_entry(espece).get("unite", "piece")) == "kg"
+
+
+## Le prix de base de l'espèce : crédits le kilo, ou crédits la pièce.
+func market_base_price(espece: String) -> float:
 	return float(_market_entry(espece).get("prix", 0.0))
 
 
-## Le nom au pluriel d'une espèce au Marché (« tomates »).
+## Le nom de l'espèce au Marché (« Tomates »).
+func market_name(espece: String) -> String:
+	return String(_market_entry(espece).get("nom", ContestEdition.common_name(species_of(espece))))
+
+
+## Le nom au pluriel, en minuscules (« tomates »).
 func market_plural(espece: String) -> String:
-	return String(_market_entry(espece).get("pluriel", ContestEdition.common_name(species_of(espece)).to_lower()))
+	return String(_market_entry(espece).get("pluriel", market_name(espece).to_lower()))
+
+
+## La masse d'un fruit de l'espèce, en grammes : celle des données de l'espèce, ou l'estimation du Marché.
+func _species_fruit_g(espece: String, sim: TreeSim) -> float:
+	var g: float = float(sim.heredity_preview({}).get("fruit_g", 0.0)) if sim != null else 0.0
+	return g if g > 0.0 else float(_market_entry(espece).get("masse_g", 0.0))
 
 
 ## Le calibre d'une plante : la masse d'un fruit de sa lignée (génome) sur celle de l'espèce, bornée
@@ -1622,6 +1634,16 @@ func plant_calibre(id: int) -> float:
 	if mean_g <= 0.0 or own_g <= 0.0:
 		return 1.0
 	return clampf(own_g / mean_g, float(market().get("calibre_min", 0.5)), float(market().get("calibre_max", 2.0)))
+
+
+## Comment se vend une plante : {kg: bool, masse_g (un fruit de sa lignée), calibre, prix (le kilo, ou la pièce de
+## sa lignée : prix de base × calibre)}.
+func plant_sale(id: int) -> Dictionary:
+	var sp: String = String(plant(id).get("espece", ""))
+	var cal: float = plant_calibre(id)
+	var kg: bool = market_by_kg(sp)
+	var base: float = market_base_price(sp)
+	return {"kg": kg, "masse_g": _species_fruit_g(sp, sims.get(id)) * cal, "calibre": cal, "prix": base if kg else base * cal}
 
 
 ## Ce qu'un arbre a de fruits mûrs à vendre aujourd'hui : charge de fruits (0..1) × maturité × surface de la
@@ -1643,80 +1665,122 @@ func _kept_for_contest() -> Dictionary:
 	return out
 
 
+## Ce qu'une plante a de mûr à cueillir aujourd'hui (et la cueillette, si `pick`) : le nombre de fruits ou de pièces.
+func _pick(p: Dictionary, sim: TreeSim, pick: bool) -> int:
+	var sp: String = String(p["espece"])
+	if not bool(p["lit"]):
+		var sold: Dictionary = p.get("vendu", {})
+		var y: String = str(year_of(day))
+		var now: int = _tree_ripe_units(sp, sim)
+		var n: int = maxi(0, now - int(sold.get(y, 0)))
+		if pick and n > 0:
+			sold[y] = now
+			p["vendu"] = sold
+		return n
+	var b: Dictionary = sim.get_bed_info()
+	if not b.has("species"):
+		return 0
+	var n2: int = 0
+	if float(sim.heredity_preview({}).get("fruit_g", 0.0)) > 0.0:
+		# Légume-fruit : on cueille les fruits mûrs, la plante continue.
+		var before: float = float(b.get("fruits_m2", 0.0))
+		if not pick:
+			return 0
+		sim.garden_action("harvest", 0.0)
+		n2 = roundi((before - float(sim.get_bed_info().get("fruits_m2", 0.0))) * float(b.get("area_m2", 1.0)))
+	else:
+		# Légume-feuille, haricot : la récolte entière, quand toute la planche est prête.
+		var pr: PackedFloat32Array = sim.get_bed_produce()
+		var all: int = pr.size() / 13
+		var ripe: int = 0
+		var i: int = 0
+		while i + 12 < pr.size():
+			if pr[i + 5] >= ContestJury.RIPE_MATURITY:
+				ripe += 1
+			i += 13
+		if all > 0 and (ripe == all or bool(b.get("ripe", false))):
+			n2 = all
+			if pick:
+				sim.garden_action("harvest", 0.0)
+	if pick and n2 > 0:
+		(p["actions"] as Array).append({"j": day, "a": "recolter", "v": 0.0})
+	return n2
+
+
 ## La cueillette et la vente de la fin de semaine, au jour courant. Une cueillette de potager entre dans le journal
 ## de la plante (elle est rejouée au chargement) ; un arbre garde ce qu'il a déjà vendu dans l'année. Renvoie
-## la vente : {j, semaine, credits, lignes: [{id, nom, espece, n, prix, calibre, montant}]}.
+## la vente : {j, semaine, credits, especes: [{espece, nom, plants, n, kg (poids, 0 à la pièce), credits,
+## plantes: [{id, nom, n, kg, prix, calibre, montant}]}], gardees: [{id, nom}]}.
 func _sell_week() -> Dictionary:
 	var kept: Dictionary = _kept_for_contest()
-	var lines: Array = []
-	var total: float = 0.0
+	var by: Dictionary = {}
+	var order: Array = []
+	var gardees: Array = []
 	for p: Dictionary in live_plants():
 		var id: int = int(p["id"])
 		var sp: String = String(p["espece"])
 		var sim: TreeSim = sims.get(id)
-		if sim == null or not market_buys(sp) or kept.has(id):
+		if sim == null or not market_buys(sp):
 			continue
-		var n: int = 0
-		if bool(p["lit"]):
-			var b: Dictionary = sim.get_bed_info()
-			if not b.has("species"):
-				continue
-			if float(sim.heredity_preview({}).get("fruit_g", 0.0)) > 0.0:
-				# Légume-fruit : on cueille les fruits mûrs, la plante continue.
-				var before: float = float(b.get("fruits_m2", 0.0))
-				sim.garden_action("harvest", 0.0)
-				n = roundi((before - float(sim.get_bed_info().get("fruits_m2", 0.0))) * float(b.get("area_m2", 1.0)))
-			else:
-				# Légume-feuille, haricot : la récolte entière, quand toute la planche est prête.
-				var pr: PackedFloat32Array = sim.get_bed_produce()
-				var all: int = pr.size() / 13
-				var ripe: int = 0
-				var i: int = 0
-				while i + 12 < pr.size():
-					if pr[i + 5] >= ContestJury.RIPE_MATURITY:
-						ripe += 1
-					i += 13
-				if all > 0 and (ripe == all or bool(b.get("ripe", false))):
-					n = all
-					sim.garden_action("harvest", 0.0)
-			if n > 0:
-				(p["actions"] as Array).append({"j": day, "a": "recolter", "v": 0.0})
-		else:
-			var y: String = str(year_of(day))
-			var sold: Dictionary = p.get("vendu", {})
-			var now: int = _tree_ripe_units(sp, sim)
-			n = maxi(0, now - int(sold.get(y, 0)))
-			if n > 0:
-				sold[y] = now
-				p["vendu"] = sold
+		if kept.has(id):
+			gardees.append({"id": id, "nom": plant_name(id)})
+			continue
+		var n: int = _pick(p, sim, true)
 		if n <= 0:
 			continue
-		var cal: float = plant_calibre(id)
-		var price: float = market_unit_price(sp)
-		var amount: float = float(n) * price * cal
-		total += amount
-		lines.append({"id": id, "nom": plant_name(id), "espece": sp, "n": n, "prix": price, "calibre": cal, "montant": amount})
-	total += vente_reste
-	var cr: int = floori(total)
-	vente_reste = total - float(cr)
-	credits += cr
-	var v: Dictionary = {"j": day, "semaine": week() - 1, "credits": cr, "lignes": lines}
-	if not lines.is_empty():
+		var ps: Dictionary = plant_sale(id)
+		var w: float = float(n) * float(ps["masse_g"]) / 1000.0 if bool(ps["kg"]) else 0.0
+		var amount: float = (w if bool(ps["kg"]) else float(n)) * float(ps["prix"])
+		var key: String = species_of(sp)
+		if not by.has(key):
+			order.append(key)
+			by[key] = {"espece": key, "nom": market_name(key), "pluriel": market_plural(key), "unite": "kg" if bool(ps["kg"]) else "piece", "plants": 0, "n": 0, "kg": 0.0, "montant": 0.0, "plantes": []}
+		var row: Dictionary = by[key]
+		row["plants"] = int(row["plants"]) + 1
+		row["n"] = int(row["n"]) + n
+		row["kg"] = float(row["kg"]) + w
+		row["montant"] = float(row["montant"]) + amount
+		(row["plantes"] as Array).append({"id": id, "nom": plant_name(id), "n": n, "kg": w, "masse_g": float(ps["masse_g"]), "prix": float(ps["prix"]), "calibre": float(ps["calibre"]), "montant": amount})
+	var rows: Array = []
+	var total: int = 0
+	for k: String in order:
+		var row2: Dictionary = by[k]
+		row2["credits"] = roundi(float(row2["montant"]))
+		total += int(row2["credits"])
+		rows.append(row2)
+	credits += total
+	var v: Dictionary = {"j": day, "semaine": week() - 1, "credits": total, "especes": rows, "gardees": gardees}
+	if not rows.is_empty():
 		ventes.append(v)
 	return v
 
 
-## Une vente en une ligne : « 14 courgettes, 6 laitues : 42 crédits ».
+## Une quantité vendue : « 14 courgettes », « 4,3 kg de tomates », « 300 g de fraises ».
+func sale_quantity(row: Dictionary) -> String:
+	if String(row.get("unite", "piece")) == "kg":
+		return "%s de %s" % [weight_text(float(row["kg"])), String(row.get("pluriel", ""))]
+	var n: int = int(row["n"])
+	var sg: String = String(_market_entry(String(row["espece"])).get("singulier", String(row.get("pluriel", ""))))
+	return "%d %s" % [n, String(row.get("pluriel", "")) if n > 1 else sg]
+
+
+## Un poids : « 4,3 kg », « 300 g ».
+static func weight_text(kg: float) -> String:
+	if kg < 1.0:
+		return "%d g" % maxi(10, roundi(kg * 100.0) * 10)
+	return "%s kg" % _num1(kg)
+
+
+static func _num1(x: float) -> String:
+	var t: String = ("%.1f" % x).replace(".", ",")
+	return t.trim_suffix(",0")
+
+
+## Une vente en une ligne : « 14 courgettes, 4,3 kg de tomates : 42 crédits ».
 func sale_text(v: Dictionary) -> String:
-	var by: Dictionary = {}
-	var order: Array = []
-	for l: Dictionary in v.get("lignes", []):
-		var k: String = String(l["espece"])
-		if not by.has(k):
-			order.append(k)
-		by[k] = int(by.get(k, 0)) + int(l["n"])
-	var parts: Array = order.map(func(k: String) -> String: return "%d %s" % [int(by[k]), market_plural(k)])
-	return "%s : %d crédit%s" % [", ".join(parts), int(v.get("credits", 0)), "s" if int(v.get("credits", 0)) > 1 else ""]
+	var parts: Array = (v.get("especes", []) as Array).map(func(r: Dictionary) -> String: return sale_quantity(r))
+	var cr: int = int(v.get("credits", 0))
+	return "%s : %d crédit%s" % [", ".join(parts), cr, "s" if cr > 1 else ""]
 
 
 ## La dernière vente (celle de la semaine qui vient de finir), ou {}.
@@ -1724,7 +1788,7 @@ func last_sale() -> Dictionary:
 	if ventes.is_empty():
 		return {}
 	var v: Dictionary = ventes[-1]
-	return v if int(v.get("j", -1)) == day and v.has("lignes") else {}
+	return v if int(v.get("j", -1)) == day and v.has("especes") else {}
 
 
 ## Les crédits gagnés en vendant au Marché depuis le jour `g`.
@@ -1734,6 +1798,40 @@ func market_earnings_since(g: int) -> int:
 		if int(v.get("j", 0)) >= g:
 			n += int(v.get("credits", 0))
 	return n
+
+
+## Sur la fiche d'une plante : ce que le Marché paie ses fruits (« Ses tomates pèsent 117 g, 17 % de plus que
+## celles de l'espèce : le Marché les achète 1 crédit le kilo. »), ou "" si le Marché ne l'achète pas.
+func plant_sale_text(id: int) -> String:
+	var sp: String = String(plant(id).get("espece", ""))
+	if not market_buys(sp):
+		return ""
+	var ps: Dictionary = plant_sale(id)
+	var cal: float = float(ps["calibre"])
+	var diff: String = ""
+	var pct: int = roundi(absf(cal - 1.0) * 100.0)
+	if pct >= 1:
+		diff = ", %d %% %s que celles de l'espèce" % [pct, "de plus" if cal > 1.0 else "de moins"]
+	var pl: String = market_plural(sp)
+	if bool(ps["kg"]):
+		var cr: String = _credit_word(float(ps["prix"]))
+		if cal != 1.0 or float(sim_fruit_g(id)) > 0.0:
+			return "Ses %s pèsent %d g%s : le Marché les achète %s le kilo." % [pl, roundi(float(ps["masse_g"])), diff, cr]
+		return "Le Marché achète ses %s %s le kilo." % [pl, cr]
+	if pct >= 1:
+		return "Ses %s sont %s%s : le Marché les paie %s pièce." % [pl, "plus grosses" if cal > 1.0 else "plus petites", diff.replace(", ", " (") + ")", _credit_word(float(ps["prix"]))]
+	return "Le Marché paie ses %s %s pièce." % [pl, _credit_word(float(ps["prix"]))]
+
+
+func sim_fruit_g(id: int) -> float:
+	var sim: TreeSim = sims.get(id)
+	return float(sim.heredity_preview({}).get("fruit_g", 0.0)) if sim != null else 0.0
+
+
+## « 1 crédit », « 2,3 crédits ».
+static func _credit_word(x: float) -> String:
+	var t: String = _num1(x) if absf(x - roundf(x)) >= 0.05 else str(roundi(x))
+	return "%s crédit%s" % [t, "s" if x >= 2.0 else ""]
 
 
 func _request(id: String) -> Dictionary:
@@ -1748,7 +1846,6 @@ func _request(id: String) -> Dictionary:
 func to_dict() -> Dictionary:
 	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc}
 	d["ventes"] = ventes
-	d["vente_reste"] = vente_reste
 	d["concours"] = concours
 	return d
 
@@ -1787,14 +1884,18 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	var vt: Variant = d.get("ventes", [])
 	if vt is Array:
 		s.ventes = vt
-	s.vente_reste = float(d.get("vente_reste", 0.0))
-	# Parties d'avant la vente de la semaine : la cagette restante est vendue au prix d'un fruit.
+	# Parties d'avant la vente de la semaine : la cagette restante est vendue (au kilo : la masse du Marché, ou
+	# 100 g), avec le reste de la vente d'alors.
+	var due: float = float(d.get("vente_reste", 0.0))
 	var cg: Variant = d.get("cagette", {})
 	if cg is Dictionary:
 		for k: String in (cg as Dictionary).keys():
-			s.vente_reste += float(cg[k]) * s.market_unit_price(k)
-		s.credits += floori(s.vente_reste)
-		s.vente_reste -= floorf(s.vente_reste)
+			var en: Dictionary = s._market_entry(k)
+			var each: float = float(en.get("prix", 0.0))
+			if String(en.get("unite", "piece")) == "kg":
+				each *= float(en.get("masse_g", 100.0)) / 1000.0
+			due += float(cg[k]) * each
+	s.credits += roundi(due)
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

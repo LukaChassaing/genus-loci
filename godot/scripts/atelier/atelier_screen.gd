@@ -91,12 +91,11 @@ var time_labels: Dictionary = {}
 var credit_label: Label
 var rep_label: Label
 var rep_box: Control
-var market_button: Button
-var market_caption: Label
-## Le Marché montre le détail du calcul de chaque vente.
-var _market_details: bool = false
+## Le bilan de la semaine montre le détail du calcul de la vente.
+var _sale_details: bool = false
+## Les crédits affichés en haut (ils montent jusqu'au nouveau total quand une vente arrive).
+var _credits_shown: int = -1
 var rank_caption: Label
-var _market_seen: int = -1
 ## Le rang affiché la dernière fois (-1 : pas encore affiché).
 var _rank_seen: int = -1
 var back_button: Button
@@ -360,23 +359,11 @@ func _top_bar() -> Control:
 		hv.add_child(tv[0])
 		hv.tooltip_text = "Temps de %s cette semaine" % hero
 		h.add_child(hv)
-	# Le Marché (un bouton) : ce que la semaine dernière a rapporté ; la réputation et, dessous, le rang.
-	var cg: VBoxContainer = VBoxContainer.new()
-	cg.add_theme_constant_override("separation", 0)
-	cg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	market_button = UiStyle.button("", 15, HORIZONTAL_ALIGNMENT_CENTER)
-	market_button.name = "Atelier_Marche"
-	market_button.icon = AtelierIcons.texture("recolter")
-	market_button.add_theme_constant_override("icon_max_width", 20)
-	market_button.pressed.connect(func() -> void: go("marche"))
-	cg.add_child(market_button)
-	market_caption = UiStyle.caps_label("ventes", 10, UiStyle.TEXT_DIM)
-	market_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cg.add_child(market_caption)
-	h.add_child(cg)
+	# Les crédits ; la réputation et, dessous, le rang.
 	var cv: Array = AtelierIcons.value("credits", "", 17, UiStyle.ACCENT)
 	credit_label = cv[1]
-	(cv[0] as Control).tooltip_text = "Crédits"
+	credit_label.name = "Atelier_Credits"
+	(cv[0] as Control).tooltip_text = "Crédits. À la fin de chaque semaine, Line et Carl vendent au Marché ce qui est mûr ; le bilan de la semaine dit ce que la vente a rapporté."
 	h.add_child(cv[0])
 	var rv: Array = AtelierIcons.value("reputation", "", 17, UiStyle.ACCENT)
 	rep_label = rv[1]
@@ -470,27 +457,41 @@ func _refresh() -> void:
 	top_label.text = "Semaine %d · %s" % [state.week(), state.date_text()]
 	for hero: String in time_labels.keys():
 		(time_labels[hero] as Label).text = "%d/%d" % [state.time_left(hero), state.budget(hero)]
-	credit_label.text = str(state.credits)
+	_refresh_credits()
 	_refresh_rank()
-	_refresh_market()
 	_refresh_carnet()
 
 
-## Le Marché, en haut : ce que la vente de la semaine dernière a rapporté ; un clic mène au détail. Le bouton pulse
-## quand une vente arrive.
-func _refresh_market() -> void:
-	var sale: Dictionary = state.last_sale()
-	var cr: int = int(sale.get("credits", 0))
-	market_button.text = "+%d" % cr
-	market_caption.text = "ventes"
-	market_button.tooltip_text = ("Vendu au Marché à la fin de la semaine : %s.\nClic : le détail, plante par plante." % state.sale_text(sale)) if not sale.is_empty() else "Rien de vendu la semaine dernière. À la fin de chaque semaine, Line et Carl vendent au Marché ce qui est mûr.\nClic : aller au Marché."
-	var sig: int = state.day * 1000 + cr
-	if _market_seen >= 0 and sig != _market_seen and cr > 0:
-		market_button.pivot_offset = market_button.size * 0.5
-		var tw: Tween = create_tween()
-		tw.tween_property(market_button, "scale", Vector2(1.12, 1.12), 0.15)
-		tw.tween_property(market_button, "scale", Vector2.ONE, 0.25)
-	_market_seen = sig
+## Les crédits, en haut. Quand ils augmentent (la vente de la semaine, une récompense), le chiffre monte jusqu'au
+## nouveau total et un « +N » s'envole au-dessus.
+func _refresh_credits() -> void:
+	var c: int = state.credits
+	var from: int = _credits_shown
+	_credits_shown = c
+	credit_label.text = str(c)
+	if from < 0 or c <= from or not is_inside_tree():
+		return
+	var tw: Tween = create_tween()
+	tw.tween_method(func(x: float) -> void: credit_label.text = str(roundi(x)), float(from), float(c), 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void: credit_label.text = str(state.credits))
+	if modal != null and modal.visible:
+		return
+	var old: Node = get_node_or_null("Atelier_Gain")
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+	var f: Label = UiStyle.serif_label("+%d" % (c - from), 20, UiStyle.ACCENT, 700)
+	f.name = "Atelier_Gain"
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.z_index = 60
+	f.add_theme_color_override("font_outline_color", Color(1.0, 0.97, 0.88, 0.95))
+	f.add_theme_constant_override("outline_size", 6)
+	add_child(f)
+	f.global_position = credit_label.global_position + Vector2(-4.0, 22.0)
+	var tf: Tween = create_tween().set_parallel(true)
+	tf.tween_property(f, "global_position:y", f.global_position.y + 30.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tf.tween_property(f, "modulate:a", 0.0, 0.7).set_delay(1.0)
+	tf.chain().tween_callback(f.queue_free)
 
 
 ## La réputation et le rang de jardinier, en haut : « Greffon · 120 » ; au survol, le rang suivant et comment y
@@ -532,7 +533,7 @@ func _domain(d: String) -> Dictionary:
 ## journal et au bilan.
 const AMBIANCES: Dictionary = {"atelier": "atelier", "line": "line", "carl": "carl", "grainotheque": "grainotheque",
 	"simulateur": "simulateur", "laboratoire": "laboratoire", "demandes": "carnet", "journal": "carnet", "bilan": "carnet", "carte": "carte",
-	"parc": "parc", "marche": "marche"}
+	"parc": "parc"}
 ## L'ambiance de chaque arène, par édition.
 const ARENA_MUSIC: Dictionary = {"ete": "arene_pres", "automne": "arene_sablerive", "hiver": "arene_montcimes"}
 ## Le son de chaque geste sur une plante.
@@ -600,8 +601,6 @@ func go(where: String) -> void:
 			art = ART_JOURNAL
 		"bilan":
 			art = ART_WEEK
-		"marche":
-			art = _market_art()
 		"arene":
 			art = _arena_art()
 		"carte":
@@ -621,7 +620,7 @@ func go(where: String) -> void:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.visible = where != "atelier"
-	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "marche", "arene"]
+	side.visible = where in ["grainotheque", "simulateur", "laboratoire", "parc", "arene"]
 	_layout()
 	_refresh()
 	_fill_side()
@@ -695,8 +694,6 @@ func _fill_side() -> void:
 			_fill_lab_side()
 		"parc":
 			_fill_parc_side()
-		"marche":
-			_fill_market_side()
 		"arene":
 			_fill_arena_side()
 	_place_frames()
@@ -908,8 +905,6 @@ func _place_scene() -> void:
 			_scene_week()
 		"laboratoire":
 			_scene_lab()
-		"marche":
-			_scene_market()
 		"arene":
 			_scene_arena()
 			_reveal_new_draw.call_deferred()
@@ -1011,12 +1006,7 @@ func _scene_week() -> void:
 		v.add_child(UiStyle.serif_label("Rien de notable dans les serres ni au verger.", 16))
 	for l: String in b["lignes"]:
 		v.add_child(AtelierIcons.value(_line_icon(l), l, 16)[0])
-	for q: String in b.get("ventes", []):
-		var sr: Array = AtelierIcons.value("credits", q, 16, UiStyle.ACCENT)
-		(sr[0] as Control).name = "Bilan_Vente"
-		(sr[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		(sr[1] as Label).custom_minimum_size = Vector2(v.custom_minimum_size.x - 40, 0)
-		v.add_child(sr[0])
+	_week_sale(v, b.get("vente", {}), card)
 	for q: String in b["demandes"] + (b.get("genes", []) as Array):
 		var row: Array = AtelierIcons.value("vigueur" if q.begins_with("Réussite") or q.begins_with("Trouvaille") else "reputation", q, 16, UiStyle.ACCENT)
 		(row[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1029,6 +1019,150 @@ func _scene_week() -> void:
 	scene_layer.add_child(card)
 	card.reset_size()
 	card.position = (size - card.size) * 0.5
+
+
+## La vente de la semaine, dans le bilan : une ligne par espèce (combien de planches ou de pieds, ce qui a été
+## vendu, les crédits), les plantes gardées pour un concours, et le calcul plante par plante pour qui veut le voir.
+func _week_sale(v: VBoxContainer, sale: Dictionary, card: Control) -> void:
+	var rows: Array = sale.get("especes", [])
+	var kept: Array = sale.get("gardees", [])
+	if rows.is_empty() and kept.is_empty():
+		return
+	var w: float = v.custom_minimum_size.x
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "Bilan_Vente"
+	box.add_theme_constant_override("separation", 6)
+	v.add_child(box)
+	box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	var head: HBoxContainer = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	var hic: TextureRect = TextureRect.new()
+	hic.texture = AtelierIcons.texture("recolter")
+	hic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hic.custom_minimum_size = Vector2(26, 26)
+	head.add_child(hic)
+	var ht: Label = UiStyle.caps_label("Vendu au Marché" if not rows.is_empty() else "Rien de vendu au Marché", 14, UiStyle.ACCENT)
+	ht.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ht.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(ht)
+	if not rows.is_empty():
+		var tot: Array = AtelierIcons.value("credits", "+%d" % int(sale.get("credits", 0)), 24, UiStyle.ACCENT, 26)
+		(tot[0] as Control).name = "Bilan_Vente_Total"
+		head.add_child(tot[0])
+	box.add_child(head)
+	if not rows.is_empty():
+		var grid: GridContainer = GridContainer.new()
+		grid.name = "Bilan_Vente_Especes"
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 18)
+		grid.add_theme_constant_override("v_separation", 4)
+		for r: Dictionary in rows:
+			var nm: Label = UiStyle.serif_label(String(r["nom"]), 17, UiStyle.TEXT, 600)
+			nm.name = "Bilan_Vente_" + String(r["espece"])
+			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_child(nm)
+			grid.add_child(UiStyle.serif_label(_sale_plants_text(r), 15, UiStyle.TEXT_DIM, 400, true))
+			var q: Label = UiStyle.serif_label(_sale_qty(r), 16, UiStyle.TEXT)
+			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			grid.add_child(q)
+			var cr: Label = UiStyle.serif_label("+%d" % int(r["credits"]), 17, UiStyle.ACCENT, 600)
+			cr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			cr.custom_minimum_size = Vector2(44, 0)
+			grid.add_child(cr)
+		var gm: MarginContainer = MarginContainer.new()
+		gm.add_theme_constant_override("margin_left", 36)
+		gm.add_child(grid)
+		box.add_child(gm)
+	if not kept.is_empty():
+		var names: Array = kept.map(func(k: Dictionary) -> String: return String(k["nom"]))
+		var kl: Label = UiStyle.serif_label("Pas cueilli, gardé pour le concours : %s." % ", ".join(names), 14, UiStyle.TEXT_DIM, 400, true)
+		kl.name = "Bilan_Vente_Gardees"
+		kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		kl.custom_minimum_size = Vector2(w - 36.0, 0)
+		var km: MarginContainer = MarginContainer.new()
+		km.add_theme_constant_override("margin_left", 36)
+		km.add_child(kl)
+		box.add_child(km)
+	if rows.is_empty():
+		return
+	# Le calcul, plié : une ligne par plante.
+	var det: VBoxContainer = VBoxContainer.new()
+	det.name = "Bilan_Vente_Calcul"
+	det.add_theme_constant_override("separation", 3)
+	var n_lines: int = 0
+	for r: Dictionary in rows:
+		for pl: Dictionary in r["plantes"]:
+			var l: Label = UiStyle.serif_label(_sale_calc(r, pl), 14, UiStyle.TEXT_DIM)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(w - 60.0, 0)
+			det.add_child(l)
+			n_lines += 1
+	var foot: Label = UiStyle.serif_label("Chaque espèce est arrondie au crédit. Le poids et le calibre d'un fruit viennent du génome de la lignée (le trait Fruits, au labo).", 13, UiStyle.TEXT_DIM, 400, true)
+	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	foot.custom_minimum_size = Vector2(w - 60.0, 0)
+	det.add_child(foot)
+	var sc: ScrollContainer = ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, minf(40.0 + 24.0 * float(n_lines), 230.0))
+	var dm: MarginContainer = MarginContainer.new()
+	dm.add_theme_constant_override("margin_left", 36)
+	dm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dm.add_child(det)
+	sc.add_child(dm)
+	sc.visible = _sale_details
+	var tog: Button = UiStyle.button("", 14, HORIZONTAL_ALIGNMENT_LEFT)
+	tog.name = "Bilan_Vente_Detail"
+	tog.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	tog.text = "▾ Cacher le calcul" if _sale_details else "▸ Voir le calcul"
+	tog.tooltip_text = "Le calcul, plante par plante : combien de fruits, leur poids ou leur prix."
+	tog.pressed.connect(func() -> void:
+		_sale_details = not _sale_details
+		sc.visible = _sale_details
+		tog.text = "▾ Cacher le calcul" if _sale_details else "▸ Voir le calcul"
+		card.reset_size()
+		card.position = (size - card.size) * 0.5)
+	var tm: MarginContainer = MarginContainer.new()
+	tm.add_theme_constant_override("margin_left", 28)
+	tm.add_child(tog)
+	box.add_child(tm)
+	box.add_child(sc)
+
+
+## « 3 planches », « 2 pieds ».
+func _sale_plants_text(r: Dictionary) -> String:
+	var beds: int = 0
+	for pl: Dictionary in r["plantes"]:
+		if bool(state.plant(int(pl["id"])).get("lit", false)):
+			beds += 1
+	var n: int = int(r["plants"])
+	if beds == n:
+		return "%d planche%s" % [n, "s" if n > 1 else ""]
+	if beds == 0:
+		return "%d pied%s" % [n, "s" if n > 1 else ""]
+	return "%d plantes" % n
+
+
+## Ce qui a été vendu, sans le nom de l'espèce (il est dans la première colonne) : « 4,3 kg », « 14 pièces ».
+func _sale_qty(r: Dictionary) -> String:
+	if String(r.get("unite", "piece")) == "kg":
+		return AtelierState.weight_text(float(r["kg"]))
+	return state.sale_quantity(r)
+
+
+## Le calcul d'une plante : « Tomate « Cœur » : 12 tomates de 117 g = 1,4 kg × 1 crédit le kilo = 1,4 ».
+func _sale_calc(r: Dictionary, pl: Dictionary) -> String:
+	var n: int = int(pl["n"])
+	var name: String = String(pl["nom"])
+	var pls: String = String(r.get("pluriel", ""))
+	var amount: String = UiStyle.num(float(pl["montant"]), 1)
+	if String(r.get("unite", "piece")) == "kg":
+		return "%s : %d %s de %d g = %s × %s le kilo = %s" % [name, n, pls, roundi(float(pl["masse_g"])), AtelierState.weight_text(float(pl["kg"])), AtelierState._credit_word(float(pl["prix"])), amount]
+	var cal: float = float(pl["calibre"])
+	var why: String = ""
+	if absf(cal - 1.0) >= 0.01:
+		why = " (calibre %s : fruits %s gros que ceux de l'espèce)" % [UiStyle.num(cal, 2), "plus" if cal > 1.0 else "moins"]
+	return "%s : %d %s × %s%s = %s" % [name, n, pls, AtelierState._credit_word(float(pl["prix"])), why, amount]
 
 
 # ------------------------------------------- laboratoire ----------------------------------------
@@ -2209,6 +2343,14 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 	var s: Label = UiStyle.serif_label(String(st["texte"]), 14, UiStyle.TEXT_DIM, 400, true)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(s)
+	var sale_t: String = state.plant_sale_text(id)
+	if sale_t != "":
+		var sr: Array = AtelierIcons.value("credits", sale_t, 14, UiStyle.ACCENT, 20)
+		(sr[0] as Control).name = "Vente_%d" % id
+		(sr[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		(sr[1] as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		(sr[1] as Label).custom_minimum_size = Vector2(520, 0)
+		box.add_child(sr[0])
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 8)
@@ -2623,8 +2765,6 @@ func _on_poi(id: String) -> void:
 			go(id)
 		"genes":
 			_show_genes()
-		"marche":
-			go(id)
 
 
 ## Un lieu de la carte : la planche de l'atelier où il mène, ou une fenêtre qui dit ce qu'on y fera plus tard.
@@ -2799,125 +2939,6 @@ func _parc_show_card() -> void:
 		(side.get_child(0) as ScrollContainer).ensure_control_visible(card)
 
 
-# --------------------------------------------- marché --------------------------------------------
-# La planche du Marché : sur le tableau, la vente de la semaine, plante par plante ; à droite, comment se calcule
-# une vente et ce que le Marché achète.
-
-## La planche du Marché ; tant qu'elle n'est pas peinte, celle de secours (le tableau des demandes).
-func _market_art() -> String:
-	var m: Dictionary = state.market()
-	var art: String = String(m.get("planche", ""))
-	if art != "" and Game.load_art(art) != null:
-		return art
-	return String(m.get("planche_secours", ART_REQUESTS))
-
-
-static func _credits_text(n: int) -> String:
-	return "%d crédit%s" % [n, "s" if n > 1 else ""]
-
-
-## Un prix en crédits, avec les centimes s'il en a (« 2 crédits », « 0,02 crédit »).
-static func _price_text(x: float) -> String:
-	if is_equal_approx(x, roundf(x)):
-		return _credits_text(roundi(x))
-	var t: String = UiStyle.num(x, 2)
-	if t.ends_with("0"):
-		t = t.left(t.length() - 1)
-	return "%s crédit%s" % [t, "s" if x >= 2.0 else ""]
-
-
-func _fill_market_side() -> void:
-	side_box.add_child(UiStyle.serif_label("Le Marché", 26, UiStyle.TITLE))
-	_side_text("À la fin de chaque semaine, Line et Carl cueillent ce qui est mûr et le vendent ici. Il n'y a rien à faire : les crédits arrivent avec le bilan de la semaine.", 15, UiStyle.TEXT, false)
-	_side_text("Une plante rapporte : nombre de fruits × prix d'un fruit × calibre. Plus de plants, plus de fruits par plant, de plus gros fruits (le trait Fruits, au labo) : plus de crédits.", 14, UiStyle.TEXT_DIM, true)
-	side_box.add_child(UiStyle.rule())
-	side_box.add_child(UiStyle.caps_label("Ce que le Marché achète", 13, UiStyle.ACCENT))
-	var prices: Dictionary = state.market().get("prix", {})
-	var keys: Array = prices.keys()
-	keys.sort_custom(func(a: String, b: String) -> bool: return state.market_plural(a) < state.market_plural(b))
-	for sp: String in keys:
-		var row: Array = AtelierIcons.value("fruit", "%s : %s l'unité" % [_upper_first(state.market_plural(sp)), _price_text(state.market_unit_price(sp))], 15, UiStyle.TEXT)
-		(row[0] as Control).name = "Marche_Prix_" + sp
-		side_box.add_child(row[0])
-	side_box.add_child(UiStyle.rule())
-	_side_text("Gagné au Marché depuis le début : %s." % _credits_text(state.market_earnings_since(0)), 14, UiStyle.TEXT_DIM, true)
-
-
-static func _upper_first(t: String) -> String:
-	return t.left(1).to_upper() + t.substr(1)
-
-
-## La vente de la dernière semaine, sur le tableau : une ligne par plante (combien, combien de crédits), et le
-## détail du calcul pour qui veut le voir.
-func _scene_market() -> void:
-	var r: Rect2 = _art_rect(BOARD)
-	var sc: ScrollContainer = ScrollContainer.new()
-	sc.name = "Marche_Defile"
-	sc.position = r.position
-	sc.size = Vector2(r.size.x + 14.0, maxf(r.size.y, get_viewport_rect().size.y - 96.0 - r.position.y))
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scene_layer.add_child(sc)
-	var note: PanelContainer = _paper()
-	note.name = "Marche_Ventes"
-	note.custom_minimum_size = Vector2(minf(r.size.x, 640.0), 0)
-	note.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	sc.add_child(note)
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	note.add_child(v)
-	var ink: Color = Color(0.20, 0.16, 0.10)
-	var dim: Color = Color(0.36, 0.30, 0.22)
-	var sale: Dictionary = state.last_sale()
-	var lines: Array = sale.get("lignes", [])
-	var head: String = "Vendu à la fin de la semaine %d" % int(sale["semaine"]) if not lines.is_empty() else "Rien de vendu la semaine dernière"
-	v.add_child(UiStyle.serif_label(head, 22, ink, 600))
-	if lines.is_empty():
-		var e: Label = UiStyle.serif_label("Aucune plante n'avait de fruits mûrs. Les tomates, courgettes et laitues du potager, les cerises et les poires du verger se vendent quand elles mûrissent.", 15, dim, 400, true)
-		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(e)
-		return
-	var details: Array = []
-	for l: Dictionary in lines:
-		var row: HBoxContainer = HBoxContainer.new()
-		row.name = "Marche_Ligne_%d" % int(l["id"])
-		row.add_theme_constant_override("separation", 10)
-		var nm: Label = UiStyle.serif_label(String(l["nom"]), 16, ink, 600)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(nm)
-		row.add_child(UiStyle.serif_label("%d %s" % [int(l["n"]), state.market_plural(String(l["espece"]))], 16, ink))
-		var amount: Label = UiStyle.serif_label(UiStyle.num(float(l["montant"]), 1) + " cr.", 16, ink, 600)
-		amount.custom_minimum_size = Vector2(84, 0)
-		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(amount)
-		v.add_child(row)
-		var cal: float = float(l["calibre"])
-		var why: String = "%d × %s × calibre %s = %s crédits" % [int(l["n"]), _price_text(float(l["prix"])), UiStyle.num(cal, 2), UiStyle.num(float(l["montant"]), 1)]
-		if not is_equal_approx(cal, 1.0):
-			why += " (fruits %s gros que ceux de l'espèce)" % ("plus" if cal > 1.0 else "moins")
-		var d: Label = UiStyle.serif_label(why, 13, dim, 400, true)
-		d.name = "Marche_Detail_%d" % int(l["id"])
-		d.visible = _market_details
-		details.append(d)
-		v.add_child(d)
-	v.add_child(UiStyle.rule())
-	var tot: HBoxContainer = HBoxContainer.new()
-	var tl: Label = UiStyle.serif_label("Total", 18, ink, 600)
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tot.add_child(tl)
-	tot.add_child(AtelierIcons.value("credits", "+%d" % int(sale["credits"]), 18, ink, 22)[0])
-	v.add_child(tot)
-	var tog: Button = UiStyle.button("Cacher le détail" if _market_details else "Voir le détail du calcul", 14, HORIZONTAL_ALIGNMENT_CENTER)
-	tog.name = "Marche_Detail"
-	tog.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	tog.pressed.connect(func() -> void:
-		_market_details = not _market_details
-		for d: Label in details:
-			d.visible = _market_details
-		tog.text = "Cacher le détail" if _market_details else "Voir le détail du calcul")
-	v.add_child(tog)
-
-
 # --------------------------------------------- semaine -------------------------------------------
 
 func _on_end_week() -> void:
@@ -3034,11 +3055,17 @@ func _shot(path: String) -> void:
 				state.genes["points"] = maxi(state.gene_points(), state.trait_price() + 1)
 				state.open_trait(k)
 				break
-		if panel == "marche":
-			# Le Marché en cours de partie : des semaines jouées jusqu'à une vente.
-			for i: int in 16:
-				if not ((state.end_week()["vente"] as Dictionary)["lignes"] as Array).is_empty():
+		if panel == "vente":
+			# Le bilan d'une semaine de vente : des semaines jouées jusqu'à une vente ; DENDRO_ATELIER_DETAIL=1 : le
+			# calcul déplié.
+			for i: int in 20:
+				last_week = state.end_week()
+				if not ((last_week["vente"] as Dictionary)["especes"] as Array).is_empty():
 					break
+			_sale_details = OS.get_environment("DENDRO_ATELIER_DETAIL") == "1"
+			state.save()
+			go("bilan")
+			panel = "vente_vue"
 		if panel.begins_with("zone:"):
 			var z: String = panel.trim_prefix("zone:")
 			go(String(_lieu(z).get("domaine", "line")))

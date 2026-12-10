@@ -69,7 +69,7 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **Le Domaine de Carl** (sur la pente) | prologue | verger, forêt |
 | **La Grainothèque** | prologue | graines, plants, variétés |
 | **La Mairie** | acte I | les demandes des habitants, le budget (choix de l'acte II) |
-| **Le Marché** | acte I | la vente de la semaine : ce qui mûrit se vend (crédits) |
+| **Le Marché** | acte I | la vente de la semaine : ce qui mûrit se vend (crédits) ; elle se lit au bilan de la semaine, ce n'est pas un lieu de la carte |
 | **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres ; leurs graines anciennes (codé, seed_master.md §6.15) |
 | **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
 | **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | le labo du Conservatoire (laboratoire 2, voie B) |
