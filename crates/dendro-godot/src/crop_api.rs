@@ -141,6 +141,8 @@ impl TreeSim {
             d.set("organ", organ_name(c.harvest.organ));
             d.set("height_max_m", c.height_max_m);
             d.set("legume", c.nitrogen.fixation.is_some());
+            // Day of year (1-based) the default gardener sows or plants the bed (the season of its seeds).
+            d.set("sowing_doy", c.sowing_doy as i64);
             // Plants on one bed (the population the laboratory averages over).
             d.set("plants_per_bed", (c.density_per_m2 * dendro_core::crop::BED_WIDTH_M * dendro_core::crop::BED_LENGTH_M).round().max(1.0) as i64);
         }

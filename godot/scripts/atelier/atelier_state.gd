@@ -943,8 +943,8 @@ func edit_seed_problem(key: String) -> String:
 	var hero: String = seed_hero(key)
 	if time_left(hero) < cost("modifier"):
 		return "%s n'a plus le temps cette semaine." % hero
-	if credits < int(cfg.get("prix_modification", 20)):
-		return "Pas assez de crédits (il en faut %d)." % int(cfg.get("prix_modification", 20))
+	if credits < edit_price():
+		return "Pas assez de crédits (il en faut %d)." % edit_price()
 	return ""
 
 
@@ -973,7 +973,10 @@ func edit_seed(key: String, axis: String, sign: float) -> String:
 		return "Déjà au plus loin dans ce sens."
 	var hero: String = seed_hero(key)
 	used[hero] = int(used.get(hero, 0)) + cost("modifier")
-	credits -= int(cfg.get("prix_modification", 20))
+	if bons > 0:
+		bons -= 1  # le bon acheté au bilan paie la modification
+	else:
+		credits -= int(cfg.get("prix_modification", 20))
 	modifs[str(week())] = int(modifs.get(str(week()), 0)) + 1
 	stock[key] = int(stock[key]) - 1
 	var vid: int = varietes.size() + 1
@@ -1666,38 +1669,114 @@ func buy_surprise() -> Dictionary:
 	return {"espece": espece}
 
 
-## Les achats rapides, pour les cartes du bilan : [{id, titre, phrase, prix, icone, aller, espece?, sachets?}].
-## Le sachet et le plant nomment une espèce déjà eue, choisie pour la semaine (`sale` : la vente du bilan) : la plus
-## vendue cette semaine, sinon une qui n'a plus rien en stock, sinon celle qui en a le moins ; ils s'achètent d'un
-## clic, sur la carte. « modifier » (des crédits et un sachet, au labo) seulement quand le labo modifie les
-## génomes ; « surprise » tant qu'il reste des espèces à découvrir.
-func shop_offers(sale: Dictionary = {}) -> Array:
+## Les achats spéciaux, pour les cartes du bilan, moins chers qu'ailleurs : [{id, titre, phrase, prix, icone,
+## espece?, sachets?}].
+## - « saison » : un sachet de graines de saison, l'espèce déjà eue dont la date de semis (moteur) est la plus proche
+##   (aujourd'hui ou à venir), moins cher qu'à la grainothèque ;
+## - « modifier » : un bon de modification, moins cher que la modification payée au labo (le sachet reste à fournir) ;
+##   seulement avec un labo qui modifie les génomes ;
+## - « surprise » : le plant surprise, qu'on n'achète qu'ici, tant qu'il reste des espèces à découvrir.
+func shop_offers() -> Array:
 	var out: Array = []
-	var sold: Dictionary = {}
-	for r: Dictionary in sale.get("especes", []):
-		sold[String(r["espece"])] = int(r.get("credits", 0))
-	for kind: Array in [["graine", "Un sachet de ", "semer"], ["plant", "Un plant de ", "planter"]]:
-		var best: String = ""
-		var key: Array = []
-		for sp: String in discovered_species():
-			if shop_kind(sp) != String(kind[0]):
-				continue
-			var k: Array = [-int(sold.get(sp, 0)), int(stock.get(sp, 0)), sp]
-			if best == "" or k < key:
-				best = sp
-				key = k
-		if best == "":
-			continue
-		var n: int = int(stock.get(best, 0))
-		var why: String = "le plus vendu cette semaine" if sold.has(best) else ("plus aucun en stock" if n == 0 else "%d en stock" % n)
-		var nm: String = ContestEdition.common_name(best).to_lower()
-		var de: String = String(kind[1]).trim_suffix("de ") + ("d'" if "aeiouyéèêâîô".contains(nm.substr(0, 1)) else "de ")
-		out.append({"id": String(kind[0]), "titre": de + nm, "phrase": why, "prix": seed_price(best), "icone": String(kind[2]), "aller": "", "espece": best})
+	var ss: Dictionary = season_seed()
+	if not ss.is_empty():
+		out.append({"id": "saison", "titre": "Graines de saison", "phrase": String(ss["phrase"]), "prix": special_price("saison"), "icone": "semer", "espece": String(ss["espece"])})
 	if lab_has("modifier"):
-		out.append({"id": "modifier", "titre": "Modifier un génome", "phrase": "au labo", "prix": int(cfg.get("prix_modification", 20)), "sachets": 1, "icone": "vigueur", "aller": "laboratoire"})
+		out.append({"id": "modifier", "titre": "Bon de modification", "phrase": "un génome, au labo", "prix": special_price("modifier"), "sachets": 1, "icone": "vigueur"})
 	if not surprise_pool().is_empty():
-		out.append({"id": "surprise", "titre": "Plant surprise", "phrase": "une espèce jamais vue", "prix": surprise_price(), "icone": "fleur", "aller": "grainotheque"})
+		out.append({"id": "surprise", "titre": "Plant surprise", "phrase": "une espèce jamais vue", "prix": surprise_price(), "icone": "fleur"})
 	return out
+
+
+func special_price(id: String) -> int:
+	return int((shop().get("special", {}) as Dictionary).get(id, 3))
+
+
+## Jour de l'année (1..365) où le jardinier du moteur sème l'espèce, 0 pour un arbre ou un plant de pépinière.
+func sowing_doy(espece: String) -> int:
+	var i: int = species_index(species_of(espece))
+	if i < 0:
+		return 0
+	_probe.set_species(i)
+	_probe.reset(1)
+	return int(_probe.get_produce_traits().get("sowing_doy", 0)) if _probe.is_bed() else 0
+
+
+## Les graines de saison : parmi les espèces de planche qu'un lieu de l'atelier accueille (déjà eues ou non), celle
+## dont la date de semis du moteur est la plus proche : passée depuis moins de `saison_retard` jours (on sème encore),
+## sinon la prochaine. {espece, jours (0 : à semer maintenant), phrase} ; {} s'il n'y en a aucune.
+func season_seed() -> Dictionary:
+	var cats: Dictionary = {}
+	for l: Dictionary in (cfg.get("lieux", {}) as Dictionary).values():
+		for c: String in l.get("categories", []):
+			cats[c] = true
+	var late: int = int(shop().get("saison_retard", 21))
+	var best: String = ""
+	var wait: int = 0
+	var today: int = doy() + 1  # jour de l'année, compté à partir de 1 comme dans le moteur
+	for sp: String in _probe.get_species_ids():
+		if not cats.has(category(sp)):
+			continue
+		var d: int = sowing_doy(sp)
+		if d <= 0:
+			continue
+		var w: int = posmod(d - today, DAYS_PER_YEAR)
+		if w > DAYS_PER_YEAR - late:
+			w = 0  # la date est passée de peu : on sème encore
+		if best == "" or w < wait:
+			best = sp
+			wait = w
+	if best == "":
+		return {}
+	var nm: String = ContestEdition.common_name(best).to_lower()
+	var when: String = "à semer maintenant" if wait < int(cfg.get("jours_semaine", 7)) else "à semer le %s" % ContestEdition.date_text(posmod(doy() + wait, DAYS_PER_YEAR))
+	return {"espece": best, "jours": wait, "phrase": "%s, %s" % [nm, when]}
+
+
+## Les bons de modification achetés au bilan et pas encore utilisés au labo.
+var bons: int = 0
+
+
+## Acheter au bilan : les graines de saison (un sachet), un bon de modification, un plant surprise. Renvoie
+## {espece?} ou {erreur}.
+func buy_special(id: String) -> Dictionary:
+	var offer: Dictionary = {}
+	for o: Dictionary in shop_offers():
+		if String(o["id"]) == id:
+			offer = o
+	if offer.is_empty():
+		return {"erreur": "Cet achat n'est pas proposé."}
+	if id == "surprise":
+		return buy_surprise()
+	var price: int = int(offer["prix"])
+	if credits < price:
+		return {"erreur": "Pas assez de crédits (il en faut %d)." % price}
+	if id == "modifier":
+		if bons >= int(shop().get("bons_max", 1)):
+			return {"erreur": "Un bon attend déjà au labo."}
+		credits -= price
+		bons += 1
+		journal.append("%s : acheté un bon de modification (%s), à utiliser au labo." % [date_text(), _credit_word(float(price))])
+		return {}
+	var es: String = String(offer["espece"])
+	var fresh_sp: bool = not es in discovered_species()
+	credits -= price
+	stock[es] = int(stock.get(es, 0)) + 1
+	journal.append("%s : acheté des graines de saison, un sachet de %s (%s)%s." % [date_text(), ContestEdition.common_name(es).to_lower(), _credit_word(float(price)), " : une espèce que l'atelier n'avait jamais eue" if fresh_sp else ""])
+	return {"espece": es}
+
+
+## Ce que coûte une modification au labo : 0 crédit avec un bon acheté au bilan, sinon prix_modification.
+func edit_price() -> int:
+	return 0 if bons > 0 else int(cfg.get("prix_modification", 20))
+
+
+## Les sachets (et plants) de la grainothèque, en tout.
+func seed_total() -> int:
+	var n: int = 0
+	for k: String in stock.keys():
+		n += maxi(0, int(stock[k]))
+	return n
 
 
 ## Un sachet qu'on peut modifier au labo (gardé ou d'une variété, connu, en stock) ?
@@ -1979,7 +2058,7 @@ func _request(id: String) -> Dictionary:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc}
+	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons}
 	d["ventes"] = ventes
 	d["concours"] = concours
 	return d
@@ -1991,6 +2070,7 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.weather = int(d.get("weather", 1))
 	s.day = int(d.get("day", 0))
 	s.credits = int(d.get("credits", 0))
+	s.bons = int(d.get("bons", 0))
 	s.reputation = int(d.get("reputation", 0))
 	s.used = d.get("used", {})
 	s.stock = d.get("stock", {})
