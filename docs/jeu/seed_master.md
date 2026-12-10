@@ -534,7 +534,11 @@ Demande du propriétaire : « revois l'édition de génome, ça doit être un pa
 - **La modification, jouée** : l'hélice s'arrête, la caméra s'approche de la perle, un faisceau descend la frapper, un éclair, une onde et une gerbe d'étincelles ; la perle change d'éclat ; la caméra recule vers le socle de droite, où la plante modifiée repousse sous des étincelles dorées. « Nouvelle variété : … », puis « Voir la variété » mène à l'onglet Variétés. Un clic passe la scène.
 - Le montage d'une plante 3D (bois, feuilles, fleurs, ou planche de potager) est sorti de la vignette dans `plant_mount.gd`, partagé par la vignette et l'éditeur. La date de semis du moteur est exposée à Godot (`sowing_doy` dans `get_produce_traits`).
 - Auto-test : ouverture, une perle par caractère, deux plantes poussées jusqu'à l'été par le moteur avec des valeurs différentes, clic sur une perle (rayon depuis la caméra), sens, perle à trouver refusée, pousse qui avance, scène jouée et passée d'un clic, variété nouvelle et sachet pris, retour à l'onglet Variétés. Captures : `DENDRO_ATELIER_PANNEAU=laboratoire DENDRO_ATELIER_LABO=modifier DENDRO_ATELIER_CHAMBRE=1` (ou `=modifier`, avec `DENDRO_ATELIER_TEMPS`).
-- **Pas encore** : un son propre à la modification, l'ambiance sonore de la chambre ; la perle qui glisse jusqu'à sa nouvelle valeur ; la vitesse de la caméra au clavier ou à la souris (orbite) ; la capture de l'instant du faisceau.
+- **Peaufiné le même jour** :
+  - les sons, synthétisés sans enregistrement (`audio/outils/synth_genome.py`) : une perle choisie tinte (verre), le faisceau monte (souffle et note qui glisse), la perle frappée sonne un accord de cloches de verre sur un coup grave, la plante qui repousse égrène des tintements sur une gamme pentatonique ; la chambre a son ambiance en boucle (nappe grave qui respire), la musique du labo s'efface pendant qu'on y est ;
+  - la caméra tourne autour de la scène en glissant à la souris (clic gauche ou droit), la molette approche ; un clic sans glisser choisit une perle ;
+  - une réglette 3D devant l'hélice, à la hauteur de la perle choisie : la valeur du sachet (perle de la couleur du rameau), la valeur visée (perle fantôme, violette au-delà de l'espèce), la borne de l'espèce (deux traits violets). Pendant la modification, la perle glisse jusqu'à la valeur visée ;
+  - capture figée à un instant de la scène : `DENDRO_ATELIER_CHAMBRE=modifier DENDRO_ATELIER_TEMPS=<s>` arrête le temps du jeu à cet instant.
 
 #### L'arbre des gènes dessiné (2026-12-08)
 

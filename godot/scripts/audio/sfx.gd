@@ -26,6 +26,7 @@ const CUES: Dictionary = {
 	"recolter": [3, -6.0], "pailler": [3, -7.0], "arracher": [3, -5.0], "tampon": [3, -5.0], "pieces": [3, -8.0],
 	"clic": [4, -14.0], "carte_tiree": [0, -6.0], "medaille": [0, -4.0], "deuxieme": [0, -5.0], "objectif": [0, -6.0],
 	"trait": [0, -6.0], "labo": [0, -4.0], "semaine": [0, -9.0],
+	"genome_perle": [0, -9.0], "genome_charge": [0, -4.0], "genome_eclat": [0, -2.0], "genome_pousse": [0, -6.0],
 }
 
 static var _last: Dictionary = {}

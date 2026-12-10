@@ -3401,6 +3401,8 @@ func _shot(path: String) -> void:
 						state.used.clear()
 						chamber.edit_requested.emit()
 						await get_tree().create_timer(float(OS.get_environment("DENDRO_ATELIER_TEMPS")) if OS.get_environment("DENDRO_ATELIER_TEMPS") != "" else 2.0).timeout
+						# Fige la scène à cet instant (le temps du jeu s'arrête ; la capture attend des images).
+						Engine.time_scale = 0.0
 				if lab_tab == "varietes":
 					state.cross(lab_a, lab_b)
 					state.used.clear()

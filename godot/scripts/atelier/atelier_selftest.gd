@@ -483,7 +483,30 @@ static func run(host: Node, check: Callable) -> void:
 					ck.pressed = true
 					ck.position = ch.bead_screen(oid2)
 					ch._gui_input(ck)
+					var cku: InputEventMouseButton = ck.duplicate()
+					cku.pressed = false
+					ch._gui_input(cku)
 					check.call("éditeur: un clic sur une perle de l'hélice choisit le trait", ch.axis == oid2 and scr.lab_axis == oid2, "%s / %s" % [ch.axis, oid2])
+				# Glisser fait tourner la caméra autour de la scène, sans choisir de perle.
+				var ax_before: String = ch.axis
+				var dp: InputEventMouseButton = InputEventMouseButton.new()
+				dp.button_index = MOUSE_BUTTON_LEFT
+				dp.pressed = true
+				dp.position = Vector2(300, 300)
+				ch._gui_input(dp)
+				var mv: InputEventMouseMotion = InputEventMouseMotion.new()
+				mv.relative = Vector2(80, 0)
+				mv.position = Vector2(380, 300)
+				ch._gui_input(mv)
+				var du: InputEventMouseButton = dp.duplicate()
+				du.pressed = false
+				du.position = ch.bead_screen(String(ch.loci[0]["id"]))
+				ch._gui_input(du)
+				check.call("éditeur: glisser fait tourner la caméra, sans choisir de perle", ch._yaw < -0.1 and ch.axis == ax_before, str(ch._yaw))
+				ch._yaw = 0.0
+				var rv: float = ch.rail_now.position.x
+				var ra: float = ch.rail_after.position.x
+				check.call("éditeur: la réglette montre la valeur du sachet et la valeur visée", ch.rail.visible and not is_equal_approx(rv, ra) or is_equal_approx(float(ch.values(false).get(ch.axis, 0.0)), float(ch.values(true).get(ch.axis, 0.0))), "%f %f" % [rv, ra])
 				ch.minus_b.pressed.emit()
 				check.call("éditeur: « moins » choisit le sens", is_equal_approx(scr.lab_sign, -1.0) and is_equal_approx(ch.sign, -1.0) and ch.minus_b.button_pressed and not ch.plus_b.button_pressed)
 				var locked: Array = ch.loci.filter(func(l: Dictionary) -> bool: return not bool(l["open"]))
@@ -506,6 +529,7 @@ static func run(host: Node, check: Callable) -> void:
 				ckk.pressed = true
 				ckk.position = Vector2(10, 10)
 				ch._gui_input(ckk)
+				check.call("éditeur: après la scène, la perle de la réglette est à la valeur visée", is_equal_approx(ch.rail_now.position.x, ch.rail_after.position.x))
 				check.call("éditeur: un clic passe la scène ; la variété nouvelle, un sachet de moins", not ch._editing and ch.result_box.visible and s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and ch.result_label.text.contains(String(s.varietes.back()["nom"])), "%d/%d" % [s.varietes.size(), nv + 1])
 				ch.result_b.pressed.emit()
 				await tree_ref.process_frame

@@ -168,3 +168,13 @@ bouton (clic). L'auto-test vérifie que chaque son et chaque ambiance existe.
 
 **Contrôlé sans écoute** : durée, crête, niveau moyen et centroïde spectral de chaque fichier (le tampon et
 l'arrachage, d'abord trop aigus, ont été rééquilibrés vers le grave). À écouter en jeu.
+
+## L'éditeur de génome (`bruitages/genome_*.ogg`, 2026-12-10)
+
+Synthétisés par `outils/synth_genome.py`, sans enregistrement extérieur (bruit et sinusoïdes, comme les gestes), crête −12 dB :
+- `genome_perle` : une perle de l'hélice choisie, un tintement de verre (0,5 s) ;
+- `genome_charge` : le faisceau qui descend, un souffle filtré qui monte et une note qui glisse vers l'aigu (1,2 s) ;
+- `genome_eclat` : la perle frappée, un accord de ré majeur en cloches de verre, un coup grave, une traîne scintillante (3,2 s) ;
+- `genome_pousse` : la plante modifiée qui repousse, des tintements montants en ré pentatonique sur une nappe (5,5 s) ;
+- `genome_chambre` : l'ambiance de la chambre, une boucle de 24 s (nappe grave qui respire, air) ; chaque fréquence fait un nombre entier de périodes sur la boucle, l'air est raccordé par un fondu enchaîné. Jouée à −15 dB sur le bus Musique ; la musique du lieu s'efface pendant ce temps.
+- **Refaire** : `python synth_genome.py ../bruitages [nom …]` (environnement numpy + soundfile).

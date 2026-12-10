@@ -32,6 +32,8 @@ const BEAD_R: float = 0.13
 const PLANT_H: float = 1.75
 const PLANT_W: float = 1.6
 const GROW_S: float = 6.0
+const PIVOT: Vector3 = Vector3(0.0, 0.85, -0.6)
+const RAIL_HALF: float = 1.05
 const SIDE_X: float = 1.85
 
 var state: AtelierState
@@ -75,6 +77,25 @@ var _cam_home: Transform3D
 var _edit_tw: Tween
 var _done_cb: Callable
 var _editing: bool = false
+## L'orbite de la caméra (glisser à la souris, molette) autour du centre de la scène.
+var _yaw: float = 0.0
+var _pitch: float = 0.0
+var _zoom: float = 1.0
+var _dragging: bool = false
+var _drag_moved: float = 0.0
+## La réglette 3D du trait choisi, devant l'hélice : la valeur du sachet (perle) et la valeur visée (perle fantôme) ;
+## la borne de l'espèce marquée de deux traits violets. Pendant la modification, la perle glisse jusqu'à la valeur visée.
+var rail: Node3D
+var rail_now: MeshInstance3D
+var rail_after: MeshInstance3D
+var rail_marks: Array = []
+var edit_max: float = 3.0
+var species_bound: float = 2.0
+var _rail_y: float = 1.0
+## L'ambiance de la chambre (en boucle) et la musique du lieu, baissée pendant qu'on est dans la chambre.
+var ambience: AudioStreamPlayer
+var _music: Node
+var _music_db: float = 0.0
 
 # Interface posée sur la scène.
 var title: Label
@@ -165,7 +186,7 @@ func _build_world() -> void:
 	cam.near = 0.05
 	cam.far = 60.0
 	world.add_child(cam)
-	_cam_home = Transform3D(Basis(), Vector3(0.0, 2.45, 6.6)).looking_at(Vector3(0.0, 0.85, -0.6), Vector3.UP)
+	_cam_home = _orbit_transform()
 	cam.transform = _cam_home
 	_cam_from = _cam_home
 	_cam_to = _cam_home
@@ -235,6 +256,13 @@ func _build_world() -> void:
 	sparks.position = Vector3(SIDE_X, 1.0, 0.25)
 	sparks.emitting = false
 	world.add_child(sparks)
+
+
+## La caméra de la vue d'ensemble, selon l'orbite (lacet, tangage, zoom) autour du centre de la scène.
+func _orbit_transform() -> Transform3D:
+	var off: Vector3 = Vector3(0.0, 1.6, 7.2) * _zoom
+	off = off.rotated(Vector3.RIGHT, _pitch).rotated(Vector3.UP, _yaw)
+	return Transform3D(Basis(), PIVOT + off).looking_at(PIVOT, Vector3.UP)
 
 
 func _helix_point(t: float, strand: int) -> Vector3:
@@ -351,6 +379,68 @@ func _build_helix() -> void:
 	bpm.damping_min = 1.0
 	bpm.damping_max = 2.0
 	world.add_child(burst)
+	_build_rail()
+
+
+func _build_rail() -> void:
+	rail = Node3D.new()
+	rail.name = "Reglette"
+	world.add_child(rail)
+	var rod: MeshInstance3D = MeshInstance3D.new()
+	var cy: CylinderMesh = CylinderMesh.new()
+	cy.top_radius = 0.008
+	cy.bottom_radius = 0.008
+	cy.height = RAIL_HALF * 2.0
+	rod.mesh = cy
+	rod.rotation = Vector3(0.0, 0.0, PI * 0.5)
+	rod.material_override = _emissive(Color(0.80, 0.85, 0.75), 0.6, 0.7)
+	rail.add_child(rod)
+	for k: int in 3:
+		var tick: MeshInstance3D = MeshInstance3D.new()
+		var tb: BoxMesh = BoxMesh.new()
+		tb.size = Vector3(0.012, 0.12 if k < 2 else 0.07, 0.012)
+		tick.mesh = tb
+		tick.material_override = _emissive(CURIO if k < 2 else Color(0.85, 0.88, 0.80), 1.8 if k < 2 else 0.8)
+		rail.add_child(tick)
+		rail_marks.append(tick)
+	rail_now = MeshInstance3D.new()
+	rail_now.name = "Reglette_Valeur"
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.045
+	sm.height = 0.09
+	rail_now.mesh = sm
+	rail_now.material_override = _emissive(SAP, 2.0)
+	rail.add_child(rail_now)
+	rail_after = MeshInstance3D.new()
+	rail_after.name = "Reglette_Visee"
+	rail_after.mesh = sm
+	rail_after.material_override = _emissive(Color(1, 1, 1), 1.2, 0.35)
+	rail.add_child(rail_after)
+
+
+func _rail_x(v: float) -> float:
+	return clampf(v / maxf(edit_max, 0.1), -1.0, 1.0) * RAIL_HALF
+
+
+## Place la réglette à la hauteur de la perle choisie et y pose la valeur du sachet et la valeur visée.
+func _place_rail() -> void:
+	var i: int = _index(axis)
+	rail.visible = i >= 0
+	if i < 0:
+		return
+	var y: float = bead_world(i).y
+	rail.position = Vector3(HELIX_POS.x, y, HELIX_POS.z + 0.85)
+	(rail_marks[0] as Node3D).position = Vector3(_rail_x(-species_bound), 0.0, 0.0)
+	(rail_marks[1] as Node3D).position = Vector3(_rail_x(species_bound), 0.0, 0.0)
+	(rail_marks[2] as Node3D).position = Vector3.ZERO
+	var c: Color = loci[i]["color"]
+	(rail_now.material_override as StandardMaterial3D).emission = c.lightened(0.2)
+	(rail_now.material_override as StandardMaterial3D).albedo_color = c
+	if not _editing:
+		rail_now.position = Vector3(_rail_x(float(values(false).get(axis, 0.0))), 0.0, 0.0)
+	rail_after.position = Vector3(_rail_x(float(values(true).get(axis, 0.0))), 0.0, 0.0)
+	var curious: bool = absf(float(values(true).get(axis, 0.0))) > species_bound + 1e-4
+	(rail_after.material_override as StandardMaterial3D).emission = CURIO if curious else Color(1, 1, 1)
 
 
 ## Des poussières lumineuses qui montent doucement dans une boîte.
@@ -627,6 +717,8 @@ func setup(st: AtelierState, k: String, l: Array, ax: String, sg: float) -> void
 	sign = sg if sg != 0.0 else 1.0
 	graine = absi(hash(k)) % 100000 + 1
 	total_days = st.trial_days(espece)
+	species_bound = st._probe.heredity_max_sigma()
+	edit_max = st._probe.heredity_edit_max_sigma()
 	day_slider.max_value = float(total_days)
 	title.text = st.seed_name(k)
 	seed_label.text = "%s · %d sachet%s dans la grainothèque" % [ContestEdition.common_name(espece), int(st.stock.get(k, 0)), "s" if int(st.stock.get(k, 0)) > 1 else ""]
@@ -693,6 +785,7 @@ func _refresh() -> void:
 		bead_light.position = bead_world(i_sel) + Vector3(0.0, 0.0, 0.3)
 		bead_light.light_color = loci[i_sel]["color"]
 	halo.visible = i_sel >= 0
+	_place_rail()
 	if l.is_empty():
 		trait_label.text = "Choisis un trait sur l'hélice"
 		return
@@ -861,8 +954,10 @@ func _process(delta: float) -> void:
 		var e: float = ease(_cam_k, -2.2)
 		cam.transform = _cam_from.interpolate_with(_cam_to, e)
 	elif not _editing:
-		# Un léger balancement de la caméra, pour que la scène respire.
-		cam.transform = _cam_home.rotated(Vector3.UP, sin(_t * 0.15) * 0.05)
+		# La caméra suit l'orbite, avec un léger balancement pour que la scène respire.
+		_cam_home = _orbit_transform()
+		var sway: Transform3D = Transform3D(Basis(Vector3.UP, sin(_t * 0.15) * 0.05), Vector3.ZERO)
+		cam.transform = Transform3D(Basis(), PIVOT) * sway * Transform3D(Basis(), -PIVOT) * _cam_home
 	# Les étiquettes suivent les socles.
 	for i: int in 2:
 		if i < stands.size() and cam != null and cam.is_inside_tree():
@@ -910,24 +1005,48 @@ func bead_screen(id: String) -> Vector2:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		if _editing:
-			skip()
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if mb.pressed and not _editing:
+				_zoom = clampf(_zoom * (0.92 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.08), 0.55, 1.35)
 			accept_event()
 			return
-		var id: String = pick_at((event as InputEventMouseButton).position)
+		if mb.button_index != MOUSE_BUTTON_LEFT and mb.button_index != MOUSE_BUTTON_RIGHT:
+			return
+		if mb.pressed:
+			if _editing:
+				skip()
+				accept_event()
+				return
+			_dragging = true
+			_drag_moved = 0.0
+			accept_event()
+			return
+		# Relâché : un clic sans glisser choisit la perle visée ; un glisser a fait tourner la caméra.
+		_dragging = false
+		if _drag_moved > 6.0 or mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		var id: String = pick_at(mb.position)
 		if id == "":
 			return
 		accept_event()
 		if has_locus(id):
+			Sfx.cue(self, "genome_perle")
 			select(id)
 			axis_picked.emit(id)
 		_refresh()
 	elif event is InputEventMouseMotion:
-		var id2: String = pick_at((event as InputEventMouseMotion).position)
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if id2 != "" and has_locus(id2) else Control.CURSOR_ARROW
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		if _dragging and not _editing:
+			_drag_moved += mm.relative.length()
+			_yaw = clampf(_yaw - mm.relative.x * 0.005, -1.1, 1.1)
+			_pitch = clampf(_pitch - mm.relative.y * 0.004, -0.25, 0.45)
+			return
+		var id2: String = pick_at(mm.position)
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if id2 != "" and has_locus(id2) else (Control.CURSOR_MOVE if _dragging else Control.CURSOR_ARROW)
 		var l: Dictionary = locus(id2)
-		tooltip_text = "" if l.is_empty() else (String(l["label"]) + ("" if bool(l["open"]) else " : à trouver dans l'arbre des gènes"))
+		tooltip_text = "Glisser pour tourner autour, molette pour s'approcher." if l.is_empty() else (String(l["label"]) + ("" if bool(l["open"]) else " : à trouver dans l'arbre des gènes"))
 
 
 # -------------------------------------------------------------------------------------------- modifier
@@ -944,7 +1063,9 @@ func play_edit(variety: String, done: Callable) -> void:
 	var bp: Vector3 = bead_world(i)
 	var c: Color = loci[i]["color"] if not loci.is_empty() else SAP
 	_move_cam(Transform3D(Basis(), bp + Vector3(0.5, 0.25, 2.7)).looking_at(bp, Vector3.UP))
-	Sfx.cue(self, "trait")
+	Sfx.cue(self, "genome_charge")
+	var v0: float = float(values(false).get(axis, 0.0))
+	var v1: float = float(values(true).get(axis, 0.0))
 	_edit_tw = create_tween()
 	_edit_tw.tween_property(self, "_spin", 0.0, 0.8)
 	_edit_tw.tween_callback(func() -> void:
@@ -963,6 +1084,7 @@ func play_edit(variety: String, done: Callable) -> void:
 		burst.position = bp
 		burst.restart()
 		burst.emitting = true
+		Sfx.cue(self, "genome_eclat")
 		(bead_mats[i] as StandardMaterial3D).emission = c.lerp(Color.WHITE, 0.5)
 		(bead_mats[i] as StandardMaterial3D).emission_energy_multiplier = 4.0)
 	_edit_tw.tween_method(func(k: float) -> void:
@@ -970,7 +1092,9 @@ func play_edit(variety: String, done: Callable) -> void:
 		wave.scale = Vector3.ONE * (0.15 + k * 3.5)
 		(wave.material_override as StandardMaterial3D).albedo_color.a = 1.0 - k
 		var m: StandardMaterial3D = beam.material_override as StandardMaterial3D
-		m.albedo_color = Color(m.albedo_color, 0.9 * (1.0 - k)), 0.0, 1.0, 1.1)
+		m.albedo_color = Color(m.albedo_color, 0.9 * (1.0 - k))
+		# La perle de la réglette glisse de la valeur du sachet à la valeur visée.
+		rail_now.position.x = _rail_x(lerpf(v0, v1, smoothstep(0.0, 1.0, k))), 0.0, 1.0, 1.1)
 	_edit_tw.tween_callback(func() -> void:
 		beam.visible = false
 		wave.visible = false
@@ -982,6 +1106,7 @@ func play_edit(variety: String, done: Callable) -> void:
 		var target: Vector3 = (stands[1] as Node3D).global_position + Vector3(0.0, 0.9, 0.0)
 		_move_cam(Transform3D(Basis(), target + Vector3(-0.9, 0.55, 3.4)).looking_at(target, Vector3.UP))
 		sparks.emitting = true
+		Sfx.cue(self, "genome_pousse")
 		sims[1] = state.trial_sim(espece, values(true), graine)
 		grown[1] = 0
 		show_day = 0.0
@@ -1001,6 +1126,7 @@ func skip() -> void:
 	flash.light_energy = 0.0
 	_spin = 0.25
 	growing = false
+	rail_now.position.x = _rail_x(float(values(true).get(axis, 0.0)))
 	show_at(total_days)
 	_finish()
 
@@ -1017,3 +1143,29 @@ func _finish() -> void:
 		var cb: Callable = _done_cb
 		_done_cb = Callable()
 		cb.call()
+
+
+func _ready() -> void:
+	if Game.is_automation() or DisplayServer.get_name() == "headless":
+		return
+	var st: AudioStream = load("res://audio/bruitages/genome_chambre.ogg") as AudioStream
+	if st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	if st != null:
+		ambience = AudioStreamPlayer.new()
+		ambience.stream = st
+		ambience.bus = "Musique" if AudioServer.get_bus_index("Musique") >= 0 else "Master"
+		ambience.volume_db = -40.0
+		add_child(ambience)
+		ambience.play()
+		create_tween().tween_property(ambience, "volume_db", -15.0, 2.0)
+	# La musique du lieu s'efface sous l'ambiance de la chambre ; elle revient à la sortie.
+	_music = get_tree().get_first_node_in_group(Music.GROUP)
+	if _music != null:
+		_music_db = float(_music.get("volume_db"))
+		_music.call("fade_to", -40.0, 1.5)
+
+
+func _exit_tree() -> void:
+	if _music != null and is_instance_valid(_music):
+		_music.call("fade_to", _music_db, 1.5)
