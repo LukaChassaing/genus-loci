@@ -149,7 +149,7 @@ impl TreeSim {
         d
     }
 
-    /// State of the bed for the HUD: crop in place (species id, BBCH stage, sowing day,
+    /// State of the bed for the HUD: bed area (m2), crop in place (species id, BBCH stage, sowing day,
     /// development, cover, height, root depth, standing organ g/m2, harvested g/m2, fruits per
     /// m2, nodules per plant), the default gardener, mulch, the last finished crop (yield t/ha,
     /// end), soil mineral N 0-0.9 m (kg/ha) and the topsoil temperature. Empty for a tree.
@@ -166,6 +166,7 @@ impl TreeSim {
         d.set("soil_n_kg_ha", sim.soil_mineral_n_to(dendro_core::crop::N_PROFILE_M));
         d.set("tsol_top_c", b.soil.tsol.first().copied().unwrap_or(f32::NAN));
         d.set("nodules", dendro_core::crop::nodules_per_plant(b) as i64);
+        d.set("area_m2", dendro_core::crop::BED_WIDTH_M * dendro_core::crop::BED_LENGTH_M);
         if let Some(c) = &b.crop {
             d.set("species", c.species.clone());
             d.set("bbch", sim.crop_bbch().unwrap_or(0) as i64);

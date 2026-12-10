@@ -171,27 +171,24 @@
 				"potager",
 				"serre"
 			]
-		},
-		{"id": "marche_laitues", "ou": "marche", "heros": "Line", "texte": "Le primeur veut 12 laitues avant le 30 juin.",
-			"livrer": {"espece": "lactuca_sativa", "n": 12}, "avant": 180, "recompense": {"credits": 15, "reputation": 10}},
-		{"id": "marche_courgettes", "ou": "marche", "heros": "Line", "texte": "La cantine de l'école veut 6 courgettes avant le 31 août.",
-			"livrer": {"espece": "cucurbita_pepo", "n": 6}, "avant": 242, "recompense": {"credits": 15, "reputation": 10}},
-		{"id": "marche_tomates", "ou": "marche", "heros": "Line", "texte": "Le primeur veut 20 tomates mûres avant le 30 septembre.",
-			"livrer": {"espece": "solanum_lycopersicum", "n": 20}, "avant": 272, "recompense": {"credits": 20, "reputation": 10}},
-		{"id": "marche_panier", "ou": "marche", "heros": "Line", "texte": "La cantine de l'école veut un panier de trois légumes différents, 5 de chaque, sans date limite.",
-			"livrer": {"especes": 3, "n": 5}, "recompense": {"credits": 20, "reputation": 10}}
+		}
 	],
-	"_note_marche": "Le Marché de Clairsève (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md §3.2). Récolter met les fruits mûrs dans la cagette ; au Marché, on les vend ou on les livre aux demandes des marchands (« demandes » avec « ou »: « marche » et « livrer » : une espèce et un nombre, ou « especes » différentes, « n » de chaque ; sans « avant », pas de date limite). « prix » : crédits par lot de « par » pièces, en pleine saison ; hors de la « pleine_saison » (jours de l'année, du premier au dernier inclus), le prix est multiplié par « bonus_hors_saison ». « pluriel » : le nom affiché. Prix, lots, fenêtres de pleine saison, demandes et récompenses sont des RÉGLAGES DE JEU, pas des faits (ni des prix réels, ni des saisons de récolte sourcées).",
+	"_note_marche": "Le Marché de Clairsève (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md §3.2). À la fin de chaque semaine, Line et Carl cueillent ce qui est mûr sur les plantes des espèces de « prix » et le vendent : une plante rapporte nombre × « prix » (crédits par fruit ou par pièce) × calibre. Le nombre vient du moteur : fruits cueillis d'un lit (légume-fruit) ; récolte entière d'un légume-feuille ou d'un haricot quand toute la planche est prête (pièces dessinées par le moteur) ; pour un arbre, charge de fruits (0..1) × maturité × surface de la couronne × « fruits_m2 », vendue une fois par an. Le calibre : masse d'un fruit de la lignée (génome) sur celle de l'espèce, bornée par « calibre_min » et « calibre_max » (1 sans masse de fruit dans les données). Les plantes qui concourront à un jury à venir ne sont pas cueillies. Prix, fruits au m², bornes du calibre : RÉGLAGES DE JEU, pas des faits (ni des prix réels, ni des rendements sourcés).",
 	"marche": {
 		"planche": "atelier/marche",
 		"planche_secours": "atelier/demandes",
-		"bonus_hors_saison": 2.0,
-		"prix_defaut": {"prix": 1, "par": 1},
+		"calibre_min": 0.5,
+		"calibre_max": 2.0,
 		"prix": {
-			"solanum_lycopersicum": {"prix": 2, "par": 1, "pleine_saison": [212, 272], "pluriel": "tomates"},
-			"cucurbita_pepo": {"prix": 3, "par": 1, "pleine_saison": [181, 272], "pluriel": "courgettes"},
-			"lactuca_sativa": {"prix": 2, "par": 1, "pleine_saison": [134, 287], "pluriel": "laitues"},
-			"phaseolus_vulgaris": {"prix": 3, "par": 50, "pleine_saison": [181, 272], "pluriel": "gousses de haricot"}
+			"solanum_lycopersicum": {"prix": 0.1, "pluriel": "tomates"},
+			"cucurbita_pepo": {"prix": 2, "pluriel": "courgettes"},
+			"lactuca_sativa": {"prix": 1, "pluriel": "laitues"},
+			"phaseolus_vulgaris": {"prix": 0.03, "pluriel": "gousses de haricot"},
+			"prunus_avium": {"prix": 0.01, "fruits_m2": 150, "pluriel": "cerises"},
+			"pyrus_communis": {"prix": 0.3, "fruits_m2": 15, "pluriel": "poires"},
+			"prunus_domestica": {"prix": 0.1, "fruits_m2": 40, "pluriel": "prunes"},
+			"malus_domestica": {"prix": 0.25, "fruits_m2": 20, "pluriel": "pommes"},
+			"fragaria_ananassa": {"prix": 0.5, "fruits_m2": 200, "pluriel": "fraises"}
 		}
 	},
 	"domaines": {
@@ -362,7 +359,6 @@
 					{"type": "varietes", "origine": "edition", "espece": "solanum_lycopersicum", "n": 1, "texte": "Modifier une lignée de tomates dans l'éditeur de génome"},
 					{"type": "semis", "origine": "edition", "texte": "Semer une variété modifiée"},
 					{"type": "ventes", "n": 50, "texte": "Vendre au Marché pour 50 crédits"},
-					{"type": "demandes", "ou": "marche", "n": 1, "texte": "Livrer une demande d'un marchand"},
 					{"type": "trait_marque", "origine": "croisement", "seuil": 1.5, "axes": ["fruits", "recolte"], "texte": "Obtenir par croisement une variété nettement marquée sur les fruits ou la récolte"}],
 				"conservatoire": [
 					{"type": "varietes", "origine": "edition", "n": 1, "texte": "Modifier une lignée dans l'éditeur de génome"},
@@ -388,7 +384,7 @@
 		{"id": "carl", "nom": "Le domaine de Carl", "phrase": "Le verger et la forêt de Carl.", "planche": "carl", "point": [0.170, 0.730], "zone": [[0.135, 0.695], [0.205, 0.695], [0.205, 0.765], [0.135, 0.765]]},
 		{"id": "grainotheque", "nom": "La Grainothèque", "phrase": "Les graines, les plants et les variétés.", "planche": "grainotheque", "point": [0.620, 0.460], "zone": [[0.585, 0.425], [0.655, 0.425], [0.655, 0.495], [0.585, 0.495]]},
 		{"id": "mairie", "nom": "La Mairie", "phrase": "Les demandes des habitants.", "planche": "demandes", "point": [0.440, 0.170], "zone": [[0.405, 0.135], [0.475, 0.135], [0.475, 0.205], [0.405, 0.205]]},
-		{"id": "marche", "nom": "Le Marché", "phrase": "Vendre la cagette, livrer les marchands.", "planche": "marche", "point": [0.685, 0.700], "zone": [[0.650, 0.665], [0.720, 0.665], [0.720, 0.735], [0.650, 0.735]]},
+		{"id": "marche", "nom": "Le Marché", "phrase": "Ce que la semaine a rapporté.", "planche": "marche", "point": [0.685, 0.700], "zone": [[0.650, 0.665], [0.720, 0.665], [0.720, 0.735], [0.650, 0.735]]},
 		{"id": "parc", "nom": "Le Parc des Vieux Arbres", "phrase": "Étudier les vieux arbres, récolter leurs graines.", "planche": "parc", "point": [0.180, 0.400], "zone": [[0.145, 0.365], [0.215, 0.365], [0.215, 0.435], [0.145, 0.435]]},
 		{"id": "arene_pres", "nom": "L'Arène des Prés", "phrase": "L'arène de concours ouverte par Paul Itique : on y inscrit ses plantes à l'Édition d'été.", "planche": "arene", "edition": "ete", "point": [0.780, 0.530], "zone": [[0.745, 0.495], [0.815, 0.495], [0.815, 0.565], [0.745, 0.565]]},
 		{"id": "arene_sablerive", "nom": "L'Arène de Sablerive", "phrase": "Au bout de la route du Sud : l'Édition d'automne.", "planche": "arene", "edition": "automne", "ouvre": {"labo": 1}, "point": [0.890, 0.850], "zone": [[0.855, 0.815], [0.925, 0.815], [0.925, 0.885], [0.855, 0.885]]},

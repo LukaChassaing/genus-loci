@@ -64,12 +64,11 @@ var voie_choisie: bool = false
 var labo_debut: int = 0
 ## Modifications du génome faites, par semaine (numéro de semaine en texte -> nombre).
 var modifs: Dictionary = {}
-## La cagette du Marché : espèce -> fruits mûrs récoltés, pas encore vendus ni livrés.
-var cagette: Dictionary = {}
-## Parmi elles, celles récoltées hors de la pleine saison de leur espèce (elles se vendent plus cher) : espèce -> nombre.
-var cagette_hors: Dictionary = {}
-## Les ventes au Marché : [{j, espece, n, credits}].
+## Les ventes au Marché, une par semaine : [{j, semaine, credits, lignes: [{id, nom, espece, n, prix, calibre,
+## montant}]}] (parties d'avant : [{j, espece, n, credits}]).
 var ventes: Array = []
+## La fraction de crédit pas encore payée (une cerise vaut moins d'un crédit) : reportée à la semaine suivante.
+var vente_reste: float = 0.0
 ## Les concours (partie.json, `concours`) : {"inscrits": {clé: [id de plante]}, "jury": {clé: résultat}} ;
 ## clé = "<année>:<édition>:<catégorie>", pour que chaque édition revienne chaque année.
 var concours: Dictionary = {}
@@ -386,7 +385,7 @@ func rebuild() -> void:
 ## Ce qu'on peut faire sur une plante : [[action, libellé]].
 func actions_for(p: Dictionary) -> Array:
 	if bool(p["lit"]):
-		return [["arroser", "Arroser"], ["pailler", "Pailler"], ["recolter", "Récolter"], ["garder_graines", "Garder des graines"], ["arracher", "Arracher"]]
+		return [["arroser", "Arroser"], ["pailler", "Pailler"], ["garder_graines", "Garder des graines"], ["arracher", "Arracher"]]
 	return [["tailler", "Tailler"], ["equilibrer", "Équilibrer"], ["garder_graines", "Garder des graines"], ["arracher", "Arracher"]]
 
 
@@ -439,13 +438,7 @@ func act(id: int, action: String) -> String:
 		"equilibrer":
 			value = float(cfg.get("taille_equilibre", 0.2))
 	if action == "recolter":
-		var m: Dictionary = ContestJury.measure(ContestJury.KIND_GARDEN, sim)
-		var ripe: int = int((m["mesures"] as Dictionary).get("murs", 0))
-		if ripe <= 0:
-			return "Rien de mûr à récolter."
-		_to_cagette(String(p["espece"]), ripe)  # les fruits vont dans la cagette, on les vend au Marché
-		stock[String(p["espece"])] = int(stock.get(String(p["espece"]), 0)) + 1  # Line garde des graines
-		journal.append("%s : récolte de %d %s, dans la cagette du Marché." % [date_text(), ripe, market_plural(String(p["espece"]))])
+		return "Line et Carl cueillent ce qui est mûr à la fin de chaque semaine."
 	(p["actions"] as Array).append({"j": day, "a": action, "v": value})
 	_apply(sim, action, value)
 	used[hero] = int(used.get(hero, 0)) + cost(action)
@@ -498,6 +491,8 @@ func end_week() -> Dictionary:
 		var l: String = _change_text(id, before[id], _snapshot(id))
 		if l != "":
 			lines.append(l)
+	# La cueillette et la vente de la semaine (après le bilan des plantes : il dit ce qui avait mûri).
+	var sale: Dictionary = _sell_week()
 	var reqs: Array = _check_requests()
 	for p: Dictionary in live_plants():
 		var pv: Dictionary = variety(String(p.get("variete", "")))
@@ -516,11 +511,11 @@ func end_week() -> Dictionary:
 		journal.append(lab_msg)
 	for r: String in juries:
 		journal.append(r)
-	# Le Marché, au bilan (pas au journal) : les commandes livrables, sinon la cagette qui attend.
-	var market_lines: Array = orders_ready().map(func(q: Dictionary) -> String: return "Au Marché, de quoi livrer : %s" % String(q["texte"]))
-	if market_lines.is_empty() and cagette_total() > 0:
-		market_lines.append("La cagette attend au Marché : %d pièce%s à vendre." % [cagette_total(), "s" if cagette_total() > 1 else ""])
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries + market_lines, "genes": gains, "labo": lab_msg}
+	var market_lines: Array = []
+	if not (sale["lignes"] as Array).is_empty():
+		market_lines.append("Vendu au Marché : " + sale_text(sale) + ".")
+		journal.append("%s : vendu au Marché : %s." % [date_text(), sale_text(sale)])
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "ventes": market_lines, "vente": sale, "genes": gains, "labo": lab_msg}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -600,7 +595,7 @@ func _check_requests() -> Array:
 		if done.has(id) or day > _request_deadline(r) + int(cfg.get("jours_semaine", 7)):
 			continue
 		if r.has("livrer"):
-			continue  # une demande de marchand se livre depuis la cagette (deliver)
+			continue  # (parties d'avant : les anciennes commandes du Marché ne se vérifient plus)
 		var zones: Array = r.get("lieux", [r.get("lieu", "")])
 		for p: Dictionary in live_plants().filter(func(q: Dictionary) -> bool: return String(q["lieu"]) in zones):
 			if r.has("espece") and String(p["espece"]) != String(r["espece"]):
@@ -1584,16 +1579,30 @@ func copy_for_view(id: int) -> TreeSim:
 
 
 # ------------------------------------------------ marché -----------------------------------------
-# Le Marché de Clairsève (partie.json, « marche ») : récolter remplit la cagette ; au Marché, on vend (prix par espèce,
-# plus cher hors de la pleine saison) ou on livre les demandes des marchands. Réglages de jeu, pas des faits.
+# Le Marché de Clairsève (partie.json, « marche ») : chaque fin de semaine, Line et Carl cueillent ce qui est mûr
+# sur les plantes des espèces que le Marché achète, et le vendent. Une plante rapporte : nombre de fruits ×
+# prix d'un fruit × calibre (la masse d'un fruit de sa lignée, d'après son génome, sur celle de l'espèce). Le
+# nombre vient du moteur : les fruits cueillis d'un lit de potager, la récolte entière d'un légume-feuille ou
+# d'un haricot quand elle est prête, la charge de fruits mûrs d'un arbre (une fois par an). Prix, calibres
+# bornés, fruits au m² de couronne : réglages de jeu, pas des faits.
 
 func market() -> Dictionary:
 	return cfg.get("marche", {})
 
 
+## Ce que le Marché achète d'une espèce : {prix, pluriel, fruits_m2?}, ou {} s'il ne l'achète pas.
 func _market_entry(espece: String) -> Dictionary:
-	var m: Dictionary = market()
-	return (m.get("prix", {}) as Dictionary).get(species_of(espece), m.get("prix_defaut", {"prix": 1, "par": 1}))
+	return (market().get("prix", {}) as Dictionary).get(species_of(espece), {})
+
+
+## Le Marché achète-t-il les fruits (ou la récolte) de cette espèce ?
+func market_buys(espece: String) -> bool:
+	return not _market_entry(espece).is_empty()
+
+
+## Le prix d'un fruit (ou d'une pièce) de l'espèce, en crédits (peut être une fraction : une cerise).
+func market_unit_price(espece: String) -> float:
+	return float(_market_entry(espece).get("prix", 0.0))
 
 
 ## Le nom au pluriel d'une espèce au Marché (« tomates »).
@@ -1601,85 +1610,121 @@ func market_plural(espece: String) -> String:
 	return String(_market_entry(espece).get("pluriel", ContestEdition.common_name(species_of(espece)).to_lower()))
 
 
-## Met `n` fruits récoltés aujourd'hui dans la cagette ; le prix se fixe à la récolte (pleine saison ou hors saison).
-func _to_cagette(espece: String, n: int) -> void:
-	var k: String = species_of(espece)
-	cagette[k] = int(cagette.get(k, 0)) + n
-	if String(market_price(k)["saison"]) == "hors":
-		cagette_hors[k] = int(cagette_hors.get(k, 0)) + n
+## Le calibre d'une plante : la masse d'un fruit de sa lignée (génome) sur celle de l'espèce, bornée
+## (marche.calibre_min / calibre_max). 1 quand l'espèce n'a pas de masse de fruit dans ses données.
+func plant_calibre(id: int) -> float:
+	var p: Dictionary = plant(id)
+	var sim: TreeSim = sims.get(id)
+	if p.is_empty() or sim == null:
+		return 1.0
+	var mean_g: float = float(sim.heredity_preview({}).get("fruit_g", 0.0))
+	var own_g: float = float(sim.heredity_preview(p.get("z", {})).get("fruit_g", 0.0))
+	if mean_g <= 0.0 or own_g <= 0.0:
+		return 1.0
+	return clampf(own_g / mean_g, float(market().get("calibre_min", 0.5)), float(market().get("calibre_max", 2.0)))
 
 
-## Fruits d'une espèce récoltés hors saison, encore dans la cagette.
-func off_season_count(espece: String) -> int:
-	var k: String = species_of(espece)
-	return mini(int(cagette_hors.get(k, 0)), int(cagette.get(k, 0)))
+## Ce qu'un arbre a de fruits mûrs à vendre aujourd'hui : charge de fruits (0..1) × maturité × surface de la
+## couronne × fruits au m² (réglage de jeu de l'espèce).
+func _tree_ripe_units(espece: String, sim: TreeSim) -> int:
+	var fd: float = clampf(sim.get_fruit_density(), 0.0, 1.0)
+	var mat: float = clampf((sim.get_fruit_ripeness() - 0.5) / 0.4, 0.0, 1.0)
+	var r: float = sim.get_crown_radius_m()
+	return floori(fd * mat * PI * r * r * float(_market_entry(espece).get("fruits_m2", 0.0)))
 
 
-## Retire `n` fruits de la cagette ; `hors_first` : d'abord ceux récoltés hors saison. Renvoie combien l'étaient.
-func _take_cagette(k: String, n: int, hors_first: bool) -> int:
-	var h: int = off_season_count(k)
-	var base: int = int(cagette.get(k, 0)) - h
-	var from_h: int = mini(n, h) if hors_first else maxi(0, n - base)
-	cagette[k] = int(cagette.get(k, 0)) - n
-	cagette_hors[k] = h - from_h
-	return from_h
-
-
-## Ce qu'il y a dans la cagette : [espèce] (triées), celles qui en ont au moins un.
-func cagette_species() -> Array:
-	var out: Array = cagette.keys().filter(func(k: String) -> bool: return int(cagette[k]) > 0)
-	out.sort()
+## Les plantes gardées pour un concours : celles qui concourront à un jury à venir ne sont pas cueillies (le jury
+## compte les fruits mûrs).
+func _kept_for_contest() -> Dictionary:
+	var out: Dictionary = {}
+	for e: Dictionary in contests_signed():
+		for id: Variant in contest_candidates(String(e["cle"]), e["categorie"]):
+			out[int(id)] = true
 	return out
 
 
-## Le prix d'une espèce au jour `g` (aujourd'hui par défaut) : {prix (crédits par lot), par (pièces par lot), saison
-## (« pleine », « hors », ou "" sans fenêtre), debut, fin (jours de l'année de la pleine saison)}.
-func market_price(espece: String, g: int = -1) -> Dictionary:
-	var e: Dictionary = _market_entry(espece)
-	var base: int = int(e.get("prix", 1))
-	var out: Dictionary = {"prix": base, "par": maxi(1, int(e.get("par", 1))), "saison": "", "base": base, "hors": base}
-	var ps: Array = e.get("pleine_saison", [])
-	if ps.size() == 2:
-		var d: int = doy_of(day if g < 0 else g)
-		var a: int = int(ps[0])
-		var b: int = int(ps[1])
-		var full: bool = (d >= a and d <= b) if a <= b else (d >= a or d <= b)
-		out["saison"] = "pleine" if full else "hors"
-		out["debut"] = a
-		out["fin"] = b
-		out["hors"] = roundi(float(base) * float(market().get("bonus_hors_saison", 2.0)))
-		if not full:
-			out["prix"] = out["hors"]
-	return out
+## La cueillette et la vente de la fin de semaine, au jour courant. Une cueillette de potager entre dans le journal
+## de la plante (elle est rejouée au chargement) ; un arbre garde ce qu'il a déjà vendu dans l'année. Renvoie
+## la vente : {j, semaine, credits, lignes: [{id, nom, espece, n, prix, calibre, montant}]}.
+func _sell_week() -> Dictionary:
+	var kept: Dictionary = _kept_for_contest()
+	var lines: Array = []
+	var total: float = 0.0
+	for p: Dictionary in live_plants():
+		var id: int = int(p["id"])
+		var sp: String = String(p["espece"])
+		var sim: TreeSim = sims.get(id)
+		if sim == null or not market_buys(sp) or kept.has(id):
+			continue
+		var n: int = 0
+		if bool(p["lit"]):
+			var b: Dictionary = sim.get_bed_info()
+			if not b.has("species"):
+				continue
+			if float(sim.heredity_preview({}).get("fruit_g", 0.0)) > 0.0:
+				# Légume-fruit : on cueille les fruits mûrs, la plante continue.
+				var before: float = float(b.get("fruits_m2", 0.0))
+				sim.garden_action("harvest", 0.0)
+				n = roundi((before - float(sim.get_bed_info().get("fruits_m2", 0.0))) * float(b.get("area_m2", 1.0)))
+			else:
+				# Légume-feuille, haricot : la récolte entière, quand toute la planche est prête.
+				var pr: PackedFloat32Array = sim.get_bed_produce()
+				var all: int = pr.size() / 13
+				var ripe: int = 0
+				var i: int = 0
+				while i + 12 < pr.size():
+					if pr[i + 5] >= ContestJury.RIPE_MATURITY:
+						ripe += 1
+					i += 13
+				if all > 0 and (ripe == all or bool(b.get("ripe", false))):
+					n = all
+					sim.garden_action("harvest", 0.0)
+			if n > 0:
+				(p["actions"] as Array).append({"j": day, "a": "recolter", "v": 0.0})
+		else:
+			var y: String = str(year_of(day))
+			var sold: Dictionary = p.get("vendu", {})
+			var now: int = _tree_ripe_units(sp, sim)
+			n = maxi(0, now - int(sold.get(y, 0)))
+			if n > 0:
+				sold[y] = now
+				p["vendu"] = sold
+		if n <= 0:
+			continue
+		var cal: float = plant_calibre(id)
+		var price: float = market_unit_price(sp)
+		var amount: float = float(n) * price * cal
+		total += amount
+		lines.append({"id": id, "nom": plant_name(id), "espece": sp, "n": n, "prix": price, "calibre": cal, "montant": amount})
+	total += vente_reste
+	var cr: int = floori(total)
+	vente_reste = total - float(cr)
+	credits += cr
+	var v: Dictionary = {"j": day, "semaine": week() - 1, "credits": cr, "lignes": lines}
+	if not lines.is_empty():
+		ventes.append(v)
+	return v
 
 
-## Ce que rapporte la vente de `n` pièces (toute la cagette de l'espèce si n < 0) : {lots, pieces, hors, credits}.
-## Le prix est celui du jour de la récolte : les fruits récoltés hors saison (vendus d'abord) au prix hors saison, les
-## autres au prix de pleine saison, par lots entiers.
-func sale_quote(espece: String, n: int = -1) -> Dictionary:
-	var have: int = int(cagette.get(species_of(espece), 0))
-	n = have if n < 0 else mini(n, have)
-	var pr: Dictionary = market_price(espece)
-	var par: int = int(pr["par"])
-	var lots: int = n / par
-	var pieces: int = lots * par
-	var h: int = mini(off_season_count(espece), pieces)
-	return {"lots": lots, "pieces": pieces, "hors": h, "credits": (h * int(pr["hors"]) + (pieces - h) * int(pr["base"])) / par}
+## Une vente en une ligne : « 14 courgettes, 6 laitues : 42 crédits ».
+func sale_text(v: Dictionary) -> String:
+	var by: Dictionary = {}
+	var order: Array = []
+	for l: Dictionary in v.get("lignes", []):
+		var k: String = String(l["espece"])
+		if not by.has(k):
+			order.append(k)
+		by[k] = int(by.get(k, 0)) + int(l["n"])
+	var parts: Array = order.map(func(k: String) -> String: return "%d %s" % [int(by[k]), market_plural(k)])
+	return "%s : %d crédit%s" % [", ".join(parts), int(v.get("credits", 0)), "s" if int(v.get("credits", 0)) > 1 else ""]
 
 
-## Vendre au Marché `n` pièces d'une espèce de la cagette (toutes si n < 0), par lots entiers. Renvoie "" ou la raison.
-func sell(espece: String, n: int = -1) -> String:
-	var k: String = species_of(espece)
-	if int(cagette.get(k, 0)) <= 0:
-		return "Il n'y a pas de %s dans la cagette." % market_plural(k)
-	var q: Dictionary = sale_quote(k, n)
-	if int(q["lots"]) <= 0:
-		return "Il faut %d %s pour un lot." % [int(market_price(k)["par"]), market_plural(k)]
-	_take_cagette(k, int(q["pieces"]), true)
-	credits += int(q["credits"])
-	ventes.append({"j": day, "espece": k, "n": int(q["pieces"]), "credits": int(q["credits"])})
-	journal.append("%s : vente au Marché de %d %s, %d crédits." % [date_text(), int(q["pieces"]), market_plural(k), int(q["credits"])])
-	return ""
+## La dernière vente (celle de la semaine qui vient de finir), ou {}.
+func last_sale() -> Dictionary:
+	if ventes.is_empty():
+		return {}
+	var v: Dictionary = ventes[-1]
+	return v if int(v.get("j", -1)) == day and v.has("lignes") else {}
 
 
 ## Les crédits gagnés en vendant au Marché depuis le jour `g`.
@@ -1698,105 +1743,12 @@ func _request(id: String) -> Dictionary:
 	return {}
 
 
-## Ce qu'une demande de marchand prendrait dans la cagette : {espèce: nombre}, ou {} s'il n'y a pas assez.
-func delivery_take(r: Dictionary) -> Dictionary:
-	var liv: Dictionary = r.get("livrer", {})
-	var n: int = int(liv.get("n", 1))
-	if liv.has("espece"):
-		var k: String = String(liv["espece"])
-		return {k: n} if int(cagette.get(k, 0)) >= n else {}
-	var want: int = int(liv.get("especes", 1))
-	var ok: Array = cagette_species().filter(func(k: String) -> bool: return int(cagette[k]) >= n)
-	if ok.size() < want:
-		return {}
-	ok.sort_custom(func(a: String, b: String) -> bool: return int(cagette[a]) > int(cagette[b]) or (int(cagette[a]) == int(cagette[b]) and a < b))
-	var out: Dictionary = {}
-	for k: String in ok.slice(0, want):
-		out[k] = n
-	return out
-
-
-## Où en est la cagette pour une demande de marchand, en une ligne (« dans la cagette : 8 / 20 tomates »).
-func delivery_progress(r: Dictionary) -> String:
-	var liv: Dictionary = r.get("livrer", {})
-	var n: int = int(liv.get("n", 1))
-	if liv.has("espece"):
-		return "dans la cagette : %d / %d %s" % [mini(int(cagette.get(String(liv["espece"]), 0)), n), n, market_plural(String(liv["espece"]))]
-	var want: int = int(liv.get("especes", 1))
-	var have: int = cagette_species().filter(func(k: String) -> bool: return int(cagette[k]) >= n).size()
-	return "dans la cagette : %d / %d légumes avec au moins %d pièces" % [mini(have, want), want, n]
-
-
-## Comment remplir une commande de marchand, en une phrase concrète, et où aller : {texte, lieu} (lieu : une zone
-## du jardin, « grainotheque », ou "" quand il n'y a qu'à livrer).
-func order_hint(r: Dictionary) -> Dictionary:
-	var liv: Dictionary = r.get("livrer", {})
-	var n: int = int(liv.get("n", 1))
-	if not delivery_take(r).is_empty():
-		return {"texte": "La cagette a de quoi livrer : clique sur « Livrer ».", "lieu": ""}
-	if not liv.has("espece"):
-		var veg: Array = live_plants().filter(func(p: Dictionary) -> bool: return place_hero(String(p["lieu"])) == "Line" and String(p["lieu"]) in ["potager", "serre"])
-		return {"texte": "Il faut %d légumes différents, au moins %d de chaque : sème plusieurs légumes au potager, puis récolte-les mûrs." % [int(liv.get("especes", 1)), n], "lieu": "potager" if veg.is_empty() else String(veg[0]["lieu"])}
-	var sp: String = String(liv["espece"])
-	var name: String = market_plural(sp)
-	var growing: Array = live_plants().filter(func(p: Dictionary) -> bool: return String(p["espece"]) == sp)
-	var in_box: int = int(cagette.get(sp, 0))
-	if not growing.is_empty():
-		return {"texte": "%d plant%s au jardin, %d dans la cagette : récolte les %s mûres (bouton Récolter de la plante), elles vont dans la cagette." % [growing.size(), "s" if growing.size() > 1 else "", in_box, name], "lieu": String(growing[0]["lieu"])}
-	var packets: int = 0
-	for k: String in stock.keys():
-		if species_of(k) == sp:
-			packets += int(stock[k])
-	if packets > 0:
-		return {"texte": "Aucun plant de %s au jardin : sème-en au potager (%d sachet%s à la grainothèque)." % [name, packets, "s" if packets > 1 else ""], "lieu": "potager"}
-	return {"texte": "Plus aucune graine de %s à la grainothèque ni de plant au jardin : cette commande ne peut pas être remplie." % name, "lieu": ""}
-
-
-## Les commandes de marchands qu'on peut livrer tout de suite.
-func orders_ready() -> Array:
-	return requests("marche").filter(func(q: Dictionary) -> bool: return String(q["etat"]) == "en cours" and not delivery_take(q).is_empty())
-
-
-## Le nombre de pièces dans la cagette.
-func cagette_total() -> int:
-	var t: int = 0
-	for k: String in cagette.keys():
-		t += int(cagette[k])
-	return t
-
-
-## Livrer une demande de marchand depuis la cagette. Renvoie "" ou la raison du refus.
-func deliver(id: String) -> String:
-	var r: Dictionary = _request(id)
-	if r.is_empty() or not r.has("livrer"):
-		return "Demande introuvable."
-	if done.has(id):
-		return "Demande déjà livrée."
-	if day > _request_deadline(r):
-		return "Trop tard : la date est passée."
-	var take: Dictionary = delivery_take(r)
-	if take.is_empty():
-		return "Pas assez dans la cagette (%s)." % delivery_progress(r)
-	for k: String in take.keys():
-		_take_cagette(k, int(take[k]), false)  # une livraison prend d'abord les fruits de pleine saison
-	done[id] = day
-	var rew: Dictionary = r.get("recompense", {})
-	credits += int(rew.get("credits", 0))
-	gain_reputation(int(rew.get("reputation", 0)))
-	journal.append("%s : demande livrée au Marché : %s (+%d crédits)" % [date_text(), String(r["texte"]), int(rew.get("credits", 0))])
-	_award("demande", String(r.get("heros", "Line")), String(r["texte"]), id)
-	for m: String in _take_gene_news():
-		journal.append(m)
-	return ""
-
-
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
 	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc}
-	d["cagette"] = cagette
-	d["cagette_hors"] = cagette_hors
 	d["ventes"] = ventes
+	d["vente_reste"] = vente_reste
 	d["concours"] = concours
 	return d
 
@@ -1832,18 +1784,17 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.voie_choisie = bool(d.get("voie_choisie", s.labo >= 1))
 	s.labo_debut = int(d.get("labo_debut", 0))
 	s.concours = d.get("concours", {})
-	# Parties d'avant le Marché : la cagette est vide, aucune vente (JSON relit les nombres en flottants).
-	var cg: Variant = d.get("cagette", {})
-	if cg is Dictionary:
-		for k: String in (cg as Dictionary).keys():
-			s.cagette[k] = int(cg[k])
-	var ch: Variant = d.get("cagette_hors", {})
-	if ch is Dictionary:
-		for k: String in (ch as Dictionary).keys():
-			s.cagette_hors[k] = int(ch[k])
 	var vt: Variant = d.get("ventes", [])
 	if vt is Array:
 		s.ventes = vt
+	s.vente_reste = float(d.get("vente_reste", 0.0))
+	# Parties d'avant la vente de la semaine : la cagette restante est vendue au prix d'un fruit.
+	var cg: Variant = d.get("cagette", {})
+	if cg is Dictionary:
+		for k: String in (cg as Dictionary).keys():
+			s.vente_reste += float(cg[k]) * s.market_unit_price(k)
+		s.credits += floori(s.vente_reste)
+		s.vente_reste -= floorf(s.vente_reste)
 	if s.serre_log.is_empty():
 		var sd: Dictionary = s.cfg.get("serre_defaut", {"chauffage_c": 10.0, "aeration_c": 28.0, "humidite": 0.7})
 		s.serre_log = [{"j": 0, "chauffage": float(sd["chauffage_c"]), "aeration": float(sd["aeration_c"]), "humidite": float(sd["humidite"])}]

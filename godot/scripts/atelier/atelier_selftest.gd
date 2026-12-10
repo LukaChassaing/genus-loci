@@ -246,10 +246,7 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("zone_potager")
 	await tree_ref.process_frame
 	check.call("atelier: le cadre du potager ouvre sa fenêtre, plante et aperçu 3D", scr.modal.visible and scr.zone_open == "potager" and scr.find_child("Zone_Plante_%d" % tom, true, false) != null and scr.find_child("Apercu_3D", true, false) != null)
-	s.cagette["solanum_lycopersicum"] = int(s.cagette.get("solanum_lycopersicum", 0)) + 3
-	scr._harvest_note("solanum_lycopersicum", int(s.cagette["solanum_lycopersicum"]) - 3)
-	check.call("marché: après une récolte, la fenêtre dit que les fruits sont dans la cagette", scr.find_child("Zone_Recolte", true, false) != null and scr.message.text.begins_with("3 tomates dans la cagette") and scr.message.text.contains("en haut"), scr.message.text)
-	s.cagette.erase("solanum_lycopersicum")
+	check.call("marché: la fenêtre du potager n'a pas de bouton Récolter", scr.find_child("Action_%d_recolter" % tom, true, false) == null and scr.find_child("Action_%d_arroser" % tom, true, false) != null)
 	scr._on_poi("zone_serre")
 	await tree_ref.process_frame
 	check.call("atelier: la fenêtre de la serre a ses réglages", scr.find_child("Serre_Regler", true, false) != null and scr.find_child("Serre_humidite", true, false) != null)
@@ -526,43 +523,26 @@ static func run(host: Node, check: Callable) -> void:
 	await tree_ref.process_frame
 	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())
 	check.call("atelier: la Mairie n'affiche pas les demandes des marchands", s.requests().size() == 3 and s.requests().all(func(q: Dictionary) -> bool: return not q.has("livrer")))
-	# La planche du Marché : la cagette et ses ventes à droite, les demandes des marchands sur le tableau.
-	s.cagette["solanum_lycopersicum"] = 30
+	# La planche du Marché : la vente de la semaine, plante par plante, le détail du calcul sur demande.
+	s.ventes.append({"j": s.day, "semaine": s.week() - 1, "credits": 7, "lignes": [{"id": tom, "nom": s.plant_name(tom), "espece": "solanum_lycopersicum", "n": 12, "prix": 0.5, "calibre": 1.1, "montant": 6.6}]})
 	scr.go("marche")
 	await tree_ref.process_frame
-	check.call("marché: la planche du Marché, une planche peinte (ou celle de secours), la cagette et les demandes", scr.place == "marche" and scr.side.visible and scr.bg.texture != null and scr.find_child("Marche_Vendre_solanum_lycopersicum", true, false) != null and (scr.find_child("Marche_Demandes", true, false) as Node).get_child_count() == s.requests("marche").size())
-	var cr_m: int = s.credits
-	var quote: Dictionary = s.sale_quote("solanum_lycopersicum")
-	(scr.find_child("Marche_Vendre_solanum_lycopersicum", true, false) as Button).pressed.emit()
-	check.call("marché: le bouton Vendre crédite et vide la cagette", s.credits == cr_m + int(quote["credits"]) and int(s.cagette["solanum_lycopersicum"]) == 30 - int(quote["pieces"]) and int(quote["credits"]) > 0)
-	# Les commandes : chacune dit comment la remplir, tiennent dans le tableau (deux colonnes), et mènent au jardin.
+	var mdet: Label = scr.find_child("Marche_Detail_%d" % tom, true, false) as Label
+	check.call("marché: la planche du Marché, la vente de la semaine plante par plante, le détail caché", scr.place == "marche" and scr.side.visible and scr.bg.texture != null and scr.find_child("Marche_Ligne_%d" % tom, true, false) != null and mdet != null and not mdet.visible)
+	check.call("marché: à droite, ce que le Marché achète et à quel prix", scr.find_child("Marche_Prix_solanum_lycopersicum", true, false) != null and scr.find_child("Marche_Prix_prunus_avium", true, false) != null)
+	(scr.find_child("Marche_Detail", true, false) as Button).pressed.emit()
+	check.call("marché: « Voir le détail » montre le calcul (nombre × prix × calibre)", mdet.visible and mdet.text.begins_with("12 × 0,5 crédit × ") and mdet.text.contains("calibre 1,10") and mdet.text.contains("plus gros"), mdet.text)
 	var board: Rect2 = scr._art_rect(scr.BOARD)
-	var fits: bool = true
-	for c: Node in (scr.find_child("Marche_Demandes", true, false) as Node).get_children():
-		fits = fits and (c as Control).get_global_rect().end.x <= board.end.x + 24.0
-	check.call("marché: les commandes tiennent dans le tableau", fits)
-	check.call("marché: chaque commande en cours dit comment la remplir", s.requests("marche").filter(func(q: Dictionary) -> bool: return String(q["etat"]) == "en cours").all(func(q: Dictionary) -> bool: return scr.find_child("Marche_Conseil_" + String(q["id"]), true, false) != null))
-	var lettuce_go: Button = scr.find_child("Marche_Aller_marche_laitues", true, false) as Button
-	if lettuce_go != null:
-		lettuce_go.pressed.emit()
-		await tree_ref.process_frame
-		check.call("marché: « Aller à… » ouvre la zone du jardin où remplir la commande", scr.place in ["line", "carl", "grainotheque"] and (scr.place == "grainotheque" or scr.zone_open != ""), "%s / %s" % [scr.place, scr.zone_open])
-		scr._close()
+	check.call("marché: la feuille des ventes tient dans le tableau", (scr.find_child("Marche_Ventes", true, false) as Control).get_global_rect().end.x <= board.end.x + 24.0)
 	scr._refresh()
-	check.call("marché: la cagette en haut compte les pièces et mène au Marché", scr.cagette_button.text == str(s.cagette_total()))
+	check.call("marché: en haut, ce que la semaine a rapporté", scr.market_button.text == "+7" and scr.market_button.tooltip_text.contains("12 tomates"), scr.market_button.text)
 	var topbar: Control = scr.find_child("Atelier_Haut", true, false) as Control
 	check.call("atelier: la barre du haut tient dans l'écran (jusqu'au bouton Menu)", topbar.get_global_rect().end.x <= scr.get_viewport_rect().size.x - 8.0, str(topbar.get_global_rect()))
-	scr.cagette_button.pressed.emit()
+	scr.go("atelier")
+	scr.market_button.pressed.emit()
 	await tree_ref.process_frame
-	check.call("marché: clic sur la cagette, on est au Marché", scr.place == "marche")
-	s.cagette["solanum_lycopersicum"] = 25
-	scr._place_scene()
-	check.call("marché: une commande livrable, le bouton Livrer remplace le conseil", not (scr.find_child("Marche_Conseil_marche_tomates", true, false) as Label).visible and not (scr.find_child("Marche_Livrer_marche_tomates", true, false) as Button).disabled)
-	var lb: Button = scr.find_child("Marche_Livrer_marche_tomates", true, false) as Button
-	check.call("marché: une demande de marchand se livre depuis le tableau", lb != null and not lb.disabled)
-	if lb != null:
-		lb.pressed.emit()
-	check.call("marché: livrée, elle est accomplie", s.done.has("marche_tomates") and int(s.cagette["solanum_lycopersicum"]) == 5 and scr.find_child("Marche_Livrer_marche_tomates", true, false) == null)
+	check.call("marché: clic sur les ventes en haut, on est au Marché", scr.place == "marche")
+	s.ventes.pop_back()
 	scr._on_poi("journal")
 	await tree_ref.process_frame
 	check.call("atelier: le journal en fenêtre sur la planche du carnet", scr.place == "journal" and scr.modal.visible and scr.find_child("Journal_Pages", true, false) != null)
@@ -740,15 +720,14 @@ static func _three_labs(check: Callable) -> void:
 	check.call("labos: carnet du Conservatoire, semer une variété ancienne la fait revivre", hv == "" and sw == "" and bool(t.lab_goals()[2]["fait"]), hv + sw)
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "y", "z": {"couleur_fleurs": -1.7}, "parents": [1, 2], "j": 0, "origine": "croisement"})
 	check.call("labos: carnet du Conservatoire rempli", t.lab_ready(), str(t.lab_goals()))
-	# Le carnet de la Coopérative : des tomates modifiées, des ventes au Marché depuis l'ouverture du labo, une demande
-	# d'un marchand, une variété marquée sur les fruits.
+	# Le carnet de la Coopérative : des tomates modifiées, des ventes au Marché depuis l'ouverture du labo, une variété
+	# marquée sur les fruits.
 	t.voie = "cooperative"
 	var goals_c: Array = t.lab_goals()
-	check.call("labos: carnet de la Coopérative, cinq objectifs, ni tomates modifiées, ni ventes, ni demande de marchand (une demande de la Mairie ne compte pas)", goals_c.size() == 5 and not bool(goals_c[0]["fait"]) and not bool(goals_c[2]["fait"]) and not bool(goals_c[3]["fait"]) and not bool(goals_c[4]["fait"]) and t.done.has("sauge_juin") and not t.lab_ready(), str(goals_c))
+	check.call("labos: carnet de la Coopérative, quatre objectifs, ni tomates modifiées, ni ventes", goals_c.size() == 4 and not bool(goals_c[0]["fait"]) and not bool(goals_c[2]["fait"]) and not bool(goals_c[3]["fait"]) and not t.lab_ready(), str(goals_c))
 	t.ventes.append({"j": t.labo_debut - 1, "espece": "solanum_lycopersicum", "n": 40, "credits": 80})
 	check.call("labos: une vente d'avant l'ouverture du labo ne compte pas", t.lab_goals()[2]["compte"] == "0 / 50", str(t.lab_goals()[2]))
 	t.ventes.append({"j": t.labo_debut, "espece": "solanum_lycopersicum", "n": 25, "credits": 50})
-	t.done["marche_panier"] = t.day
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "solanum_lycopersicum", "nom": "t", "z": {"fruits": 0.5}, "parents": [1], "j": 0, "origine": "edition"})
 	t.varietes.append({"id": t.varietes.size() + 1, "espece": "prunus_avium", "nom": "z", "z": {"fruits": 1.6}, "parents": [1, 2], "j": 0, "origine": "croisement"})
 	check.call("labos: carnet de la Coopérative rempli", t.lab_ready(), str(t.lab_goals()))
@@ -774,101 +753,85 @@ static func _three_labs(check: Callable) -> void:
 	check.call("labos: une partie d'avant les labos, sans rien fait, commence à l'Atelier", AtelierState.from_dict(JSON.parse_string(JSON.stringify(fresh))).labo == 0)
 
 
-## Le Marché : la cagette remplie par les récoltes, les prix par espèce et par saison, la vente, les demandes des
-## marchands, la sauvegarde.
+## Le Marché : chaque fin de semaine, ce qui est mûr est cueilli et vendu (nombre × prix × calibre) ; rien n'est
+## payé deux fois ; une partie relue vend la même chose ; une partie d'avant garde la valeur de sa cagette.
 static func _market(check: Callable) -> void:
 	var m: AtelierState = AtelierState.new_game(4245)
 	m.save_path = SAVE
-	for p: Dictionary in m.live_plants("verger"):
-		p["retiree"] = true  # seule la planche de laitues compte ici
-	m.sims.clear()
-	var lettuce: String = "lactuca_sativa"
-	var e0: String = m.sow("potager", lettuce)
-	var lid: int = int(m.live_plants("potager")[0]["id"]) if e0 == "" else -1
-	var ripe: int = 0
-	var w: int = 0
-	while lid >= 0 and w < 20 and ripe <= 0:
-		m.end_week()
-		w += 1
-		ripe = int((m.status(lid)["mesures"] as Dictionary).get("murs", 0))
-	m.used.clear()
-	var cr0: int = m.credits
-	var seeds0: int = int(m.stock.get(lettuce, 0))
-	var h: String = m.act(lid, "recolter")
-	check.call("marché: récolter met les fruits mûrs dans la cagette, sans crédits ; Line garde une graine", ripe > 0 and h == "" and int(m.cagette.get(lettuce, 0)) == ripe and m.credits == cr0 and int(m.stock[lettuce]) == seeds0 + 1 and String(m.journal[-1]).contains("cagette"), "%d mûres, %s" % [ripe, h])
-	check.call("marché: une récolte ne se refait pas sur les mêmes fruits", m.act(lid, "recolter") != "" and int(m.cagette.get(lettuce, 0)) == ripe)
-	# Les prix : un réglage par espèce, plus cher hors de la pleine saison.
 	var tom: String = "solanum_lycopersicum"
-	var ent: Dictionary = (m.market()["prix"] as Dictionary)[tom]
-	var j0: int = int(m.cfg.get("jour_depart", 0))
-	var g_in: int = posmod(int(ent["pleine_saison"][0]) - j0, 365)
-	var g_out: int = g_in - 30
-	var p_in: Dictionary = m.market_price(tom, g_in)
-	var p_out: Dictionary = m.market_price(tom, g_out)
-	check.call("marché: prix de pleine saison et prix hors saison, plus haut", String(p_in["saison"]) == "pleine" and int(p_in["prix"]) == int(ent["prix"]) and String(p_out["saison"]) == "hors" and int(p_out["prix"]) == roundi(float(ent["prix"]) * float(m.market().get("bonus_hors_saison", 2.0))) and int(p_out["prix"]) > int(p_in["prix"]), "%s / %s" % [p_in, p_out])
-	check.call("marché: une espèce sans prix prend le prix par défaut, sans saison", String(m.market_price("salvia_officinalis")["saison"]) == "" and int(m.market_price("salvia_officinalis")["prix"]) == int((m.market().get("prix_defaut", {}) as Dictionary).get("prix", 1)))
-	# Vendre.
-	m.day = g_in
-	m.cagette[tom] = 10
-	var cr1: int = m.credits
-	var sv: String = m.sell(tom, 4)
-	check.call("marché: vendre 4 tomates en pleine saison crédite, vide la cagette d'autant, s'écrit au journal", sv == "" and m.credits == cr1 + 4 * int(p_in["prix"]) and int(m.cagette[tom]) == 6 and int(m.ventes[-1]["n"]) == 4 and String(m.journal[-1]).contains("vente au Marché"), sv)
-	check.call("marché: les crédits gagnés au Marché se comptent", m.market_earnings_since(g_in) == 4 * int(p_in["prix"]) and m.market_earnings_since(g_in + 1) == 0)
-	# Le prix se fixe à la récolte : des tomates récoltées hors saison gardent leur prix ; garder des tomates de pleine
-	# saison dans la cagette ne les fait pas monter.
-	m.day = g_out
-	m._to_cagette(tom, 3)
-	m.day = g_in
-	var cr_h: int = m.credits
-	var sh: String = m.sell(tom, 4)
-	check.call("marché: 3 tomates récoltées hors saison au prix hors saison, 1 au prix de pleine saison", sh == "" and m.credits == cr_h + 3 * int(p_out["prix"]) + int(p_in["prix"]) and m.off_season_count(tom) == 0 and int(m.cagette[tom]) == 5, sh)
-	m.day = g_out
-	var cr_k: int = m.credits
-	m.sell(tom, 1)
-	check.call("marché: vendue hors saison, une tomate de pleine saison garde son prix", m.credits == cr_k + int(p_in["prix"]))
-	var lot_sp: String = ""
-	for k: String in (m.market()["prix"] as Dictionary).keys():
-		if int(((m.market()["prix"] as Dictionary)[k] as Dictionary).get("par", 1)) > 1:
-			lot_sp = k
-	if lot_sp != "":
-		var par: int = int(m.market_price(lot_sp)["par"])
-		m.cagette[lot_sp] = 2 * par + par / 2
-		var cr2: int = m.credits
-		var sl: String = m.sell(lot_sp)
-		check.call("marché: vendu par lots entiers, le reste reste dans la cagette", sl == "" and int(m.cagette[lot_sp]) == par / 2 and m.credits == cr2 + 2 * int(m.market_price(lot_sp)["prix"]), sl)
-		check.call("marché: pas assez pour un lot, vente refusée", m.sell(lot_sp).contains("pour un lot"))
-	check.call("marché: rien à vendre, vente refusée", m.sell("cucurbita_pepo") != "")
-	# Les demandes des marchands : livrées depuis la cagette, une récompense, une réussite de l'arbre des gènes.
-	m.day = 0
-	var reqs: Array = m.requests("marche")
-	check.call("marché: des demandes de marchands, en cours, à part de la Mairie", reqs.size() >= 3 and reqs.all(func(q: Dictionary) -> bool: return String(q["etat"]) == "en cours" and q.has("livrer")))
-	m.cagette[tom] = 5
-	check.call("marché: pas assez de tomates, livraison refusée", m.deliver("marche_tomates").contains("Pas assez") and not m.done.has("marche_tomates"))
-	m.cagette[tom] = 25
-	var cr3: int = m.credits
-	var rep3: int = m.reputation
-	var dv: String = m.deliver("marche_tomates")
-	check.call("marché: 20 tomates livrées, la demande est accomplie et récompensée", dv == "" and m.done.has("marche_tomates") and int(m.cagette[tom]) == 5 and m.credits == cr3 + 20 and m.reputation == rep3 + 10 and (m.genes["jalons"] as Dictionary).has("demande:marche_tomates"), dv)
-	check.call("marché: une demande ne se livre qu'une fois", m.deliver("marche_tomates") != "")
-	m.cagette = {tom: 5, lettuce: 5, "cucurbita_pepo": 4}
-	check.call("marché: le panier veut trois légumes différents, 5 de chaque", m.deliver("marche_panier") != "")
-	m.cagette["cucurbita_pepo"] = 9
-	var pn: String = m.deliver("marche_panier")
-	check.call("marché: le panier livré prend 5 de chaque", pn == "" and int(m.cagette[tom]) == 0 and int(m.cagette[lettuce]) == 0 and int(m.cagette["cucurbita_pepo"]) == 4, pn)
-	m.day = 400
-	var late: Array = m.requests("marche")
-	var miss: Dictionary = late.filter(func(q: Dictionary) -> bool: return String(q["id"]) == "marche_laitues")[0]
-	m.cagette[lettuce] = 50
-	check.call("marché: une demande à date passée est manquée, sans date limite elle ne l'est jamais", String(miss["etat"]) == "manquée" and m.deliver("marche_laitues").contains("Trop tard") and late.all(func(q: Dictionary) -> bool: return q.has("avant") or String(q["etat"]) != "manquée"))
-	# La sauvegarde : la cagette et les ventes sont relues ; une partie d'avant le Marché a une cagette vide.
-	m.cagette_hors[lettuce] = 7
-	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
-	check.call("marché: cagette et ventes relues", back.cagette == m.cagette and back.off_season_count(lettuce) == 7 and back.ventes.size() == m.ventes.size() and back.market_earnings_since(0) == m.market_earnings_since(0) and back.cagette[lettuce] is int)
-	var old: Dictionary = m.to_dict()
-	old.erase("cagette")
-	old.erase("ventes")
+	var lettuce: String = "lactuca_sativa"
+	var e1: String = m.sow("potager", tom)
+	m.used.clear()
+	var e2: String = m.sow("potager", lettuce)
+	var tid: int = int(m.live_plants("potager")[0]["id"])
+	var lid: int = int(m.live_plants("potager")[1]["id"])
+	check.call("marché: plus de bouton Récolter, on ne cueille pas à la main", e1 == "" and e2 == "" and not m.actions_for(m.plant(tid)).any(func(a: Array) -> bool: return String(a[0]) == "recolter") and m.act(tid, "recolter") != "", e1 + e2)
+	var sold: Dictionary = {}
+	var cr_sales: int = 0
+	var cr_before: int = m.credits
+	var again_empty: bool = true
+	var mid: Dictionary = {}
+	var mid_fr: float = -1.0
+	var mid_w: int = -1
+	var week_cr: Array = []
+	var w: int = 0
+	while w < 34:
+		m.used.clear()
+		var r: Dictionary = m.end_week()
+		w += 1
+		var v: Dictionary = r["vente"]
+		for l: Dictionary in v["lignes"]:
+			var k: String = String(l["espece"])
+			sold[k] = int(sold.get(k, 0)) + int(l["n"])
+		cr_sales += int(v["credits"])
+		week_cr.append(int(v["credits"]))
+		if not (v["lignes"] as Array).is_empty():
+			# Le même jour, une deuxième vente ne trouve plus rien : les lits sont cueillis, les arbres ont noté.
+			again_empty = again_empty and (m._sell_week()["lignes"] as Array).is_empty()
+			if mid.is_empty() and sold.has(tom):
+				mid = JSON.parse_string(JSON.stringify(m.to_dict()))
+				mid_fr = float(m.sims[tid].get_bed_info().get("fruits_m2", -1.0))
+				mid_w = w
+	check.call("marché: au fil de la saison, les tomates, la laitue et les cerises du verger sont vendues", int(sold.get(tom, 0)) > 0 and int(sold.get(lettuce, 0)) > 0 and int(sold.get("prunus_avium", 0)) > 0, str(sold))
+	check.call("marché: rien n'est vendu deux fois le même jour", again_empty)
+	check.call("marché: les crédits des ventes sont ceux des bilans, et le Marché les compte", m.market_earnings_since(0) == cr_sales and cr_sales > 0 and m.credits >= cr_before + cr_sales, "%d / %d" % [m.market_earnings_since(0), cr_sales])
+	check.call("marché: la vente s'écrit au journal et au bilan", m.journal.any(func(l: String) -> bool: return l.contains("vendu au Marché")))
+	var cherry: Dictionary = m.live_plants("verger").filter(func(p: Dictionary) -> bool: return String(p["espece"]) == "prunus_avium")[0]
+	var cherry_n: int = 0
+	for v: Dictionary in m.ventes:
+		for l: Dictionary in v.get("lignes", []):
+			if int(l["id"]) == int(cherry["id"]):
+				cherry_n += int(l["n"])
+	check.call("marché: un arbre vend sa charge de fruits mûrs une fois dans l'année", cherry_n > 0 and int((cherry.get("vendu", {}) as Dictionary).get(str(m.year_of(m.day)), 0)) == cherry_n, "%d / %s" % [cherry_n, str(cherry.get("vendu", {}))])
+	check.call("marché: la laitue est cueillie entière, une fois", m.plant(lid)["actions"].filter(func(a: Dictionary) -> bool: return String(a["a"]) == "recolter").size() == 1)
+	# Relue au milieu de la saison (juste après une vente de tomates) : la même suite de ventes.
+	check.call("marché: une partie relue après une cueillette, les lits sont les mêmes", not mid.is_empty())
+	if not mid.is_empty():
+		var a: AtelierState = AtelierState.from_dict(mid)
+		var same: bool = is_equal_approx(float(a.sims[tid].get_bed_info().get("fruits_m2", -2.0)), mid_fr)
+		var ca: Array = []
+		for i: int in mini(4, week_cr.size() - mid_w):
+			a.used.clear()
+			ca.append(int((a.end_week()["vente"] as Dictionary)["credits"]))
+		check.call("marché: relue, la partie a les mêmes lits et vend les mêmes fruits les semaines suivantes", same and ca == week_cr.slice(mid_w, mid_w + ca.size()) and ca.size() > 0, "%s / %s" % [str(ca), str(week_cr.slice(mid_w, mid_w + 4))])
+	# Le calibre : une lignée aux plus gros fruits vend plus cher chaque fruit ; une espèce sans masse de fruit : 1.
+	var c: AtelierState = AtelierState.new_game(4246)
+	c.sow("potager", tom)
+	var cid: int = int(c.live_plants("potager")[0]["id"])
+	var cal0: float = c.plant_calibre(cid)
+	c.plant(cid)["z"] = {"fruits": 2.0}
+	var cal1: float = c.plant_calibre(cid)
+	check.call("marché: le calibre suit le génome (trait Fruits), borné", is_equal_approx(cal0, 1.0) or absf(cal0 - 1.0) < 0.3)
+	check.call("marché: des tomates plus grosses (trait Fruits +2) se vendent plus cher", cal1 > cal0 and cal1 <= float(c.market().get("calibre_max", 2.0)), "%s → %s" % [cal0, cal1])
+	check.call("marché: une espèce que le Marché n'achète pas ne se vend pas", not c.market_buys("quercus_robur") and c.market_buys(tom))
+	# Une partie d'avant : sa cagette est vendue au prix d'un fruit au chargement.
+	var old: Dictionary = c.to_dict()
+	old["cagette"] = {tom: 25}
+	old.erase("vente_reste")
 	var ob: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(old)))
-	check.call("marché: une partie d'avant le Marché, cagette vide, aucune vente", ob.cagette.is_empty() and ob.ventes.is_empty() and ob.sell(tom) != "")
+	check.call("marché: une partie d'avant, la cagette est vendue au chargement", ob.credits == c.credits + floori(25.0 * c.market_unit_price(tom)) and ob.vente_reste >= 0.0 and ob.vente_reste < 1.0, "%d / %d" % [ob.credits, c.credits])
+	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	check.call("marché: ventes et reste relus", back.ventes.size() == m.ventes.size() and back.market_earnings_since(0) == m.market_earnings_since(0) and is_equal_approx(back.vente_reste, m.vente_reste))
 
 
 ## Les concours joués avec les plantes de l'atelier : un concours par édition, thème du lieu (condition) et

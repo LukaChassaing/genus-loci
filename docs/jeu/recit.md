@@ -69,7 +69,7 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **Le Domaine de Carl** (sur la pente) | prologue | verger, forêt |
 | **La Grainothèque** | prologue | graines, plants, variétés |
 | **La Mairie** | acte I | les demandes des habitants, le budget (choix de l'acte II) |
-| **Le Marché** | acte I | vendre ses récoltes (crédits), les demandes des marchands |
+| **Le Marché** | acte I | la vente de la semaine : ce qui mûrit se vend (crédits) |
 | **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres ; leurs graines anciennes (codé, seed_master.md §6.15) |
 | **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
 | **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | le labo du Conservatoire (laboratoire 2, voie B) |
@@ -204,7 +204,7 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 - la tranche du concours d'été ;
 - le simulateur et ses huit météos ;
 - le lecteur de dialogues sur parchemin (`dialogue_box.gd`) ;
-- la carte de Clairsève et le Marché : la cagette des récoltes, la vente, les demandes des marchands (seed_master.md §6.15) ;
+- la carte de Clairsève et le Marché : chaque fin de semaine, ce qui est mûr se vend (seed_master.md §6.15) ;
 - les climats Prés, Sud et Montagne du moteur.
 
 **À construire, dans l'ordre proposé** :
