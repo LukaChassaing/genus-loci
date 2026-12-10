@@ -465,9 +465,10 @@ func status(id: int) -> Dictionary:
 
 
 ## « Finir la semaine » : le moteur avance de 7 jours pour toutes les plantes. Renvoie le bilan :
-## {semaine, du, au, tmin, tmax, lignes: [texte], demandes: [texte]}.
+## {semaine, du, au, tmin, tmax, lignes: [texte], demandes: [texte], vente, credits_avant (les crédits avant la semaine)}.
 func end_week() -> Dictionary:
 	var n: int = int(cfg.get("jours_semaine", 7))
+	var credits_before: int = credits
 	var before: Dictionary = {}
 	for id: int in sims.keys():
 		before[id] = _snapshot(id)
@@ -484,13 +485,22 @@ func end_week() -> Dictionary:
 	var start_txt: String = date_text()
 	day += n
 	used.clear()
-	var lines: Array = []
+	var changes: Dictionary = {}
 	for id: int in sims.keys():
 		var l: String = _change_text(id, before[id], _snapshot(id))
 		if l != "":
-			lines.append(l)
+			changes[id] = l
 	# La cueillette et la vente de la semaine (après le bilan des plantes : il dit ce qui avait mûri).
 	var sale: Dictionary = _sell_week()
+	# Une plante vendue cette semaine se lit dans la vente : sa ligne « N fruits mûrs » ferait doublon.
+	var sold: Dictionary = {}
+	for r: Dictionary in sale["especes"]:
+		for pl: Dictionary in r["plantes"]:
+			sold[int(pl["id"])] = true
+	var lines: Array = []
+	for id: int in changes.keys():
+		if not (sold.has(id) and String(changes[id]).ends_with(" fruits mûrs")):
+			lines.append(changes[id])
 	var reqs: Array = _check_requests()
 	for p: Dictionary in live_plants():
 		var pv: Dictionary = variety(String(p.get("variete", "")))
@@ -511,7 +521,7 @@ func end_week() -> Dictionary:
 		journal.append(r)
 	if not (sale["especes"] as Array).is_empty():
 		journal.append("%s : vendu au Marché : %s." % [date_text(), sale_text(sale)])
-	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "vente": sale, "genes": gains, "labo": lab_msg}
+	return {"semaine": week() - 1, "titre": head, "tmin": tmin, "tmax": tmax, "lignes": lines, "demandes": reqs + juries, "vente": sale, "genes": gains, "labo": lab_msg, "credits_avant": credits_before}
 
 
 func _snapshot(id: int) -> Dictionary:
@@ -1572,6 +1582,106 @@ func forecast(id: int, target: int, n: int = 8, entry: Dictionary = {}) -> Dicti
 func copy_for_view(id: int) -> TreeSim:
 	var sim: TreeSim = sims.get(id)
 	return null if sim == null else sim.fork_weather(weather)
+
+
+# ----------------------------------------------- boutique ----------------------------------------
+# Ce que les crédits achètent (docs/jeu/seed_master.md §6.16) : un sachet de graines ou un plant de pépinière d'une
+# espèce que l'atelier a déjà eue ; un plant surprise (une espèce qu'il n'a jamais eue, tirée au hasard) ; la
+# modification d'un génome, au labo (prix_modification). Prix : réglages de jeu (partie.json, « boutique »).
+
+func shop() -> Dictionary:
+	return cfg.get("boutique", {})
+
+
+## Les espèces que l'atelier a déjà eues : celles de la grainothèque (même à zéro sachet) et celles plantées.
+func discovered_species() -> Array:
+	var seen: Dictionary = {}
+	for k: String in stock.keys():
+		seen[species_of(k)] = true
+	for p: Dictionary in plants:
+		seen[String(p["espece"])] = true
+	var out: Array = seen.keys()
+	out.sort()
+	return out
+
+
+## « graine » (une planche de potager, semée) ou « plant » (un pied de pépinière).
+func shop_kind(espece: String) -> String:
+	return "graine" if is_bed_species(espece) else "plant"
+
+
+## Prix d'un sachet de graines ou d'un plant de pépinière de l'espèce.
+func seed_price(espece: String) -> int:
+	return int((shop().get("prix", {}) as Dictionary).get(shop_kind(species_of(espece)), 5))
+
+
+func surprise_price() -> int:
+	return int(shop().get("surprise", 15))
+
+
+## Les espèces du moteur qu'un plant surprise peut donner : celles qu'un lieu de l'atelier accueille et que
+## l'atelier n'a jamais eues.
+func surprise_pool() -> Array:
+	var cats: Dictionary = {}
+	for l: Dictionary in (cfg.get("lieux", {}) as Dictionary).values():
+		for c: String in l.get("categories", []):
+			cats[c] = true
+	var seen: Array = discovered_species()
+	var out: Array = []
+	for id: String in _probe.get_species_ids():
+		if cats.has(category(id)) and not id in seen:
+			out.append(id)
+	out.sort()
+	return out
+
+
+## Acheter un sachet (ou un plant) d'une espèce déjà eue. Renvoie "" ou la raison du refus.
+func buy_seed(espece: String) -> String:
+	espece = species_of(espece)
+	if not espece in discovered_species():
+		return "L'atelier n'a jamais eu cette espèce : elle s'obtient en plant surprise."
+	var price: int = seed_price(espece)
+	if credits < price:
+		return "Pas assez de crédits (il en faut %d)." % price
+	credits -= price
+	stock[espece] = int(stock.get(espece, 0)) + 1
+	journal.append("%s : acheté %s de %s (%s)." % [date_text(), "un sachet" if shop_kind(espece) == "graine" else "un plant", ContestEdition.common_name(espece).to_lower(), _credit_word(float(price))])
+	return ""
+
+
+## Acheter un plant surprise : une espèce que l'atelier n'a jamais eue, tirée au hasard (le tirage dépend de la
+## partie, du jour et de ce qui a déjà été découvert). Renvoie {espece} ou {erreur}.
+func buy_surprise() -> Dictionary:
+	var pool: Array = surprise_pool()
+	if pool.is_empty():
+		return {"erreur": "L'atelier a déjà eu toutes les espèces."}
+	var price: int = surprise_price()
+	if credits < price:
+		return {"erreur": "Pas assez de crédits (il en faut %d)." % price}
+	var h: int = absi(hash([weather, day, pool.size(), "surprise"]))
+	var espece: String = String(pool[h % pool.size()])
+	credits -= price
+	stock[espece] = int(stock.get(espece, 0)) + 1
+	journal.append("%s : plant surprise (%s) : %s rejoint la grainothèque, une espèce que l'atelier n'avait jamais eue." % [date_text(), _credit_word(float(price)), ContestEdition.common_name(espece)])
+	return {"espece": espece}
+
+
+## Les achats possibles, pour les cartes du bilan : [{id, titre, phrase, prix, icone, aller}] ; « modifier » seulement
+## quand le labo modifie les génomes, « surprise » tant qu'il reste des espèces à découvrir.
+func shop_offers() -> Array:
+	var out: Array = []
+	var kinds: Dictionary = {}
+	for sp: String in discovered_species():
+		kinds[shop_kind(sp)] = true
+	if kinds.has("graine"):
+		out.append({"id": "graine", "titre": "Un sachet de graines", "phrase": "d'une espèce déjà semée", "prix": int((shop().get("prix", {}) as Dictionary).get("graine", 5)), "icone": "semer", "aller": "grainotheque"})
+	if kinds.has("plant"):
+		out.append({"id": "plant", "titre": "Un plant de pépinière", "phrase": "d'une espèce déjà plantée", "prix": int((shop().get("prix", {}) as Dictionary).get("plant", 5)), "icone": "planter", "aller": "grainotheque"})
+	if lab_has("modifier"):
+		out.append({"id": "modifier", "titre": "Modifier un génome", "phrase": "un sachet, au labo", "prix": int(cfg.get("prix_modification", 10)), "icone": "vigueur", "aller": "laboratoire"})
+	if not surprise_pool().is_empty():
+		out.append({"id": "surprise", "titre": "Plant surprise", "phrase": "une espèce jamais vue", "prix": surprise_price(), "icone": "fleur", "aller": "grainotheque"})
+	return out
 
 
 # ------------------------------------------------ marché -----------------------------------------

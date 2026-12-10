@@ -639,6 +639,19 @@ Les réglages (pas, borne, cadence, gestes de chaque laboratoire) sont des **don
 
 **[ouvert]** Les noms (coopérative, grand laboratoire : institut, jardin botanique ?) ; un personnage qui accueille dans chaque labo, ou seulement Line et Carl ; les objectifs exacts ; la place du concours dans le chapitre 2 ; ce qu'une partie déjà commencée devient (proposition : elle commence au chapitre où ses réussites la placent).
 
+### 6.16 Ce que les crédits achètent (codé le 2026-12-10)
+
+La boucle de la semaine : « Finir la semaine » ouvre le bilan, la vente au Marché y donne les crédits, et le bilan montre aussitôt ce qu'ils achètent, la semaine suivante.
+
+- **Au bilan**, sous la vente : « Ce que tes crédits achètent », une carte par achat, le prix inscrit avec le symbole des crédits. Une carte que la semaine vient de rendre abordable (crédits d'avant la semaine sous le prix, crédits d'après au-dessus) porte « Nouveau » ; une carte trop chère est grisée et dit « il manque N ». La carte mène à l'endroit où l'on achète.
+- **Un sachet de graines** (3 crédits) ou **un plant de pépinière** (8 crédits) d'une espèce que l'atelier a déjà eue (dans la grainothèque, même à zéro, ou plantée) : grainothèque, onglet « Acheter avec les crédits », un clic par sachet ou par plant.
+- **Modifier un génome** (10 crédits, `prix_modification`) : la carte mène au labo, onglet Modifier ; elle n'apparaît qu'avec un labo qui modifie les génomes.
+- **Un plant surprise** (15 crédits) : une espèce du moteur qu'un lieu de l'atelier accueille et que l'atelier n'a jamais eue, tirée au hasard (le tirage dépend de la partie, du jour et du nombre d'espèces restantes). Elle rejoint la grainothèque ; on peut ensuite en racheter en sachet ou en plant. L'onglet dit combien d'espèces restent à découvrir (une soixantaine en début de partie). La carte disparaît quand il n'en reste plus.
+- Le bilan ne répète plus « Haricot : 720 fruits mûrs » pour une plante vendue la même semaine : la vente le dit. Une plante gardée pour un concours garde sa ligne.
+- Prix : réglages de jeu (`boutique` dans `partie.json`). Les achats sont gardés dans la sauvegarde (crédits, grainothèque) et écrits au journal.
+- Auto-test : espèces découvertes et à découvrir, lieux du plant surprise, prix d'un sachet et d'un plant, espèce jamais eue refusée en sachet, crédits manquants, tirage reproductible, achat relu ; à l'écran, les cartes et leurs prix, « Nouveau », « il manque 3 », bilan dans l'écran, la carte qui mène à l'onglet Acheter, l'achat d'un plant ; au marché, plus de ligne « fruits mûrs » pour une plante vendue. Capture : `DENDRO_ATELIER_PANNEAU=acheter` (après un plant surprise).
+- **[ouvert]** La bibliothèque des espèces : 83 espèces dans le moteur, dont des familles entières de rosiers et de sauges ; pour que le plant surprise reste un but, il faudra beaucoup plus d'espèces (l'utilisateur a des livres qui en listent).
+
 ---
 
 ## 7. Le style

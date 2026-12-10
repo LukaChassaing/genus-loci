@@ -10,7 +10,7 @@ extends Control
 ##
 ## L'état de la partie vit dans l'autoload Game (`Game.atelier`), pour survivre à un passage en vue 3D.
 ## Crochets de test : DENDRO_ATELIER_SHOT=<png> (capture ; DENDRO_ATELIER_BILAN=1 : après une semaine),
-## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc|marche> (y va après seize
+## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc|vente|acheter> (y va après seize
 ## semaines ; « genes » : l'arbre des gènes, plantes étudiées), DENDRO_ATELIER_LABO=<onglet>, DENDRO_ATELIER_AXE=<trait>
 ## (onglet Modifier, trait choisi, ouvert pour la capture), DENDRO_ATELIER_Z=<trait>=<valeur> (valeur génétique de
 ## la plante choisie), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
@@ -112,6 +112,8 @@ var live: PlantVignette
 ## Grainothèque : la famille choisie ("graines" / "plants") et l'espèce choisie.
 var stock_group: String = "graines"
 var stock_pick: String = ""
+## Ce que la grainothèque répond au dernier achat (onglet Acheter).
+var shop_msg: String = ""
 ## Simulateur : plante choisie, horizon (jours), dernière projection.
 var sim_pick: int = -1
 var sim_days: int = 28
@@ -713,7 +715,7 @@ func _fill_stock_side() -> void:
 	_side_text("Clique les bocaux pour les graines, les pots pour les plants de pépinière. Récolter une planche rend une poignée de graines de l'espèce ; « Garder des graines » sur une plante qui a fleuri donne des sachets à son nom, que le labo peut modifier.", 14, UiStyle.TEXT_DIM, true)
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
-	for g: Array in [["graines", "Graines", "semer"], ["plants", "Plants", "planter"]]:
+	for g: Array in [["graines", "Graines", "semer"], ["plants", "Plants", "planter"], ["acheter", "Acheter", "credits"]]:
 		var b: Button = UiStyle.button(g[1], 15, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Stock_" + String(g[0])
 		b.icon = AtelierIcons.texture(String(g[2]))
@@ -724,10 +726,19 @@ func _fill_stock_side() -> void:
 		b.pressed.connect(func() -> void:
 			stock_group = String(g[0])
 			stock_pick = ""
+			shop_msg = ""
 			_fill_side())
-		tabs.add_child(b)
-	side_box.add_child(tabs)
+		if String(g[0]) == "acheter":
+			# Troisième onglet, sur sa ligne : il ne tient pas à côté des deux autres.
+			side_box.add_child(tabs)
+			b.text = "Acheter avec les crédits"
+			side_box.add_child(b)
+		else:
+			tabs.add_child(b)
 	side_box.add_child(UiStyle.rule())
+	if stock_group == "acheter":
+		_fill_shop_side()
+		return
 	var keys: Array = state.stock.keys()
 	keys.sort()
 	for sp: String in keys:
@@ -768,6 +779,72 @@ func _fill_stock_side() -> void:
 		open_zone(zone))
 	card.add_child(go_b)
 	side_box.add_child(card)
+
+
+## L'onglet Acheter de la grainothèque : le plant surprise, puis un sachet ou un plant de chaque espèce déjà eue,
+## le prix à côté. Un clic achète tout de suite ; la réponse s'affiche en haut de l'onglet.
+func _fill_shop_side() -> void:
+	side_box.add_child(AtelierIcons.value("credits", "%s à dépenser" % _credits_text(state.credits), 17, UiStyle.ACCENT, 24)[0])
+	if shop_msg != "":
+		var ml: Label = _side_text(shop_msg, 15, UiStyle.ACCENT, false)
+		ml.name = "Achat_Reponse"
+	var pool: Array = state.surprise_pool()
+	if not pool.is_empty():
+		var sp: int = state.surprise_price()
+		var sb: Button = UiStyle.button("Plant surprise", 17, HORIZONTAL_ALIGNMENT_LEFT)
+		sb.name = "Achat_Surprise"
+		sb.icon = AtelierIcons.texture("fleur")
+		sb.add_theme_constant_override("icon_max_width", 24)
+		sb.disabled = state.credits < sp
+		_price_tag(sb, sp)
+		sb.pressed.connect(func() -> void:
+			var r: Dictionary = state.buy_surprise()
+			if r.has("erreur"):
+				shop_msg = String(r["erreur"])
+			else:
+				var es: String = String(r["espece"])
+				shop_msg = "Surprise : %s ! %s dans la grainothèque, onglet %s." % [ContestEdition.common_name(es), "Un sachet" if state.shop_kind(es) == "graine" else "Un plant", "Graines" if state.shop_kind(es) == "graine" else "Plants"]
+			_after_purchase())
+		side_box.add_child(sb)
+		_side_text("Une espèce que l'atelier n'a jamais eue, tirée au hasard : encore %d à découvrir." % pool.size(), 13, UiStyle.TEXT_DIM, true)
+	side_box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	for kind: Array in [["graine", "Sachets de graines", "semer"], ["plant", "Plants de pépinière", "planter"]]:
+		var sps: Array = state.discovered_species().filter(func(x: String) -> bool: return state.shop_kind(x) == String(kind[0]))
+		if sps.is_empty():
+			continue
+		side_box.add_child(UiStyle.caps_label(String(kind[1]), 13, UiStyle.TEXT_DIM))
+		for es: String in sps:
+			var price: int = state.seed_price(es)
+			var b: Button = UiStyle.button(ContestEdition.common_name(es), 15, HORIZONTAL_ALIGNMENT_LEFT)
+			b.name = "Achat_" + es
+			b.icon = AtelierIcons.texture(String(kind[2]))
+			b.add_theme_constant_override("icon_max_width", 20)
+			b.disabled = state.credits < price
+			b.tooltip_text = "En stock : %d. Un de plus pour %s." % [int(state.stock.get(es, 0)), _credits_text(price)]
+			_price_tag(b, price)
+			b.pressed.connect(func() -> void:
+				var why: String = state.buy_seed(es)
+				shop_msg = why if why != "" else "%s de %s de plus dans la grainothèque (%d en stock)." % ["Un sachet" if String(kind[0]) == "graine" else "Un plant", ContestEdition.common_name(es).to_lower(), int(state.stock.get(es, 0))]
+				_after_purchase())
+			side_box.add_child(b)
+
+
+## Le prix d'un achat, à droite du bouton : le symbole des crédits et le nombre.
+func _price_tag(b: Button, price: int) -> void:
+	var h: Array = AtelierIcons.value("credits", str(price), 16, UiStyle.ACCENT if not b.disabled else UiStyle.TEXT_OFF, 20)
+	var tag: Control = h[0]
+	tag.name = "Prix"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tag.position.x -= 10.0
+	b.add_child(tag)
+
+
+func _after_purchase() -> void:
+	state.save()
+	_refresh()
+	_fill_side()
 
 
 ## Le simulateur, sur sa planche : choisir une plante, un horizon, projeter ; l'écran peint montre la plante
@@ -1002,7 +1079,7 @@ func _scene_week() -> void:
 	v.add_child(UiStyle.rule())
 	if float(b["tmin"]) != INF:
 		v.add_child(AtelierIcons.value("temperature", "Températures moyennes du jour : de %s à %s °C" % [UiStyle.num(float(b["tmin"]), 1), UiStyle.num(float(b["tmax"]), 1)], 15, UiStyle.TEXT_DIM)[0])
-	if (b["lignes"] as Array).is_empty():
+	if (b["lignes"] as Array).is_empty() and ((b.get("vente", {}) as Dictionary).get("especes", []) as Array).is_empty():
 		v.add_child(UiStyle.serif_label("Rien de notable dans les serres ni au verger.", 16))
 	for l: String in b["lignes"]:
 		v.add_child(AtelierIcons.value(_line_icon(l), l, 16)[0])
@@ -1012,13 +1089,21 @@ func _scene_week() -> void:
 		(row[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		(row[1] as Label).custom_minimum_size = Vector2(v.custom_minimum_size.x - 40, 0)
 		v.add_child(row[0])
+	_week_shop(v, int(b.get("credits_avant", state.credits)))
 	var c: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	c.name = "Bilan_Continuer"
 	c.pressed.connect(func() -> void: go(_before_week if _before_week != "bilan" else "atelier"))
 	v.add_child(c)
 	scene_layer.add_child(card)
 	card.reset_size()
-	card.position = (size - card.size) * 0.5
+	_center_week_card(card)
+
+
+## Le bilan, centré entre la barre du haut et celle du bas (au centre de l'écran s'il ne tient pas entre elles).
+func _center_week_card(card: Control) -> void:
+	var top: float = 96.0
+	var room: float = size.y - top - 84.0
+	card.position = Vector2((size.x - card.size.x) * 0.5, top + (room - card.size.y) * 0.5 if card.size.y <= room else (size.y - card.size.y) * 0.5)
 
 
 ## La vente de la semaine, dans le bilan : une ligne par espèce (combien de planches ou de pieds, ce qui a été
@@ -1121,12 +1206,111 @@ func _week_sale(v: VBoxContainer, sale: Dictionary, card: Control) -> void:
 		sc.visible = _sale_details
 		tog.text = "▾ Cacher le calcul" if _sale_details else "▸ Voir le calcul"
 		card.reset_size()
-		card.position = (size - card.size) * 0.5)
+		_center_week_card(card))
 	var tm: MarginContainer = MarginContainer.new()
 	tm.add_theme_constant_override("margin_left", 28)
 	tm.add_child(tog)
 	box.add_child(tm)
 	box.add_child(sc)
+
+
+## Ce que les crédits achètent, en cartes : un sachet, un plant, la modification d'un génome, un plant surprise, le
+## prix inscrit avec le symbole des crédits. Une carte devenue abordable cette semaine porte « Nouveau » ; une carte
+## trop chère dit combien il manque. Cliquer mène à la grainothèque (onglet Acheter) ou au labo (onglet Modifier).
+func _week_shop(v: VBoxContainer, before: int) -> void:
+	var offers: Array = state.shop_offers()
+	if offers.is_empty():
+		return
+	var w: float = v.custom_minimum_size.x
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "Bilan_Achats"
+	box.add_theme_constant_override("separation", 8)
+	v.add_child(box)
+	box.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	var head: HBoxContainer = HBoxContainer.new()
+	var ht: Label = UiStyle.caps_label("Ce que tes crédits achètent", 14, UiStyle.ACCENT)
+	ht.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(ht)
+	var have: Array = AtelierIcons.value("credits", str(state.credits), 16, UiStyle.TEXT_DIM, 20)
+	head.add_child(have[0])
+	box.add_child(head)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Bilan_Achats_Cartes"
+	row.add_theme_constant_override("separation", 10)
+	var cw: float = floorf((w - 10.0 * float(offers.size() - 1)) / float(offers.size()))
+	for o: Dictionary in offers:
+		row.add_child(_shop_card(o, before, cw))
+	box.add_child(row)
+
+
+func _shop_card(o: Dictionary, before: int, cw: float) -> Button:
+	var price: int = int(o["prix"])
+	var afford: bool = state.credits >= price
+	var fresh: bool = afford and before < price
+	var b: Button = UiStyle.button("", 14, HORIZONTAL_ALIGNMENT_CENTER)
+	b.name = "Bilan_Achat_" + String(o["id"])
+	b.custom_minimum_size = Vector2(cw, 172)
+	b.disabled = not afford
+	b.tooltip_text = "%s, %s : %s." % [String(o["titre"]), String(o["phrase"]), _credits_text(price)] + ("" if afford else " Il manque %s." % _credits_text(price - state.credits))
+	var m: MarginContainer = MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for k: String in ["margin_left", "margin_right"]:
+		m.add_theme_constant_override(k, 8)
+	m.add_theme_constant_override("margin_top", 8)
+	m.add_theme_constant_override("margin_bottom", 6)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(m)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 3)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(col)
+	var ic: Control = AtelierIcons.make(String(o["icone"]), 30)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ic)
+	var t: Label = UiStyle.serif_label(String(o["titre"]), 14, UiStyle.TEXT, 600)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(cw - 16.0, 0)
+	col.add_child(t)
+	var ph: Label = UiStyle.serif_label(String(o["phrase"]), 13, UiStyle.TEXT_DIM, 400, true)
+	ph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ph.custom_minimum_size = Vector2(cw - 16.0, 0)
+	col.add_child(ph)
+	var sp: Control = Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(sp)
+	var pr: Array = AtelierIcons.value("credits", str(price), 24, UiStyle.ACCENT if afford else UiStyle.TEXT_OFF, 26)
+	(pr[0] as Control).name = "Prix"
+	(pr[0] as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	(pr[0] as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(pr[0])
+	if not afford:
+		var miss: Label = UiStyle.serif_label("il manque %d" % (price - state.credits), 13, UiStyle.TEXT_DIM, 400, true)
+		miss.name = "Manque"
+		miss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(miss)
+		b.modulate.a = 0.7
+	if fresh:
+		var tag: Label = UiStyle.caps_label("Nouveau", 12, UiStyle.ACCENT)
+		tag.name = "Nouveau"
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.position = Vector2(8, 6)
+		b.add_child(tag)
+	b.pressed.connect(func() -> void:
+		if String(o["aller"]) == "grainotheque":
+			stock_group = "acheter"
+			stock_pick = ""
+			shop_msg = ""
+		else:
+			lab_tab = "modifier"
+		go(String(o["aller"])))
+	return b
+
+
+static func _credits_text(n: int) -> String:
+	return "%d crédit%s" % [n, "s" if n > 1 else ""]
 
 
 ## « 3 planches », « 2 pieds ».
@@ -3066,6 +3250,14 @@ func _shot(path: String) -> void:
 			state.save()
 			go("bilan")
 			panel = "vente_vue"
+		if panel == "acheter":
+			# L'onglet Acheter de la grainothèque, après un plant surprise.
+			state.credits = maxi(state.credits, 40)
+			stock_group = "acheter"
+			var rs: Dictionary = state.buy_surprise()
+			if rs.has("espece"):
+				shop_msg = "Surprise : %s ! Il est dans la grainothèque." % ContestEdition.common_name(String(rs["espece"]))
+			panel = "grainotheque"
 		if panel.begins_with("zone:"):
 			var z: String = panel.trim_prefix("zone:")
 			go(String(_lieu(z).get("domaine", "line")))
