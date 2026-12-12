@@ -311,11 +311,11 @@ static func run(host: Node, check: Callable) -> void:
 	var avant: Array = s.lab_choice()["avant"]
 	scr._play_lab_scene(1)
 	await tree_ref.process_frame
-	var dlg: DialogueBox = scr.find_child("Scene_Dialogue", true, false) as DialogueBox
+	var dlg: StoryPanel = scr.find_child("Atelier_Scene_Labo", true, false) as StoryPanel
 	check.call("atelier: scène du deuxième labo, d'abord les deux lettres", dlg != null and dlg.current_text() == String(avant[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Deux lettres")
 	for k: int in avant.size():
 		scr._next_scene_line()
-	check.call("atelier: scène, le choix B, deux réponses", dlg.choice_buttons().size() == 2 and dlg.current_text() == String(s.lab_choice()["note"]) and scr.lab_scene != null)
+	check.call("atelier: scène, le choix B, deux réponses", dlg.choice_buttons().size() == 2 and scr.lab_scene != null)
 	dlg.choice_buttons()[0].pressed.emit()
 	var lines: Array = s.lab_scene(1)
 	check.call("atelier: scène, réponse la Coopérative, la scène d'Abel suit", s.voie == "cooperative" and s.voie_choisie and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Le labo de la Coopérative")

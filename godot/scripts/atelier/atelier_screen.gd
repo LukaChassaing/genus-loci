@@ -2168,54 +2168,19 @@ func _play_lab_scene(i: int) -> void:
 	Sfx.cue(self, "labo")
 	if lab_scene != null:
 		lab_scene.queue_free()
-	lab_scene = Control.new()
-	lab_scene.name = "Atelier_Scene_Labo"
-	lab_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lab_scene.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(lab_scene)
-	var veil: ColorRect = ColorRect.new()
-	veil.color = Color(0.05, 0.04, 0.02, 0.45)
-	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lab_scene.add_child(veil)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	col.offset_bottom = -110
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 14)
-	lab_scene.add_child(col)
-	var sp: Control = Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(sp)
-	var title: Label = UiStyle.serif_label(_scene_title(), 30, UiStyle.PAPER, 400, true)
-	title.name = "Scene_Titre"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", UiStyle.PAPER)
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	title.add_theme_constant_override("shadow_offset_x", 2)
-	title.add_theme_constant_override("shadow_offset_y", 2)
-	col.add_child(title)
-	var center: CenterContainer = CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(center)
-	var box: DialogueBox = DialogueBox.new()
-	box.name = "Scene_Dialogue"
-	box.set_paper("texture_carnet")
-	box.advanced.connect(_next_scene_line)
-	box.chosen.connect(_on_voie_chosen)
-	center.add_child(box)
-	lab_scene.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			box.click())
+	var panel: StoryPanel = StoryPanel.new()
+	panel.name = "Atelier_Scene_Labo"
+	lab_scene = panel
+	add_child(panel)
+	panel.setup("Le récit", _scene_title(), ART_HUB if choosing else state.lab_art(i), state.cfg.get("personnages", {}))
+	panel.advanced.connect(_next_scene_line)
+	panel.chosen.connect(_on_voie_chosen)
 	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
 	_show_scene_line()
 
 
 func _show_scene_line() -> void:
-	var rep: Dictionary = _scene_lines[_scene_i]
-	var who: Dictionary = state.speaker(String(rep.get("qui", "narration")))
-	(lab_scene.find_child("Scene_Dialogue", true, false) as DialogueBox).show_line(rep, String(who.get("nom", "")), String(who.get("cote", "")), String(who.get("portrait", "")))
+	(lab_scene as StoryPanel).show_upto(_scene_lines, _scene_i)
 
 
 ## Le titre de la scène : le chapitre et le labo, ou les deux lettres tant que le choix B attend.
@@ -2232,16 +2197,14 @@ func _next_scene_line() -> void:
 	if _scene_i < _scene_lines.size():
 		_show_scene_line()
 		return
-	var box: DialogueBox = lab_scene.find_child("Scene_Dialogue", true, false) as DialogueBox
 	if _scene_labo == state.labo and state.choice_pending():
-		# Le choix B : la note (« pour toute la partie »), puis une réponse par voie, sans minuterie.
+		# Le choix B : une réponse par voie, et la note (« pour toute la partie »), sans minuterie.
 		var ch: Dictionary = state.lab_choice()
-		box.show_line({"qui": "narration", "texte": String(ch.get("note", ""))}, "", "", "")
 		var opts: Array = []
 		var list: Array = ch.get("options", [])
 		for k: int in list.size():
 			opts.append({"i": k, "texte": String(list[k]["texte"])})
-		box.show_choices(opts)
+		(lab_scene as StoryPanel).show_choices(opts, String(ch.get("note", "")))
 		return
 	lab_scene.queue_free()
 	lab_scene = null
@@ -2257,7 +2220,8 @@ func _on_voie_chosen(k: int) -> void:
 		return
 	state.save()
 	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
-	(lab_scene.find_child("Scene_Titre", true, false) as Label).text = _scene_title()
+	var panel: StoryPanel = lab_scene as StoryPanel
+	panel.setup("Le récit", _scene_title(), state.lab_art(_scene_labo), state.cfg.get("personnages", {}))
 	_scene_lines = state.lab_scene(_scene_labo)
 	_scene_i = 0
 	if _scene_lines.is_empty():
@@ -3513,9 +3477,79 @@ static func _line_icon(l: String) -> String:
 	return "semaine"
 
 
+## Les scènes du récit (data/atelier/recit.json) avec leurs répliques : celles d'une scène déjà en jeu sont lues dans
+## partie.json (« source »), les autres dans le fichier. Renvoie [{…scène, lignes, choix?}].
+func story_scenes() -> Array:
+	var f: FileAccess = FileAccess.open("res://data/atelier/recit.json", FileAccess.READ)
+	if f == null:
+		return []
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	if not d is Dictionary:
+		return []
+	var out: Array = []
+	for sc: Dictionary in (d as Dictionary).get("scenes", []):
+		var e: Dictionary = sc.duplicate(true)
+		var src: String = String(sc.get("source", ""))
+		if src == "choix_b":
+			var ch: Dictionary = state.lab(1).get("choix", {})
+			e["lignes"] = ch.get("avant", [])
+			var opts: Array = []
+			for o: Dictionary in ch.get("options", []):
+				opts.append({"texte": String(o["texte"]), "effet": "La voie de l'acte II : son labo, son carnet, ses lieux sur la carte."})
+			e["choix"] = {"question": String(ch.get("note", "")), "options": opts, "note": String(ch.get("note", ""))}
+		elif src.begins_with("arrivee:"):
+			var parts: PackedStringArray = src.split(":")
+			for k: int in state.labs().size():
+				if String(state.lab(k).get("id", "")) == parts[1]:
+					var a: Variant = state.lab(k).get("arrivee", [])
+					e["lignes"] = (a as Dictionary).get(parts[2], []) if a is Dictionary else a
+		out.append(e)
+	return out
+
+
+## DENDRO_ATELIER_RECIT_DIR=<dossier> : joue chaque scène du récit dans le présentateur, une image par réplique
+## (<id>_<nn>.png) et une pour le choix (<id>_choix.png), et écrit recit_resolu.json (les scènes et leurs répliques).
+func _shoot_story(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var scenes: Array = story_scenes()
+	var only: String = OS.get_environment("DENDRO_ATELIER_RECIT_SCENE")
+	var jf: FileAccess = FileAccess.open(dir.path_join("recit_resolu.json"), FileAccess.WRITE)
+	jf.store_string(JSON.stringify({"scenes": scenes, "personnages": state.cfg.get("personnages", {})}, "\t"))
+	jf.close()
+	for sc: Dictionary in scenes:
+		if only != "" and String(sc["id"]) != only:
+			continue
+		var panel: StoryPanel = StoryPanel.new()
+		add_child(panel)
+		panel.setup(String(sc.get("acte", "")), String(sc.get("titre", "")), String(sc.get("planche", ART_HUB)), state.cfg.get("personnages", {}))
+		var lines: Array = sc.get("lignes", [])
+		for n: int in lines.size():
+			panel.show_upto(lines, n)
+			for fr: int in 4:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(dir.path_join("%s_%02d.png" % [String(sc["id"]), n]))
+		if sc.has("choix"):
+			var opts: Array = []
+			var ol: Array = (sc["choix"] as Dictionary).get("options", [])
+			for k: int in ol.size():
+				opts.append({"i": k, "texte": String(ol[k]["texte"])})
+			panel.show_choices(opts, String((sc["choix"] as Dictionary).get("note", "")))
+			for fr: int in 4:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(dir.path_join("%s_choix.png" % String(sc["id"])))
+		panel.queue_free()
+		print("[recit] %s : %d répliques" % [String(sc["id"]), lines.size()])
+
+
 func _shot(path: String) -> void:
 	for i: int in 4:
 		await get_tree().process_frame
+	if OS.get_environment("DENDRO_ATELIER_RECIT_DIR") != "":
+		await _shoot_story(OS.get_environment("DENDRO_ATELIER_RECIT_DIR"))
+		get_tree().quit()
+		return
 	if OS.get_environment("DENDRO_ATELIER_BILAN") == "1":
 		state.sow("potager", "solanum_lycopersicum")
 		state.sow("fleurs", "salvia_officinalis")

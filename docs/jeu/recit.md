@@ -222,3 +222,28 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
    - les portraits de Germaine, Abel, Jeanne, Paul, Rose et Narcisse, Simon et Ève.
 
 **[ouvert]** Tout ce document attend la validation du propriétaire : noms, personnages, choix, fins, rythme.
+
+
+## 9. Les scènes écrites et leur présentation (2026-12-12)
+
+**Les scènes** sont dans `godot/data/atelier/recit.json`, dans l'ordre de la partie :
+- 24 scènes, 125 répliques, les 4 choix ;
+- chaque scène a sa planche, son moment, sa condition (voie, choix) et, pour un choix, les options et leur effet de jeu ;
+- les 4 scènes déjà jouées dans la partie (le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
+- les 20 autres sont des **[propositions]** à valider.
+
+**Le présentateur des scènes** (`godot/scripts/atelier/story_panel.gd`), sur le modèle demandé par le propriétaire (planche à gauche, texte à droite, avec notre propre habillage) :
+- la planche du lieu occupe l'écran ;
+- à droite, une colonne de papier où la scène s'écrit au fil des clics : narration en italique, « NOM – « réplique » », les lignes passées estompées ;
+- le portrait de qui parle est posé au bord de la colonne, à la hauteur de sa réplique ;
+- « Continuer » sous la dernière ligne, puis les réponses d'un choix en boutons ;
+- les scènes des labos l'utilisent déjà.
+
+**Capture** : `DENDRO_ATELIER_RECIT_DIR=<dossier>` (et `DENDRO_ATELIER_RECIT_SCENE=<id>` pour une seule scène) joue chaque scène et enregistre une image par réplique. L'artefact « Le récit de Bloomery » les rassemble pour la relecture.
+
+**Personnages ajoutés aux scènes** : Paul Itique, Rose et Narcisse Haute-Tige (un portrait commun), Simon Métrie.
+
+**Pas encore** :
+- les 20 scènes proposées ne se déclenchent pas encore dans la partie ;
+- la planche des jardins de Haute-Culture (Grande Finale) est à peindre ;
+- un portrait séparé pour Rose et pour Narcisse.
