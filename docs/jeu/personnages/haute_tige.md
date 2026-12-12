@@ -20,7 +20,7 @@ Ils finissent les phrases l'un de l'autre. Rose : « Alors, c'est vous, les peti
 
 ## Dans le récit
 
-Prologue : ils passent voir les petits nouveaux. Acte III : amis ou rivaux équipés d'un simulateur [ouvert : le déclencheur, l'ancien choix A, est remplacé]. Finale : tes adversaires directs.
+Prologue : ils passent voir les petits nouveaux. Finale : tes adversaires directs.
 
 ## En jeu
 

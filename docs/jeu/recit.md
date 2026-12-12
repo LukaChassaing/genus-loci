@@ -159,7 +159,6 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 - **Le labo du Jardin des Hespérides**, le plus complet. Modifier d'**un cran**, jusqu'à la borne de l'espèce et **au-delà** : les curiosités de laboratoire (§6.14). Deux modifications par semaine. Les Parentés et les Alliances, quand elles seront codées.
 - **Le thème de l'année** : Ève Aluation le tire au début de l'acte. Il **change à chaque partie** : « le bleu », « le plus petit fruit », « le premier fruit mûr de la vallée », « une fleur qui n'existait pas »…
-- **[ouvert] Amitié ou froid avec Haute-Culture** : ces deux branches (Rose et Narcisse au Jardin des Hespérides, ou Haute-Culture avec son propre simulateur) dépendaient de l'ancien choix A. Elles restent écrites mais n'ont plus de déclencheur.
 - **Le choix D · « Fidèle ou audacieux ».** Jeanne montre la vitrine des curiosités et demande : « Que voulez-vous présenter à la vallée ? »
   - **Fidèle au vivant** : on vise les variétés réelles (l'herbier des variétés, « votre création existe déjà »). Le jury récompense la justesse ; une fin possible : le Conservatoire de la vallée.
   - **Audace** : on présente une variété nouvelle, au plus près de la borne de l'espèce. Le prix d'originalité compte plus, et le risque aussi.
@@ -173,7 +172,6 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 | Fin | Condition | Ce qu'on voit |
 |---|---|---|
 | **Le Grand Prix** | Clairsève devant Haute-Culture au total | la fête sur les toits de Clairsève ; Simon Métrie serre la main de Line et Carl |
-| **Les deux villes** | [ouvert : dépendait de l'ancien choix A] un écart serré (moins de 5 %) | jumelage de Clairsève et Haute-Culture ; la vallée crée un prix commun |
 | **Le Conservatoire de la vallée** | voie B, choix D « fidèle », et 8 variétés réelles dans l'herbier | Clairsève devient la gardienne des semences de la vallée |
 | **Le Prix du public** | perdre au total, gagner le prix du public | une défaite heureuse : « l'an prochain » |
 
@@ -199,12 +197,12 @@ Une **Nouvelle saison+** garde l'herbier et les médailles et recommence le réc
 
 | Choix | Moment | Options | Effet de jeu | Effet de récit |
 |---|---|---|---|---|
-| A · La main tendue de Rose | fin du concours d'été, acte I | accepter / refuser | une lignée forte dans la grainothèque ; Haute-Culture plus forte à l'acte III | amitié et jumelage possible / Haute-Culture achète un simulateur |
+| A · Les serres ouvertes | la semaine après le concours d'été, acte I | ouvrir / garder fermé | 6 crédits par semaine et 3 de réputation, deux places de Line en moins / toutes les places et les boutures de Pépé | des visiteurs à l'Atelier / Pépé reste maître de ses serres |
 | B · Qui nous ouvre sa porte ? | fin de l'acte I | Coopérative / Conservatoire | le laboratoire 2, ses objectifs, la première Alliance ou Parenté | voie utile / voie de la mémoire ; deux lieux de la carte |
 | C · Le budget de Paul | hiver de l'acte II | nouvelle serre / verger communal | places en plus pour Line ou pour Carl | qui la ville met en avant |
 | D · Fidèle ou audacieux | acte III, au Jardin des Hespérides | fidèle / audace | pondération du jury (justesse ou originalité) | fin du Conservatoire possible |
 
-Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcours suivi dans le journal.
+Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcours suivi dans le journal.
 
 ## 8. Ce que le jeu a déjà, ce qu'il faut construire
 
@@ -238,7 +236,7 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 ## 9. Les scènes écrites et leur présentation (2026-12-12)
 
 **Les scènes** sont dans `godot/data/atelier/recit.json`, dans l'ordre de la partie :
-- 25 scènes, 131 répliques, les 4 choix ;
+- 22 scènes, les 4 choix ;
 - chaque scène a sa planche, son moment, sa condition (voie, choix) et, pour un choix, les options et leur effet de jeu ;
 - les 4 scènes déjà jouées dans la partie (le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
 - les 20 autres sont des **[propositions]** à valider.

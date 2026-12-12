@@ -131,21 +131,6 @@
 				{"qui": "eve", "texte": "C'est le principe. Le jury notera aussi ce qui sort de l'ordinaire. Vous avez un an."},
 				{"qui": "narration", "texte": "Le thème change à chaque partie. Il compte pour un prix à part, en plus des catégories."}
 			]},
-		{"id": "acte3_amitie", "acte": "Acte III", "titre": "Rose et Narcisse au Jardin", "planche": "atelier/labo_hesperides", "statut": "proposition", "voie": "[à rattacher : l'ancien choix A avec Rose est remplacé]", "quand": "Acte III.",
-			"lignes": [
-				{"qui": "narration", "texte": "Rose et Narcisse sont venus au Jardin des Hespérides, avec un panier de boutures."},
-				{"qui": "rose", "texte": "Vos prévisions nous ont évité deux erreurs cet hiver. On vous doit bien un après-midi."},
-				{"qui": "narcisse", "texte": "Pour le bleu, on pensait à la sauge. Vous en avez une lignée, non ?"},
-				{"qui": "line", "texte": "On en a une. Mais à la Finale, on la présente contre vous."},
-				{"qui": "rose", "texte": "Évidemment. Que la meilleure gagne."}
-			]},
-		{"id": "acte3_froid", "acte": "Acte III", "titre": "Le simulateur de Haute-Culture", "planche": "atelier/labo_hesperides", "statut": "proposition", "voie": "[à rattacher : l'ancien choix A avec Rose est remplacé]", "quand": "Acte III.",
-			"lignes": [
-				{"qui": "narration", "texte": "Une lettre de Haute-Culture, au papier épais, attend sur la paillasse."},
-				{"qui": "jeanne", "texte": "Haute-Culture s'est acheté un simulateur. Leurs prévisions vaudront les vôtres."},
-				{"qui": "carl", "texte": "Alors l'avance, il faudra la prendre ailleurs."},
-				{"qui": "jeanne", "texte": "Ils prévoient bien, mais ils présentent ce qu'ils présentaient déjà. Le jury compte double ce qui sort de l'ordinaire."}
-			]},
 		{"id": "choix_d", "acte": "Acte III", "titre": "Fidèle ou audacieux", "planche": "atelier/labo_hesperides", "statut": "proposition", "quand": "Acte III, devant la vitrine des curiosités du Jardin.",
 			"lignes": [
 				{"qui": "narration", "texte": "Jeanne Étique ouvre la vitrine des curiosités : des plantes poussées au-delà de leur espèce, qui n'ont pas de graines."},
@@ -171,13 +156,6 @@
 				{"qui": "simon", "texte": "Vingt ans. Il fallait bien que ça arrive. Félicitations."},
 				{"qui": "line", "texte": "L'an prochain, vous reprenez le titre ?"},
 				{"qui": "simon", "texte": "On essaiera."}
-			]},
-		{"id": "fin_deux_villes", "acte": "Fins", "titre": "Les deux villes", "planche": "concours/arene_pres", "statut": "proposition", "voie": "[à rattacher : l'ancien choix A avec Rose est remplacé] écart de moins de 5 % au total", "quand": "Fin du récit.",
-			"lignes": [
-				{"qui": "eve", "texte": "Moins de cinq points d'écart entre les deux villes. Le jury n'a jamais vu ça."},
-				{"qui": "rose", "texte": "Et si l'an prochain, on présentait une lignée ensemble ?"},
-				{"qui": "paul", "texte": "Un jumelage ! Clairsève et Haute-Culture. J'ai justement un papier à faire signer."},
-				{"qui": "narration", "texte": "La vallée crée un prix commun aux deux villes. Les saisons libres commencent."}
 			]},
 		{"id": "fin_conservatoire", "acte": "Fins", "titre": "Le Conservatoire de la vallée", "planche": "atelier/grainotheque", "statut": "proposition", "voie": "voie du Conservatoire, choix D « fidèle », 8 variétés réelles dans l'herbier", "quand": "Fin du récit.",
 			"lignes": [
