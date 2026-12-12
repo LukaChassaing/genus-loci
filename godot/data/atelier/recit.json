@@ -16,7 +16,7 @@
 				{"qui": "narration", "texte": "Carl déplie la carte de la ville sur l'établi et pose un doigt sur l'Atelier."},
 				{"qui": "carl", "texte": "Ici, le simulateur et le labo. En bas, sur la pente, mon verger et la forêt."},
 				{"qui": "line", "texte": "Et sur les toits, mes jardins : le potager, la serre, les fleurs. La Grainothèque est juste à côté, on y prend nos graines."},
-				{"qui": "carl", "texte": "Les autres lieux s'ouvriront plus tard : la Mairie, le Parc des Vieux Arbres, l'Arène."},
+				{"qui": "carl", "texte": "Les autres lieux s'ouvriront plus tard : l'Hôtel de ville, le Parc des Vieux Arbres, l'Arène."},
 				{"qui": "narration", "texte": "Clique un lieu de la carte pour y aller. « L'atelier », en bas à gauche, te ramène ici."}
 			]},
 		{"id": "prologue_haute_tige", "acte": "Prologue", "titre": "Les petits nouveaux", "planche": "atelier/serres", "statut": "proposition", "quand": "Fin du prologue, quatrième semaine.",
@@ -77,7 +77,7 @@
 				{"qui": "carl", "texte": "Non, mais on peut s'y préparer : une lignée plus tardive, ou une qui supporte mieux le gel. Au labo, ça se modifie."},
 				{"qui": "narration", "texte": "La résistance au froid et la précocité sont dans l'arbre des gènes. L'Édition de printemps se tient à Montcimes, en montagne."}
 			]},
-		{"id": "choix_c", "acte": "Acte II", "titre": "Le budget de Paul", "planche": "atelier/demandes", "statut": "proposition", "quand": "Milieu de l'hiver de l'an 1, à la Mairie.",
+		{"id": "choix_c", "acte": "Acte II", "titre": "Le budget de Paul", "planche": "atelier/demandes", "statut": "proposition", "quand": "Milieu de l'hiver de l'an 1, à l'Hôtel de ville.",
 			"lignes": [
 				{"qui": "narration", "texte": "Paul Itique a étalé deux devis sur son bureau, au milieu des demandes des habitants."},
 				{"qui": "paul", "texte": "La ville peut payer une chose cette année, pas deux. Une nouvelle serre, chauffée, pour Line. Ou un verger communal sur le coteau, pour Carl."},

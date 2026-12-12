@@ -68,7 +68,7 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **Les Jardins de Line** (toits-terrasses) | prologue | potager, serre, jardin de fleurs |
 | **Le Domaine de Carl** (sur la pente) | prologue | verger, forêt |
 | **La Grainothèque** | prologue | graines, plants, variétés |
-| **La Mairie** | acte I | les demandes des habitants, le budget (choix de l'acte II) |
+| **L'Hôtel de ville** | acte I | les demandes des habitants, le budget (choix de l'acte II) |
 | **Le Marché** | acte I | la vente de la semaine : ce qui mûrit se vend (crédits) ; elle se lit au bilan de la semaine, ce n'est pas un lieu de la carte |
 | **Le Parc des Vieux Arbres** | acte I | les trouvailles : des traits rares sur de très vieux arbres ; leurs graines anciennes (codé, seed_master.md §6.15) |
 | **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
@@ -113,7 +113,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 - **Le labo de l'Atelier**. On lit une plante, on croise deux plantes de la même espèce, on sème la variété, on recroise.
 - **Carnet d'objectifs** : étudier deux plantes ; réussir un croisement ; faire fleurir une variété obtenue ; accomplir deux demandes ; s'inscrire au concours d'été.
-- **Les lieux qui s'ouvrent** : la Mairie, le Marché, le Parc des Vieux Arbres, l'Arène des Prés.
+- **Les lieux qui s'ouvrent** : l'Hôtel de ville, le Marché, le Parc des Vieux Arbres, l'Arène des Prés.
 - **Les concours** :
   - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Haute-Culture ;
   - l'**Édition d'été aux Prés de la Fête** (sauges, tomates, floraison du verger : la tranche jouable actuelle). Elle est réglée pour qu'on la perde au total la première fois, avec une médaille possible : prix du public ou jeune arbre.
@@ -210,14 +210,14 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 **À construire, dans l'ordre proposé** :
 1. Les **laboratoires 1, 2 et 3** : les gestes, le pas, la borne et la cadence en données ; une modification à pas et à borne donnés dans le moteur (§6.15).
 2. Le **carnet d'objectifs** et les **chapitres** : objectifs lus dans le moteur ; scènes de passage, avec le lecteur de dialogues.
-3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Mairie, Marché, Parc des Vieux Arbres, Arène des Prés.
+3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Hôtel de ville, Marché, Parc des Vieux Arbres, Arène des Prés.
 4. **Les concours branchés sur les plantes de l'atelier**, en quatre phases, et le calendrier des éditions par terrain.
 5. **Les choix** A à D, avec leurs effets (données), et le journal du parcours.
 6. **Les fins** et **les saisons libres** (thèmes de l'année, Haute-Culture qui apprend, défis).
 7. **Les planches à peindre** (style au couteau, sans texte, Line et Carl sans dérive) :
    - la carte de Clairsève et la carte de la vallée ;
    - le labo de la Coopérative, le Conservatoire, le Jardin des Hespérides ;
-   - la Mairie, le Marché, le Parc des Vieux Arbres ;
+   - l'Hôtel de ville, le Marché, le Parc des Vieux Arbres ;
    - les trois terrains de concours ;
    - les portraits de Germaine, Abel, Jeanne, Paul, Rose et Narcisse, Simon et Ève.
 

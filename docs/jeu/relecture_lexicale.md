@@ -116,7 +116,7 @@ Seuls Clairsève et Concordia sont hors de cette liste (Concordia a sa propre se
 | Le Parc des Vieux Arbres | **Les Vieilles Branches** | « salut, vieille branche » |
 | La Gare des navettes | **La Gare des Boutures** | on y part comme une bouture qu'on envoie ailleurs |
 | Le Marché | **Le Marché des Quatre-Saisons** | la marchande des quatre-saisons |
-| La Mairie | **L'Hôtel de Ville-Fleurie** | le label « Villes et villages fleuris » |
+| L'Hôtel de ville | **L'Hôtel de Ville-Fleurie** | le label « Villes et villages fleuris » |
 | Le Jardin des Hespérides (grand labo) | à garder (les pommes d'or du mythe, déjà un clin d'œil) ; sinon **Le Jardin d'Éden-Labo** ou **Les Serres d'Hybride** | Éden, et l'hybride des croisements |
 | La vallée d'Ambrelune | **La vallée de Pollen-Lune** ou **Val-de-Sève** | le pollen ; la sève (à côté de Clairsève, pour un air de famille) |
 | La Coopérative et ses ruchers | **La Coop'Ruche** | coopérative et ruche |

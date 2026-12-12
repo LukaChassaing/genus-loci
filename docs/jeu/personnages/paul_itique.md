@@ -20,11 +20,11 @@ Il promet beaucoup et compte sur ses doigts. « Clairsève au Grand Concours ! J
 
 ## Dans le récit
 
-Prologue : il annonce l'inscription. Acte I : la Mairie ouvre, avec les demandes des habitants. Acte II : le choix C, « Le budget de Paul » (nouvelle serre ou verger communal).
+Prologue : il annonce l'inscription. Acte I : l'Hôtel de ville ouvre, avec les demandes des habitants. Acte II : le choix C, « Le budget de Paul » (nouvelle serre ou verger communal).
 
 ## En jeu
 
-La Mairie : demandes des habitants, budget.
+L'Hôtel de ville : demandes des habitants, budget.
 
 ## Portrait
 

@@ -363,7 +363,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("carte: le Belvédère dit ce qu'on y fera", scr.modal.visible and scr.find_child("Carte_Revenir", true, false) != null)
 	scr._close()
 	scr._on_poi("lieu_mairie")
-	check.call("carte: la Mairie mène aux demandes", scr.place == "demandes" and not scr.bg_under.visible)
+	check.call("carte: l'Hôtel de ville mène aux demandes", scr.place == "demandes" and not scr.bg_under.visible)
 	scr.go("carte")
 	scr._on_poi("lieu_hesperides")
 	check.call("carte: le Jardin des Hespérides mène au labo", scr.place == "laboratoire")
@@ -566,7 +566,7 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("demandes")
 	await tree_ref.process_frame
 	check.call("atelier: le tableau des demandes", scr.place == "demandes" and (scr.find_child("Demandes_Tableau", true, false) as Node).get_child_count() == s.requests().size())
-	check.call("atelier: la Mairie n'affiche pas les demandes des marchands", s.requests().size() == 3 and s.requests().all(func(q: Dictionary) -> bool: return not q.has("livrer")))
+	check.call("atelier: l'Hôtel de ville n'affiche pas les demandes des marchands", s.requests().size() == 3 and s.requests().all(func(q: Dictionary) -> bool: return not q.has("livrer")))
 	# La vente de la semaine, dans le bilan : une ligne par espèce, le calcul plié ; en haut, les crédits montent.
 	var tn: String = s.plant_name(tom)
 	var sale: Dictionary = {"j": s.day, "semaine": s.week() - 1, "credits": 29, "gardees": [{"id": tom, "nom": tn}], "especes": [
