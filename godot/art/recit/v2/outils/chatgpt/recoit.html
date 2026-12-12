@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>recoit</title><body style="background:#111;color:#ccc">recoit…
+<script>
+// Reçoit dans le fragment « nom|base64 » et l'envoie à la passerelle (POST /nom), même origine.
+(async()=>{const h=decodeURIComponent(location.hash.slice(1)); const i=h.indexOf('|'); const name=h.slice(0,i), b=atob(h.slice(i+1));
+const u=new Uint8Array(b.length); for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
+const r=await fetch('/'+name,{method:'POST',body:u}); document.body.textContent='ok '+name+' '+u.length+' '+r.status; history.replaceState(null,'',location.pathname);})();
+</script>

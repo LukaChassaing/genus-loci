@@ -1,4 +1,14 @@
-# Échanger des images avec ChatGPT (navigateur intégré)
+# Échanger des images avec ChatGPT
+
+## Méthode actuelle (2026-12-12) : Claude in Chrome
+
+Depuis décembre 2026, un message de ChatGPT avec une image injectée en JavaScript (`File` construit puis `DataTransfer`, ou collage simulé) échoue toujours : « Aucune réponse de ChatGPT » ou « Connexion interrompue ». Le texte seul passe. La page a maintenant quatre champs de fichier (« Prendre une photo », « Joindre des photos ou des vidéos », « Joindre des photos », « Joindre des fichiers ») et convertit l'image en WebP avant l'envoi.
+
+**Envoyer** : dans le Chrome du propriétaire (outils `mcp__claude-in-chrome__*`), ouvrir chatgpt.com, trouver le champ « Joindre des photos » (`find`), puis lui donner les vrais fichiers du disque avec `file_upload` (`paths`, moins de 10 Mo en tout). Attendre les vignettes, insérer le prompt (`execCommand('insertText')`), cliquer « Envoyer ».
+
+**Récupérer** (pleine résolution, sans tuiles) : la passerelle tourne (`python3 -I passerelle.py <reception> <a_servir>`, port 8767) et `recoit.html` est dans `<a_servir>`. Dans la page ChatGPT, dessiner l'image générée (`img[alt^="Image générée"]`) sur un canvas, `toDataURL('image/jpeg', 0.95)`, puis aller à `http://127.0.0.1:8767/recoit.html#<nom.jpg>|<base64>` (encodé) : la page envoie les octets à la passerelle, qui les écrit dans `<reception>`. Un `fetch` direct vers 127.0.0.1 depuis chatgpt.com est bloqué (CSP). Garder le JPEG sous ~1,4 Mo (limite d'adresse de Chrome).
+
+## Ancienne méthode (navigateur intégré, ne marche plus pour l'envoi)
 
 Le navigateur intégré de l'application Claude bloque, sans erreur : le collage du presse-papiers simulé, les requêtes et les images vers `localhost` depuis chatgpt.com (CSP), et les téléchargements (ils ouvrent une fenêtre « Enregistrer » chez le propriétaire). Ces deux méthodes passent sans fenêtre ni intervention.
 
