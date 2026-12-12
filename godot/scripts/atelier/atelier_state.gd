@@ -2506,16 +2506,22 @@ func contest_toggle(key: String, id: int) -> String:
 ## L'entrée de Haute-Culture, poussée jusqu'au jour du jury de l'année `y`, sous la météo de la partie
 ## (même graine, même calendrier que les plantes de l'atelier : reseed_weather_at).
 ## `graine` : une des graines de son entrée (« graines » : elle en cultive plusieurs et présente la meilleure).
-func rival_sim(cat: Dictionary, y: int, graine: int = -1, rivale: Dictionary = {}) -> TreeSim:
+func rival_sim(cat: Dictionary, y: int, graine: int = -1, rivale: Dictionary = {}, equipe: Dictionary = {}) -> TreeSim:
 	var r: Dictionary = rivale if not rivale.is_empty() else cat.get("rivale", {})
 	var sim: TreeSim = TreeSim.new()
 	var idx: int = sim.find_species(String(r.get("espece", "")))
 	if idx < 0:
 		return null
 	sim.set_species(idx)
-	var gr: int = graine if graine >= 0 else int(r.get("graine", 1))
-	# Ses plantes varient comme celles de l'atelier : valeurs génétiques tirées comme pour une graine de la grainothèque.
-	sim.set_breeding(draw_values(String(r["espece"]), "", gr))
+	var gr: int = (graine if graine >= 0 else int(r.get("graine", 1))) + int(equipe.get("decalage", 0))
+	# Ses plantes varient comme celles de l'atelier : valeurs génétiques tirées comme pour une graine de la grainothèque,
+	# plus les atouts de l'équipe (Sablerive : la sécheresse ; Montcimes : le froid…), sur les traits de l'espèce.
+	var z: Dictionary = draw_values(String(r["espece"]), "", gr)
+	var axes: Array = heredity_axes(String(r["espece"])).map(func(a: Dictionary) -> String: return String(a["id"]))
+	for k: String in (equipe.get("atouts", {}) as Dictionary).keys():
+		if k in axes:
+			z[k] = float(z.get(k, 0.0)) + float(equipe["atouts"][k])
+	sim.set_breeding(z)
 	sim.reset(gr)
 	var age: int = int(r.get("age", 0))
 	sim.reseed_weather_at(weather, y - age)
@@ -2523,7 +2529,7 @@ func rival_sim(cat: Dictionary, y: int, graine: int = -1, rivale: Dictionary = {
 		ContestJury._grow_bed(sim, r, int(cat["jour_jury"]))
 	else:
 		# Carte « taille_rivale » (la symétrie) : Haute-Culture réduit la couronne au cœur de l'hiver de l'année du jury.
-		var cut: float = float((cat.get("critere", {}) as Dictionary).get("taille_rivale", 0.0))
+		var cut: float = float((cat.get("critere", {}) as Dictionary).get("taille_rivale", 0.0)) if String(equipe.get("id", "haute_culture")) == "haute_culture" else 0.0
 		var winter: int = int(contest_cfg().get("jour_taille_rivale", 40))
 		if cut > 0.0 and int(cat["jour_jury"]) > winter:
 			sim.advance_days(float(age * DAYS_PER_YEAR + winter))
@@ -2538,6 +2544,11 @@ func rival_sim(cat: Dictionary, y: int, graine: int = -1, rivale: Dictionary = {
 func rival_seeds(cat: Dictionary, rivale: Dictionary = {}) -> Array:
 	var r: Dictionary = rivale if not rivale.is_empty() else cat.get("rivale", {})
 	return r.get("graines", [r.get("graine", 1)])
+
+
+## Les équipes rivales de Clairsève (concours.equipes) ; Haute-Culture seule si la liste manque.
+func teams() -> Array:
+	return contest_cfg().get("equipes", [{"id": "haute_culture", "nom": "Haute-Culture", "decalage": 0, "atouts": {}}])
 
 
 ## Les entrées que Haute-Culture cultive pour une catégorie (« rivales », ou la seule « rivale »).
@@ -2675,17 +2686,21 @@ func _judge_day(g: int) -> void:
 					continue
 				var m: Dictionary = contest_measure(cat, sim)
 				(res["mesures"] as Dictionary)[str(int(id))] = {"raw": float(m["raw"]), "resume": String(m["resume"])}
-			# Haute-Culture cultive elle aussi plusieurs plantes et présente la meilleure.
-			var rm: Dictionary = {"raw": 0.0, "resume": ""}
-			for r: Dictionary in rival_entries(cat):
-				for gr: Variant in rival_seeds(cat, r):
-					var rs: TreeSim = rival_sim(cat, y, int(gr), r)
-					if rs == null:
-						continue
-					var m2: Dictionary = contest_measure(cat, rs)
-					if float(m2["raw"]) > float(rm["raw"]) or String(rm["resume"]) == "":
-						rm = m2
-			res["rival"] = {"raw": float(rm["raw"]), "resume": String(rm["resume"])}
+			# Chaque équipe rivale cultive elle aussi plusieurs plantes et présente la meilleure.
+			var eqs: Array = []
+			for team: Dictionary in teams():
+				var rm: Dictionary = {"raw": 0.0, "resume": ""}
+				for r: Dictionary in rival_entries(cat):
+					for gr: Variant in rival_seeds(cat, r):
+						var rs: TreeSim = rival_sim(cat, y, int(gr), r, team)
+						if rs == null:
+							continue
+						var m2: Dictionary = contest_measure(cat, rs)
+						if float(m2["raw"]) > float(rm["raw"]) or String(rm["resume"]) == "":
+							rm = m2
+				eqs.append({"id": String(team["id"]), "nom": String(team["nom"]), "raw": float(rm["raw"]), "resume": String(rm["resume"])})
+			res["equipes"] = eqs
+			res["rival"] = {"raw": float(eqs[0]["raw"]), "resume": String(eqs[0]["resume"])}
 			jury[key] = res
 			if (res["mesures"] as Dictionary).is_empty():
 				_score(key, -2)
@@ -2702,7 +2717,7 @@ func _take_jury_news() -> Array:
 		var e: Dictionary = _contest_def(key)
 		var t: String = String(e["categorie"].get("titre", key))
 		if int(j["choix"]) == -2:
-			out.append("%s : jury de « %s » (%s). Aucune plante de Clairsève inscrite : Haute-Culture l'emporte." % [date_text(int(j["jour"])), t, String(e["edition"].get("titre", ""))])
+			out.append("%s : jury de « %s » (%s). Aucune plante de Clairsève inscrite." % [date_text(int(j["jour"])), t, String(e["edition"].get("titre", ""))])
 		else:
 			out.append("%s : jury de « %s » (%s). Choisis la plante à présenter." % [date_text(int(j["jour"])), t, String(e["edition"].get("titre", ""))])
 	return out
@@ -2741,16 +2756,32 @@ func present(key: String, id: int) -> String:
 	return ""
 
 
+## Les équipes rivales d'un jury : la liste « equipes », ou Haute-Culture seule (jurys d'avant les équipes).
+static func jury_teams(j: Dictionary) -> Array:
+	if j.has("equipes"):
+		return j["equipes"]
+	return [{"id": "haute_culture", "nom": "Haute-Culture", "raw": float(j.get("rival", {}).get("raw", 0.0)), "resume": String(j.get("rival", {}).get("resume", ""))}]
+
+
 func _score(key: String, id: int) -> void:
 	var j: Dictionary = concours["jury"][key]
 	var ours: float = float((j["mesures"] as Dictionary).get(str(id), {}).get("raw", 0.0)) if id >= 0 else 0.0
-	var notes: Array = ContestJury.scores([ours, float(j["rival"]["raw"])])
+	var eqs: Array = jury_teams(j)
+	var raws: Array = [ours]
+	for t: Dictionary in eqs:
+		raws.append(float(t["raw"]))
+	var notes: Array = ContestJury.scores(raws)
 	j["choix"] = id
 	j["notes"] = notes
 	var e: Dictionary = _contest_def(key)
 	var cat: Dictionary = e["categorie"]
-	var first: bool = id >= 0 and float(notes[0]) >= float(notes[1]) and ours > 0.0
-	j["rang"] = 1 if first else 2
+	# Le rang de Clairsève : une place derrière chaque équipe mieux notée (à égalité, Clairsève passe devant).
+	var rang: int = 1
+	for k: int in range(1, notes.size()):
+		if float(notes[k]) > float(notes[0]) or ours <= 0.0:
+			rang += 1
+	var first: bool = id >= 0 and rang == 1 and ours > 0.0
+	j["rang"] = rang
 	if id < 0:
 		return
 	var rew: Dictionary = (contest_cfg().get("recompenses", {}) as Dictionary).get("premier" if first else "second", {})
@@ -2760,10 +2791,17 @@ func _score(key: String, id: int) -> void:
 	var hero: String = String(cat.get("heros", "Line"))
 	if first:
 		_award("medaille", hero, "%s (%s)" % [String(cat.get("titre", "")), plant_name(id)], key)
-	journal.append("%s : « %s », %s présente %s. Clairsève %d, Haute-Culture %d : %s. +%d crédits, +%d réputation." % [
-		date_text(int(j["jour"])), String(cat.get("titre", "")), hero, plant_name(id), roundi(float(notes[0])), roundi(float(notes[1])),
-		"première place" if first else "deuxième place", int(rew.get("credits", 0)), int(rew.get("reputation", 0))])
+	var scores_t: Array = ["Clairsève %d" % roundi(float(notes[0]))]
+	for k: int in eqs.size():
+		scores_t.append("%s %d" % [String(eqs[k]["nom"]), roundi(float(notes[k + 1]))])
+	journal.append("%s : « %s », %s présente %s. %s : %s. +%d crédits, +%d réputation." % [
+		date_text(int(j["jour"])), String(cat.get("titre", "")), hero, plant_name(id), ", ".join(scores_t),
+		place_text(rang), int(rew.get("credits", 0)), int(rew.get("reputation", 0))])
 	_note_rank(rank0)
+
+
+static func place_text(rang: int) -> String:
+	return ["première place", "deuxième place", "troisième place", "quatrième place", "cinquième place"][clampi(rang - 1, 0, 4)]
 
 
 # ------------------------------------------------ rangs de jardinier --------------------------------------------
@@ -2813,7 +2851,9 @@ func _note_rank(k0: int) -> void:
 
 
 ## Le total d'une édition (année, édition) sur les catégories jugées : [Clairsève, Haute-Culture, jugées, total].
+## Le total d'une édition : [Clairsève, Haute-Culture, catégories jugées, catégories, {équipe: total}].
 func edition_total(y: int, ed: Dictionary) -> Array:
+	var teams_sum: Dictionary = {}
 	var a: float = 0.0
 	var b: float = 0.0
 	var n: int = 0
@@ -2823,4 +2863,8 @@ func edition_total(y: int, ed: Dictionary) -> Array:
 			a += float(j["notes"][0])
 			b += float(j["notes"][1])
 			n += 1
-	return [a, b, n, (ed.get("categories", []) as Array).size()]
+			var eqs: Array = jury_teams(j)
+			for k: int in eqs.size():
+				var nom: String = String(eqs[k]["nom"])
+				teams_sum[nom] = float(teams_sum.get(nom, 0.0)) + float(j["notes"][k + 1])
+	return [a, b, n, (ed.get("categories", []) as Array).size(), teams_sum]

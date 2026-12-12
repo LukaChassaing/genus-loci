@@ -3624,14 +3624,23 @@ func _scene_arena() -> void:
 		grid.add_child(note)
 
 
+## Le verdict d'Ève : la place de Clairsève, puis le classement des quatre villes, de la meilleure note à la moins bonne.
 static func _jury_line(j: Dictionary) -> String:
 	if not j.has("notes"):
 		return ""
-	var a: int = roundi(float(j["notes"][0]))
-	var b: int = roundi(float(j["notes"][1]))
+	var eqs: Array = AtelierState.jury_teams(j)
+	var rows: Array = []
+	if int(j.get("choix", -1)) != -2:
+		rows.append(["Clairsève", float(j["notes"][0])])
+	for k: int in eqs.size():
+		rows.append([String(eqs[k]["nom"]), float(j["notes"][k + 1])])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) > float(b[1]) or (float(a[1]) == float(b[1]) and String(a[0]) == "Clairsève"))
+	var ranking: String = ", ".join(rows.map(func(r: Array) -> String: return "%s %d" % [String(r[0]), roundi(float(r[1]))]))
 	if int(j.get("choix", -1)) == -2:
-		return "Pas d'entrée de Clairsève. Haute-Culture %d." % b
-	return "%s : Clairsève %d, Haute-Culture %d." % ["Médaille d'or" if int(j.get("rang", 2)) == 1 else "Deuxième place", a, b]
+		return "Pas d'entrée de Clairsève. Classement : %s." % ranking
+	var rang: int = int(j.get("rang", 2))
+	var head: String = "Médaille d'or" if rang == 1 else AtelierState.place_text(rang).substr(0, 1).to_upper() + AtelierState.place_text(rang).substr(1)
+	return "%s pour Clairsève. Classement : %s." % [head, ranking]
 
 
 ## La fenêtre d'inscription : les plantes admises, à cocher (au plus « par_categorie »).
@@ -3709,7 +3718,7 @@ func _show_jury(key: String) -> void:
 	if String(d["edition"].get("hote", "")) != "" and String(d["edition"].get("accueil_jury", "")) != "":
 		# La ville qui reçoit l'édition accueille les concurrents, puis Ève Aluation ouvre le jury.
 		jury_panel.say(String(d["edition"]["hote"]), String(d["edition"]["accueil_jury"]))
-	jury_panel.say("eve", "Catégorie : %s.%s Nous avons relevé l'état de chaque plante inscrite. Laquelle présentez-vous face à Haute-Culture ?" % [String(cat.get("titre", "")).to_lower(), th])
+	jury_panel.say("eve", "Catégorie : %s.%s Nous avons relevé l'état de chaque plante inscrite. Laquelle présentez-vous face à Haute-Culture, Sablerive et Montcimes ?" % [String(cat.get("titre", "")).to_lower(), th])
 	var opts: Array = []
 	for pid: String in (j.get("mesures", {}) as Dictionary).keys():
 		var m: Dictionary = j["mesures"][pid]
@@ -3723,7 +3732,8 @@ func _show_jury(key: String) -> void:
 func _show_jury_result(key: String) -> void:
 	var j: Dictionary = state.jury_result(key)
 	Sfx.cue(self, "medaille" if int(j.get("rang", 2)) == 1 else "deuxieme")
-	jury_panel.say("narration", "Haute-Culture présentait : %s." % String(j["rival"].get("resume", "")))
+	for t: Dictionary in AtelierState.jury_teams(j):
+		jury_panel.say("narration", "%s présentait : %s." % [String(t["nom"]), String(t.get("resume", ""))])
 	jury_panel.say("eve", _jury_line(j))
 	jury_panel.ask([{"texte": "Continuer.", "name": "Jury_Continuer", "cb": func() -> void:
 		jury_panel.queue_free()

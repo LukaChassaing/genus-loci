@@ -470,6 +470,12 @@
 	"concours": {
 		"par_categorie": 3,
 		"recompenses": {"premier": {"credits": 20, "reputation": 100}, "second": {"credits": 5, "reputation": 30}},
+		"_note_equipes": "Les équipes rivales de Clairsève (docs/jeu/recit.md §3.3) : chacune cultive les entrées « rivales » de la catégorie, avec ses propres graines (graine + « decalage ») et ses atouts génétiques (« atouts » : trait -> écarts-types additifs ajoutés aux valeurs tirées), et présente sa meilleure plante. Le climat de l'édition, simulé par le moteur, décide. Seule Haute-Culture taille sa couronne en hiver (carte « taille_rivale »). Atouts et décalages : réglages de jeu.",
+		"equipes": [
+			{"id": "haute_culture", "nom": "Haute-Culture", "decalage": 0, "atouts": {}},
+			{"id": "sablerive", "nom": "Sablerive", "decalage": 500, "atouts": {"secheresse": 1.0, "vigueur": -0.3}},
+			{"id": "montcimes", "nom": "Montcimes", "decalage": 900, "atouts": {"froid": 1.0, "precocite": -0.5}}
+		],
 		"_note_cartes": "Les concours à cartes : à chaque édition, Ève Aluation tire une carte Famille (quelles plantes concourent) et une carte Critère (ce que le jury mesure), tirées d'après la météo de la partie, l'année et l'édition (le même tirage à chaque chargement). Une famille retire les critères qu'elle ne peut pas remplir (« exclut ») ; le lieu retire les cartes impossibles à sa date (« exclut ») et les paires impossibles (« paires_exclues ») d'après les floraisons et maturités mesurées dans le moteur (docs/jeu/seed_master.md). Mesures : ContestJury.judge. Dates, exclusions et entrées de Haute-Culture : réglages de jeu.",
 		"jour_taille_rivale": 40,
 		"cartes": {

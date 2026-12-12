@@ -1165,6 +1165,9 @@ static func _contests(check: Callable) -> void:
 	twin_sim.advance_days(float(jury_day - t.day))
 	var rs: TreeSim = t.rival_sim(cat, t.year_of(jury_day), g0, r0)
 	check.call("concours: Haute-Culture pousse sous la même météo que l'atelier (température du jour)", absf(twin_sim.get_temperature_c() - rs.get_temperature_c()) < 1e-3, "%s °C / %s °C" % [twin_sim.get_temperature_c(), rs.get_temperature_c()])
+	var tm: Array = t.teams()
+	var rs_s: TreeSim = t.rival_sim(cat, t.year_of(jury_day), g0, r0, tm[1])
+	check.call("concours: les plantes de Sablerive sont d'autres graines que celles de Haute-Culture, plus résistantes à la sécheresse", rs_s != null and String(tm[1]["id"]) == "sablerive" and t.draw_values(String(r0["espece"]), "", g0 + 500) != t.draw_values(String(r0["espece"]), "", g0))
 	t.plants.erase(twin)
 	t.sims.erase(int(twin["id"]))
 	# Le jury passe au jour exact, pendant la semaine qui le contient.
@@ -1182,15 +1185,20 @@ static func _contests(check: Callable) -> void:
 			best = pid
 	check.call("concours: une plante non inscrite ne se présente pas", t.present(vk, 99999) != "")
 	var rep_before: int = t.reputation
-	check.call("concours: présenter la meilleure plante", t.present(vk, int(best)) == "" and (t.jury_result(vk)["notes"] as Array).size() == 2 and not vk in t.juries_waiting())
+	check.call("concours: présenter la meilleure plante", t.present(vk, int(best)) == "" and (t.jury_result(vk)["notes"] as Array).size() == 4 and not vk in t.juries_waiting())
 	check.call("concours: on ne présente qu'une fois", t.present(vk, int(best)) != "")
 	# (Une ligne « nouveau rang » peut suivre celle du jury.)
-	check.call("concours: le journal dit la note et la place", t.journal.slice(-2).any(func(l: String) -> bool: return l.contains("Haute-Culture") and l.contains("place")))
+	check.call("concours: le journal dit les notes des quatre villes et la place", t.journal.slice(-2).any(func(l: String) -> bool: return l.contains("Haute-Culture") and l.contains("Sablerive") and l.contains("Montcimes") and l.contains("place")))
+	var eqs: Array = AtelierState.jury_teams(t.jury_result(vk))
+	check.call("concours: trois équipes rivales, chacune sa plante mesurée", eqs.size() == 3 and eqs.all(func(e: Dictionary) -> bool: return String(e["resume"]) != "") and String(eqs[0]["nom"]) == "Haute-Culture")
+	var rg: int = int(t.jury_result(vk)["rang"])
+	var nts: Array = t.jury_result(vk)["notes"]
+	check.call("concours: le rang de Clairsève suit les notes des quatre villes", rg == 1 + range(1, nts.size()).filter(func(k: int) -> bool: return float(nts[k]) > float(nts[0])).size(), "%d %s" % [rg, str(nts)])
 	var rang: int = int(t.jury_result(vk)["rang"])
 	check.call("concours: +100 de réputation pour une première place, +30 pour une deuxième", t.reputation - rep_before == (100 if rang == 1 else 30), "%d -> %d, rang %d" % [rep_before, t.reputation, rang])
 	check.call("concours: première place, médaille dans l'arbre des gènes ; deuxième, pas de médaille", (rang == 1) == (t.genes["jalons"] as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with("medaille")))
 	var tot: Array = t.edition_total(int(ete["annee"]), ete["edition"])
-	check.call("concours: le total de l'édition", int(tot[2]) == 1 and int(tot[3]) == 1)
+	check.call("concours: le total de l'édition, Clairsève et chaque ville", int(tot[2]) == 1 and int(tot[3]) == 1 and (tot[4] as Dictionary).has("Sablerive") and (tot[4] as Dictionary).has("Montcimes"))
 	var t2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
 	check.call("concours: inscriptions et résultats gardés à la sauvegarde", t2.jury_result(vk).has("notes") and int(t2.jury_result(vk)["choix"]) == int(best))
 	var old: Dictionary = t.to_dict()
