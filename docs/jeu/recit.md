@@ -129,9 +129,10 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 - **Les concours** :
   - la **Fête des semis** de Clairsève, un concours local pour apprendre les quatre phases, sans Haute-Culture ;
   - l'**Édition d'été aux Prés de la Fête** (sauges, tomates, floraison du verger : la tranche jouable actuelle). Elle est réglée pour qu'on la perde au total la première fois, avec une médaille possible : prix du public ou jeune arbre.
-- **Le choix A · « La main tendue de Rose ».** Après le verdict, Rose propose un échange : des graines d'une lignée de Haute-Culture, sélectionnée depuis vingt ans, contre les prévisions du simulateur pour la saison prochaine.
-  - **Accepter** : une lignée forte, très marquée sur un trait (valeur génétique haute), entre dans la grainothèque. Haute-Culture reçoit les prévisions : elle sera **plus forte** à l'acte III, mais **amie**.
-  - **Refuser poliment** : rien n'entre. Haute-Culture, piquée, **achète son propre simulateur** : à l'acte III, ses choix seront meilleurs, mais sans audace.
+- **Le choix A · « Les serres ouvertes ».** La semaine qui suit le verdict, la vallée veut voir où poussent les plantes de Clairsève. Paul propose d'ouvrir les serres de Pépé au public, avec un billet à l'entrée (choix du propriétaire, 2026-12-12 ; l'ancien choix A, l'échange proposé par Rose, est abandonné).
+  - **Ouvrir** : 6 crédits de billets chaque semaine et 3 points de réputation tout de suite, mais le potager et la serre perdent chacun une place pour l'allée des visiteurs. Les visiteurs reviennent dans les scènes suivantes.
+  - **Garder fermé** : toutes les places restent ; Pépé, soulagé, confie ses vieilles boutures (2 plants de rosier gallique, 2 sachets de sauge sclarée, le trait Fleur double).
+  - Réglages (6 crédits, 3 points, une place de chaque côté) : des propositions de jeu, pas des faits.
 - **La fin d'acte · le choix B · « Qui nous ouvre sa porte ? ».** Deux lettres arrivent le même jour.
   - **La Coopérative** (Abel Yeille) prête son labo, au milieu des ruchers. Voie **utile et nourricière** : potager, rendement, pollinisation.
   - **Le Conservatoire** (Germaine Ation) ouvre la vieille réserve de graines. Voie **de la mémoire et de la beauté** : variétés anciennes, vieux arbres, couleurs.
@@ -158,9 +159,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 - **Le labo du Jardin des Hespérides**, le plus complet. Modifier d'**un cran**, jusqu'à la borne de l'espèce et **au-delà** : les curiosités de laboratoire (§6.14). Deux modifications par semaine. Les Parentés et les Alliances, quand elles seront codées.
 - **Le thème de l'année** : Ève Aluation le tire au début de l'acte. Il **change à chaque partie** : « le bleu », « le plus petit fruit », « le premier fruit mûr de la vallée », « une fleur qui n'existait pas »…
-- **Selon le choix A** :
-  - **amitié** : Rose et Narcisse viennent au Jardin des Hespérides. On prépare ensemble un thème commun, et la Finale devient un duel d'inventivité ;
-  - **froid** : Haute-Culture arrive avec son simulateur. Ses prévisions valent les nôtres, mais elle manque d'audace, et l'originalité compte double.
+- **[ouvert] Amitié ou froid avec Haute-Culture** : ces deux branches (Rose et Narcisse au Jardin des Hespérides, ou Haute-Culture avec son propre simulateur) dépendaient de l'ancien choix A. Elles restent écrites mais n'ont plus de déclencheur.
 - **Le choix D · « Fidèle ou audacieux ».** Jeanne montre la vitrine des curiosités et demande : « Que voulez-vous présenter à la vallée ? »
   - **Fidèle au vivant** : on vise les variétés réelles (l'herbier des variétés, « votre création existe déjà »). Le jury récompense la justesse ; une fin possible : le Conservatoire de la vallée.
   - **Audace** : on présente une variété nouvelle, au plus près de la borne de l'espèce. Le prix d'originalité compte plus, et le risque aussi.
@@ -174,7 +173,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 | Fin | Condition | Ce qu'on voit |
 |---|---|---|
 | **Le Grand Prix** | Clairsève devant Haute-Culture au total | la fête sur les toits de Clairsève ; Simon Métrie serre la main de Line et Carl |
-| **Les deux villes** | choix A « accepter », et un écart serré (moins de 5 %) | jumelage de Clairsève et Haute-Culture ; la vallée crée un prix commun |
+| **Les deux villes** | [ouvert : dépendait de l'ancien choix A] un écart serré (moins de 5 %) | jumelage de Clairsève et Haute-Culture ; la vallée crée un prix commun |
 | **Le Conservatoire de la vallée** | voie B, choix D « fidèle », et 8 variétés réelles dans l'herbier | Clairsève devient la gardienne des semences de la vallée |
 | **Le Prix du public** | perdre au total, gagner le prix du public | une défaite heureuse : « l'an prochain » |
 

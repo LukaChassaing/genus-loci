@@ -68,17 +68,18 @@
 				{"qui": "simon", "texte": "Votre merisier a fleuri trois jours trop tôt. Le reste était juste."},
 				{"qui": "carl", "texte": "Trois jours. On regardera la précocité au labo."}
 			]},
-		{"id": "choix_a", "acte": "Acte I", "titre": "La main tendue de Rose", "planche": "concours/arene_pres", "statut": "proposition", "quand": "Juste après le verdict de l'été.",
+		{"id": "choix_a", "acte": "Acte I", "titre": "Les serres ouvertes", "planche": "atelier/atelier_serres", "statut": "proposition", "quand": "La semaine qui suit le verdict de l'été.",
 			"lignes": [
-				{"qui": "narration", "texte": "Rose Haute-Tige attend Line et Carl au pied des gradins, un sachet de graines à la main."},
-				{"qui": "rose", "texte": "Votre simulateur a vu juste pour la sauge. On en a parlé à la maison."},
-				{"qui": "rose", "texte": "Je vous propose un échange. Des graines de notre lignée de poiriers, sélectionnée depuis vingt ans. Contre vos prévisions pour la saison prochaine."},
-				{"qui": "line", "texte": "Nos prévisions, c'est notre avance."},
-				{"qui": "carl", "texte": "Et une lignée de vingt ans, on ne la referait pas en trois."}
+				{"qui": "narration", "texte": "Le lundi qui suit l'Édition d'été, une file de visiteurs attend devant l'Atelier. Paul Itique se fraie un passage jusqu'aux serres."},
+				{"qui": "paul", "texte": "Vous avez vu la file ? Depuis le jury, toute la vallée veut voir où poussent les plantes de Clairsève."},
+				{"qui": "paul", "texte": "J'ai une idée. On ouvre les serres au public : un billet à l'entrée, une allée entre les bacs. La ville partage la recette avec vous."},
+				{"qui": "pepe", "texte": "Une allée, ça prend de la place. Il faudra enlever des bacs. Et il y aura des mains partout sur mes semis."},
+				{"qui": "line", "texte": "Un bac de moins au potager et un dans la serre, ça fait deux plantes de moins pour le concours."},
+				{"qui": "carl", "texte": "Mais les graines se paient en crédits. Et à la grainothèque, rien n'est gratuit."}
 			],
-			"choix": {"question": "Que répondez-vous à Rose ?", "options": [
-				{"texte": "Accepter l'échange.", "gain": "Vous recevez 3 plants de poirier de la lignée de Haute-Culture (très marquée sur les fruits), et le trait Hauteur.", "effet": "Une lignée de poirier très marquée sur un trait entre dans la grainothèque. Haute-Culture reçoit vos prévisions : plus forte à l'acte III, mais amie (fin « Les deux villes » possible)."},
-				{"texte": "Refuser poliment.", "gain": "Pépé Nière vous confie ses vieilles boutures : 2 plants de rosier gallique, 2 sachets de sauge sclarée, et le trait Fleur double.", "effet": "Rien n'entre. Haute-Culture, piquée, s'achète un simulateur : à l'acte III ses choix sont meilleurs, mais sans audace (l'originalité compte double)."}
+			"choix": {"question": "Ouvrez-vous les serres au public ?", "options": [
+				{"texte": "Ouvrir les serres.", "gain": "Chaque semaine, 6 crédits de billets, et 3 points de réputation tout de suite. Le potager et la serre perdent chacun une place.", "effet": "Un revenu régulier pour la grainothèque et le plant surprise, contre deux places de culture de Line jusqu'à la fin de la partie. Les visiteurs reviennent dans les scènes suivantes."},
+				{"texte": "Garder les serres fermées.", "gain": "Toutes les places restent. Pépé, soulagé, vous confie ses vieilles boutures : 2 plants de rosier gallique, 2 sachets de sauge sclarée, et le trait Fleur double.", "effet": "Aucun revenu en plus ; les places et les boutures de Pépé servent les concours de fleurs."}
 			]}},
 		{"id": "choix_b", "acte": "Acte I", "titre": "Deux lettres", "planche": "atelier/atelier_serres", "statut": "jeu", "source": "choix_b", "quand": "Fin de l'acte I, quand les objectifs du carnet sont faits."},
 		{"id": "arrivee_cooperative", "acte": "Acte II", "titre": "Le labo de la Coopérative", "planche": "atelier/labo_cooperative", "statut": "jeu", "source": "arrivee:station:cooperative", "voie": "Coopérative", "quand": "Ouverture de l'acte II, voie de la Coopérative."},
@@ -130,7 +131,7 @@
 				{"qui": "eve", "texte": "C'est le principe. Le jury notera aussi ce qui sort de l'ordinaire. Vous avez un an."},
 				{"qui": "narration", "texte": "Le thème change à chaque partie. Il compte pour un prix à part, en plus des catégories."}
 			]},
-		{"id": "acte3_amitie", "acte": "Acte III", "titre": "Rose et Narcisse au Jardin", "planche": "atelier/labo_hesperides", "statut": "proposition", "voie": "si Rose a eu ses prévisions (choix A : accepter)", "quand": "Acte III, si l'échange avec Rose a été accepté.",
+		{"id": "acte3_amitie", "acte": "Acte III", "titre": "Rose et Narcisse au Jardin", "planche": "atelier/labo_hesperides", "statut": "proposition", "voie": "[à rattacher : l'ancien choix A avec Rose est remplacé]", "quand": "Acte III.",
 			"lignes": [
 				{"qui": "narration", "texte": "Rose et Narcisse sont venus au Jardin des Hespérides, avec un panier de boutures."},
 				{"qui": "rose", "texte": "Vos prévisions nous ont évité deux erreurs cet hiver. On vous doit bien un après-midi."},
@@ -138,7 +139,7 @@
 				{"qui": "line", "texte": "On en a une. Mais à la Finale, on la présente contre vous."},
 				{"qui": "rose", "texte": "Évidemment. Que la meilleure gagne."}
 			]},
-		{"id": "acte3_froid", "acte": "Acte III", "titre": "Le simulateur de Haute-Culture", "planche": "atelier/labo_hesperides", "statut": "proposition", "voie": "si Rose a essuyé un refus (choix A : refuser)", "quand": "Acte III, si l'échange avec Rose a été refusé.",
+		{"id": "acte3_froid", "acte": "Acte III", "titre": "Le simulateur de Haute-Culture", "planche": "atelier/labo_hesperides", "statut": "proposition", "voie": "[à rattacher : l'ancien choix A avec Rose est remplacé]", "quand": "Acte III.",
 			"lignes": [
 				{"qui": "narration", "texte": "Une lettre de Haute-Culture, au papier épais, attend sur la paillasse."},
 				{"qui": "jeanne", "texte": "Haute-Culture s'est acheté un simulateur. Leurs prévisions vaudront les vôtres."},
@@ -171,7 +172,7 @@
 				{"qui": "line", "texte": "L'an prochain, vous reprenez le titre ?"},
 				{"qui": "simon", "texte": "On essaiera."}
 			]},
-		{"id": "fin_deux_villes", "acte": "Fins", "titre": "Les deux villes", "planche": "concours/arene_pres", "statut": "proposition", "voie": "choix A « accepter », écart de moins de 5 % au total", "quand": "Fin du récit.",
+		{"id": "fin_deux_villes", "acte": "Fins", "titre": "Les deux villes", "planche": "concours/arene_pres", "statut": "proposition", "voie": "[à rattacher : l'ancien choix A avec Rose est remplacé] écart de moins de 5 % au total", "quand": "Fin du récit.",
 			"lignes": [
 				{"qui": "eve", "texte": "Moins de cinq points d'écart entre les deux villes. Le jury n'a jamais vu ça."},
 				{"qui": "rose", "texte": "Et si l'an prochain, on présentait une lignée ensemble ?"},
