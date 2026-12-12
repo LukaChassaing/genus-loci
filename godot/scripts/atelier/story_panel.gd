@@ -274,7 +274,8 @@ func show_choices(list: Array, note: String = "") -> void:
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		choices_box.add_child(nl)
 	for c: Dictionary in list:
-		var b: Button = _paper_button("›  " + String(c["texte"]))
+		var detail: String = String(c.get("detail", ""))
+		var b: Button = _paper_button("›  " + String(c["texte"]) + ("\n     " + detail if detail != "" else ""))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.name = "Scene_Reponse_%d" % int(c["i"])

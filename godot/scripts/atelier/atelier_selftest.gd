@@ -21,6 +21,7 @@ static func run(host: Node, check: Callable) -> void:
 	_parc(check)
 	_market(check)
 	_shop(check)
+	_auberge(check)
 	_contests(check)
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
@@ -293,7 +294,7 @@ static func run(host: Node, check: Callable) -> void:
 	scr.lab_pick = ca
 	s.labo = 0
 	scr.restart_talk()
-	check.call("atelier: labo de l'Atelier, Carl demande quoi faire, pas de « Modifier », son nom et la progression", s.lab_host() == "carl" and scr.lab_talk.find_child("Labo_Onglet_modifier", true, false) == null and scr.lab_talk.find_child("Labo_Onglet_croiser", true, false) != null and (scr.find_child("Labo_Nom", true, false) as Label).text == s.lab_name() and scr.lab_talk.acte_l.text.begins_with("LABO SUIVANT"))
+	check.call("atelier: labo de l'Atelier, Pépé Nière demande quoi faire, pas de « Modifier », son nom et la progression", s.lab_host() == "pepe" and scr.lab_talk.find_child("Labo_Onglet_modifier", true, false) == null and scr.lab_talk.find_child("Labo_Onglet_croiser", true, false) != null and (scr.find_child("Labo_Nom", true, false) as Label).text == s.lab_name() and scr.lab_talk.acte_l.text.begins_with("LABO SUIVANT"))
 	# Le carnet d'objectifs : le cartouche du haut (chapitre, objectifs cochés), déplié au clic, une ligne par objectif.
 	scr._refresh()
 	var n_goals: int = s.lab_goals().size()
@@ -315,7 +316,10 @@ static func run(host: Node, check: Callable) -> void:
 	for k: int in avant.size():
 		scr._next_scene_line()
 	check.call("atelier: scène, le choix B, deux réponses", dlg.choice_buttons().size() == 2 and scr.lab_scene != null)
+	check.call("choix: chaque réponse dit ce qu'elle rapporte (graines, plants, traits)", (dlg.choice_buttons()[0] as Button).text.contains("Vous recevez") and (dlg.choice_buttons()[1] as Button).text.contains("traits"))
+	var tom0: int = int(s.stock.get("solanum_lycopersicum", 0))
 	dlg.choice_buttons()[0].pressed.emit()
+	check.call("choix: la Coopérative donne ses sachets et plants, et ouvre ses traits d'office", int(s.stock.get("solanum_lycopersicum", 0)) == tom0 + 3 and int(s.stock.get("fragaria_ananassa", 0)) >= 2 and s.is_open("recolte") and s.is_open("secheresse") and not s.is_open("couleur_fleurs"))
 	var lines: Array = s.lab_scene(1)
 	check.call("atelier: scène, réponse la Coopérative, la scène d'Abel suit", s.voie == "cooperative" and s.voie_choisie and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Le labo de la Coopérative")
 	scr._next_scene_line()
@@ -332,17 +336,17 @@ static func run(host: Node, check: Callable) -> void:
 	s.labo = 0
 	s.voie_choisie = false
 	var ids0: Array = s.map_places().map(func(l: Dictionary) -> String: return String(l["id"]))
-	check.call("carte: au premier labo, l'atelier et les lieux de l'acte I, sans labo 2 ni Hespérides", ids0.size() == 7 and "mairie" in ids0 and not "marche" in ids0 and not "cooperative" in ids0 and not "hesperides" in ids0, str(ids0))
+	check.call("carte: au premier labo, l'atelier et les lieux de l'acte I, sans labo 2 ni Hespérides", ids0.size() == 8 and "mairie" in ids0 and "auberge" in ids0 and not "marche" in ids0 and not "cooperative" in ids0 and not "hesperides" in ids0, str(ids0))
 	s.labo = 1
 	s.voie = "conservatoire"
 	s.voie_choisie = true
 	var ids1: Array = s.map_places().map(func(l: Dictionary) -> String: return String(l["id"]))
-	check.call("carte: au deuxième labo, voie du Conservatoire, le Conservatoire s'ouvre, pas la Coopérative", "conservatoire" in ids1 and not "cooperative" in ids1 and ids1.size() == 10 and "arene_sablerive" in ids1 and "arene_montcimes" in ids1)
+	check.call("carte: au deuxième labo, voie du Conservatoire, le Conservatoire s'ouvre, pas la Coopérative", "conservatoire" in ids1 and not "cooperative" in ids1 and ids1.size() == 11 and "arene_sablerive" in ids1 and "arene_montcimes" in ids1)
 	s.labo = 2
-	check.call("carte: au dernier labo, le Jardin des Hespérides et le Belvédère", s.map_places().size() == 12)
+	check.call("carte: au dernier labo, le Jardin des Hespérides et le Belvédère", s.map_places().size() == 13)
 	scr.go("carte")
 	await tree_ref.process_frame
-	check.call("carte: la planche de la carte, un point par lieu ouvert", scr.place == "carte" and scr.pois.pois.size() == 12 and scr.bg_under.visible)
+	check.call("carte: la planche de la carte, un point par lieu ouvert", scr.place == "carte" and scr.pois.pois.size() == 13 and scr.bg_under.visible)
 	scr._on_poi("lieu_arene_pres")
 	check.call("carte: l'Arène des Prés mène à son concours", scr.place == "arene" and scr.arena_ed == "ete" and scr.find_child("Arene_Tableau", true, false) != null and scr.find_child("Arene_ete", true, false) != null)
 	await tree_ref.process_frame
@@ -362,6 +366,15 @@ static func run(host: Node, check: Callable) -> void:
 	scr._on_poi("lieu_belvedere")
 	check.call("carte: le Belvédère dit ce qu'on y fera", scr.modal.visible and scr.find_child("Carte_Revenir", true, false) != null)
 	scr._close()
+	scr._on_poi("lieu_auberge")
+	await tree_ref.process_frame
+	var aub_oui: Button = scr.find_child("Auberge_Oui", true, false) as Button
+	check.call("auberge: la carte mène à l'Auberge, Ali se présente et demande", scr.place == "auberge" and aub_oui != null and String(scr.lab_talk.history.back()["qui"]) == "ali")
+	if aub_oui != null:
+		aub_oui.pressed.emit()
+	await tree_ref.process_frame
+	check.call("auberge: « Avec plaisir », Ali dit ses envies et la piste", s.auberge_vue and s.envies.size() == 2 and scr.lab_talk.history.any(func(r: Dictionary) -> bool: return String(r["texte"]).begins_with("Il me faudrait")) and scr.find_child("Auberge_Partir", true, false) != null)
+	scr.go("carte")
 	scr._on_poi("lieu_mairie")
 	check.call("carte: l'Hôtel de ville mène aux demandes", scr.place == "demandes" and not scr.bg_under.visible)
 	scr.go("carte")
@@ -796,7 +809,7 @@ static func _three_labs(check: Callable) -> void:
 	var res: Dictionary = t.end_week()
 	check.call("labos: tout est fait, la fin de semaine ouvre le deuxième labo et pose le choix B", t.labo == 1 and t.choice_pending() and String(res["labo"]).contains("deux lettres") and (t.lab_choice()["options"] as Array).size() == 2, String(res.get("labo", "")))
 	check.call("labos: choix B, une voie inconnue est refusée", t.choose_voie("ailleurs") != "" and t.choice_pending())
-	check.call("labos: choix B, le Conservatoire", t.choose_voie("conservatoire") == "" and not t.choice_pending() and t.voie == "conservatoire" and t.lab_name() == "Le labo du Conservatoire" and t.lab_art() == "atelier/labo_conservatoire" and String(t.journal[-1]).contains("le labo du Conservatoire ouvre ses portes"))
+	check.call("labos: choix B, le Conservatoire", t.choose_voie("conservatoire") == "" and not t.choice_pending() and t.voie == "conservatoire" and t.lab_name() == "Le labo du Conservatoire" and t.lab_art() == "atelier/labo_conservatoire" and t.journal.slice(-3).any(func(l: String) -> bool: return l.contains("le labo du Conservatoire ouvre ses portes")) and t.is_open("froid") and t.is_open("couleur_fleurs"))
 	check.call("labos: choix B, une seule réponse", t.choose_voie("cooperative") != "" and t.voie == "conservatoire")
 	var t2: AtelierState = AtelierState.from_dict(t.to_dict())
 	check.call("labos: choix B gardé à la sauvegarde", t2.voie == "conservatoire" and t2.voie_choisie)
@@ -1050,6 +1063,42 @@ static func _shop(check: Callable) -> void:
 	a.save()
 	var a2: AtelierState = AtelierState.load_game(SAVE)
 	check.call("boutique: les achats sont gardés au rechargement", a2 != null and int(a2.stock.get(es, 0)) == 1 and a2.credits == 15 and a2.bons == 1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+
+
+## L'Auberge (§6.18) : les envies d'Ali, servies par une plante de l'atelier en fleur, sans récolte.
+static func _auberge(check: Callable) -> void:
+	var a: AtelierState = AtelierState.new_game(4245)
+	a.save_path = SAVE
+	check.call("auberge: les espèces des fleurs jaunes comestibles, la courgette en tête ; pas la tomate (ses fleurs ne se mangent pas)", "cucurbita_pepo" in a.envie_species("fleurs_jaunes") and not "solanum_lycopersicum" in a.envie_species("fleurs_jaunes"), str(a.envie_species("fleurs_jaunes")))
+	check.call("auberge: un arbre fruitier en fleur : le merisier, le pommier, pas la courgette", "prunus_avium" in a.envie_species("verger_en_fleur") and "malus_domestica" in a.envie_species("verger_en_fleur") and not "cucurbita_pepo" in a.envie_species("verger_en_fleur"))
+	check.call("auberge: pas d'envie avant la première visite", a.envies.is_empty() and a._check_envies().is_empty())
+	a.open_auberge()
+	check.call("auberge: Ali se présente, deux envies, chacune avec au moins une espèce possible", a.auberge_vue and a.envies.size() == 2 and a.envies.all(func(x: Dictionary) -> bool: return not a.envie_species(String(x["id"])).is_empty()) and String(a.envies[0]["id"]) != String(a.envies[1]["id"]), str(a.envies))
+	var h: Dictionary = a.envie_hint("fleurs_jaunes")
+	check.call("auberge: la piste, les espèces connues qui conviennent et combien restent à découvrir", "cucurbita_pepo" in h["connues"] and int(h["inconnues"]) + (h["connues"] as Array).size() == a.envie_species("fleurs_jaunes").size(), str(h))
+	# Une courgette semée : quand elle fleurit, Ali prend l'envie au passage, sans récolte.
+	a.envies = [{"id": "fleurs_jaunes", "debut": a.day, "fin": a.day + 400}]
+	a.day = 7 * 8  # fin avril : la courgette se sème
+	a.sow("potager", "cucurbita_pepo")
+	var cr0: int = a.credits
+	var rep0: int = a.reputation
+	var served: Array = []
+	var w: int = 0
+	while w < 20 and served.is_empty():
+		a.used.clear()
+		var r: Dictionary = a.end_week()
+		served = (r["demandes"] as Array).filter(func(t: String) -> bool: return t.begins_with("Ali est passé"))
+		w += 1
+	check.call("auberge: la courgette en fleur sert l'envie de fleurs jaunes : crédits, réputation, une recette", not served.is_empty() and a.credits >= cr0 + 40 and a.reputation >= rep0 + 15 and a.recettes.size() == 1 and String(a.recettes[0]["nom"]) == "Beignets de fleurs de courgette", "%d semaines, %s" % [w, str(served)])
+	check.call("auberge: l'envie servie est remplacée par une autre", a.envies.size() == 2 and a.envies.all(func(x: Dictionary) -> bool: return String(x["id"]) != "fleurs_jaunes" or int(x["debut"]) > 0))
+	# Une envie dont la fenêtre est passée s'en va.
+	a.envies = [{"id": "fleurs_roses", "debut": 0, "fin": 1}]
+	var lines: Array = a._check_envies()
+	check.call("auberge: une envie passée s'en va, Ali en a une autre", lines.size() == 1 and String(lines[0]).contains("pas eu") and a.envies.size() == 2 and not a.envies.any(func(x: Dictionary) -> bool: return int(x["fin"]) == 1), str(lines))
+	a.save()
+	var a2: AtelierState = AtelierState.load_game(SAVE)
+	check.call("auberge: envies et recettes gardées au rechargement", a2 != null and a2.auberge_vue and a2.envies.size() == 2 and a2.recettes.size() == 1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 

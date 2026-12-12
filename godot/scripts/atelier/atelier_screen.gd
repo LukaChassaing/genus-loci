@@ -578,7 +578,7 @@ func _plate_sound(from: String, to: String) -> void:
 
 func go(where: String) -> void:
 	_close_draw()
-	if where != "laboratoire" and lab_talk != null and is_instance_valid(lab_talk):
+	if where != place and lab_talk != null and is_instance_valid(lab_talk):
 		lab_talk.queue_free()
 		lab_talk = null
 	if where == "journal" and place != "journal":
@@ -621,6 +621,8 @@ func go(where: String) -> void:
 			art = ART_JOURNAL
 		"bilan":
 			art = ART_WEEK
+		"auberge":
+			art = "atelier/auberge" if Game.load_art("atelier/auberge") != null else ART_HUB
 		"arene":
 			art = _arena_art()
 		"carte":
@@ -986,6 +988,8 @@ func _place_scene() -> void:
 			_scene_sim()
 		"demandes":
 			_scene_requests()
+		"auberge":
+			_scene_auberge()
 		"bilan":
 			_scene_week()
 		"laboratoire":
@@ -1093,7 +1097,7 @@ func _scene_week() -> void:
 		v.add_child(AtelierIcons.value(_line_icon(l), l, 16)[0])
 	_week_sale(v, b.get("vente", {}), card)
 	for q: String in b["demandes"] + (b.get("genes", []) as Array):
-		var row: Array = AtelierIcons.value("vigueur" if q.begins_with("Réussite") or q.begins_with("Trouvaille") else "reputation", q, 16, UiStyle.ACCENT)
+		var row: Array = AtelierIcons.value("vigueur" if q.begins_with("Réussite") or q.begins_with("Trouvaille") else ("recolter" if q.begins_with("Ali ") else "reputation"), q, 16, UiStyle.ACCENT)
 		(row[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		(row[1] as Label).custom_minimum_size = Vector2(v.custom_minimum_size.x - 40, 0)
 		v.add_child(row[0])
@@ -1505,6 +1509,71 @@ func _scene_lab() -> void:
 	lab_talk.offset_right = 0.0
 	lab_talk.offset_top = 92.0
 	lab_talk.offset_bottom = -88.0
+
+
+# ------------------------------------------------ l'auberge ----------------------------------------
+# L'Auberge (§6.18) : Ali Mentaire, le cuisinier, parle de ses envies dans la colonne du présentateur de scènes.
+
+func _scene_auberge() -> void:
+	if lab_talk == null or not is_instance_valid(lab_talk):
+		lab_talk = StoryPanel.new()
+		lab_talk.name = "Auberge_Conversation"
+		lab_talk.plate_visible = false
+		scene_layer.add_child(lab_talk)
+		lab_talk.setup("", "L'Auberge", "", state.cfg.get("personnages", {}))
+		if not state.auberge_vue:
+			lab_talk.say("narration", "Une odeur de beurre noisette passe la porte de l'Auberge. Un homme en tablier vous fait signe d'entrer.")
+			lab_talk.say("ali", String(state.auberge().get("accueil", "")))
+			lab_talk.ask([{"texte": "Avec plaisir.", "name": "Auberge_Oui", "cb": func() -> void:
+				state.open_auberge()
+				state.save()
+				lab_talk.say("ali", "Formidable ! Voilà ce qui me ferait plaisir.")
+				_auberge_envies()}])
+		else:
+			lab_talk.say("ali", "Ah, vous voilà ! Vous venez pour mes envies ?")
+			_auberge_envies()
+	lab_talk.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lab_talk.offset_left = 0.0
+	lab_talk.offset_right = 0.0
+	lab_talk.offset_top = 92.0
+	lab_talk.offset_bottom = -88.0
+
+
+## Ali dit ses envies en cours : ce qu'il voudrait, jusqu'à quand, et la piste (les espèces connues qui
+## conviennent, combien restent à découvrir).
+func _auberge_envies() -> void:
+	if state.envies.is_empty():
+		lab_talk.say("ali", "Je n'ai pas d'envie pour l'instant. Repassez la semaine prochaine.")
+	for x: Dictionary in state.envies:
+		var e: Dictionary = state.envie_def(String(x["id"]))
+		var h: Dictionary = state.envie_hint(String(x["id"]))
+		var known: Array = (h["connues"] as Array).map(func(sp: String) -> String: return ContestEdition.common_name(sp).to_lower())
+		var hint: String = ""
+		if not known.is_empty():
+			hint = " Dans votre grainothèque, %s %s l'affaire, en fleur." % [_list_fr(known), "fera" if known.size() == 1 else "feront"]
+		if int(h["inconnues"]) > 0:
+			hint += " Et %s que vous n'avez pas encore." % ("une autre plante" if int(h["inconnues"]) == 1 else "%d autres plantes" % int(h["inconnues"]))
+		var line: String = "Il me faudrait %s, d'ici le %s.%s Je passe chaque fin de semaine : si une de vos plantes est en fleur, je la prends." % [String(e["texte"]), state.date_text(int(x["fin"])), hint]
+		lab_talk.say("ali", line)
+	var opts: Array = []
+	opts.append({"texte": "Voir le carnet de recettes (%d)." % state.recettes.size(), "name": "Auberge_Recettes", "off": state.recettes.is_empty(), "cb": func() -> void:
+		var names: Array = state.recettes.map(func(r: Dictionary) -> String: return String(r["nom"]))
+		lab_talk.say("ali", "Mon carnet : " + ", ".join(names) + ".")
+		_auberge_envies_short()})
+	opts.append({"texte": "À bientôt.", "name": "Auberge_Partir", "cb": func() -> void:
+		lab_talk.say("ali", "Bonne semaine au jardin !")
+		go("carte")})
+	lab_talk.ask(opts)
+
+
+func _auberge_envies_short() -> void:
+	lab_talk.ask([{"texte": "À bientôt.", "name": "Auberge_Partir", "cb": func() -> void: go("carte")}])
+
+
+static func _list_fr(items: Array) -> String:
+	if items.size() <= 1:
+		return "".join(items)
+	return ", ".join(items.slice(0, items.size() - 1)) + " et " + String(items.back())
 
 
 ## Recommence la conversation du labo (le labo ou la voie ont changé).
@@ -1929,7 +1998,7 @@ func _next_scene_line() -> void:
 		var opts: Array = []
 		var list: Array = ch.get("options", [])
 		for k: int in list.size():
-			opts.append({"i": k, "texte": String(list[k]["texte"])})
+			opts.append({"i": k, "texte": String(list[k]["texte"]), "detail": state.gains_text(list[k].get("gains", {})) if list[k].has("gains") else ""})
 		(lab_scene as StoryPanel).show_choices(opts, String(ch.get("note", "")))
 		return
 	lab_scene.queue_free()
@@ -2645,7 +2714,7 @@ func _on_poi(id: String) -> void:
 		_parc_show_card()
 		return
 	match id:
-		"line", "carl", "grainotheque", "simulateur", "demandes", "journal", "laboratoire", "carte", "parc":
+		"line", "carl", "grainotheque", "simulateur", "demandes", "journal", "laboratoire", "carte", "parc", "auberge":
 			go(id)
 		"genes":
 			_show_genes()
@@ -2898,7 +2967,7 @@ func story_scenes() -> Array:
 			e["lignes"] = ch.get("avant", [])
 			var opts: Array = []
 			for o: Dictionary in ch.get("options", []):
-				opts.append({"texte": String(o["texte"]), "effet": "La voie de l'acte II : son labo, son carnet, ses lieux sur la carte."})
+				opts.append({"texte": String(o["texte"]), "gain": state.gains_text(o.get("gains", {})), "effet": "La voie de l'acte II : son labo, son carnet, ses lieux sur la carte."})
 			e["choix"] = {"question": String(ch.get("note", "")), "options": opts, "note": String(ch.get("note", ""))}
 		elif src.begins_with("arrivee:"):
 			var parts: PackedStringArray = src.split(":")
@@ -2936,7 +3005,7 @@ func _shoot_story(dir: String) -> void:
 			var opts: Array = []
 			var ol: Array = (sc["choix"] as Dictionary).get("options", [])
 			for k: int in ol.size():
-				opts.append({"i": k, "texte": String(ol[k]["texte"])})
+				opts.append({"i": k, "texte": String(ol[k]["texte"]), "detail": String(ol[k].get("gain", ""))})
 			panel.show_choices(opts, String((sc["choix"] as Dictionary).get("note", "")))
 			for fr: int in 4:
 				await get_tree().process_frame

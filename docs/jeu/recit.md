@@ -27,6 +27,8 @@ Une fiche par personnage, avec son portrait : [`personnages/`](personnages/READM
 | **Rose et Narcisse Haute-Tige** | les champions de Haute-Culture, jumeaux crâneurs mais fair-play | les rivaux ; Rose pour les fleurs et le potager, Narcisse pour le verger |
 | **Simon Métrie** | le jardinier en chef de Haute-Culture, maître du style symétrique | il parle peu ; il a gagné vingt ans de suite |
 | **Ève Aluation** | la présidente du jury de la vallée | elle annonce les thèmes de l'année et les verdicts |
+| **Pépé Nière** | le responsable du labo de l'Atelier, vieux jardinier bonhomme | il accueille Line et Carl au premier labo |
+| **Ali Mentaire** | le cuisinier de l'Auberge, gourmand et généreux | ses envies : des plantes comestibles en fleur, contre crédits, réputation et recettes |
 
 **Des noms qui jouent sur les mots** (demande du propriétaire, « comme fait Ankama dans *Dofus* ») : chaque nom se lit comme un mot lié au rôle. Line et Carl restent tels quels (Linné, §1 de `seed_master.md`).
 

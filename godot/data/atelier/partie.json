@@ -315,6 +315,39 @@
 	"graines_croisement": 3,
 	"graines_gardees": 2,
 	"_note_labo": "Laboratoire (docs/jeu/seed_master.md §6.12) : étudier une plante révèle ses valeurs génétiques ; croiser deux plantes fleuries de la même espèce donne une variété ; garder des graines d'une plante qui a fleuri ou porte des fruits cette année (couts.garder_graines, une fois par an et par plante) donne graines_gardees sachets à son nom, en pollinisation libre (la mère est la plante, le père une plante quelconque de l'espèce : en moyenne la moitié des valeurs de la mère, docs/sources.md) ; modifier le génome d'un sachet (un axe, un pas) prend un sachet et donne une variété. On ne modifie jamais une plante. graines_croisement sachets par variété. Coûts, prix et sachets : réglages de jeu. Le modèle génétique est dans data/heredity.ron.",
+	"_note_auberge": "L'Auberge et les envies d'Ali Mentaire (docs/jeu/seed_master.md §6.18). Une envie se décrit par des critères (« couleur » de la fleur, « partie » qui se mange, « arbre » : pas une planche) : elle est servie quand une plante de l'atelier, d'une espèce qui y répond (« comestibles »), est en fleur au moment où Ali passe, à la fin d'une semaine. Rien à récolter. « fenetre » : semaines pour la servir ; deux envies au plus à la fois (« envies_max »). La table « comestibles » (couleur des fleurs, parties qui se mangent) est [à sourcer] (Toutes les plantes belles et comestibles, Ulmer, à lire) ; récompenses et fenêtres : réglages de jeu.",
+	"auberge": {"envies_max": 2, "fenetre": 16,
+		"accueil": "J'ai cru comprendre que vous aviez la main verte. Ça tombe bien : avec tout le monde que l'Arène attire, on ne parle plus que de plantes et de fleurs ! Mon auberge aurait bien besoin d'un peu de jardin dans les assiettes. Moyennant rétribution, bien entendu. Qu'en dites-vous ?",
+		"envies": [
+			{"id": "fleurs_jaunes", "texte": "un bouquet de fleurs jaunes comestibles", "couleurs": ["jaune"], "partie": "fleur", "credits": 40, "reputation": 15, "recette": "Beignets de fleurs de %s"},
+			{"id": "fleurs_bleues", "texte": "des fleurs bleues ou violettes à semer sur une salade", "couleurs": ["bleu", "violet"], "partie": "fleur", "credits": 45, "reputation": 15, "recette": "Salade aux fleurs de %s"},
+			{"id": "fleurs_blanches", "texte": "des fleurs blanches comestibles pour un dessert", "couleurs": ["blanc"], "partie": "fleur", "credits": 35, "reputation": 12, "recette": "Crème glacée aux fleurs de %s"},
+			{"id": "fleurs_roses", "texte": "des pétales roses pour une confiture", "couleurs": ["rose"], "partie": "fleur", "credits": 50, "reputation": 18, "recette": "Confiture de pétales de %s"},
+			{"id": "verger_en_fleur", "texte": "un arbre fruitier en fleur, pour un repas sous les branches", "couleurs": ["blanc", "rose"], "partie": "fruit", "arbre": true, "credits": 45, "reputation": 20, "recette": "Déjeuner sous le %s en fleur"}
+		],
+		"comestibles": {
+			"cucurbita_pepo": {"fleur": "jaune", "parties": ["fleur", "fruit"]},
+			"cucurbita_maxima": {"fleur": "jaune", "parties": ["fleur", "fruit"]},
+			"cucumis_sativus": {"fleur": "jaune", "parties": ["fruit"]},
+			"brassica_oleracea": {"fleur": "jaune", "parties": ["feuille", "fleur"]},
+			"brassica_rapa": {"fleur": "jaune", "parties": ["feuille", "racine", "fleur"]},
+			"solanum_lycopersicum": {"fleur": "jaune", "parties": ["fruit"]},
+			"salvia_officinalis": {"fleur": "violet", "parties": ["feuille", "fleur"]},
+			"salvia_rosmarinus": {"fleur": "bleu", "parties": ["feuille", "fleur"]},
+			"salvia_pratensis": {"fleur": "violet", "parties": ["fleur"]},
+			"ocimum_basilicum": {"fleur": "blanc", "parties": ["feuille", "fleur"]},
+			"allium_cepa": {"fleur": "blanc", "parties": ["feuille", "fleur"]},
+			"raphanus_sativus": {"fleur": "blanc", "parties": ["racine", "fleur"]},
+			"lathyrus_oleraceus": {"fleur": "blanc", "parties": ["fruit"]},
+			"fragaria_ananassa": {"fleur": "blanc", "parties": ["fruit"]},
+			"rosa_canina": {"fleur": "rose", "parties": ["fleur", "fruit"]},
+			"rosa_gallica": {"fleur": "rose", "parties": ["fleur"]},
+			"prunus_avium": {"fleur": "blanc", "parties": ["fruit"]},
+			"prunus_domestica": {"fleur": "blanc", "parties": ["fruit"]},
+			"pyrus_communis": {"fleur": "blanc", "parties": ["fruit"]},
+			"malus_domestica": {"fleur": "rose", "parties": ["fruit"]}
+		}
+	},
 	"_note_labo_dialogue": "Le labo se fait en conversation (docs/jeu/seed_master.md §6.17) : le responsable du labo (« hote », « hotes » par voie) accueille Line et Carl (« accueil ») et leur demande ce qu'ils veulent faire ; ces répliques sont celles qu'il dit ensuite. %s : un nom de plante ou de sachet.",
 	"labo_dialogue": {
 		"quoi": "Autre chose ?",
@@ -334,7 +367,7 @@
 	"prix_modification": 20,
 	"_note_laboratoires": "Les trois laboratoires du récit (docs/jeu/seed_master.md §6.15, docs/jeu/recit.md) : chaque labo ouvre des gestes, règle le pas d'une modification et sa borne (en écarts-types additifs) et le nombre de modifications par semaine ; « ouvrir_traits » dit si l'on peut ouvrir des traits dans l'arbre des gènes ; « pour_passer » liste ce qu'il faut avoir fait pour passer au labo suivant (vérifié à la fin de chaque semaine), par voie quand elle en dépend ; « recoltes » compte les récoltes depuis l'ouverture du labo, « ventes » les crédits gagnés au Marché depuis l'ouverture du labo, « ou » limite « demandes » à l'Hôtel de ville ou au Marché, « trouvailles » les traits trouvés sur des plantes des lieux donnés (au Parc, aussi les traits rares relevés sur les vieux arbres), « semis » les plantes semées d'une variété de cette origine (« ancienne » : graines du Parc), « axes » limite « trait_marque » à certains traits, « espece » limite « varietes ». Tout est réglage de jeu, pas un fait. Le labo 2 porte le nom de la voie choisie (choix B du récit, posé à son ouverture). borne absente : la borne du moteur (edit_max_sigma, au-delà de l'espèce : les curiosités). « planche » (ou « planches » par voie) : la planche peinte du labo. « choix » : le choix B du récit, posé à l'ouverture du labo (répliques « avant », une option par voie). « arrivee » : la scène de dialogue jouée à l'ouverture du labo (par voie si elle en dépend).",
 	"laboratoires": [
-		{"id": "atelier", "nom": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "hote": "carl", "accueil": "La paillasse est libre. On étudie une plante, ou on en croise deux ?", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
+		{"id": "atelier", "nom": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "hote": "pepe", "accueil": "Ah, les voilà, mes deux jardiniers ! La paillasse est libre. On lit une plante, ou on en croise deux ?", "gestes": ["etudier", "croiser", "varietes"], "ouvrir_traits": false,
 			"apporte": "Étudier une plante, croiser deux plantes de la même espèce, semer les variétés obtenues.",
 			"pour_passer": [
 				{"type": "etudes", "n": 2, "texte": "Étudier deux plantes"},
@@ -352,9 +385,9 @@
 					{"qui": "carl", "texte": "L'une vient de la Coopérative d'Abel Yeille, l'autre du Conservatoire de Germaine Ation. Les deux nous prêtent un labo avec un éditeur de génome."},
 					{"qui": "line", "texte": "On ne pourra pas aller dans les deux. On répond à laquelle ?"}],
 				"options": [
-					{"voie": "cooperative", "texte": "La Coopérative d'Abel Yeille : le potager, les récoltes, les ruchers."},
-					{"voie": "conservatoire", "texte": "Le Conservatoire de Germaine Ation : les variétés anciennes, les vieux arbres, les couleurs."}],
-				"note": "Ce choix vaut pour toute la partie."},
+					{"voie": "cooperative", "texte": "La Coopérative d'Abel Yeille : le potager, les récoltes, les ruchers.", "gains": {"stock": {"solanum_lycopersicum": 3, "cucurbita_pepo": 2, "phaseolus_vulgaris": 2, "fragaria_ananassa": 2}, "traits": ["recolte", "secheresse"]}},
+					{"voie": "conservatoire", "texte": "Le Conservatoire de Germaine Ation : les variétés anciennes, les vieux arbres, les couleurs.", "gains": {"stock": {"salvia_sclarea": 2, "rosa_gallica": 2, "pyrus_communis": 1, "malus_domestica": 1}, "traits": ["couleur_fleurs", "froid"]}}],
+				"note": "Ce choix vaut pour toute la partie. Chaque porte apporte ses graines, ses plants et ses traits."},
 			"arrivee": {
 				"cooperative": [
 					{"qui": "narration", "texte": "La lettre d'Abel était posée sous un pot de miel."},
@@ -400,6 +433,7 @@
 		{"id": "carl", "nom": "Le domaine de Carl", "phrase": "Le verger et la forêt de Carl.", "planche": "carl", "point": [0.170, 0.730], "zone": [[0.135, 0.695], [0.205, 0.695], [0.205, 0.765], [0.135, 0.765]]},
 		{"id": "grainotheque", "nom": "La Grainothèque", "phrase": "Les graines, les plants et les variétés.", "planche": "grainotheque", "point": [0.620, 0.460], "zone": [[0.585, 0.425], [0.655, 0.425], [0.655, 0.495], [0.585, 0.495]]},
 		{"id": "mairie", "nom": "L'Hôtel de ville", "phrase": "Les demandes des habitants.", "planche": "demandes", "point": [0.440, 0.170], "zone": [[0.405, 0.135], [0.475, 0.135], [0.475, 0.205], [0.405, 0.205]]},
+		{"id": "auberge", "nom": "L'Auberge", "phrase": "Ali Mentaire et ses envies : des plantes en fleur pour ses assiettes.", "planche": "auberge", "point": [0.686, 0.690], "zone": [[0.651, 0.655], [0.721, 0.655], [0.721, 0.725], [0.651, 0.725]]},
 		{"id": "parc", "nom": "Le Parc des Vieux Arbres", "phrase": "Étudier les vieux arbres, récolter leurs graines.", "planche": "parc", "point": [0.180, 0.400], "zone": [[0.145, 0.365], [0.215, 0.365], [0.215, 0.435], [0.145, 0.435]]},
 		{"id": "arene_pres", "nom": "L'Arène des Prés", "phrase": "L'arène de concours ouverte par Paul Itique : on y inscrit ses plantes à l'Édition d'été.", "planche": "arene", "edition": "ete", "point": [0.780, 0.530], "zone": [[0.745, 0.495], [0.815, 0.495], [0.815, 0.565], [0.745, 0.565]]},
 		{"id": "arene_sablerive", "nom": "L'Arène de Sablerive", "phrase": "Au bout de la route du Sud : l'Édition d'automne.", "planche": "arene", "edition": "automne", "ouvre": {"labo": 1}, "point": [0.890, 0.850], "zone": [[0.855, 0.815], [0.925, 0.815], [0.925, 0.885], [0.855, 0.885]]},
@@ -485,7 +519,7 @@
 		"abel": {"nom": "Abel Yeille", "portrait": "personnages/abel_yeille", "cote": "gauche"},
 		"germaine": {"nom": "Germaine Ation", "portrait": "personnages/germaine_ation", "cote": "gauche"},
 		"jeanne": {"nom": "Jeanne Étique", "portrait": "personnages/jeanne_etique", "cote": "gauche"},
-		"eve": {"nom": "Ève Aluation", "portrait": "personnages/eve_aluation", "cote": "gauche"}, "paul": {"nom": "Paul Itique", "portrait": "personnages/paul_itique", "cote": "gauche"}, "rose": {"nom": "Rose Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "narcisse": {"nom": "Narcisse Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "simon": {"nom": "Simon Métrie", "portrait": "personnages/simon_metrie", "cote": "gauche"}
+		"eve": {"nom": "Ève Aluation", "portrait": "personnages/eve_aluation", "cote": "gauche"}, "paul": {"nom": "Paul Itique", "portrait": "personnages/paul_itique", "cote": "gauche"}, "rose": {"nom": "Rose Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "narcisse": {"nom": "Narcisse Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "simon": {"nom": "Simon Métrie", "portrait": "personnages/simon_metrie", "cote": "gauche"}, "pepe": {"nom": "Pépé Nière", "portrait": "personnages/pepe_niere", "cote": "gauche"}, "ali": {"nom": "Ali Mentaire", "portrait": "personnages/ali_mentaire", "cote": "gauche"}
 	},
 	"_note_genes": "Arbre des gènes (docs/jeu/seed_master.md §6.14), réglages de jeu, pas des faits botaniques. Les points viennent de réussites observées, chacune comptée une seule fois (par héros quand « par_heros »). Un trait se trouve quand une étude révèle une plante qui le porte de façon marquée (|valeur| ≥ seuil_trouvaille, en écarts-types additifs), puis s'ouvre pour prix_trait points.",
 	"genes": {

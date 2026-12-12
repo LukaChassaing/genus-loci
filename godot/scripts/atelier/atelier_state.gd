@@ -502,6 +502,7 @@ func end_week() -> Dictionary:
 		if not (sold.has(id) and String(changes[id]).ends_with(" fruits mûrs")):
 			lines.append(changes[id])
 	var reqs: Array = _check_requests()
+	reqs.append_array(_check_envies())
 	for p: Dictionary in live_plants():
 		var pv: Dictionary = variety(String(p.get("variete", "")))
 		if not pv.is_empty() and String(pv.get("origine", "")) != "graines" and has_flowered(int(p["id"])):
@@ -1181,6 +1182,9 @@ func choose_voie(v: String) -> String:
 	voie = v
 	voie_choisie = true
 	journal.append(_lab_open_text())
+	for o: Dictionary in lab_choice().get("options", []):
+		if String(o["voie"]) == v:
+			apply_gains(o.get("gains", {}))
 	return ""
 
 
@@ -1219,6 +1223,49 @@ func lab_scene(i: int = -1) -> Array:
 		var d: Dictionary = a
 		a = d.get(voie, d.values()[0] if not d.is_empty() else [])
 	return a as Array
+
+
+## Ce que rapporte une réponse à un choix du récit (§6.17) : des sachets et des plants dans la grainothèque
+## (« stock » : espèce -> nombre), des traits ouverts d'office dans l'arbre des gènes (« traits »). Écrit au journal.
+func apply_gains(g: Dictionary) -> void:
+	if g.is_empty():
+		return
+	for sp: String in (g.get("stock", {}) as Dictionary).keys():
+		stock[sp] = int(stock.get(sp, 0)) + int(g["stock"][sp])
+	_ensure_genes()
+	for t: String in g.get("traits", []):
+		if not is_open(t):
+			(genes["ouverts"] as Array).append(t)
+	journal.append("%s : %s" % [date_text(), gains_text(g)])
+
+
+## « Vous recevez 3 sachets de tomate, 2 plants de fraisier et les traits Récolte et Sécheresse. »
+func gains_text(g: Dictionary) -> String:
+	var parts: Array = []
+	for sp: String in (g.get("stock", {}) as Dictionary).keys():
+		var n: int = int(g["stock"][sp])
+		var kind: String = "sachet" if is_bed_species(sp) else "plant"
+		parts.append("%d %s%s de %s" % [n, kind, "s" if n > 1 else "", ContestEdition.common_name(sp).to_lower()])
+	var tr: Array = (g.get("traits", []) as Array).map(func(t: String) -> String: return _axis_label_any(t))
+	var txt: String = "Vous recevez " + _join_fr(parts) if not parts.is_empty() else ""
+	if not tr.is_empty():
+		txt += (", et " if txt != "" else "Vous ouvrez ") + ("le trait " if tr.size() == 1 else "les traits ") + _join_fr(tr)
+	return txt + "."
+
+
+static func _join_fr(items: Array) -> String:
+	if items.size() <= 1:
+		return "".join(items)
+	return ", ".join(items.slice(0, items.size() - 1)) + " et " + String(items.back())
+
+
+## Le nom d'un trait, quelle que soit l'espèce (le premier axe qui le porte).
+func _axis_label_any(axis: String) -> String:
+	for id: String in _probe.get_species_ids():
+		for a: Dictionary in heredity_axes(id):
+			if String(a["id"]) == axis:
+				return String(a["label"]).to_lower()
+	return axis
 
 
 ## Le responsable du labo (« hote », ou « hotes » par voie), qui accueille Line et Carl et leur demande quoi faire.
@@ -1778,6 +1825,11 @@ func season_seed() -> Dictionary:
 
 ## Les bons de modification achetés au bilan et pas encore utilisés au labo.
 var bons: int = 0
+## Les envies d'Ali en cours : [{id, debut (jour), fin (jour)}] ; les recettes servies : [{envie, espece, nom, j}] ;
+## l'Auberge déjà visitée (Ali s'est présenté).
+var envies: Array = []
+var recettes: Array = []
+var auberge_vue: bool = false
 
 
 ## Acheter au bilan : les graines de saison (un sachet), un bon de modification, un plant surprise. Renvoie
@@ -1828,6 +1880,123 @@ func has_editable_seed() -> bool:
 		if int(stock[k]) > 0 and not v.is_empty() and not bool(v.get("curiosite", false)) and seed_known(k):
 			return true
 	return false
+
+
+# ------------------------------------------------ auberge ----------------------------------------
+# Les envies d'Ali Mentaire (partie.json, « auberge ») : une envie se décrit par des critères (couleur de la fleur,
+# partie qui se mange) ; elle est servie quand une plante de l'atelier qui y répond est en fleur au moment où Ali
+# passe, à la fin d'une semaine. Rien à récolter. Données de chaque espèce : la table « comestibles ».
+
+func auberge() -> Dictionary:
+	return cfg.get("auberge", {})
+
+
+func envie_def(id: String) -> Dictionary:
+	for e: Dictionary in auberge().get("envies", []):
+		if String(e["id"]) == id:
+			return e
+	return {}
+
+
+## Les espèces qui répondent à une envie (couleur de fleur, partie comestible, catégorie), parmi celles qu'un lieu
+## de l'atelier accueille.
+func envie_species(id: String) -> Array:
+	var e: Dictionary = envie_def(id)
+	var cats: Dictionary = {}
+	for l: Dictionary in (cfg.get("lieux", {}) as Dictionary).values():
+		for c: String in l.get("categories", []):
+			cats[c] = true
+	var out: Array = []
+	var com: Dictionary = auberge().get("comestibles", {})
+	for sp: String in com.keys():
+		var c: Dictionary = com[sp]
+		if species_index(sp) < 0 or not cats.has(category(sp)):
+			continue
+		if not String(c.get("fleur", "")) in (e.get("couleurs", []) as Array):
+			continue
+		if not String(e.get("partie", "")) in (c.get("parties", []) as Array):
+			continue
+		if bool(e.get("arbre", false)) and is_bed_species(sp):
+			continue  # « un arbre fruitier en fleur » : pas une planche de potager
+		out.append(sp)
+	out.sort()
+	return out
+
+
+## Ce que dit une envie sur ses espèces : celles que l'atelier connaît déjà, et combien restent à découvrir.
+func envie_hint(id: String) -> Dictionary:
+	var all: Array = envie_species(id)
+	var seen: Array = discovered_species()
+	var known: Array = all.filter(func(sp: String) -> bool: return sp in seen)
+	return {"connues": known, "inconnues": all.size() - known.size()}
+
+
+## Ali se présente : ses premières envies.
+func open_auberge() -> void:
+	if auberge_vue:
+		return
+	auberge_vue = true
+	_fill_envies()
+	journal.append("%s : Ali Mentaire, le cuisinier de l'Auberge, cherche des plantes en fleur pour ses assiettes." % date_text())
+
+
+## Complète les envies jusqu'à envies_max : tirées parmi celles qui ne sont pas en cours (le tirage dépend de la
+## partie et du jour) ; une envie déjà servie peut revenir, avec une autre espèce.
+func _fill_envies() -> void:
+	var defs: Array = auberge().get("envies", [])
+	var maxi_n: int = int(auberge().get("envies_max", 2))
+	var guard: int = 0
+	while envies.size() < maxi_n and guard < 20:
+		guard += 1
+		var cur: Array = envies.map(func(x: Dictionary) -> String: return String(x["id"]))
+		var free: Array = defs.filter(func(e: Dictionary) -> bool: return not String(e["id"]) in cur and not envie_species(String(e["id"])).is_empty())
+		if free.is_empty():
+			return
+		var e: Dictionary = free[absi(hash([weather, day, envies.size(), recettes.size()])) % free.size()]
+		envies.append({"id": String(e["id"]), "debut": day, "fin": day + int(auberge().get("fenetre", 16)) * int(cfg.get("jours_semaine", 7))})
+
+
+## Une plante de l'atelier en fleur aujourd'hui : une planche en floraison, un arbre ou une vivace fleuri.
+func in_flower(id: int) -> bool:
+	var sim: TreeSim = sims.get(id)
+	if sim == null:
+		return false
+	if sim.is_bed():
+		return bool(sim.get_bed_info().get("flowering", false))
+	return sim.get_flower_density() >= 0.05
+
+
+## Ali passe à la fin de la semaine : chaque envie servie par une plante en fleur rapporte crédits, réputation et
+## une recette ; une envie dont la fenêtre est passée s'en va. Renvoie les lignes du bilan.
+func _check_envies() -> Array:
+	var out: Array = []
+	if not auberge_vue:
+		return out
+	var keep: Array = []
+	for x: Dictionary in envies:
+		var e: Dictionary = envie_def(String(x["id"]))
+		var ok: Array = envie_species(String(x["id"]))
+		var served: int = -1
+		for p: Dictionary in live_plants():
+			if String(p["espece"]) in ok and in_flower(int(p["id"])):
+				served = int(p["id"])
+				break
+		if served >= 0:
+			var sp: String = String(plant(served)["espece"])
+			var nom: String = String(e.get("recette", "%s")) % ContestEdition.common_name(sp).to_lower()
+			credits += int(e.get("credits", 0))
+			reputation += int(e.get("reputation", 0))
+			recettes.append({"envie": String(x["id"]), "espece": sp, "nom": nom, "j": day})
+			var line: String = "Ali est passé prendre %s : %s (+%d crédits, +%d réputation). Nouvelle recette : %s." % [String(e["texte"]), plant_name(served), int(e.get("credits", 0)), int(e.get("reputation", 0)), nom]
+			out.append(line)
+			journal.append("%s : %s" % [date_text(), line])
+		elif day > int(x["fin"]):
+			out.append("Ali n'a pas eu %s à temps. Il a une autre envie." % String(e["texte"]))
+		else:
+			keep.append(x)
+	envies = keep
+	_fill_envies()
+	return out
 
 
 # ------------------------------------------------ marché -----------------------------------------
@@ -2100,7 +2269,7 @@ func _request(id: String) -> Dictionary:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons}
+	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue}
 	d["ventes"] = ventes
 	d["concours"] = concours
 	return d
@@ -2113,6 +2282,9 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.day = int(d.get("day", 0))
 	s.credits = int(d.get("credits", 0))
 	s.bons = int(d.get("bons", 0))
+	s.envies = d.get("envies", [])
+	s.recettes = d.get("recettes", [])
+	s.auberge_vue = bool(d.get("auberge_vue", false))
 	s.reputation = int(d.get("reputation", 0))
 	s.used = d.get("used", {})
 	s.stock = d.get("stock", {})

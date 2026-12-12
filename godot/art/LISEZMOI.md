@@ -44,3 +44,6 @@ parchemin clair (`bg_color`, la même couleur que `SPLASH` dans `scripts/intro_s
 code, pose « Bloomery », puis passe en fondu enchaîné à l'écran titre. Aucune image
 supplémentaire. Jamais dans les lancements automatiques (`DENDRO_*`) ; `DENDRO_NO_INTRO=1` la saute ;
 capture : `DENDRO_INTRO_SHOT=<png absolu>` (`DENDRO_INTRO_T=<s>`).
+
+- `atelier/auberge` : l'Auberge de Clairsève (cuisine ouverte et salle, fleurs comestibles dans les assiettes), générée dans ChatGPT le 2026-12-12 (références de style : `atelier/marche`, `atelier/atelier_serres`).
+- `personnages/pepe_niere`, `personnages/ali_mentaire` : Pépé Nière (labo de l'Atelier) et Ali Mentaire (l'Auberge), générés dans ChatGPT le 2026-12-12 en une planche de deux portraits (références de style : `personnages/abel_yeille`, `personnages/germaine_ation`), découpés sur la marge crème, 640 × 960.

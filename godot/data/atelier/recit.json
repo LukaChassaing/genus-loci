@@ -63,8 +63,8 @@
 				{"qui": "carl", "texte": "Et une lignée de vingt ans, on ne la referait pas en trois."}
 			],
 			"choix": {"question": "Que répondez-vous à Rose ?", "options": [
-				{"texte": "Accepter l'échange.", "effet": "Une lignée de poirier très marquée sur un trait entre dans la grainothèque. Haute-Culture reçoit vos prévisions : plus forte à l'acte III, mais amie (fin « Les deux villes » possible)."},
-				{"texte": "Refuser poliment.", "effet": "Rien n'entre. Haute-Culture, piquée, s'achète un simulateur : à l'acte III ses choix sont meilleurs, mais sans audace (l'originalité compte double)."}
+				{"texte": "Accepter l'échange.", "gain": "Vous recevez 3 plants de poirier de la lignée de Haute-Culture (très marquée sur les fruits), et le trait Hauteur.", "effet": "Une lignée de poirier très marquée sur un trait entre dans la grainothèque. Haute-Culture reçoit vos prévisions : plus forte à l'acte III, mais amie (fin « Les deux villes » possible)."},
+				{"texte": "Refuser poliment.", "gain": "Pépé Nière vous confie ses vieilles boutures : 2 plants de rosier gallique, 2 sachets de sauge sclarée, et le trait Fleur double.", "effet": "Rien n'entre. Haute-Culture, piquée, s'achète un simulateur : à l'acte III ses choix sont meilleurs, mais sans audace (l'originalité compte double)."}
 			]}},
 		{"id": "choix_b", "acte": "Acte I", "titre": "Deux lettres", "planche": "atelier/atelier_serres", "statut": "jeu", "source": "choix_b", "quand": "Fin de l'acte I, quand les objectifs du carnet sont faits."},
 		{"id": "arrivee_cooperative", "acte": "Acte II", "titre": "Le labo de la Coopérative", "planche": "atelier/labo_cooperative", "statut": "jeu", "source": "arrivee:station:cooperative", "voie": "Coopérative", "quand": "Ouverture de l'acte II, voie de la Coopérative."},
@@ -86,8 +86,8 @@
 				{"qui": "paul", "texte": "Décidez entre vous. Moi, je signe."}
 			],
 			"choix": {"question": "Que finance la ville ?", "options": [
-				{"texte": "La nouvelle serre de Line.", "effet": "Deux places de plus dans la serre chauffée de Line."},
-				{"texte": "Le verger communal de Carl.", "effet": "Trois places de plus au verger de Carl, avec de jeunes arbres."}
+				{"texte": "La nouvelle serre de Line.", "gain": "Deux places de plus dans la serre chauffée, 3 sachets d'aubergine et 3 de poivron, et le trait Taille des fleurs.", "effet": "Deux places de plus dans la serre chauffée de Line."},
+				{"texte": "Le verger communal de Carl.", "gain": "Trois places de plus au verger, 2 plants de prunier et 1 de cerisier, et le trait Étalement.", "effet": "Trois places de plus au verger de Carl, avec de jeunes arbres."}
 			]}},
 		{"id": "acte2_sablerive", "acte": "Acte II", "titre": "Sablerive, en pleine sécheresse", "planche": "concours/sablerive", "statut": "proposition", "quand": "Jour du jury de l'Édition d'automne, à Sablerive.",
 			"lignes": [
@@ -137,8 +137,8 @@
 				{"qui": "carl", "texte": "Ou des variétés qui existent vraiment, retrouvées une à une. Le jury les reconnaîtra."}
 			],
 			"choix": {"question": "Que présentez-vous à la Grande Finale ?", "options": [
-				{"texte": "Fidèle au vivant : des variétés réelles.", "effet": "Le jury récompense la justesse : chaque variété retrouvée de l'herbier compte. Avec la voie du Conservatoire, la fin « Le Conservatoire de la vallée » devient possible."},
-				{"texte": "L'audace : une variété nouvelle.", "effet": "Le prix d'originalité compte plus, au plus près de la borne de l'espèce. Le risque aussi : une curiosité ne concourt pas."}
+				{"texte": "Fidèle au vivant : des variétés réelles.", "gain": "Germaine ou Abel vous confient 4 sachets de variétés anciennes, et le trait Couleur des fruits.", "effet": "Le jury récompense la justesse : chaque variété retrouvée de l'herbier compte. Avec la voie du Conservatoire, la fin « Le Conservatoire de la vallée » devient possible."},
+				{"texte": "L'audace : une variété nouvelle.", "gain": "Jeanne vous offre 2 bons de modification, et les traits Fleur double et Port pleureur.", "effet": "Le prix d'originalité compte plus, au plus près de la borne de l'espèce. Le risque aussi : une curiosité ne concourt pas."}
 			]}},
 		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "concours/pres_printemps", "planche_a_peindre": "Les jardins de Haute-Culture, taillés au cordeau, un jour de fête", "statut": "proposition", "quand": "Été de l'an 3 : la dernière saison du récit.",
 			"lignes": [
