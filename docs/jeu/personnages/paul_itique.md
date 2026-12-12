@@ -20,7 +20,7 @@ Il promet beaucoup et compte sur ses doigts. « Clairsève au Grand Concours ! J
 
 ## Dans le récit
 
-Prologue : il annonce l'inscription. Acte I : l'Hôtel de ville ouvre, avec les demandes des habitants. Acte II : le choix C, « Le budget de Paul » (nouvelle serre ou verger communal).
+Prologue : il annonce l'inscription à Line et Carl, les jardiniers de la ville, au Parc des Vieux Arbres ; son grand ami Pépé Nière prête son atelier et la ville paie le labo et le simulateur. Acte I : l'Hôtel de ville ouvre, avec les demandes des habitants. Acte II : le choix C, « Le budget de Paul » (nouvelle serre ou verger communal).
 
 ## En jeu
 

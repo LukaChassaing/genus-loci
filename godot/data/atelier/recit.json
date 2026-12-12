@@ -1,14 +1,26 @@
 {
 	"_note": "Les scènes du récit (docs/jeu/recit.md §5), dans l'ordre de la partie, pour le présentateur de scènes (story_panel.gd). « statut » : « jeu » si la scène se joue déjà dans la partie (ses répliques sont alors lues dans partie.json, « source »), « proposition » si elle n'est encore qu'écrite. « planche » : l'image du lieu (art/<planche>) ; « planche_a_peindre » : la planche voulue n'existe pas encore, une planche proche la remplace. Chaque choix dit ses options et leur effet de jeu. Textes : [proposition] tant que le propriétaire ne les a pas validés.",
 	"scenes": [
-		{"id": "prologue_annonce", "acte": "Prologue", "titre": "L'inscription", "planche": "atelier/atelier_serres", "statut": "proposition", "quand": "Première semaine, mars de l'an 1, à l'ouverture de la partie.",
+		{"id": "prologue_jardiniers", "acte": "Prologue", "titre": "Les jardiniers de Clairsève", "planche": "atelier/parc", "statut": "proposition", "quand": "Ouverture de la partie, un lundi de mars de l'an 1.",
 			"lignes": [
-				{"qui": "narration", "texte": "Un lundi de mars, Paul Itique entre à l'Atelier des serres sans frapper, une affiche roulée sous le bras."},
-				{"qui": "paul", "texte": "Line, Carl ! Clairsève a son arène. Aux Prés de la Fête, juste après le pont. Et la ville est inscrite au Grand Concours de la vallée. Pour la première fois !"},
-				{"qui": "carl", "texte": "Inscrite par qui ?"},
-				{"qui": "paul", "texte": "Par moi, ce matin. Il faut bien que quelqu'un présente des plantes. Vous avez des serres, un verger et votre machine à prévoir le temps."},
-				{"qui": "line", "texte": "Le simulateur ne prévoit pas le temps, il fait pousser une copie de la plante sous plusieurs météos. Mais oui, il pourrait nous servir."},
-				{"qui": "paul", "texte": "Parfait. Première épreuve cet été, l'Édition d'été. Haute-Culture gagne depuis vingt ans, alors personne ne nous attend. C'est notre chance."},
+				{"qui": "narration", "texte": "Un lundi de mars, au Parc des Vieux Arbres. Line et Carl, les deux jardiniers de la ville, paillent les massifs et taillent le vieux poirier."},
+				{"qui": "narration", "texte": "Paul Itique, le maire, remonte l'allée avec une affiche roulée sous le bras. Pépé Nière le suit, la casquette à la main."},
+				{"qui": "paul", "texte": "Line, Carl ! Clairsève a son arène, aux Prés de la Fête, juste après le pont. Et ce matin, j'ai inscrit la ville au Grand Concours de la vallée."},
+				{"qui": "carl", "texte": "Et qui va présenter des plantes ?"},
+				{"qui": "paul", "texte": "Vous deux. Vous soignez tous les arbres et tous les massifs de la ville. Qui d'autre ?"},
+				{"qui": "line", "texte": "On entretient des parcs, Paul. Pour un concours, il faut semer, croiser, garder les meilleures graines. On n'a ni serre ni labo."},
+				{"qui": "pepe", "texte": "Des serres, moi, j'en ai. Mon atelier, en haut de la ville. Il est trop grand pour un vieux pépiniériste tout seul."},
+				{"qui": "paul", "texte": "Et la ville paie le reste : une paillasse et un simulateur, une machine qui fait pousser une copie d'une plante sous plusieurs météos."},
+				{"qui": "narration", "texte": "Line et Carl restent les jardiniers de la ville. Pour préparer le concours, ils ont maintenant l'atelier de Pépé."}
+			]},
+		{"id": "prologue_annonce", "acte": "Prologue", "titre": "L'atelier de Pépé Nière", "planche": "atelier/atelier_serres", "statut": "proposition", "quand": "Le même jour, première ouverture de l'atelier.",
+			"lignes": [
+				{"qui": "narration", "texte": "L'après-midi, Pépé Nière ouvre son atelier : des serres sous verrière, des étagères de bocaux, des plateaux de semis. Le simulateur est arrivé le matin même."},
+				{"qui": "pepe", "texte": "Les serres de gauche, c'est pour toi, Line. La terrasse du bas donne sur la pente : Carl, tes fruitiers y seront bien."},
+				{"qui": "carl", "texte": "Et toi, Pépé ? Tu nous laisses tout ?"},
+				{"qui": "pepe", "texte": "Je garde la paillasse. Quand vous voudrez lire une plante ou en croiser deux, vous viendrez me voir."},
+				{"qui": "paul", "texte": "Première épreuve cet été, l'Édition d'été. Haute-Culture gagne depuis vingt ans, alors personne ne nous attend. C'est notre chance."},
+				{"qui": "line", "texte": "Alors on sème cette semaine."},
 				{"qui": "narration", "texte": "Chaque semaine, Line et Carl ont 6 unités de temps. Sème, soigne, taille, puis clique « Finir la semaine »."}
 			]},
 		{"id": "prologue_carte", "acte": "Prologue", "titre": "Clairsève, sur les toits", "planche": "atelier/carte_clairseve", "statut": "proposition", "quand": "Première ouverture de la carte.",

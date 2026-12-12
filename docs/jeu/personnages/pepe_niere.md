@@ -3,7 +3,7 @@
 <img src="../../../godot/art/personnages/pepe_niere.jpg" width="320" alt="Portrait de Pépé Nière">
 
 - **Se lit** : « pépinière »
-- **Rôle** : le responsable du labo de l'Atelier (premier laboratoire)
+- **Rôle** : le propriétaire de l'Atelier des serres, vieux pépiniériste ; il tient le labo de l'Atelier (premier laboratoire)
 - **Âge** : plus de soixante-dix ans
 
 ## Apparence
@@ -20,7 +20,7 @@ Familier et chaleureux. « Ah, les voilà, mes deux jardiniers ! La paillasse es
 
 ## Dans le récit
 
-Acte I : il tient le labo de l'Atelier (étudier, croiser). Proposition : au choix A, s'ils refusent l'échange de Rose, il leur confie ses vieilles boutures.
+Prologue : grand ami de Paul Itique. L'Atelier des serres est son atelier de pépiniériste, trop grand pour lui seul. Quand Paul inscrit Clairsève au Grand Concours, Pépé le prête à Line et Carl (les serres à Line, la terrasse du verger à Carl) et garde la paillasse ; la ville y installe le simulateur. Acte I : il tient le labo de l'Atelier (étudier, croiser). Proposition : au choix A, s'ils refusent l'échange de Rose, il leur confie ses vieilles boutures.
 
 ## En jeu
 

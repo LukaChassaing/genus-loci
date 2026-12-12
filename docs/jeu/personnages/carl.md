@@ -20,7 +20,7 @@ Phrases posées, au futur. « Ce merisier, on le taille cet hiver, et dans trois
 
 ## Dans le récit
 
-Présent dans tous les actes. Le choix C (le verger communal) lui donne trois places de plus.
+Line et Carl sont les deux jardiniers de Clairsève : ils entretiennent les parcs, les massifs et les arbres de la ville avant de devenir son équipe de botanique au Grand Concours. Prologue : Paul Itique les inscrit au concours, Pépé Nière leur prête son atelier. Présent dans tous les actes. Le choix C (le verger communal) lui donne trois places de plus.
 
 ## En jeu
 

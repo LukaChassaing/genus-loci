@@ -18,16 +18,16 @@ Une fiche par personnage, avec son portrait : [`personnages/`](personnages/READM
 
 | Personnage | Qui | Rôle dans le jeu |
 |---|---|---|
-| **Line** | la cadette, vive et impatiente | potager, fleurs, plantes ; cycles courts |
-| **Carl** | l'aîné, chaleureux et patient | arbres, fruitiers ; cycles longs |
-| **Paul Itique** | le maire de Clairsève, enthousiaste et un peu brouillon | pour attirer du monde en ville, il ouvre l'Arène des Prés et inscrit Clairsève au Grand Concours ; il tient le budget (choix de l'acte II) |
+| **Line** | une des deux jardiniers de Clairsève, la cadette, vive et impatiente | potager, fleurs, plantes ; cycles courts |
+| **Carl** | l'autre jardinier de Clairsève, l'aîné, chaleureux et patient | arbres, fruitiers ; cycles longs |
+| **Paul Itique** | le maire de Clairsève, enthousiaste et un peu brouillon | pour attirer du monde en ville, il ouvre l'Arène des Prés et inscrit Clairsève au Grand Concours ; la ville paie le labo et le simulateur de l'Atelier ; il tient le budget (choix de l'acte II) |
 | **Germaine Ation** | l'ancienne grainetière, mémoire des variétés anciennes | voie du Conservatoire (acte II) ; les trouvailles dans les vieux arbres |
 | **Abel Yeille** | l'apiculteur qui dirige la coopérative maraîchère | voie de la Coopérative (acte II) ; les ruches, le marché |
 | **Jeanne Étique** | la directrice du Jardin des Hespérides, savante et malicieuse | le grand laboratoire (acte III) ; les curiosités, les Parentés |
 | **Rose et Narcisse Haute-Tige** | les champions de Haute-Culture, jumeaux crâneurs mais fair-play | les rivaux ; Rose pour les fleurs et le potager, Narcisse pour le verger |
 | **Simon Métrie** | le jardinier en chef de Haute-Culture, maître du style symétrique | il parle peu ; il a gagné vingt ans de suite |
 | **Ève Aluation** | la présidente du jury de la vallée | elle annonce les thèmes de l'année et les verdicts |
-| **Pépé Nière** | le responsable du labo de l'Atelier, vieux jardinier bonhomme | il accueille Line et Carl au premier labo |
+| **Pépé Nière** | le vieux pépiniériste propriétaire de l'Atelier des serres, grand ami de Paul Itique | il prête son atelier à Line et Carl pour le concours et garde la paillasse : c'est lui qui tient le labo de l'Atelier |
 | **Ali Mentaire** | le cuisinier de l'Auberge, gourmand et généreux | ses envies : des plantes comestibles en fleur, contre crédits, réputation et recettes |
 
 **Des noms qui jouent sur les mots** (demande du propriétaire, « comme fait Ankama dans *Dofus* ») : chaque nom se lit comme un mot lié au rôle. Line et Carl restent tels quels (Linné, §1 de `seed_master.md`).
@@ -114,7 +114,9 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 ### Prologue · L'inscription (15 min)
 
-- Pour attirer du monde en ville, Paul Itique a ouvert l'Arène des Prés, une arène de concours botaniques aux portes de Clairsève, et il annonce que la ville est inscrite pour la première fois au Grand Concours de la vallée. Personne n'y croit, sauf Line et Carl, et l'Atelier a son simulateur.
+- Line et Carl sont les jardiniers de Clairsève : ils entretiennent les parcs, les massifs et les arbres de la ville. Ils n'ont ni serre ni labo.
+- Pour attirer du monde en ville, Paul Itique a ouvert l'Arène des Prés, une arène de concours botaniques aux portes de Clairsève. Il annonce à Line et Carl, au Parc des Vieux Arbres, qu'il a inscrit la ville pour la première fois au Grand Concours de la vallée et qu'ils seront l'équipe de botanique.
+- L'Atelier des serres est celui de **Pépé Nière**, vieux pépiniériste et grand ami de Paul. Comme Paul engage la ville dans le concours, Pépé prête son atelier : les serres à Line, la terrasse du verger à Carl. La ville paie la paillasse et le simulateur [proposition : qui paie le simulateur n'est pas encore décidé]. Pépé garde la paillasse : c'est lui qui tient le labo de l'Atelier.
 - **Ce qu'on apprend** : la semaine, le temps de Line et Carl, semer une tomate, tailler un merisier, projeter au simulateur.
 - Premier passage par la carte de Clairsève : l'Atelier, les Jardins de Line, le Domaine de Carl, la Grainothèque.
 - **Fin** : Rose et Narcisse Haute-Tige passent « voir les petits nouveaux ». Ils sont moqueurs, mais polis.
@@ -237,7 +239,7 @@ Seize parcours (2 × 2 × 2 × 2) et quatre fins. Le jeu peut afficher le parcou
 ## 9. Les scènes écrites et leur présentation (2026-12-12)
 
 **Les scènes** sont dans `godot/data/atelier/recit.json`, dans l'ordre de la partie :
-- 24 scènes, 125 répliques, les 4 choix ;
+- 25 scènes, 131 répliques, les 4 choix ;
 - chaque scène a sa planche, son moment, sa condition (voie, choix) et, pour un choix, les options et leur effet de jeu ;
 - les 4 scènes déjà jouées dans la partie (le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
 - les 20 autres sont des **[propositions]** à valider.

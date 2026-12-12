@@ -20,7 +20,7 @@ Phrases courtes, au présent, souvent une question. « On sème les tomates cett
 
 ## Dans le récit
 
-Présente dans tous les actes. Elle tient le carnet d'objectifs avec Carl et te demande de l'aide (« Aide Line à… »). Le choix C (la nouvelle serre) lui donne deux places de plus.
+Line et Carl sont les deux jardiniers de Clairsève : ils entretiennent les parcs, les massifs et les arbres de la ville avant de devenir son équipe de botanique au Grand Concours. Prologue : Paul Itique les inscrit au concours, Pépé Nière leur prête son atelier. Présente dans tous les actes. Elle tient le carnet d'objectifs avec Carl et te demande de l'aide (« Aide Line à… »). Le choix C (la nouvelle serre) lui donne deux places de plus.
 
 ## En jeu
 
