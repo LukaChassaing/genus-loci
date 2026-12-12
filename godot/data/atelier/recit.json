@@ -43,11 +43,13 @@
 			]},
 		{"id": "acte1_labo", "acte": "Acte I", "titre": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "statut": "proposition", "quand": "Ouverture de l'acte I, première visite au labo.",
 			"lignes": [
-				{"qui": "narration", "texte": "Au fond de l'Atelier, Carl a dégagé la paillasse : une loupe, un microscope, des pinceaux fins."},
-				{"qui": "carl", "texte": "Ici, on peut étudier une plante. On lit ses caractères : ce qu'elle transmettra à ses graines, pas seulement ce qu'elle montre cette année."},
-				{"qui": "line", "texte": "Et on peut croiser deux plantes qui ont fleuri. Le pollen de l'une sur la fleur de l'autre."},
-				{"qui": "carl", "texte": "Les graines ressemblent aux deux parents, en moyenne. On sème, on regarde, on recroise les meilleures."},
-				{"qui": "narration", "texte": "Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété, accomplir deux demandes, s'inscrire au concours d'été."}
+				{"qui": "narration", "texte": "Au fond de l'Atelier, derrière les serres, Pépé Nière a dégagé sa paillasse : une loupe, un microscope, des pinceaux fins, des sachets de papier."},
+				{"qui": "pepe", "texte": "Voilà mon coin. Ici, on fait deux choses. La première : étudier une plante. On lit ce qu'elle transmettra à ses graines, pas seulement ce qu'elle montre cette année."},
+				{"qui": "line", "texte": "Et ça coûte combien de temps ?"},
+				{"qui": "pepe", "texte": "Une unité de temps. La seconde : croiser deux plantes de la même espèce qui ont fleuri cette année. Le pollen de l'une sur la fleur de l'autre, un sachet de papier par-dessus. Deux unités de temps."},
+				{"qui": "carl", "texte": "Et on récupère des graines ?"},
+				{"qui": "pepe", "texte": "Trois sachets d'une nouvelle variété, rangés à la grainothèque. Les graines ressemblent aux deux parents, en moyenne. Vous semez, vous regardez, et vous recroisez les meilleures."},
+				{"qui": "narration", "texte": "Pour revenir au labo, clique « Laboratoire » dans l'Atelier : Pépé te demande ce que tu veux faire. Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété, accomplir deux demandes, s'inscrire au concours d'été."}
 			]},
 		{"id": "acte1_fete_semis", "acte": "Acte I", "titre": "La Fête des semis", "planche": "concours/pres_printemps", "statut": "proposition", "quand": "Fin du printemps de l'an 1 : un petit concours local, sans Haute-Culture.",
 			"lignes": [

@@ -10,7 +10,7 @@ extends Control
 ##
 ## L'état de la partie vit dans l'autoload Game (`Game.atelier`), pour survivre à un passage en vue 3D.
 ## Crochets de test : DENDRO_ATELIER_SHOT=<png> (capture ; DENDRO_ATELIER_BILAN=1 : après une semaine),
-## DENDRO_ATELIER_PANNEAU=<line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc|vente|acheter> (y va après seize
+## DENDRO_ATELIER_PANNEAU=<encyclo[:<entrée>]|encyclo_annonce|line|carl|zone:<id>|grainotheque|simulateur|demandes|journal|parc|vente|acheter> (y va après seize
 ## semaines ; « genes » : l'arbre des gènes, plantes étudiées), DENDRO_ATELIER_LABO=<onglet>, DENDRO_ATELIER_AXE=<trait>
 ## (onglet Modifier, trait choisi, ouvert pour la capture), DENDRO_ATELIER_Z=<trait>=<valeur> (valeur génétique de
 ## la plante choisie), DENDRO_ATELIER_METEO=<graine> (nouvelle partie avec cette météo, sans lire la sauvegarde).
@@ -44,7 +44,7 @@ const HUB_POIS: Array = [
 const HERO_COLORS: Dictionary = {"Line": Color(0.62, 0.86, 0.52), "Carl": Color(0.98, 0.62, 0.58)}
 const HERO_ROLE: Dictionary = {"Line": "Le potager, la serre, les fleurs", "Carl": "Le verger, la forêt"}
 ## Icône de chaque bouton de la barre du bas, et de chaque zone.
-const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur", "carte": "credits"}
+const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur", "carte": "credits", "encyclo": "recolter"}
 const ZONE_ICONS: Dictionary = {"potager": "recolter", "serre": "temperature", "fleurs": "fleur", "verger": "fruit", "foret": "vigueur"}
 ## Largeur du panneau latéral (part de l'écran).
 const SIDE_FRAC: float = 0.25
@@ -87,6 +87,11 @@ var _vig_mat: ShaderMaterial
 var side: PanelContainer
 var side_box: VBoxContainer
 var top_label: Label
+## Le bouton de l'encyclopédie (en haut), l'annonce des nouvelles entrées et l'entrée ouverte dans la fenêtre.
+var encyclo_button: Button
+var encyclo_toast: PanelContainer
+var encyclo_pick: String = ""
+var encyclo_tab: String = "personnages"
 var time_labels: Dictionary = {}
 var credit_label: Label
 var rep_label: Label
@@ -417,28 +422,44 @@ func _bottom_bar() -> Control:
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	p.offset_bottom = -16
 	var h: HBoxContainer = HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
+	h.add_theme_constant_override("separation", 6)
 	p.add_child(h)
-	back_button = UiStyle.button("◂ L'atelier", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	back_button = UiStyle.button("◂ L'atelier", 14, HORIZONTAL_ALIGNMENT_CENTER)
 	back_button.name = "Barre_atelier"
+	_tight(back_button)
 	back_button.pressed.connect(func() -> void: go("atelier"))
 	h.add_child(back_button)
 	# [id, libellé, actif] : les entrées « à venir » restent visibles mais inactives (comme le menu principal).
 	for e: Array in [["line", "Line", true], ["carl", "Carl", true], ["grainotheque", "Grainothèque", true], ["simulateur", "Simulateur", true],
-			["demandes", "Demandes", true], ["journal", "Journal", true], ["genes", "Gènes", true], ["carte", "Carte", true]]:
-		var b: Button = UiStyle.button(e[1], 15, HORIZONTAL_ALIGNMENT_CENTER)
+			["demandes", "Demandes", true], ["journal", "Journal", true], ["genes", "Gènes", true], ["carte", "Carte", true], ["encyclo", "Encyclopédie", true]]:
+		var b: Button = UiStyle.button(e[1], 14, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Barre_" + String(e[0])
+		_tight(b)
 		var ic: String = String(BAR_ICONS.get(String(e[0]), ""))
 		if ic != "" and AtelierIcons.texture(ic) != null:
 			b.icon = AtelierIcons.texture(ic)
 			b.add_theme_constant_override("icon_max_width", 24)
-		if bool(e[2]):
+		if String(e[0]) == "encyclo":
+			encyclo_button = b
+			b.tooltip_text = "Les personnages, les lieux, les événements et les plantes déjà rencontrés."
+			b.pressed.connect(func() -> void: show_encyclo(""))
+		elif bool(e[2]):
 			b.pressed.connect(_on_poi.bind(String(e[0])))
 		else:
 			b.disabled = true
 			b.tooltip_text = "À venir"
 		h.add_child(b)
 	return p
+
+
+## Marges de bouton resserrées (la barre du bas tient dix boutons sur un écran de 1280 px).
+static func _tight(b: Button) -> void:
+	for n: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		if b.has_theme_stylebox_override(n):
+			var sb: StyleBox = b.get_theme_stylebox(n).duplicate()
+			sb.content_margin_left = 10.0
+			sb.content_margin_right = 10.0
+			b.add_theme_stylebox_override(n, sb)
 
 
 ## Portrait de Line ou de Carl (les références du canon visuel, recadrées au visage).
@@ -475,6 +496,7 @@ func _refresh() -> void:
 	_refresh_credits()
 	_refresh_rank()
 	_refresh_carnet()
+	_check_encyclo()
 
 
 ## Les crédits, en haut. Quand ils augmentent (la vente de la semaine, une récompense), le chiffre monte jusqu'au
@@ -586,6 +608,7 @@ func go(where: String) -> void:
 	_plate_sound(place if _arrived else "", where)
 	_arrived = true
 	place = where
+	state.visit(where)
 	modal.visible = false
 	carnet_detail.visible = false
 	pois.enabled = true
@@ -3070,6 +3093,13 @@ func _shot(path: String) -> void:
 			_play_lab_scene(state.labo)
 			for k: int in int(OS.get_environment("DENDRO_ATELIER_SCENE")):
 				_next_scene_line()
+		# DENDRO_ATELIER_PANNEAU=encyclo[:<id d'entrée>] : l'encyclopédie (l'annonce visible derrière si encyclo_annonce).
+		if panel.begins_with("encyclo"):
+			if panel == "encyclo_annonce":
+				_check_encyclo()
+			else:
+				_check_encyclo()
+				show_encyclo(panel.trim_prefix("encyclo").trim_prefix(":"))
 		if panel == "genes":
 			# L'arbre en cours de partie : toutes les plantes étudiées (trouvailles, réussites), un trait ouvert.
 			for q: Dictionary in state.live_plants():
@@ -3762,3 +3792,156 @@ func _open_plant_plate(id: int) -> void:
 	layer.add_child(pp)
 	pp.closed.connect(layer.queue_free)
 	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
+
+
+# ---------------------------------------------- encyclopédie ------------------------------------
+# §6.19 : chaque nouvelle entrée (personnage, lieu, événement, plante) s'annonce en haut de l'écran ; le bouton
+# « Encyclopédie » ouvre la fenêtre, une rubrique par onglet, l'entrée choisie à droite.
+
+## Annonce les entrées apparues depuis la dernière fois, et met à jour le compte des entrées non lues.
+func _check_encyclo() -> void:
+	var news: Array = state.encyclo_news()
+	if encyclo_button != null:
+		var n: int = state.encyclo_unread()
+		encyclo_button.text = "Encyclopédie •" if n > 0 else "Encyclopédie"
+		encyclo_button.tooltip_text = "Les personnages, les lieux, les événements et les plantes déjà rencontrés." + ("\n%d entrée%s pas encore lue%s." % [n, "s" if n > 1 else "", "s" if n > 1 else ""] if n > 0 else "")
+	if not news.is_empty():
+		_encyclo_toast(news)
+
+
+func _encyclo_toast(news: Array) -> void:
+	if encyclo_toast != null and is_instance_valid(encyclo_toast):
+		encyclo_toast.queue_free()
+	var p: PanelContainer = PanelContainer.new()
+	p.name = "Encyclo_Annonce"
+	p.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.offset_top = 104
+	var h: HBoxContainer = HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	p.add_child(h)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	v.add_child(UiStyle.caps_label("Nouveau dans l'encyclopédie", 12, UiStyle.ACCENT))
+	var names: Array = []
+	for e: Dictionary in news.slice(0, 3):
+		names.append("%s (%s)" % [String(e["titre"]), _encyclo_rubrique_one(String(e["rubrique"]))])
+	var txt: String = ", ".join(names)
+	if news.size() > 3:
+		txt += " et %d autre%s" % [news.size() - 3, "s" if news.size() > 4 else ""]
+	var l: Label = UiStyle.serif_label(txt, 17, UiStyle.TITLE)
+	l.name = "Encyclo_Annonce_Texte"
+	v.add_child(l)
+	var first: String = String(news[0]["id"])
+	var b: Button = UiStyle.button("Lire", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	b.name = "Encyclo_Annonce_Lire"
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func() -> void:
+		p.queue_free()
+		show_encyclo(first))
+	h.add_child(b)
+	add_child(p)
+	encyclo_toast = p
+	var tw: Tween = p.create_tween()
+	p.modulate.a = 0.0
+	tw.tween_property(p, "modulate:a", 1.0, 0.3)
+	tw.tween_interval(7.0)
+	tw.tween_property(p, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(p.queue_free)
+
+
+static func _encyclo_rubrique_one(r: String) -> String:
+	return {"personnages": "personnage", "lieux": "lieu", "evenements": "événement", "plantes": "plante"}.get(r, r)
+
+
+## Ouvre l'encyclopédie (sur l'entrée `focus` si elle est donnée).
+func show_encyclo(focus: String = "") -> void:
+	if encyclo_toast != null and is_instance_valid(encyclo_toast):
+		encyclo_toast.queue_free()
+	var all: Array = state.encyclo_entries()
+	if focus != "":
+		for e: Dictionary in all:
+			if String(e["id"]) == focus:
+				encyclo_tab = String(e["rubrique"])
+		encyclo_pick = focus
+	var list: Array = all.filter(func(e: Dictionary) -> bool: return String(e["rubrique"]) == encyclo_tab)
+	if list.filter(func(e: Dictionary) -> bool: return String(e["id"]) == encyclo_pick).is_empty():
+		encyclo_pick = String(list[0]["id"]) if not list.is_empty() else ""
+	state.encyclo_read(encyclo_pick)
+	modal_width = 1120.0
+	_open("L'encyclopédie")
+	var tabs: HBoxContainer = HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	modal_box.add_child(tabs)
+	for r: Array in AtelierState.ENCYCLO_RUBRIQUES:
+		var rid: String = String(r[0])
+		var n: int = all.filter(func(e: Dictionary) -> bool: return String(e["rubrique"]) == rid).size()
+		var unread: int = all.filter(func(e: Dictionary) -> bool: return String(e["rubrique"]) == rid and int(state.encyclo.get(String(e["id"]), 1)) == 0).size()
+		var tb: Button = UiStyle.button("%s (%d)%s" % [String(r[1]), n, " •" if unread > 0 else ""], 15, HORIZONTAL_ALIGNMENT_CENTER)
+		tb.name = "Encyclo_Onglet_" + rid
+		tb.toggle_mode = true
+		tb.button_pressed = rid == encyclo_tab
+		tb.pressed.connect(func() -> void:
+			encyclo_tab = rid
+			encyclo_pick = ""
+			show_encyclo(""))
+		tabs.add_child(tb)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	modal_box.add_child(row)
+	var ls: ScrollContainer = ScrollContainer.new()
+	ls.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ls.custom_minimum_size = Vector2(300, 520)
+	row.add_child(ls)
+	var left: VBoxContainer = VBoxContainer.new()
+	left.add_theme_constant_override("separation", 4)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ls.add_child(left)
+	var picked: Dictionary = {}
+	for e: Dictionary in list:
+		var eid: String = String(e["id"])
+		var nouveau: bool = int(state.encyclo.get(eid, 1)) == 0
+		var b: Button = UiStyle.button(String(e["titre"]) + ("  • nouveau" if nouveau else ""), 15, HORIZONTAL_ALIGNMENT_LEFT)
+		b.name = "Encyclo_" + eid.replace(":", "_")
+		b.toggle_mode = true
+		b.button_pressed = eid == encyclo_pick
+		b.pressed.connect(func() -> void: show_encyclo(eid))
+		left.add_child(b)
+		if eid == encyclo_pick:
+			picked = e
+	var right: VBoxContainer = VBoxContainer.new()
+	right.name = "Encyclo_Fiche"
+	right.add_theme_constant_override("separation", 10)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.custom_minimum_size = Vector2(700, 0)
+	row.add_child(right)
+	if picked.is_empty():
+		right.add_child(UiStyle.serif_label("Rien encore dans cette rubrique.", 16, UiStyle.TEXT_DIM, 400, true))
+		_fit_modal_later()
+		_check_encyclo()
+		return
+	var img: Texture2D = Game.load_art(String(picked["image"])) if String(picked["image"]) != "" else null
+	if img != null:
+		var tr: TextureRect = TextureRect.new()
+		tr.name = "Encyclo_Image"
+		tr.texture = img
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if bool(picked.get("portrait", false)) else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.custom_minimum_size = Vector2(700, 260 if bool(picked.get("portrait", false)) else 300)
+		tr.clip_contents = true
+		right.add_child(tr)
+	right.add_child(UiStyle.caps_label(_encyclo_rubrique_one(String(picked["rubrique"])), 12, UiStyle.ACCENT))
+	var title: Label = UiStyle.serif_label(String(picked["titre"]), 26, UiStyle.TITLE)
+	title.name = "Encyclo_Titre"
+	right.add_child(title)
+	if String(picked.get("latin", "")) != "":
+		right.add_child(UiStyle.serif_label(String(picked["latin"]), 17, UiStyle.TEXT_DIM, 400, true))
+	var body: Label = UiStyle.serif_label(String(picked["texte"]), 16, UiStyle.TEXT)
+	body.name = "Encyclo_Texte"
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(700, 0)
+	right.add_child(body)
+	_fit_modal_later()
+	_check_encyclo()

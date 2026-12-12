@@ -527,6 +527,182 @@
 		"jeanne": {"nom": "Jeanne Étique", "portrait": "personnages/jeanne_etique", "cote": "gauche"},
 		"eve": {"nom": "Ève Aluation", "portrait": "personnages/eve_aluation", "cote": "gauche"}, "paul": {"nom": "Paul Itique", "portrait": "personnages/paul_itique", "cote": "gauche"}, "rose": {"nom": "Rose Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "narcisse": {"nom": "Narcisse Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "simon": {"nom": "Simon Métrie", "portrait": "personnages/simon_metrie", "cote": "gauche"}, "pepe": {"nom": "Pépé Nière", "portrait": "personnages/pepe_niere", "cote": "gauche"}, "ali": {"nom": "Ali Mentaire", "portrait": "personnages/ali_mentaire", "cote": "gauche"}, "ariane": {"nom": "Ariane Dité", "portrait": "personnages/ariane_dite", "cote": "gauche"}, "gilles": {"nom": "Gilles Lacier", "portrait": "personnages/gilles_lacier", "cote": "gauche"}
 	},
+	"encyclopedie": {
+		"_note": "L'encyclopédie (docs/jeu/seed_master.md §6.19) : tout ce que le joueur ou la joueuse a rencontré, en quatre rubriques. Personnages (nom et portrait dans « personnages »), lieux (ceux de la carte ouverts, nom et phrase dans « carte », plus les lieux d'ici), événements (ici, et une entrée par édition du concours ouverte) et plantes (les espèces que l'atelier a eues, lues dans le moteur). « quand » : la condition d'ouverture (labo, voie, visite d'un lieu, jury d'une édition passé, voie_choisie) ; sans « quand », l'entrée est connue dès le début. Chaque nouvelle entrée s'annonce à l'écran.",
+		"personnages": [
+			{
+				"id": "line",
+				"texte": "Jardinière de la ville de Clairsève avec Carl, et la moitié de l'équipe de botanique au Grand Concours. Elle s'occupe des cycles courts : le potager, la serre et le jardin de fleurs. Elle a 6 unités de temps par semaine."
+			},
+			{
+				"id": "carl",
+				"texte": "Jardinier de la ville avec Line. Il s'occupe des cycles longs : le verger et la forêt, des arbres qu'on taille l'hiver et qui donnent des années plus tard. Il a 6 unités de temps par semaine."
+			},
+			{
+				"id": "paul",
+				"texte": "Le maire de Clairsève. Il a fait construire l'Arène des Prés et inscrit la ville au Grand Concours de la vallée. À l'Hôtel de ville, il transmet les demandes des habitants."
+			},
+			{
+				"id": "pepe",
+				"texte": "Vieux pépiniériste, grand ami de Paul. Il prête son atelier des serres à Line et Carl et tient le labo de l'Atelier : c'est à lui qu'on demande d'étudier une plante ou d'en croiser deux."
+			},
+			{
+				"id": "ali",
+				"quand": {
+					"visite": "auberge"
+				},
+				"texte": "Le cuisinier de l'Auberge. Il a des envies : une plante d'un certain genre, en fleur dans l'atelier quand il passe en fin de semaine. Une envie servie rapporte des crédits, de la réputation et une recette."
+			},
+			{
+				"id": "eve",
+				"quand": {
+					"jury": "ete"
+				},
+				"texte": "La présidente du jury de la vallée. Elle juge toutes les éditions du Grand Concours, tire les cartes de la catégorie et annonce le classement des quatre villes."
+			},
+			{
+				"id": "rose",
+				"quand": {
+					"jury": "ete"
+				},
+				"texte": "Championne de Haute-Culture, sœur jumelle de Narcisse. Elle présente les fleurs et le potager de sa ville."
+			},
+			{
+				"id": "narcisse",
+				"quand": {
+					"jury": "ete"
+				},
+				"texte": "Champion de Haute-Culture, frère jumeau de Rose. Il présente le verger de sa ville."
+			},
+			{
+				"id": "simon",
+				"quand": {
+					"jury": "ete"
+				},
+				"texte": "Le jardinier en chef de Haute-Culture, qui taille ses arbres en formes symétriques. Haute-Culture gagne le Grand Concours depuis vingt ans."
+			},
+			{
+				"id": "ariane",
+				"quand": {
+					"jury": "automne"
+				},
+				"texte": "Elle mène l'équipe de Sablerive, une ville sèche au bout de la route du Sud. Ses plantes résistent mieux à la sécheresse. Elle reçoit l'Édition d'automne."
+			},
+			{
+				"id": "gilles",
+				"quand": {
+					"jury": "hiver"
+				},
+				"texte": "Il mène l'équipe de Montcimes, une ville de montagne. Ses plantes résistent mieux au froid mais fleurissent plus tard. Il reçoit l'Édition d'hiver."
+			},
+			{
+				"id": "abel",
+				"quand": {
+					"labo": 1,
+					"voie": "cooperative"
+				},
+				"texte": "L'apiculteur qui dirige la Coopérative maraîchère. Il tient le labo de la Coopérative, le deuxième labo de Line et Carl."
+			},
+			{
+				"id": "germaine",
+				"quand": {
+					"labo": 1,
+					"voie": "conservatoire"
+				},
+				"texte": "L'ancienne grainetière, qui garde la mémoire des variétés anciennes. Elle tient le labo du Conservatoire, le deuxième labo de Line et Carl."
+			},
+			{
+				"id": "jeanne",
+				"quand": {
+					"labo": 2
+				},
+				"texte": "La directrice du Jardin des Hespérides. Son labo est le dernier : on y modifie le génome d'un sachet de graines."
+			}
+		],
+		"lieux": {
+			"atelier": {
+				"image": "atelier/atelier_serres",
+				"texte": "L'atelier de pépiniériste de Pépé Nière, prêté à Line et Carl pour le concours. La ville y a installé le simulateur et la paillasse du labo."
+			},
+			"line": {
+				"image": "atelier/domaine_line",
+				"texte": "Sur les toits-terrasses : le potager, la serre et le jardin de fleurs."
+			},
+			"carl": {
+				"image": "atelier/domaine_carl",
+				"texte": "Sur la pente sous la ville : le verger et la forêt."
+			},
+			"grainotheque": {
+				"image": "atelier/grainotheque",
+				"texte": "Tous les sachets et les plants de l'atelier, et les variétés obtenues au labo. On y achète aussi des graines avec les crédits."
+			},
+			"mairie": {
+				"image": "atelier/demandes",
+				"texte": "Le bureau de Paul Itique. Chaque demande accomplie rapporte des crédits et de la réputation."
+			},
+			"auberge": {
+				"image": "atelier/auberge"
+			},
+			"parc": {
+				"image": "atelier/parc",
+				"texte": "Les plus vieux arbres de la ville, entretenus par Line et Carl. On peut les étudier et récolter leurs graines."
+			},
+			"arene_pres": {
+				"image": "concours/arene_pres",
+				"texte": "L'arène neuve de Clairsève, aux Prés de la Fête, juste après le pont."
+			},
+			"arene_sablerive": {
+				"image": "concours/sablerive"
+			},
+			"arene_montcimes": {
+				"image": "concours/montcimes"
+			},
+			"cooperative": {
+				"image": "atelier/labo_cooperative",
+				"texte": "Les granges, les ruches et les champs d'Abel Yeille. Son labo est le deuxième de Line et Carl par la voie de la Coopérative."
+			},
+			"conservatoire": {
+				"image": "atelier/labo_conservatoire",
+				"texte": "La coupole de Germaine Ation et ses variétés anciennes. Son labo est le deuxième de Line et Carl par la voie du Conservatoire."
+			},
+			"hesperides": {
+				"image": "atelier/labo_hesperides",
+				"texte": "Le grand laboratoire de Jeanne Étique, où l'on modifie le génome d'un sachet."
+			},
+			"haute_culture": {
+				"nom": "Haute-Culture",
+				"image": "concours/haute_culture",
+				"phrase": "La ville rivale.",
+				"texte": "La ville qui gagne le Grand Concours depuis vingt ans, avec Rose et Narcisse Haute-Tige et leur jardinier en chef, Simon Métrie. Son arène reçoit la Grande Finale."
+			}
+		},
+		"evenements": [
+			{
+				"id": "grand_concours",
+				"titre": "Le Grand Concours de la vallée",
+				"image": "concours/arene_pres",
+				"texte": "Quatre villes concourent : Clairsève, Haute-Culture, Sablerive et Montcimes. Chaque édition se tient dans l'arène d'une ville. On y inscrit des plantes de l'atelier ; le jour du jury, Ève Aluation tire la catégorie, mesure les plantes et classe les quatre villes. Le prix se gagne au total des éditions."
+			},
+			{
+				"id": "semaine",
+				"titre": "La semaine à l'atelier",
+				"image": "atelier/bilan",
+				"texte": "Chaque semaine, Line et Carl ont 6 unités de temps : semer, arroser, tailler, étudier au labo. « Finir la semaine » fait pousser les plantes, vend au Marché ce qui est mûr et ouvre le bilan, où l'on dépense les crédits."
+			},
+			{
+				"id": "voie",
+				"titre": "Les deux lettres",
+				"image": "atelier/atelier_serres",
+				"quand": {
+					"voie_choisie": true
+				},
+				"textes": {
+					"cooperative": "Line et Carl ont répondu à la Coopérative d'Abel Yeille : son labo devient leur deuxième labo, avec des sachets de potager et des traits de récolte et de sécheresse.",
+					"conservatoire": "Line et Carl ont répondu au Conservatoire de Germaine Ation : son labo devient leur deuxième labo, avec des variétés anciennes et des traits de couleur des fleurs et de froid."
+				}
+			}
+		]
+	},
 	"_note_genes": "Arbre des gènes (docs/jeu/seed_master.md §6.14), réglages de jeu, pas des faits botaniques. Les points viennent de réussites observées, chacune comptée une seule fois (par héros quand « par_heros »). Un trait se trouve quand une étude révèle une plante qui le porte de façon marquée (|valeur| ≥ seuil_trouvaille, en écarts-types additifs), puis s'ouvre pour prix_trait points.",
 	"genes": {
 		"prix_trait": 2,

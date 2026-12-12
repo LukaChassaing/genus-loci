@@ -2266,10 +2266,138 @@ func _request(id: String) -> Dictionary:
 	return {}
 
 
+# ---------------------------------------------- encyclopédie ------------------------------------
+# §6.19 : tout ce que le joueur ou la joueuse a rencontré (personnages, lieux, événements, plantes). Les entrées et
+# leurs conditions sont dans partie.json (« encyclopedie ») ; les plantes sont les espèces que l'atelier a eues.
+
+## Entrées déjà annoncées : id -> 0 (annoncée, pas encore lue) ou 1 (lue).
+var encyclo: Dictionary = {}
+## Lieux où Line et Carl sont déjà allés (planche de la carte ouverte au moins une fois).
+var visites: Dictionary = {}
+
+const ENCYCLO_RUBRIQUES: Array = [["personnages", "Personnages"], ["lieux", "Lieux"], ["evenements", "Événements"], ["plantes", "Plantes"]]
+
+
+func encyclo_cfg() -> Dictionary:
+	return cfg.get("encyclopedie", {})
+
+
+func visit(lieu: String) -> void:
+	visites[lieu] = true
+
+
+## Une condition « quand » : labo atteint, voie, lieu visité, jury d'une édition passé, choix de voie fait.
+func encyclo_ok(q: Dictionary) -> bool:
+	if labo < int(q.get("labo", 0)):
+		return false
+	var v: String = String(q.get("voie", ""))
+	if v != "" and not (voie_choisie and voie == v):
+		return false
+	if bool(q.get("voie_choisie", false)) and not voie_choisie:
+		return false
+	if q.has("visite") and not bool(visites.get(String(q["visite"]), false)):
+		return false
+	if q.has("jury"):
+		var ed: String = String(q["jury"])
+		if not (_contest_data()["jury"] as Dictionary).keys().any(func(k: String) -> bool: return k.split(":").size() > 1 and k.split(":")[1] == ed):
+			return false
+	return true
+
+
+## Les entrées connues maintenant, rubrique par rubrique : [{id, rubrique, titre, sous_titre, texte, image, latin}].
+## `light` : sans le texte des plantes (lu dans le moteur), pour savoir vite ce qui est nouveau.
+func encyclo_entries(light: bool = false) -> Array:
+	var ec: Dictionary = encyclo_cfg()
+	var out: Array = []
+	var pers: Dictionary = cfg.get("personnages", {})
+	for e: Dictionary in ec.get("personnages", []):
+		var pid: String = String(e["id"])
+		if not pers.has(pid) or not encyclo_ok(e.get("quand", {})):
+			continue
+		out.append({"id": "perso:" + pid, "rubrique": "personnages", "titre": String(pers[pid].get("nom", pid)), "texte": String(e.get("texte", "")), "image": String(pers[pid].get("portrait", "")), "portrait": true})
+	var lx: Dictionary = ec.get("lieux", {})
+	for l: Dictionary in (cfg.get("carte", {}) as Dictionary).get("lieux", []):
+		if not place_open(l) or l.has("a_venir"):
+			continue
+		var extra: Dictionary = lx.get(String(l["id"]), {})
+		var txt: String = String(l.get("phrase", ""))
+		if extra.has("texte"):
+			txt = String(extra["texte"]) + "\n\n" + txt
+		out.append({"id": "lieu:" + String(l["id"]), "rubrique": "lieux", "titre": String(l["nom"]), "texte": txt, "image": String(extra.get("image", ""))})
+	for lid: String in lx.keys():
+		var extra2: Dictionary = lx[lid]
+		if not extra2.has("nom") or not encyclo_ok(extra2.get("quand", {})):
+			continue
+		out.append({"id": "lieu:" + lid, "rubrique": "lieux", "titre": String(extra2["nom"]), "texte": String(extra2.get("texte", "")), "image": String(extra2.get("image", ""))})
+	for e: Dictionary in ec.get("evenements", []):
+		if not encyclo_ok(e.get("quand", {})):
+			continue
+		var tx: String = String(e.get("texte", ""))
+		if e.has("textes"):
+			tx = String((e["textes"] as Dictionary).get(voie, tx))
+		out.append({"id": "evt:" + String(e["id"]), "rubrique": "evenements", "titre": String(e["titre"]), "texte": tx, "image": String(e.get("image", ""))})
+	for ed: Dictionary in contest_cfg().get("editions", []):
+		if labo < int((ed.get("ouvre", {}) as Dictionary).get("labo", 0)):
+			continue
+		var jours: Array = []
+		for cat: Dictionary in ed.get("categories", []):
+			if cat.has("jour_jury"):
+				jours.append(ContestEdition.date_text(int(cat["jour_jury"])))
+		var tx2: String = "Une édition du Grand Concours, à %s. Jour du jury : %s, chaque année. On y inscrit ses plantes avant le jury ; Ève Aluation tire la catégorie au sort (une famille de plantes et un critère) et classe les quatre villes." % [String(ed.get("ville", "")) + ("" if String(ed.get("terrain", "")) in ["", String(ed.get("ville", ""))] else " (%s)" % String(ed["terrain"])), ", ".join(jours)]
+		out.append({"id": "edition:" + String(ed["id"]), "rubrique": "evenements", "titre": String(ed["titre"]), "texte": tx2, "image": String(ed.get("planche", ""))})
+	var com: Dictionary = auberge().get("comestibles", {})
+	for sp: String in discovered_species():
+		if light:
+			out.append({"id": "plante:" + sp, "rubrique": "plantes", "espece": sp, "titre": sp, "texte": "", "image": ""})
+			continue
+		var zones: Array = []
+		var heros: Dictionary = {}
+		for z: String in (cfg.get("lieux", {}) as Dictionary).keys():
+			var lz: Dictionary = cfg["lieux"][z]
+			if category(sp) in (lz.get("categories", []) as Array):
+				zones.append(String(lz.get("titre", z)).to_lower())
+				heros[String(lz.get("heros", ""))] = true
+		var lines: Array = ["Catégorie : %s." % category(sp).to_lower()]
+		if not zones.is_empty():
+			lines.append("Se cultive dans %s, chez %s." % [_join_fr(zones), _join_fr(heros.keys())])
+		if is_bed_species(sp) and sowing_doy(sp) > 0:
+			lines.append("Se sème vers le %s." % ContestEdition.date_text(sowing_doy(sp)))
+		if com.has(sp):
+			lines.append("Comestible : %s. Peut servir une envie d'Ali Mentaire quand elle est en fleur." % _join_fr((com[sp] as Dictionary).get("parties", [])))
+		var n: int = 0
+		for k: String in stock.keys():
+			if species_of(k) == sp:
+				n += int(stock[k])
+		lines.append("À la grainothèque : aucun sachet ni plant pour l'instant." if n == 0 else "À la grainothèque : %d sachet%s ou plant%s." % [n, "s" if n > 1 else "", "s" if n > 1 else ""])
+		out.append({"id": "plante:" + sp, "rubrique": "plantes", "titre": ContestEdition.common_name(sp), "latin": LatinNames.species_latin(sp), "texte": "\n".join(lines), "image": ""})
+	return out
+
+
+## Les entrées pas encore annoncées : elles sont marquées annoncées (non lues) et renvoyées, pour l'annonce à l'écran.
+func encyclo_news() -> Array:
+	var out: Array = []
+	for e: Dictionary in encyclo_entries(true):
+		if not encyclo.has(String(e["id"])):
+			encyclo[String(e["id"])] = 0
+			if e.has("espece"):
+				e["titre"] = ContestEdition.common_name(String(e["espece"]))
+			out.append(e)
+	return out
+
+
+func encyclo_read(id: String) -> void:
+	if encyclo.has(id):
+		encyclo[id] = 1
+
+
+func encyclo_unread() -> int:
+	return encyclo.values().filter(func(x: Variant) -> bool: return int(x) == 0).size()
+
+
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue}
+	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue, "encyclo": encyclo, "visites": visites}
 	d["ventes"] = ventes
 	d["concours"] = concours
 	return d
@@ -2285,6 +2413,10 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.envies = d.get("envies", [])
 	s.recettes = d.get("recettes", [])
 	s.auberge_vue = bool(d.get("auberge_vue", false))
+	s.encyclo = d.get("encyclo", {})
+	s.visites = d.get("visites", {})
+	if s.auberge_vue:
+		s.visites["auberge"] = true
 	s.reputation = int(d.get("reputation", 0))
 	s.used = d.get("used", {})
 	s.stock = d.get("stock", {})

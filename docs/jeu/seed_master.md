@@ -707,6 +707,21 @@ Idée du propriétaire : un cuisinier qui donne un prétexte aux plantes comesti
 
 ---
 
+### 6.19 L'encyclopédie (2026-12-12)
+
+**But** : que le joueur ou la joueuse ne soit jamais perdu. Tout ce qu'on a rencontré reste lisible, et chaque nouveauté s'annonce au moment où elle arrive.
+
+- **Quatre rubriques** :
+  - *Personnages*, avec leur portrait ;
+  - *Lieux* : ceux de la carte déjà ouverts, avec leur planche, plus Haute-Culture ;
+  - *Événements* : le Grand Concours, la semaine à l'atelier, les deux lettres du choix B, une entrée par édition ouverte avec sa ville et son jour du jury ;
+  - *Plantes* : chaque espèce que l'atelier a eue. La fiche donne le nom commun, le nom latin, la catégorie du moteur, où elle se cultive et chez qui, la date de semis du moteur pour une planche, si elle sert une envie d'Ali et combien la grainothèque en a.
+- **Quand une entrée apparaît** : la condition « quand » est dans les données (`partie.json`, `encyclopedie`). Les conditions possibles sont : le labo atteint, la voie, un lieu déjà visité (Ali après la première visite à l'Auberge), le jury d'une édition passé (Ève et l'équipe de Haute-Culture au jury d'été, Ariane à l'automne, Gilles à l'hiver), ou la voie choisie.
+- **L'annonce** : chaque nouvelle entrée s'affiche en haut de l'écran pendant sept secondes, sous le titre « Nouveau dans l'encyclopédie ». Au-delà de trois entrées, l'annonce écrit « et N autres ». Le bouton « Lire » ouvre la fiche. Les nouveautés sont vérifiées à chaque rafraîchissement de l'écran.
+- **Le bouton « Encyclopédie »**, dans la barre du bas, porte un point tant qu'une entrée n'a pas été lue. Dans la fenêtre, une entrée non lue est marquée « nouveau ».
+- **Sauvegarde** : les entrées annoncées et lues (`encyclo`) et les lieux visités (`visites`).
+- **Capture** : `DENDRO_ATELIER_PANNEAU=encyclo[:<entrée>]` ou `encyclo_annonce`.
+
 ## 7. Le style
 
 Le style peint au couteau est gardé (validé). Les règles de `canon_visuel.md` §1 (style) et §8 (Line et Carl, références jointes à chaque génération) restent valables. Le canon visuel de notre ville, de Haute-Culture et du concours reste à écrire [ouvert]. La tenue de Line est à revoir [ouvert].

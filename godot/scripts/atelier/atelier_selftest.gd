@@ -22,6 +22,7 @@ static func run(host: Node, check: Callable) -> void:
 	_market(check)
 	_shop(check)
 	_auberge(check)
+	_encyclo(check)
 	_contests(check)
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
@@ -374,6 +375,12 @@ static func run(host: Node, check: Callable) -> void:
 		aub_oui.pressed.emit()
 	await tree_ref.process_frame
 	check.call("auberge: « Avec plaisir », Ali dit ses envies et la piste", s.auberge_vue and s.envies.size() == 2 and scr.lab_talk.history.any(func(r: Dictionary) -> bool: return String(r["texte"]).begins_with("Il me faudrait")) and scr.find_child("Auberge_Partir", true, false) != null)
+	scr._refresh()
+	check.call("encyclopédie: la visite de l'Auberge ajoute Ali Mentaire, annoncé à l'écran", s.encyclo.has("perso:ali") and scr.encyclo_toast != null and is_instance_valid(scr.encyclo_toast) and scr.encyclo_button.text.ends_with("•"))
+	scr.show_encyclo("perso:ali")
+	var et: Label = scr.find_child("Encyclo_Titre", true, false) as Label
+	check.call("encyclopédie: « Lire » ouvre la fiche d'Ali, lue ensuite", et != null and et.text == "Ali Mentaire" and int(s.encyclo["perso:ali"]) == 1 and scr.find_child("Encyclo_Image", true, false) != null)
+	scr._close()
 	scr.go("carte")
 	scr._on_poi("lieu_mairie")
 	check.call("carte: l'Hôtel de ville mène aux demandes", scr.place == "demandes" and not scr.bg_under.visible)
@@ -1277,3 +1284,22 @@ static func _contests(check: Callable) -> void:
 		if not ResourceLoader.exists("res://audio/musique/%s.ogg" % mu):
 			missing.append(mu)
 	check.call("sons : tous les bruitages et toutes les ambiances des planches existent", missing.is_empty(), str(missing))
+
+
+## L'encyclopédie (§6.19) : ce qu'on connaît au début, ce qui s'ajoute (labo, voie), annoncé une seule fois, sauvegardé.
+static func _encyclo(check: Callable) -> void:
+	var s: AtelierState = AtelierState.new_game(77)
+	var ids: Array = s.encyclo_news().map(func(e: Dictionary) -> String: return String(e["id"]))
+	check.call("encyclopédie: au début, Line, Carl, Paul, Pépé, l'Atelier, le Grand Concours, l'Édition d'été et les plantes de départ", "perso:line" in ids and "perso:pepe" in ids and "lieu:atelier" in ids and "lieu:haute_culture" in ids and "evt:grand_concours" in ids and "edition:ete" in ids and ids.any(func(i: String) -> bool: return i.begins_with("plante:")), str(ids))
+	check.call("encyclopédie: pas encore Ali, Ève, Germaine ni l'Édition d'automne", not "perso:ali" in ids and not "perso:eve" in ids and not "perso:germaine" in ids and not "edition:automne" in ids)
+	check.call("encyclopédie: une entrée ne s'annonce qu'une fois", s.encyclo_news().is_empty() and s.encyclo_unread() == ids.size())
+	s.labo = 1
+	s.voie_choisie = true
+	s.voie = "conservatoire"
+	var ids2: Array = s.encyclo_news().map(func(e: Dictionary) -> String: return String(e["id"]))
+	check.call("encyclopédie: la voie du Conservatoire ajoute Germaine, son lieu, les deux lettres et l'Édition d'automne, pas Abel", "perso:germaine" in ids2 and "lieu:conservatoire" in ids2 and "evt:voie" in ids2 and "edition:automne" in ids2 and not "perso:abel" in ids2, str(ids2))
+	var tom: Array = s.encyclo_entries().filter(func(e: Dictionary) -> bool: return String(e["id"]) == "plante:solanum_lycopersicum")
+	check.call("encyclopédie: la fiche de la tomate dit son nom latin et où elle pousse", tom.size() == 1 and String(tom[0]["latin"]) == "Solanum lycopersicum" and String(tom[0]["texte"]).contains("potager"), str(tom))
+	s.encyclo_read("perso:line")
+	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	check.call("encyclopédie: les entrées annoncées et lues sont sauvegardées", back.encyclo_news().is_empty() and int(back.encyclo["perso:line"]) == 1 and back.encyclo_unread() == s.encyclo_unread())
