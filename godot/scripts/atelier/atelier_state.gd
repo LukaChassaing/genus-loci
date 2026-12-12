@@ -1221,6 +1221,27 @@ func lab_scene(i: int = -1) -> Array:
 	return a as Array
 
 
+## Le responsable du labo (« hote », ou « hotes » par voie), qui accueille Line et Carl et leur demande quoi faire.
+func lab_host(i: int = -1) -> String:
+	var d: Dictionary = lab(i)
+	if d.has("hotes"):
+		return String((d["hotes"] as Dictionary).get(voie, "carl"))
+	return String(d.get("hote", "carl"))
+
+
+func lab_welcome(i: int = -1) -> String:
+	var d: Dictionary = lab(i)
+	if d.has("accueils"):
+		return String((d["accueils"] as Dictionary).get(voie, ""))
+	return String(d.get("accueil", ""))
+
+
+## Une réplique du labo (partie.json, « labo_dialogue »), `%s` remplacé par `arg`.
+func lab_line(k: String, arg: String = "") -> String:
+	var t: String = String((cfg.get("labo_dialogue", {}) as Dictionary).get(k, ""))
+	return t % arg if t.contains("%s") else t
+
+
 ## Qui parle dans une scène : nom, portrait, côté ; « narration » ou inconnu : sans nom ni portrait.
 func speaker(qui: String) -> Dictionary:
 	return (cfg.get("personnages", {}) as Dictionary).get(qui, {"nom": "", "portrait": "", "cote": ""})

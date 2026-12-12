@@ -128,7 +128,6 @@ var sim_tex_future: Texture2D
 var lab_pick: int = -1
 var lab_a: int = -1
 var lab_b: int = -1
-var lab_tex: Dictionary = {}
 ## Onglet de la paillasse ("etudier", "croiser", "modifier", "varietes") ; axe et sens de la modification.
 var lab_tab: String = "etudier"
 ## L'étape du labo, en une colonne : 1 choisir le geste (cartes), 2 choisir la plante (ou les parents, ou le sachet),
@@ -579,6 +578,9 @@ func _plate_sound(from: String, to: String) -> void:
 
 func go(where: String) -> void:
 	_close_draw()
+	if where != "laboratoire" and lab_talk != null and is_instance_valid(lab_talk):
+		lab_talk.queue_free()
+		lab_talk = null
 	if where == "journal" and place != "journal":
 		_before_journal = place if _arrived else "atelier"
 	_plate_sound(place if _arrived else "", where)
@@ -708,8 +710,6 @@ func _fill_side() -> void:
 			_fill_stock_side()
 		"simulateur":
 			_fill_sim_side()
-		"laboratoire":
-			_fill_lab_side()
 		"parc":
 			_fill_parc_side()
 		"arene":
@@ -977,6 +977,8 @@ func _paper(alpha: float = 0.96) -> PanelContainer:
 ## Ce que le jeu pose sur la peinture de la planche courante.
 func _place_scene() -> void:
 	for c: Node in scene_layer.get_children():
+		if c == lab_talk:
+			continue  # la conversation du labo garde son fil d'une réponse à l'autre
 		scene_layer.remove_child(c)
 		c.queue_free()
 	match place:
@@ -1406,79 +1408,8 @@ func _sale_calc(r: Dictionary, pl: Dictionary) -> String:
 
 
 # ------------------------------------------- laboratoire ----------------------------------------
-# La planche du labo : à droite, les plantes de l'atelier (on en choisit une) ; sur la paillasse, quatre onglets,
-# un par geste : Étudier (lire les valeurs génétiques), Croiser (deux parents fleuris), Modifier (une édition ciblée
-# sur un axe), Variétés (ce que le labo a obtenu, et aller les semer).
-
-## Ce que fait chaque onglet du labo (info-bulle) ; « Modifier » est l'éditeur de génome.
-const LAB_TAB_TIPS: Dictionary = {"etudier": "Lire les caractères d'une plante (ce qu'elle transmettra).", "croiser": "Croiser deux plantes de la même espèce qui ont fleuri.",
-	"modifier": "L'éditeur de génome : prendre un sachet de graines et changer un caractère ouvert dans l'arbre des gènes. Les plantes ne changent pas.", "varietes": "Les variétés obtenues, prêtes à semer."}
-const LAB_TABS: Array = [["etudier", "Étudier", "vigueur"], ["croiser", "Croiser", "fleur"], ["modifier", "Modifier", "temperature"], ["varietes", "Variétés", "semer"]]
-
-## Une barre de valeur génétique : la moyenne de l'espèce au milieu, la valeur en point plein ; pour un croisement,
-## la plage où tombe le plus souvent la descendance (± 2 écarts) ; pour une modification, la valeur visée (anneau).
-class GeneBar extends Control:
-	var value: float = 0.0
-	var spread: float = 0.0
-	var known: bool = true
-	var target: float = NAN
-	var span: float = 3.0
-	var ink: Color = Color.WHITE
-
-	func _init(v: float, sd: float, k: bool, c: Color, t: float = NAN) -> void:
-		value = v
-		spread = sd
-		known = k
-		ink = c
-		target = t
-		custom_minimum_size = Vector2(160, 18)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _x(v: float) -> float:
-		return size.x * (0.5 + 0.5 * clampf(v / span, -1.0, 1.0))
-
-	func _draw() -> void:
-		var y: float = size.y * 0.5
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color(UiStyle.on(ink), 0.35), 2.0)
-		draw_line(Vector2(size.x * 0.5, 2), Vector2(size.x * 0.5, size.y - 2), Color(UiStyle.on(ink), 0.6), 1.5)
-		if not known:
-			return
-		if spread > 0.0:
-			var a: float = _x(value - 2.0 * spread)
-			var b: float = _x(value + 2.0 * spread)
-			draw_rect(Rect2(a, y - 5, b - a, 10), Color(UiStyle.on(UiStyle.ACCENT), 0.35))
-		if not is_nan(target):
-			draw_line(Vector2(_x(value), y), Vector2(_x(target), y), UiStyle.on(UiStyle.ACCENT), 3.0)
-			draw_arc(Vector2(_x(target), y), 7.0, 0.0, TAU, 24, UiStyle.on(UiStyle.ACCENT), 2.5)
-		draw_circle(Vector2(_x(value), y), 6.0, UiStyle.on(UiStyle.ACCENT))
-
-
-## La distance à l'espèce (§6.14) : une jauge de 0 (la moyenne de l'espèce) à la borne de l'espèce (1), puis la zone
-## des curiosités de laboratoire. Point plein : aujourd'hui ; anneau : la variété visée.
-class DistanceGauge extends Control:
-	var now: float = 0.0
-	var after: float = NAN
-	const TOP: float = 5.0 / 3.0
-
-	func _init(n: float, a: float = NAN) -> void:
-		now = n
-		after = a
-		custom_minimum_size = Vector2(160, 18)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _x(v: float) -> float:
-		return size.x * clampf(v / TOP, 0.0, 1.0)
-
-	func _draw() -> void:
-		var y: float = size.y * 0.5
-		var edge: float = _x(1.0)
-		draw_rect(Rect2(0, y - 4, edge, 8), Color(0.45, 0.62, 0.30, 0.55))
-		draw_rect(Rect2(edge, y - 4, size.x - edge, 8), Color(0.62, 0.30, 0.62, 0.55))
-		draw_line(Vector2(edge, 0), Vector2(edge, size.y), Color(UiStyle.on(UiStyle.TEXT), 0.8), 1.5)
-		if not is_nan(after) and not is_equal_approx(after, now):
-			draw_line(Vector2(_x(now), y), Vector2(_x(after), y), UiStyle.on(UiStyle.ACCENT), 3.0)
-			draw_arc(Vector2(_x(after), y), 7.0, 0.0, TAU, 24, UiStyle.on(UiStyle.ACCENT), 2.5)
-		draw_circle(Vector2(_x(now), y), 6.0, UiStyle.on(UiStyle.ACCENT))
+# Le labo se fait en conversation avec son responsable (§6.17) : étudier une plante, croiser deux plantes, modifier un
+# sachet de graines dans l'éditeur de génome en 3D.
 
 
 ## Une valeur génétique en mots (z en écarts-types additifs de l'espèce).
@@ -1516,94 +1447,6 @@ const AXIS_HELP: Dictionary = {
 }
 
 
-func _fill_lab_side() -> void:
-	side_box.add_child(UiStyle.serif_label("Le laboratoire", 26, UiStyle.TITLE))
-	(side_box.get_child(side_box.get_child_count() - 1) as Control).tooltip_text = "Choisis une plante, puis un geste sur la paillasse."
-	(side_box.get_child(side_box.get_child_count() - 1) as Control).mouse_filter = Control.MOUSE_FILTER_PASS
-	side_box.add_child(UiStyle.rule())
-	if lab_tab == "modifier" and state.lab_has("modifier"):
-		_fill_lab_seeds()
-		return
-	var lp: Array = state.live_plants()
-	if lp.is_empty():
-		_side_text("Aucune plante dans l'atelier.")
-		return
-	for p: Dictionary in lp:
-		var id: int = int(p["id"])
-		var flowered: bool = state.has_flowered(id)
-		var tags: Array = []
-		if id == lab_a:
-			tags.append("parent A")
-		elif id == lab_b:
-			tags.append("parent B")
-		elif state.is_studied(id):
-			tags.append("étudiée")
-		var b: Button = UiStyle.button(state.plant_name(id) + ((" · " + ", ".join(tags)) if not tags.is_empty() else ""), 15, HORIZONTAL_ALIGNMENT_LEFT)
-		b.name = "Labo_Plante_%d" % id
-		b.icon = AtelierIcons.texture("fleur" if flowered else String(ZONE_ICONS.get(String(p["lieu"]), "planter")))
-		b.add_theme_constant_override("icon_max_width", 20)
-		b.tooltip_text = "a fleuri cette année : on peut la croiser" if flowered else "n'a pas encore fleuri cette année"
-		b.toggle_mode = true
-		b.button_pressed = id == lab_pick
-		b.pressed.connect(func() -> void:
-			lab_pick = id
-			_after_lab(""))
-		side_box.add_child(b)
-	side_box.add_child(UiStyle.rule())
-	side_box.add_child(AtelierIcons.value("fleur", "a fleuri cette année", 13, UiStyle.TEXT_DIM, 18)[0])
-	var gb: Button = UiStyle.button("Arbre des gènes · %d point%s" % [state.gene_points(), "s" if state.gene_points() > 1 else ""], 15, HORIZONTAL_ALIGNMENT_LEFT)
-	gb.name = "Labo_ArbreGenes"
-	gb.icon = AtelierIcons.texture("vigueur")
-	gb.add_theme_constant_override("icon_max_width", 20)
-	gb.pressed.connect(_show_genes)
-	side_box.add_child(gb)
-
-
-## L'onglet Modifier : à droite, les sachets de la grainothèque que le labo peut modifier (graines gardées sur une
-## plante, variétés obtenues), au lieu des plantes.
-func _fill_lab_seeds() -> void:
-	(side_box.get_child(0) as Control).tooltip_text = "Choisis un sachet de graines, puis le caractère à changer."
-	var seeds: Array = state.lab_seeds()
-	if seeds.is_empty():
-		_side_text("Aucun sachet à modifier. Garde des graines d'une plante qui a fleuri (dans sa zone, ou dans l'onglet Étudier), ou obtiens une variété en croisant deux plantes.", 14, UiStyle.TEXT_DIM, true)
-	for key: String in seeds:
-		var v: Dictionary = state.variety(key)
-		var n: int = int(state.stock.get(key, 0))
-		var tag: String = "" if state.seed_known(key) else " · à étudier"
-		var b: Button = UiStyle.button("%s · %d%s" % [String(v["nom"]), n, tag], 15, HORIZONTAL_ALIGNMENT_LEFT)
-		b.name = "Labo_Sachet_" + key.replace("@", "_v")  # « @ » est interdit dans un nom de nœud
-		b.icon = AtelierIcons.texture("semer")
-		b.add_theme_constant_override("icon_max_width", 20)
-		b.tooltip_text = state.variety_origin(v)
-		b.toggle_mode = true
-		b.button_pressed = key == lab_seed
-		b.pressed.connect(func() -> void:
-			lab_seed = key
-			_after_lab(""))
-		side_box.add_child(b)
-	side_box.add_child(UiStyle.rule())
-	var back: Button = UiStyle.button("Revenir aux plantes", 15, HORIZONTAL_ALIGNMENT_LEFT)
-	back.name = "Labo_VersPlantes"
-	back.icon = AtelierIcons.texture("planter")
-	back.add_theme_constant_override("icon_max_width", 20)
-	back.pressed.connect(func() -> void:
-		lab_tab = "etudier"
-		_after_lab(""))
-	side_box.add_child(back)
-
-
-## Le sachet que montre l'onglet Modifier : celui choisi s'il est encore là, sinon celui de la plante choisie, sinon
-## le premier.
-func _current_lab_seed() -> String:
-	var seeds: Array = state.lab_seeds()
-	if lab_seed in seeds:
-		return lab_seed
-	var own: Dictionary = state.seed_variety_of(lab_pick)
-	if not own.is_empty() and AtelierState.variety_key(own) in seeds:
-		return AtelierState.variety_key(own)
-	return String(seeds[0]) if not seeds.is_empty() else ""
-
-
 func _after_lab(err: String) -> void:
 	state.save()
 	_refresh()
@@ -1614,126 +1457,9 @@ func _after_lab(err: String) -> void:
 		m.text = err
 
 
-## Dessine les plantes du geste en cours (vignettes du moteur), puis pose la paillasse.
+## Pose la conversation du labo (elle garde son fil, §6.17).
 func _render_lab() -> void:
 	_place_scene()
-	var want: Dictionary = {}
-	match lab_tab:
-		"etudier":
-			want["pick"] = lab_pick
-		"modifier":
-			# Le sachet n'est pas une plante : on dessine sa mère, s'il a été gardé sur une plante de l'atelier.
-			want["pick"] = int(state.variety(_current_lab_seed()).get("mere", -1))
-		"croiser":
-			want["lab_a"] = lab_a
-			want["lab_b"] = lab_b
-	for k: String in want.keys():
-		var id: int = int(want[k])
-		var sim: TreeSim = state.sims.get(id)
-		if sim == null:
-			lab_tex.erase(k)
-			continue
-		if lab_tex.has(k) and int(lab_tex.get(k + "_id", -1)) == id and int(lab_tex.get(k + "_day", -1)) == state.day:
-			continue
-		while _vig_busy:
-			await get_tree().process_frame
-		_vig_busy = true
-		lab_tex[k] = await vignette.render(sim, 2.0 if bool(state.plant(id)["lit"]) else 0.85)
-		lab_tex[k + "_id"] = id
-		lab_tex[k + "_day"] = state.day
-		_vig_busy = false
-	if place == "laboratoire":
-		_place_scene()
-
-
-func _lab_vignette(key: String, id: int, h: float) -> Control:
-	var col: VBoxContainer = VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var tr: TextureRect = TextureRect.new()
-	tr.texture = lab_tex.get(key) if id >= 0 and int(lab_tex.get(key + "_id", -1)) == id else null
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tr.custom_minimum_size = Vector2(0, h)
-	tr.material = _vig_mat
-	col.add_child(tr)
-	return col
-
-
-func _lab_label(s: String, size: int = 15, col: Color = UiStyle.TEXT, italic: bool = false) -> Label:
-	var l: Label = UiStyle.serif_label(s, size, col, 400, italic)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
-
-
-func _lab_button(text: String, icon: String, name_: String, disabled: bool, tip: String, cb: Callable) -> Button:
-	var b: Button = UiStyle.button(text, 16, HORIZONTAL_ALIGNMENT_CENTER)
-	b.name = name_
-	if icon != "":
-		b.icon = AtelierIcons.texture(icon)
-		b.add_theme_constant_override("icon_max_width", 22)
-	b.disabled = disabled
-	b.tooltip_text = tip
-	b.pressed.connect(cb)
-	return b
-
-
-## Les valeurs génétiques d'une plante, une ligne par trait : l'icône de sa famille, son nom, la barre, les mots (ou
-## « ? »). Les traits ouverts d'abord ; ceux qui ne sont pas encore ouverts dans l'arbre des gènes ensuite, grisés,
-## marqués « à ouvrir ». `compact` : seulement les traits qui s'écartent de la moyenne (ou visés), pour les listes.
-func _gene_grid(espece: String, z: Dictionary, known: bool, target: Dictionary = {}, spread: float = 0.0, compact: bool = false) -> GridContainer:
-	var g: GridContainer = GridContainer.new()
-	g.columns = 3
-	g.add_theme_constant_override("h_separation", 12)
-	g.add_theme_constant_override("v_separation", 5)
-	var axes: Array = state.heredity_axes(espece)
-	var open_ax: Array = axes.filter(func(a: Dictionary) -> bool: return state.is_open(String(a["id"])))
-	var shut_ax: Array = axes.filter(func(a: Dictionary) -> bool: return not state.is_open(String(a["id"])))
-	var shown: int = 0
-	var shut_txt: Array = []
-	for ax: Dictionary in shut_ax:
-		shut_txt.append("%s : %s" % [String(ax["label"]), "?" if not known else _trait_words(ax, float(z.get(String(ax["id"]), 0.0)))])
-	for ax: Dictionary in open_ax:
-		var k: String = String(ax["id"])
-		var v: float = float(z.get(k, 0.0))
-		var t: float = float(target[k]) if target.has(k) and not is_equal_approx(float(target[k]), v) else NAN
-		if compact and known and absf(v) < 0.5 and is_nan(t):
-			continue
-		shown += 1
-		var locked: bool = not state.is_open(k)
-		var name_box: HBoxContainer = AtelierIcons.value(String(RAMEAU_ICONS.get(String(ax.get("rameau", "")), "vigueur")), String(ax["label"]), 15, UiStyle.TEXT_DIM if locked else UiStyle.TEXT, 18)[0]
-		name_box.modulate.a = 0.6 if locked else 1.0
-		name_box.tooltip_text = String(AXIS_HELP.get(k, "")) + ("\nPas encore ouvert dans l'arbre des gènes : on le lit, on ne peut pas encore le modifier." if locked else "")
-		name_box.mouse_filter = Control.MOUSE_FILTER_PASS
-		g.add_child(name_box)
-		var bar: GeneBar = GeneBar.new(v, spread, known, UiStyle.TEXT, t)
-		bar.custom_minimum_size.x = 140
-		bar.modulate.a = 0.6 if locked else 1.0
-		g.add_child(bar)
-		var words: String = "?" if not known else (_trait_words(ax, t) + " (visé)" if not is_nan(t) else _trait_words(ax, v))
-		var wl: Label = UiStyle.serif_label(words, 14, UiStyle.TEXT_DIM, 400, true)
-		wl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		wl.clip_text = true
-		wl.custom_minimum_size.x = 120
-		wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		wl.tooltip_text = words
-		wl.mouse_filter = Control.MOUSE_FILTER_PASS
-		wl.modulate.a = 0.75 if locked else 1.0
-		g.add_child(wl)
-	if compact and shown == 0:
-		g.add_child(UiStyle.serif_label("Tous les traits dans la moyenne de l'espèce.", 14, UiStyle.TEXT_DIM, 400, true))
-		g.add_child(Control.new())
-		g.add_child(Control.new())
-	if not shut_ax.is_empty():
-		# Les traits pas encore ouverts : une ligne, le détail au survol (moins de fouillis).
-		var more: Label = UiStyle.serif_label("+ %d trait%s à ouvrir" % [shut_ax.size(), "s" if shut_ax.size() > 1 else ""], 13, UiStyle.TEXT_DIM, 400, true)
-		more.name = "Labo_TraitsFermes"
-		more.tooltip_text = "Lus par l'étude, à ouvrir dans l'arbre des gènes pour les modifier :\n" + "\n".join(shut_txt)
-		more.mouse_filter = Control.MOUSE_FILTER_PASS
-		g.add_child(more)
-		g.add_child(Control.new())
-		g.add_child(Control.new())
-	return g
 
 
 ## Ce qui distingue une plante, en une phrase : ses traits les plus marqués (au plus trois), avec leurs mots.
@@ -1756,277 +1482,277 @@ func _distinct_text(espece: String, z: Dictionary) -> String:
 	return "Ce qui la distingue : " + ", ".join(parts) + "."
 
 
+## Le labo, en conversation (§6.17) : son responsable accueille Line et Carl et leur demande ce qu'ils veulent faire ;
+## chaque geste se fait en répondant, dans la colonne du présentateur de scènes. La conversation garde son fil d'une
+## réponse à l'autre ; elle se ferme quand on quitte le labo.
+var lab_talk: StoryPanel
+
+
 func _scene_lab() -> void:
-	# Une seule colonne, au milieu de la planche, entre les deux barres.
-	var w: float = minf(1000.0, size.x - 120.0)
-	var card: PanelContainer = PanelContainer.new()
-	card.name = "Labo_Paillasse"
-	card.add_theme_stylebox_override("panel", UiStyle.panel_box(0.9))
-	card.position = Vector2((size.x - w) * 0.5, 100.0)
-	card.size = Vector2(w, maxf(300.0, size.y - 100.0 - 88.0))
-	scene_layer.add_child(card)
-	var v: VBoxContainer = VBoxContainer.new()
-	v.name = "Labo_Contenu"
-	v.add_theme_constant_override("separation", 10)
-	card.add_child(v)
-	v.add_child(_lab_header())
-	if not state.lab_has(lab_tab) or lab_tab == "varietes":
-		lab_tab = "etudier"
-		lab_step = 1
-	v.add_child(_lab_steps())
-	v.add_child(UiStyle.rule(UiStyle.LINE_DIM))
-	var msg: Label = _lab_label("", 15, UiStyle.URGENT, true)
-	msg.name = "Labo_Message"
-	match lab_step:
-		1:
-			_lab_gestures(v)
-		2:
-			_lab_subjects(v)
-		_:
-			match lab_tab:
-				"etudier":
-					_lab_study(v)
-				"croiser":
-					_lab_cross(v)
-				"modifier":
-					_lab_edit(v)
-	v.add_child(msg)
+	if lab_talk == null or not is_instance_valid(lab_talk):
+		lab_talk = StoryPanel.new()
+		lab_talk.name = "Labo_Conversation"
+		lab_talk.plate_visible = false
+		scene_layer.add_child(lab_talk)
+		lab_talk.setup(_lab_progress_text(), state.lab_name(), "", state.cfg.get("personnages", {}))
+		lab_talk.title_l.name = "Labo_Nom"
+		lab_talk.title_l.tooltip_text = _carnet_tip()
+		lab_talk.title_l.mouse_filter = Control.MOUSE_FILTER_PASS
+		_talk_root(true)
+	# Entre la barre du haut et celle du bas.
+	lab_talk.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lab_talk.offset_left = 0.0
+	lab_talk.offset_right = 0.0
+	lab_talk.offset_top = 92.0
+	lab_talk.offset_bottom = -88.0
 
 
-## Le fil des étapes : « 1 · Le geste › 2 · La plante › 3 · Étudier » ; une étape faite se rouvre d'un clic.
-## À droite, l'arbre des gènes.
-func _lab_steps() -> Control:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Labo_Etapes"
-	row.add_theme_constant_override("separation", 6)
-	var label: String = ""
-	for t: Array in LAB_TABS:
-		if String(t[0]) == lab_tab:
-			label = String(t[1])
-	var second: String = {"croiser": "Les parents", "modifier": "Le sachet"}.get(lab_tab, "La plante")
-	var names: Array = ["Le geste", second, label]
-	for k: int in 3:
-		if k > 0:
-			var sep: Label = UiStyle.serif_label("›", 18, UiStyle.TEXT_DIM)
-			sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(sep)
-		var b: Button = UiStyle.button("%d · %s" % [k + 1, names[k]], 14, HORIZONTAL_ALIGNMENT_CENTER)
-		b.name = "Labo_Etape_%d" % (k + 1)
-		b.toggle_mode = true
-		b.button_pressed = lab_step == k + 1
-		b.disabled = k + 1 > lab_step
-		b.pressed.connect(func() -> void:
-			lab_step = k + 1
-			_after_lab(""))
-		row.add_child(b)
-	var sp: Control = Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(sp)
-	var gb: Button = UiStyle.button("Arbre des gènes · %d point%s" % [state.gene_points(), "s" if state.gene_points() > 1 else ""], 14, HORIZONTAL_ALIGNMENT_LEFT)
-	gb.name = "Labo_ArbreGenes"
-	gb.icon = AtelierIcons.texture("vigueur")
-	gb.add_theme_constant_override("icon_max_width", 20)
-	gb.pressed.connect(_show_genes)
-	row.add_child(gb)
-	return row
+## Recommence la conversation du labo (le labo ou la voie ont changé).
+func restart_talk() -> void:
+	if lab_talk != null and is_instance_valid(lab_talk):
+		lab_talk.free()
+	lab_talk = null
+	if place == "laboratoire":
+		_place_scene()
 
 
-## Étape 1 : les gestes du labo, en cartes peintes (art/cartes/geste_<id>), leur titre et ce qu'ils font. Un geste
-## que ce labo ne permet pas est absent (§6.15) : le labo suivant l'apportera.
-func _lab_gestures(v: VBoxContainer) -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Labo_Gestes"
-	row.add_theme_constant_override("separation", 14)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(row)
-	# Les variétés ne sont pas un geste : elles sont rangées avec les autres graines, à la grainothèque.
-	var shown: Array = LAB_TABS.filter(func(t: Array) -> bool: return String(t[0]) != "varietes" and state.lab_has(String(t[0])))
-	var cw: float = floorf((minf(1000.0, size.x - 120.0) - 40.0) / float(maxi(shown.size(), 3))) - 14.0
-	for t: Array in shown:
-		var id: String = String(t[0])
-		var b: Button = UiStyle.button("", 14, HORIZONTAL_ALIGNMENT_CENTER)
-		b.name = "Labo_Onglet_" + id
-		b.custom_minimum_size = Vector2(cw, 0)
-		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = String(LAB_TAB_TIPS.get(id, "")) + ("\n" + _edit_rule_text() if id == "modifier" else "")
-		var m: MarginContainer = MarginContainer.new()
-		m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		for k: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-			m.add_theme_constant_override(k, 8)
-		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(m)
-		var col: VBoxContainer = VBoxContainer.new()
-		col.add_theme_constant_override("separation", 6)
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		m.add_child(col)
-		var tex: Texture2D = Game.load_art("cartes/geste_" + id)
-		if tex != null:
-			var img: TextureRect = TextureRect.new()
-			img.name = "Visuel"
-			img.texture = tex
-			img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			img.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			img.custom_minimum_size = Vector2(0, 150)
-			img.clip_contents = true
-			img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			col.add_child(img)
-		else:
-			var ic: Control = AtelierIcons.make(String(t[2]), 56)
-			ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			col.add_child(ic)
-		var hl: HBoxContainer = HBoxContainer.new()
-		hl.alignment = BoxContainer.ALIGNMENT_CENTER
-		hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hl.add_child(AtelierIcons.make(String(t[2]), 24))
-		var tl: Label = UiStyle.serif_label(String(t[1]), 20, UiStyle.TEXT, 600)
-		hl.add_child(tl)
-		col.add_child(hl)
-		var dl: Label = UiStyle.serif_label(String(LAB_TAB_TIPS.get(id, "")), 13, UiStyle.TEXT_DIM, 400, true)
-		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		dl.custom_minimum_size = Vector2(cw - 20.0, 0)
-		col.add_child(dl)
-		b.pressed.connect(func() -> void:
-			lab_tab = id
-			lab_step = 2
-			Sfx.cue(self, "carte")
-			_after_lab(""))
-		row.add_child(b)
+func _lab_progress_text() -> String:
+	if state.is_last_lab():
+		return ""
+	var goals: Array = state.lab_goals()
+	return "Labo suivant · %d / %d" % [goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size(), goals.size()]
 
 
-## Étape 2 : sur quoi faire le geste. Étudier : une plante ; Croiser : deux plantes (A puis B) ; Modifier : un sachet.
-func _lab_subjects(v: VBoxContainer) -> void:
-	var hint: String = {"etudier": "Choisis la plante à étudier.", "croiser": "Choisis deux plantes de la même espèce qui ont fleuri cette année : la première donne la fleur (A), la seconde le pollen (B).", "modifier": "Choisis le sachet de graines à modifier : des graines gardées sur une plante, ou une variété obtenue."}.get(lab_tab, "")
-	v.add_child(_lab_label(hint, 15, UiStyle.TEXT_DIM, true))
-	var sc: ScrollContainer = ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	v.add_child(sc)
-	var grid: GridContainer = GridContainer.new()
-	grid.name = "Labo_Sujets"
-	grid.columns = 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	sc.add_child(grid)
-	if lab_tab == "modifier":
-		var seeds: Array = state.lab_seeds()
-		if seeds.is_empty():
-			v.add_child(_lab_label("Aucun sachet à modifier. Garde des graines d'une plante qui a fleuri (étape 3 d'une étude), ou obtiens une variété en croisant deux plantes.", 14, UiStyle.TEXT_DIM, true))
-		for key: String in seeds:
-			var vv: Dictionary = state.variety(key)
-			var sub: Array = ["%d sachet%s" % [int(state.stock.get(key, 0)), "s" if int(state.stock.get(key, 0)) > 1 else ""]]
-			if not state.seed_known(key):
-				sub.append("à étudier")
-			var b: Button = _subject_card(String(vv["nom"]), state.variety_latin(vv), " · ".join(sub), "semer", key == lab_seed, "")
-			b.name = "Labo_Sachet_" + key.replace("@", "_v")  # « @ » est interdit dans un nom de nœud
-			b.tooltip_text = state.variety_origin(vv)
-			b.pressed.connect(func() -> void:
-				lab_seed = key
-				lab_step = 3
-				_after_lab(""))
-			grid.add_child(b)
-		return
-	var lp: Array = state.live_plants()
-	if lp.is_empty():
-		v.add_child(_lab_label("Aucune plante dans l'atelier.", 15, UiStyle.TEXT_DIM, true))
-		return
-	for p: Dictionary in lp:
+func _host() -> String:
+	return state.lab_host()
+
+
+func _talk_root(first: bool = false) -> void:
+	lab_talk.say(_host(), state.lab_welcome() if first and state.lab_welcome() != "" else state.lab_line("quoi"))
+	var opts: Array = [{"texte": "Étudier une plante.", "name": "Labo_Onglet_etudier", "cb": _talk_pick_study},
+		{"texte": "Croiser deux plantes.", "name": "Labo_Onglet_croiser", "cb": _talk_pick_a}]
+	if state.lab_has("modifier"):
+		opts.append({"texte": "Modifier un sachet de graines.", "name": "Labo_Onglet_modifier", "cb": _talk_pick_seed, "tip": _edit_rule_text()})
+	opts.append({"texte": "Ouvrir l'arbre des gènes (%d point%s)." % [state.gene_points(), "s" if state.gene_points() > 1 else ""], "name": "Labo_ArbreGenes", "cb": func() -> void:
+		_show_genes()
+		_talk_root(false)})
+	opts.append({"texte": "Rien pour aujourd'hui.", "name": "Labo_Partir", "cb": func() -> void:
+		lab_talk.say(_host(), state.lab_line("au_revoir"))
+		go("atelier")})
+	lab_talk.ask(opts)
+
+
+## Une réponse par plante de l'atelier : son nom, son nom latin et son état ; `except` : une plante à ne pas proposer.
+func _plant_options(cb: Callable, except: int = -1) -> Array:
+	var out: Array = []
+	for p: Dictionary in state.live_plants():
 		var id: int = int(p["id"])
-		var flowered: bool = state.has_flowered(id)
+		if id == except:
+			continue
 		var tags: Array = []
 		if state.is_studied(id):
 			tags.append("étudiée")
-		if flowered:
+		if state.has_flowered(id):
 			tags.append("a fleuri")
-		var badge: String = ""
-		if lab_tab == "croiser":
-			badge = "A" if id == lab_a else ("B" if id == lab_b else "")
-		var b: Button = _subject_card(state.plant_name(id), state.plant_latin(id), " · ".join(tags), "fleur" if flowered else String(ZONE_ICONS.get(String(p["lieu"]), "planter")), id == lab_pick and lab_tab == "etudier" or badge != "", badge)
-		b.name = "Labo_Plante_%d" % id
-		b.tooltip_text = "a fleuri cette année : on peut la croiser" if flowered else "n'a pas encore fleuri cette année"
-		b.pressed.connect(func() -> void:
-			lab_pick = id
-			if lab_tab == "croiser":
-				if id == lab_a:
-					lab_a = -1
-				elif id == lab_b:
-					lab_b = -1
-				elif lab_a < 0:
-					lab_a = id
-				else:
-					lab_b = id
-				if lab_a >= 0 and lab_b >= 0:
-					lab_step = 3
+		out.append({"texte": "%s, %s%s" % [state.plant_name(id), state.plant_latin(id), (" (" + ", ".join(tags) + ")") if not tags.is_empty() else ""],
+			"name": "Labo_Plante_%d" % id, "cb": func() -> void: cb.call(id)})
+	out.append({"texte": "Autre chose.", "name": "Labo_Retour", "cb": func() -> void: _talk_root(false)})
+	return out
+
+
+## La vignette peinte d'un geste (art/cartes/geste_<id>), posée dans la conversation quand on le choisit.
+func _geste_image(id: String) -> Control:
+	var t: TextureRect = TextureRect.new()
+	t.name = "Labo_Geste_" + id
+	t.texture = Game.load_art("cartes/geste_" + id)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.custom_minimum_size = Vector2(0, 120)
+	t.clip_contents = true
+	return t
+
+
+func _talk_pick_study() -> void:
+	lab_talk.add_widget(_geste_image("etudier"))
+	lab_talk.say(_host(), state.lab_line("quelle_plante"))
+	lab_talk.ask(_plant_options(_talk_study))
+
+
+func _talk_study(id: int) -> void:
+	lab_pick = id
+	if state.is_studied(id):
+		_talk_show_study(id)
+		return
+	var hero: String = state.place_hero(String(state.plant(id)["lieu"]))
+	lab_talk.say(_host(), state.lab_line("etude_avant"))
+	lab_talk.ask([{"texte": "Oui, l'étudier (%d unité du temps de %s)." % [state.cost("etudier"), hero], "name": "Labo_Etudier", "off": state.time_left(hero) < state.cost("etudier"),
+		"tip": "%s n'a plus le temps cette semaine." % hero if state.time_left(hero) < state.cost("etudier") else "", "cb": func() -> void:
+			var err: String = state.study(id)
+			state.save()
+			_refresh()
+			if err != "":
+				lab_talk.say(_host(), err)
+				_talk_root(false)
+				return
+			Sfx.cue(self, "trait")
+			_talk_show_study(id)},
+		{"texte": "Non, autre chose.", "name": "Labo_Retour", "cb": func() -> void: _talk_root(false)}])
+
+
+## Ce qu'une plante étudiée transmettra : le responsable le dit, la rose des caractères le montre.
+func _talk_show_study(id: int) -> void:
+	var p: Dictionary = state.plant(id)
+	var espece: String = String(p["espece"])
+	lab_talk.say(_host(), state.lab_line("etude"))
+	lab_talk.add_widget(_study_widget(id))
+	lab_talk.say(_host(), _distinct_text(espece, state.values_of(id)))
+	var hero: String = state.place_hero(String(p["lieu"]))
+	var why_g: String = state.keep_seeds_problem(id)
+	var opts: Array = [{"texte": "La croiser avec une autre.", "name": "Labo_VersCroiser", "cb": func() -> void:
+		lab_a = id
+		_talk_pick_b()},
+		{"texte": "Garder de ses graines (%d unité du temps de %s)." % [state.cost("garder_graines"), hero], "name": "Labo_GarderGraines", "off": why_g != "", "tip": why_g, "cb": func() -> void:
+			var err: String = state.keep_seeds(id)
+			state.save()
+			_refresh()
+			if err != "":
+				lab_talk.say(_host(), err)
 			else:
-				lab_step = 3
-			_after_lab(""))
-		grid.add_child(b)
+				Sfx.cue(self, "recolter")
+				lab_seed = AtelierState.variety_key(state.seed_variety_of(id))
+				lab_talk.say(_host(), state.lab_line("graines", state.plant_name(id)))
+			_talk_root(false)}]
+	var own: Dictionary = state.seed_variety_of(id)
+	if state.lab_has("modifier") and not own.is_empty() and int(state.stock.get(AtelierState.variety_key(own), 0)) > 0:
+		opts.append({"texte": "Modifier ses graines.", "name": "Labo_VersModifier", "cb": func() -> void: _talk_edit(AtelierState.variety_key(own))})
+	opts.append({"texte": "Autre chose.", "name": "Labo_Retour", "cb": func() -> void: _talk_root(false)})
+	lab_talk.ask(opts)
 
 
-## Une carte de l'étape 2 : l'icône, le nom, le nom latin, une ligne d'état ; `badge` (« A », « B ») en coin.
-func _subject_card(title: String, latin: String, sub: String, icon: String, on: bool, badge: String) -> Button:
-	var b: Button = UiStyle.button("", 14, HORIZONTAL_ALIGNMENT_LEFT)
-	b.toggle_mode = true
-	b.button_pressed = on
-	b.custom_minimum_size = Vector2(290, 78)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var h: HBoxContainer = HBoxContainer.new()
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_right = -10
-	h.add_theme_constant_override("separation", 10)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(h)
-	var ic: Control = AtelierIcons.make(icon, 34)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(ic)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 0)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(col)
-	var tl: Label = UiStyle.serif_label(title, 16, UiStyle.TEXT, 600)
-	tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	tl.clip_text = true
-	col.add_child(tl)
-	if latin != "":
-		col.add_child(UiStyle.serif_label(latin, 13, UiStyle.ACCENT, 400, true))
-	if sub != "":
-		col.add_child(UiStyle.serif_label(sub, 12, UiStyle.TEXT_DIM, 400, true))
-	if badge != "":
-		var bl: Label = UiStyle.serif_label(badge, 22, UiStyle.ACCENT, 700)
-		bl.name = "Badge"
-		bl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(bl)
-	return b
-
-
-## Le nom du labo et, au survol, ce qu'il permet et ce qu'il reste à faire pour ouvrir le suivant.
-func _lab_header() -> Control:
+## La rose des caractères d'une plante étudiée, son nom latin et la légende de ses caractères ouverts.
+func _study_widget(id: int) -> Control:
+	var p: Dictionary = state.plant(id)
+	var espece: String = String(p["espece"])
+	var z: Dictionary = state.values_of(id)
 	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Labo_Entete"
-	row.add_theme_constant_override("separation", 10)
-	var name_l: Label = UiStyle.serif_label(state.lab_name(), 18, UiStyle.TITLE)
-	name_l.name = "Labo_Nom"
-	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_l.clip_text = true
-	row.add_child(name_l)
-	var tip: String = _carnet_tip()
-	if not state.is_last_lab():
-		var goals: Array = state.lab_goals()
-		var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
-		var prog: Label = UiStyle.caps_label("Labo suivant · %d / %d" % [n_done, goals.size()], 12, UiStyle.TEXT_DIM)
-		prog.name = "Labo_Progression"
-		prog.tooltip_text = tip
-		prog.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(prog)
-	name_l.tooltip_text = tip
-	name_l.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.name = "Labo_Etude"
+	row.add_theme_constant_override("separation", 14)
+	var petals: Array = []
+	for ax: Dictionary in state.heredity_axes(espece):
+		var k: String = String(ax["id"])
+		if not state.is_open(k):
+			continue
+		petals.append({"id": k, "label": String(ax["label"]), "color": GENE_COLORS.get(String(ax.get("rameau", "")), Color(0.7, 0.7, 0.6)),
+			"value": float(z.get(k, 0.0)), "open": true, "words": _trait_words(ax, float(z.get(k, 0.0)))})
+	var rose: TraitRose = TraitRose.new()
+	rose.name = "Labo_Rose"
+	rose.custom_minimum_size = Vector2(190, 190)
+	rose.setup(petals, state._probe.heredity_edit_max_sigma())
+	row.add_child(rose)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
+	row.add_child(col)
+	var lat: Label = UiStyle.serif_label(state.plant_latin(id), 15, UiStyle.ACCENT, 400, true)
+	lat.name = "Labo_Latin"
+	col.add_child(lat)
+	for q: Dictionary in petals:
+		var hl: HBoxContainer = HBoxContainer.new()
+		hl.add_theme_constant_override("separation", 6)
+		var dot: ColorRect = ColorRect.new()
+		dot.color = q["color"]
+		dot.custom_minimum_size = Vector2(10, 10)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hl.add_child(dot)
+		var wl: Label = UiStyle.serif_label("%s : %s" % [String(q["label"]), String(q["words"])], 13, UiStyle.TEXT)
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hl.add_child(wl)
+		col.add_child(hl)
 	return row
+
+
+func _talk_pick_a() -> void:
+	lab_talk.add_widget(_geste_image("croiser"))
+	lab_talk.say(_host(), state.lab_line("premier_parent"))
+	lab_talk.ask(_plant_options(func(id: int) -> void:
+		lab_a = id
+		_talk_pick_b()))
+
+
+func _talk_pick_b() -> void:
+	lab_talk.say(_host(), state.lab_line("second_parent"))
+	lab_talk.ask(_plant_options(func(id: int) -> void:
+		lab_b = id
+		_talk_cross(), lab_a))
+
+
+func _talk_cross() -> void:
+	var why: String = state.cross_problem(lab_a, lab_b)
+	var hero: String = state.place_hero(String(state.plant(lab_a)["lieu"]))
+	if why == "" and state.time_left(hero) < state.cost("croiser"):
+		why = "%s n'a plus le temps cette semaine." % hero
+	var again: Dictionary = {"texte": "D'autres parents.", "name": "Labo_AutresParents", "cb": _talk_pick_a}
+	var back: Dictionary = {"texte": "Autre chose.", "name": "Labo_Retour", "cb": func() -> void: _talk_root(false)}
+	if why != "":
+		lab_talk.say(_host(), why)
+		lab_talk.ask([again, back])
+		return
+	lab_talk.say(_host(), state.lab_line("prevision"))
+	var esp: String = String(state.plant(lab_a)["espece"])
+	if state.is_studied(lab_a) and state.is_studied(lab_b):
+		var pred: Dictionary = state.cross_prediction(lab_a, lab_b)
+		var mid: Dictionary = {}
+		for k: String in pred.keys():
+			mid[k] = (pred[k] as Array)[0]
+		var dtx: String = _distinct_text(esp, mid)
+		lab_talk.say(_host(), "Leurs graines, en moyenne : " + dtx.substr(dtx.find(":") + 2) if dtx.contains(":") else dtx)
+	lab_talk.ask([{"texte": "Croiser (%d unités du temps de %s)." % [state.cost("croiser"), hero], "name": "Labo_Croiser", "cb": func() -> void:
+		var err: String = state.cross(lab_a, lab_b)
+		state.save()
+		_refresh()
+		if err != "":
+			lab_talk.say(_host(), err)
+			_talk_root(false)
+			return
+		Sfx.cue(self, "trait")
+		var v: Dictionary = state.varietes.back()
+		lab_a = -1
+		lab_b = -1
+		lab_talk.say(_host(), state.lab_line("croise", String(v["nom"])))
+		lab_talk.ask([{"texte": "La voir à la grainothèque.", "name": "Labo_VoirVariete", "cb": func() -> void: _show_variety(v)}, back])},
+		again, back])
+
+
+func _talk_pick_seed() -> void:
+	var seeds: Array = state.lab_seeds()
+	if seeds.is_empty():
+		lab_talk.say(_host(), "Vous n'avez pas de sachet à modifier. Gardez des graines d'une plante qui a fleuri, ou croisez-en deux.")
+		_talk_root(false)
+		return
+	lab_talk.add_widget(_geste_image("modifier"))
+	lab_talk.say(_host(), state.lab_line("quel_sachet"))
+	var opts: Array = []
+	for key: String in seeds:
+		var vv: Dictionary = state.variety(key)
+		var n: int = int(state.stock.get(key, 0))
+		opts.append({"texte": "%s (%d sachet%s)" % [String(vv["nom"]), n, "s" if n > 1 else ""], "name": "Labo_Sachet_" + key.replace("@", "_v"), "cb": func() -> void: _talk_edit(key)})
+	opts.append({"texte": "Autre chose.", "name": "Labo_Retour", "cb": func() -> void: _talk_root(false)})
+	lab_talk.ask(opts)
+
+
+func _talk_edit(key: String) -> void:
+	lab_seed = key
+	var v: Dictionary = state.variety(key)
+	var espece: String = AtelierState.species_of(key)
+	if not state.seed_known(key):
+		var mother: int = int(v.get("mere", -1))
+		lab_talk.say(_host(), state.lab_line("sachet_inconnu", state.plant_name(mother)))
+		lab_talk.ask([{"texte": "L'étudier d'abord.", "name": "Labo_Etudier", "cb": func() -> void: _talk_study(mother)},
+			{"texte": "Autre chose.", "name": "Labo_Retour", "cb": func() -> void: _talk_root(false)}])
+		return
+	lab_talk.say(_host(), state.lab_line("editeur"))
+	_open_chamber(key, espece, edit_loci(key, espece))
 
 
 ## Ce que permet le labo et, s'il en reste un après, les objectifs cochés ou non pour l'ouvrir.
@@ -2244,244 +1970,13 @@ func _edit_rule_text() -> String:
 	return "Ici : %s par modification, %s, %s par semaine." % [step_t, lim, "une" if n == 1 else str(n)]
 
 
-func _lab_study(v: VBoxContainer) -> void:
-	var p: Dictionary = state.plant(lab_pick)
-	if p.is_empty():
-		lab_step = 2
-		_lab_subjects(v)
-		return
-	var espece: String = String(p["espece"])
-	var studied: bool = state.is_studied(lab_pick)
-	var hero: String = state.place_hero(String(p["lieu"]))
-	var z: Dictionary = state.values_of(lab_pick)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 18)
-	v.add_child(row)
-	var left: Control = _lab_vignette("pick", lab_pick, 220)
-	left.size_flags_horizontal = Control.SIZE_FILL
-	left.custom_minimum_size.x = 170
-	row.add_child(left)
-	# La rose des caractères : un pétale par caractère, le cercle en pointillé est la moyenne de l'espèce.
-	var petals: Array = []
-	for ax: Dictionary in state.heredity_axes(espece):
-		var k: String = String(ax["id"])
-		var val: float = float(z.get(k, 0.0)) if studied else 0.0
-		petals.append({"id": k, "label": String(ax["label"]), "color": GENE_COLORS.get(String(ax.get("rameau", "")), Color(0.7, 0.7, 0.6)),
-			"value": val, "open": studied and state.is_open(k), "words": _trait_words(ax, val) if studied else "?"})
-	var rose: TraitRose = TraitRose.new()
-	rose.name = "Labo_Rose"
-	rose.custom_minimum_size = Vector2(300, 300)
-	rose.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# Étudiée : un pétale par caractère ouvert (les autres se lisent dans l'arbre des gènes) ; sinon tous, pâles.
-	var shown_petals: Array = petals.filter(func(q: Dictionary) -> bool: return bool(q["open"])) if studied else petals
-	rose.setup(shown_petals if not shown_petals.is_empty() else petals, state._probe.heredity_edit_max_sigma())
-	row.add_child(rose)
-	var right: VBoxContainer = VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 6)
-	row.add_child(right)
-	right.add_child(UiStyle.serif_label(state.plant_name(lab_pick), 24, UiStyle.ACCENT))
-	var lat: Label = UiStyle.serif_label(state.plant_latin(lab_pick), 17, UiStyle.TEXT, 400, true)
-	lat.name = "Labo_Latin"
-	lat.tooltip_text = "Le nom latin : le genre, l'espèce et, pour une variété du labo, son épithète."
-	lat.mouse_filter = Control.MOUSE_FILTER_PASS
-	right.add_child(lat)
-	right.add_child(UiStyle.serif_label("%s · %s" % [ContestEdition.common_name(espece), state.category(espece)], 13, UiStyle.TEXT_DIM, 400, true))
-	if not studied:
-		right.add_child(_lab_label("Pas encore étudiée : la rose est vide. L'étude lit ses caractères, ce qu'elle transmettra à sa descendance au-delà de ce qu'elle montre cette année.", 14, UiStyle.TEXT_DIM, true))
-		right.add_child(_lab_button("Étudier · %d" % state.cost("etudier"), "vigueur", "Labo_Etudier", state.time_left(hero) < state.cost("etudier"),
-			"Coûte %d unité du temps de %s" % [state.cost("etudier"), hero], func() -> void: _after_lab(state.study(lab_pick))))
-	else:
-		var dt: Label = _lab_label(_distinct_text(espece, z), 15, UiStyle.ACCENT, true)
-		dt.name = "Labo_Distingue"
-		right.add_child(dt)
-		# La légende : les caractères ouverts, du plus marqué au moins marqué ; le survol d'un pétale allume sa ligne.
-		var legend: VBoxContainer = VBoxContainer.new()
-		legend.name = "Labo_Legende"
-		legend.add_theme_constant_override("separation", 2)
-		right.add_child(legend)
-		var opened: Array = petals.filter(func(q: Dictionary) -> bool: return bool(q["open"]))
-		opened.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(float(a["value"])) > absf(float(b["value"])))
-		var lines: Dictionary = {}
-		for q: Dictionary in opened:
-			var hl: HBoxContainer = HBoxContainer.new()
-			hl.add_theme_constant_override("separation", 8)
-			var dot: ColorRect = ColorRect.new()
-			dot.color = q["color"]
-			dot.custom_minimum_size = Vector2(12, 12)
-			dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			hl.add_child(dot)
-			hl.add_child(UiStyle.serif_label(String(q["label"]), 14, UiStyle.TEXT, 600))
-			var wl: Label = UiStyle.serif_label(String(q["words"]), 14, UiStyle.TEXT_DIM, 400, true)
-			wl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			wl.clip_text = true
-			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			hl.add_child(wl)
-			legend.add_child(hl)
-			lines[String(q["id"])] = hl
-		rose.petal_hovered.connect(func(id: String) -> void:
-			for k2: String in lines.keys():
-				(lines[k2] as Control).modulate = Color(1, 1, 1, 1.0 if id == "" or id == k2 else 0.45))
-		var shut: int = petals.size() - opened.size()
-		if shut > 0:
-			var more: Label = UiStyle.serif_label("+ %d caractère%s lu%s par l'étude, à ouvrir dans l'arbre des gènes" % [shut, "s" if shut > 1 else "", "s" if shut > 1 else ""], 13, UiStyle.TEXT_DIM, 400, true)
-			more.name = "Labo_TraitsFermes"
-			right.add_child(more)
-		var h: HBoxContainer = HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		h.add_child(_lab_button("Croiser avec…", "fleur", "Labo_VersCroiser", false, "Prendre cette plante comme parent A", func() -> void:
-			lab_a = lab_pick
-			if lab_b == lab_a:
-				lab_b = -1
-			lab_tab = "croiser"
-			lab_step = 2
-			_after_lab("")))
-		if state.lab_has("modifier"):
-			var own: Dictionary = state.seed_variety_of(lab_pick)
-			h.add_child(_lab_button("Modifier ses graines…", "temperature", "Labo_VersModifier", false, "Le labo modifie un sachet de graines de cette plante, pas la plante elle-même", func() -> void:
-				if not own.is_empty():
-					lab_seed = AtelierState.variety_key(own)
-				lab_tab = "modifier"
-				lab_step = 3 if not own.is_empty() else 2
-				_after_lab("")))
-		right.add_child(h)
-	# Garder des graines : un sachet à son nom dans la grainothèque, que l'onglet Modifier peut changer.
-	var why_g: String = state.keep_seeds_problem(lab_pick)
-	var keep: Button = _lab_button("Garder des graines · %d" % state.cost("garder_graines"), "semer", "Labo_GarderGraines", why_g != "",
-		why_g if why_g != "" else "Coûte %d unité du temps de %s ; donne %d sachets « Graines de %s ». Le pollen vient d'une plante quelconque du voisinage : les plants ressembleront à moitié à celle-ci." % [state.cost("garder_graines"), hero, int(state.cfg.get("graines_gardees", 2)), state.plant_name(lab_pick)], func() -> void:
-			var err: String = state.keep_seeds(lab_pick)
-			if err == "":
-				Sfx.cue(self, "recolter")
-				lab_seed = AtelierState.variety_key(state.seed_variety_of(lab_pick))
-			_after_lab(err))
-	keep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	right.add_child(keep)
-
-
-func _lab_cross(v: VBoxContainer) -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	v.add_child(row)
-	for k: String in ["lab_a", "lab_b"]:
-		var id: int = int(get(k))
-		var col: Control = _lab_vignette(k, id, 110)
-		var l: Label = UiStyle.serif_label(state.plant_name(id) if id >= 0 else "Parent %s" % ("A" if k == "lab_a" else "B"), 16, UiStyle.TITLE if id >= 0 else UiStyle.TEXT_DIM, 600)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col.add_child(l)
-		if id >= 0:
-			var lt: Label = UiStyle.serif_label(state.plant_latin(id), 13, UiStyle.ACCENT, 400, true)
-			lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			col.add_child(lt)
-		col.add_child(_lab_button("Changer", "", "Labo_Parent_" + ("A" if k == "lab_a" else "B"), false, "Revenir au choix des parents", func() -> void:
-			lab_step = 2
-			_after_lab("")))
-		row.add_child(col)
-		if k == "lab_a":
-			var x: Label = UiStyle.serif_label("×", 40, UiStyle.ACCENT)
-			x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(x)
-	if lab_a < 0 or lab_b < 0:
-		v.add_child(_lab_label("Deux plantes de la même espèce, qui ont fleuri cette année : l'une donne le pollen, l'autre la fleur. La descendance tourne autour de la moyenne des parents.", 14, UiStyle.TEXT_DIM, true))
-		return
-	var why: String = state.cross_problem(lab_a, lab_b)
-	var esp: String = String(state.plant(lab_a)["espece"])
-	var hero: String = state.place_hero(String(state.plant(lab_a)["lieu"]))
-	if why == "" and state.time_left(hero) < state.cost("croiser"):
-		why = "%s n'a plus le temps cette semaine." % hero
-	# Le geste d'abord, toujours visible ; la prévision dessous, défilante.
-	var act: HBoxContainer = HBoxContainer.new()
-	act.add_theme_constant_override("separation", 12)
-	act.add_child(AtelierIcons.value("temps", "%d" % state.cost("croiser"), 15)[0])
-	var cb: Button = _lab_button("Croiser", "fleur", "Labo_Croiser", why != "",
-		"Coûte %d unités du temps de %s ; donne %d sachets de graines" % [state.cost("croiser"), hero, int(state.cfg.get("graines_croisement", 3))], func() -> void:
-			var err: String = state.cross(lab_a, lab_b)
-			if err == "":
-				Sfx.cue(self, "trait")
-				lab_a = -1
-				lab_b = -1
-				lab_step = 1
-				state.save()
-				_show_variety(state.varietes.back())
-				return
-			_after_lab(err))
-	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	act.add_child(cb)
-	v.add_child(act)
-	if why != "":
-		v.add_child(_lab_label(why, 14, UiStyle.URGENT, true))
-	if String(state.plant(lab_b)["espece"]) == esp:
-		var both: bool = state.is_studied(lab_a) and state.is_studied(lab_b)
-		var ct: Label = UiStyle.serif_label("Ce qu'on attend de la descendance" if both else "Étudie les deux parents pour prévoir la descendance.", 15, UiStyle.TEXT, 600 if both else 400, not both)
-		ct.tooltip_text = "Le point : la moyenne des parents. La bande : là où tombe le plus souvent la descendance. Les traits dans la moyenne ne sont pas listés." if both else ""
-		ct.mouse_filter = Control.MOUSE_FILTER_PASS
-		v.add_child(ct)
-		var pred: Dictionary = state.cross_prediction(lab_a, lab_b)
-		var mid: Dictionary = {}
-		var sd: float = 0.0
-		for k: String in pred.keys():
-			mid[k] = (pred[k] as Array)[0]
-			sd = float((pred[k] as Array)[1])
-		var sc: ScrollContainer = ScrollContainer.new()
-		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		var g: GridContainer = _gene_grid(esp, mid, both, {}, sd, both)
-		g.name = "Labo_Prevision"
-		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sc.add_child(g)
-		v.add_child(sc)
-
-
 ## Icône d'un trait (rameau de l'arbre des gènes).
 const RAMEAU_ICONS: Dictionary = {"Fleurs": "fleur", "Fruits": "fruit", "Feuilles": "planter", "Silhouette": "vigueur", "Écorce": "tailler", "Rythme": "semaine", "Résistances": "gel"}
 
 
-## L'onglet Modifier, visuel (§6.14) : on choisit un trait ouvert (une carte par trait, avec son icône), on voit
-## « ce sachet → la variété visée » dessiné d'après le moteur, on choisit le sens avec les mots du trait. Le labo modifie
-## un sachet de graines (choisi à droite), jamais une plante.
-func _lab_edit(v: VBoxContainer) -> void:
-	var key: String = _current_lab_seed()
-	lab_seed = key
-	var sv: Dictionary = state.variety(key)
-	if sv.is_empty():
-		v.add_child(_lab_label("Le labo modifie des graines, pas une plante. Garde des graines d'une plante qui a fleuri (bouton « Garder des graines », dans sa zone ou dans l'onglet Étudier) : son sachet apparaît à droite. On le modifie, et on obtient une nouvelle variété, en sachets.", 16, UiStyle.TEXT_DIM, true))
-		var why_g: String = state.keep_seeds_problem(lab_pick) if lab_pick >= 0 else "Choisis d'abord une plante dans l'onglet Étudier."
-		if lab_pick >= 0 and not state.plant(lab_pick).is_empty():
-			v.add_child(_lab_button("Garder des graines de %s · %d" % [state.plant_name(lab_pick), state.cost("garder_graines")], "semer", "Labo_GarderGraines", why_g != "", why_g, func() -> void:
-				var err: String = state.keep_seeds(lab_pick)
-				if err == "":
-					Sfx.cue(self, "recolter")
-					lab_seed = AtelierState.variety_key(state.seed_variety_of(lab_pick))
-				_after_lab(err)))
-		return
-	var mother: int = int(sv.get("mere", -1))
-	var p: Dictionary = {"espece": String(sv["espece"]), "lieu": String(state.plant(mother).get("lieu", ""))}
-	var espece: String = String(p["espece"])
-	var axes: Array = state.heredity_axes(espece).filter(func(a: Dictionary) -> bool: return state.is_open(String(a["id"])))
-	if lab_axis == "" or not lab_axis in axes.map(func(a: Dictionary) -> String: return String(a["id"])):
-		lab_axis = String(axes[0]["id"]) if not axes.is_empty() else ""
-	var row: HBoxContainer = HBoxContainer.new()
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 16)
-	v.add_child(row)
-	var left: Control = _lab_vignette("pick", mother, 160)
-	left.size_flags_stretch_ratio = 0.30
-	row.add_child(left)
-	var right: VBoxContainer = VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 5)
-	row.add_child(right)
-	var title: Label = UiStyle.serif_label(String(sv["nom"]), 22, UiStyle.ACCENT)
-	title.name = "Labo_SachetNom"
-	title.tooltip_text = "%s. %d sachet%s dans la grainothèque ; modifier en prend un." % [state.variety_origin(sv).substr(0, 1).to_upper() + state.variety_origin(sv).substr(1), int(state.stock.get(key, 0)), "s" if int(state.stock.get(key, 0)) > 1 else ""]
-	title.mouse_filter = Control.MOUSE_FILTER_PASS
-	right.add_child(title)
-	if not state.seed_known(key):
-		right.add_child(_lab_label("On ne modifie que des graines qu'on connaît : étudie d'abord %s, la plante sur laquelle ces graines ont été gardées." % state.plant_name(mother), 15, UiStyle.TEXT_DIM, true))
-		right.add_child(_lab_button("Étudier %s · %d" % [state.plant_name(mother), state.cost("etudier")], "vigueur", "Labo_Etudier", false, "", func() -> void: _after_lab(state.study(mother))))
-		return
-	# L'établi du génome : l'hélice du sachet (une perle par caractère de l'espèce), la réglette du trait choisi,
-	# l'aperçu avant / après. Il se met à jour sur place : choisir un trait ou un sens ne reconstruit pas l'onglet.
+## Les caractères d'un sachet pour l'établi et l'éditeur de génome : [{id, label, color, icon, open, plus, moins,
+## now, help, after_plus, after_minus, pv_*, dist_*}].
+func edit_loci(key: String, espece: String) -> Array:
 	var now: Dictionary = state.seed_values(key)
 	var loci: Array = []
 	for a: Dictionary in state.heredity_axes(espece):
@@ -2495,75 +1990,10 @@ func _lab_edit(v: VBoxContainer) -> void:
 			var am: Dictionary = state.edit_seed_preview(key, k, -1.0)
 			l["after_plus"] = ap
 			l["after_minus"] = am
-			l["pv_now"] = state.trait_preview(espece, now)
-			l["pv_plus"] = state.trait_preview(espece, ap)
-			l["pv_minus"] = state.trait_preview(espece, am)
 			l["dist_plus"] = state.distance(espece, ap)
 			l["dist_minus"] = state.distance(espece, am)
 		loci.append(l)
-	var gb: GenomeBench = GenomeBench.new()
-	gb.name = "Labo_Etabli"
-	gb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gb.setup(loci, lab_axis, lab_sign, state._probe.heredity_max_sigma(), state.lab_bound(), state._probe.heredity_edit_max_sigma())
-	right.add_child(gb)
-	if lab_axis == "":
-		return
-	var one: GridContainer = GridContainer.new()
-	one.columns = 3
-	one.add_theme_constant_override("h_separation", 14)
-	one.add_child(UiStyle.serif_label("Distance à l'espèce", 13, UiStyle.TEXT_DIM))
-	var dn: Dictionary = state.distance(espece, now)
-	var gauge: DistanceGauge = DistanceGauge.new(float(dn["distance"]), float(dn["distance"]))
-	gauge.name = "Labo_Distance"
-	gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gauge.mouse_filter = Control.MOUSE_FILTER_PASS
-	one.add_child(gauge)
-	var dl: Label = UiStyle.serif_label("", 13, UiStyle.TEXT_DIM, 400, true)
-	dl.mouse_filter = Control.MOUSE_FILTER_PASS
-	one.add_child(dl)
-	right.add_child(one)
-	var why_l: Label = _lab_label("", 14, UiStyle.URGENT, true)
-	why_l.name = "Labo_Pourquoi"
-	right.add_child(why_l)
-	var price: int = int(state.cfg.get("prix_modification", 20))
-	var cost_row: HBoxContainer = HBoxContainer.new()
-	cost_row.add_theme_constant_override("separation", 14)
-	var tbox: Control = AtelierIcons.value("temps", "%d" % state.cost("modifier"), 15)[0]
-	tbox.tooltip_text = "Temps de %s cette semaine" % state.seed_hero(key)
-	tbox.mouse_filter = Control.MOUSE_FILTER_PASS
-	cost_row.add_child(tbox)
-	var cbox: Control = AtelierIcons.value("credits", "bon" if state.bons > 0 else "%d" % price, 15)[0]
-	cbox.name = "Labo_Prix"
-	cbox.tooltip_text = "Payé par le bon de modification acheté au bilan." if state.bons > 0 else "Crédits (%d avec un bon de modification, à l'achat spécial du bilan)" % state.special_price("modifier")
-	cbox.mouse_filter = Control.MOUSE_FILTER_PASS
-	cost_row.add_child(cbox)
-	right.add_child(cost_row)
-	var left_n: int = state.edits_left()
-	var lbox: Label = UiStyle.serif_label("%d / %d cette semaine" % [left_n, int(state.lab().get("par_semaine", 1))], 13, UiStyle.TEXT_DIM)
-	lbox.name = "Labo_Cadence"
-	lbox.tooltip_text = "Modifications encore possibles cette semaine.\n" + _edit_rule_text()
-	lbox.mouse_filter = Control.MOUSE_FILTER_PASS
-	cost_row.add_child(lbox)
-	var go_b: Button = _lab_button("Modifier le génome", "temperature", "Labo_Modifier", true, "", func() -> void: pass)
-	for c: Dictionary in go_b.pressed.get_connections():
-		go_b.pressed.disconnect(c["callable"])
-	go_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cost_row.add_child(go_b)
-	var refresh: Callable = func() -> void:
-		_edit_refresh(key, espece, gb, gauge, dl, why_l, go_b, dn, price)
-	gb.axis_picked.connect(func(id: String) -> void:
-		lab_axis = id
-		Sfx.cue(self, "clic")
-		refresh.call())
-	gb.sign_picked.connect(func(sg: float) -> void:
-		lab_sign = sg
-		Sfx.cue(self, "clic")
-		refresh.call())
-	gb.locked_picked.connect(func(_id: String) -> void: _show_genes())
-	go_b.pressed.connect(func() -> void: _open_chamber(key, espece, loci))
-	go_b.text = "Ouvrir l'éditeur de génome"
-	refresh.call()
+	return loci
 
 
 ## L'éditeur de génome en 3D, plein écran (GenomeChamber) : on y choisit le trait et le sens, on voit pousser côte
@@ -2589,7 +2019,9 @@ func _open_chamber(key: String, espece: String, loci: Array) -> void:
 	chamber.closed.connect(func() -> void:
 		chamber.queue_free()
 		chamber = null
-		_after_lab(""))
+		_after_lab("")
+		if lab_talk != null and is_instance_valid(lab_talk):
+			_talk_root(false))
 	chamber.edit_requested.connect(func() -> void:
 		var err: String = state.edit_seed(key, lab_axis, lab_sign)
 		if err != "":
@@ -2623,35 +2055,6 @@ func _chamber_status(key: String, espece: String, err: String = "") -> void:
 	var price: Array = ["credits", "bon", "Payé par le bon de modification acheté au bilan."] if state.bons > 0 else ["credits", str(int(state.cfg.get("prix_modification", 20))), "Crédits (%d avec un bon de modification, à l'achat spécial du bilan)" % state.special_price("modifier")]
 	var items: Array = [["temps", str(state.cost("modifier")), "Temps de %s cette semaine" % state.seed_hero(key)], price, ["semer", "1", "Un sachet de « %s »" % state.seed_name(key)]]
 	chamber.set_status(info, why if why != "" and err == "" and why.begins_with("Pas") else why, items, why == "")
-
-
-## Après un choix de trait ou de sens dans l'établi : la jauge, la phrase de distance, le refus éventuel et le bouton,
-## sans reconstruire l'onglet.
-func _edit_refresh(key: String, espece: String, gb: GenomeBench, gauge: DistanceGauge, dl: Label, why_l: Label, go_b: Button, dn: Dictionary, price: int) -> void:
-	var l: Dictionary = gb.locus(lab_axis)
-	if l.is_empty() or not bool(l["open"]):
-		return
-	var da: Dictionary = l["dist_plus"] if lab_sign > 0.0 else l["dist_minus"]
-	var t: float = gb.target()
-	var cur: float = gb.current()
-	gauge.now = float(dn["distance"])
-	gauge.after = float(da["distance"])
-	gauge.queue_redraw()
-	gauge.tooltip_text = ("Le trait le plus éloigné de l'espèce fixe la distance : ici, %s.\n" % state.axis_label(espece, String(da.get("axe", ""))).to_lower() if String(da.get("axe", "")) != "" else "") + "À gauche du trait, une variété de l'espèce : on la sème, on la plante, elle concourt. Au-delà, on sort de l'espèce : c'est une curiosité de laboratoire, gardée dans la vitrine du labo, sans graines."
-	var curious: bool = bool(da["curiosite"]) and not is_equal_approx(t, cur)
-	var far: String = String(da.get("axe", ""))
-	var far_txt: String = (" · " + state.axis_label(espece, far).to_lower()) if far != "" and far != lab_axis and not curious else ""
-	dl.text = "%d %% → %d %%%s%s" % [int(round(100.0 * float(dn["distance"]))), int(round(100.0 * float(da["distance"]))), " · curiosité" if curious else "", far_txt]
-	dl.add_theme_color_override("font_color", Color(0.62, 0.36, 0.72) if curious else UiStyle.on(UiStyle.TEXT_DIM))
-	dl.name = "Labo_Curiosite" if curious else "Labo_DistanceTexte"
-	dl.tooltip_text = "Trop loin de l'espèce : ce sera une curiosité de laboratoire. Elle ira dans la vitrine du labo, sans graines : on ne pourra ni la semer ni la planter." if curious else ""
-	var why: String = state.edit_seed_problem(key)
-	if why == "" and is_equal_approx(t, cur):
-		why = "Déjà au plus loin dans ce sens."
-	why_l.text = why
-	why_l.visible = why != ""
-	go_b.disabled = why != ""
-	go_b.tooltip_text = why if why != "" else (("Prend un sachet, coûte %d unités de temps et %d crédits ; une curiosité de laboratoire, sans graines" % [state.cost("modifier"), price]) if bool(da["curiosite"]) else ("Prend un sachet, coûte %d unités de temps et %d crédits ; donne %d sachets de la variété nouvelle" % [state.cost("modifier"), price, int(state.cfg.get("graines_croisement", 3))]))
 
 
 ## Une valeur génétique en mots, avec les mots du trait (« un peu plus précoce », « dans la moyenne »).
@@ -3678,6 +3081,19 @@ func _shot(path: String) -> void:
 						await get_tree().create_timer(float(OS.get_environment("DENDRO_ATELIER_TEMPS")) if OS.get_environment("DENDRO_ATELIER_TEMPS") != "" else 2.0).timeout
 						# Fige la scène à cet instant (le temps du jeu s'arrête ; la capture attend des images).
 						Engine.time_scale = 0.0
+				# DENDRO_ATELIER_TALK=<réponse>,<réponse>… : clique ces réponses dans la conversation du labo (« plante:A » : la
+				# première plante étudiée à l'arrivée, « plante:B » : la seconde).
+				if OS.get_environment("DENDRO_ATELIER_TALK") != "":
+					go("laboratoire")
+					for f: int in 3:
+						await get_tree().process_frame
+					for nm: String in OS.get_environment("DENDRO_ATELIER_TALK").split(","):
+						var bn: String = nm.replace("plante:A", "Labo_Plante_%d" % lab_a).replace("plante:B", "Labo_Plante_%d" % lab_b)
+						var tb: Button = lab_talk.find_child(bn, true, false) as Button if lab_talk != null else null
+						if tb != null:
+							tb.pressed.emit()
+						for f: int in 3:
+							await get_tree().process_frame
 				if lab_tab == "varietes":
 					state.cross(lab_a, lab_b)
 					state.used.clear()
@@ -3744,7 +3160,6 @@ func _shot(path: String) -> void:
 ## L'édition de l'arène ouverte (« ete », « automne », « hiver »).
 var arena_ed: String = "ete"
 ## La planche où revenir après le dernier jury (le bilan de la semaine, ou l'arène).
-var _jury_return: String = ""
 
 
 func _arena_edition() -> Dictionary:
@@ -3955,7 +3370,8 @@ func _show_draw(key: String, animate: bool) -> void:
 	cards_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(cards_layer)
 	var big: float = minf(190.0, sz.y * 0.25)
-	var slots: Array = [Vector2(sz.x * 0.30, sz.y * 0.25), Vector2(sz.x * 0.70, sz.y * 0.25)]
+	# Les deux éventails à gauche ; à droite, la colonne où Ève annonce le tirage (comme toute conversation).
+	var slots: Array = [Vector2(sz.x * 0.17, sz.y * 0.25), Vector2(sz.x * 0.43, sz.y * 0.25)]
 	var ex: Array = cat.get("exclut", [])
 	# L'animation appartient à la scène du tirage : fermée avant la fin, ses étapes ne s'exécutent plus.
 	var tw: Tween = layer.create_tween() if animate else null
@@ -4018,42 +3434,20 @@ func _show_draw(key: String, animate: bool) -> void:
 		elif drawn_node != null:
 			drawn_node.modulate.a = 0.35
 		k += 1
-	# Ève Aluation annonce le tirage dans un bandeau de dialogue sur toute la largeur, en bas (il couvre la barre du
-	# bas : le seul bouton à cliquer est le sien).
-	var band_h: float = clampf(sz.y * 0.24, 150.0, 210.0)
-	var box: DialogueBox = DialogueBox.new()
-	box.name = "Tirage_Dialogue"
-	box.set_paper("texture_carnet")
-	box.position = Vector2(16, sz.y - band_h - 12)
-	box.size = Vector2(sz.x - 32, band_h)
-	box.custom_minimum_size = box.size
-	box.advanced.connect(_close_draw)
-	root.add_child(box)
-	var who: Dictionary = state.speaker("eve")
 	var fam: Dictionary = cat["famille"]
 	var cri: Dictionary = cat["critere"]
 	var said: String = "Ce concours mettra à l'honneur %s : %s Et le jury primera %s : %s" % [String(fam["titre"]).to_lower(), _lower_first(_sentence(String(fam.get("texte", "")))), _critere_phrase(String(cri["titre"])), _lower_first(_sentence(String(cri.get("texte", ""))))]
-	var ok: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
-	ok.name = "Tirage_Continuer"
-	ok.size = Vector2(150, 40)
-	ok.position = Vector2(sz.x - 16 - 24 - ok.size.x, sz.y - 12 - 18 - ok.size.y)
-	ok.pressed.connect(_close_draw)
-	root.add_child(ok)
-	var say: Callable = func() -> void:
-		if not is_instance_valid(box):
-			return
-		box.show_line({"qui": "eve", "texte": said}, String(who.get("nom", "Ève Aluation")), "gauche", String(who.get("portrait", "personnages/eve_aluation")))
-		box._hint.visible = false  # le bouton Continuer est dans le bandeau
-	box.set_meta("replique", said)
-	if animate:
-		box.modulate.a = 0.0
-		ok.modulate.a = 0.0
-		tw.tween_callback(say)
-		tw.tween_property(box, "modulate:a", 1.0, 0.3)
-		tw.parallel().tween_property(ok, "modulate:a", 1.0, 0.3)
-	else:
-		say.call()
-	UiStyle.focus_later(ok)
+	var talk: StoryPanel = StoryPanel.new()
+	talk.name = "Tirage_Dialogue"
+	talk.plate_visible = false
+	root.add_child(talk)
+	talk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	talk.size = sz
+	talk.setup(String(d["edition"].get("titre", "")), "Le tirage : %s" % String(cat.get("titre", "")), "", state.cfg.get("personnages", {}))
+	talk.say("narration", "Ève Aluation retourne deux cartes, l'une dans chaque éventail.")
+	talk.say("eve", said)
+	talk.set_meta("replique", said)
+	talk.ask([{"texte": "Continuer.", "name": "Tirage_Continuer", "cb": _close_draw}])
 
 
 ## Une phrase terminée par un point.
@@ -4225,49 +3619,45 @@ func _show_next_jury() -> void:
 		_show_jury(String(w[0]))
 
 
+## Le jour du jury, en conversation (§6.17) : devant la planche de l'arène, Ève Aluation dit l'édition, la catégorie et
+## le thème, demande quelle plante on présente, puis annonce le verdict.
+var jury_panel: StoryPanel
+
+
 func _show_jury(key: String) -> void:
 	var j: Dictionary = state.jury_result(key)
 	var d: Dictionary = state._contest_def(key)
 	var cat: Dictionary = d["categorie"]
-	# Le jury se tient dans l'arène de l'édition : sa planche derrière la fenêtre.
-	var back_to: String = place
-	if place != "arene" or arena_ed != String(d["edition"].get("id", "")):
-		arena_ed = String(d["edition"].get("id", ""))
-		_jury_return = back_to
-		go("arene")
-	modal_width = 680.0
-	_open("Jour du jury : %s" % String(cat.get("titre", "")), String(cat.get("heros", "")))
-	var th: String = (" Thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""
-	_text("%s, %s.%s Le jury a relevé l'état de chaque plante inscrite. Choisis celle que tu présentes face à Haute-Culture." % [String(d["edition"].get("titre", "")), state.date_text(int(j.get("jour", state.day))), th], 15, UiStyle.TEXT_DIM, true)
+	arena_ed = String(d["edition"].get("id", ""))
+	if jury_panel != null and is_instance_valid(jury_panel):
+		jury_panel.queue_free()
+	jury_panel = StoryPanel.new()
+	jury_panel.name = "Jury_Scene"
+	add_child(jury_panel)
+	jury_panel.setup(String(d["edition"].get("titre", "")), "Jour du jury : %s" % String(cat.get("titre", "")), _arena_art(), state.cfg.get("personnages", {}))
+	var th: String = (" Le thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""
+	jury_panel.say("narration", "%s, %s. Les plantes inscrites sont alignées sur les tables du jury." % [String(d["edition"].get("terrain", d["edition"].get("titre", ""))), state.date_text(int(j.get("jour", state.day)))])
+	jury_panel.say("eve", "Catégorie : %s.%s Nous avons relevé l'état de chaque plante inscrite. Laquelle présentez-vous face à Haute-Culture ?" % [String(cat.get("titre", "")).to_lower(), th])
+	var opts: Array = []
 	for pid: String in (j.get("mesures", {}) as Dictionary).keys():
 		var m: Dictionary = j["mesures"][pid]
-		var b: Button = UiStyle.button("%s : %s" % [state.plant_name(int(pid)), String(m.get("resume", ""))], 15, HORIZONTAL_ALIGNMENT_LEFT)
-		b.name = "Jury_Plante_" + pid
-		b.pressed.connect(func() -> void:
+		opts.append({"texte": "%s : %s" % [state.plant_name(int(pid)), String(m.get("resume", ""))], "name": "Jury_Plante_" + pid, "cb": func() -> void:
 			state.present(key, int(pid))
 			state.save()
-			_show_jury_result(key))
-		modal_box.add_child(b)
+			_show_jury_result(key)})
+	jury_panel.ask(opts)
 
 
 func _show_jury_result(key: String) -> void:
 	var j: Dictionary = state.jury_result(key)
-	var d: Dictionary = state._contest_def(key)
-	modal_width = 620.0
-	_open(String(d["categorie"].get("titre", "")), String(d["categorie"].get("heros", "")))
-	var l: Label = _text(_jury_line(j), 20, UiStyle.ACCENT)
-	l.name = "Jury_Resultat"
 	Sfx.cue(self, "medaille" if int(j.get("rang", 2)) == 1 else "deuxieme")
-	_text("Haute-Culture présentait : %s." % String(j["rival"].get("resume", "")), 15, UiStyle.TEXT_DIM, true)
-	var b: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
-	b.name = "Jury_Continuer"
-	b.pressed.connect(func() -> void:
-		_close()
-		if state.juries_waiting().is_empty() and _jury_return != "":
-			go(_jury_return)
-			_jury_return = ""
-		_show_next_jury())
-	modal_box.add_child(b)
+	jury_panel.say("narration", "Haute-Culture présentait : %s." % String(j["rival"].get("resume", "")))
+	jury_panel.say("eve", _jury_line(j))
+	jury_panel.ask([{"texte": "Continuer.", "name": "Jury_Continuer", "cb": func() -> void:
+		jury_panel.queue_free()
+		jury_panel = null
+		_refresh()
+		_show_next_jury()}])
 
 
 ## La planche botanique d'une plante (PlantPlate) : une copie de la plante, son nom latin, ses parents, et ses valeurs

@@ -17,6 +17,7 @@ const NAME_COL: Color = Color(0.52, 0.27, 0.06)
 const COL_FRAC: float = 0.40
 
 var speakers: Dictionary = {}
+var bg: ColorRect
 var plate: TextureRect
 var column: PanelContainer
 var title_l: Label
@@ -30,12 +31,18 @@ var portrait_frame: PanelContainer
 var portrait_name: Label
 var _shown: Array = []
 var _waiting_choice: bool = false
+## Mode conversation (`say`, `ask`) : les lignes s'ajoutent au fil des réponses, les plus anciennes s'en vont.
+var history: Array = []
+const HISTORY_MAX: int = 40
+## La planche occupe-t-elle tout le panneau (scène du récit) ou seulement la gauche (conversation posée entre
+## les barres de l'atelier, dont la planche est déjà derrière) ?
+var plate_visible: bool = true
 
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg: ColorRect = ColorRect.new()
+	bg = ColorRect.new()
 	bg.color = Color(0.06, 0.05, 0.03)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -173,11 +180,20 @@ func set_title(t: String) -> void:
 
 func _layout() -> void:
 	var cw: float = maxf(470.0, size.x * COL_FRAC)
-	column.position = Vector2(size.x - cw, 0.0)
-	column.size = Vector2(cw, size.y)
+	# Ancrée au bord droit, sur toute la hauteur du panneau : elle suit la taille du panneau.
+	column.anchor_left = 1.0
+	column.anchor_right = 1.0
+	column.anchor_top = 0.0
+	column.anchor_bottom = 1.0
+	column.offset_left = -cw
+	column.offset_right = 0.0
+	column.offset_top = 0.0
+	column.offset_bottom = 0.0
 	# La planche occupe la partie gauche, et se prolonge sous la colonne.
 	plate.position = Vector2.ZERO
 	plate.size = Vector2(size.x - cw * 0.55, size.y)
+	plate.visible = plate_visible
+	bg.visible = plate_visible
 	_place_portrait()
 
 
@@ -285,3 +301,79 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		click()
 		accept_event()
+
+
+# ---------------------------------------------------------------------------------- mode conversation
+
+## Ajoute une réplique (ou une ligne de narration) à la conversation ; le portrait passe à qui parle.
+func say(qui: String, texte: String) -> void:
+	_dim_previous()
+	var rep: Dictionary = {"qui": qui, "texte": texte}
+	history.append(rep)
+	var l: RichTextLabel = _line_label(rep, true)
+	lines_box.add_child(l)
+	_trim()
+	var who: Dictionary = speakers.get(qui, {})
+	if String(who.get("portrait", "")) != "":
+		var tex: Texture2D = Game.load_art(String(who["portrait"]))
+		portrait_frame.visible = tex != null
+		portrait.texture = tex
+		portrait_name.text = String(who.get("nom", "")).to_upper()
+	_scroll_down()
+
+
+## Pose un contrôle dans la conversation (la rose des caractères d'une plante, une vignette…).
+func add_widget(c: Control) -> void:
+	lines_box.add_child(c)
+	_trim()
+	_scroll_down()
+
+
+## Les réponses possibles : [{texte, cb: Callable, off?: bool, tip?: String, name?: String}]. La réponse choisie
+## s'écrit dans la conversation (« › … »), puis son rappel est appelé.
+func ask(opts: Array) -> void:
+	_waiting_choice = true
+	cont_b.visible = false
+	for c: Node in choices_box.get_children():
+		choices_box.remove_child(c)
+		c.queue_free()
+	for o: Dictionary in opts:
+		var b: Button = _paper_button("›  " + String(o["texte"]))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if o.has("name"):
+			b.name = String(o["name"])
+		b.disabled = bool(o.get("off", false))
+		b.tooltip_text = String(o.get("tip", ""))
+		var cb: Callable = o["cb"]
+		var txt: String = String(o["texte"])
+		b.pressed.connect(func() -> void:
+			_dim_previous()
+			var r: RichTextLabel = _line_label({"qui": "narration", "texte": "› " + txt}, false)
+			r.name = "Reponse"
+			lines_box.add_child(r)
+			for c2: Node in choices_box.get_children():
+				c2.queue_free()
+			cb.call())
+		choices_box.add_child(b)
+	_scroll_down()
+
+
+func clear_history() -> void:
+	history.clear()
+	for c: Node in lines_box.get_children():
+		lines_box.remove_child(c)
+		c.queue_free()
+
+
+func _dim_previous() -> void:
+	for c: Node in lines_box.get_children():
+		if c is CanvasItem:
+			(c as CanvasItem).modulate.a = 0.6
+
+
+func _trim() -> void:
+	while lines_box.get_child_count() > HISTORY_MAX:
+		var c: Node = lines_box.get_child(0)
+		lines_box.remove_child(c)
+		c.queue_free()

@@ -289,12 +289,11 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: projeter donne une prévision et un avenir médian", scr.sim_result.has("median") and scr.find_child("Sim_Resultat", true, false) != null)
 	scr._on_poi("laboratoire")
 	await tree_ref.process_frame
-	check.call("atelier: la planche du laboratoire, sa paillasse", scr.place == "laboratoire" and not scr.side.visible and scr.find_child("Labo_Paillasse", true, false) != null and scr.find_child("Labo_Gestes", true, false) != null)
+	check.call("atelier: la planche du laboratoire, la conversation du labo", scr.place == "laboratoire" and not scr.side.visible and scr.find_child("Labo_Conversation", true, false) is StoryPanel)
 	scr.lab_pick = ca
 	s.labo = 0
-	scr.lab_tab = "modifier"
-	scr._place_scene()
-	check.call("atelier: labo de l'Atelier, pas d'onglet Modifier, son nom et la progression", scr.find_child("Labo_Onglet_modifier", true, false) == null and scr.find_child("Labo_Onglet_croiser", true, false) != null and scr.lab_tab == "etudier" and (scr.find_child("Labo_Nom", true, false) as Label).text == s.lab_name() and scr.find_child("Labo_Progression", true, false) != null and scr.find_child("Labo_VersModifier", true, false) == null)
+	scr.restart_talk()
+	check.call("atelier: labo de l'Atelier, Carl demande quoi faire, pas de « Modifier », son nom et la progression", s.lab_host() == "carl" and scr.lab_talk.find_child("Labo_Onglet_modifier", true, false) == null and scr.lab_talk.find_child("Labo_Onglet_croiser", true, false) != null and (scr.find_child("Labo_Nom", true, false) as Label).text == s.lab_name() and scr.lab_talk.acte_l.text.begins_with("LABO SUIVANT"))
 	# Le carnet d'objectifs : le cartouche du haut (chapitre, objectifs cochés), déplié au clic, une ligne par objectif.
 	scr._refresh()
 	var n_goals: int = s.lab_goals().size()
@@ -348,10 +347,10 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("carte: l'Arène des Prés mène à son concours", scr.place == "arene" and scr.arena_ed == "ete" and scr.find_child("Arene_Tableau", true, false) != null and scr.find_child("Arene_ete", true, false) != null)
 	await tree_ref.process_frame
 	check.call("carte: la première visite montre le tirage : Ève, les deux éventails, les deux cartes tirées", scr.draw_scene != null and scr.find_child("Tirage_familles", true, false) != null and scr.find_child("Tirage_criteres", true, false) != null and scr.find_child("Tirage_Dialogue", true, false) != null)
-	var tdlg: DialogueBox = scr.find_child("Tirage_Dialogue", true, false) as DialogueBox
-	check.call("carte: Ève annonce le tirage en bas, sur toute la largeur (« à l'honneur »), avec le nom du personnage", tdlg != null and String(tdlg.get_meta("replique", "")).contains("à l'honneur") and tdlg.size.x > scr.get_viewport_rect().size.x * 0.9 and tdlg.position.y > scr.get_viewport_rect().size.y * 0.6)
+	var tdlg: StoryPanel = scr.find_child("Tirage_Dialogue", true, false) as StoryPanel
+	check.call("carte: Ève annonce le tirage dans la colonne de dialogue (« à l'honneur »), avec son nom", tdlg != null and String(tdlg.get_meta("replique", "")).contains("à l'honneur") and String(tdlg.history.back()["qui"]) == "eve")
 	var tok: Button = scr.find_child("Tirage_Continuer", true, false) as Button
-	check.call("carte: le bouton Continuer du tirage est dans le bandeau d'Ève", tok != null and tdlg != null and Rect2(tdlg.position, tdlg.size).encloses(Rect2(tok.position, tok.size)))
+	check.call("carte: « Continuer », la réponse du tirage, dans la colonne d'Ève", tok != null and tdlg != null and tdlg.is_ancestor_of(tok))
 	scr._close_draw()
 	var ae: Dictionary = scr._arena_entry()
 	var ib: Button = scr.find_child("Arene_Inscrire_ete", true, false) as Button
@@ -392,205 +391,142 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("parc: récolter des graines depuis le panneau, la variété ancienne et son bouton Aller semer", s.varietes.size() == p_vars + 1 and not s.old_variety(p_id).is_empty() and scr.find_child("Parc_Semer", true, false) != null and (scr.find_child("Parc_Graines", true, false) as Button).disabled)
 	s.voie = "cooperative"
 	scr.go("laboratoire")
-	scr.lab_pick = ca
-	s.labo = 0
-	scr._place_scene()
 	s.labo = s.labs().size() - 1
-	scr.lab_tab = "etudier"
-	scr.lab_step = 1
-	scr._place_scene()
-	check.call("atelier: dernier labo, pas de progression affichée", scr.find_child("Labo_Progression", true, false) == null)
-	check.call("labo: étape 1, les trois gestes en cartes peintes, pas de « Variétés »", ["etudier", "croiser", "modifier"].all(func(g: String) -> bool: return scr.find_child("Labo_Onglet_" + g, true, false) != null and scr.find_child("Labo_Onglet_" + g, true, false).find_child("Visuel", true, false) != null) and scr.find_child("Labo_Onglet_varietes", true, false) == null)
-	(scr.find_child("Labo_Onglet_etudier", true, false) as Button).pressed.emit()
+	scr.restart_talk()
+	var talk: StoryPanel = scr.lab_talk
+	var tbtn: Callable = func(n: String) -> Button: return scr.lab_talk.find_child(n, true, false) as Button if scr.lab_talk != null else null
+	check.call("atelier: dernier labo, pas de progression affichée", talk != null and talk.acte_l.text == "")
+	check.call("labo: Jeanne accueille Line et Carl et demande quoi faire : étudier, croiser, modifier", s.lab_host() == "jeanne" and talk.history.size() >= 1 and String(talk.history.back()["qui"]) == "jeanne" and ["etudier", "croiser", "modifier"].all(func(g: String) -> bool: return tbtn.call("Labo_Onglet_" + g) != null))
+	(tbtn.call("Labo_Onglet_etudier") as Button).pressed.emit()
 	await tree_ref.process_frame
-	check.call("labo: étape 2, les plantes en cartes avec leur nom latin", scr.lab_step == 2 and scr.find_child("Labo_Plante_%d" % ca, true, false) != null and scr.find_child("Labo_Sujets", true, false) != null)
-	(scr.find_child("Labo_Plante_%d" % ca, true, false) as Button).pressed.emit()
+	check.call("labo: « Quelle plante ? », une réponse par plante, avec son nom latin", tbtn.call("Labo_Plante_%d" % ca) != null and (tbtn.call("Labo_Plante_%d" % ca) as Button).text.contains(s.plant_latin(ca)))
+	(tbtn.call("Labo_Plante_%d" % ca) as Button).pressed.emit()
 	await tree_ref.process_frame
-	var rose: TraitRose = scr.find_child("Labo_Rose", true, false) as TraitRose
-	check.call("labo: étape 3, l'étude : la rose des caractères (un pétale par caractère ouvert), le nom latin", scr.lab_step == 3 and scr.lab_pick == ca and rose != null and rose.petals.size() == s.heredity_axes(String(s.plant(ca)["espece"])).filter(func(ax: Dictionary) -> bool: return s.is_open(String(ax["id"]))).size() and (scr.find_child("Labo_Latin", true, false) as Label).text == s.plant_latin(ca) and scr.find_child("Labo_VersCroiser", true, false) != null)
+	var rose: TraitRose = talk.find_child("Labo_Rose", true, false) as TraitRose
+	check.call("labo: l'étude dans la conversation : la rose des caractères (un pétale par caractère ouvert), le nom latin", scr.lab_pick == ca and rose != null and rose.petals.size() == s.heredity_axes(String(s.plant(ca)["espece"])).filter(func(ax: Dictionary) -> bool: return s.is_open(String(ax["id"]))).size() and (talk.find_child("Labo_Latin", true, false) as Label).text == s.plant_latin(ca) and tbtn.call("Labo_VersCroiser") != null)
 	if rose != null and rose.petals.size() > 0:
 		var pc: Vector2 = rose._center() + Vector2.from_angle(rose._angle(0)) * rose._r_mean() * 0.6
 		check.call("labo: la rose, survoler un pétale le trouve", rose.petal_at(pc) == 0)
-	(scr.find_child("Labo_Etape_1", true, false) as Button).pressed.emit()
+	(tbtn.call("Labo_Retour") as Button).pressed.emit()
 	await tree_ref.process_frame
-	check.call("labo: le fil des étapes ramène au choix du geste", scr.lab_step == 1 and scr.find_child("Labo_Gestes", true, false) != null)
-	# Croiser : deux cartes, la première devient A, la seconde B, puis l'étape 3.
+	check.call("labo: « Autre chose » repose la question du responsable", tbtn.call("Labo_Onglet_croiser") != null and talk.find_child("Reponse", true, false) != null)
+	# Croiser : la première plante porte la fleur (A), la seconde donne le pollen (B), puis la prévision.
 	scr.lab_a = -1
 	scr.lab_b = -1
-	(scr.find_child("Labo_Onglet_croiser", true, false) as Button).pressed.emit()
+	(tbtn.call("Labo_Onglet_croiser") as Button).pressed.emit()
 	await tree_ref.process_frame
-	(scr.find_child("Labo_Plante_%d" % ca, true, false) as Button).pressed.emit()
+	(tbtn.call("Labo_Plante_%d" % ca) as Button).pressed.emit()
 	await tree_ref.process_frame
-	check.call("labo: croiser, la première plante choisie est le parent A", scr.lab_a == ca and scr.lab_step == 2 and (scr.find_child("Labo_Plante_%d" % ca, true, false) as Node).find_child("Badge", true, false) != null)
-	(scr.find_child("Labo_Plante_%d" % cb, true, false) as Button).pressed.emit()
+	check.call("labo: croiser, la première plante choisie est le parent A, la seconde n'est plus proposée", scr.lab_a == ca and tbtn.call("Labo_Plante_%d" % ca) == null and tbtn.call("Labo_Plante_%d" % cb) != null)
+	(tbtn.call("Labo_Plante_%d" % cb) as Button).pressed.emit()
 	await tree_ref.process_frame
-	check.call("labo: croiser, la seconde est le parent B, et l'on passe au croisement", scr.lab_b == cb and scr.lab_step == 3 and scr.find_child("Labo_Croiser", true, false) != null)
-	scr.lab_a = ca
-	scr.lab_b = cb
-	scr.lab_tab = "croiser"
-	scr.lab_step = 3
-	scr._place_scene()
-	check.call("atelier: labo, deux parents étudiés, la descendance prévue", scr.find_child("Labo_Prevision", true, false) != null and scr.find_child("Labo_Croiser", true, false) != null)
-	await tree_ref.process_frame
-	await tree_ref.process_frame
-	var bench: Control = scr.find_child("Labo_Paillasse", true, false) as Control
-	var xb: Control = scr.find_child("Labo_Croiser", true, false) as Control
-	check.call("atelier: labo, le bouton Croiser tient dans la paillasse", bench != null and xb != null and xb.get_global_rect().end.y <= bench.get_global_rect().end.y + 0.5, "%s / %s" % [xb.get_global_rect() if xb else null, bench.get_global_rect() if bench else null])
-	scr.lab_tab = "modifier"
-	scr.lab_step = 3
-	scr.lab_axis = "fruits"
-	scr.lab_seed = ""
-	scr._fill_side()
-	scr._place_scene()
-	var etabli: GenomeBench = scr.find_child("Labo_Etabli", true, false) as GenomeBench
-	check.call("atelier: labo, onglet Modifier, l'établi du génome, l'aperçu et le bouton", etabli != null and scr.find_child("Labo_Apercu", true, false) is TraitPreview and etabli.has_locus("fruits") and scr.find_child("Labo_Modifier", true, false) != null and not etabli.has_locus("secheresse") and etabli.has_locus("secheresse", false))
-	if etabli != null:
-		# Choisir un trait ou un sens met l'établi à jour sur place (le même nœud, pas de reconstruction).
-		var opened: Array = etabli.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != etabli.axis)
-		if not opened.is_empty():
-			var other: String = String(opened[0]["id"])
-			etabli.select(other)
-			etabli.axis_picked.emit(other)
-			etabli.set_sign(-1.0)
-			etabli.sign_picked.emit(-1.0)
-			check.call("atelier: labo, choisir un trait et un sens dans l'établi, sans reconstruire l'onglet", scr.find_child("Labo_Etabli", true, false) == etabli and scr.lab_axis == other and is_equal_approx(scr.lab_sign, -1.0) and (scr.find_child("Labo_Apercu", true, false) as TraitPreview).axis == other)
-			scr.lab_axis = "fruits"
-			scr.lab_sign = 1.0
-	scr.lab_step = 2
-	scr._place_scene()
-	var sbtn: Button = scr.find_child("Labo_Sachet_" + ska.replace("@", "_v"), true, false) as Button
-	check.call("labo: modifier, étape 2 : les sachets en cartes, pas les plantes", sbtn != null and scr.find_child("Labo_Plante_%d" % ca, true, false) == null)
-	if sbtn != null:
-		sbtn.pressed.emit()
-	await tree_ref.process_frame
-	check.call("atelier: labo, onglet Modifier, le sachet choisi", scr.lab_step == 3 and scr.lab_seed == ska and (scr.find_child("Labo_SachetNom", true, false) as Label).text == s.seed_name(ska), scr.lab_seed)
-	# Les vrais clics dans l'établi : une perle ouverte choisit le trait, la moitié gauche de la réglette le sens.
-	await tree_ref.process_frame
-	etabli = scr.find_child("Labo_Etabli", true, false) as GenomeBench
-	if etabli != null:
-		etabli.set_sign(1.0)
-		scr.lab_sign = 1.0
-		var others: Array = etabli.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != etabli.axis)
-		if not others.is_empty():
-			var oid: String = String(others[0]["id"])
-			var click_bead: InputEventMouseButton = InputEventMouseButton.new()
-			click_bead.button_index = MOUSE_BUTTON_LEFT
-			click_bead.pressed = true
-			click_bead.position = etabli._bead_pos(etabli._index(oid))
-			etabli._gui_input(click_bead)
-			var click_half: InputEventMouseButton = InputEventMouseButton.new()
-			click_half.button_index = MOUSE_BUTTON_LEFT
-			click_half.pressed = true
-			click_half.position = Vector2(etabli.size.x * 0.25, GenomeBench.HELIX_H + 40.0)
-			etabli._gui_input(click_half)
-			check.call("atelier: labo, un clic sur une perle choisit le trait, un clic à gauche de la réglette le sens « moins »", scr.lab_axis == oid and is_equal_approx(scr.lab_sign, -1.0) and etabli.axis == oid, "%s %s" % [scr.lab_axis, scr.lab_sign])
-		# « Modifier le génome » : l'animation se joue, puis la variété nouvelle est là et l'onglet Variétés s'ouvre.
-		scr.lab_axis = "fruits"
-		scr.lab_sign = 1.0
-		s.used.clear()
-		s.credits = maxi(s.credits, 999)
-		s.modifs.clear()
-		s.stock[ska] = maxi(int(s.stock.get(ska, 0)), 2)
-		scr._place_scene()
-		await tree_ref.process_frame
-		var mb: Button = scr.find_child("Labo_Modifier", true, false) as Button
-		var nv: int = s.varietes.size()
-		var nst: int = int(s.stock[ska])
-		check.call("atelier: labo, le bouton Modifier le génome est actif sur un sachet connu", mb != null and not mb.disabled, s.edit_seed_problem(ska))
-		if mb != null and not mb.disabled:
-			# Le bouton ouvre l'éditeur de génome en 3D, plein écran.
-			mb.pressed.emit()
-			await tree_ref.process_frame
-			await tree_ref.process_frame
-			var ch: GenomeChamber = scr.chamber
-			check.call("éditeur: le bouton ouvre l'éditeur de génome en 3D, une perle par caractère, deux socles", ch != null and ch.beads.size() == ch.loci.size() and ch.mounts.size() == 2 and ch.axis == "fruits")
-			if ch != null:
-				ch.show_at(ch.total_days)
-				var m0: PlantMount = ch.mounts[0]
-				var m1: PlantMount = ch.mounts[1]
-				check.call("éditeur: les deux plantes poussent par le moteur jusqu'à l'été, mêmes graine et météo", (m0.wood_mi.mesh != null or m0.bed) and (m1.wood_mi.mesh != null or m1.bed) and ch.grown[0] == ch.total_days and ch.grown[1] == ch.total_days and ch.values(false) != ch.values(true))
-				var oth: Array = ch.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != "fruits")
-				if not oth.is_empty():
-					var oid2: String = String(oth[0]["id"])
-					var ck: InputEventMouseButton = InputEventMouseButton.new()
-					ck.button_index = MOUSE_BUTTON_LEFT
-					ck.pressed = true
-					ck.position = ch.bead_screen(oid2)
-					ch._gui_input(ck)
-					var cku: InputEventMouseButton = ck.duplicate()
-					cku.pressed = false
-					ch._gui_input(cku)
-					check.call("éditeur: un clic sur une perle de l'hélice choisit le trait", ch.axis == oid2 and scr.lab_axis == oid2, "%s / %s" % [ch.axis, oid2])
-				# Glisser fait tourner la caméra autour de la scène, sans choisir de perle.
-				var ax_before: String = ch.axis
-				var dp: InputEventMouseButton = InputEventMouseButton.new()
-				dp.button_index = MOUSE_BUTTON_LEFT
-				dp.pressed = true
-				dp.position = Vector2(300, 300)
-				ch._gui_input(dp)
-				var mv: InputEventMouseMotion = InputEventMouseMotion.new()
-				mv.relative = Vector2(80, 0)
-				mv.position = Vector2(380, 300)
-				ch._gui_input(mv)
-				var du: InputEventMouseButton = dp.duplicate()
-				du.pressed = false
-				du.position = ch.bead_screen(String(ch.loci[0]["id"]))
-				ch._gui_input(du)
-				check.call("éditeur: glisser fait tourner la caméra, sans choisir de perle", ch._yaw < -0.1 and ch.axis == ax_before, str(ch._yaw))
-				ch._yaw = 0.0
-				var rv: float = ch.rail_now.position.x
-				var ra: float = ch.rail_after.position.x
-				check.call("éditeur: la réglette montre la valeur du sachet et la valeur visée", ch.rail.visible and not is_equal_approx(rv, ra) or is_equal_approx(float(ch.values(false).get(ch.axis, 0.0)), float(ch.values(true).get(ch.axis, 0.0))), "%f %f" % [rv, ra])
-				ch.minus_b.pressed.emit()
-				check.call("éditeur: « moins » choisit le sens", is_equal_approx(scr.lab_sign, -1.0) and is_equal_approx(ch.sign, -1.0) and ch.minus_b.button_pressed and not ch.plus_b.button_pressed)
-				var locked: Array = ch.loci.filter(func(l: Dictionary) -> bool: return not bool(l["open"]))
-				if not locked.is_empty():
-					var ax0: String = ch.axis
-					ch.select(String(locked[0]["id"]))
-					check.call("éditeur: une perle à trouver ne se choisit pas", ch.axis == ax0)
-				ch.select("fruits")
-				scr.lab_axis = "fruits"
-				ch.plus_b.pressed.emit()
-				ch.regrow()
-				for fr: int in 3:
-					await tree_ref.process_frame
-				check.call("éditeur: la réglette de pousse ne bouge pas toute seule ; on est au jour où les plantes diffèrent le plus", not ch.growing and ch.best_day > 0 and int(ch.show_day) == ch.best_day and ch.grown[0] == ch.best_day)
-				ch.day_slider.value = 30.0
-				check.call("éditeur: la réglette de pousse se déplace librement (retour en arrière)", int(ch.show_day) == 30 and ch.grown[1] == 30)
-				ch.replay_b.pressed.emit()
-				check.call("éditeur: « le jour où ça se voit le plus » y ramène", int(ch.show_day) == ch.best_day)
-				ch.go_b.pressed.emit()
-				await tree_ref.process_frame
-				check.call("éditeur: modifier joue la scène (le bouton se désactive)", ch._editing and ch.go_b.disabled)
-				var ckk: InputEventMouseButton = InputEventMouseButton.new()
-				ckk.button_index = MOUSE_BUTTON_LEFT
-				ckk.pressed = true
-				ckk.position = Vector2(10, 10)
-				ch._gui_input(ckk)
-				check.call("éditeur: après la scène, la perle de la réglette est à la valeur visée", is_equal_approx(ch.rail_now.position.x, ch.rail_after.position.x))
-				check.call("éditeur: un clic passe la scène ; la variété nouvelle, un sachet de moins", not ch._editing and ch.result_box.visible and s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and ch.result_label.text.contains(String(s.varietes.back()["nom"])), "%d/%d" % [s.varietes.size(), nv + 1])
-				ch.result_b.pressed.emit()
-				await tree_ref.process_frame
-				var nvk: String = AtelierState.variety_key(s.varietes.back())
-				check.call("atelier: après la modification, la grainothèque, la variété nouvelle choisie (ou la vitrine)", scr.chamber == null and scr.place == "grainotheque" and (scr.stock_pick == nvk or bool(s.varietes.back().get("curiosite", false))), "%s %s" % [scr.place, scr.stock_pick])
-				if scr.stock_pick == nvk:
-					check.call("grainothèque: la fiche d'une variété dit son nom latin et ce qui la distingue", scr.find_child("Graine_Latin", true, false) != null and scr.find_child("Graine_Distingue", true, false) != null)
-				scr.go("laboratoire")
-		scr.lab_tab = "modifier"
-		scr.lab_step = 3
-		scr.lab_seed = ska
-		scr._place_scene()
-	s.stock[pkey] = 1
-	scr.lab_pick = pear
-	scr.lab_seed = pkey
+	check.call("labo: croiser, la seconde est le parent B ; le responsable dit ce qu'on attend des graines et propose de croiser", scr.lab_b == cb and tbtn.call("Labo_Croiser") != null and String(talk.history.back()["texte"]).begins_with("Leurs graines"))
+	# Modifier : « Quel sachet ? », puis l'éditeur de génome en 3D s'ouvre.
 	scr.lab_axis = "fruits"
 	scr.lab_sign = 1.0
-	scr._place_scene()
-	check.call("atelier: labo, la jauge de distance à l'espèce et l'avertissement de curiosité", scr.find_child("Labo_Distance", true, false) != null and scr.find_child("Labo_Curiosite", true, false) != null)
-	scr.lab_axis = "pleureur"
+	s.used.clear()
+	s.credits = maxi(s.credits, 999)
+	s.modifs.clear()
+	s.stock[ska] = maxi(int(s.stock.get(ska, 0)), 2)
+	var nv: int = s.varietes.size()
+	var nst: int = int(s.stock[ska])
+	scr.restart_talk()
+	talk = scr.lab_talk
+	(tbtn.call("Labo_Onglet_modifier") as Button).pressed.emit()
+	await tree_ref.process_frame
+	var sbtn: Button = tbtn.call("Labo_Sachet_" + ska.replace("@", "_v"))
+	check.call("labo: modifier, « Quel sachet ? », une réponse par sachet, pas de plantes", sbtn != null and tbtn.call("Labo_Plante_%d" % ca) == null)
+	check.call("atelier: labo, un sachet connu peut se modifier", s.edit_seed_problem(ska) == "", s.edit_seed_problem(ska))
+	if sbtn != null:
+		sbtn.pressed.emit()
+		await tree_ref.process_frame
+		await tree_ref.process_frame
+		var ch: GenomeChamber = scr.chamber
+		check.call("éditeur: le sachet choisi ouvre l'éditeur de génome en 3D, une perle par caractère, deux socles", scr.lab_seed == ska and ch != null and ch.beads.size() == ch.loci.size() and ch.mounts.size() == 2 and ch.axis == "fruits")
+		if ch != null:
+			ch.show_at(ch.total_days)
+			var m0: PlantMount = ch.mounts[0]
+			var m1: PlantMount = ch.mounts[1]
+			check.call("éditeur: les deux plantes poussent par le moteur jusqu'à l'été, mêmes graine et météo", (m0.wood_mi.mesh != null or m0.bed) and (m1.wood_mi.mesh != null or m1.bed) and ch.grown[0] == ch.total_days and ch.grown[1] == ch.total_days and ch.values(false) != ch.values(true))
+			var oth: Array = ch.loci.filter(func(l: Dictionary) -> bool: return bool(l["open"]) and String(l["id"]) != "fruits")
+			if not oth.is_empty():
+				var oid2: String = String(oth[0]["id"])
+				var ck: InputEventMouseButton = InputEventMouseButton.new()
+				ck.button_index = MOUSE_BUTTON_LEFT
+				ck.pressed = true
+				ck.position = ch.bead_screen(oid2)
+				ch._gui_input(ck)
+				var cku: InputEventMouseButton = ck.duplicate()
+				cku.pressed = false
+				ch._gui_input(cku)
+				check.call("éditeur: un clic sur une perle de l'hélice choisit le trait", ch.axis == oid2 and scr.lab_axis == oid2, "%s / %s" % [ch.axis, oid2])
+			# Glisser fait tourner la caméra autour de la scène, sans choisir de perle.
+			var ax_before: String = ch.axis
+			var dp: InputEventMouseButton = InputEventMouseButton.new()
+			dp.button_index = MOUSE_BUTTON_LEFT
+			dp.pressed = true
+			dp.position = Vector2(300, 300)
+			ch._gui_input(dp)
+			var mv: InputEventMouseMotion = InputEventMouseMotion.new()
+			mv.relative = Vector2(80, 0)
+			mv.position = Vector2(380, 300)
+			ch._gui_input(mv)
+			var du: InputEventMouseButton = dp.duplicate()
+			du.pressed = false
+			du.position = ch.bead_screen(String(ch.loci[0]["id"]))
+			ch._gui_input(du)
+			check.call("éditeur: glisser fait tourner la caméra, sans choisir de perle", ch._yaw < -0.1 and ch.axis == ax_before, str(ch._yaw))
+			ch._yaw = 0.0
+			var rv: float = ch.rail_now.position.x
+			var ra: float = ch.rail_after.position.x
+			check.call("éditeur: la réglette montre la valeur du sachet et la valeur visée", ch.rail.visible and not is_equal_approx(rv, ra) or is_equal_approx(float(ch.values(false).get(ch.axis, 0.0)), float(ch.values(true).get(ch.axis, 0.0))), "%f %f" % [rv, ra])
+			ch.minus_b.pressed.emit()
+			check.call("éditeur: « moins » choisit le sens", is_equal_approx(scr.lab_sign, -1.0) and is_equal_approx(ch.sign, -1.0) and ch.minus_b.button_pressed and not ch.plus_b.button_pressed)
+			var locked: Array = ch.loci.filter(func(l: Dictionary) -> bool: return not bool(l["open"]))
+			if not locked.is_empty():
+				var ax0: String = ch.axis
+				ch.select(String(locked[0]["id"]))
+				check.call("éditeur: une perle à trouver ne se choisit pas", ch.axis == ax0)
+			ch.select("fruits")
+			scr.lab_axis = "fruits"
+			ch.plus_b.pressed.emit()
+			ch.regrow()
+			for fr: int in 3:
+				await tree_ref.process_frame
+			check.call("éditeur: la réglette de pousse ne bouge pas toute seule ; on est au jour où les plantes diffèrent le plus", not ch.growing and ch.best_day > 0 and int(ch.show_day) == ch.best_day and ch.grown[0] == ch.best_day)
+			ch.day_slider.value = 30.0
+			check.call("éditeur: la réglette de pousse se déplace librement (retour en arrière)", int(ch.show_day) == 30 and ch.grown[1] == 30)
+			ch.replay_b.pressed.emit()
+			check.call("éditeur: « le jour où ça se voit le plus » y ramène", int(ch.show_day) == ch.best_day)
+			ch.go_b.pressed.emit()
+			await tree_ref.process_frame
+			check.call("éditeur: modifier joue la scène (le bouton se désactive)", ch._editing and ch.go_b.disabled)
+			var ckk: InputEventMouseButton = InputEventMouseButton.new()
+			ckk.button_index = MOUSE_BUTTON_LEFT
+			ckk.pressed = true
+			ckk.position = Vector2(10, 10)
+			ch._gui_input(ckk)
+			check.call("éditeur: après la scène, la perle de la réglette est à la valeur visée", is_equal_approx(ch.rail_now.position.x, ch.rail_after.position.x))
+			check.call("éditeur: un clic passe la scène ; la variété nouvelle, un sachet de moins", not ch._editing and ch.result_box.visible and s.varietes.size() == nv + 1 and int(s.stock.get(ska, 0)) == nst - 1 and ch.result_label.text.contains(String(s.varietes.back()["nom"])), "%d/%d" % [s.varietes.size(), nv + 1])
+			ch.result_b.pressed.emit()
+			await tree_ref.process_frame
+			var nvk: String = AtelierState.variety_key(s.varietes.back())
+			check.call("atelier: après la modification, la grainothèque, la variété nouvelle choisie (ou la vitrine)", scr.chamber == null and scr.place == "grainotheque" and (scr.stock_pick == nvk or bool(s.varietes.back().get("curiosite", false))), "%s %s" % [scr.place, scr.stock_pick])
+			if scr.stock_pick == nvk:
+				check.call("grainothèque: la fiche d'une variété dit son nom latin et ce qui la distingue", scr.find_child("Graine_Latin", true, false) != null and scr.find_child("Graine_Distingue", true, false) != null)
+			scr.go("laboratoire")
+	# La jauge de distance et l'avertissement de curiosité : dans le pupitre de l'éditeur.
+	s.stock[pkey] = 1
+	scr.lab_axis = "fruits"
+	scr.lab_sign = 1.0
+	scr._open_chamber(pkey, AtelierState.species_of(pkey), scr.edit_loci(pkey, AtelierState.species_of(pkey)))
+	await tree_ref.process_frame
+	check.call("éditeur: la distance à l'espèce et l'avertissement de curiosité, au pupitre", scr.chamber != null and scr.chamber.info_label.text.begins_with("Distance à l'espèce") and scr.chamber.info_label.text.contains("curiosité"), scr.chamber.info_label.text if scr.chamber != null else "")
 	(s.genes["ouverts"] as Array).append("pleureur")
-	scr._place_scene()
-	check.call("atelier: labo, l'aperçu du port pleureur", scr.find_child("Labo_Apercu", true, false) is TraitPreview and (scr.find_child("Labo_Apercu", true, false) as TraitPreview).axis == "pleureur")
+	scr._open_chamber(pkey, AtelierState.species_of(pkey), scr.edit_loci(pkey, AtelierState.species_of(pkey)))
+	check.call("éditeur: le port pleureur, un trait ouvert, se choisit sur l'hélice", scr.chamber.has_locus("pleureur"))
+	scr.chamber.closed.emit()
+	await tree_ref.process_frame
 	scr._show_genes()
 	await tree_ref.process_frame
 	var gv: GeneTreeView = scr.find_child("Genes_Traits", true, false) as GeneTreeView

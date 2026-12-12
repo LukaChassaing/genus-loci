@@ -677,6 +677,20 @@ La boucle de la semaine : « Finir la semaine » ouvre le bilan, la vente au Mar
 - Auto-test : espèces découvertes et à découvrir, prix à la grainothèque, date de semis lue dans le moteur, graines de saison (laitue au 1er avril, « à semer maintenant », date passée de peu, pas d'espèce jamais eue), plant surprise (prix, espèce nouvelle, tirage reproductible), bon (prix, modification gratuite au labo, un seul), rechargement ; à l'écran, trois cartes, prix, « 15 + 1 », « Nouveau », « il manque 30 », visuels, achats sur la carte, bon qui mène au labo, carte du bon désactivée sans sachet, nombre de sachets en haut, plus de plant surprise à la grainothèque.
 - **[ouvert]** La bibliothèque des espèces : 83 espèces dans le moteur, dont des familles entières de rosiers et de sauges ; pour que le plant surprise reste un but, il faudra beaucoup plus d'espèces (l'utilisateur a des livres qui en listent).
 
+### 6.17 Les interactions en conversation (2026-12-12)
+
+Demande du propriétaire : « pour le labo, c'est le responsable du labo qui demande à Line et Carl ce qu'ils veulent faire, ça sera mieux qu'une UI et ça ancre les persos dans le jeu. Uniformise les interactions, récit, dialogues. » Les échanges avec les personnages passent tous par le présentateur de scènes (`story_panel.gd`, docs/jeu/recit.md §9) : une colonne de papier à droite où la conversation s'écrit, le portrait de qui parle au bord, les réponses en boutons ; la réponse choisie s'écrit dans la colonne (« › … »).
+- **Le labo** : son responsable accueille Line et Carl et demande quoi faire. Carl au labo de l'Atelier (qui n'a pas de responsable dans le récit, **[à décider]**), Abel ou Germaine selon la voie, Jeanne aux Hespérides (`hote`, `hotes`, `accueil`, `accueils` dans `partie.json` ; les répliques types dans `labo_dialogue`). Réponses : étudier une plante, croiser deux plantes, modifier un sachet (avec l'éditeur de génome), ouvrir l'arbre des gènes, rien pour aujourd'hui.
+  - Étudier : « Quelle plante ? », une réponse par plante (nom, nom latin, état) ; pas encore étudiée, « On lit ses caractères ? » ; étudiée, la rose des caractères et sa légende dans la colonne, puis ce qui la distingue ; ensuite la croiser, garder de ses graines, modifier ses graines, autre chose.
+  - Croiser : « Laquelle porte la fleur ? », « Et le pollen ? » (la première n'est plus proposée), ce qu'on attend des graines, puis « Croiser » ; la variété nouvelle se voit à la grainothèque.
+  - Modifier : « Quel sachet ? », puis l'éditeur de génome en 3D ; au retour, le responsable repose sa question.
+  - La vignette peinte du geste (`cartes/geste_<id>`) se pose dans la colonne quand on le choisit.
+  - La conversation garde son fil d'une réponse à l'autre ; elle se ferme quand on quitte le labo. Le labo par étapes et l'établi 2D du génome (`genome_bench.gd`, `trait_preview.gd`) sont retirés.
+- **Le jour du jury** : devant la planche de l'arène, Ève Aluation dit le lieu, la date, la catégorie et le thème, demande quelle plante on présente (une réponse par plante inscrite, avec son état relevé), puis annonce ce que présentait Haute-Culture et le verdict. **[pas encore vu à l'écran]** : aucune capture ni auto-test d'écran ne déclenche encore un jury.
+- **Le tirage des cartes** : les deux éventails à gauche, Ève annonce le tirage dans la colonne, « Continuer » est la réponse.
+- Auto-test : Carl et pas de « Modifier » au labo de l'Atelier, Jeanne au dernier labo, les réponses, l'étude (rose, nom latin), « Autre chose », le croisement (A, B, prévision), le sachet qui ouvre l'éditeur, la distance et la curiosité au pupitre de l'éditeur ; le tirage dans la colonne d'Ève. Capture : `DENDRO_ATELIER_TALK=<réponse>,…` (« plante:A », « plante:B »).
+- **Pas encore** : la Mairie (Paul Itique et les demandes), le bilan de la semaine, la grainothèque et les zones restent des fenêtres ; les passer en conversation demande de décider qui y parle.
+
 ---
 
 ## 7. Le style

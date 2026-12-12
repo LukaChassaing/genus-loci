@@ -11,7 +11,7 @@ extends Control
 ## - En bas, le trait choisi, le sens (« moins … » / « plus … »), ce que coûte la modification et le bouton.
 ## La modification se joue ici (`play_edit`) : l'hélice s'arrête, un faisceau frappe la perle, un éclair et une onde,
 ## puis la plante de droite repousse sous des étincelles. Un clic passe la scène.
-## Données : `setup(state, key, loci, axis, sign)`, loci comme GenomeBench ({id, label, color, open, plus, moins,
+## Données : `setup(state, key, loci, axis, sign)`, loci comme `edit_loci` de l'atelier ({id, label, color, open, plus, moins,
 ## after_plus, after_minus, now, …}).
 
 signal axis_picked(axis: String)
