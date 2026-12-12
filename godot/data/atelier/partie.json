@@ -601,7 +601,7 @@
 					"labo": 1,
 					"voie": "cooperative"
 				},
-				"texte": "L'apiculteur qui dirige la Coopérative maraîchère. Il tient le labo de la Coopérative, le deuxième labo de Line et Carl."
+				"texte": "L'apiculteur qui dirige la Coopérative maraîchère. Il tient le labo de la Coopérative, le deuxième labo de Line et Carl : le premier où l'on modifie le génome d'un sachet, à petits pas."
 			},
 			{
 				"id": "germaine",
@@ -609,14 +609,14 @@
 					"labo": 1,
 					"voie": "conservatoire"
 				},
-				"texte": "L'ancienne grainetière, qui garde la mémoire des variétés anciennes. Elle tient le labo du Conservatoire, le deuxième labo de Line et Carl."
+				"texte": "L'ancienne grainetière, qui garde la mémoire des variétés anciennes. Elle tient le labo du Conservatoire, le deuxième labo de Line et Carl : le premier où l'on modifie le génome d'un sachet, à petits pas."
 			},
 			{
 				"id": "jeanne",
 				"quand": {
 					"labo": 2
 				},
-				"texte": "La directrice du Jardin des Hespérides. Son labo est le dernier : on y modifie le génome d'un sachet de graines."
+				"texte": "La directrice du Jardin des Hespérides. Son labo est le dernier : on y modifie le génome d'un sachet à grands pas, jusqu'au-delà de l'espèce."
 			}
 		],
 		"lieux": {
@@ -667,7 +667,7 @@
 			},
 			"hesperides": {
 				"image": "atelier/labo_hesperides",
-				"texte": "Le grand laboratoire de Jeanne Étique, où l'on modifie le génome d'un sachet."
+				"texte": "Le grand laboratoire de Jeanne Étique, où l'on modifie le génome d'un sachet à grands pas, jusqu'au-delà de l'espèce."
 			},
 			"haute_culture": {
 				"nom": "Haute-Culture",
