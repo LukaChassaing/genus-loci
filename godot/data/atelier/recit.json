@@ -91,7 +91,8 @@
 			]}},
 		{"id": "acte2_sablerive", "acte": "Acte II", "titre": "Sablerive, en pleine sécheresse", "planche": "concours/sablerive", "statut": "proposition", "quand": "Jour du jury de l'Édition d'automne, à Sablerive.",
 			"lignes": [
-				{"qui": "narration", "texte": "Il n'a pas plu à Sablerive depuis sept semaines. Les courges de Haute-Culture sont arrosées deux fois par jour."},
+				{"qui": "narration", "texte": "Il n'a pas plu à Sablerive depuis sept semaines. Sous les voiles tendues au-dessus des gradins, toute la vallée est venue."},
+				{"qui": "ariane", "texte": "Bienvenue à Sablerive. Chez nous, une plante qui a besoin d'arrosage deux fois par jour n'a rien à faire en finale. Haute-Culture arrose ses courges matin et soir, d'ailleurs."},
 				{"qui": "eve", "texte": "Grosse courge : Haute-Culture. Fruits d'automne : Clairsève. Graines gardées : Clairsève."},
 				{"qui": "narcisse", "texte": "Deux catégories sur trois ? Vous avez de la chance avec la pluie."},
 				{"qui": "line", "texte": "Il n'a pas plu. Nos poiriers ont des racines plus profondes, c'est tout."},
@@ -100,6 +101,7 @@
 		{"id": "acte2_montcimes", "acte": "Acte II", "titre": "Le gel de Montcimes", "planche": "concours/montcimes", "statut": "proposition", "quand": "Jour du jury de l'Édition de printemps, à Montcimes, après le gel tardif.",
 			"lignes": [
 				{"qui": "narration", "texte": "Il a gelé à Montcimes dans la nuit du 24 avril. Sur les tables du jury, beaucoup de fleurs ont bruni."},
+				{"qui": "gilles", "texte": "Bienvenue à Montcimes ! Nos poiriers ont fleuri trois jours après le gel. Le vôtre aussi, j'ai vu. Vous avez du flair, ou un bon simulateur."},
 				{"qui": "eve", "texte": "Floraison : Clairsève. Meilleure greffe : Clairsève. Jeunes plants : Haute-Culture."},
 				{"qui": "simon", "texte": "Vos merisiers ont fleuri après le gel. C'était voulu ?"},
 				{"qui": "carl", "texte": "Le simulateur avait vu le gel dans trois météos sur huit. On a semé une lignée plus tardive."},
@@ -140,7 +142,7 @@
 				{"texte": "Fidèle au vivant : des variétés réelles.", "gain": "Germaine ou Abel vous confient 4 sachets de variétés anciennes, et le trait Couleur des fruits.", "effet": "Le jury récompense la justesse : chaque variété retrouvée de l'herbier compte. Avec la voie du Conservatoire, la fin « Le Conservatoire de la vallée » devient possible."},
 				{"texte": "L'audace : une variété nouvelle.", "gain": "Jeanne vous offre 2 bons de modification, et les traits Fleur double et Port pleureur.", "effet": "Le prix d'originalité compte plus, au plus près de la borne de l'espèce. Le risque aussi : une curiosité ne concourt pas."}
 			]}},
-		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "concours/pres_printemps", "planche_a_peindre": "Les jardins de Haute-Culture, taillés au cordeau, un jour de fête", "statut": "proposition", "quand": "Été de l'an 3 : la dernière saison du récit.",
+		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "concours/haute_culture", "statut": "proposition", "quand": "Été de l'an 3 : la dernière saison du récit.",
 			"lignes": [
 				{"qui": "narration", "texte": "À Haute-Culture, les allées sont ratissées et les buis taillés en sphères parfaites. Les deux villes ont inscrit toutes leurs plantes."},
 				{"qui": "simon", "texte": "Vingt ans que je prépare ce jour. Pour la première fois, je ne sais pas qui va gagner."},

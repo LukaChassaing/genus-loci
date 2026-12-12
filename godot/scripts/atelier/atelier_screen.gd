@@ -3706,6 +3706,9 @@ func _show_jury(key: String) -> void:
 	jury_panel.setup(String(d["edition"].get("titre", "")), "Jour du jury : %s" % String(cat.get("titre", "")), _arena_art(), state.cfg.get("personnages", {}))
 	var th: String = (" Le thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""
 	jury_panel.say("narration", "%s, %s. Les plantes inscrites sont alignées sur les tables du jury." % [String(d["edition"].get("terrain", d["edition"].get("titre", ""))), state.date_text(int(j.get("jour", state.day)))])
+	if String(d["edition"].get("hote", "")) != "" and String(d["edition"].get("accueil_jury", "")) != "":
+		# La ville qui reçoit l'édition accueille les concurrents, puis Ève Aluation ouvre le jury.
+		jury_panel.say(String(d["edition"]["hote"]), String(d["edition"]["accueil_jury"]))
 	jury_panel.say("eve", "Catégorie : %s.%s Nous avons relevé l'état de chaque plante inscrite. Laquelle présentez-vous face à Haute-Culture ?" % [String(cat.get("titre", "")).to_lower(), th])
 	var opts: Array = []
 	for pid: String in (j.get("mesures", {}) as Dictionary).keys():

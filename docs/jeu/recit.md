@@ -54,10 +54,10 @@ La vallée relie les villes du concours. Chaque édition a lieu sur un **terrain
 | Lieu | Climat du moteur | Rôle |
 |---|---|---|
 | **Clairsève** | les Prés | notre ville, sur ses toits-jardins |
-| **Haute-Culture** | les Prés | la championne ; la Grande Finale s'y tient (acte III) |
-| **Les Prés de la Fête** | les Prés | l'Arène des Prés, aux portes de Clairsève : le concours d'été (acte I) |
-| **Sablerive** | le Sud (collines sèches) | l'Arène de Sablerive : le concours d'automne (acte II) |
-| **Montcimes** | la Montagne | l'Arène de Montcimes : le concours d'hiver (acte II), le plus dur : presque rien ne fleurit en mars |
+| **Haute-Culture** | les Prés | la championne : sa grande arène de marbre blanc, entourée de jardins à la française, reçoit la Grande Finale (acte III) |
+| **Les Prés de la Fête** | les Prés | l'Arène des Prés, aux portes de Clairsève : un grand amphithéâtre neuf, en pierre claire, avec des verrières au-dessus des gradins ; Paul Itique l'a fait construire pour attirer du monde en ville. Elle reçoit l'Édition d'été (acte I) |
+| **Sablerive** | le Sud (collines sèches) | une ville concurrente, au bout de la route du Sud : son arène de grès ancienne, aux voiles tendues sur les gradins, reçoit l'Édition d'automne (acte II). Son équipe, menée par Ariane Dité, ne jure que par les plantes qui savent avoir soif |
+| **Montcimes** | la Montagne | une ville concurrente, dans la vallée alpine : son arène de granit aux galeries de bois reçoit l'Édition d'hiver (acte II), la plus dure : presque rien ne fleurit en mars. Son équipe, menée par Gilles Lacier, connaît le gel par cœur |
 | **Le Jardin des Hespérides** | les Prés, sur la colline | le grand laboratoire (acte III) |
 
 ### 3.2 Clairsève (carte de la ville, à la manière de *Bladesong*)
@@ -78,6 +78,14 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **L'Arène des Prés** | acte I | l'arène de concours botaniques ouverte par Paul Itique, aux portes de Clairsève : on y inscrit ses plantes à l'Édition d'été |
 | **Les Arènes de Sablerive et de Montcimes** | acte II | au bout des routes du Sud et de la montagne, sur les bords de la carte : les Éditions d'automne et d'hiver |
 | **Le Belvédère** | acte III | la vue sur la vallée ; on y voit le Jardin des Hespérides et Haute-Culture |
+
+### 3.3 Les villes du concours (2026-12-12)
+
+Demande du propriétaire : des arènes à la mesure de l'événement (sur le modèle des grands amphithéâtres antiques, celle de Clairsève modernisée puisqu'elle vient d'ouvrir), une arène à Haute-Culture, Sablerive et Montcimes comme villes concurrentes, ce qui explique qu'on change d'arène à chaque édition, et d'autres concurrents pour le lore.
+- **Le Grand Concours de la vallée** tourne de ville en ville : chaque édition se tient dans l'arène d'une ville qui concourt elle aussi. La ville hôte accueille les équipes le jour du jury (`accueil_jury` dans `partie.json`), puis Ève Aluation ouvre le jury.
+- **Les équipes** : Clairsève (Line et Carl, Paul Itique), Haute-Culture (Rose et Narcisse Haute-Tige, Simon Métrie), Sablerive (menée par **Ariane Dité**, « aridité », spécialiste des plantes de sécheresse), Montcimes (menée par **Gilles Lacier**, « glacier », spécialiste du gel et des floraisons tardives).
+- **Les planches** des quatre arènes (`art/concours/`) : `arene_pres` (Clairsève, neuve, pierre claire et verrières), `sablerive` (grès ocre, voiles de couleur, oliviers), `montcimes` (granit, galeries de bois, sommets enneigés), `haute_culture` (marbre blanc, dorures, jardins à la française ; la Grande Finale).
+- **Pas encore** : en jeu, Haute-Culture reste la seule rivale dont le jury compare les plantes ; Sablerive et Montcimes accueillent et parlent, sans encore présenter de plantes au classement.
 
 ## 4. La boucle de jeu, maîtrisée
 
