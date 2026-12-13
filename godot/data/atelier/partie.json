@@ -527,6 +527,55 @@
 		"jeanne": {"nom": "Jeanne Étique", "portrait": "personnages/jeanne_etique", "cote": "gauche"},
 		"eve": {"nom": "Ève Aluation", "portrait": "personnages/eve_aluation", "cote": "gauche"}, "paul": {"nom": "Paul Itique", "portrait": "personnages/paul_itique", "cote": "gauche"}, "rose": {"nom": "Rose Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "narcisse": {"nom": "Narcisse Haute-Tige", "portrait": "personnages/haute_tige", "cote": "gauche"}, "simon": {"nom": "Simon Métrie", "portrait": "personnages/simon_metrie", "cote": "gauche"}, "pepe": {"nom": "Pépé Nière", "portrait": "personnages/pepe_niere", "cote": "gauche"}, "ali": {"nom": "Ali Mentaire", "portrait": "personnages/ali_mentaire", "cote": "gauche"}, "ariane": {"nom": "Ariane Dité", "portrait": "personnages/ariane_dite", "cote": "gauche"}, "gilles": {"nom": "Gilles Lacier", "portrait": "personnages/gilles_lacier", "cote": "gauche"}
 	},
+	"prologue": {
+		"_note": "Les scènes jouées au début d'une partie neuve (docs/jeu/recit.md §5, Prologue), dans l'ordre, une seule fois : la planche du lieu et les répliques, dans le présentateur de scènes (story_panel.gd). Une partie commencée avant leur ajout ne les rejoue pas.",
+		"scenes": [
+			{
+				"id": "jardiniers",
+				"acte": "Prologue",
+				"titre": "Les jardiniers de Clairsève",
+				"planche": "atelier/parc",
+				"lignes": [
+					{
+						"qui": "narration",
+						"texte": "Un lundi de mars, au Parc des Vieux Arbres. Line et Carl, les deux jardiniers de la ville, paillent les massifs et taillent le vieux poirier."
+					},
+					{
+						"qui": "narration",
+						"texte": "Paul Itique, le maire, remonte l'allée avec une affiche roulée sous le bras. Pépé Nière le suit, la casquette à la main."
+					},
+					{
+						"qui": "paul",
+						"texte": "Line, Carl ! Clairsève a son arène, aux Prés de la Fête, juste après le pont. Et ce matin, j'ai inscrit la ville au Grand Concours de la vallée."
+					},
+					{
+						"qui": "carl",
+						"texte": "Et qui va présenter des plantes ?"
+					},
+					{
+						"qui": "paul",
+						"texte": "Vous deux. Vous soignez tous les arbres et tous les massifs de la ville. Qui d'autre ?"
+					},
+					{
+						"qui": "line",
+						"texte": "On entretient des parcs, Paul. Pour un concours, il faut semer, croiser, garder les meilleures graines. On n'a ni serre ni labo."
+					},
+					{
+						"qui": "pepe",
+						"texte": "Des serres, moi, j'en ai. Mon atelier, en haut de la ville. Il est trop grand pour un vieux pépiniériste tout seul."
+					},
+					{
+						"qui": "paul",
+						"texte": "Et la ville paie le reste : une paillasse et un simulateur, une machine qui fait pousser une copie d'une plante sous plusieurs météos."
+					},
+					{
+						"qui": "narration",
+						"texte": "Line et Carl restent les jardiniers de la ville. Pour préparer le concours, ils ont maintenant l'atelier de Pépé."
+					}
+				]
+			}
+		]
+	},
 	"encyclopedie": {
 		"_note": "L'encyclopédie (docs/jeu/seed_master.md §6.19) : tout ce que le joueur ou la joueuse a rencontré, en quatre rubriques. Personnages (nom et portrait dans « personnages »), lieux (ceux de la carte ouverts, nom et phrase dans « carte », plus les lieux d'ici), événements (ici, et une entrée par édition du concours ouverte) et plantes (les espèces que l'atelier a eues, lues dans le moteur). « quand » : la condition d'ouverture (labo, voie, visite d'un lieu, jury d'une édition passé, voie_choisie) ; sans « quand », l'entrée est connue dès le début. Chaque nouvelle entrée s'annonce à l'écran.",
 		"personnages": [

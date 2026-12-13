@@ -242,6 +242,21 @@ static func run(host: Node, check: Callable) -> void:
 	var scr: AtelierScreen = (load("res://scripts/atelier/atelier_screen.gd") as GDScript).new() as AtelierScreen
 	host.add_child(scr)
 	await tree_ref.process_frame
+	await tree_ref.process_frame
+	# Le prologue : « Les jardiniers de Clairsève » s'ouvre sur une partie qui ne l'a pas vu, au Parc, puis se ferme.
+	var pro: StoryPanel = scr.prologue_panel
+	var pro_lines: int = ((s.cfg["prologue"]["scenes"][0] as Dictionary)["lignes"] as Array).size()
+	check.call("prologue: une partie neuve s'ouvre sur « Les jardiniers de Clairsève », au Parc", pro != null and is_instance_valid(pro) and pro.title_l.text == "Les jardiniers de Clairsève" and pro.current_text().begins_with("Un lundi de mars"), "" if pro == null else pro.title_l.text)
+	check.call("prologue: pas d'annonce de l'encyclopédie pendant la scène", scr.encyclo_toast == null or not is_instance_valid(scr.encyclo_toast))
+	for k: int in pro_lines:
+		if pro != null and is_instance_valid(pro):
+			pro.advanced.emit()
+	await tree_ref.process_frame
+	check.call("prologue: « Continuer » sur la dernière réplique ferme la scène, vue et sauvegardée", (scr.prologue_panel == null or not is_instance_valid(scr.prologue_panel)) and s.prologue_next().is_empty() and AtelierState.load_game(SAVE).prologue_next().is_empty())
+	check.call("prologue: ensuite, l'encyclopédie annonce ce qu'on connaît", scr.encyclo_toast != null and is_instance_valid(scr.encyclo_toast))
+	var old_save: Dictionary = s.to_dict()
+	old_save.erase("vues")
+	check.call("prologue: une partie commencée avant lui ne le rejoue pas", AtelierState.from_dict(old_save).prologue_next().is_empty())
 	check.call("atelier: écran, barre du haut", scr.top_label.text.begins_with("Semaine 13"), scr.top_label.text)
 	scr._on_poi("line")
 	await tree_ref.process_frame

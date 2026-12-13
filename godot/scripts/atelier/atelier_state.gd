@@ -2266,6 +2266,25 @@ func _request(id: String) -> Dictionary:
 	return {}
 
 
+# ------------------------------------------------ prologue ---------------------------------------
+# Les scènes du début d'une partie neuve (partie.json, « prologue ») : jouées une fois chacune, dans l'ordre.
+
+## Scènes du récit déjà jouées : « prologue:<id> » -> true.
+var vues: Dictionary = {}
+
+
+## La prochaine scène du prologue à jouer ({id, acte, titre, planche, lignes}), {} s'il n'y en a plus.
+func prologue_next() -> Dictionary:
+	for sc: Dictionary in (cfg.get("prologue", {}) as Dictionary).get("scenes", []):
+		if not bool(vues.get("prologue:" + String(sc["id"]), false)):
+			return sc
+	return {}
+
+
+func prologue_seen(id: String) -> void:
+	vues["prologue:" + id] = true
+
+
 # ---------------------------------------------- encyclopédie ------------------------------------
 # §6.19 : tout ce que le joueur ou la joueuse a rencontré (personnages, lieux, événements, plantes). Les entrées et
 # leurs conditions sont dans partie.json (« encyclopedie ») ; les plantes sont les espèces que l'atelier a eues.
@@ -2397,7 +2416,7 @@ func encyclo_unread() -> int:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue, "encyclo": encyclo, "visites": visites}
+	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue, "encyclo": encyclo, "visites": visites, "vues": vues}
 	d["ventes"] = ventes
 	d["concours"] = concours
 	return d
@@ -2415,6 +2434,11 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.auberge_vue = bool(d.get("auberge_vue", false))
 	s.encyclo = d.get("encyclo", {})
 	s.visites = d.get("visites", {})
+	s.vues = d.get("vues", {})
+	if not d.has("vues") and s.day > 0:
+		# Une partie commencée avant le prologue ne le rejoue pas.
+		for sc: Dictionary in (s.cfg.get("prologue", {}) as Dictionary).get("scenes", []):
+			s.prologue_seen(String(sc["id"]))
 	if s.auberge_vue:
 		s.visites["auberge"] = true
 	s.reputation = int(d.get("reputation", 0))

@@ -1,18 +1,7 @@
 {
 	"_note": "Les scènes du récit (docs/jeu/recit.md §5), dans l'ordre de la partie, pour le présentateur de scènes (story_panel.gd). « statut » : « jeu » si la scène se joue déjà dans la partie (ses répliques sont alors lues dans partie.json, « source »), « proposition » si elle n'est encore qu'écrite. « planche » : l'image du lieu (art/<planche>) ; « planche_a_peindre » : la planche voulue n'existe pas encore, une planche proche la remplace. Chaque choix dit ses options et leur effet de jeu. Textes : [proposition] tant que le propriétaire ne les a pas validés.",
 	"scenes": [
-		{"id": "prologue_jardiniers", "acte": "Prologue", "titre": "Les jardiniers de Clairsève", "planche": "atelier/parc", "statut": "proposition", "quand": "Ouverture de la partie, un lundi de mars de l'an 1.",
-			"lignes": [
-				{"qui": "narration", "texte": "Un lundi de mars, au Parc des Vieux Arbres. Line et Carl, les deux jardiniers de la ville, paillent les massifs et taillent le vieux poirier."},
-				{"qui": "narration", "texte": "Paul Itique, le maire, remonte l'allée avec une affiche roulée sous le bras. Pépé Nière le suit, la casquette à la main."},
-				{"qui": "paul", "texte": "Line, Carl ! Clairsève a son arène, aux Prés de la Fête, juste après le pont. Et ce matin, j'ai inscrit la ville au Grand Concours de la vallée."},
-				{"qui": "carl", "texte": "Et qui va présenter des plantes ?"},
-				{"qui": "paul", "texte": "Vous deux. Vous soignez tous les arbres et tous les massifs de la ville. Qui d'autre ?"},
-				{"qui": "line", "texte": "On entretient des parcs, Paul. Pour un concours, il faut semer, croiser, garder les meilleures graines. On n'a ni serre ni labo."},
-				{"qui": "pepe", "texte": "Des serres, moi, j'en ai. Mon atelier, en haut de la ville. Il est trop grand pour un vieux pépiniériste tout seul."},
-				{"qui": "paul", "texte": "Et la ville paie le reste : une paillasse et un simulateur, une machine qui fait pousser une copie d'une plante sous plusieurs météos."},
-				{"qui": "narration", "texte": "Line et Carl restent les jardiniers de la ville. Pour préparer le concours, ils ont maintenant l'atelier de Pépé."}
-			]},
+		{"id": "prologue_jardiniers", "acte": "Prologue", "titre": "Les jardiniers de Clairsève", "planche": "atelier/parc", "statut": "jeu", "source": "prologue:jardiniers", "quand": "Ouverture d'une partie neuve, un lundi de mars de l'an 1."},
 		{"id": "prologue_annonce", "acte": "Prologue", "titre": "L'atelier de Pépé Nière", "planche": "atelier/atelier_serres", "statut": "proposition", "quand": "Le même jour, première ouverture de l'atelier.",
 			"lignes": [
 				{"qui": "narration", "texte": "L'après-midi, Pépé Nière ouvre son atelier : des serres sous verrière, des étagères de bocaux, des plateaux de semis. Le simulateur est arrivé le matin même."},

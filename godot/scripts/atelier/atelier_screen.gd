@@ -179,12 +179,15 @@ func _ready() -> void:
 	_vig_mat.shader = sh
 	_build()
 	resized.connect(_layout)
+	_prologue_waiting = not state.choice_pending() and not state.prologue_next().is_empty() and (OS.get_environment("DENDRO_ATELIER_SHOT") == "" or OS.get_environment("DENDRO_ATELIER_PROLOGUE") == "1")
 	go("atelier")
 	if OS.get_environment("DENDRO_ATELIER_SHOT") == "":
 		_restore_view()
 	if state.choice_pending():
 		# Une partie fermée avant de répondre au choix B le retrouve en rouvrant l'atelier.
 		_play_lab_scene.call_deferred(state.labo)
+	elif _prologue_waiting:
+		play_prologue.call_deferred()
 	var shot: String = OS.get_environment("DENDRO_ATELIER_SHOT")
 	if shot != "":
 		_shot(shot)
@@ -1997,6 +2000,48 @@ func _play_lab_scene(i: int) -> void:
 	_show_scene_line()
 
 
+## Le prologue d'une partie neuve (partie.json, « prologue ») : chaque scène pas encore vue, l'une après l'autre,
+## dans le présentateur ; « Continuer » sur la dernière réplique la marque vue et passe à la suivante.
+var prologue_panel: StoryPanel
+var _prologue_sc: Dictionary = {}
+var _prologue_i: int = 0
+## Vrai entre l'ouverture de l'écran et la fin du prologue : l'encyclopédie attend pour annoncer.
+var _prologue_waiting: bool = false
+
+
+func play_prologue() -> void:
+	_prologue_sc = state.prologue_next()
+	if _prologue_sc.is_empty():
+		_prologue_waiting = false
+		if prologue_panel != null and is_instance_valid(prologue_panel):
+			prologue_panel.queue_free()
+		prologue_panel = null
+		_refresh()
+		return
+	if prologue_panel == null or not is_instance_valid(prologue_panel):
+		prologue_panel = StoryPanel.new()
+		prologue_panel.name = "Atelier_Prologue"
+		add_child(prologue_panel)
+		prologue_panel.advanced.connect(_next_prologue_line)
+	prologue_panel.setup(String(_prologue_sc.get("acte", "Prologue")), String(_prologue_sc.get("titre", "")), String(_prologue_sc.get("planche", ART_HUB)), state.cfg.get("personnages", {}))
+	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
+	_prologue_i = 0
+	prologue_panel.show_upto(_prologue_sc.get("lignes", []), 0)
+
+
+func _next_prologue_line() -> void:
+	if prologue_panel == null or _prologue_sc.is_empty():
+		return
+	_prologue_i += 1
+	var lines: Array = _prologue_sc.get("lignes", [])
+	if _prologue_i < lines.size():
+		prologue_panel.show_upto(lines, _prologue_i)
+		return
+	state.prologue_seen(String(_prologue_sc["id"]))
+	state.save()
+	play_prologue()
+
+
 func _show_scene_line() -> void:
 	(lab_scene as StoryPanel).show_upto(_scene_lines, _scene_i)
 
@@ -2992,6 +3037,10 @@ func story_scenes() -> Array:
 			for o: Dictionary in ch.get("options", []):
 				opts.append({"texte": String(o["texte"]), "gain": state.gains_text(o.get("gains", {})), "effet": "La voie de l'acte II : son labo, son carnet, ses lieux sur la carte."})
 			e["choix"] = {"question": String(ch.get("note", "")), "options": opts, "note": String(ch.get("note", ""))}
+		elif src.begins_with("prologue:"):
+			for p: Dictionary in (state.cfg.get("prologue", {}) as Dictionary).get("scenes", []):
+				if "prologue:" + String(p["id"]) == src:
+					e["lignes"] = p.get("lignes", [])
 		elif src.begins_with("arrivee:"):
 			var parts: PackedStringArray = src.split(":")
 			for k: int in state.labs().size():
@@ -3800,6 +3849,8 @@ func _open_plant_plate(id: int) -> void:
 
 ## Annonce les entrées apparues depuis la dernière fois, et met à jour le compte des entrées non lues.
 func _check_encyclo() -> void:
+	if _prologue_waiting:
+		return  # les nouveautés s'annoncent après le prologue
 	var news: Array = state.encyclo_news()
 	if encyclo_button != null:
 		var n: int = state.encyclo_unread()
