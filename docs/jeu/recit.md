@@ -115,7 +115,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 ### Prologue · L'inscription (15 min)
 
 - Line et Carl sont les jardiniers de Clairsève : ils entretiennent les parcs, les massifs et les arbres de la ville. Ils n'ont ni serre ni labo.
-- **En jeu** (2026-12-13) : une partie neuve s'ouvre sur la scène « Les jardiniers de Clairsève », au Parc des Vieux Arbres (`partie.json`, `prologue`). Elle se joue une fois, dans le présentateur de scènes ; une partie commencée avant ne la rejoue pas. Les annonces de l'encyclopédie attendent la fin de la scène.
+- **En jeu** (2026-12-13) : une partie neuve s'ouvre sur la scène « Les jardiniers de Clairsève », au Parc des Vieux Arbres, puis enchaîne « L'atelier de Pépé Nière », dans l'atelier (`partie.json`, `prologue`). Chaque scène se joue une fois, dans le présentateur de scènes ; une partie quittée entre les deux ne rejoue que la seconde, une partie commencée avant n'en rejoue aucune. Les annonces de l'encyclopédie attendent la fin de la seconde scène.
 - Pour attirer du monde en ville, Paul Itique a ouvert l'Arène des Prés, une arène de concours botaniques aux portes de Clairsève. Il annonce à Line et Carl, au Parc des Vieux Arbres, qu'il a inscrit la ville pour la première fois au Grand Concours de la vallée et qu'ils seront l'équipe de botanique.
 - L'Atelier des serres est celui de **Pépé Nière**, vieux pépiniériste et grand ami de Paul. Comme Paul engage la ville dans le concours, Pépé prête son atelier : les serres à Line, la terrasse du verger à Carl. La ville paie la paillasse et le simulateur [proposition : qui paie le simulateur n'est pas encore décidé]. Pépé garde la paillasse : c'est lui qui tient le labo de l'Atelier.
 - **Ce qu'on apprend** : la semaine, le temps de Line et Carl, semer une tomate, tailler un merisier, projeter au simulateur.
@@ -239,7 +239,7 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 **Les scènes** sont dans `godot/data/atelier/recit.json`, dans l'ordre de la partie :
 - 22 scènes, les 4 choix ;
 - chaque scène a sa planche, son moment, sa condition (voie, choix) et, pour un choix, les options et leur effet de jeu ;
-- les 5 scènes déjà jouées dans la partie (« Les jardiniers de Clairsève » au début d'une partie neuve, le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
+- les 6 scènes déjà jouées dans la partie (« Les jardiniers de Clairsève » et « L'atelier de Pépé Nière » au début d'une partie neuve, le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
 - les 20 autres sont des **[propositions]** à valider.
 
 **Le présentateur des scènes** (`godot/scripts/atelier/story_panel.gd`), sur le modèle demandé par le propriétaire (planche à gauche, texte à droite, avec notre propre habillage) :

@@ -573,6 +573,42 @@
 						"texte": "Line et Carl restent les jardiniers de la ville. Pour préparer le concours, ils ont maintenant l'atelier de Pépé."
 					}
 				]
+			},
+			{
+				"id": "atelier_pepe",
+				"acte": "Prologue",
+				"titre": "L'atelier de Pépé Nière",
+				"planche": "atelier/atelier_serres",
+				"lignes": [
+					{
+						"qui": "narration",
+						"texte": "L'après-midi, Pépé Nière ouvre son atelier : des serres sous verrière, des étagères de bocaux, des plateaux de semis. Les employés de la ville viennent d'y déposer le simulateur."
+					},
+					{
+						"qui": "pepe",
+						"texte": "Les serres de gauche, c'est pour toi, Line. La terrasse du bas donne sur la pente : Carl, tes fruitiers y seront bien."
+					},
+					{
+						"qui": "carl",
+						"texte": "Et toi, Pépé ? Tu nous laisses tout ?"
+					},
+					{
+						"qui": "pepe",
+						"texte": "Je garde la paillasse. Quand vous voudrez lire une plante ou en croiser deux, vous viendrez me voir."
+					},
+					{
+						"qui": "paul",
+						"texte": "Première épreuve cet été, l'Édition d'été. Haute-Culture gagne depuis vingt ans, alors personne ne nous attend. C'est notre chance."
+					},
+					{
+						"qui": "line",
+						"texte": "Alors on sème cette semaine."
+					},
+					{
+						"qui": "narration",
+						"texte": "Chaque semaine, Line et Carl ont chacun 6 unités de temps. Sème, soigne, taille, puis clique « Finir la semaine »."
+					}
+				]
 			}
 		]
 	},

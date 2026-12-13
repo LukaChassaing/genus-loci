@@ -252,6 +252,15 @@ static func run(host: Node, check: Callable) -> void:
 		if pro != null and is_instance_valid(pro):
 			pro.advanced.emit()
 	await tree_ref.process_frame
+	# Puis « L'atelier de Pépé Nière » enchaîne, dans le même présentateur ; une partie quittée entre les deux ne rejoue que la seconde.
+	var pro2: Dictionary = s.cfg["prologue"]["scenes"][1]
+	pro = scr.prologue_panel
+	check.call("prologue: « L'atelier de Pépé Nière » suit, à l'atelier", pro != null and is_instance_valid(pro) and pro.title_l.text == "L'atelier de Pépé Nière" and String(pro2["planche"]) == "atelier/atelier_serres" and pro.current_text().begins_with("L'après-midi, Pépé Nière"), "" if pro == null else pro.title_l.text)
+	check.call("prologue: entre les deux scènes, la sauvegarde ne rejoue que la seconde", String(AtelierState.load_game(SAVE).prologue_next().get("id", "")) == "atelier_pepe" and (scr.encyclo_toast == null or not is_instance_valid(scr.encyclo_toast)))
+	for k: int in (pro2["lignes"] as Array).size():
+		if pro != null and is_instance_valid(pro):
+			pro.advanced.emit()
+	await tree_ref.process_frame
 	check.call("prologue: « Continuer » sur la dernière réplique ferme la scène, vue et sauvegardée", (scr.prologue_panel == null or not is_instance_valid(scr.prologue_panel)) and s.prologue_next().is_empty() and AtelierState.load_game(SAVE).prologue_next().is_empty())
 	check.call("prologue: ensuite, l'encyclopédie annonce ce qu'on connaît", scr.encyclo_toast != null and is_instance_valid(scr.encyclo_toast))
 	var old_save: Dictionary = s.to_dict()

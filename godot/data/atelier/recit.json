@@ -2,16 +2,7 @@
 	"_note": "Les scènes du récit (docs/jeu/recit.md §5), dans l'ordre de la partie, pour le présentateur de scènes (story_panel.gd). « statut » : « jeu » si la scène se joue déjà dans la partie (ses répliques sont alors lues dans partie.json, « source »), « proposition » si elle n'est encore qu'écrite. « planche » : l'image du lieu (art/<planche>) ; « planche_a_peindre » : la planche voulue n'existe pas encore, une planche proche la remplace. Chaque choix dit ses options et leur effet de jeu. Textes : [proposition] tant que le propriétaire ne les a pas validés.",
 	"scenes": [
 		{"id": "prologue_jardiniers", "acte": "Prologue", "titre": "Les jardiniers de Clairsève", "planche": "atelier/parc", "statut": "jeu", "source": "prologue:jardiniers", "quand": "Ouverture d'une partie neuve, un lundi de mars de l'an 1."},
-		{"id": "prologue_annonce", "acte": "Prologue", "titre": "L'atelier de Pépé Nière", "planche": "atelier/atelier_serres", "statut": "proposition", "quand": "Le même jour, première ouverture de l'atelier.",
-			"lignes": [
-				{"qui": "narration", "texte": "L'après-midi, Pépé Nière ouvre son atelier : des serres sous verrière, des étagères de bocaux, des plateaux de semis. Le simulateur est arrivé le matin même."},
-				{"qui": "pepe", "texte": "Les serres de gauche, c'est pour toi, Line. La terrasse du bas donne sur la pente : Carl, tes fruitiers y seront bien."},
-				{"qui": "carl", "texte": "Et toi, Pépé ? Tu nous laisses tout ?"},
-				{"qui": "pepe", "texte": "Je garde la paillasse. Quand vous voudrez lire une plante ou en croiser deux, vous viendrez me voir."},
-				{"qui": "paul", "texte": "Première épreuve cet été, l'Édition d'été. Haute-Culture gagne depuis vingt ans, alors personne ne nous attend. C'est notre chance."},
-				{"qui": "line", "texte": "Alors on sème cette semaine."},
-				{"qui": "narration", "texte": "Chaque semaine, Line et Carl ont 6 unités de temps. Sème, soigne, taille, puis clique « Finir la semaine »."}
-			]},
+		{"id": "prologue_annonce", "acte": "Prologue", "titre": "L'atelier de Pépé Nière", "planche": "atelier/atelier_serres", "statut": "jeu", "source": "prologue:atelier_pepe", "quand": "Le même jour, première ouverture de l'atelier."},
 		{"id": "prologue_carte", "acte": "Prologue", "titre": "Clairsève, sur les toits", "planche": "atelier/carte_clairseve", "statut": "proposition", "quand": "Première ouverture de la carte.",
 			"lignes": [
 				{"qui": "narration", "texte": "Carl déplie la carte de la ville sur l'établi et pose un doigt sur l'Atelier."},
