@@ -480,6 +480,36 @@ pub fn tsv(rows: &[Row]) -> String {
 }
 
 /// Diff of two TSV files (from -> to): changed categories, sorted.
+/// Entries whose verdict got worse between two `.tsv` runs (conforme →
+/// limite → hors plage), as `jeu/entrée: avant → après` lines; the same
+/// rule as the « Ce qui se dégrade » section of [`diff`].
+pub fn regressions(from: &str, to: &str) -> Vec<String> {
+    let parse = |s: &str| -> BTreeMap<(String, String), String> {
+        s.lines()
+            .skip(1)
+            .filter_map(|l| {
+                let f: Vec<&str> = l.split('\t').collect();
+                (f.len() >= 7).then(|| ((f[0].to_string(), f[1].to_string()), f[3].to_string()))
+            })
+            .collect()
+    };
+    let rank = |c: &str| match c {
+        "conforme" => 0,
+        "limite" => 1,
+        "hors plage" => 2,
+        _ => 3,
+    };
+    let b = parse(to);
+    parse(from)
+        .into_iter()
+        .filter_map(|(k, ca)| {
+            let cb = b.get(&k)?;
+            let (ra, rb) = (rank(&ca), rank(cb));
+            (ra < 3 && rb < 3 && rb > ra).then(|| format!("{}/{}: {ca} → {cb}", k.0, k.1))
+        })
+        .collect()
+}
+
 pub fn diff(from: &str, to: &str, from_name: &str, to_name: &str) -> String {
     let parse = |s: &str| -> BTreeMap<(String, String), (String, String, String, String)> {
         s.lines()

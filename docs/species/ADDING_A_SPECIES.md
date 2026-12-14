@@ -1,6 +1,6 @@
 # Ajouter une espèce à Dendrologia
 
-Ce guide s'adresse à qui écrit un nouveau génome **sans toucher au code**. Une espèce = **un fichier** `data/species/<nom_latin>.ron`. Rien d'autre à modifier : le fichier est découvert à la compilation (`crates/dendro-core/build.rs`), embarqué dans le binaire (déterminisme, export Godot), placé dans le menu « Espèce » sous sa catégorie, lisible dans les sauvegardes (par son nom latin), parcouru par l'exemple `state_hash` et par le banc de validation dès que `data/validation/<nom_latin>.ron` existe.
+Ce guide s'adresse à qui écrit un nouveau génome **sans toucher au code**. Une espèce = **un fichier** `data/species/<nom_latin>.ron`. Rien d'autre à modifier, et rien à recompiler : le moteur lit le dossier `data/species` au premier usage (`Genome::species_dir`, ou la variable `DENDRO_SPECIES_DIR`). Le fichier est placé dans le menu « Espèce » sous sa catégorie, lisible dans les sauvegardes (par son nom latin), parcouru par l'exemple `state_hash` et par le banc de validation dès que `data/validation/<nom_latin>.ron` existe.
 
 Les deux pilotes sont les modèles à copier :
 
@@ -141,8 +141,8 @@ Unités et sens. « Pilotes » donne les valeurs des quatre génomes existants (
 5. **Forme** : `--example species_probe -- <id> --ages 20,60,100` (largeur/hauteur, fût, charpentières, feuillage de janvier, rafale critique et point faible). Leviers : dominance apicale, consignes d'angle, `crown_spread_ratio`, `whorled`, `lateral_planarity`.
 6. **Reproduction** : `--example crop_years -- <id> <graine> <ans>` (années de récolte) ; `--example fruit_mesh -- <id> <graine> <ans> <jour>` (fruits dessinés, hauteur).
 7. **Banc** : `cargo run --release -p dendro-validate -- --species <id> --out /tmp/<id>.md` (quelques dizaines de secondes ; `--years <id>=N` pour changer la durée ; `--check` vérifie tous les fichiers de références, même sans génome). Ne régénérez `docs/validation/report.md` qu'avec la commande complète, sans `--species`.
-8. **Image** : recompilez la liaison (`cargo build -p dendro-godot` : **les génomes y sont embarqués à la compilation**), puis `DENDRO_SHOT=/chemin/absolu.png DENDRO_SPECIES=<id> DENDRO_YEARS=60 DENDRO_DOY=200 DENDRO_FLUX=0 DENDRO_RINGS=0 ~/.local/bin/godot --path godot` (été) et `DENDRO_DOY=20` (hiver), `DENDRO_CAM=leaves` (gros plan), `DENDRO_CAM=flowers` (fleurs, fruits). Regardez vous-même les images.
-9. **Tests** : ajoutez vos tests d'espèce sur le modèle de `crates/dendro-core/tests/pilots.rs` (médiane de 5 graines fixées d'avance, bandes tirées des références, conventions écrites).
+8. **Image** : les génomes sont lus au lancement, inutile de recompiler la liaison ; `DENDRO_SHOT=/chemin/absolu.png DENDRO_SPECIES=<id> DENDRO_YEARS=60 DENDRO_DOY=200 DENDRO_FLUX=0 DENDRO_RINGS=0 ~/.local/bin/godot --path godot` (été) et `DENDRO_DOY=20` (hiver), `DENDRO_CAM=leaves` (gros plan), `DENDRO_CAM=flowers` (fleurs, fruits). Regardez vous-même les images.
+9. **Tests** : écrivez les valeurs publiées dans `data/validation/<nom_latin>.ron` : le banc les vérifie pour toutes les plantes, sans code par espèce. Ajoutez l'empreinte de la plante avec `DENDRO_BLESS=1 cargo test --release -p dendro-core --test tree_hashes -- --include-ignored`. N'ajoutez pas de test Rust propre à une espèce : à des milliers de plantes, le passage de chaque commit doit garder un coût fixe (`docs/tests/strategie.md`, `scripts/test.sh`).
 
 ## 5. Pièges connus
 

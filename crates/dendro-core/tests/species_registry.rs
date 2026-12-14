@@ -1,5 +1,5 @@
-//! The species registry: every `data/species/*.ron` is embedded at compile
-//! time (build.rs). This is the gate for a new species file: it must parse,
+//! The species registry: every `data/species/*.ron`, read at the first use
+//! (`Genome::species_dir`). This is the gate for a new species file: it must parse,
 //! carry a unique id and latin name, and grow without panicking. Messages
 //! say what to fix in the file (see docs/species/ADDING_A_SPECIES.md).
 

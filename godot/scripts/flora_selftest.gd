@@ -71,12 +71,17 @@ static func run(host: Node, check: Callable) -> void:
 		check.call("flora: sage flowers (bilabiate, square stem, opposite leaves)", open > 20 and String(st["symmetry"]) == "zygomorphic"
 			and bool(st["square_stem"]) and int(st["leaves_per_node"]) == 2, "%d flowers" % open)
 
-	# Chaque espèce de l'arc pousse et dessine ses maillages, selon sa forme de vie.
+	# Une espèce par catégorie de l'arc (la première du registre) pousse et dessine ses maillages : le chemin du jeu
+	# ne dépend pas de l'espèce ; chaque espèce est vérifiée par les tests du moteur (species_registry.rs).
 	var ids: PackedStringArray = sim.get_species_ids()
 	var bad: Array[String] = []
+	var seen_cat: Dictionary = {}
 	for i: int in ids.size():
 		if cats[i] != "Arbustes et arbrisseaux" and cats[i] != "Fleurs et herbacées":
 			continue
+		if seen_cat.has(cats[i]):
+			continue
+		seen_cat[cats[i]] = true
 		sim.set_species(i)
 		host.call("_apply_seed", 3)
 		_advance(host, 3.0 * 365.0 + 170.0)
@@ -87,7 +92,7 @@ static func run(host: Node, check: Callable) -> void:
 		var dead_ok: bool = not alive and bool(info.get("monocarpic", false))
 		if not dead_ok and (sim.get_height_m() <= 0.05 or (host.get("wood_mi") as MeshInstance3D).mesh == null):
 			bad.append("%s (%.2f m)" % [ids[i], sim.get_height_m()])
-	check.call("flora: every shrub and herb grows 3 years (monocarpic ones may be dead)", bad.is_empty(), str(bad))
+	check.call("flora: one shrub and one herb grow 3 years (monocarpic ones may be dead)", bad.is_empty() and seen_cat.size() == 2, str(bad))
 
 	var oak: int = sim.find_species("quercus_robur")
 	sim.set_species(oak)

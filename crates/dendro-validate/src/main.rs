@@ -8,7 +8,9 @@
 //! every species of `data/species` that has `data/validation/<id>.ron`),
 //! `--years id=N` (simulated years of one species; `--oak-years N`,
 //! `--cherry-years N` kept), `--climate-years N` (400 per seed),
-//! `--compare-with TSV` (append a verdict diff against an earlier run),
+//! `--compare-with TSV NAME` (append a verdict diff against an earlier run),
+//! `--fail-on-worse` (with `--compare-with`: exit 1, after writing the
+//! report, when a verdict got worse; the gate of `scripts/test.sh complet`),
 //! `--title TEXT`, `--check` (only load and check the reference files),
 
 use dendro_core::{Genome, Simulation, SoilProfile};
@@ -59,6 +61,7 @@ fn main() {
     let mut compare: Option<(PathBuf, String)> = None;
     let mut title = String::from("Banc de validation du moteur — branche main");
     let mut check_only = false;
+    let mut fail_on_worse = false;
     let args: Vec<String> = std::env::args().collect();
     let mut it = args.iter().skip(1);
     while let Some(a) = it.next() {
@@ -83,6 +86,7 @@ fn main() {
             }
             "--title" => title = val(),
             "--check" => check_only = true,
+            "--fail-on-worse" => fail_on_worse = true,
             _ => panic!("unknown argument {a}"),
         }
     }
@@ -268,9 +272,11 @@ fn main() {
     let mut extra = vec![dendro_validate::summary::climate_section(&cx), dendro_validate::summary::trees_section(&cx)];
     extra.push(dendro_validate::vent::section(&cx));
     let tsv = report::tsv(&rows);
+    let mut worse = Vec::new();
     if let Some((p, name)) = &compare {
         let before = std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
         extra.push(report::diff(&before, &tsv, name, "cette branche"));
+        worse = report::regressions(&before, &tsv);
     }
     let cmd = std::iter::once("cargo run --release -p dendro-validate --".to_string())
         .chain(args.iter().skip(1).cloned())
@@ -302,6 +308,14 @@ fn main() {
     let tsv_path = out.with_extension("tsv");
     std::fs::write(&tsv_path, tsv).expect("write tsv");
     eprintln!("wrote {} and {} in {:.1} s", out.display(), tsv_path.display(), t0.elapsed().as_secs_f64());
+    if fail_on_worse {
+        assert!(compare.is_some(), "--fail-on-worse needs --compare-with");
+        if !worse.is_empty() {
+            eprintln!("{} verdict(s) dégradé(s) :\n{}", worse.len(), worse.join("\n"));
+            std::process::exit(1);
+        }
+        eprintln!("aucun verdict dégradé");
+    }
 }
 
 /// The bench steps day by day and reads the state: that must not change the

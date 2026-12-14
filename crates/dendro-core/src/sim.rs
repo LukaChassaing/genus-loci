@@ -163,6 +163,10 @@ pub struct Simulation {
     pub(crate) wind_cache: crate::wind::WindCache,
     /// Collar area increment (m2) of this season's earlywood.
     pending_collar: f32,
+    /// Test hook (`Simulation::test_trunk_dies`): the trunk dies at the
+    /// start of the next simulated day. Always false otherwise; not in the
+    /// state hash.
+    pub(crate) test_death_due: bool,
     /// Multi-stemmed genet (`crate::stems`): `None` for a tree; hashed only
     /// when present.
     pub(crate) stool: Option<crate::stems::StoolState>,
@@ -245,6 +249,7 @@ impl Simulation {
             wind: crate::wind::WindState::default(),
             wind_cache: crate::wind::WindCache::default(),
             pending_collar: 0.0,
+            test_death_due: false,
             stool: if genome.habit.stems_active() { Some(crate::stems::StoolState::default()) } else { None },
             peren: if Simulation::perennation_wanted(&genome) { Some(crate::perennation::PerennationState::default()) } else { None },
             bed,
@@ -290,6 +295,13 @@ impl Simulation {
     fn step_day(&mut self) {
         if self.prune.has_pending() {
             self.apply_due_events();
+        }
+        if self.test_death_due {
+            self.test_death_due = false;
+            if self.trunk_alive() {
+                let year = (self.day / DAYS_PER_YEAR as u64) as u32;
+                self.test_kill_trunk(year);
+            }
         }
         let year = (self.day / DAYS_PER_YEAR as u64) as u32;
         let doy = (self.day % DAYS_PER_YEAR as u64) as u32;

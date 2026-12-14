@@ -1854,16 +1854,20 @@ func _run_selftest() -> void:
 	_check("HUD state: no beetle line without risk", not Hud.vitality_text(age_vd).contains("scolytes"), Hud.vitality_text(age_vd))
 	var bb_dead: String = Hud.vitality_text({"modelled": true, "death_age": 233, "cause": "scolytes (attaque d'un arbre affaibli)", "standing_dead": true, "collapse_in": 20})
 	_check("HUD state: bark-beetle death, standing snag", bb_dead.contains("Cause : scolytes") and bb_dead.contains("Mort sur pied"), bb_dead)
-	_advance_days_direct(25.0 * 365.0)
+	# The game's reaction to a dead trunk, on a young tree killed by the test hook (same path as an emergent
+	# death): the death ages themselves are engine facts, checked once in dendro-core/tests/ageing.rs.
+	_advance_days_direct(8.0 * 365.0)
 	hud.speed_slider.value = hud.speed_slider.max_value
 	hud.set_playing(true)
+	await get_tree().process_frame
+	sim.test_trunk_dies()
 	var death_frames: int = 0
-	while sim.get_trunk_alive() and sim.get_age_years() < 150.0 and death_frames < 30000:
+	while playing and death_frames < 600:
 		await get_tree().process_frame
 		death_frames += 1
 	age_vd = sim.get_vitality()
-	_check("vitality: the plum trunk dies (emergent decline) after 25 and before 150 y", not sim.get_trunk_alive() and int(age_vd["death_age"]) > 25
-		and int(age_vd["death_age"]) < 150, "age %.1f, %s" % [sim.get_age_years(), str(age_vd)])
+	_check("vitality: the trunk dies (test hook), death age recorded", not sim.get_trunk_alive() and int(age_vd["death_age"]) >= 8
+		and String(age_vd["cause"]) != "", "age %.1f, %s" % [sim.get_age_years(), str(age_vd)])
 	_check("time-lapse pauses when the trunk dies", not playing and not hud.is_playing())
 	var age_st: String = Hud.vitality_text(age_vd)
 	_check("HUD state: dead trunk, age and cause", age_st.begins_with("État : tronc mort à %d ans" % int(age_vd["death_age"])) and String(age_vd["cause"]) != "", age_st)
@@ -2100,11 +2104,18 @@ func _run_selftest() -> void:
 		hud.species_option.get_item_text(hud.species_option.get_item_index(cherry_i)) == "Merisier")
 	var ids: PackedStringArray = sim.get_species_ids()
 	var bad: Array[String] = []
+	# One species per tree category (the first of the registry): the game's path (species switch, meshes) does
+	# not depend on the species; every species grows and builds its meshes in the engine tests
+	# (dendro-core/tests/species_registry.rs), so this loop does not grow with the number of species.
+	var seen_cat: Dictionary = {}
 	for i: int in n_sp:
 		if cats[i] == "Arbustes et arbrisseaux" or cats[i] == "Fleurs et herbacées":
-			continue  # arc « fleurs » : vérifiés selon leur forme de vie par FloraSelftest (une bisannuelle est morte à 6 ans)
+			continue  # arc « fleurs » : FloraSelftest
 		if cats[i] == "Légumes et aromatiques" or cats[i] == "Petits fruits":
-			continue  # arc « potager » : planches et petits fruits, vérifiés par GardenSelftest
+			continue  # arc « potager » : GardenSelftest
+		if seen_cat.has(cats[i]):
+			continue
+		seen_cat[cats[i]] = true
 		sim.set_species(i)
 		_apply_seed(3)
 		_advance_days_direct(6.0 * 365.0 + 190.0)
@@ -2112,7 +2123,7 @@ func _run_selftest() -> void:
 		var lm: ArrayMesh = leaf_mi.mesh as ArrayMesh
 		if sim.get_species() != i or sim.get_height_m() <= 0.3 or wood_mi.mesh == null or lm == null or lm.get_surface_count() == 0:
 			bad.append("%s (%.2f m)" % [ids[i], sim.get_height_m()])
-	_check("every species loads, grows 6 years and builds its meshes", bad.is_empty(), str(bad))
+	_check("one species per tree category loads, grows 6 years and builds its meshes", bad.is_empty() and seen_cat.size() >= 1, str(bad))
 	var spruce_i: int = sim.find_species("picea_abies")
 	if spruce_i >= 0:
 		sim.set_species(spruce_i)

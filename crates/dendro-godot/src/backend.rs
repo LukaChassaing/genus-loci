@@ -425,6 +425,11 @@ impl Backend {
         self.sim.vitality()
     }
 
+    /// Self-test hook (`Simulation::test_trunk_dies`).
+    pub fn test_trunk_dies(&mut self) {
+        self.sim.test_trunk_dies();
+    }
+
     /// The first trunk is alive (false once dead, even if the stump resprouted).
     pub fn trunk_alive(&self) -> bool {
         self.sim.trunk_alive()

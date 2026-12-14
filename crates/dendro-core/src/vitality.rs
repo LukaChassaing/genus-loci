@@ -407,6 +407,21 @@ impl Simulation {
         self.root_version += 1;
     }
 
+    /// Test hook: the trunk dies of decline at the start of the next
+    /// simulated day, through the same path as an emergent death (snag,
+    /// collapse, stump sprouts), so that a front-end sees it happen while it
+    /// steps the simulation. Lets the game test its reaction to a dead trunk
+    /// without growing a tree for decades; the death ages themselves are
+    /// checked in `tests/ageing.rs`.
+    #[doc(hidden)]
+    pub fn test_trunk_dies(&mut self) {
+        self.test_death_due = true;
+    }
+
+    pub(crate) fn test_kill_trunk(&mut self, year: u32) {
+        self.trunk_dies(year, DeathCause::Decline);
+    }
+
     /// The stem dies: it becomes a standing snag; the stump may resprout.
     fn trunk_dies(&mut self, year: u32, cause: DeathCause) {
         let first = self.vit.death_year == NONE;

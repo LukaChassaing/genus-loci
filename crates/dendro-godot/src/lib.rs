@@ -21,7 +21,23 @@ use godot::prelude::*;
 struct DendroExtension;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for DendroExtension {}
+unsafe impl ExtensionLibrary for DendroExtension {
+    /// Species files: an exported game ships `data/species` next to its
+    /// executable (docs/build.md); run from the repository, the engine keeps
+    /// its default, `data/species` of the source tree (`Genome::species_dir`).
+    fn on_stage_init(stage: InitStage) {
+        if stage == InitStage::MainLoop {
+            let exe = godot::classes::Os::singleton().get_executable_path().to_string();
+            if let Some(dir) = std::path::Path::new(&exe).parent().map(|p| p.join("data/species")) {
+                if dir.is_dir() && std::env::var_os("DENDRO_SPECIES_DIR").is_none() {
+                    if let Err(e) = dendro_core::Genome::set_species_dir(&dir) {
+                        godot_warn!("{e}");
+                    }
+                }
+            }
+        }
+    }
+}
 
 #[derive(GodotClass)]
 #[class(base=RefCounted)]
@@ -423,6 +439,13 @@ impl TreeSim {
     /// `trunk_alive`, `alive` (stump sprouts count), `death_age` (years, -1 while alive), `cause` (French
     /// label, "" while alive), `standing_dead`, `collapse_in` (years, -1), `collapsed`, `resprouted`,
     /// `bark_beetle_probability` (per year; > 0 only for a host in a crisis year, see `BioticTraits`).
+    /// Self-test hook: the trunk dies now of decline (`Simulation::test_trunk_dies`), so the game's
+    /// reaction to a dead trunk is tested without growing a tree for decades.
+    #[func]
+    fn test_trunk_dies(&mut self) {
+        self.backend.test_trunk_dies();
+    }
+
     #[func]
     fn get_vitality(&self) -> VarDictionary {
         let v = self.backend.vitality();

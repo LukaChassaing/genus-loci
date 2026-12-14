@@ -13,16 +13,18 @@ pub use crate::form::{
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-// Species registry: `SPECIES_FILES`, every `data/species/*.ron` embedded at
-// compile time by build.rs (sorted by file name; id = file stem).
-include!(concat!(env!("OUT_DIR"), "/species_registry.rs"));
-
-/// RON source of the built-in pedunculate oak genome
-/// (`data/species/quercus_robur.ron`).
+/// RON source of the pedunculate oak genome
+/// (`data/species/quercus_robur.ron`), the only species embedded at compile
+/// time: it gives the inert blocks of a genome that does not write them
+/// (`oak_blocks`), needed while the other files are parsed. Every species,
+/// the oak included, is otherwise read from [`Genome::species_dir`].
 pub const QUERCUS_ROBUR_RON: &str = include_str!("../../../data/species/quercus_robur.ron");
-/// RON source of the built-in wild cherry genome
-/// (`data/species/prunus_avium.ron`).
-pub const PRUNUS_AVIUM_RON: &str = include_str!("../../../data/species/prunus_avium.ron");
+
+/// Species directory chosen by [`Genome::set_species_dir`].
+static SPECIES_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+/// Set once the registry has been read (a later directory change would
+/// shift the species indices under a running front-end).
+static REGISTRY_LOADED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Group of a species in the menus (no effect on the simulation).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -1330,15 +1332,47 @@ fn sort_key(s: &str) -> String {
         .collect()
 }
 
+/// The `*.ron` files of a species directory as `(id, text)`, sorted by file
+/// name (`read_dir` order is not portable); the id is the file stem
+/// (`picea_abies` for `picea_abies.ron`).
+fn read_species_files(dir: &std::path::Path) -> Result<Vec<(String, String)>, String> {
+    let entries = std::fs::read_dir(dir).map_err(|e| {
+        format!("species directory {}: {e} (set DENDRO_SPECIES_DIR or call Genome::set_species_dir)", dir.display())
+    })?;
+    let mut files: Vec<(String, std::path::PathBuf)> = entries
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "ron"))
+        .map(|p| (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), p))
+        .collect();
+    files.sort();
+    if files.is_empty() {
+        return Err(format!("species directory {}: no .ron file", dir.display()));
+    }
+    files
+        .into_iter()
+        .map(|(id, path)| {
+            if id.is_empty() || !id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
+                return Err(format!("species file name {id:?}: use lowercase latin_name.ron ([a-z0-9_])"));
+            }
+            let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            Ok((id, text))
+        })
+        .collect()
+}
+
 /// The parsed registry, in menu order (see [`Genome::registry`]).
 fn registry_cache() -> &'static [Genome] {
     static CACHE: std::sync::OnceLock<Vec<Genome>> = std::sync::OnceLock::new();
     CACHE.get_or_init(|| {
-        let mut all: Vec<Genome> = SPECIES_FILES
-            .iter()
+        REGISTRY_LOADED.store(true, std::sync::atomic::Ordering::SeqCst);
+        let dir = Genome::species_dir();
+        let mut all: Vec<Genome> = read_species_files(&dir)
+            .unwrap_or_else(|e| panic!("{e}"))
+            .into_iter()
             .map(|(id, text)| {
-                let mut g = Genome::from_ron(text).unwrap_or_else(|e| panic!("data/species/{id}.ron: {e}"));
-                g.id = (*id).to_string();
+                let mut g = Genome::from_ron(&text).unwrap_or_else(|e| panic!("data/species/{id}.ron: {e}"));
+                g.id = id;
                 g
             })
             .collect();
@@ -1358,7 +1392,38 @@ impl Genome {
         Genome::by_id("prunus_avium").expect("built-in Prunus avium genome")
     }
 
-    /// Every species of `data/species/*.ron` (embedded at compile time), in
+    /// Directory the species files are read from, on the first use of the
+    /// registry: the one given to [`Genome::set_species_dir`], else the
+    /// environment variable `DENDRO_SPECIES_DIR`, else `data/species` of the
+    /// source tree (tests, tools, the game run from the repository).
+    pub fn species_dir() -> std::path::PathBuf {
+        if let Some(d) = SPECIES_DIR.get() {
+            return d.clone();
+        }
+        match std::env::var("DENDRO_SPECIES_DIR") {
+            Ok(d) if !d.is_empty() => d.into(),
+            _ => std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/species")),
+        }
+    }
+
+    /// Reads the species from `dir` instead of the default (an exported
+    /// game ships its own copy of `data/species`). Must be called before
+    /// the registry is first used; fails afterwards, or when called twice
+    /// with another directory.
+    pub fn set_species_dir(dir: impl Into<std::path::PathBuf>) -> Result<(), String> {
+        let dir = dir.into();
+        if REGISTRY_LOADED.load(std::sync::atomic::Ordering::SeqCst) {
+            return if Genome::species_dir() == dir { Ok(()) } else { Err(format!("species registry already read from {}", Genome::species_dir().display())) };
+        }
+        match SPECIES_DIR.set(dir.clone()) {
+            Ok(()) => Ok(()),
+            Err(_) if SPECIES_DIR.get() == Some(&dir) => Ok(()),
+            Err(_) => Err(format!("species directory already set to {}", Genome::species_dir().display())),
+        }
+    }
+
+    /// Every species of the species directory ([`Genome::species_dir`],
+    /// read once, at the first use), in
     /// menu order: by category (broadleaves, fruit trees, conifers), then by
     /// French name. Indices into this list are the species indices of the
     /// front-end; they shift when a species is added, so persist the id or

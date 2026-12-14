@@ -4,7 +4,10 @@
 //! Published ranges are those of `data/validation/<id>.ron` (entry ids in
 //! the comments). `LongevityTraits::maintenance_per_m` was calibrated on
 //! these ranges (seeds 1-5): the longevity checks are calibration guards,
-//! the diameter records are independent.
+//! the diameter records are independent. They cost several seeds of a whole
+//! life per species: `#[ignore]`, run by the complete pass
+//! (`scripts/test.sh complet`, docs/tests/strategie.md); the mechanism
+//! tests below stay in every commit.
 
 use dendro_core::{DeathCause, Genome, Simulation};
 use std::sync::OnceLock;
@@ -76,6 +79,7 @@ fn pear() -> &'static Vec<(Option<u32>, f32)> {
 
 /// Wild plum, own-rooted: 30-50 years [fr_wiki_longevity_franc].
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn plum_dies_within_its_published_longevity() {
     let (age, _) = summary(plum(), "plum");
     assert!((30.0..=50.0).contains(&age), "plum median death age {age} y, published 30-50");
@@ -85,6 +89,7 @@ fn plum_dies_within_its_published_longevity() {
 /// [euf_longevity]: the two ranges overlap at 100); trunk at most 90-120 cm
 /// [atlas_dbh_max, euf_dbh_max 120].
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn cherry_dies_within_its_published_longevity_and_stays_below_the_record() {
     let (age, dbh) = summary(cherry(), "cherry");
     assert!((70.0..=150.0).contains(&age), "cherry median death age {age} y, published 70-150");
@@ -95,6 +100,7 @@ fn cherry_dies_within_its_published_longevity_and_stays_below_the_record() {
 /// Wild pear: 80-150 years [euforgen_pyraster_age]; DBH record 130 cm
 /// [euforgen_pyraster_dbh_max].
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn pear_dies_within_its_published_longevity_and_stays_below_the_record() {
     let (age, _) = summary(pear(), "pear");
     assert!((80.0..=150.0).contains(&age), "pear median death age {age} y, published 80-150");
@@ -105,6 +111,7 @@ fn pear_dies_within_its_published_longevity_and_stays_below_the_record() {
 /// Short-lived species die younger than long-lived ones on the same seeds
 /// (plum < cherry), and a young cherry is vigorous with full reserves.
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn longevity_follows_the_species() {
     let (p, _) = summary(plum(), "plum");
     let (c, _) = summary(cherry(), "cherry");
@@ -232,6 +239,7 @@ fn pruning_starvation_is_a_recorded_death() {
 
 /// Wild apple: 80-100 years [euforgen_sylvestris_longevity, arche_noah_longevity].
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn apple_dies_within_its_published_longevity() {
     let (age, _) = summary(&lives("malus_domestica", 200), "apple");
     assert!((80.0..=100.0).contains(&age), "apple median death age {age} y, published 80-100");
@@ -239,6 +247,7 @@ fn apple_dies_within_its_published_longevity() {
 
 /// Hazel: 80-90 years [atlas_lifespan] (the stem; the stool resprouts).
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn hazel_stem_dies_within_its_published_longevity() {
     let (age, _) = summary(&lives("corylus_avellana", 200), "hazel");
     assert!((80.0..=90.0).contains(&age), "hazel median death age {age} y, published 80-90");
@@ -249,6 +258,7 @@ fn hazel_stem_dies_within_its_published_longevity() {
 /// seeds `SPRUCE_SEEDS` (several seeds still exceed 150 cm: the record is a
 /// typical maximum).
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn spruce_lifetime_dbh_stays_below_the_record() {
     let dbh = median(spruce().iter().map(|x| x.1).collect());
     assert!(dbh <= 150.0, "spruce median lifetime DBH {dbh:.1} cm, record 150 cm");
@@ -261,6 +271,7 @@ fn spruce_lifetime_dbh_stays_below_the_record() {
 /// they rank above every death, which leaves the order statistics valid as
 /// long as both central values are deaths.
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : âge de mort d'une espèce, sur plusieurs graines"]
 fn spruce_dies_within_its_published_longevity() {
     let mut ages: Vec<f32> = spruce().iter().map(|(d, _)| d.map_or(f32::INFINITY, |a| a as f32)).collect();
     ages.sort_by(|a, b| a.total_cmp(b));

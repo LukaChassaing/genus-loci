@@ -83,33 +83,38 @@ static func run(host: Node, check: Callable) -> void:
 	if _open(host, view, "phaseolus_vulgaris", 1, 195.0) >= 0:
 		check.call("potager: bean root nodules", view.counts.z > 0 and bool(sim.get_produce_traits().get("legume", false)), "%d nodules" % view.counts.z)
 
-	# Chaque culture de l'arc est semée et récoltée par le jardinier par défaut en trois ans.
+	# Une culture (la première du registre) est semée et récoltée par le jardinier par défaut en trois ans : le
+	# chemin du jeu ne dépend pas de l'espèce ; chaque culture est vérifiée par les tests du moteur.
 	var ids: PackedStringArray = sim.get_species_ids()
 	var bad: Array[String] = []
+	var n_crop: int = 0
 	for i: int in ids.size():
-		if cats[i] != "Légumes et aromatiques":
+		if cats[i] != "Légumes et aromatiques" or n_crop > 0:
 			continue
+		n_crop += 1
 		sim.set_species(i)
 		host.call("_apply_seed", 3)
 		_advance(host, 3.0 * 365.0)
 		var info2: Dictionary = sim.get_bed_info()
 		if not sim.is_bed() or int(info2.get("records", 0)) == 0:
 			bad.append(ids[i])
-	check.call("potager: every crop is sown and harvested in 3 years", bad.is_empty(), str(bad))
+	check.call("potager: a crop is sown and harvested in 3 years", bad.is_empty() and n_crop == 1, str(bad))
 
 	# Petits fruits (modèle par bourgeons) : pousse, maillages, fruits.
 	var flower_view: FlowerView = host.get_node_or_null("FlowerView") as FlowerView
 	var bad2: Array[String] = []
+	var n_small: int = 0
 	for i: int in ids.size():
-		if cats[i] != "Petits fruits":
+		if cats[i] != "Petits fruits" or n_small > 0:
 			continue
+		n_small += 1
 		sim.set_species(i)
 		host.call("_apply_seed", 3)
 		_advance(host, 3.0 * 365.0 + 170.0)
 		host.call("_rebuild_meshes", true)
 		if sim.is_bed() or sim.get_height_m() <= 0.02 or (host.get("wood_mi") as MeshInstance3D).mesh == null:
 			bad2.append("%s (%.2f m)" % [ids[i], sim.get_height_m()])
-	check.call("potager: every small fruit grows 3 years on the bud model", bad2.is_empty(), str(bad2))
+	check.call("potager: a small fruit grows 3 years on the bud model", bad2.is_empty() and n_small == 1, str(bad2))
 	if flower_view != null and _open(host, view, "rubus_idaeus", 2, 3.0 * 365.0 + 200.0) >= 0:
 		flower_view.refresh(true)
 		check.call("potager: raspberries in fruit in July (2nd-year canes)", flower_view.counts.y > 0, "%d fruits" % flower_view.counts.y)
