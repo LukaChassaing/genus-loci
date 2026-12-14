@@ -96,6 +96,16 @@ Les 8 tests d'âge de mort d'`ageing.rs` sont marqués `#[ignore]` et tournent a
 - déterminisme ;
 - scolytes.
 
+### Mécanique
+
+Les 10 tests de mécanique sur arbres simulés partagent un banc d'essai coûteux : chaque feuillu du registre, poussé 150 ans sur trois graines, soit ~104 s aujourd'hui. Ce coût grandit avec le nombre de plantes. Ces tests passent au passage complet, accepté le 2026-12-14.
+
+Chaque commit garde :
+- les cas analytiques (poutres, mât au vent, fréquence propre) ;
+- un chêne de 30 ans, sur une graine, vérifié en cohérence seulement (`young_tree_snapshot_is_consistent`) : modèle construit, valeurs finies, calcul déterministe, arbre intact.
+
+La mécanique de chaque commit passe de ~106 s à 0,35 s. Tous les tests du moteur de chaque commit, binaires compilés : **48 s**.
+
 ### Banc de validation
 
 `dendro-validate --fail-on-worse` fait échouer la commande quand un verdict se dégrade par rapport au rapport publié (`docs/validation/report.tsv`). C'est le garde-fou du passage complet. Pour une nouvelle plante, les valeurs publiées s'écrivent dans `data/validation/<plante>.ron`, sans code par espèce.
@@ -110,7 +120,7 @@ Les auto-tests passent en ~1 min. Il reste le cadrage des arbres de 200 et 300 a
 
 ### Entrée unique
 
-`scripts/test.sh rapide|commit|complet`, en basse priorité.
+`scripts/test.sh rapide|commit|complet|mesures`. Les trois premiers tournent en basse priorité ; `mesures` lance les mesures de temps une à une, sans basse priorité.
 
 ### Mises à l'épreuve, toutes réussies
 
@@ -119,9 +129,5 @@ Les auto-tests passent en ~1 min. Il reste le cadrage des arbres de 200 et 300 a
 
 ## Reste à faire
 
-- **Mécanique, ~106 s à chaque commit.** C'est le plus gros coût fixe : un vieux chêne poussé pendant des siècles, partagé par 10 tests. Pistes :
-  - un arbre plus jeune ;
-  - ou ces tests au passage complet.
-  À décider.
 - **Code propre à une espèce** dans `cherry.rs`, `pilots.rs` et `pruning.rs`. Ces tests sont à coût fixe, mais leurs bandes gagneraient à rejoindre `data/validation`. Une migration se fait bande par bande, avec un tableau avant / après : même minimum, même maximum, même source.
 - **Lecture de toutes les plantes à chaque lancement.** À 5000 plantes, ce serait ~58 Mo de texte. Il faudra une lecture paresseuse, plante par plante, ou un index.

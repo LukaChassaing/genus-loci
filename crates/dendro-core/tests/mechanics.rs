@@ -1,5 +1,11 @@
 //! Static mechanics (`dendro_core::mechanics`): analytic beam cases, then
 //! simulated trees against published orders of magnitude.
+//!
+//! The simulated-tree checks share every deciduous species of the registry
+//! grown 150 years on three seeds (~80 s today, growing with the number of
+//! species): they are `#[ignore]` and run by the complete pass
+//! (`scripts/test.sh complet`, docs/tests/strategie.md). Every commit keeps
+//! the analytic cases and one young tree (`young_tree_snapshot_is_consistent`).
 
 use dendro_core::mechanics::dynamic_factor;
 use dendro_core::mechanics::{wind_profile, AIR_DENSITY, GRAVITY, WOOD_DRAG_COEFFICIENT};
@@ -349,6 +355,7 @@ fn in_leaf(u: f32) -> WindLoad {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn more_wind_means_less_safety() {
     // From 20 m/s on, more wind means less safety, and a 50 m/s gust leaves
     // the tree less safe than still air. Below 20 m/s a light wind may
@@ -384,6 +391,7 @@ fn more_wind_means_less_safety() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn large_deflections_unload_a_flexible_tree_at_high_speed() {
     // Reconfiguration of flexible bodies: a stem that bends in the wind
     // turns its crown away and lowers it into slower air, so its load grows
@@ -418,6 +426,7 @@ fn large_deflections_unload_a_flexible_tree_at_high_speed() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn leafless_crown_withstands_more_wind_than_crown_in_leaf() {
     // Broadleaves catch much more wind in leaf (Vollsinger et al. 2005 for
     // the crown drag; winter storms meet bare crowns).
@@ -436,6 +445,7 @@ fn leafless_crown_withstands_more_wind_than_crown_in_leaf() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn decay_reduces_safety() {
     // (1) Injected decay: hollowing (shell t/R = 0.3) the weakest stem
     // section of a sound 60-year oak lowers its stem safety and its
@@ -507,6 +517,7 @@ fn decay_reduces_safety() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn saturated_soil_lowers_the_uprooting_speed() {
     // Gleyed vs freely draining soil (ForestGALES 2.5): x0.886 on the
     // critical turning moment; turning moment ~ U^2 above the
@@ -523,6 +534,7 @@ fn saturated_soil_lowers_the_uprooting_speed() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn self_weight_safety_is_plausible() {
     // Target (estimated, no direct measurement of stress safety under
     // self-weight found): >= 2 for the stem and the structural limbs of a
@@ -589,6 +601,7 @@ fn scaffold_insertions(sim: &Simulation) -> Vec<(usize, f32)> {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn scaffold_insertions_add_cross_section() {
     // Leonardo's rule says the daughters' cross-sections sum to the
     // mother's (ratio 1). For a branch loaded by its own weight, the
@@ -618,6 +631,7 @@ fn scaffold_insertions_add_cross_section() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn old_oak_limbs_bear_crown_like_stress() {
     // Bending stress under self-weight is roughly constant along primary
     // branches and similar across species (~11 MPa; Evans et al. 2008,
@@ -647,6 +661,7 @@ fn old_oak_limbs_bear_crown_like_stress() {
 }
 
 #[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn adult_critical_gusts_in_published_range() {
     // A sound adult broadleaf, leafless (the European winter storms), must
     // not fail below a 10 m gust of 32 m/s: the static tree assessment of
@@ -667,7 +682,33 @@ fn adult_critical_gusts_in_published_range() {
     }
 }
 
+/// Every commit: the mechanics of one simulated tree, a 30-year oak on one
+/// seed (fixed cost, a few seconds), checked for internal consistency only.
+/// The published orders of magnitude are checked on every deciduous species
+/// of the registry by the tests of the complete pass (`#[ignore]`).
 #[test]
+fn young_tree_snapshot_is_consistent() {
+    let mut s = Simulation::new(Genome::quercus_robur(), 42);
+    s.advance_years(30);
+    let h = s.state_hash();
+    let a = s.mechanics_snapshot(&WindLoad::new(35.0));
+    assert_eq!(a, s.mechanics_snapshot(&WindLoad::new(35.0)), "same tree, same wind: same snapshot");
+    assert_eq!(a.segment_safety.len(), s.shoot_nodes().len());
+    assert!(a.segment_safety.iter().all(|v| v.is_finite() && *v > 0.0), "safety factors finite and positive");
+    assert!(a.weakest.is_some() && a.above_ground_mass_kg > a.wood_mass_kg * 0.99);
+    let (mode, speed) = a.critical.first().expect("some failure below 80 m/s");
+    let at = s.mechanics_model().evaluate(&WindLoad::new(speed + 0.5));
+    let sf = match mode {
+        FailureMode::StemBreak => at.stem_safety,
+        FailureMode::LimbBreak => at.limb_safety,
+        FailureMode::Uprooting => at.anchorage_safety,
+    };
+    assert!(speed > 0.0 && sf < 1.0, "{mode:?} at {speed} m/s: safety {sf}");
+    assert_eq!(s.state_hash(), h, "the mechanics is a reading: the tree is untouched");
+}
+
+#[test]
+#[ignore = "passage complet (scripts/test.sh complet) : chaque feuillu du registre poussé 150 ans sur plusieurs graines"]
 fn snapshot_is_deterministic_and_reports_modes() {
     let s = &tree("prunus_avium")[0][0];
     let a = s.mechanics_snapshot(&WindLoad::new(35.0));
