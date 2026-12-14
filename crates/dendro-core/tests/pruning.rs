@@ -383,3 +383,49 @@ fn crown_raising_gives_a_knot_free_bole() {
     assert!(later.knot_free_bole_m >= 4.5 && later.open_wounds == 0, "{later:?}");
     assert!(later.knotty_core_cm > 0.0 && later.clear_wood_mm > 5.0, "{later:?}");
 }
+
+/// Mean length (m) of the shoots grown after `before` (ids not present then, still alive).
+fn mean_new_shoot_m(s: &Simulation, before: &std::collections::HashSet<u32>) -> f32 {
+    let new: Vec<ShootInfo> = s.shoot_nodes().into_iter().filter(|n| !before.contains(&n.id) && !n.dead).collect();
+    let total: f32 = new.iter().map(|n| ((n.end[0] - n.start[0]).powi(2) + (n.end[1] - n.start[1]).powi(2) + (n.end[2] - n.start[2]).powi(2)).sqrt()).sum();
+    total / new.len().max(1) as f32
+}
+
+#[test]
+fn shorter_pruning_gives_more_vigorous_shoots() {
+    // « Plus on taille court, plus la vigueur est grande » (Beccaletto, Retournard & Eyraud, La
+    // taille des arbres fruitiers, Ulmer, p. 23): a balanced winter reduction of a 12-year fruit
+    // tree gives longer shoots the next season than no pruning. The game's « Équilibrer » is a 20 %
+    // reduction; on the apple, a 45 % one gives a stronger response still. Medians over three
+    // seeds; thresholds fixed from a first exploratory run (20 %: pear 1.34-1.71, plum 1.34-1.57,
+    // apple 1.24-1.78, cherry 1.10-1.17, weak epicormic potential of Prunus; apple 45 %: 1.7-2.3).
+    const SEEDS: [u64; 3] = [42, 1, 7];
+    let ratios = |sp: &'static str, f: f32| -> f32 {
+        let runs: Vec<_> = SEEDS
+            .iter()
+            .map(|&seed| {
+                std::thread::spawn(move || {
+                    let mut s = Simulation::new(Genome::by_id(sp).unwrap(), seed);
+                    s.advance_days(day(12, 20) as u32);
+                    let before: std::collections::HashSet<u32> = s.shoot_nodes().iter().map(|n| n.id).collect();
+                    let mut cut = s.clone();
+                    assert!(cut.reduce_crown(f) > 0, "{sp} seed {seed}: no cut at {f}");
+                    s.advance_days(300);
+                    cut.advance_days(300);
+                    mean_new_shoot_m(&cut, &before) / mean_new_shoot_m(&s, &before)
+                })
+            })
+            .collect();
+        let mut v: Vec<f32> = runs.into_iter().map(|h| h.join().unwrap()).collect();
+        v.sort_by(|a, b| a.total_cmp(b));
+        v[v.len() / 2]
+    };
+    for (sp, min) in [("pyrus_communis", 1.2), ("prunus_domestica", 1.2), ("malus_domestica", 1.2), ("prunus_avium", 1.03)] {
+        let r = ratios(sp, 0.2);
+        println!("{sp}: new shoot length after a 20 % reduction / unpruned, median {r:.2}");
+        assert!(r > min, "{sp}: {r:.2}");
+    }
+    let strong = ratios("malus_domestica", 0.45);
+    println!("malus_domestica: 45 % reduction, median {strong:.2}");
+    assert!(strong > 1.3, "apple, strong reduction: {strong:.2}");
+}

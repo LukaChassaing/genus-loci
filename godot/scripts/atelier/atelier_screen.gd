@@ -3904,7 +3904,7 @@ func _encyclo_toast(news: Array) -> void:
 
 
 static func _encyclo_rubrique_one(r: String) -> String:
-	return {"personnages": "personnage", "lieux": "lieu", "evenements": "événement", "plantes": "plante"}.get(r, r)
+	return {"personnages": "personnage", "lieux": "lieu", "evenements": "événement", "plantes": "plante", "savoir": "savoir-faire"}.get(r, r)
 
 
 ## Ouvre l'encyclopédie (sur l'entrée `focus` si elle est donnée).

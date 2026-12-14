@@ -786,7 +786,95 @@
 					"conservatoire": "Line et Carl ont répondu au Conservatoire de Germaine Ation : son labo devient leur deuxième labo, avec des variétés anciennes et des traits de couleur des fleurs et de froid."
 				}
 			}
-		]
+		],
+		"_note_savoir": "Rubrique « Savoir-faire » : la taille et le porte-greffe, d'après La taille des arbres fruitiers (Beccaletto, Retournard, Eyraud, Ulmer), p. 16-23 (docs/sources.md, « Taille des fruitiers »). « quand.action » : ouverte dès que l'atelier a fait l'une de ces actions sur une plante.",
+		"savoir": [
+			{
+				"id": "porte_greffe",
+				"titre": "Le porte-greffe",
+				"image": "atelier/domaine_carl",
+				"texte": "Chez un pépiniériste, un fruitier est en général greffé : la variété est fixée sur les racines d'un autre arbre, le porte-greffe. C'est lui qui règle la vigueur. Un porte-greffe fort donne un grand arbre de plein vent, qui attend des années ses premiers fruits ; un porte-greffe faible donne un petit arbre qu'on palisse, qui fleurit et donne vite. On le choisit aussi selon le sol, contre certains parasites, et pour reproduire à l'identique une vieille variété.\n\nDans le jeu, les arbres de Carl ne sont pas greffés : ce sont des francs, nés d'une graine, sur leurs propres racines. La fiche de chaque fruitier dit ce que donnerait un autre porte-greffe."
+			},
+			{
+				"id": "trois_tailles",
+				"titre": "Les trois tailles",
+				"image": "atelier/verger",
+				"quand": {
+					"action": [
+						"tailler",
+						"equilibrer"
+					]
+				},
+				"texte": "Carl taille pour trois raisons. Sur un jeune arbre, il lui donne sa forme : c'est la taille de formation. Sur un arbre formé, il entretient chaque hiver les branches qui portent les fruits, avec parfois une retouche en été : c'est la taille d'entretien. Sur un vieil arbre, il rajeunit les branches épuisées : c'est la restauration, qui réussit bien sur le poirier et le pommier, mal sur le cerisier et le prunier.\n\nDans le jeu, « Tailler » éclaircit la couronne : Carl enlève des petits rameaux un peu partout. « Équilibrer » raccourcit toutes les branches qui dépassent du contour de la couronne."
+			},
+			{
+				"id": "trois_etages",
+				"titre": "Les trois étages d'une branche",
+				"image": "atelier/verger",
+				"quand": {
+					"action": [
+						"tailler",
+						"equilibrer"
+					]
+				},
+				"texte": "Sur une branche charpentière d'un arbre formé, Carl ne coupe pas pareil partout. Le bout de la branche s'allonge et se ramifie chaque année : il le guide, comme pendant la formation. Le milieu porte les coursonnes, les petits rameaux à fruits : il les entretient. Le bas, près du tronc, lui sert à faire repartir des coursonnes neuves quand les anciennes ne donnent plus assez."
+			},
+			{
+				"id": "seve_haut",
+				"titre": "Les pousses du haut",
+				"image": "atelier/verger",
+				"quand": {
+					"action": [
+						"tailler",
+						"equilibrer"
+					]
+				},
+				"texte": "Sur un arbre, les pousses les plus hautes et les plus droites sont les plus fortes : la sève qui monte des racines les nourrit mieux. Une pousse penchée pousse moins, d'autant moins qu'elle est proche de l'horizontale. Sur une branche couchée à plat, toutes les pousses ont la même force.\n\nLe simulateur ne le fait pas encore : il donne sa force à une pousse d'après la lumière qu'elle reçoit et sa place sur la branche, pas d'après son angle."
+			},
+			{
+				"id": "court_long",
+				"titre": "Tailler court ou tailler long",
+				"image": "atelier/verger",
+				"quand": {
+					"action": [
+						"tailler",
+						"equilibrer"
+					]
+				},
+				"texte": "« Équilibrer » raccourcit la couronne d'un cinquième de son rayon. L'année suivante, l'arbre répond par des pousses plus longues qu'un arbre laissé sans taille. Le simulateur le montre nettement sur le poirier, le prunier et le pommier, plus faiblement sur le cerisier. Sur le pommier, une coupe plus sévère donne une repousse plus forte encore.\n\nUne coupe légère, qui laisse plus de bourgeons, donne des pousses plus nombreuses et plus courtes. Le nombre de pousses, le simulateur ne le suit pas encore."
+			},
+			{
+				"id": "desequilibre",
+				"titre": "Une couronne taillée de travers",
+				"image": "atelier/verger",
+				"quand": {
+					"action": [
+						"tailler",
+						"equilibrer"
+					]
+				},
+				"texte": "Si Carl raccourcit un côté de la couronne et laisse l'autre presque entier, l'écart se creuse l'année suivante au lieu de se refermer : les grosses branches tirent la sève à elles, et la sève va aussi vers le côté le plus lumineux. Pour garder une couronne régulière, il coupe autant d'un côté que de l'autre, surtout quand il restaure un vieil arbre. Au concours, le critère « La plus symétrique » mesure cette régularité.\n\nLe simulateur ne vérifie pas encore cet effet : « Équilibrer » coupe tout autour du tronc, pareil de chaque côté."
+			}
+		],
+		"_note_fruitiers": "Sur la fiche d'un fruitier : les formes de taille que le livre décrit pour l'espèce (sommaire) et ce que changeraient quelques porte-greffes (tableaux p. 16-19). Les arbres du jeu sont des francs, jamais greffés.",
+		"fruitiers": {
+			"malus_domestica": {
+				"formes": "plein vent, buisson, fuseau, gobelet, vase, cordons, U simple ou double, trident, palmettes, candélabre, croisillons, arcure.",
+				"porte_greffes": "sur franc, un très grand arbre (tige, demi-tige), lent à donner ses premiers fruits ; sur M 106 ou M 7, un arbre moyen, en gobelet, rapide à fruit ; sur M 9, un arbre faible pour une petite forme ou un cordon, très rapide à fruit ; sur M 27, un arbre nain, en petite colonne ou en bac."
+			},
+			"pyrus_communis": {
+				"formes": "les mêmes que le pommier : plein vent, buisson, fuseau, gobelet, cordons, U, palmettes, candélabre.",
+				"porte_greffes": "sur franc, un très grand arbre (tige, grand fuseau), lent à fruit, même en sol médiocre ; sur cognassier de Provence, vigueur moyenne, pour une forme palissée en sol sec, même calcaire ; sur cognassier d'Angers, un arbre faible pour une petite forme palissée, très rapide à fruit, en terre franche."
+			},
+			"prunus_avium": {
+				"formes": "plein vent ou gobelet.",
+				"porte_greffes": "sur merisier (F12.1), un très grand arbre de plein vent, assez lent à fruit, en sol profond, frais et non calcaire ; sur Sainte-Lucie (mahaleb), vigueur moyenne, pour une basse tige, un gobelet ou une palmette, rapide à fruit, en sol sec et calcaire."
+			},
+			"prunus_domestica": {
+				"formes": "plein vent ou gobelet.",
+				"porte_greffes": "sur franc (GF 43), un très grand arbre, assez lent à fruit, même en sol peu fertile ; sur myrobolan, un grand arbre, rapide à fruit, dans tous les sols ; sur Damas noir C, un arbre faible en basse tige ou en gobelet, en sol frais et argileux."
+			}
+		}
 	},
 	"_note_genes": "Arbre des gènes (docs/jeu/seed_master.md §6.14), réglages de jeu, pas des faits botaniques. Les points viennent de réussites observées, chacune comptée une seule fois (par héros quand « par_heros »). Un trait se trouve quand une étude révèle une plante qui le porte de façon marquée (|valeur| ≥ seuil_trouvaille, en écarts-types additifs), puis s'ouvre pour prix_trait points.",
 	"genes": {

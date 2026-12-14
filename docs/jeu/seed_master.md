@@ -311,7 +311,7 @@ Le moteur couvre déjà les deux domaines :
 
 **Juste des exemples, et un vrai enjeu éducatif.** Le jeu montre quelques formes classiques de conduite des fruitiers, chacune avec un **schéma** clair pour le joueur. Les schémas s'inspireront d'un livre de photos du propriétaire. Ils seront **redessinés**, pas copiés : le style des schémas est le nôtre, les photos ne servent que de référence.
 
-Exemples de formes [proposition ; chaque description est **[à sourcer]**] :
+Exemples de formes [proposition ; les formes décrites par espèce sont maintenant sourcées dans *La taille des arbres fruitiers*, Ulmer, sommaire : `docs/sources.md`, « Taille des fruitiers et porte-greffes » ; les descriptions du tableau restent **[à sourcer]** forme par forme] :
 
 | Famille | Exemples | Ce qui la caractérise |
 |---|---|---|
@@ -711,11 +711,12 @@ Idée du propriétaire : un cuisinier qui donne un prétexte aux plantes comesti
 
 **But** : que le joueur ou la joueuse ne soit jamais perdu. Tout ce qu'on a rencontré reste lisible, et chaque nouveauté s'annonce au moment où elle arrive.
 
-- **Quatre rubriques** :
+- **Cinq rubriques** :
   - *Personnages*, avec leur portrait ;
   - *Lieux* : ceux de la carte déjà ouverts, avec leur planche, plus Haute-Culture ;
   - *Événements* : le Grand Concours, la semaine à l'atelier, les deux lettres du choix B, une entrée par édition ouverte avec sa ville et son jour du jury ;
   - *Plantes* : chaque espèce que l'atelier a eue. La fiche donne le nom commun, le nom latin, la catégorie du moteur, où elle se cultive et chez qui, la date de semis du moteur pour une planche, si elle sert une envie d'Ali et combien la grainothèque en a.
+  - *Savoir-faire* (2026-12-14) : le porte-greffe, connu dès le début, puis, après la première taille de Carl (« Tailler » ou « Équilibrer »), les trois tailles, les trois étages d'une branche, les pousses du haut, tailler court ou long, la couronne taillée de travers ; « Les pousses du haut » et « Une couronne taillée de travers » disent aussi ce que le simulateur ne fait pas encore. Faits tirés de *La taille des arbres fruitiers* (Ulmer, p. 16-23, `docs/sources.md`). La fiche d'un fruitier (pommier, poirier, cerisier, prunier) dit en plus ses formes de taille et ce que changeraient quelques porte-greffes ; les arbres du jeu restent des francs. Nouvelle condition « quand » : `action` (une action déjà faite sur une plante).
 - **Quand une entrée apparaît** : la condition « quand » est dans les données (`partie.json`, `encyclopedie`). Les conditions possibles sont : le labo atteint, la voie, un lieu déjà visité (Ali après la première visite à l'Auberge), le jury d'une édition passé (Ève et l'équipe de Haute-Culture au jury d'été, Ariane à l'automne, Gilles à l'hiver), ou la voie choisie.
 - **L'annonce** : chaque nouvelle entrée s'affiche en haut de l'écran pendant sept secondes, sous le titre « Nouveau dans l'encyclopédie ». Au-delà de trois entrées, l'annonce écrit « et N autres ». Le bouton « Lire » ouvre la fiche. Les nouveautés sont vérifiées à chaque rafraîchissement de l'écran.
 - **Le bouton « Encyclopédie »**, dans la barre du bas, porte un point tant qu'une entrée n'a pas été lue. Dans la fenêtre, une entrée non lue est marquée « nouveau ».

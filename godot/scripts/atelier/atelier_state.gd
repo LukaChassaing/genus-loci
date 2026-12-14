@@ -2294,7 +2294,7 @@ var encyclo: Dictionary = {}
 ## Lieux où Line et Carl sont déjà allés (planche de la carte ouverte au moins une fois).
 var visites: Dictionary = {}
 
-const ENCYCLO_RUBRIQUES: Array = [["personnages", "Personnages"], ["lieux", "Lieux"], ["evenements", "Événements"], ["plantes", "Plantes"]]
+const ENCYCLO_RUBRIQUES: Array = [["personnages", "Personnages"], ["lieux", "Lieux"], ["evenements", "Événements"], ["plantes", "Plantes"], ["savoir", "Savoir-faire"]]
 
 
 func encyclo_cfg() -> Dictionary:
@@ -2305,8 +2305,11 @@ func visit(lieu: String) -> void:
 	visites[lieu] = true
 
 
-## Une condition « quand » : labo atteint, voie, lieu visité, jury d'une édition passé, choix de voie fait.
+## Une condition « quand » : labo atteint, voie, lieu visité, jury d'une édition passé, choix de voie fait,
+## action déjà faite sur une plante (« action » : une liste, l'une d'elles suffit).
 func encyclo_ok(q: Dictionary) -> bool:
+	if q.has("action") and not did_action(q["action"]):
+		return false
 	if labo < int(q.get("labo", 0)):
 		return false
 	var v: String = String(q.get("voie", ""))
@@ -2321,6 +2324,15 @@ func encyclo_ok(q: Dictionary) -> bool:
 		if not (_contest_data()["jury"] as Dictionary).keys().any(func(k: String) -> bool: return k.split(":").size() > 1 and k.split(":")[1] == ed):
 			return false
 	return true
+
+
+## Vrai si l'atelier a déjà fait l'une de ces actions sur une plante, même arrachée depuis.
+func did_action(names: Array) -> bool:
+	for p: Dictionary in plants:
+		for a: Dictionary in p.get("actions", []):
+			if String(a.get("a", "")) in names:
+				return true
+	return false
 
 
 ## Les entrées connues maintenant, rubrique par rubrique : [{id, rubrique, titre, sous_titre, texte, image, latin}].
@@ -2364,6 +2376,10 @@ func encyclo_entries(light: bool = false) -> Array:
 				jours.append(ContestEdition.date_text(int(cat["jour_jury"])))
 		var tx2: String = "Une édition du Grand Concours, à %s. Jour du jury : %s, chaque année. On y inscrit ses plantes avant le jury ; Ève Aluation tire la catégorie au sort (une famille de plantes et un critère) et classe les quatre villes." % [String(ed.get("ville", "")) + ("" if String(ed.get("terrain", "")) in ["", String(ed.get("ville", ""))] else " (%s)" % String(ed["terrain"])), ", ".join(jours)]
 		out.append({"id": "edition:" + String(ed["id"]), "rubrique": "evenements", "titre": String(ed["titre"]), "texte": tx2, "image": String(ed.get("planche", ""))})
+	for e: Dictionary in ec.get("savoir", []):
+		if not encyclo_ok(e.get("quand", {})):
+			continue
+		out.append({"id": "savoir:" + String(e["id"]), "rubrique": "savoir", "titre": String(e["titre"]), "texte": String(e.get("texte", "")), "image": String(e.get("image", ""))})
 	var com: Dictionary = auberge().get("comestibles", {})
 	for sp: String in discovered_species():
 		if light:
@@ -2387,6 +2403,11 @@ func encyclo_entries(light: bool = false) -> Array:
 		for k: String in stock.keys():
 			if species_of(k) == sp:
 				n += int(stock[k])
+		var fr: Dictionary = (ec.get("fruitiers", {}) as Dictionary).get(sp, {})
+		if fr.has("formes"):
+			lines.append("Formes de taille : %s" % String(fr["formes"]))
+		if fr.has("porte_greffes"):
+			lines.append("Selon le porte-greffe : %s" % String(fr["porte_greffes"]))
 		lines.append("À la grainothèque : aucun sachet ni plant pour l'instant." if n == 0 else "À la grainothèque : %d sachet%s ou plant%s." % [n, "s" if n > 1 else "", "s" if n > 1 else ""])
 		out.append({"id": "plante:" + sp, "rubrique": "plantes", "titre": ContestEdition.common_name(sp), "latin": LatinNames.species_latin(sp), "texte": "\n".join(lines), "image": ""})
 	return out

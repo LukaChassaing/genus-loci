@@ -1324,6 +1324,17 @@ static func _encyclo(check: Callable) -> void:
 	check.call("encyclopédie: la voie du Conservatoire ajoute Germaine, son lieu, les deux lettres et l'Édition d'automne, pas Abel", "perso:germaine" in ids2 and "lieu:conservatoire" in ids2 and "evt:voie" in ids2 and "edition:automne" in ids2 and not "perso:abel" in ids2, str(ids2))
 	var tom: Array = s.encyclo_entries().filter(func(e: Dictionary) -> bool: return String(e["id"]) == "plante:solanum_lycopersicum")
 	check.call("encyclopédie: la fiche de la tomate dit son nom latin et où elle pousse", tom.size() == 1 and String(tom[0]["latin"]) == "Solanum lycopersicum" and String(tom[0]["texte"]).contains("potager"), str(tom))
+	# Savoir-faire : le porte-greffe dès le début, la taille après la première taille de Carl ; la fiche d'un fruitier dit ses formes et ses porte-greffes.
+	check.call("encyclopédie: le porte-greffe est connu dès le début, pas encore la taille", "savoir:porte_greffe" in ids and not ids.any(func(i: String) -> bool: return i == "savoir:trois_tailles"))
+	var tree: int = -1
+	for p: Dictionary in s.plants:
+		if not bool(p["lit"]):
+			tree = int(p["id"])
+	s.act(tree, "equilibrer")
+	var ids3: Array = s.encyclo_news().map(func(e: Dictionary) -> String: return String(e["id"]))
+	check.call("encyclopédie: après « Équilibrer », les cinq entrées de la taille s'annoncent", ["savoir:trois_tailles", "savoir:trois_etages", "savoir:seve_haut", "savoir:court_long", "savoir:desequilibre"].all(func(i: String) -> bool: return i in ids3), str(ids3))
+	var poire: Array = s.encyclo_entries().filter(func(e: Dictionary) -> bool: return String(e["id"]) == "plante:pyrus_communis")
+	check.call("encyclopédie: la fiche du poirier dit ses formes de taille et ses porte-greffes", poire.size() == 1 and String(poire[0]["texte"]).contains("Formes de taille : ") and String(poire[0]["texte"]).contains("cognassier d'Angers"), str(poire))
 	s.encyclo_read("perso:line")
 	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	check.call("encyclopédie: les entrées annoncées et lues sont sauvegardées", back.encyclo_news().is_empty() and int(back.encyclo["perso:line"]) == 1 and back.encyclo_unread() == s.encyclo_unread())
