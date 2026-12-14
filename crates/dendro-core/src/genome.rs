@@ -222,6 +222,15 @@ pub struct Architecture {
     /// take more than their share (strong competition between branches,
     /// few dominant scaffold limbs); <1 = even, many similar branches.
     pub lateral_competition: f32,
+    /// Gravimorphism: extra share of vigour of an upright shoot over a
+    /// horizontal one when a node's vigour is split among its shoots (0 =
+    /// none, 0.3 = a vertical shoot weighs 1.3 times a horizontal one, a
+    /// hanging one 0.7 times; not compounded along an axis). When > 0 the
+    /// acrotony of the lateral buds also fades on horizontal shoots.
+    /// Fruit trees: Beccaletto, Retournard & Eyraud, *La taille des arbres
+    /// fruitiers* (Ulmer), p. 22; the value is a calibration.
+    #[serde(default)]
+    pub vertical_vigour: f32,
     /// Vigour (metamers) produced per unit of bud light exposure (alpha).
     pub vigour_per_light: f32,
     /// Minimum vigour (metamers) for a bud to break.

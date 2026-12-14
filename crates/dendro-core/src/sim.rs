@@ -625,6 +625,14 @@ impl Simulation {
         &self.genome
     }
 
+    /// Test hook: switches the orientation rule of the vigour split
+    /// (`Architecture::vertical_vigour`) on a running simulation, so a test
+    /// can grow one season of the same tree with and without it.
+    #[doc(hidden)]
+    pub fn set_vertical_vigour(&mut self, v: f32) {
+        self.genome.architecture.vertical_vigour = v;
+    }
+
     pub fn seed(&self) -> u64 {
         self.seed
     }

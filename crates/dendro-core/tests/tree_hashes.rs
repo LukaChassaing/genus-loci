@@ -6,6 +6,11 @@
 //! `hash` (sortie publique : statistiques, cernes, quatre maillages) et
 //! `state` (`Simulation::state_hash()`, état interne). Tout trait nouveau du
 //! génome a une valeur neutre par défaut ; ce test prouve qu'elle l'est.
+//!
+//! Changements voulus : le 2026-12-14, le pommier, le poirier et le prunier
+//! reçoivent `vertical_vigour` (0,3 : une pousse dressée reçoit une plus
+//! grande part de vigueur, docs/sources.md) ; leurs deux valeurs sont
+//! reprises après ce changement, les 19 autres arbres restent identiques.
 
 use dendro_core::{Genome, MeshData, Simulation};
 
@@ -22,9 +27,9 @@ const REFERENCE: [(&str, u64, u64); 22] = [
     ("tilia_cordata", 0x17953aad5e82bca8, 0xa952c8fba8a687de),
     ("corylus_avellana", 0xffad77faab9cbdc9, 0x671cc83bca897354),
     ("juglans_regia", 0x73aac5aaa73a47f9, 0x28142150bba69a70),
-    ("pyrus_communis", 0xc9061c1d452c8c52, 0x95ac9182b6b1479e),
-    ("malus_domestica", 0x94296645cc6ee04a, 0x97d3b40de102bc95),
-    ("prunus_domestica", 0xbfffb0f8c491b48d, 0xe55ca7a7439c3683),
+    ("pyrus_communis", 0x422ec419fd396612, 0xc782cdc25acb4d46),
+    ("malus_domestica", 0xe767f146b3e05a52, 0x5e6f499901d147d0),
+    ("prunus_domestica", 0xa46df51a19783951, 0x871d6e076fd6403b),
     ("pseudotsuga_menziesii", 0xb65dba62f9348575, 0x6485519219d1b176),
     ("picea_abies", 0xcea94b95f78a3080, 0x9c4084baf29b7978),
     ("taxus_baccata", 0x03981ad444488059, 0x0817d0af93515393),

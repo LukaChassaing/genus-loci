@@ -829,7 +829,7 @@
 						"equilibrer"
 					]
 				},
-				"texte": "Sur un arbre, les pousses les plus hautes et les plus droites sont les plus fortes : la sève qui monte des racines les nourrit mieux. Une pousse penchée pousse moins, d'autant moins qu'elle est proche de l'horizontale. Sur une branche couchée à plat, toutes les pousses ont la même force.\n\nLe simulateur ne le fait pas encore : il donne sa force à une pousse d'après la lumière qu'elle reçoit et sa place sur la branche, pas d'après son angle."
+				"texte": "Sur un arbre, les pousses les plus hautes et les plus droites sont les plus fortes : la sève qui monte des racines les nourrit mieux. Une pousse penchée pousse moins, d'autant moins qu'elle est proche de l'horizontale. Sur une branche couchée à plat, toutes les pousses ont la même force.\n\nDans le simulateur, le pommier, le poirier et le prunier suivent cette règle ; le cerisier pas encore. Au printemps, une pousse droite reçoit une plus grande part de la force de l'arbre qu'une pousse à plat, et une pousse qui pend en reçoit moins. Sur une branche couchée, les bourgeons repartent avec la même force du bout jusqu'à la base."
 			},
 			{
 				"id": "court_long",

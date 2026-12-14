@@ -25,6 +25,9 @@
         juvenile_phase_years: 12.0,
         apical_dominance_branches: 0.5, // proxy Malus domestica pilot, estimated
         lateral_competition: 1.8, // proxy Malus domestica pilot, estimated
+        // Upright shoots take a larger share of vigour (Beccaletto, Retournard & Eyraud,
+        // La taille des arbres fruitiers, Ulmer, p. 22); value calibrated (docs/sources.md).
+        vertical_vigour: 0.3,
         // Calibrated: wild pear up to 22 m [euforgen_pyraster_height], franc up to
         // 20 m [fr_wiki_franc_height], orchard adult 10-15 m [fr_wiki_height]; more
         // vigorous than the apple (nursery remark, trait sheet).

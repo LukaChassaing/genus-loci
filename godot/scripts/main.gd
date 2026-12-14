@@ -373,6 +373,7 @@ func _apply_fruit_look(kind: int) -> void:
 func _apply_seed(new_seed: int) -> void:
 	seed_value = new_seed
 	sim.reset(seed_value)
+	_sway = {}  # the sway of the tree just replaced (refreshed every 2 s otherwise)
 	_clear_debris()
 	_peak_h = 0.0
 	if prune_tool != null:
@@ -1226,6 +1227,7 @@ func _advance_days_direct(days: float) -> void:
 		days -= c
 		if hud != null:
 			hud.sample_history(sim)
+	_sway = {}  # years may have passed: the sway is read again from the grown tree
 
 
 func _screenshot_and_quit(path: String) -> void:
@@ -1757,10 +1759,11 @@ func _run_selftest() -> void:
 	for sp: int in [sim.find_species("quercus_robur"), sim.find_species("prunus_avium")]:
 		for yrs: int in [1, 5, 20, 40, 100, 200, 300]:
 			combos.append(Vector2i(sp, yrs))
-	# The pilot conifer and fruit tree too (a tall narrow cone, a low broad crown).
+	# The pilot conifer and fruit tree too (a tall narrow cone, a low broad crown). The apple is framed at
+	# 80 y, the low end of its published longevity (80-100 y): at 100 y the seed-7 apple may already be dead.
 	for sp_id: String in ["picea_abies", "malus_domestica"]:
 		if sim.find_species(sp_id) >= 0:
-			for yrs: int in [20, 100]:
+			for yrs: int in [20, 80 if sp_id == "malus_domestica" else 100]:
 				combos.append(Vector2i(sim.find_species(sp_id), yrs))
 	for combo: Vector2i in combos:
 		var years: int = combo.y

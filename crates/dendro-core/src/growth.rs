@@ -185,6 +185,14 @@ pub(crate) struct Node {
     q_lat: f32,
     /// Sum of `Q^k` over lateral children and dormant lateral buds.
     s_lat: f32,
+    /// The same three sums with each child's `Q` weighted by its
+    /// orientation (`orientation_weight`); they only split the vigour of
+    /// this node among its children (equal to the plain sums when
+    /// `vertical_vigour` is 0). The plain sums are what is passed up, so
+    /// the weights do not compound along an axis.
+    qw_main: f32,
+    qw_lat: f32,
+    sw_lat: f32,
     pub leaf_q: f32,
     pub leaf_n: f32,
     leaf_max: f32,
@@ -232,6 +240,9 @@ impl std::fmt::Debug for Node {
             .field("q_main", &self.q_main)
             .field("q_lat", &self.q_lat)
             .field("s_lat", &self.s_lat)
+            // qw_main, qw_lat, sw_lat left out: scratch copies of the three
+            // sums above (identical without `vertical_vigour`), kept out so
+            // that `state_hash` of the other species does not change.
             .field("leaf_q", &self.leaf_q)
             .field("leaf_n", &self.leaf_n)
             .field("leaf_max", &self.leaf_max)
@@ -260,6 +271,21 @@ fn exp_neg(x: f32) -> f32 {
 
 /// `x^k`, with fast paths for the small integer exponents used in genomes.
 #[inline]
+/// Share weight of a shoot by its orientation (gravimorphism): the sap
+/// feeds an upright shoot better than an inclined one, and an inclined one
+/// better than a hanging one. `1 + gv * dir.y`: 1 for a horizontal shoot,
+/// `1 + gv` for a vertical one, floored at 0.1 for a hanging one. Fact from
+/// Beccaletto, Retournard & Eyraud, *La taille des arbres fruitiers*
+/// (Ulmer), p. 22 (see docs/sources.md); the linear form and the value of
+/// `gv` are a calibration, not a measurement.
+fn orientation_weight(dir: Vec3, gv: f32) -> f32 {
+    if gv == 0.0 {
+        1.0
+    } else {
+        (1.0 + gv * dir.y).max(0.1)
+    }
+}
+
 fn pow_k(x: f32, k: f32) -> f32 {
     if k == 3.0 {
         x * x * x
@@ -396,6 +422,9 @@ impl ShootSystem {
             q_main: 0.0,
             q_lat: 0.0,
             s_lat: 0.0,
+            qw_main: 0.0,
+            qw_lat: 0.0,
+            sw_lat: 0.0,
             leaf_q: 0.0,
             leaf_n: 0.0,
             leaf_max: 0.0,
@@ -409,11 +438,18 @@ impl ShootSystem {
     }
 
     /// Basipetal sums of bud light (main/lateral) and of leafy-shoot light.
-    fn accumulate(&mut self, k: f32) {
+    /// `gv` is `Architecture::vertical_vigour`: besides the plain sums, each
+    /// node keeps sums where every child's light is weighted by its
+    /// orientation, used only to split the node's vigour among its children
+    /// (see [`orientation_weight`]). With `gv = 0` both are identical.
+    fn accumulate(&mut self, k: f32, gv: f32) {
         for n in self.nodes.iter_mut() {
             n.q_main = if n.term_bud { n.light } else { 0.0 };
             n.q_lat = n.lat_buds as f32 * n.light;
             n.s_lat = n.lat_buds as f32 * pow_k(n.light, k);
+            n.qw_main = n.q_main;
+            n.qw_lat = n.q_lat;
+            n.sw_lat = n.s_lat;
             // Foliage of the shoot (current flush + retained cohorts).
             let w = n.leaf_w();
             n.leaf_q = if w > 0.0 { n.light * w } else { 0.0 };
@@ -422,13 +458,18 @@ impl ShootSystem {
         }
         for i in (1..self.nodes.len()).rev() {
             let n = &self.nodes[i];
-            let (p, term, q, lq, ln, lm) = (n.parent as usize, n.terminal, n.q_main + n.q_lat, n.leaf_q, n.leaf_n, n.leaf_max);
+            let q = n.q_main + n.q_lat;
+            let qw = q * orientation_weight(n.dir, gv);
+            let (p, term, lq, ln, lm) = (n.parent as usize, n.terminal, n.leaf_q, n.leaf_n, n.leaf_max);
             let pn = &mut self.nodes[p];
             if term {
                 pn.q_main += q;
+                pn.qw_main += qw;
             } else {
                 pn.q_lat += q;
                 pn.s_lat += pow_k(q, k);
+                pn.qw_lat += qw;
+                pn.sw_lat += pow_k(qw, k);
             }
             pn.leaf_q += lq;
             pn.leaf_n += ln;
@@ -851,7 +892,8 @@ impl ShootSystem {
         }
         self.tree_h = self.nodes.iter().map(|n| n.end(1.0).y).fold(0.03, f32::max);
         let kc = a.lateral_competition;
-        self.accumulate(kc);
+        let gv = a.vertical_vigour;
+        self.accumulate(kc, gv);
         // Shade tolerance may change with age (e.g. wild cherry: tolerant
         // when young, strongly light-demanding later; see genome.rs).
         let shade = g.tolerances.shade_at(age);
@@ -866,7 +908,7 @@ impl ShootSystem {
             if a.retrenchment_onset_years > 0.0 && age >= a.retrenchment_onset_years {
                 stats.retrenched = self.retrench(g, year, age, seed);
             }
-            self.accumulate(kc);
+            self.accumulate(kc, gv);
         }
 
         // Safety valve on structure size.
@@ -899,11 +941,11 @@ impl ShootSystem {
             } else {
                 let n = &self.nodes[i];
                 let p = &self.nodes[n.parent as usize];
-                let q = n.q_main + n.q_lat;
+                let q = (n.q_main + n.q_lat) * orientation_weight(n.dir, gv);
                 if n.terminal {
-                    if p.q_main > 0.0 { p.v_main * q / p.q_main } else { 0.0 }
-                } else if p.s_lat > 0.0 {
-                    p.v_lat * pow_k(q, kc) / p.s_lat
+                    if p.qw_main > 0.0 { p.v_main * q / p.qw_main } else { 0.0 }
+                } else if p.sw_lat > 0.0 {
+                    p.v_lat * pow_k(q, kc) / p.sw_lat
                 } else {
                     0.0
                 }
@@ -912,10 +954,10 @@ impl ShootSystem {
             // The age schedule applies to the stem; branch axes keep their
             // own apical control (otherwise every axis turns sympodial).
             let lam = if n.order == 0 { lambda } else { a.apical_dominance_branches };
-            let denom = lam * n.q_main + (1.0 - lam) * n.q_lat;
+            let denom = lam * n.qw_main + (1.0 - lam) * n.qw_lat;
             if denom > 0.0 {
-                n.v_main = v_in * lam * n.q_main / denom;
-                n.v_lat = v_in * (1.0 - lam) * n.q_lat / denom;
+                n.v_main = v_in * lam * n.qw_main / denom;
+                n.v_lat = v_in * (1.0 - lam) * n.qw_lat / denom;
             } else {
                 n.v_main = 0.0;
                 n.v_lat = 0.0;
@@ -963,16 +1005,21 @@ impl ShootSystem {
             }
             // Lateral buds: equal light, acrotonic weighting (distal buds stronger).
             let n = &self.nodes[i];
-            if n.lat_buds > 0 && n.s_lat > 0.0 {
-                let share = n.v_lat * pow_k(n.light, kc) / n.s_lat;
+            if n.lat_buds > 0 && n.sw_lat > 0.0 {
+                let share = n.v_lat * pow_k(n.light, kc) / n.sw_lat;
                 // The collar of a multi-stemmed genet feeds its basal shoots
                 // from the stock's reserves, as a cut host feeds its sprouts.
                 let host = n.wounded || (g.habit.stems_active() && (i == 0 || n.start.y < -0.01 || n.end(1.0).y < 0.02));
-                let (nid, nbuds, sprout) = (n.id, n.lat_buds, n.sprout);
+                let (nid, nbuds, sprout, ndir_y) = (n.id, n.lat_buds, n.sprout, n.dir.y);
                 let mut broken = 0u8;
                 for k in 0..nbuds {
                     let jitter = 0.85 + 0.3 * rng::unit(rng::hash(seed, S_BUD, nid as u64, (year as u64) << 8 | k as u64));
-                    let mut v = share * (1.0 - 0.12 * k as f32) * jitter;
+                    // Acrotony (distal buds stronger) needs an upright
+                    // axis: with `vertical_vigour`, the buds of a
+                    // horizontal shoot break with equal vigour (same
+                    // source, p. 22).
+                    let acro = if gv == 0.0 { 0.12 } else { 0.12 * ndir_y.clamp(0.0, 1.0) };
+                    let mut v = share * (1.0 - acro * k as f32) * jitter;
                     if sprout > 0.0 {
                         // Released latent buds are fed from stored reserves
                         // (roots, stem), not only by the current light of
@@ -1437,6 +1484,9 @@ impl ShootSystem {
             q_main: 0.0,
             q_lat: 0.0,
             s_lat: 0.0,
+            qw_main: 0.0,
+            qw_lat: 0.0,
+            sw_lat: 0.0,
             leaf_q: 0.0,
             leaf_n: 0.0,
             leaf_max: 0.0,

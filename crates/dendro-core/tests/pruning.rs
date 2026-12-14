@@ -429,3 +429,74 @@ fn shorter_pruning_gives_more_vigorous_shoots() {
     println!("malus_domestica: 45 % reduction, median {strong:.2}");
     assert!(strong > 1.3, "apple, strong reduction: {strong:.2}");
 }
+
+/// Mean length (m) of the new lateral shoots (order >= 1) grown after `before`, upright
+/// (direction within ~37° of the vertical) and near horizontal (within ~20° of it).
+fn upright_and_flat_m(s: &Simulation, before: &std::collections::HashSet<u32>) -> (f32, f32) {
+    let (mut up, mut nu, mut flat, mut nf) = (0.0f32, 0u32, 0.0f32, 0u32);
+    for n in s.shoot_nodes().into_iter().filter(|n| !before.contains(&n.id) && !n.dead && n.order >= 1) {
+        let d = [n.end[0] - n.start[0], n.end[1] - n.start[1], n.end[2] - n.start[2]];
+        let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+        if l < 1e-4 {
+            continue;
+        }
+        let y = d[1] / l;
+        if y > 0.8 {
+            (up, nu) = (up + l, nu + 1);
+        } else if y.abs() < 0.35 {
+            (flat, nf) = (flat + l, nf + 1);
+        }
+    }
+    (up / nu.max(1) as f32, flat / nf.max(1) as f32)
+}
+
+#[test]
+fn upright_shoots_are_more_vigorous() {
+    // « Une pousse est d'autant plus vigoureuse qu'elle est verticale » (Beccaletto, Retournard &
+    // Eyraud, La taille des arbres fruitiers, Ulmer, p. 22), `vertical_vigour` in the fruit tree
+    // data. Upright shoots are already longer without it (better lit, at the top of the crown),
+    // so the test grows one season of the same 12-year tree twice, with and without the rule:
+    // the length ratio of upright to horizontal new shoots must grow on every seed, and the median
+    // by more than 5 % (first run, vertical_vigour 0.3: apple 1.17 -> 1.31, pear 1.24 -> 1.32,
+    // plum 1.18 -> 1.29).
+    const SEEDS: [u64; 3] = [42, 1, 7];
+    let ratios = |sp: &'static str| -> (f32, f32) {
+        let runs: Vec<_> = SEEDS
+            .iter()
+            .map(|&seed| {
+                std::thread::spawn(move || {
+                    let g = Genome::by_id(sp).unwrap();
+                    let gv = g.architecture.vertical_vigour;
+                    assert!(gv > 0.0, "{sp}: no vertical_vigour in the data");
+                    let mut s = Simulation::new(g, seed);
+                    s.advance_days(day(12, 20) as u32);
+                    let before: std::collections::HashSet<u32> = s.shoot_nodes().iter().map(|n| n.id).collect();
+                    let mut off = s.clone();
+                    off.set_vertical_vigour(0.0);
+                    s.advance_days(300);
+                    off.advance_days(300);
+                    let (up, flat) = upright_and_flat_m(&s, &before);
+                    let (up0, flat0) = upright_and_flat_m(&off, &before);
+                    (up / flat, up0 / flat0)
+                })
+            })
+            .collect();
+        let v: Vec<(f32, f32)> = runs.into_iter().map(|h| h.join().unwrap()).collect();
+        let med = |mut x: Vec<f32>| {
+            x.sort_by(|a, b| a.total_cmp(b));
+            x[x.len() / 2]
+        };
+        println!("{sp}: per seed (with, without) {v:.2?}");
+        for &(w, o) in &v {
+            assert!(w > o, "{sp}: one seed without effect, {o:.2} -> {w:.2}");
+        }
+        (med(v.iter().map(|p| p.0).collect()), med(v.iter().map(|p| p.1).collect()))
+    };
+    // The wild cherry is left out: with the rule (0.15 or more) its juvenile rings fall below the
+    // band of `cherry_rings` (docs/sources.md, « Écarts connus »).
+    for sp in ["malus_domestica", "pyrus_communis", "prunus_domestica"] {
+        let (with, without) = ratios(sp);
+        println!("{sp}: upright / horizontal new shoot length, {without:.2} without the rule, {with:.2} with it");
+        assert!(with > without * 1.05, "{sp}: {without:.2} -> {with:.2}");
+    }
+}

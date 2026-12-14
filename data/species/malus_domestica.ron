@@ -28,6 +28,9 @@
         juvenile_phase_years: 8.0,
         apical_dominance_branches: 0.5,
         lateral_competition: 1.8,
+        // Upright shoots take a larger share of vigour (Beccaletto, Retournard & Eyraud,
+        // La taille des arbres fruitiers, Ulmer, p. 22); value calibrated (docs/sources.md).
+        vertical_vigour: 0.3,
         // Calibrated (8-15 m free-standing crown [de_wiki_freestanding_height]).
         vigour_per_light: 6.0,
         bud_break_threshold: 1.0,
