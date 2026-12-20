@@ -12,7 +12,8 @@ extends Control
 ##
 ## Usage : `var pp := PlantPlate.new().setup(sim, {"nom": "Chêne pédonculé n°3", "latin": "Quercus robur", "age": 14,
 ##   "parents": "n°1 × n°2", "ecarts": {"pleureur": 1.6}, "labels": {"pleureur": "Port pleureur"}})` puis add_child(pp).
-## `closable` : bandeau « Retour » en haut et Échap, signal `closed`.
+## `closable` : bandeau « Retour » en haut et Échap, signal `closed`. `info.distingue` remplace la ligne « ce qui la
+## distingue de l'espèce » (planches de référence de l'écran Botanique).
 
 signal closed
 
@@ -139,7 +140,7 @@ func _render_port() -> void:
 		_vig = PlantVignette.new()
 		_vig.name = "PlantPlate_Vignette"
 		add_child(_vig)
-	_vig.leaf_mi.visible = not bare
+	_vig.host.leaf_mi.visible = not bare
 	_vig.host.flower_mi.visible = not bare
 	var tex: ImageTexture = await _vig.render(sim, PORT_BOX.size.x / PORT_BOX.size.y)
 	if not is_instance_valid(self):
@@ -357,6 +358,8 @@ func marked_axes() -> Array:
 
 func distinct_text() -> String:
 	var ecarts: Dictionary = info.get("ecarts", {})
+	if String(info.get("distingue", "")) != "":  # l'appelant dit lui-même ce qu'elle est (planche de référence)
+		return String(info["distingue"])
 	if ecarts.is_empty():
 		return "Ce qui la distingue de l'espèce : pas encore mesuré, la plante n'a pas été étudiée au laboratoire."
 	var marked: Array = marked_axes()

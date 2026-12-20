@@ -1188,7 +1188,7 @@ func _simulate() -> void:
 
 # ---------------------------------------------------------------------------------------------
 # Debug / verification hooks (env vars, never used in normal play)
-#   DENDRO_SHOT=path.png  fast-forward and save a screenshot, then quit
+#   DENDRO_SHOT=path.png  fast-forward and save a screenshot, then quit (DENDRO_SHOT_WAIT=N : N images de plus avant)
 #   DENDRO_SPECIES=picea_abies  species: registry id (data/species/<id>.ron) or latin name; an index still works
 #   DENDRO_YEARS=60       years to fast-forward (default 40)
 #   DENDRO_DOY=300        day of year to stop at (default 200 = mid-July)
@@ -1325,6 +1325,8 @@ func _screenshot_and_quit(path: String) -> void:
 		var rv: RingView = hud.get_ring_view()
 		rv._zoom_at(Vector2(rv.size.x * 0.5 + 40.0, (rv.size.y - RingView.TEXT_H) * 0.5 - 10.0), float(rz))
 	_apply_ui_env()
+	for i: int in int(OS.get_environment("DENDRO_SHOT_WAIT")):  # DENDRO_SHOT_WAIT : images de plus, interface ouverte
+		await get_tree().process_frame
 	if OS.get_environment("DENDRO_SCREEN").begins_with("pause"):  # pause, pause_save, pause_load
 		_open_pause_menu(false)
 	for i: int in 12:

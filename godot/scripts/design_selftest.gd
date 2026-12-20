@@ -139,8 +139,15 @@ static func run(host: Node, check: Callable) -> void:
 		bot.links.has(["Populus alba", "Populus × canescens"]) and bot.links.has(["Populus tremula", "Populus × canescens"])
 		and not bot.click("Populus tremula") and bot.click("Populus alba") and bot.focus == "Populus alba", str(bot.links))
 	bot.show_view("fiche")
-	await host.get_tree().process_frame
-	check.call("botanique : la fiche montre les valeurs publiées de la plante", bot.view == "fiche" and bot.fiche_facts >= 5, "%d valeurs" % bot.fiche_facts)
+	var waited: int = 0
+	while bot.sheet_plate == null and waited < 600:
+		await host.get_tree().process_frame
+		waited += 1
+	check.call("botanique : la fiche est la planche botanique d'un exemplaire poussé par le moteur",
+		bot.view == "fiche" and bot.sheet_plate != null and bot.plates.sample_age("populus_alba") >= float(BotanyPlates.YEARS) - 0.1, "%d images" % waited)
+	bot.open_details("Populus alba")
+	check.call("botanique : « Tout ce qu'on sait » ouvre les valeurs publiées de la plante", bot._modal != null and bot.fiche_facts >= 5, "%d valeurs" % bot.fiche_facts)
+	check.call("botanique : les cases de la clé demandent leur miniature de planche", bot.plates._queue.size() + bot.plates._samples.size() >= 2)
 	bot.see_in_3d("Populus alba")
 	await host.get_tree().process_frame
 	check.call("botanique : « Voir en 3D » met la plante au jardin et ferme l'écran", not bot.visible and sim.get_species() == sim.find_species("populus_alba"))
