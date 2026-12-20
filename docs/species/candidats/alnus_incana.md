@@ -122,4 +122,7 @@ Ce qui manque : dates de débourrement et de chute des feuilles ; âge des premi
 
 ## Implémentation
 
-À faire : `data/species/alnus_incana.ron` et `data/validation/alnus_incana.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : `data/species/alnus_incana.ron` (Feuillus, parti de `alnus_cordata.ron`), `data/validation/alnus_incana.ron` (83 entrées, dont les faits du Larousse et la légende p. 8), fiche `docs/species/alnus_incana.md`, valeurs calibrées, mesurées et estimées dans `docs/sources.md`.
+
+- Banc (5 graines) : 15 ✅, 1 ⚠️, 1 ❌, conformité pondérée 93 %. Simulé : 2,9 m à 4 ans ; 19,3 m et 33 cm de DBH à 40 ans ; 22,3 m et environ 50 cm au plus ; houppier de 6,9 m à 40 ans ; mort médiane à 68 ans (52-92) ; pleine floraison au jour 60, cônes mûrs au jour 263, débourrement vers le jour 105 et chute finie vers le jour 340 (estimés).
+- Écarts : 7-15 m de Wikipédia fr dépassés (❌, divergence avec les 15-20 m de Wikipédia en) ; houppier plus étroit que les plus de 8 m de la RHS (⚠️) ; plantation estonienne serrée plus rapide que l'arbre isolé ; arbre « en déclin » dès 40 ans dans le jeu ; fixation d'azote par *Frankia* et drageons à distance non modélisés (écarts connus, pas de code) ; phénologie végétative et âge de première floraison sans source.
