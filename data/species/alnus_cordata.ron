@@ -1,0 +1,382 @@
+// Italian alder, Alnus cordata (Loisel.) Duby (Betulaceae)
+// Starting point: betula_pendula.ron (same family, light-demanding pioneer, short life) for the
+// strategy, with the field layout of liriodendron_tulipifera.ron (current genome format).
+// References: data/validation/alnus_cordata.ron, trait sheet docs/species/alnus_cordata.md, facts
+// and sources docs/species/candidats/alnus_cordata.md.
+// Fields written without a comment keep the betula_pendula.ron / liriodendron_tulipifera.ron
+// value (status: proxy / stylised, not re-tuned for this species). Statuses used in comments:
+// measured [reference id of data/validation/alnus_cordata.ron], proxy (another species, named),
+// estimated (general knowledge, no source read), calibrated (tuned so the simulated tree matches
+// the references). Rendering fields (bark, leaf shape, colours) are calibrated by eye.
+// Known gaps of the engine: (1) nitrogen fixation by Frankia root nodules [atlas_frankia] does not
+// exist (MycorrhizaType knows only None, Arbuscular, Ecto, Ericoid); (2) the woody cones that stay
+// on the tree for a year [atlas_seed_dispersal] are cleared on 31 December; (3) male catkins are
+// formed in early summer and wait all winter [atlas_catkins]: only the opening is drawn; (4) no
+// budburst or leaf-fall date in day of the year was found: phenology is calibrated on months.
+(
+    species: "Alnus cordata",
+    common_name: "Italian alder",
+    common_name_fr: "Aulne à feuilles en cœur",
+    category: Broadleaf,
+    // Straight trunk, pyramidal, compact, dense crown [atlas_port]; upright, ovoid to broadly
+    // columnar [tso_port]; conical, fast-growing (Larousse); up to 25 m, rarely 30 m in forest
+    // [atlas_height], 28 m planted in Britain [fr_height]; records 29.5-31.5 m [tso_stourhead].
+    architecture: (
+        // estimated: single straight stem [atlas_port].
+        apical_dominance_young: 0.85,
+        // calibrated by eye: the crown stays pyramidal [atlas_port, larousse_port].
+        apical_dominance_mature: 0.62,
+        // estimated: short-lived pioneer, matures early.
+        maturity_age_years: 30.0,
+        apical_dominance_branches: 0.5,
+        // estimated.
+        juvenile_phase_years: 10.0,
+        // estimated.
+        lateral_competition: 1.6,
+        // calibrated (first lever of height): 16 m at 20 years [bobinac_cited_height_20y > 15],
+        // 24.5 m at 50 years [atlas_height up to 25, rarely 30], see docs/sources.md.
+        vigour_per_light: 7.0,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.05,
+        // calibrated: 1.22 m/yr on average from 11 to 16 years in a wide plantation
+        // [bobinac_height_increment]; about 4 m at 5 years [tpd_height_5y].
+        max_shoot_length_m: 1.2,
+        // estimated.
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        // estimated.
+        bud_lifetime_years: 3,
+        // estimated.
+        branching_angle_deg: 45.0,
+        // estimated (alternate, 1/3 spiral of alders, general knowledge).
+        phyllotaxis_deg: 120.0,
+        max_order: 120,
+        gravitropism: 0.45,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: lower limbs spreading, upper ones ascending (conical crown).
+        limb_setpoint_low_deg: 68.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 35.0,
+        // calibrated by eye: twigs not pendulous.
+        twig_setpoint_deg: 65.0,
+        // calibrated: narrow crown, 4-8 m wide in gardens [rhs_spread, ebben_spread].
+        crown_spread_ratio: 0.45,
+        phototropism: 0.1,
+        sinuosity_deg: 5.0,
+        // estimated: straight trunk [atlas_port].
+        leader_loss_probability: 0.03,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: light-demanding pioneer [fr_light, euforgen_light]; dense crown kept by an
+        // open-grown tree.
+        shedding_threshold: 0.10,
+        // estimated.
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        // estimated.
+        clear_bole_fraction: 0.15,
+        // estimated.
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // estimated.
+        epicormic_rate: 0.01,
+        // calibrated: height plateau (25 m, rarely 30 m [atlas_height]; records 29.5-31.5 m
+        // [tso_stourhead, tso_westonbirt]).
+        hydraulic_path_max_m: 27.0,
+        // calibrated: fast juvenile growth then an early plateau.
+        hydraulic_exponent: 1.1,
+        // calibrated: pioneer.
+        hydraulic_foliage_exponent: 1.3,
+        lateral_planarity: 0.0,
+    ),
+    // Blade 5-12 cm, cordate base, long petiole, dark glossy green above [atlas_leaf]; 2-11 x
+    // 1.5-6 cm, petiole 2-4 cm, 6-8 pairs of veins [tso_leaf]; toothed [atlas_leaf]; leathery
+    // [ebben_leaf].
+    leaf: (
+        // measured, between [atlas_leaf 5-12] and [tso_leaf 2-11].
+        length_cm: 7.5,
+        // measured [tso_leaf 1.5-6].
+        width_cm: 5.5,
+        lobes: 0,
+        // measured, qualitatively: finely toothed margin [atlas_leaf].
+        serration: 0.35,
+        deciduous: true,
+        // estimated: none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // estimated: default of the engine.
+        lma_g_m2: 75.0,
+        // estimated: default of the engine.
+        crown_lai: 4.0,
+        // rendering.
+        leaves_per_shoot: 8.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering: dense crown [atlas_port].
+        foliage_density: 4.2,
+        // rendering.
+        tip_bunching: 0.2,
+        // measured: petiole 2-4 cm for a blade of 2-11 cm [tso_leaf] (ratio ~0.4).
+        petiole_ratio: 0.4,
+        // rendering.
+        leaf_droop: 0.4,
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.3,
+    ),
+    // Calibrated by eye: dark glossy green (Larousse, [atlas_leaf]); no marked autumn colour, the
+    // leaves fall green or nearly so [bobinac_leaf_fall, euforgen_leaf_season].
+    pigments: (
+        // calibrated by eye.
+        chlorophyll: 1.15,
+        // calibrated by eye: little yellow.
+        carotenoids: 0.45,
+        // calibrated by eye.
+        anthocyanins: 0.02,
+        // calibrated by eye: dull brownish green at fall.
+        tannins: 0.25,
+    ),
+    // Leaves from April to December [atlas_leaf_season]; budburst "relatively late", leaves green
+    // after the first frosts until late December [euforgen_leaf_season]; green until late
+    // November, some years mid-December, in Serbia [bobinac_leaf_fall]. No date in day of the year.
+    phenology: (
+        // estimated, as the silver birch.
+        chilling_requirement_days: 75.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // estimated: late budburst for an alder [euforgen_leaf_season], leaves in April
+        // [atlas_leaf_season].
+        gdd_budburst: 260.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 200.0,
+        // calibrated: leaves kept as late as the engine allows (December fall, [atlas_leaf_season,
+        // bobinac_leaf_fall]).
+        senescence_photoperiod_h: 9.5,
+        senescence_temp_base_c: 12.0,
+        senescence_cdd: 160.0,
+        // estimated.
+        leaf_fall_days: 14.0,
+    ),
+    // Light brown to reddish-brown, fine and even grain, wide rings [atlas_wood]; diffuse-porous
+    // (genus, general knowledge); density not found for the species [absence_wood_density].
+    wood: (
+        // estimated: basal density of the genus (~450 kg/m3, general knowledge, no source read);
+        // heavier than hybrid poplar [euforgen_wood].
+        density_kg_m3: 450.0,
+        // estimated.
+        elasticity_gpa: 9.0,
+        // estimated: diffuse-porous (genus).
+        ring_porous: false,
+        earlywood_share: 0.5,
+        // rendering: faint rings.
+        ring_contrast: 0.25,
+        // estimated: rots quickly in the air [atlas_wood].
+        snag_years_per_m: 35.0,
+        // calibrated: DBH 73 cm at 50 years (70-80 cm [atlas_dbh], over 65 cm [euforgen_dbh]),
+        // about 1.07 m at most (record girths 3.32-3.46 m [tso_wild_girth,
+        // tso_sittingbourne_girth]); the fast Serbian plantation [bobinac_dbh_dom_16y] is not
+        // reached (engine DBH grows almost linearly).
+        growth_coefficient: 0.00170,
+        twig_radius_mm: 2.0,
+        // estimated: wide rings [atlas_wood].
+        max_ring_width_mm: 12.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.04,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.35,
+        root_flare_height_radii: 2.5,
+        buttress_lobes: 3,
+    ),
+    // Rendering: brown-grey, smooth when young, then blistered and fissured [atlas_bark]; grey-brown
+    // smooth then furrowed [ebben_bark].
+    bark: (
+        // calibrated by eye.
+        color: (0.46, 0.44, 0.40),
+        // calibrated by eye: smooth grey-brown young bark.
+        young_color: (0.48, 0.44, 0.38),
+        // calibrated by eye.
+        old_darkening: (0.06, 0.06, 0.06),
+        // calibrated by eye.
+        lenticels: 0.4,
+        // calibrated by eye: fissured on old trees only.
+        fissures: 0.3,
+        // calibrated by eye.
+        gloss: 0.08,
+    ),
+    // Shallow root system with fine roots [ebben_roots]; depth not found [absence_root_depth];
+    // Frankia nodules (not modelled) [atlas_frankia].
+    roots: (
+        // estimated: shallow system [ebben_roots].
+        taproot_dominance: 0.3,
+        // estimated.
+        taproot_decline_years: 5.0,
+        // estimated: no depth found [absence_root_depth].
+        max_depth_m: 2.0,
+        // estimated.
+        lateral_spread: 1.6,
+        lateral_count: 8,
+        // estimated: shallow [ebben_roots].
+        lateral_depth_m: 0.35,
+        sinker_tendency: 0.25,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // estimated, middle of a divergence: less bound to river banks than other alders
+        // [atlas_drought], avoid clay [euforgen_soil], tolerates heavy clay [tpd_clay].
+        waterlogging_tolerance: 0.5,
+        // estimated: alder roots tolerate wet soils better than birch.
+        hypoxia_sensitivity: 0.35,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    tolerances: (
+        // estimated: young-leaf threshold not found (the -15 to -25 degC of [fr_frost,
+        // rhs_rusticite, larousse_rusticite] are for dormant wood).
+        frost_c: -3.0,
+        // estimated: more drought-tolerant than other alders [atlas_drought, fr_drought].
+        drought: 0.5,
+        // estimated: light-demanding, can bear shade with good rainfall [atlas_light].
+        shade: 0.3,
+    ),
+    // First flowers at 10-12 years [atlas_first_flowering, euforgen_first_flowering]; catkins
+    // February-March [tso_flowering, ebben_flowering], wind-pollinated February-April
+    // [atlas_catkins].
+    reproduction: (
+        // measured, middle of [atlas_first_flowering 10-12].
+        first_flowering_age_years: 11.0,
+        // calibrated by eye: yellow catkins visible on the bare tree (Larousse).
+        flower_display: 0.7,
+        // small woody cones.
+        fruit_display: 0.5,
+        // calibrated: catkins open in February-March [tso_flowering]; the engine starts the
+        // forcing sum on 1 February and allows bloom from day 40 (as the hazel).
+        bloom_gdd: 15.0,
+        // estimated.
+        bloom_duration_gdd: 40.0,
+        min_wood_age_years: 1,
+        min_light: 0.2,
+        max_wood_radius_mm: 30.0,
+        // rendering.
+        flower_density: 2.0,
+        // measured [atlas_catkins 7-10 cm].
+        flower_cluster_cm: 8.5,
+        // measured, between [atlas_cone ~3] and [tso_cone 1.5-4].
+        fruit_cluster_cm: 3.0,
+        // calibrated by eye: golden catkins [atlas_catkins], yellow (Larousse).
+        flower_color: (0.82, 0.72, 0.30),
+        // estimated.
+        fruit_set: 0.5,
+        // estimated: flowers in winter, hardy.
+        flower_frost_c: -6.0,
+        // calibrated: seeds released from September-October [atlas_seed_dispersal]; cones ripe
+        // over winter [euforgen_cone_ripening] (divergence).
+        fruit_ripening_days: 215.0,
+        // estimated: cones kept up to a year [atlas_seed_dispersal]; cleared on 31 December.
+        fruit_persistence_days: 120.0,
+        // rendering: green cones [atlas_cone].
+        fruit_color_unripe: (0.40, 0.52, 0.25),
+        // rendering: dark brown woody cones [atlas_cone].
+        fruit_color_ripe: (0.32, 0.22, 0.14),
+        // measured: upright female catkins above the males [atlas_female_catkins], ripening into
+        // a woody cone [atlas_cone].
+        fruit_kind: ConeErect,
+        // estimated: no masting reported.
+        crop_interval_years: 1.0,
+        off_year_crop: 0.5,
+    ),
+    // Life span 60-100 years [fr_longevity]. No programmed decline.
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs).
+        // Calibrated: no measured value exists; tuned (seeds 1-5) so that
+        // the trunk dies, emergently, within 60-100 years [fr_longevity]:
+        // deaths at 69-97 years, median 79; 0.0060 left a seed alive at
+        // 126 years, 0.0066 gave a median of 72 years.
+        maintenance_per_m: 0.0063,
+    ),
+    // Betulaceae: ectomycorrhizal (guide rule, estimated, not checked in the sources read);
+    // Frankia root nodules [atlas_frankia] not modelled.
+    symbiosis: (
+        // estimated.
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.3,
+    ),
+    // Adventitious buds on stumps survive fire and resprout very fast [euforgen_sprouting];
+    // coppicing not always reliable, cut high [fr_coppice].
+    pruning: (
+        // estimated.
+        epicormic_potential: 0.4,
+        // estimated: fast resprouting [euforgen_sprouting].
+        sprout_vigour: 1.6,
+        // estimated, between [euforgen_sprouting] and [fr_coppice].
+        stump_sprouting: 0.6,
+        root_suckering: 0.0,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 2.2,
+        // estimated: perishable wood [atlas_wood].
+        compartmentalization: 0.35,
+        decay_infection_rate: 0.08,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // measured, middle of [fr_longevity 60-100]; the bench takes the simulated duration and
+        // the adult age from it.
+        typical_lifespan_years: 80.0,
+    ),
+    mechanics: (
+        // estimated: basal density 450 kg/m3 with ~90 % green moisture (general value); no
+        // green-wood table was read.
+        green_density_kg_m3: 850.0,
+        // estimated: usual green value of a light diffuse-porous hardwood.
+        green_mor_mpa: 45.0,
+        // estimated.
+        green_moe_gpa: 7.5,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES used as in the Q. robur pilot; not valid
+        // for a shallow root plate.
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

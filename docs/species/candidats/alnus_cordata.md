@@ -126,4 +126,7 @@ Manque : densité du bois (prendre *Alnus glutinosa* en `proxy`, valeur à sourc
 
 ## Implémentation
 
-À faire : `data/species/alnus_cordata.ron` et `data/validation/alnus_cordata.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : `data/species/alnus_cordata.ron` (Feuillus, parti de `betula_pendula.ron`), `data/validation/alnus_cordata.ron` (98 entrées, dont les faits du Larousse et la légende p. 8), fiche `docs/species/alnus_cordata.md`, valeurs calibrées, mesurées et estimées dans `docs/sources.md`.
+
+- Banc (5 graines) : 25 ✅, 2 ⚠️, 2 ❌, conformité pondérée 90 %. Simulé : 4,4 m à 5 ans ; 10 m et 15 cm de DBH à 11 ans ; 16 m à 20 ans ; 24,5 m et 73 cm à 50 ans ; 26,4 m et environ 1,07 m au plus ; houppier de 6,7 m à 50 ans ; mort médiane à 79 ans (69-97) ; première floraison à 12 ans ; pleine floraison au jour 60, débourrement au jour 108, cônes mûrs au jour 279, chute des feuilles finie vers le jour 350.
+- Écarts : la plantation serbe de Bobinac et al. (59 cm de diamètre dominant à 16 ans) pousse deux fois plus vite que l'arbre simulé, calé sur les diamètres adultes ; floraison de fin janvier en Serbie avant le 1er février où le moteur commence à compter la chaleur ; hauteur de pépinière (10-15 m) dépassée ; arbre « en déclin » dès 40 ans dans le jeu ; fixation d'azote par *Frankia* (aucune symbiose fixatrice dans le moteur), cônes gardés un an et chatons visibles l'hiver non représentés ; phénologie végétative sans date publiée en jour de l'année.

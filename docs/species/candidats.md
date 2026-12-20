@@ -37,7 +37,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 | Plante | Nom français | Ce qui la distingue |
 |---|---|---|
-| *Alnus cordata* | aulne à feuilles en cœur | conique, croissance rapide, sol humide |
+| *Alnus cordata* | aulne à feuilles en cœur | conique, croissance rapide, sol humide ; **dans le jeu** (`alnus_cordata`, 2026-12-20) |
 | *Alnus incana* | aulne blanc | régions froides et humides, sols pauvres |
 | *Quercus canariensis* | chêne zéen | feuilles semi-caduques gardées jusqu'à la fin de l'hiver |
 | *Quercus macranthera* | chêne macranthera | très branchu, feuilles profondément lobées |
