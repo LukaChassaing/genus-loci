@@ -38,6 +38,10 @@ const LABELS: Dictionary = {
 	"soil_ph_range": "pH du sol",
 	"dry_density_kg_m3": "Densité du bois sec",
 }
+## Classes de taille des arbres de jardin (Larousse des plantes & fleurs de jardin, p. 59) : petite jusqu'à 10 m,
+## moyenne de 10 à 15 m, grande au-delà ; pour les catégories d'arbres seulement.
+const SIZE_CLASSES: Array = [[10.0, "petite taille (jusqu'à 10 m)"], [15.0, "taille moyenne (10 à 15 m)"], [INF, "grande taille (plus de 15 m)"]]
+const TREE_CATEGORIES: Array[String] = ["Feuillus", "Fruitiers", "Résineux"]
 const UNITS: Dictionary = {"years": "ans", "days": "jours", "degC": "°C", "cm/yr": "cm par an", "t/ha": "t/ha", "kg/m3": "kg/m³", "pH": "", "m": "m", "cm": "cm", "mm": "mm"}
 
 var sim: TreeSim
@@ -97,7 +101,13 @@ func refresh(force: bool = false) -> void:
 		c.queue_free()
 	shown_facts = 0
 	var by_q: Dictionary = {}
-	for e: Dictionary in sim.get_species_facts(id):
+	var facts: Array = sim.get_species_facts(id)
+	var cls: String = size_class(facts) if String(sim.get_species_categories()[_species]) in TREE_CATEGORIES else ""
+	if cls != "":
+		var c: Label = UiStyle.label("Au jardin : arbre de %s, d'après la plus grande hauteur publiée ci-dessous (classes du Larousse)." % cls, "SmallLabel")
+		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_facts.add_child(c)
+	for e: Dictionary in facts:
 		var q: String = String(e["quantity"])
 		if LABELS.has(q) and value_text(e) != "":
 			if not by_q.has(q):
@@ -135,6 +145,24 @@ func refresh(force: bool = false) -> void:
 		lines.append("Selon le porte-greffe : %s" % String(fr["porte_greffes"]))
 	_fruit.text = "\n".join(lines)
 	_fruit.visible = not lines.is_empty()
+
+
+## Classe de taille d'après la plus grande hauteur publiée ("" sans hauteur).
+static func size_class(facts: Array) -> String:
+	var h: float = -1.0
+	for e: Dictionary in facts:
+		if String(e.get("quantity", "")) != "height_m":
+			continue
+		for k: Array in [["has_max", "max"], ["has_value", "value"], ["has_min", "min"]]:
+			if bool(e.get(k[0], false)):
+				h = maxf(h, float(e[k[1]]))
+				break
+	if h <= 0.0:
+		return ""
+	for c: Array in SIZE_CLASSES:
+		if h <= float(c[0]):
+			return String(c[1])
+	return ""
 
 
 ## « 25 à 35 m », « 30 m », « vers le 12 avril », « au plus 50 ans »… ; "" si rien de chiffré.

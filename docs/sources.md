@@ -441,6 +441,42 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
 - **Soyk S. et al., dont Lippman Z.B. (2017).** Variation in the flowering gene SELF PRUNING 5G promotes day-neutrality and early yield in tomato. *Nature Genetics* 49: 162-168. DOI 10.1038/ng.3733.
   Utilisé par : l'onglet Modifier du laboratoire (exemple réel d'édition ciblée : des mutations CRISPR/Cas9 de *SP5G* font fleurir la tomate tôt, quelle que soit la longueur du jour). Aucun chiffre n'en est tiré : la taille du cran d'une modification (`edit_step`, `data/heredity.ron`) est un réglage de jeu. D'après le résumé ; liste complète des auteurs non relevée.
 
+## Arbres de jardin (2026-12-20)
+
+- ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photos), chapitre « Arbres », p. 58-61. Faits repris avec nos mots, jamais le texte, les photos ni les silhouettes.
+  - **p. 58** :
+    - **Ce qu'est un arbre** : une plante ligneuse vivace, de longue vie, à feuillage caduc ou persistant. La plupart ont une seule tige (un tronc surmonté d'une couronne) ; certaines espèces en font plusieurs, d'elles-mêmes ou après un élagage.
+    - **Tailles et ports** : de moins d'un mètre (conifères nains) à plus de 90 m (géants des forêts) ; port conique, en colonne, arrondi ou étalé ; la plupart des conifères ont des feuilles persistantes.
+    - **Choisir et planter** :
+      - un arbre ne prospère que choisi selon le sol et l'exposition ;
+      - connaître sa hauteur et son envergure avant de le planter (murs, tuyaux, câbles) ;
+      - la forme influence le style : *Juniperus chinensis* ‘Obelisk’ et *Carpinus betulus* ‘Fastigiata’ (en flamme) pour un jardin géométrique, la couronne de *Sorbus aucuparia* ou de *Malus floribunda* pour un jardin naturel.
+    - **Brise-vent** : un rang d'arbres est efficace sur une profondeur d'environ cinq fois leur hauteur ; dans un petit jardin, il atténue aussi le bruit.
+  - **p. 59** :
+    - **Classes de taille du livre** : grande taille, plus de 15 m ; taille moyenne, 10 à 15 m ; petite taille, jusqu'à 10 m.
+    - **Saisons d'intérêt** : persistants à larges feuilles (houx, *Quercus coccifera*) ; floraisons tardives (*Maackia amurensis*, *Arbutus unedo*) ; floraisons d'hiver (*Magnolia campbellii*, *Prunus* × *subhirtella* ‘Autumnalis’).
+    - **Exemples illustrés** : *Malus* ‘Katherine’ (fleurs doubles, petits fruits jaunes lavés de rouge) ; écorce qui pèle chez beaucoup d'eucalyptus.
+  - **p. 60-61, rubrique « Arbres grande taille, intérêt printanier »** : fiches de plantes avec photo, description, silhouette (échelle 0-30 m) et pictogrammes. La légende des pictogrammes n'a pas été photographiée : l'exposition, l'eau, la rusticité (flocons), le « ! » et la coupe ne sont pas interprétés **[légende à lire]**. Les fiches :
+    - *Aesculus hippocastanum*, marronnier d'Inde : port étalé, feuilles à 5 ou 7 folioles, panicules blanches au printemps, fruits épineux.
+    - *Aesculus* × *carnea* ‘Briotii’ : cime arrondie, feuilles luisantes à 5 folioles, fleurs rouges en fin de printemps.
+    - *Aesculus chinensis* : croissance lente, port étalé, 7 folioles, fleurs blanches étroites à mi-été.
+    - *Acer macrophyllum* : cime arrondie, grandes feuilles lobées rouges et orange en automne, fleurs vert jaunâtre au printemps.
+    - *Acer platanoides* ‘Crimson King’ : vigoureux, feuilles pourpres, fleurs jaunes teintées de rouge au printemps.
+    - *Populus maximowiczii* : conique, croissance rapide, feuilles jaunes en automne, graines en duvet blanc en fin d'été.
+    - *Populus alba*, peuplier blanc : port étalé, feuilles blanches duveteuses dessous.
+    - *Populus* × *canescens*, peuplier grisard : subconique, croissance rapide, chatons rouges au printemps.
+    - *Populus* × *canadensis* ‘Robusta’ : vigoureux, port étalé, chatons rouge grisâtre au printemps.
+    - *Castanea sativa* ‘Albomarginata’ : port étalé, feuilles bordées de blanc, fleurs jaune crème en été, fruits comestibles.
+    - *Prunus serotina*, cerisier noir : port étalé, grappes blanches parfumées en début d'été, fruits rouges puis noirs.
+    - *Liriodendron tulipifera*, tulipier de Virginie : feuilles à l'extrémité tronquée, fleurs en tulipe à mi-été.
+    - *Brachychiton acerifolius* : fleurs rouges avant les feuilles, minimum 7-10 °C (non rustique).
+    - *Fagus sylvatica* f. *atropunicea*, hêtre pourpre : cime arrondie, feuilles pourpres.
+  - **Dans le jeu** :
+    - Entrée Savoir-faire « Choisir un arbre » (`partie.json`, connue dès le début). L'abri d'un brise-vent n'est pas simulé : l'arbre du jeu prend le vent seul.
+    - Panneau « Savoir » du mode libre : la classe de taille d'un arbre, d'après la plus grande hauteur publiée dans sa fiche de références (seuils de la p. 59).
+    - Fiches de références : `larousse_grande_taille` (au moins 15 m) pour *Castanea sativa* et *Fagus sylvatica*, lue sur les fiches de leur cultivar et de leur forme pourpre.
+    - Les autres arbres sont candidats pour la bibliothèque d'espèces (`docs/species/candidats.md`).
+
 ## Noms des plantes (2026-12-20)
 
 - ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photo), chapitre « Origine et noms des plantes », p. 13, « Clé visuelle pour la classification des plantes ». Faits repris avec nos mots, jamais le texte ni les illustrations.

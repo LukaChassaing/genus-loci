@@ -796,6 +796,12 @@
 				"texte": "Le nom latin d'une plante a deux mots : le genre, avec une majuscule, puis l'espèce, tous deux en italique. La myrtille du jeu s'appelle ainsi Vaccinium myrtillus. Plusieurs genres proches forment une famille, dont le nom finit souvent en -acées : la myrtille est une Éricacée, comme la bruyère et le rhododendron.\n\nSous l'espèce, la nature fait des sous-espèces (« subsp. »), des variétés (« var. ») et des formes (« f. ») : une forme peut ne changer que la couleur des fleurs ou le port de la plante. Un cultivar, lui, est obtenu en culture, par sélection. Son nom s'écrit droit, entre apostrophes, après celui de l'espèce. Les variétés que Line et Carl obtiennent au labo, par croisement ou par l'éditeur de génome, sont des cultivars. Plusieurs cultivars proches forment un groupe.\n\nCroiser deux espèces du même genre donne un hybride : le nom porte alors un « × ». C'est ce que font les Parentés. Un « + » marque une chimère : une plante née d'une greffe, à l'endroit où les tissus du porte-greffe et du greffon se mêlent, et non d'une graine."
 			},
 			{
+				"id": "choisir_arbre",
+				"titre": "Choisir un arbre",
+				"image": "atelier/parc",
+				"texte": "Le Larousse range les arbres de jardin en trois tailles : petite jusqu'à 10 m, moyenne de 10 à 15 m, grande au-delà de 15 m. Dans le mode libre, le panneau « Savoir » donne la classe de chaque espèce d'après ses hauteurs publiées.\n\nAvant de planter, on regarde le sol et l'exposition : un arbre mal placé ne prospère pas. On regarde aussi sa hauteur et son envergure adultes, pour qu'il ne bute pas, plus tard, contre un mur, des tuyaux ou des câbles.\n\nLa forme compte autant que la taille. Un charme en forme de flamme (Carpinus betulus ‘Fastigiata’) tient dans un jardin tiré au cordeau ; la couronne ronde d'un sorbier ou d'un pommier d'ornement donne un jardin plus libre. Un rang d'arbres coupe le vent sur une profondeur d'environ cinq fois sa hauteur : des arbres de 10 m abritent une bande de 50 m. Le simulateur ne calcule pas cet abri : l'arbre du jeu prend le vent seul."
+			},
+			{
 				"id": "porte_greffe",
 				"titre": "Le porte-greffe",
 				"image": "atelier/domaine_carl",
