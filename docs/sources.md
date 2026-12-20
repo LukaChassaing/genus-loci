@@ -456,7 +456,7 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
     - **Classes de taille du livre** : grande taille, plus de 15 m ; taille moyenne, 10 à 15 m ; petite taille, jusqu'à 10 m.
     - **Saisons d'intérêt** : persistants à larges feuilles (houx, *Quercus coccifera*) ; floraisons tardives (*Maackia amurensis*, *Arbutus unedo*) ; floraisons d'hiver (*Magnolia campbellii*, *Prunus* × *subhirtella* ‘Autumnalis’).
     - **Exemples illustrés** : *Malus* ‘Katherine’ (fleurs doubles, petits fruits jaunes lavés de rouge) ; écorce qui pèle chez beaucoup d'eucalyptus.
-  - **p. 60-61, rubrique « Arbres grande taille, intérêt printanier »** : fiches de plantes avec photo, description, silhouette (échelle 0-30 m) et pictogrammes. La légende des pictogrammes n'a pas été photographiée : l'exposition, l'eau, la rusticité (flocons), le « ! » et la coupe ne sont pas interprétés **[légende à lire]**. Les fiches :
+  - **p. 60-61, rubrique « Arbres grande taille, intérêt printanier »** : fiches de plantes avec photo, description, silhouette (échelle 0-30 m) et pictogrammes. Pictogrammes lus avec la légende de la p. 8 (ci-dessous) ; ceux de chaque fiche sont dans `docs/species/candidats/<plante>.md`. Les fiches :
     - *Aesculus hippocastanum*, marronnier d'Inde : port étalé, feuilles à 5 ou 7 folioles, panicules blanches au printemps, fruits épineux.
     - *Aesculus* × *carnea* ‘Briotii’ : cime arrondie, feuilles luisantes à 5 folioles, fleurs rouges en fin de printemps.
     - *Aesculus chinensis* : croissance lente, port étalé, 7 folioles, fleurs blanches étroites à mi-été.
@@ -476,6 +476,19 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
     - Panneau « Savoir » du mode libre : la classe de taille d'un arbre, d'après la plus grande hauteur publiée dans sa fiche de références (seuils de la p. 59).
     - Fiches de références : `larousse_grande_taille` (au moins 15 m) pour *Castanea sativa* et *Fagus sylvatica*, lue sur les fiches de leur cultivar et de leur forme pourpre.
     - Les autres arbres sont candidats pour la bibliothèque d'espèces (`docs/species/candidats.md`).
+
+## Larousse : utilisation du livre, p. 8 (2026-12-20)
+
+- ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photo), « Utilisation du livre », p. 8.
+  - **Classement du catalogue** : par taille, puis par saison d'intérêt. Les seuils de grande, moyenne et petite taille changent d'un groupe à l'autre ; ils sont donnés au début de chaque sous-section (pour les arbres : p. 59).
+  - **Ordre des couleurs** : dans un groupe, les plantes se suivent par couleur principale, toujours dans le même ordre : blanc, rouges, violets et bleus, puis verts, jaunes et oranges. Un feuillage panaché se classe par la couleur de sa panachure.
+  - **Légende des pictogrammes** :
+    - exposition : aime le soleil, préfère la mi-ombre, supporte l'ombre ;
+    - sol : bien drainé, humide, très humide ;
+    - plante de sol acide ;
+    - plante toxique ;
+    - Award of Garden Merit ;
+    - rusticité, en flocons : un flocon, semi-rustique (jusqu'à 0 °C) ; deux, rustique (jusqu'à −5 °C) ; trois, très rustique (jusqu'à −15 °C).
 
 ## Noms des plantes (2026-12-20)
 

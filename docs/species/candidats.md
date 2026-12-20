@@ -1,6 +1,11 @@
 # Plantes candidates
 
-Plantes relevées dans les livres du propriétaire, qui n'ont pas encore de génome dans `data/species`. Chacune deviendra une espèce du jeu en suivant `ADDING_A_SPECIES.md` (un fichier de génome et un fichier de références sourcées). Les faits et leur page sont dans `docs/sources.md`.
+Plantes relevées dans les livres du propriétaire, qui n'ont pas encore de génome dans `data/species`. Chacune a son fichier d'informations dans `docs/species/candidats/<id>.md`, avec deux états en tête : `recherche_avancee` et `implementation`. Elle devient une espèce du jeu en trois temps :
+1. Les faits du livre, transposés des photos.
+2. La recherche avancée : faits chiffrés sourcés et photos libres trouvés sur le web, puis l'état passe à « faite ».
+3. L'implémentation selon `ADDING_A_SPECIES.md` : un fichier de génome et un fichier de références, puis l'état passe à « faite » avec le commit.
+
+Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 ## Arbres de grande taille, *Larousse des plantes & fleurs de jardin*, p. 60-61 (2026-12-20)
 
