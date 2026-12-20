@@ -24,6 +24,19 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été |
 | *Brachychiton acerifolius* | arbre-flamme | non rustique (minimum 7-10 °C) : hors du climat du jeu |
 
+## Arbres de grande taille, intérêt estival, *Larousse*, pages suivant la p. 61 (2026-12-20)
+
+| Plante | Nom français | Ce qui la distingue |
+|---|---|---|
+| *Alnus cordata* | aulne à feuilles en cœur | conique, croissance rapide, sol humide |
+| *Alnus incana* | aulne blanc | régions froides et humides, sols pauvres |
+| *Quercus canariensis* | chêne zéen | feuilles semi-caduques gardées jusqu'à la fin de l'hiver |
+| *Quercus macranthera* | chêne macranthera | très branchu, feuilles profondément lobées |
+| *Populus nigra* | peuplier noir | cultivar ‘Italica’, le peuplier d'Italie en colonne |
+| *Acer cappadocicum* | érable de Cappadoce | sous-espèce *lobelii*, silhouette étroite |
+
+Fiches coupées sur les photos, à rephotographier : *Tilia oliveri*, un *Quercus* (*muehlenbergii* ?).
+
 ## Variétés réelles d'espèces déjà dans le jeu
 
 Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (« votre création existe déjà »), quand le jeu aura un herbier des variétés réelles.
@@ -34,3 +47,7 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Castanea sativa* ‘Albomarginata’ | `castanea_sativa` | feuilles bordées de blanc |
 | *Carpinus betulus* ‘Fastigiata’ | `carpinus_betulus` | port en flamme (p. 58) |
 | *Malus* ‘Katherine’ | `malus_domestica` (genre) | fleurs doubles, petits fruits jaunes lavés de rouge (p. 59) |
+| *Fagus sylvatica* f. *pendula*, hêtre pleureur | `fagus_sylvatica` | port pleureur (trait « port pleureur » du jeu), feuilles jaunes et brun orangé en automne |
+| *Quercus robur* f. *fastigiata*, chêne pyramidal | `quercus_robur` | port dressé en colonne, dense (trait « port colonnaire » du jeu) |
+| *Populus* × *canadensis* ‘Serotina de Selys’ | `populus_canadensis` (candidat) | port érigé, croissance rapide, feuilles vert pâle puis vert-gris, chatons rouges |
+| *Juglans regia* (fiche du Larousse) | `juglans_regia` | jeunes feuilles aromatiques pourpre bronzé, noix comestibles |

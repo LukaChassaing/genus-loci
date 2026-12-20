@@ -477,6 +477,17 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
     - Fiches de références : `larousse_grande_taille` (au moins 15 m) pour *Castanea sativa* et *Fagus sylvatica*, lue sur les fiches de leur cultivar et de leur forme pourpre.
     - Les autres arbres sont candidats pour la bibliothèque d'espèces (`docs/species/candidats.md`).
 
+## Arbres de grande taille, intérêt estival (2026-12-20)
+
+- ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photos), rubrique « Arbres grande taille, intérêt estival », couleur verte, pages qui suivent la p. 61 (numéro non visible). Faits repris avec nos mots ; pictogrammes lus avec la légende de la p. 8.
+  - **Espèces absentes du jeu** (détail dans `docs/species/candidats/<plante>.md`) : *Alnus cordata*, *Alnus incana*, *Quercus canariensis*, *Quercus macranthera*, *Populus nigra* (fiche du cultivar ‘Italica’), *Acer cappadocicum* (fiche de la sous-espèce *lobelii*). Toutes très rustiques (trois flocons, jusqu'à −15 °C).
+  - **Variétés d'espèces du jeu ou candidates** :
+    - *Fagus sylvatica* f. *pendula* : port pleureur, feuilles jaunes et brun orangé en automne ; soleil, sol drainé, très rustique, AGM.
+    - *Quercus robur* f. *fastigiata* : port dressé en colonne, dense ; soleil, sol drainé, très rustique.
+    - *Populus* × *canadensis* ‘Serotina de Selys’ : port érigé, croissance rapide, feuilles vert pâle puis vert-gris, chatons rouges au printemps ; soleil, sol humide, très rustique.
+  - ***Juglans regia***, noyer commun : feuillage caduc, cime arrondie, 5 à 7 folioles aromatiques, jeunes feuilles pourpre bronzé, adultes vert moyen luisant, noix comestibles ; soleil, sol drainé, très rustique, AGM. Dans le jeu : `larousse_grande_taille` (au moins 15 m) dans `data/validation/juglans_regia.ron`.
+  - Fiches coupées sur les photos (*Tilia oliveri*, un *Quercus*) : non reprises.
+
 ## Larousse : utilisation du livre, p. 8 (2026-12-20)
 
 - ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photo), « Utilisation du livre », p. 8.
