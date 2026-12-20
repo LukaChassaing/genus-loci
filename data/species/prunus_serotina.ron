@@ -1,0 +1,344 @@
+// Black cherry, Prunus serotina Ehrh.
+// Started from the wild cherry (data/species/prunus_avium.ron): same genus,
+// light-demanding pioneer, excurrent, diffuse-porous, suckering. Values
+// marked "measured" cite an entry of data/validation/prunus_serotina.ron;
+// "calibrated" were tuned with the bench (5 seeds) so that the simulated
+// open-grown tree matches those references; "estimated" have no source read;
+// "proxy" are taken from another species (named).
+// Main sources: Marquis 1990 (Silvics of North America, vol. 2) for the
+// native range; Engel et al. 2024 (For Ecol Manage 562:121959) and Info
+// Flora 2022 for Europe; Trees and Shrubs Online (Bean); NC State Extension;
+// The Wood Database; Larousse des plantes & fleurs de jardin p. 61.
+// Facts, sources and photos: docs/species/candidats/prunus_serotina.md;
+// traits: docs/species/prunus_serotina.md; values: docs/sources.md.
+(
+    species: "Prunus serotina",
+    common_name: "Black cherry",
+    common_name_fr: "Cerisier noir",
+    // Menu group (no effect on growth).
+    category: Broadleaf,
+    architecture: (
+        // Single straight stem of a forest pioneer that overtops its
+        // neighbours (marquis_crown_class), conical-pyramidal crown
+        // (ncsu_form), spreading when old (larousse_port). Calibrated from the
+        // wild cherry's values.
+        apical_dominance_young: 0.70,
+        apical_dominance_mature: 0.51,
+        maturity_age_years: 45.0,
+        juvenile_phase_years: 18.0,
+        apical_dominance_branches: 0.52,
+        lateral_competition: 2.0,
+        // Metamers per unit light (calibrated on the height references,
+        // kept from the wild cherry).
+        vigour_per_light: 7.5,
+        bud_break_threshold: 1.0,
+        // Leaders 0.46 m/yr on average in full sun, some 0.91 m/yr or more,
+        // 1.2-1.8 m with fertiliser (marquis_shoot_open, marquis_shoot_fert);
+        // cap calibrated.
+        internode_length_m: 0.05,
+        max_shoot_length_m: 0.80,
+        // Proxy (wild cherry): buds crowded at the shoot tip.
+        lateral_buds_per_shoot: 5,
+        lateral_buds_per_metamer: 0.35,
+        bud_lifetime_years: 3,
+        // Estimated (no angle published).
+        branching_angle_deg: 45.0,
+        // Prunus: 2/5 phyllotaxis (proxy, wild cherry).
+        phyllotaxis_deg: 144.0,
+        max_order: 120,
+        // Ascending limbs, spreading lower ones (calibrated by eye).
+        gravitropism: 0.6,
+        lateral_gravitropism: 0.35,
+        limb_setpoint_low_deg: 60.0,
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 60.0,
+        // Crown 9-18 m wide for 18-24 m tall cultivated trees (ncsu_crown,
+        // ncsu_height): calibrated.
+        crown_spread_ratio: 1.0,
+        phototropism: 0.10,
+        // Young trees often lose their leader to ice or wet snow and recover
+        // well (marquis_breakage): leader loss a little more frequent than
+        // the wild cherry's (estimated).
+        sinuosity_deg: 5.0,
+        leader_loss_probability: 0.06,
+        leader_loss_angle_deg: 15.0,
+        // Same stylised sag model as the wild cherry (proxy).
+        sag_coefficient: 2.5,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 6.0,
+        sag_max_droop_deg: 5.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 6.0,
+        straightening_min_radius_mm: 25.0,
+        // Shade-intolerant as a tree: overtopped trees decline and die
+        // (marquis_shade); shaded branches shed quickly (calibrated, as the
+        // wild cherry).
+        shedding_threshold: 0.10,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        clear_bole_fraction: 0.2,
+        clear_bole_max_m: 4.5,
+        clear_bole_limb_ratio: 0.5,
+        // Growth advantage over its neighbours lasts 60-80 y; beyond 80-100 y
+        // diameter growth slows and mortality rises (marquis_decline).
+        // Estimated crown retrenchment from ~90 y.
+        retrenchment_onset_years: 90.0,
+        retrenchment_rate: 0.12,
+        retrenchment_ramp_years: 30.0,
+        retrenchment_reach: 0.6,
+        epicormic_rate: 0.01,
+        // Height plateau and curve shape (calibrated, 5 seeds): 23.2 m at
+        // 80 y, the bench's adult age (18-24 m cultivated, ncsu_height;
+        // park trees of 18-21 m in Britain, tso_*_height), 25.7 m at most
+        // (30 m in the Mooswald, wpde_height_max). Was 28 (24.6 m at 80 y).
+        hydraulic_path_max_m: 26.0,
+        hydraulic_exponent: 1.3,
+        hydraulic_foliage_exponent: 1.5,
+    ),
+    leaf: (
+        // Blade 5-14 x 2.5-4.4 cm, petiole 0.6-2.5 cm (tso_leaf); 4-12 cm
+        // (wpde_leaf): measured. Unlobed, finely serrate with forward-pointing
+        // teeth, leathery, glossy above (infoflora_leaf).
+        length_cm: 9.0,
+        width_cm: 3.5,
+        lobes: 0,
+        serration: 0.45,
+        deciduous: true,
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        // Rendering (proxy, wild cherry).
+        leaves_per_shoot: 8.0,
+        cluster_size_leaves: 3.0,
+        foliage_density: 4.5,
+        tip_bunching: 0.1,
+        // Petiole ~1.5 cm for a 9 cm blade.
+        petiole_ratio: 0.17,
+        leaf_droop: 0.55,
+        spur_foliage: 5.0,
+        spur_max_radius_mm: 50.0,
+        spur_min_light: 0.08,
+        colour_spread: 0.5,
+    ),
+    pigments: (
+        // Calibrated by eye: dark, glossy green (larousse_feuilles); yellow
+        // (tso_autumn, larousse_feuilles) to bright orange (wpde_autumn),
+        // sometimes reddish (wpen_autumn): carotenoids over a little
+        // anthocyanin.
+        chlorophyll: 1.15,
+        carotenoids: 1.0,
+        anthocyanins: 0.45,
+        tannins: 0.2,
+        anthocyanin_persistence: 0.5,
+        anthocyanin_color: (0.85, 0.32, 0.06),
+    ),
+    phenology: (
+        // No leaf-out date was found (candidats/prunus_serotina.md): chilling
+        // model copied from the wild cherry (proxy), gdd_budburst estimated
+        // a little later than it. Flowers open after the leaves, which are
+        // then nearly full-size (marquis_bloom_after_leaves,
+        // infoflora_flowering): see bloom_gdd.
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        gdd_budburst: 250.0,
+        chill_forcing_gdd: 250.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 170.0,
+        // No leaf-fall date found: estimated (yellow in autumn, a little
+        // later than the wild cherry).
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 18.0,
+        senescence_cdd: 130.0,
+        leaf_fall_days: 14.0,
+    ),
+    wood: (
+        // Basic density 0.47 (wooddb_density): measured.
+        density_kg_m3: 470.0,
+        // Green MOE 9.0 GPa (wh_moe_green, read in a snippet only): estimated.
+        elasticity_gpa: 9.0,
+        // Diffuse- to semi-ring-porous (proxy, wild cherry).
+        ring_porous: false,
+        earlywood_share: 0.4,
+        ring_contrast: 0.3,
+        // Diameter lever (calibrated, 5 seeds): 30 cm at ~30 y open-grown in
+        // Belgium (engel_dbh_open_30y; model 30.7), 50-60 cm at 50-80 y
+        // (engel_dbh_50_80y; model 57 at 65 y), up to 1-1.5 m (wooddb_dbh;
+        // model 113 cm at most). Was 6.2e-4 (63 cm at 65 y).
+        growth_coefficient: 0.000540,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 12.0,
+        // Mesh (proxy, wild cherry).
+        pipe_exponent: 2.1,
+        limb_draw_boost: 1.3,
+        bark_irregularity: 0.05,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        collar_flare: 0.2,
+        root_flare: 0.35,
+        root_flare_height_radii: 1.5,
+        buttress_lobes: 0,
+        // Heartwood moderately durable, sapwood perishable (estimated).
+        snag_years_per_m: 200.0,
+    ),
+    // Bark (renderer, by eye): young smooth, glossy, with lenticels
+    // (ncsu_bark); dark grey-brown, in squarish plates that curl up with age
+    // (infoflora_bark), dark brown and scaly when old (ncsu_bark).
+    bark: (
+        color: (0.20, 0.15, 0.13),
+        young_color: (0.40, 0.25, 0.20),
+        old_darkening: (0.08, 0.06, 0.05),
+        lenticels: 0.7,
+        fissures: 0.55,
+        gloss: 0.35,
+    ),
+    roots: (
+        // Taproot of 15-20 cm in the first year, lost at the sapling stage;
+        // most roots in the top 60 cm, sinkers to 90-120 cm (marquis_roots);
+        // to 230 cm on loamy sand in the Netherlands (engel_root_depth).
+        taproot_dominance: 0.35,
+        taproot_decline_years: 5.0,
+        max_depth_m: 1.5,
+        lateral_spread: 2.6,
+        lateral_count: 10,
+        lateral_depth_m: 0.6,
+        sinker_tendency: 0.15,
+        branching_probability: 0.35,
+        max_order: 3,
+        annual_extension_m: 1.1,
+        max_penetration_mpa: 2.6,
+        // The most flood-sensitive of 39 species tested in Tennessee
+        // (marquis_flooding): measured ranking, value estimated.
+        waterlogging_tolerance: 0.05,
+        // Proxy (wild cherry): poor aeration of wet clays.
+        hypoxia_sensitivity: 1.0,
+        hypoxia_air_porosity: 0.15,
+        drought_deepening: 0.3,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.6,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.0,
+    ),
+    tolerances: (
+        // Late frosts damage flowers and young fruit (marquis_frost); no
+        // threshold found: estimated as the wild cherry.
+        frost_c: -2.0,
+        // Dry ridges and south slopes less favourable (marquis_sites):
+        // estimated.
+        drought: 0.45,
+        // Intolerant as a tree (marquis_shade); seedlings persist for years
+        // under 5-10 % light and grow fast in a gap (engel_shade, "Oskar
+        // syndrome"): adult value and juvenile tolerance estimated.
+        shade: 0.20,
+        shade_juvenile: Some(0.50),
+        shade_juvenile_years: 8.0,
+        shade_mature_years: 20.0,
+    ),
+    reproduction: (
+        // Viable seed on open-grown trees from 10 y (marquis_first_seed),
+        // about 7 y (infoflora_first_seed): measured.
+        first_flowering_age_years: 8.0,
+        flower_display: 1.0,
+        fruit_display: 1.0,
+        // Flowers after the leaves, mid-May at 41-42 N (marquis_bloom_pa),
+        // late May-June in Britain (tso_bloom), May-June in Switzerland
+        // (infoflora_flowering): calibrated, full bloom on day 139 on average
+        // at Rennes, about five weeks after leaf-out (day ~105).
+        bloom_gdd: 480.0,
+        bloom_duration_gdd: 110.0,
+        // Racemes on the leafy shoots, throughout the outer crown
+        // (estimated).
+        min_wood_age_years: 1,
+        min_light: 0.2,
+        max_wood_radius_mm: 25.0,
+        flower_density: 3.0,
+        // Racemes 10-15 cm long (tso_raceme, infoflora_raceme): measured.
+        flower_cluster_cm: 12.0,
+        fruit_cluster_cm: 10.0,
+        flower_color: (0.97, 0.97, 0.93),
+        showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
+        // Estimated.
+        fruit_set: 0.4,
+        // No threshold found (marquis_frost): estimated as the wild cherry.
+        flower_frost_c: -2.2,
+        // Bloom mid-May, seed fall mid-August to mid-September on the
+        // Allegheny Plateau (marquis_fruit_ripe): ~90 days, measured.
+        fruit_ripening_days: 90.0,
+        fruit_persistence_days: 25.0,
+        // Red, then black when ripe (larousse_fruits, marquis_fruit).
+        fruit_color_unripe: (0.70, 0.10, 0.08),
+        fruit_color_ripe: (0.10, 0.03, 0.05),
+        fruit_kind: Fleshy,
+        // Good crops every 1-5 years, about every other year on the
+        // Allegheny Plateau (marquis_crops): measured.
+        crop_interval_years: 2.0,
+        off_year_crop: 0.3,
+    ),
+    longevity: (
+        decline_onset_years: 90.0,
+        decline_years: 40.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (vitality.rs). Calibrated: no mean
+        // longevity is published; mortality rises after 80-100 y
+        // (marquis_decline), oldest tree 258 y (marquis_oldest). Seeds 1-5
+        // (examples/ageing): trunk deaths at 100-182 y, median 170 y
+        // (0.0050: median 101 y; 0.0045: 211 y; non-monotone response).
+        maintenance_per_m: 0.0048,
+    ),
+    // Rosaceae: arbuscular mycorrhiza is the family's usual type (Wang & Qiu
+    // 2006); not verified for this species (proxy, wild cherry).
+    symbiosis: (
+        mycorrhiza: Arbuscular,
+        carbon_cost: 0.10,
+        phosphorus_share: 0.7,
+        nitrogen_share: 0.2,
+        water_share: 0.03,
+        hyphal_reach_m: 0.12,
+    ),
+    // Sprouts readily from the stump, mostly in full sun and before 40-50 y
+    // (marquis_sprouting; a 258-year-old tree still sprouted); root suckers
+    // and new plants from root fragments (infoflora_suckers). Values
+    // estimated for those rankings; wound responses proxy (wild cherry).
+    pruning: (
+        epicormic_potential: 0.35,
+        sprout_vigour: 1.5,
+        stump_sprouting: 0.75,
+        root_suckering: 0.6,
+        compensatory_growth: 0.3,
+        woundwood_ratio: 1.8,
+        compartmentalization: 0.45,
+        decay_infection_rate: 0.08,
+        decay_axial_m_per_year: 0.12,
+        decay_radial_mm_per_year: 8.0,
+        pathogen_dormant_risk: 0.4,
+        pathogen_summer_risk: 0.05,
+        pathogen_dieback_years: 3.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.4,
+        sap_bleeding: 0.2,
+        // Decline after 80-100 y, some trees beyond 180-258 y
+        // (marquis_decline, marquis_oldest): estimated.
+        typical_lifespan_years: 140.0,
+    ),
+    // Static mechanics (read-only). USDA Wood Handbook (2010), table 5-3a,
+    // black cherry green: specific gravity 0.47, MOR 55 MPa, MOE 9.0 GPa,
+    // read here only through a snippet (wh_*): estimated. The same table
+    // serves as proxy in prunus_avium.ron.
+    mechanics: (
+        // 0.47 x 1.58 (green moisture 58 %, Wood Handbook table 4-1 as read
+        // for prunus_avium.ron): estimated.
+        green_density_kg_m3: 743.0,
+        green_mor_mpa: 55.0,
+        green_moe_gpa: 9.0,
+        // Estimated, as the wild cherry.
+        crown_drag_coefficient: 0.2,
+        vogel_exponent: -1.0,
+        // ForestGALES Sitka spruce (conifer proxy, estimated).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

@@ -29,7 +29,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Populus alba* | peuplier blanc | feuilles blanches dessous ; **dans le jeu** (`populus_alba`, 2026-12-20) |
 | *Populus* × *canescens* | peuplier grisard | hybride, port subconique ; **dans le jeu** (`populus_canescens`, 2026-12-20) |
 | *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ |
-| *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs |
+| *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs ; **dans le jeu** (`prunus_serotina`, 2026-12-20) |
 | *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été |
 | *Brachychiton acerifolius* | arbre-flamme | non rustique (minimum 7-10 °C) : hors du climat du jeu |
 
