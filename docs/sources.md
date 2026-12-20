@@ -443,7 +443,7 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
 
 ## Noms des plantes (2026-12-20)
 
-- **Livre papier du propriétaire, chapitre « Origine et noms des plantes », p. 13, « Clé visuelle pour la classification des plantes »** *Larousse des plantes & fleurs de jardin*, lu sur photo. Faits repris avec nos mots, jamais le texte ni les illustrations.
+- ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photo), chapitre « Origine et noms des plantes », p. 13, « Clé visuelle pour la classification des plantes ». Faits repris avec nos mots, jamais le texte ni les illustrations.
   - Classement hiérarchique et système binomial de Linné : nom de genre suivi de l'espèce, en italique, le genre avec une majuscule.
   - Famille : groupe de genres aux caractères communs, nom finissant généralement par -acées (-aceae), limites parfois discutées. Exemple de la page : Éricacées, avec *Daboecia*, *Calluna*, *Erica*, *Vaccinium*, *Kalmia*, *Rhododendron*.
   - Sous l'espèce : sous-espèce (« subsp. »), variété (« var. »), forme (« f. », variante mineure souvent de couleur de fleurs ou de port), en romain suivi d'une épithète en italique.
