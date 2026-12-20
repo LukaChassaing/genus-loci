@@ -4,7 +4,7 @@ id: alnus_incana
 nom_fr: aulne blanc
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 13 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (c3086c5)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Aulne blanc (*Alnus incana*)
