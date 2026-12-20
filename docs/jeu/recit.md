@@ -252,7 +252,7 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 
 **Capture** : `DENDRO_ATELIER_RECIT_DIR=<dossier>` (et `DENDRO_ATELIER_RECIT_SCENE=<id>` pour une seule scène) joue chaque scène et enregistre une image par réplique. L'artefact « Le récit de Bloomery » les rassemble pour la relecture.
 
-**Personnages ajoutés aux scènes** : Paul Itique, Rose et Narcisse Haute-Tige (un portrait commun), Simon Métrie.
+**Personnages ajoutés aux scènes** : Paul Itique, Rose et Narcisse Haute-Tige (un portrait chacun depuis le 2026-12-20), Simon Métrie.
 
 ### 9.1 Les scènes dans la partie (2026-12-20)
 
@@ -313,5 +313,6 @@ Le classement se lit par `finale_result()` (`{jouee, clairseve, haute_culture, r
 **Pas encore** :
 - l'herbier des variétés réelles et le prix du public (voir les replis) ;
 - les visiteurs des serres ouvertes dans les scènes suivantes (§5, choix A) ;
-- la planche des jardins de Haute-Culture (Grande Finale) est à peindre ;
-- un portrait séparé pour Rose et pour Narcisse.
+- la carte de la vallée est peinte (`atelier/carte_vallee`, 2026-12-20) mais n'a pas encore d'écran (le Belvédère).
+
+**Peints le 2026-12-20** : les jardins de Haute-Culture (`atelier/haute_culture`, planche de `finale_ouverture` ; l'arène reste `concours/haute_culture`), les portraits séparés de Rose et de Narcisse (`personnages/rose_haute_tige`, `personnages/narcisse_haute_tige`).

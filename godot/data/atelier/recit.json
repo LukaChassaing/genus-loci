@@ -122,7 +122,7 @@
 				{"texte": "Fidèle au vivant : des variétés réelles.", "gain": "Les graines du vieux poirier et du vieux pommier du Parc : 4 sachets de leurs variétés anciennes, et le trait Couleur des fruits.", "effet": "Le jury récompense la justesse : chaque variété retrouvée de l'herbier compte. Avec la voie du Conservatoire, la fin « Le Conservatoire de la vallée » devient possible."},
 				{"texte": "L'audace : une variété nouvelle.", "gain": "Jeanne vous offre 2 bons de modification, et les traits Fleur double et Port pleureur.", "effet": "Le prix d'originalité compte plus, au plus près de la borne de l'espèce. Le risque aussi : une curiosité ne concourt pas."}
 			]}},
-		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "concours/haute_culture", "statut": "jeu", "quand": "Été de l'an 3 : la dernière saison du récit.", "declencheur": {"finale": true},
+		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "atelier/haute_culture", "statut": "jeu", "quand": "Été de l'an 3 : la dernière saison du récit.", "declencheur": {"finale": true},
 			"lignes": [
 				{"qui": "narration", "texte": "À Haute-Culture, les allées sont ratissées et les buis taillés en sphères parfaites. Les deux villes ont inscrit toutes leurs plantes."},
 				{"qui": "simon", "texte": "Vingt ans que je prépare ce jour. Pour la première fois, je ne sais pas qui va gagner."},
