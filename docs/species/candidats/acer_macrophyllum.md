@@ -4,7 +4,7 @@ id: acer_macrophyllum
 nom_fr: érable macrophylle
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 9 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (80838aa)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Érable macrophylle (*Acer macrophyllum*)
