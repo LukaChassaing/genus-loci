@@ -1,0 +1,384 @@
+// Cappadocian maple, Acer cappadocicum Gled. (wild type, broad-crowned).
+// Starting point: acer_platanoides.ron (same genus and section, milky latex, diffuse-porous,
+// arbuscular). References: data/validation/acer_cappadocicum.ron, trait sheet
+// docs/species/acer_cappadocicum.md, facts and sources in docs/species/candidats/acer_cappadocicum.md.
+// Fields written without a comment keep the acer_platanoides.ron value (status: proxy / stylised,
+// not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
+// source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
+// (bark, leaf shape, colours) are calibrated by eye.
+// The genome is the wild type with a broad rounded crown; the narrow, fastigiate subsp. lobelii
+// (Lobel's maple) pictured in the Larousse is noted as a real variety, without its own genome.
+// Known gaps of the engine: opposite branching (90 degree divergence); milky latex of the petiole
+// not simulated; root suckers (a trait of the species [tso_suckers]) only regrow after the trunk
+// dies; no published longevity, budburst date, wood density or late-frost threshold (estimated or
+// proxy A. platanoides); winged double samara drawn with the generic Samara texture.
+(
+    species: "Acer cappadocicum",
+    common_name: "Cappadocian maple",
+    common_name_fr: "Érable de Cappadoce",
+    category: Broadleaf,
+    // Broad rounded, spreading crown [wp_form, rhs_form]; broadly ovoid, semi-open, much branched,
+    // becoming low-branched and irregular with age [ebben_form, vdberk_form]. Height up to 25 (30) m
+    // [tso_height], 20-30 m [wp_height, ebben_height], about 20 m [rhs_height], 10-18 m
+    // [vdberk_height]; measured trees 25.5 m [treesdb_tree] and 26 m (lobelii) [tso_lob_champion].
+    // About 0.5 m/yr over 31 years ('Mitchell's Gold', lobelii) [tso_lob_growth].
+    architecture: (
+        // estimated: excurrent youth (keeps a readable DBH, ADDING_A_SPECIES.md § 5).
+        apical_dominance_young: 0.76,
+        // calibrated by eye: rounded crown, low-branched with age [ebben_form, vdberk_form].
+        apical_dominance_mature: 0.56,
+        // estimated (as A. platanoides).
+        maturity_age_years: 35.0,
+        apical_dominance_branches: 0.52,
+        // estimated.
+        juvenile_phase_years: 10.0,
+        // estimated.
+        lateral_competition: 2.2,
+        // calibrated: about 0.5 m/yr over 31 years [tso_lob_growth]; 20-25 m adult [tso_height,
+        // rhs_height, wp_height].
+        vigour_per_light: 5.6,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.05,
+        // estimated: no maximum annual shoot published; growth "fast" [ncsu_growth] to "medium"
+        // [vdberk_growth].
+        max_shoot_length_m: 0.8,
+        // estimated: opposite buds.
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // estimated: no branch angle published.
+        branching_angle_deg: 55.0,
+        // approximation of the opposite decussate arrangement (one bud per metamer in the engine),
+        // as the two other maples of the game.
+        phyllotaxis_deg: 90.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye.
+        limb_setpoint_low_deg: 48.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 28.0,
+        twig_setpoint_deg: 65.0,
+        // calibrated: crown 9-12 m [ebben_crown], 7-11 m [vdberk_crown], more than 8 m [rhs_crown]
+        // for a tree of about 20 m.
+        crown_spread_ratio: 0.3,
+        phototropism: 0.12,
+        sinuosity_deg: 8.0,
+        // estimated.
+        leader_loss_probability: 0.08,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated (as A. platanoides).
+        shedding_threshold: 0.07,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated: low-branched with age [ebben_form].
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // proxy A. platanoides.
+        epicormic_rate: 0.025,
+        // calibrated: up to 25 (30) m [tso_height], about 20 m [rhs_height]; measured trees 25.5 and
+        // 26 m [treesdb_tree, tso_lob_champion].
+        hydraulic_path_max_m: 23.0,
+        // proxy A. platanoides (no height-age curve published).
+        hydraulic_exponent: 1.5,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // 4-10 x 6-20 cm, wider than long, (5-)7 lobes cut at most to the middle, entire margins,
+    // petiole 3-12 cm with milky latex [tso_leaf]; 8-14 cm long, 5 or 7 pointed lobes [vdberk_leaf];
+    // 6-15 cm wide, 5-7 lobes [wp_leaf].
+    leaf: (
+        // measured [tso_leaf 4-10, vdberk_leaf 8-14] (middle of the ranges).
+        length_cm: 9.0,
+        // measured, in sense: wider than long [tso_leaf 6-20, wp_leaf 6-15].
+        width_cm: 13.0,
+        // measured [tso_leaf]: (5-)7 lobes.
+        lobes: 7,
+        // measured, in sense: entire lobes, no teeth [tso_leaf, tso_lob_leaf].
+        serration: 0.0,
+        deciduous: true,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // rendering.
+        leaves_per_shoot: 6.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering: semi-open, much-branched crown [ebben_form].
+        foliage_density: 3.8,
+        // rendering.
+        tip_bunching: 0.2,
+        // measured, in sense: petiole 3-12 cm for a blade 4-10 cm long [tso_leaf].
+        petiole_ratio: 1.0,
+        // rendering.
+        leaf_droop: 0.5,
+        // rendering.
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Calibrated by eye: clear yellow to golden autumn colour [tso_autumn, ebben_autumn,
+    // vdberk_autumn, larousse_feuilles]; yellow to burgundy red [ncsu_autumn] (divergence kept).
+    pigments: (
+        chlorophyll: 1.0,
+        // calibrated by eye: clear yellow to golden.
+        carotenoids: 0.95,
+        // calibrated by eye: rare red tones [ncsu_autumn].
+        anthocyanins: 0.1,
+        // calibrated by eye.
+        tannins: 0.25,
+    ),
+    // Flowers in May as the leaves open [tso_flowering, ebben_flowering, vdberk_flowering];
+    // April-May with the young leaves (lobelii, Italy) [unimol_flowering]. No budburst or leaf-fall
+    // date published: ESTIMATED, budburst together with flowering; senescence as A. platanoides.
+    phenology: (
+        // estimated.
+        chilling_requirement_days: 50.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: leaves open with the flowers in May [tso_flowering]; no budburst date
+        // published.
+        gdd_budburst: 360.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // proxy A. platanoides.
+        senescence_photoperiod_h: 12.2,
+        senescence_temp_base_c: 17.0,
+        // proxy A. platanoides (no leaf-fall date published for this species).
+        senescence_cdd: 120.0,
+        // proxy A. platanoides.
+        leaf_fall_days: 14.0,
+    ),
+    // Soft to moderately hard, fine-grained wood (Gamble 1972 cited by [ufu_wood]); light, compact
+    // wood (lobelii, unimol). No density found [absence_density].
+    wood: (
+        // proxy A. platanoides (basic density 0.50); no density found for this species.
+        density_kg_m3: 500.0,
+        // proxy A. platanoides (green MOE of the mechanics block below).
+        elasticity_gpa: 8.9,
+        // estimated: diffuse-porous, as the genus.
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering.
+        ring_contrast: 0.2,
+        // estimated: perishable wood.
+        snag_years_per_m: 110.0,
+        // calibrated: about 69 cm DBH for 25.5 m [treesdb_tree], 91 cm for the lobelii champion
+        // [tso_lob_champion] (ages unknown).
+        growth_coefficient: 0.00036,
+        twig_radius_mm: 2.6,
+        max_ring_width_mm: 10.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.05,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering.
+        root_flare: 0.55,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 4,
+    ),
+    // Grey-green and smooth when young, grey and smooth with age [tso_bark]; finely fissured on old
+    // trees [wp_bark]; grey-green and furrowed at maturity, twigs green up to the third year
+    // [ncsu_bark].
+    bark: (
+        // calibrated by eye.
+        color: (0.45, 0.45, 0.40),
+        // calibrated by eye: grey-green.
+        young_color: (0.42, 0.48, 0.36),
+        // calibrated by eye.
+        old_darkening: (0.07, 0.06, 0.05),
+        // calibrated by eye.
+        lenticels: 0.05,
+        // calibrated by eye: smooth to finely fissured.
+        fissures: 0.3,
+        // calibrated by eye.
+        gloss: 0.0,
+    ),
+    // No rooting data found [absence_root_depth]: root system proxy A. platanoides; suckers from the
+    // roots [tso_suckers, ncsu_suckers]. Needs a well-drained soil [larousse_soleil, rhs_soil].
+    roots: (
+        // proxy A. platanoides.
+        taproot_dominance: 0.35,
+        // estimated.
+        taproot_decline_years: 10.0,
+        // estimated: no depth published; shallower than the A. platanoides 5 m.
+        max_depth_m: 3.0,
+        // estimated.
+        lateral_spread: 1.3,
+        lateral_count: 8,
+        lateral_depth_m: 0.5,
+        // proxy A. platanoides.
+        sinker_tendency: 0.45,
+        branching_probability: 0.3,
+        max_order: 3,
+        // proxy A. platanoides.
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // estimated: well-drained soil asked by every source [larousse_soleil, rhs_soil];
+        // no waterlogging data. < 0.3 triggers the bench rule "growth on gley clay".
+        waterlogging_tolerance: 0.25,
+        // estimated.
+        hypoxia_sensitivity: 1.0,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention); the species is not in their
+    // table: every value below is estimated from qualitative statements.
+    tolerances: (
+        // estimated: no late-frost threshold found [absence_late_frost] (the -15 to -23 degC of the
+        // sources are winter hardiness of the wood).
+        frost_c: -2.5,
+        // estimated: established trees drought-tolerant [ufu_drought]; no rating.
+        drought: 0.6,
+        // estimated: full sun or part shade [rhs_light]; no rating.
+        shade: 0.55,
+        // estimated (as A. platanoides, seedlings more tolerant than adults).
+        shade_juvenile: Some(0.75),
+        // proxy A. platanoides.
+        shade_juvenile_years: 7.0,
+        // estimated.
+        shade_mature_years: 35.0,
+    ),
+    reproduction: (
+        // proxy A. platanoides (25-30 years in forest); not found for this species.
+        first_flowering_age_years: 25.0,
+        // yellowish flowers opening with the leaves, not showy [tso_flowers].
+        flower_display: 0.35,
+        // paired samaras are conspicuous.
+        fruit_display: 0.9,
+        // calibrated: flowers in May with the opening leaves [tso_flowering, ebben_flowering].
+        bloom_gdd: 360.0,
+        // estimated.
+        bloom_duration_gdd: 110.0,
+        // estimated.
+        min_wood_age_years: 1,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured: corymbs of about 6-7 cm [vdberk_flowers], up to 5 cm [ncsu_flowers].
+        flower_cluster_cm: 6.0,
+        // rendering: double samara 3-6 (7) cm long, wings spread almost horizontally [tso_fruit].
+        fruit_cluster_cm: 8.0,
+        // rendering: yellowish [tso_flowers].
+        flower_color: (0.86, 0.85, 0.42),
+        fruit_set: 0.3,
+        // estimated.
+        flower_frost_c: -2.5,
+        // calibrated: samaras ripe in September-October [tso_fruit].
+        fruit_ripening_days: 150.0,
+        // estimated: no persistence published; the annual cycle clears the fruits on 31 December.
+        fruit_persistence_days: 60.0,
+        // rendering.
+        fruit_color_unripe: (0.62, 0.72, 0.30),
+        // rendering: pale green [ebben_fruit], then brown when dry (estimated).
+        fruit_color_ripe: (0.62, 0.48, 0.30),
+        // double samara.
+        fruit_kind: Samara,
+        // proxy A. platanoides (mass per seed); not found for this species.
+        fruit_mass_g: 0.115,
+        // proxy A. platanoides.
+        crop_interval_years: 1.0,
+        // estimated.
+        off_year_crop: 0.5,
+    ),
+    // No longevity published for this species [absence_longevity]: target proxy A. platanoides
+    // (120-200 years, data/validation/acer_platanoides.ron).
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
+        // value exists; tuned (seeds 1-5: deaths at 165, 168, 179, 188, 195 years, median 179) so that the trunk dies, emergently, within
+        // the longevity of A. platanoides (120-200 years, proxy). This calibration validates nothing.
+        // While > 0 the decline_* values are ignored.
+        maintenance_per_m: 0.0023,
+    ),
+    // Arbuscular mycorrhizal for the genus Acer (Wang & Qiu 2006, as cited in ADDING_A_SPECIES.md,
+    // not read; not checked for the species). Calibrations are estimates (flux view only).
+    symbiosis: (
+        // estimated: Wang & Qiu 2006 (as cited in ADDING_A_SPECIES.md, not read).
+        mycorrhiza: Arbuscular,
+        // estimated.
+        carbon_cost: 0.08,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.1,
+    ),
+    // Many cultivated trees throw up numerous root suckers, rare among maples (Mitchell cited by
+    // [wp_suckers]); thickets in part of the range [tso_suckers]; suckers round the base, forming
+    // groves with time [ncsu_suckers]; lobelii regenerates by suckers [unimol_suckers].
+    pruning: (
+        // proxy A. platanoides.
+        epicormic_potential: 0.5,
+        // proxy A. platanoides.
+        sprout_vigour: 1.8,
+        // proxy A. platanoides.
+        stump_sprouting: 0.8,
+        // measured, in sense: numerous root suckers [tso_suckers, ncsu_suckers, wp_suckers].
+        root_suckering: 0.7,
+        compensatory_growth: 0.35,
+        // estimated.
+        woundwood_ratio: 2.4,
+        // estimated.
+        compartmentalization: 0.6,
+        decay_infection_rate: 0.04,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        // estimated: maples bleed sap in late winter; not quantified.
+        sap_bleeding: 0.2,
+        // proxy A. platanoides (no longevity published for this species [absence_longevity]).
+        typical_lifespan_years: 150.0,
+    ),
+    // No wood mechanics found: the whole block is proxy A. platanoides.
+    mechanics: (
+        // proxy A. platanoides.
+        green_density_kg_m3: 802.0,
+        // proxy A. platanoides.
+        green_mor_mpa: 64.2,
+        // proxy A. platanoides.
+        green_moe_gpa: 8.9,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES (as the Q. robur pilot).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

@@ -105,5 +105,6 @@
         (espece: "Populus × canadensis", rang: Cultivar, nom: "Robusta", note: "vigoureux, port étalé, chatons rouge grisâtre", source: "Larousse des plantes & fleurs de jardin, p. 60-61"),
         (espece: "Populus × canadensis", rang: Cultivar, nom: "Serotina de Selys", note: "port érigé, croissance rapide, chatons rouges", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
         (espece: "Populus nigra", rang: Cultivar, nom: "Italica", fr: "peuplier d'Italie", note: "colonne étroite aux branches dressées, clone mâle", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
+        (espece: "Acer cappadocicum", rang: SousEspece, nom: "lobelii", fr: "érable de Lobel", note: "silhouette étroite, dressée ; arbres cultivés en général fastigiés", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
     ],
 )

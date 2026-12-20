@@ -111,4 +111,7 @@ Ce qui manque : longévité ; âge des premières fleurs ; dates chiffrées (dé
 
 ## Implémentation
 
-À faire : `data/species/acer_cappadocicum.ron` et `data/validation/acer_cappadocicum.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : `data/species/acer_cappadocicum.ron` (Feuillus, parti de `acer_platanoides.ron`, type au houppier large), `data/validation/acer_cappadocicum.ron` (85 entrées, dont les faits du Larousse et la légende p. 8, et 7 entrées d'absence), fiche `docs/species/acer_cappadocicum.md`, valeurs calibrées, mesurées, proxy et estimées dans `docs/sources.md`. La sous-espèce *lobelii* du Larousse est notée comme variété réelle dans `docs/species/candidats.md` (trait « port colonnaire »).
+
+- Banc (5 graines) : 17 ✅, 4 ⚠️, 5 ❌, conformité pondérée 74 %. Simulé : 16,6 m à 31 ans ; 22,6 m, 49 cm de DBH et 12,4 m de houppier à 90 ans ; 24,6 m et 76 cm au plus ; mort médiane à 179 ans (proxy de l'érable plane, aucune longévité publiée) ; floraison et débourrement au jour 125, samares mûres au jour 280.
+- Écarts : hauteurs et largeurs de jardin plus petites (Van den Berk, NC State) ; houppier étroit de *lobelii* non représenté ; longévité, débourrement, chute des feuilles, gel printanier, enracinement et bois non publiés (estimés ou proxy) ; drageons seulement après la mort du tronc, latex du pétiole non simulé.
