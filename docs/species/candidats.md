@@ -23,7 +23,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Aesculus chinensis* | marronnier de Chine | croissance lente, fleurs à mi-été ; **dans le jeu** (`aesculus_chinensis`, 2026-12-20) |
 | *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées ; **dans le jeu** (`acer_macrophyllum`, 2026-12-20) |
 | *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ ; **dans le jeu** (`acer_platanoides`, 2026-12-20) |
-| *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide |
+| *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide ; **dans le jeu** (`populus_maximowiczii`, 2026-12-20) |
 | *Populus alba* | peuplier blanc | feuilles blanches dessous |
 | *Populus* × *canescens* | peuplier grisard | hybride, port subconique |
 | *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ |
