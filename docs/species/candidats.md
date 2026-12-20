@@ -19,7 +19,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | Plante | Nom français | Ce qui la distingue |
 |---|---|---|
 | *Aesculus hippocastanum* | marronnier d'Inde | panicules blanches au printemps, fruits épineux ; **dans le jeu** (`aesculus_hippocastanum`, 2026-12-20) |
-| *Aesculus* × *carnea* | marronnier à fleurs rouges | hybride ; cultivar ‘Briotii’ |
+| *Aesculus* × *carnea* | marronnier à fleurs rouges | hybride ; cultivar ‘Briotii’ ; **dans le jeu** (`aesculus_carnea`, 2026-12-20) |
 | *Aesculus chinensis* | marronnier de Chine | croissance lente, fleurs à mi-été |
 | *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées |
 | *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ |

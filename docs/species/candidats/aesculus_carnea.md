@@ -139,4 +139,4 @@ Manque : densité du bois (pas de valeur pour l'hybride ; prendre *A. hippocasta
 
 ## Implémentation
 
-À faire : `data/species/aesculus_carnea.ron` et `data/validation/aesculus_carnea.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : `data/species/aesculus_carnea.ron` (parti de `aesculus_hippocastanum.ron`), `data/validation/aesculus_carnea.ron` (54 entrées), fiche `docs/species/aesculus_carnea.md`, valeurs calibrées et estimées dans `docs/sources.md`. Banc (5 graines) : 16 ✅, 3 ⚠️, 3 ❌ ; 15,8 m et 34 cm de DBH à 60 ans, houppier de 11,5 m, pleine floraison jour 143, mort médiane à 100 ans (estimée, aucune longévité publiée). Les ❌ et ⚠️ viennent des sources qui divergent sur la taille (arbres de rue américains contre arbres européens) ; voir « Écarts connus » dans `docs/sources.md`.
