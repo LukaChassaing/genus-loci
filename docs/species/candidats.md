@@ -25,7 +25,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ ; **dans le jeu** (`acer_platanoides`, 2026-12-20) |
 | *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide ; **dans le jeu** (`populus_maximowiczii`, 2026-12-20) |
 | *Populus alba* | peuplier blanc | feuilles blanches dessous |
-| *Populus* × *canescens* | peuplier grisard | hybride, port subconique |
+| *Populus* × *canescens* | peuplier grisard | hybride, port subconique ; **dans le jeu** (`populus_canescens`, 2026-12-20) |
 | *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ |
 | *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs |
 | *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été |
