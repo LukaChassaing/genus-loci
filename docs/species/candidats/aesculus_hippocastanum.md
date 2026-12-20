@@ -4,7 +4,7 @@ id: aesculus_hippocastanum
 nom_fr: marronnier d'Inde
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 7 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (2026-12-20)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Marronnier d'Inde (*Aesculus hippocastanum*)
@@ -129,4 +129,7 @@ Ce qui manque : profondeur d'enracinement chiffrée ; seuil de gel des jeunes fe
 
 ## Implémentation
 
-À faire : `data/species/aesculus_hippocastanum.ron` et `data/validation/aesculus_hippocastanum.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : génome `data/species/aesculus_hippocastanum.ron` (catégorie Feuillus, parti de l'érable sycomore), références `data/validation/aesculus_hippocastanum.ron` (46 entrées, dont celles du Larousse), fiche `docs/species/aesculus_hippocastanum.md`. Valeurs calibrées et écarts : `docs/sources.md`, « Marronnier d'Inde » et « Écarts connus ».
+
+- Banc (5 graines) : 23 conformes, 1 limite, 1 hors plage ; hauteur 23,3 m à 120 ans (26,3 m au plus), DBH 82 cm à 120 ans, mort médiane à 174 ans (150-200 publiés), débourrement jour 106, floraison jour 132, début de chute jour 278.
+- Restent : houppier de 25 m à 120 ans (« jusqu'à 20 m » BFBI, largeur ≈ hauteur chez Bean), floraison de fin mai de Bean, feuille composée dessinée comme une feuille lobée, capsule épineuse dessinée comme un fruit rond, rafale critique en feuilles basse.

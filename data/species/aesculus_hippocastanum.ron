@@ -1,0 +1,378 @@
+// Horse chestnut, Aesculus hippocastanum L.
+// Starting point: acer_pseudoplatanus.ron (large spreading diffuse-porous broadleaf with opposite
+// leaves and arbuscular mycorrhiza). References: data/validation/aesculus_hippocastanum.ron,
+// trait sheet docs/species/aesculus_hippocastanum.md, information file
+// docs/species/candidats/aesculus_hippocastanum.md (Larousse p. 60 and advanced research).
+// Fields written without a comment keep the acer_pseudoplatanus.ron value (status: proxy /
+// stylised, not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
+// source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
+// (bark, leaf shape, colours) are calibrated by eye.
+// Known gaps of the engine: palmate compound leaf of 5-7 leaflets drawn as one 7-lobed leaf;
+// opposite decussate branching approximated by a 90 degree divergence; terminal panicles that
+// make the growth sympodial after maturity (approximated by the loss of apical dominance); spiny
+// capsule drawn as a round fruit (fruit_kind Nut); defoliation by the leaf miner Cameraria
+// ohridella is not simulated; winter hardiness (-15 C Larousse, H7 RHS) is not modelled.
+(
+    species: "Aesculus hippocastanum",
+    common_name: "Horse chestnut",
+    common_name_fr: "Marronnier d'Inde",
+    category: Broadleaf,
+    // Large tree with a spreading crown flattened at the top, up to 20 m wide [bfbi_crown]; usually
+    // up to 25 m, exceptionally 39 m [bfbi_height, atlas_height_max]; 20-30 m [euforgen_height];
+    // British records 35-37 m [tso_record_height]. Monopodial when young, sympodial after the
+    // first terminal panicles; limbs first ascending, then plunging with up-turned tips (BFBI, facts 12-13 of the information file).
+    // 60-90 cm/yr when young, 30 cm/yr for at least 60 years [bfbi_shoot_young].
+    architecture: (
+        // estimated: monopodial juvenile phase (BFBI, facts 12-13 of the information file, qualitative).
+        apical_dominance_young: 0.76,
+        // calibrated by eye and on the crown width: broad decurrent crown once flowering makes growth
+        // sympodial (BFBI, facts 12-13 of the information file, qualitative).
+        apical_dominance_mature: 0.40,
+        // calibrated: broad crown soon after the first flowering at 10-15 years [bfbi_first_flowering].
+        maturity_age_years: 30.0,
+        apical_dominance_branches: 0.52,
+        // estimated: first flowering at 10-15 years [bfbi_first_flowering].
+        juvenile_phase_years: 12.0,
+        // estimated.
+        lateral_competition: 2.2,
+        // calibrated: height, acer_pseudoplatanus value checked against [bfbi_height, euforgen_height]
+        // (docs/sources.md, horse chestnut).
+        vigour_per_light: 5.8,
+        bud_break_threshold: 1.0,
+        // estimated: thick shoots with large buds.
+        internode_length_m: 0.05,
+        // calibrated: 60-90 cm/yr when young [bfbi_shoot_young].
+        max_shoot_length_m: 0.9,
+        // estimated: opposite buds.
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // estimated.
+        branching_angle_deg: 50.0,
+        // approximation of the opposite decussate arrangement (one bud per metamer in the engine).
+        phyllotaxis_deg: 90.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: low limbs plunge then turn up at the tip (BFBI, facts 12-13 of the information file, qualitative).
+        limb_setpoint_low_deg: 75.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 35.0,
+        twig_setpoint_deg: 60.0,
+        // calibrated: crown about as wide as high (Bean, in the note of [bfbi_crown]); up to 20 m wide for
+        // trees up to 25 m [bfbi_crown]: divergent, 25 m wide at 120 years (docs/sources.md).
+        crown_spread_ratio: 0.9,
+        phototropism: 0.12,
+        sinuosity_deg: 6.0,
+        // estimated: terminal panicles end the shoot, relay by the laterals (BFBI, facts 12-13 of the information file, qualitative).
+        leader_loss_probability: 0.12,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: dense crown, half-tolerant (Ellenberg L 5 [bfbi_ellenberg_l]).
+        shedding_threshold: 0.08,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated: low limbs kept on open-grown trees.
+        clear_bole_fraction: 0.12,
+        clear_bole_max_m: 3.5,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // estimated.
+        epicormic_rate: 0.02,
+        // calibrated: 25 m usual, 39 m maximum [bfbi_height, atlas_height_max].
+        hydraulic_path_max_m: 30.0,
+        // calibrated: fast juvenile growth then about 30 cm/yr for 60 years [bfbi_shoot_young].
+        hydraulic_exponent: 1.5,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Palmate compound leaf of 5-7 sessile obovate leaflets, the terminal one largest, (8)10-20(25) cm
+    // long, irregularly crenate-toothed; whole leaf up to 60 cm wide, petiole 7-20 cm
+    // [bfbi_leaflet_length]. Drawn as one 7-lobed palmate leaf (engine gap).
+    leaf: (
+        // measured [bfbi_leaflet_length] (terminal leaflet; the drawn leaf stands for the whole).
+        length_cm: 20.0,
+        // estimated: the drawn leaf is narrower than the real compound leaf (up to 60 cm).
+        width_cm: 24.0,
+        // 5-7 leaflets [larousse_feuilles, bfbi_leaflet_length]; drawn as lobes.
+        lobes: 7,
+        // crenate-toothed leaflets [bfbi_leaflet_length].
+        serration: 0.4,
+        deciduous: true,
+        // measured: SLA 389-250 cm2/g, i.e. LMA about 26-40 g/m2 [ianovici_lma].
+        lma_g_m2: 33.0,
+        // estimated: dense crown (7 % of full light under street trees, BFBI fact 14 of the information file), no LAI read.
+        crown_lai: 4.0,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // rendering.
+        leaves_per_shoot: 5.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering: dense crown.
+        foliage_density: 4.0,
+        // rendering: leaves crowded at the shoot tips.
+        tip_bunching: 0.35,
+        // rendering: long petiole (7-20 cm [bfbi_leaflet_length]).
+        petiole_ratio: 0.8,
+        // rendering: large drooping leaves.
+        leaf_droop: 0.55,
+        // rendering.
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Calibrated by eye: yellow then rusty brown autumn colour.
+    pigments: (
+        chlorophyll: 1.0,
+        // calibrated by eye.
+        carotenoids: 0.75,
+        // calibrated by eye.
+        anthocyanins: 0.1,
+        // calibrated by eye.
+        tannins: 0.55,
+    ),
+    // Leafing mid-April in Britain [bfbi_budburst]; flowering 8-9 May [bfbi_flowering_jeffree,
+    // bfbi_flowering_sparks], late May for Bean [tso_flowering]; leaf fall from the first half of
+    // October over about 28 days, bare early November [bfbi_leaf_fall].
+    phenology: (
+        // estimated.
+        chilling_requirement_days: 50.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: budburst mid-April [bfbi_budburst] (British dates, Rennes is milder).
+        gdd_budburst: 265.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // calibrated: leaf fall from early October, bare early November [bfbi_leaf_fall].
+        senescence_photoperiod_h: 13.0,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 50.0,
+        // measured: leaf fall lasts about 28 days [bfbi_leaf_fall].
+        leaf_fall_days: 28.0,
+    ),
+    // Diffuse-porous, light wood: basic density 390 kg/m3 (500 at 12 %) [wdb_density_basic].
+    wood: (
+        // measured [wdb_density_basic] (basic density).
+        density_kg_m3: 390.0,
+        // proxy: dry-wood MOE 7.15 GPa (12 %) [wdb_moe]; no green value.
+        elasticity_gpa: 7.2,
+        // diffuse-porous wood [bfbi_wood].
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering: faint rings.
+        ring_contrast: 0.15,
+        // estimated: perishable wood.
+        snag_years_per_m: 80.0,
+        // calibrated: DBH (see docs/sources.md, horse chestnut).
+        growth_coefficient: 0.00031,
+        twig_radius_mm: 3.0,
+        max_ring_width_mm: 8.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.06,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering.
+        root_flare: 0.55,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 4,
+    ),
+    // Rendering: dark grey-brown, smooth when young, then in long thin scales lifting at both ends;
+    // stout pale grey-brown twigs with pale lenticels (BFBI, fact 40 of the information file).
+    bark: (
+        // calibrated by eye.
+        color: (0.42, 0.37, 0.33),
+        // calibrated by eye.
+        young_color: (0.50, 0.45, 0.39),
+        // calibrated by eye.
+        old_darkening: (0.06, 0.05, 0.04),
+        // calibrated by eye.
+        lenticels: 0.2,
+        // calibrated by eye: scaly bark.
+        fissures: 0.4,
+        // calibrated by eye.
+        gloss: 0.0,
+    ),
+    // Strong flat root system on fresh fertile soil, shallow but wider on poor soil, spreading far
+    // beyond the crown (building damage up to 23 m away on clay) [bfbi_roots]. No depth published:
+    // depth estimated.
+    roots: (
+        // estimated: flat root system [bfbi_roots].
+        taproot_dominance: 0.3,
+        // estimated.
+        taproot_decline_years: 10.0,
+        // estimated: no depth found.
+        max_depth_m: 2.2,
+        // estimated: roots spread far beyond the crown [bfbi_roots].
+        lateral_spread: 1.8,
+        lateral_count: 9,
+        lateral_depth_m: 0.4,
+        sinker_tendency: 0.2,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.0,
+        // estimated: tolerates brief flooding or anoxic soil fairly well [bfbi_waterlogging].
+        waterlogging_tolerance: 0.45,
+        // estimated.
+        hypoxia_sensitivity: 0.9,
+        drought_deepening: 0.5,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    tolerances: (
+        // estimated: no frost threshold of young leaves found.
+        frost_c: -2.5,
+        // estimated: moderately drought sensitive, unfit for dry cities [bfbi_drought].
+        drought: 0.4,
+        // estimated: half-tolerant (Ellenberg L 5 [bfbi_ellenberg_l]); sun [larousse_soleil].
+        shade: 0.45,
+        // estimated: young plants half shade tolerant [bfbi_ellenberg_l].
+        shade_juvenile: Some(0.6),
+        // estimated.
+        shade_juvenile_years: 10.0,
+        // estimated.
+        shade_mature_years: 40.0,
+    ),
+    // First flowering at 10-15 years [bfbi_first_flowering]. Erect terminal panicles 15-30 x 10 cm
+    // of white flowers with a yellow then pink blotch (BFBI, fact 24 of the information file; [larousse_fleurs]); only 2-5(8)
+    // basal flowers per panicle set fruit (Atlas and BFBI, fact 25 of the information file). Spiny capsule 5-8 cm with one seed of
+    // 13-20 g [bfbi_capsule, bfbi_seed_mass]; seeds fall from mid-September [bfbi_seed_maturity].
+    reproduction: (
+        // measured [bfbi_first_flowering 10-15].
+        first_flowering_age_years: 12.0,
+        // conspicuous white candles.
+        flower_display: 0.95,
+        // spiny capsules, conspicuous.
+        fruit_display: 0.8,
+        // calibrated: full flowering 8-9 May [bfbi_flowering_jeffree, bfbi_flowering_sparks].
+        bloom_gdd: 420.0,
+        // estimated.
+        bloom_duration_gdd: 130.0,
+        // estimated: panicles at the tips of the year's shoots.
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured: panicle 15-30 cm long (BFBI, fact 24 of the information file).
+        flower_cluster_cm: 22.0,
+        // measured: capsule 5-8 cm [bfbi_capsule].
+        fruit_cluster_cm: 6.5,
+        // white with a yellow-pink blotch (BFBI, fact 24 of the information file).
+        flower_color: (0.96, 0.94, 0.88),
+        // estimated: few fruits per panicle (Atlas and BFBI, fact 25 of the information file).
+        fruit_set: 0.35,
+        // estimated: no flower frost threshold found.
+        flower_frost_c: -2.0,
+        // measured: seeds mature in August-September, 13-16 weeks after the start of flowering
+        // [bfbi_seed_maturity].
+        fruit_ripening_days: 100.0,
+        // estimated: capsules fall with the autumn gales [bfbi_seed_maturity].
+        fruit_persistence_days: 30.0,
+        // rendering: green spiny capsule.
+        fruit_color_unripe: (0.45, 0.58, 0.25),
+        // rendering: brown split capsule.
+        fruit_color_ripe: (0.52, 0.40, 0.22),
+        // spiny capsule with a nut-like seed (drawn as a round fruit).
+        fruit_kind: Nut,
+        // measured: fresh seed 13-20 g [bfbi_seed_mass].
+        fruit_mass_g: 16.0,
+        // estimated: no mast interval found.
+        crop_interval_years: 1.0,
+        // estimated.
+        off_year_crop: 0.5,
+    ),
+    // Usually 150-200 years at most, up to 300, exceptionally 500 [bfbi_longevity_usual,
+    // bfbi_longevity_max, fe_longevity]: divergent. No programmed decline.
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs). Calibrated: no measured
+        // value exists; tuned (seeds 1-5: deaths at 131-199 years, median 174) so that the trunk
+        // dies, emergently, within 150-200 years [bfbi_longevity_usual]. While > 0 the decline_* values above
+        // are ignored.
+        maintenance_per_m: 0.0026,
+    ),
+    // Arbuscular mycorrhizal, no ectomycorrhiza known [bfbi_mycorrhiza].
+    symbiosis: (
+        // measured [bfbi_mycorrhiza].
+        mycorrhiza: Arbuscular,
+        // estimated.
+        carbon_cost: 0.08,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.1,
+    ),
+    // Sprouts readily from the stump and tolerates coppicing; suckers described [bfbi_sprouting].
+    pruning: (
+        // estimated.
+        epicormic_potential: 0.45,
+        // estimated.
+        sprout_vigour: 1.6,
+        // estimated from [bfbi_sprouting] (qualitative).
+        stump_sprouting: 0.75,
+        // estimated from [bfbi_sprouting] (suckers described, frequency unknown).
+        root_suckering: 0.1,
+        compensatory_growth: 0.35,
+        // estimated.
+        woundwood_ratio: 2.2,
+        // estimated.
+        compartmentalization: 0.55,
+        decay_infection_rate: 0.05,
+        decay_axial_m_per_year: 0.08,
+        decay_radial_mm_per_year: 6.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.03,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // measured [bfbi_longevity_usual 150-200]; up to 300-500 elsewhere (divergent).
+        typical_lifespan_years: 200.0,
+    ),
+    mechanics: (
+        // estimated: the Q. robur proxy (USDA Wood Handbook white oak, green) scaled by the ratio
+        // of basal densities (390/640); no green-wood table for this species was read.
+        green_density_kg_m3: 625.0,
+        // estimated, same scaling (the 67.5 MPa of [wdb_mor] is a 12 % value, not a green one).
+        green_mor_mpa: 34.7,
+        // estimated, same scaling (the 7.15 GPa of [wdb_moe] is a 12 % value).
+        green_moe_gpa: 5.3,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES used as in the Q. robur pilot; no broadleaf
+        // tree-pulling coefficient found (docs/sources.md, Ecarts connus).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

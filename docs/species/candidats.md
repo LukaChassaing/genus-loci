@@ -1,6 +1,6 @@
 # Plantes candidates
 
-Plantes relevées dans les livres du propriétaire, qui n'ont pas encore de génome dans `data/species`. Chacune a son fichier d'informations dans `docs/species/candidats/<id>.md`, avec deux états en tête : `recherche_avancee` et `implementation`. Elle devient une espèce du jeu en trois temps :
+Plantes relevées dans les livres du propriétaire, qui n'ont pas encore de génome dans `data/species` (celles qui en ont reçu un depuis sont marquées « dans le jeu »). Chacune a son fichier d'informations dans `docs/species/candidats/<id>.md`, avec deux états en tête : `recherche_avancee` et `implementation`. Elle devient une espèce du jeu en trois temps :
 1. Les faits du livre, transposés des photos.
 2. La recherche avancée : faits chiffrés sourcés et photos libres trouvés sur le web, puis l'état passe à « faite ».
 3. L'implémentation selon `ADDING_A_SPECIES.md` : un fichier de génome et un fichier de références, puis l'état passe à « faite » avec le commit.
@@ -18,7 +18,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 | Plante | Nom français | Ce qui la distingue |
 |---|---|---|
-| *Aesculus hippocastanum* | marronnier d'Inde | panicules blanches au printemps, fruits épineux |
+| *Aesculus hippocastanum* | marronnier d'Inde | panicules blanches au printemps, fruits épineux ; **dans le jeu** (`aesculus_hippocastanum`, 2026-12-20) |
 | *Aesculus* × *carnea* | marronnier à fleurs rouges | hybride ; cultivar ‘Briotii’ |
 | *Aesculus chinensis* | marronnier de Chine | croissance lente, fleurs à mi-été |
 | *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées |
