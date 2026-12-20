@@ -21,7 +21,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Aesculus hippocastanum* | marronnier d'Inde | panicules blanches au printemps, fruits épineux ; **dans le jeu** (`aesculus_hippocastanum`, 2026-12-20) |
 | *Aesculus* × *carnea* | marronnier à fleurs rouges | hybride ; cultivar ‘Briotii’ ; **dans le jeu** (`aesculus_carnea`, 2026-12-20) |
 | *Aesculus chinensis* | marronnier de Chine | croissance lente, fleurs à mi-été |
-| *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées |
+| *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées ; **dans le jeu** (`acer_macrophyllum`, 2026-12-20) |
 | *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ |
 | *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide |
 | *Populus alba* | peuplier blanc | feuilles blanches dessous |

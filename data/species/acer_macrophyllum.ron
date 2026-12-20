@@ -1,0 +1,365 @@
+// Bigleaf maple, Acer macrophyllum Pursh.
+// Starting point: acer_pseudoplatanus.ron (same genus, diffuse-porous, arbuscular). References:
+// data/validation/acer_macrophyllum.ron, trait sheet docs/species/acer_macrophyllum.md, facts and
+// sources in docs/species/candidats/acer_macrophyllum.md.
+// Fields written without a comment keep the acer_pseudoplatanus.ron value (status: proxy /
+// stylised, not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
+// source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
+// (bark, leaf shape, colours) are calibrated by eye.
+// Known gaps of the engine: opposite branching (90 degree divergence); multi-stemmed clumps of 3-5
+// stems on one stump [bc_form] (one trunk is simulated); heavy epiphyte load (mosses, ferns) on the
+// limbs [silvics_epiphytes] not simulated; no budburst or leaf fall date in day of year in the
+// references (estimated); winged double samara drawn with the generic Samara texture.
+(
+    species: "Acer macrophyllum",
+    common_name: "Bigleaf maple",
+    common_name_fr: "Érable macrophylle",
+    category: Broadleaf,
+    // Open-grown: rounded crown on a short, forked trunk; in dense stands a straight bole clear
+    // for half to two thirds of the height [silvics_form]. Height 15-30 m [owic_height], 22-30 m
+    // [kpu_height], record 48-49 m [tso_height_record, owic_height_max]; spread 15-25 m
+    // [kpu_spread]; 7 m at 13 years in an arboretum [tso_westonbirt].
+    architecture: (
+        // estimated: excurrent youth (keeps a readable DBH, ADDING_A_SPECIES.md § 5).
+        apical_dominance_young: 0.75,
+        // calibrated: rounded decurrent crown of the open-grown tree [silvics_form].
+        apical_dominance_mature: 0.45,
+        // estimated.
+        maturity_age_years: 40.0,
+        apical_dominance_branches: 0.52,
+        // estimated.
+        juvenile_phase_years: 10.0,
+        // estimated.
+        lateral_competition: 2.2,
+        // calibrated: 7 m at 13 years [tso_westonbirt]; 22-30 m adult [kpu_height].
+        vigour_per_light: 5.8,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.05,
+        // measured [owic_growth_young]: more than 0.9 m/yr when young.
+        max_shoot_length_m: 1.0,
+        // estimated: opposite buds.
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // estimated.
+        branching_angle_deg: 50.0,
+        // approximation of the opposite decussate arrangement (one bud per metamer in the engine).
+        phyllotaxis_deg: 90.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye.
+        limb_setpoint_low_deg: 60.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 32.0,
+        twig_setpoint_deg: 65.0,
+        // calibrated: spread 15-25 m for 22-30 m [kpu_spread]; 27.4 m for 30.8 m on the largest
+        // tree of 1977 [silvics_pardo].
+        crown_spread_ratio: 0.85,
+        phototropism: 0.12,
+        sinuosity_deg: 8.0,
+        // estimated: short, forked trunk of the open-grown tree [silvics_form].
+        leader_loss_probability: 0.10,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated.
+        shedding_threshold: 0.08,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated: open-grown tree keeps a short trunk [silvics_form].
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // estimated.
+        epicormic_rate: 0.02,
+        // calibrated: 15-30 m [owic_height], 22-30 m [kpu_height]; height growth negligible after
+        // 50-70 years [owic_height_growth_end].
+        hydraulic_path_max_m: 30.0,
+        // calibrated: fast juvenile growth, then a plateau [owic_height_growth_end].
+        hydraulic_exponent: 1.5,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Largest leaves of all maples: blade 14-30 cm long and wide, 5 deep lobes, petiole 20-30 cm
+    // [tso_leaf]; 12-25 x 15-30 cm, petiole 15-25 cm [kpu_leaf].
+    leaf: (
+        // measured [tso_leaf, kpu_leaf] (middle of the ranges).
+        length_cm: 22.0,
+        // measured [tso_leaf, kpu_leaf] (middle of the ranges).
+        width_cm: 25.0,
+        // five deep lobes [tso_leaf, larousse_feuilles].
+        lobes: 5,
+        // calibrated by eye: lobes with few blunt teeth.
+        serration: 0.3,
+        deciduous: true,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // rendering: fewer, larger leaves.
+        leaves_per_shoot: 5.0,
+        // rendering.
+        cluster_size_leaves: 2.5,
+        // rendering.
+        foliage_density: 3.5,
+        // rendering.
+        tip_bunching: 0.2,
+        // measured, in sense: petiole about as long as the blade [tso_leaf].
+        petiole_ratio: 1.0,
+        // rendering: large horizontal leaves, drooping.
+        leaf_droop: 0.55,
+        // rendering.
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Calibrated by eye: yellow to brown autumn colour, never red [bc_autumn]; the Larousse says
+    // red and orange [larousse_automne] (divergence kept, North American sources followed).
+    pigments: (
+        chlorophyll: 1.0,
+        // calibrated by eye.
+        carotenoids: 0.85,
+        // calibrated by eye.
+        anthocyanins: 0.05,
+        // calibrated by eye.
+        tannins: 0.5,
+    ),
+    // Fragrant flowers before the leaves, March (low, south) to June (high, north) [silvics_flowering];
+    // April-May in Britain [tso_flowering]. No budburst or leaf fall date in day of year: budburst
+    // ESTIMATED just after flowering; leaf fall from late October [gualala_leaf_fall].
+    phenology: (
+        // estimated.
+        chilling_requirement_days: 50.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // estimated: leafing just after flowering, mid-April; no date to calibrate on.
+        gdd_budburst: 270.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // estimated; fall from late October [gualala_leaf_fall].
+        senescence_photoperiod_h: 12.2,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 190.0,
+        leaf_fall_days: 21.0,
+    ),
+    // Basic density 0.44 [owic_density, wooddb_density].
+    wood: (
+        // measured [owic_density] (basic density, oven-dry weight / green volume).
+        density_kg_m3: 440.0,
+        // proxy: green MOE of the mechanics block below (8.4 GPa) [wooddb_moe].
+        elasticity_gpa: 8.4,
+        // diffuse-porous wood (maples).
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering.
+        ring_contrast: 0.2,
+        // estimated: perishable wood, heart rot common in old trees [silvics_damage].
+        snag_years_per_m: 100.0,
+        // calibrated on [owic_dbh 30-91 cm] and [silvics_large 90-120 cm].
+        growth_coefficient: 0.00028,
+        twig_radius_mm: 2.8,
+        max_ring_width_mm: 10.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.06,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering.
+        root_flare: 0.55,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 4,
+    ),
+    // Rendering: grey to reddish brown, darkening and fissured with age [tso_bark], often mossy.
+    bark: (
+        // calibrated by eye.
+        color: (0.42, 0.37, 0.31),
+        // calibrated by eye.
+        young_color: (0.46, 0.46, 0.36),
+        // calibrated by eye.
+        old_darkening: (0.08, 0.07, 0.05),
+        // calibrated by eye.
+        lenticels: 0.1,
+        // calibrated by eye: fissured with age [tso_bark].
+        fissures: 0.6,
+        // calibrated by eye.
+        gloss: 0.0,
+    ),
+    // Shallow, widely spreading root system [silvics_roots, bc_roots]; no depth published.
+    roots: (
+        // estimated: shallow system, no taproot [silvics_roots].
+        taproot_dominance: 0.3,
+        // estimated.
+        taproot_decline_years: 8.0,
+        // estimated: no depth published.
+        max_depth_m: 2.0,
+        // estimated: widely spreading [silvics_roots].
+        lateral_spread: 1.6,
+        lateral_count: 9,
+        lateral_depth_m: 0.4,
+        sinker_tendency: 0.2,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.0,
+        // measured [nv_waterlogging 2/5]; [bc_waterlogging] says high, flooding for 2 months in the
+        // growing season kills [silvics_flooding].
+        waterlogging_tolerance: 0.4,
+        // estimated.
+        hypoxia_sensitivity: 0.9,
+        drought_deepening: 0.5,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention).
+    tolerances: (
+        // estimated: no frost threshold of young leaves found.
+        frost_c: -2.5,
+        // measured [nv_drought 2/5].
+        drought: 0.4,
+        // estimated: [nv_shade 4.14/5] against "low" for adults [bc_shade]; split between a
+        // shade-tolerant seedling and a less tolerant adult, chosen by hand.
+        shade: 0.5,
+        // measured, in sense: tolerance moderate in youth only [bc_shade]; seedlings survive at 20 %
+        // of full light [silvics_seedling_light].
+        shade_juvenile: Some(0.75),
+        // estimated.
+        shade_juvenile_years: 10.0,
+        // estimated.
+        shade_mature_years: 40.0,
+    ),
+    reproduction: (
+        // measured [silvics_first_seed, owic_first_seed, bc_first_seed]: about 10 years.
+        first_flowering_age_years: 10.0,
+        // pendulous yellow-green racemes, fragrant, before the leaves [silvics_flowering].
+        flower_display: 0.55,
+        // paired samaras are conspicuous.
+        fruit_display: 0.9,
+        // calibrated: flowers before the leaves, April-May in Britain [tso_flowering].
+        bloom_gdd: 210.0,
+        // estimated.
+        bloom_duration_gdd: 110.0,
+        // estimated.
+        min_wood_age_years: 1,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured [tso_cluster, kpu_cluster]: racemes of 6-15 cm.
+        flower_cluster_cm: 10.0,
+        // rendering: a pair of 3.5-5 cm wings [silvics_samara].
+        fruit_cluster_cm: 8.0,
+        // rendering: yellow-green [silvics_flowering].
+        flower_color: (0.78, 0.80, 0.35),
+        fruit_set: 0.3,
+        // estimated.
+        flower_frost_c: -2.5,
+        // calibrated: samaras ripe in September-October [silvics_fruit, tso_fruit].
+        fruit_ripening_days: 150.0,
+        // measured, in sense: dispersed October to January [silvics_dispersal]; the annual cycle
+        // clears the fruits on 31 December.
+        fruit_persistence_days: 100.0,
+        // rendering.
+        fruit_color_unripe: (0.60, 0.70, 0.32),
+        // rendering: pubescent brown samaras.
+        fruit_color_ripe: (0.62, 0.50, 0.32),
+        // double samara.
+        fruit_kind: Samara,
+        // measured, as a mass per seed: 5,200-7,900 seeds per kg [silvics_seed_mass] (0.13-0.19 g).
+        fruit_mass_g: 0.16,
+        // measured, in sense: heavy crops almost every year [silvics_crop].
+        crop_interval_years: 1.0,
+        // estimated.
+        off_year_crop: 0.6,
+    ),
+    // 200 years or more [silvics_longevity], up to 300 [owic_longevity, tso_longevity], few beyond
+    // 200 [bc_longevity].
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
+        // value exists; tuned (seeds 1-5: deaths at 180, 207, 210, 341, 396 years) so that the trunk dies,
+        // emergently, within 200-300 years
+        // (data/validation/acer_macrophyllum.ron). While > 0 the decline_* values are ignored.
+        maintenance_per_m: 0.0019,
+    ),
+    symbiosis: (
+        // measured [bc_mycorrhiza].
+        mycorrhiza: Arbuscular,
+        // estimated.
+        carbon_cost: 0.08,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.1,
+    ),
+    // Vigorous stump sprouts: clumps 5 m tall in 3 years, up to 67 sprouts per stump [silvics_sprouts].
+    pruning: (
+        // estimated.
+        epicormic_potential: 0.5,
+        // estimated from [silvics_sprouts].
+        sprout_vigour: 2.2,
+        // estimated from [silvics_sprouts, bc_form].
+        stump_sprouting: 0.9,
+        root_suckering: 0.0,
+        compensatory_growth: 0.35,
+        // estimated.
+        woundwood_ratio: 2.2,
+        // estimated: rots common in old trees [silvics_damage].
+        compartmentalization: 0.55,
+        decay_infection_rate: 0.05,
+        decay_axial_m_per_year: 0.07,
+        decay_radial_mm_per_year: 5.5,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.03,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        // estimated: sweet sap tapped for syrup in winter [silvics_sap].
+        sap_bleeding: 0.3,
+        // measured [silvics_longevity 200+, bc_longevity].
+        typical_lifespan_years: 200.0,
+    ),
+    mechanics: (
+        // measured [owic_green_density] (47 lb/ft3).
+        green_density_kg_m3: 750.0,
+        // proxy: dry-wood MOR 73.8 MPa [wooddb_mor] times the green/dry ratio of the
+        // A. pseudoplatanus genome (54.8 / 98.1); no green-wood table read. OWIC calls the strength
+        // "exceptionally good" for the specific gravity (qualitative).
+        green_mor_mpa: 41.2,
+        // proxy: dry-wood MOE 10.0 GPa [wooddb_moe] times the A. pseudoplatanus ratio (8.3 / 9.92).
+        green_moe_gpa: 8.4,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES (as the Q. robur pilot); not valid for a
+        // shallow root plate.
+        anchorage_nm_per_kg: 178.1,
+    ),
+)
