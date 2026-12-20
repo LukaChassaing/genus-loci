@@ -4,7 +4,7 @@ id: aesculus_carnea
 nom_fr: marronnier à fleurs rouges
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 10 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (bae3edd)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Marronnier à fleurs rouges (*Aesculus × carnea*)
