@@ -4,7 +4,7 @@ id: populus_nigra
 nom_fr: peuplier noir
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 16 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (91f48c4)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Peuplier noir (*Populus nigra*)
