@@ -14,7 +14,7 @@ signal thumb_ready(id: String, tex: Texture2D)
 const SEED: int = 7
 const YEARS: int = 20
 const DOY: int = 200
-const THUMB_PX: Vector2i = Vector2i(836, 470)   # moitié de la planche (1672 x 941)
+const THUMB_PX: Vector2i = Vector2i(528, 297)   # miniature dédiée (PlantPlate.thumb), 3 fois la case de la clé
 const KEEP_SAMPLES: int = 24                    # exemplaires gardés en mémoire (les plus récents)
 
 var sim: TreeSim                    # celui du jardin : registre des espèces
@@ -25,6 +25,7 @@ var _thumbs: Dictionary = {}        # id -> Texture2D
 var _queue: Array = []              # ids à faire, dans l'ordre
 var _job: Dictionary = {}           # {id, sim, days, target}
 var _rendering: bool = false
+var _dates: Dictionary = {}         # id -> {bloom_doy, ripe_doy} relevés pendant la dernière année de croissance
 
 
 func _init(s: TreeSim) -> void:
@@ -79,10 +80,26 @@ func _process(_dt: float) -> void:
 	var todo: int = int(_job["target"]) - int(_job["days"])
 	if todo > 0:
 		var n: int = mini(todo, 365)
-		t.advance_days(float(n))
+		if todo > 365:
+			t.advance_days(float(n))
+		else:
+			# Dernière année : par pas de 3 jours, on relève le jour de pleine floraison et le premier jour de fruits mûrs.
+			var best: float = 0.0
+			var k: int = 0
+			while k < n:
+				var step: int = mini(3, n - k)
+				t.advance_days(float(step))
+				k += step
+				var fd: float = t.get_flower_density()
+				if fd > best + 0.001:
+					best = fd
+					_job["bloom_doy"] = t.get_day_of_year()
+				if int(_job.get("ripe_doy", 0)) == 0 and t.get_fruit_ripeness() >= 0.98 and t.get_fruit_density() > 0.0:
+					_job["ripe_doy"] = t.get_day_of_year()
 		_job["days"] = int(_job["days"]) + n
 		return
 	var id: String = String(_job["id"])
+	_dates[id] = {"bloom_doy": int(_job.get("bloom_doy", 0)), "ripe_doy": int(_job.get("ripe_doy", 0))}
 	_keep_sample(id, t)
 	_job = {}
 	sample_ready.emit(id)
@@ -128,7 +145,9 @@ func _render_thumb(id: String, t: TreeSim) -> void:
 	vp.transparent_bg = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
-	var pp: PlantPlate = PlantPlate.new().setup(t, info_for(id, t))
+	var pp: PlantPlate = PlantPlate.new()
+	pp.thumb = true
+	pp.setup(t, info_for(id, t))
 	pp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pp.size = Vector2(THUMB_PX)
 	vp.add_child(pp)
@@ -148,10 +167,12 @@ func _render_thumb(id: String, t: TreeSim) -> void:
 	thumb_ready.emit(id, tex)
 
 
-## Légende de la planche : nom français, nom latin, âge de l'exemplaire.
+## Légende de la planche : nom français, nom latin, âge de l'exemplaire, dates relevées ; planche de référence.
 func info_for(id: String, t: TreeSim) -> Dictionary:
 	var idx: int = sim.find_species(id)
-	return {"nom": String(sim.get_species_common_names()[idx]) if idx >= 0 else id,
+	var d: Dictionary = {"nom": String(sim.get_species_common_names()[idx]) if idx >= 0 else id,
 		"latin": String(sim.get_species_names()[idx]) if idx >= 0 else "",
-		"age": t.get_age_years(), "parents": "graine de l'espèce, telle qu'en nature",
-		"distingue": "Exemplaire de référence de l'espèce, poussé par le moteur avec ses réglages tels quels."}
+		"age": t.get_age_years(), "parents": "graine de l'espèce, telle qu'en nature", "reference": true,
+		"titre_ete": "En été", "jour": "au 19 juillet"}
+	d.merge(_dates.get(id, {}))
+	return d

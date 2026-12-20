@@ -64,6 +64,13 @@ static func run(host: Node, check: Callable) -> void:
 	var texts: String = "\n".join(items.map(func(t: Dictionary) -> String: return String(t["s"])))
 	check.call("planche plante : construite pour un chêne (titre, nom, mesures)", texts.contains("Quercus robur") and texts.contains("Chêne pédonculé n°3") and texts.contains("En bref"), "%d textes" % items.size())
 	check.call("planche plante : chêne, aucun texte hors du cadre", overflow(pp).is_empty(), ", ".join(overflow(pp)))
+	var tiny: Array = pp.layout().filter(func(t: Dictionary) -> bool: return int(t["size"]) < 17).map(func(t: Dictionary) -> String: return String(t["s"]))
+	check.call("planche plante : aucune légende sous la taille 17 (lisible à l'écran)", tiny.is_empty(), ", ".join(tiny))
+	var ref: PlantPlate = PlantPlate.new()
+	ref.thumb = true
+	ref.setup(oak, {})
+	check.call("planche plante : la miniature n'a pas de texte", ref.layout().is_empty())
+	check.call("planche plante : fleur et fruit décrits d'après le moteur", pp.flower_words() != "" and pp.fruit_words().contains("cm"), pp.flower_words() + " / " + pp.fruit_words())
 	if not axes.is_empty():
 		var first: String = String(axes[0]["label"])
 		var second: String = String(axes[1]["label"]) if axes.size() > 1 else "§"

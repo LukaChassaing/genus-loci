@@ -55,20 +55,26 @@ func _mount(sim: TreeSim) -> AABB:
 
 ## Dessine la plante et renvoie sa vignette (fond transparent). `aspect` : largeur / hauteur voulue.
 func render(sim: TreeSim, aspect: float = 1.0) -> ImageTexture:
+	var img: Image = await render_image(sim, aspect, PX.y)
+	# Recadrée sur la plante : le bas de l'image est son pied (le placement sur la peinture en dépend).
+	var used: Rect2i = img.get_used_rect()
+	if used.size.x > 2 and used.size.y > 2:
+		img = img.get_region(used)
+	return ImageTexture.create_from_image(img)
+
+
+## L'image entière du rendu, sans recadrage (`px_h` de haut) : deux rendus de la même plante (feuilles montrées
+## ou cachées) gardent ainsi la même caméra et peuvent être recadrés ensemble (planche : port d'été et d'hiver).
+func render_image(sim: TreeSim, aspect: float = 1.0, px_h: int = 320) -> Image:
 	spinning = false
-	size = Vector2i(int(PX.y * clampf(aspect, 0.4, 2.5)), PX.y)
+	size = Vector2i(int(px_h * clampf(aspect, 0.4, 2.5)), px_h)
 	var box: AABB = _mount(sim)
 	azimuth = 0.0
 	_frame(box, _bed)
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	var img: Image = get_texture().get_image()
-	# Recadrée sur la plante : le bas de l'image est son pied (le placement sur la peinture en dépend).
-	var used: Rect2i = img.get_used_rect()
-	if used.size.x > 2 and used.size.y > 2:
-		img = img.get_region(used)
-	return ImageTexture.create_from_image(img)
+	return get_texture().get_image()
 
 
 ## Aperçu vivant (dans un SubViewportContainer) : la plante tourne lentement ; `turn` la fait pivoter.

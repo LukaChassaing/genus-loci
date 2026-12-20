@@ -84,6 +84,14 @@ impl TreeSim {
         d.set("sepals_on_fruit", f.sepals_on_fruit);
         d.set("fruit_pendent", f.fruit_pendent);
         d.set("fruit_color_ripe", color(r.fruit_color_ripe));
+        // For the botanical plates: how showy the flowers and fruits are (0 = inconspicuous), corolla,
+        // flower and fruit sizes (cm, same fallback as the renderer: a third of the cluster), fruit mass.
+        d.set("flower_display", r.flower_display);
+        d.set("fruit_display", r.fruit_display);
+        d.set("showy_corolla", r.showy_corolla);
+        d.set("flower_size_cm", if f.flower_size_cm > 0.0 { f.flower_size_cm } else { r.flower_cluster_cm / 3.0 });
+        d.set("fruit_size_cm", if f.fruit_size_cm > 0.0 { f.fruit_size_cm } else { r.fruit_cluster_cm / 3.0 });
+        d.set("fruit_mass_g", r.fruit_mass_g);
         d.set("leaves_per_node", g.habit.leaves_per_node as i64);
         d.set("square_stem", g.habit.stem_section == StemSection::Square);
         d

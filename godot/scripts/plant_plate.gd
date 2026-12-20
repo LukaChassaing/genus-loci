@@ -1,14 +1,21 @@
 class_name PlantPlate
 extends Control
 ## Planche botanique d'une plante précise (pas d'une espèce) : tout ce qui est dessiné vient du moteur.
-## - le port : la vraie plante rendue par PlantVignette (nue si elle perd ses feuilles, pour lire la charpente) ;
-## - la feuille : tracée à partir des getters (lobes, dents, lobes palmés, aiguille ou écaille, longueur, largeur, couleur) ;
-## - la fleur : couleur et floraison du jour ; la coupe du tronc : ses vrais cernes ;
+## - le port : la vraie plante rendue par PlantVignette ; un arbre qui perd ses feuilles a deux ports à la même échelle,
+##   en été (feuilles, fleurs et fruits du jour) et en hiver (nu, en gravure, pour lire la charpente), et une règle en m ;
+## - la feuille : tracée à partir des getters (lobes, dents, lobes palmés, aiguille ou écaille, longueur, largeur, couleur),
+##   avec sa barre d'échelle ;
+## - la fleur et le fruit : dessinés d'après les traits floraux du moteur (get_floral_traits : inflorescence, pétales,
+##   couleurs, corolle voyante ou fleurs discrètes ; type, taille, forme et couleur du fruit mûr) ;
+## - la coupe du tronc : ses vrais cernes ;
 ## - « En bref » : hauteur, diamètre, âge, parents ; la ligne « ce qui la distingue de l'espèce » : les axes génétiques
 ##   marqués (|z| >= 0,5), avec les noms fournis par l'appelant ou, à défaut, ceux du moteur.
 ## Aucun code propre à une espèce. Style : papier et cadre peints (res://art/planches/fond_planche.jpg s'il existe,
-## sinon un papier dessiné ici), couleurs de la plante posterisées et réchauffées comme les vignettes de l'atelier,
-## légendes en serif italique.
+## sinon un papier dessiné ici), l'intérieur voilé d'un papier uni pour que les dessins se lisent ; couleurs de la plante
+## posterisées et réchauffées comme les vignettes de l'atelier ; légendes en serif italique.
+## `thumb` : miniature (papier uni, sans texte ni coupe du tronc ; le port d'été en grand, la feuille, la fleur, le fruit).
+## `info.reference` : planche de référence d'une espèce (écran Botanique) : pas de ligne « ce qui la distingue » ;
+## `info.bloom_doy`, `info.ripe_doy` : jours de pleine floraison et de fruits mûrs relevés pendant la croissance.
 ##
 ## Usage : `var pp := PlantPlate.new().setup(sim, {"nom": "Chêne pédonculé n°3", "latin": "Quercus robur", "age": 14,
 ##   "parents": "n°1 × n°2", "ecarts": {"pleureur": 1.6}, "labels": {"pleureur": "Port pleureur"}})` puis add_child(pp).
@@ -27,12 +34,22 @@ const RULE_GREEN: Rect2 = Rect2(62, 56, 1548, 814)
 const RULE_GOLD: Rect2 = Rect2(74, 68, 1524, 790)
 const INNER: Rect2 = Rect2(82, 74, 1508, 786)
 const CORNERS: Array[Rect2] = [Rect2(60, 55, 230, 160), Rect2(1380, 55, 230, 160), Rect2(60, 700, 230, 170), Rect2(1380, 700, 230, 170)]
-const LEAF_BOX: Rect2 = Rect2(110, 220, 460, 200)
-const FLOWER_BOX: Rect2 = Rect2(110, 492, 460, 150)
-const PORT_BOX: Rect2 = Rect2(640, 84, 400, 556)
-const SECTION_C: Vector2 = Vector2(1270, 268)
-const SECTION_R: float = 118.0
-const FACTS_BOX: Rect2 = Rect2(1080, 466, 440, 228)
+const LEAF_BOX: Rect2 = Rect2(110, 225, 420, 200)
+const FLOWER_BOX: Rect2 = Rect2(110, 486, 205, 124)
+const FRUIT_BOX: Rect2 = Rect2(325, 486, 205, 124)
+const PORT_SUMMER: Rect2 = Rect2(560, 84, 300, 560)
+const PORT_WINTER: Rect2 = Rect2(880, 84, 300, 560)
+const PORT_ONE: Rect2 = Rect2(560, 84, 620, 560)
+const PORT_BOX: Rect2 = Rect2(560, 84, 620, 560)   # la zone des ports (sol commun à PORT_BOX.end.y)
+const RULER_X: float = 1205.0
+const SECTION_C: Vector2 = Vector2(1405, 300)
+const SECTION_R: float = 85.0
+const FACTS_BOX: Rect2 = Rect2(1235, 452, 340, 200)
+## Miniature : le port d'été à gauche, la feuille, la fleur et le fruit à droite (pas de texte).
+const T_PORT: Rect2 = Rect2(90, 70, 900, 800)
+const T_LEAF: Rect2 = Rect2(1030, 90, 560, 390)
+const T_FLOWER: Rect2 = Rect2(1030, 520, 270, 340)
+const T_FRUIT: Rect2 = Rect2(1320, 520, 270, 340)
 const TITLE_X: float = 835.0
 const BG_ART: String = "planches/fond_planche"
 const MARKED: float = 0.5
@@ -53,15 +70,33 @@ void fragment() {
 	COLOR = c * COLOR;
 }
 """
+## Port d'hiver en gravure : la luminance devient un dégradé d'encre brune, les rameaux fins renforcés.
+const ENGRAVE_SHADER: String = """
+shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float l = dot(c.rgb, vec3(0.30, 0.59, 0.11));
+	vec3 ink = vec3(0.22, 0.15, 0.09);
+	vec3 light = vec3(0.55, 0.43, 0.30);
+	COLOR = vec4(mix(ink, light, clamp(l * 1.2, 0.0, 1.0)), clamp(c.a * 1.7, 0.0, 1.0)) * COLOR;
+}
+"""
 
 var sim: TreeSim
 var info: Dictionary = {}
 var closable: bool = false
-## Texture du port (rendu du moteur), nulle tant que le rendu n'est pas revenu (ou en mode headless).
+## Texture du port d'été (rendu du moteur), nulle tant que le rendu n'est pas revenu (ou en mode headless).
 var port_texture: Texture2D = null
-## Le port est dessiné sans feuilles ni fleurs.
+## Texture du port d'hiver (arbres qui perdent leurs feuilles), même cadrage et même échelle que l'été.
+var winter_texture: Texture2D = null
+## Deux ports, été et hiver (arbre caduc qui a déjà du bois à montrer).
 var bare: bool = false
+## Miniature : papier uni, pas de texte.
+var thumb: bool = false
 var _port_rect: TextureRect
+var _winter_rect: TextureRect
+var _floral: Dictionary = {}
+var _px_per_m: float = 0.0       # échelle des ports (espace de planche), pour la règle
 var _vig: PlantVignette
 var _bg: Texture2D = null
 var _s: float = 1.0
@@ -75,6 +110,7 @@ func setup(plant: TreeSim, plant_info: Dictionary = {}) -> PlantPlate:
 	sim = plant
 	info = plant_info
 	_leaf = leaf_params(sim)
+	_floral = sim.get_floral_traits() if sim != null else {}
 	bare = _wants_bare(sim)
 	_items = layout()
 	queue_redraw()
@@ -86,7 +122,7 @@ func _ready() -> void:
 	if get_parent() is not Container:
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiStyle.make_theme(16)
-	_bg = Game.load_art(BG_ART)  # null si le fond peint manque : papier dessiné en code
+	_bg = null if thumb else Game.load_art(BG_ART)  # null si le fond peint manque : papier dessiné en code
 	_top = STRIP_H if closable else 0.0
 	if closable:
 		var strip: PanelContainer = PanelContainer.new()
@@ -113,8 +149,19 @@ func _ready() -> void:
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = sh
 	_port_rect.material = m
-	_port_rect.self_modulate = Color(0.80, 0.74, 0.66)  # les rameaux fins, plus foncés pour se lire sur le papier
 	add_child(_port_rect)
+	_winter_rect = TextureRect.new()
+	_winter_rect.name = "PlantPlate_PortHiver"
+	_winter_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_winter_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_winter_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh2: Shader = Shader.new()
+	sh2.code = ENGRAVE_SHADER
+	var m2: ShaderMaterial = ShaderMaterial.new()
+	m2.shader = sh2
+	_winter_rect.material = m2
+	_winter_rect.visible = false
+	add_child(_winter_rect)
 	resized.connect(_place)
 	if sim != null:
 		_render_port()
@@ -140,33 +187,64 @@ func _render_port() -> void:
 		_vig = PlantVignette.new()
 		_vig.name = "PlantPlate_Vignette"
 		add_child(_vig)
-	_vig.host.leaf_mi.visible = not bare
-	_vig.host.flower_mi.visible = not bare
-	var tex: ImageTexture = await _vig.render(sim, PORT_BOX.size.x / PORT_BOX.size.y)
+	var two: bool = bare and not thumb
+	var box: Rect2 = T_PORT if thumb else (PORT_SUMMER if two else PORT_ONE)
+	var px_h: int = 360 if thumb else 760
+	# Été : feuilles, fleurs et fruits du jour ; hiver : le bois seul. Même caméra, même recadrage : même échelle.
+	_vig.host.leaf_mi.visible = true
+	_vig.host.flower_mi.visible = true
+	var summer: Image = await _vig.render_image(sim, box.size.x / box.size.y, px_h)
 	if not is_instance_valid(self):
 		return
-	port_texture = tex
-	_port_rect.texture = tex
+	var winter: Image = null
+	if two:
+		_vig.host.leaf_mi.visible = false
+		_vig.host.flower_mi.visible = false
+		winter = await _vig.render_image(sim, box.size.x / box.size.y, px_h)
+		if not is_instance_valid(self):
+			return
+	var used: Rect2i = summer.get_used_rect()
+	if winter != null:
+		used = used.merge(winter.get_used_rect())
+	if used.size.x > 2 and used.size.y > 2:
+		summer = summer.get_region(used)
+		if winter != null:
+			winter = winter.get_region(used)
+	port_texture = ImageTexture.create_from_image(summer)
+	_port_rect.texture = port_texture
+	if winter != null:
+		winter_texture = ImageTexture.create_from_image(winter)
+		_winter_rect.texture = winter_texture
 	_place()
 
 
-## Place le port : pied posé sur la ligne de sol, au centre de PORT_BOX, à l'échelle de la planche.
+## Place les ports : pied posé sur la ligne de sol, centrés dans leur boîte, à la même échelle.
 func _place() -> void:
 	_fit()
 	if _port_rect == null:
 		return
 	if port_texture == null:
 		_port_rect.visible = false
+		_winter_rect.visible = false
 		queue_redraw()
 		return
+	var two: bool = winter_texture != null
+	var boxes: Array = [T_PORT] if thumb else ([PORT_SUMMER, PORT_WINTER] if two else [PORT_ONE])
 	var ts: Vector2 = port_texture.get_size()
-	var box: Rect2 = Rect2(PORT_BOX.position + Vector2(10, 10), PORT_BOX.size - Vector2(20, 14))
-	var k: float = minf(box.size.x / maxf(ts.x, 1.0), box.size.y / maxf(ts.y, 1.0))
+	var b0: Rect2 = Rect2((boxes[0] as Rect2).position + Vector2(8, 8), (boxes[0] as Rect2).size - Vector2(16, 12))
+	var k: float = minf(b0.size.x / maxf(ts.x, 1.0), b0.size.y / maxf(ts.y, 1.0))
 	var sz: Vector2 = ts * k
-	var pos: Vector2 = Vector2(box.get_center().x - sz.x * 0.5, box.end.y - sz.y)
-	_port_rect.position = _o + pos * _s
-	_port_rect.size = sz * _s
-	_port_rect.visible = true
+	var h: float = sim.get_height_m()
+	_px_per_m = sz.y / h if h > 0.05 else 0.0
+	var rects: Array = [_port_rect, _winter_rect]
+	for i: int in boxes.size():
+		var b: Rect2 = Rect2((boxes[i] as Rect2).position + Vector2(8, 8), (boxes[i] as Rect2).size - Vector2(16, 12))
+		var pos: Vector2 = Vector2(b.get_center().x - sz.x * 0.5, b.end.y - sz.y)
+		var r: TextureRect = rects[i]
+		r.position = _o + pos * _s
+		r.size = sz * _s
+		r.visible = true
+	_winter_rect.visible = two
 	queue_redraw()
 
 
@@ -437,9 +515,10 @@ func _split(s: String, sz: int, f: Font, maxw: float) -> Array:
 
 
 ## Tous les textes de la planche (espace de dessin), calculés sans dessiner : le dessin et l'auto-test les lisent.
+## Légendes : titre à 24, ligne concrète à 18 au moins 17 ; rien sur une miniature.
 func layout() -> Array:
 	var it: Array = []
-	if sim == null:
+	if sim == null or thumb:
 		return it
 	var names: Array = _species_names()
 	var latin: String = String(info.get("latin", names[0]))
@@ -448,64 +527,90 @@ func layout() -> Array:
 	var h: float = sim.get_height_m()
 	var d: float = sim.get_trunk_diameter_cm()
 	var bed: bool = sim.is_bed()
-	# Légendes des éléments : un titre et une ou deux lignes concrètes.
 	var cx_l: float = LEAF_BOX.get_center().x
-	it.append(_put("La feuille", cx_l, LEAF_BOX.end.y + 26, 23, INK, LEAF_BOX.size.x, 1))
-	it.append(_put(leaf_words(_leaf), cx_l, LEAF_BOX.end.y + 48, 16, INK_MID, LEAF_BOX.size.x, 1))
-	var fd: float = sim.get_flower_density()
-	var bloom: float = sim.get_bloom_progress()
-	var fl: String
-	if fd > 0.02:
-		fl = "en fleur aujourd'hui, floraison à %d %%" % roundi(clampf(fd, 0.0, 1.0) * 100.0)
-	elif bloom >= 1.0:
-		fl = "floraison passée cette année"
+	it.append(_put("La feuille", cx_l, LEAF_BOX.end.y + 30, 24, INK, LEAF_BOX.size.x, 1))
+	it.append(_put(leaf_words(_leaf), cx_l, LEAF_BOX.end.y + 54, 18, INK_MID, LEAF_BOX.size.x, 1, true, 17))
+	it.append(_put("La fleur", FLOWER_BOX.get_center().x, FLOWER_BOX.end.y + 30, 24, INK, FLOWER_BOX.size.x, 1))
+	it.append_array(_wrap(flower_words(), FLOWER_BOX.get_center().x, FLOWER_BOX.end.y + 54, 18, INK_MID, FLOWER_BOX.size.x, 2, 20, 1, 17))
+	it.append(_put("Le fruit", FRUIT_BOX.get_center().x, FRUIT_BOX.end.y + 30, 24, INK, FRUIT_BOX.size.x, 1))
+	it.append_array(_wrap(fruit_words(), FRUIT_BOX.get_center().x, FRUIT_BOX.end.y + 54, 18, INK_MID, FRUIT_BOX.size.x, 2, 20, 1, 17))
+	if bare:
+		it.append(_put(String(info.get("titre_ete", "Aujourd'hui")), PORT_SUMMER.get_center().x, PORT_BOX.end.y + 30, 24, INK, PORT_SUMMER.size.x, 1))
+		it.append(_put("%s, %s m" % [String(info.get("jour", "tel qu'il pousse")), _num(h)], PORT_SUMMER.get_center().x, PORT_BOX.end.y + 54, 18, INK_MID, PORT_SUMMER.size.x, 1, true, 17))
+		it.append(_put("En hiver", PORT_WINTER.get_center().x, PORT_BOX.end.y + 30, 24, INK, PORT_WINTER.size.x, 1))
+		it.append(_put("sans les feuilles : la charpente", PORT_WINTER.get_center().x, PORT_BOX.end.y + 54, 18, INK_MID, PORT_WINTER.size.x, 1, true, 17))
 	else:
-		fl = "pas en fleur aujourd'hui ; dessinée à la couleur de ses fleurs"
-	it.append(_put("La fleur", cx_l, FLOWER_BOX.end.y + 26, 23, INK, FLOWER_BOX.size.x, 1))
-	it.append(_put(fl, cx_l, FLOWER_BOX.end.y + 48, 16, INK_MID, FLOWER_BOX.size.x, 1))
-	var cx_p: float = PORT_BOX.get_center().x
-	it.append(_put("Le port en hiver" if bare else "Le port aujourd'hui", cx_p, PORT_BOX.end.y + 28, 23, INK, PORT_BOX.size.x, 1))
-	it.append(_put(("sans les feuilles, pour voir les branches ; %s m de haut" if bare else "tel qu'il pousse, %s m de haut") % _num(h), cx_p, PORT_BOX.end.y + 50, 16, INK_MID, PORT_BOX.size.x + 40, 1))
-	var cx_r: float = SECTION_C.x
+		it.append(_put("Le port", PORT_ONE.get_center().x, PORT_BOX.end.y + 30, 24, INK, PORT_ONE.size.x, 1))
+		it.append(_put(("%s m de haut, %s" % [_num(h), "feuillage persistant" if sim.get_evergreen() else "tel qu'il pousse"]) if not bed else "la planche de potager, %s m de haut" % _num(h), PORT_ONE.get_center().x, PORT_BOX.end.y + 54, 18, INK_MID, PORT_ONE.size.x, 1, true, 17))
 	var rings: PackedFloat32Array = sim.get_ring_widths()
 	var ry: float = SECTION_C.y + SECTION_R + 34
-	it.append(_put("La coupe du tronc", cx_r, ry, 23, INK, 440, 1))
-	var rtxt: String
-	if bed or d <= 0.05:
-		rtxt = "pas de tronc à couper"
-	elif rings.is_empty():
-		rtxt = "%s cm de diamètre, pas encore de cerne complet" % _num(d)
-	else:
-		var lo: float = INF
-		var hi: float = 0.0
-		for w: float in rings:
-			if w > 0.0:
-				lo = minf(lo, w)
-			hi = maxf(hi, w)
-		rtxt = "%d cernes, de %s à %s mm par an" % [rings.size(), _num(lo), _num(hi)]
-	it.append(_put(rtxt, cx_r, ry + 22, 16, INK_MID, 440, 1))
+	if not (bed or d <= 0.05):
+		it.append(_put("La coupe du tronc", SECTION_C.x, ry, 24, INK, 330, 1))
+		var rtxt: String
+		if rings.is_empty():
+			rtxt = "%s cm, pas encore de cerne complet" % _num(d)
+		else:
+			var lo: float = INF
+			var hi: float = 0.0
+			for w: float in rings:
+				if w > 0.0:
+					lo = minf(lo, w)
+				hi = maxf(hi, w)
+			rtxt = "%d cernes, de %s à %s mm par an" % [rings.size(), _num(lo), _num(hi)]
+		it.append(_put(rtxt, SECTION_C.x, ry + 24, 18, INK_MID, 330, 1, true, 17))
 	# « En bref » : les vraies mesures.
-	var fx: float = FACTS_BOX.position.x + 22
-	var vx: float = FACTS_BOX.position.x + 170
-	var vw: float = FACTS_BOX.end.x - vx - 18
-	var y: float = FACTS_BOX.position.y + 40
+	var fx: float = FACTS_BOX.position.x + 20
+	var vx: float = FACTS_BOX.position.x + 140
+	var vw: float = FACTS_BOX.end.x - vx - 14
+	var y: float = FACTS_BOX.position.y + 38
 	it.append(_put("En bref", FACTS_BOX.get_center().x, y, 24, INK, FACTS_BOX.size.x - 40, 1))
-	y += 38
+	y += 36
 	var rows: Array = [["Hauteur", "%s m" % _num(h)], ["Diamètre", "—" if bed or d <= 0.05 else "%s cm à 1,30 m" % _num(d) if h > 1.3 else "%s cm" % _num(d)],
-		["Âge", "moins d'un an" if age < 1.0 else ("%d an%s" % [floori(age), "s" if floori(age) > 1 else ""])],
-		["Feuillage", "persistant" if sim.get_evergreen() else "caduc"]]
+		["Âge", "moins d'un an" if age < 1.0 else ("%d an%s" % [floori(age), "s" if floori(age) > 1 else ""])]]
 	var parents: String = String(info.get("parents", ""))
 	for r: Array in rows:
-		it.append(_put(String(r[0]), fx, y, 17, INK_MID, vx - fx - 10, 0))
-		it.append(_put(String(r[1]), vx, y, 18, INK, vw, 0, false))
+		it.append(_put(String(r[0]), fx, y, 18, INK_MID, vx - fx - 8, 0, true, 17))
+		it.append(_put(String(r[1]), vx, y, 18, INK, vw, 0, false, 17))
 		y += 30
-	it.append(_put("Parents", fx, y, 17, INK_MID, vx - fx - 10, 0))
-	it.append_array(_wrap(parents if parents != "" else "inconnus", vx, y, 18, INK, vw, 2, 22, 0, 13))
-	# Titre : nom latin en grand, nom commun dessous, ce qui la distingue.
-	it.append(_put(latin, TITLE_X, 782, 52, INK, 1060, 1, true, 24))
-	it.append(_put(nom, TITLE_X, 811, 23, INK_MID, 1000, 1, true, 14))
-	it.append_array(_wrap(distinct_text(), TITLE_X, 836, 15, INK_MID, 1060, 2, 18, 1, 12))
+	it.append(_put("Parents", fx, y, 18, INK_MID, vx - fx - 8, 0, true, 17))
+	it.append_array(_wrap(parents if parents != "" else "inconnus", vx, y, 18, INK, vw, 2, 22, 0, 17))
+	# Titre : nom latin en grand, nom commun dessous ; ce qui la distingue (pas sur une planche de référence).
+	it.append(_put(latin, TITLE_X, 768, 48, INK, 1000, 1, true, 24))
+	it.append(_put(nom, TITLE_X, 798, 24, INK_MID, 1000, 1, true, 17))
+	if not bool(info.get("reference", false)):
+		it.append_array(_wrap(distinct_text(), TITLE_X, 824, 17, INK_MID, 1000, 2, 20, 1, 17))
 	return it
+
+
+## « fleur de 3 cm, en grappe » ; « fleurs discrètes, sans pétales voyants » ; date de pleine floraison si relevée.
+func flower_words() -> String:
+	var t: String
+	var fk: int = sim.get_fruit_kind()
+	if fk == 3 or fk == 4:
+		t = "jeune cône"
+	elif _discreet_flowers():
+		t = "discrètes, sans pétales"
+	else:
+		var inf: String = {"solitary": "seule", "corymb": "en corymbe", "raceme": "en grappe", "panicle": "en panicule",
+			"spike": "en épi", "verticillaster": "en étages", "cluster": "en bouquet"}.get(String(_floral.get("inflorescence", "")), "")
+		t = "%s cm%s" % [_num(float(_floral.get("flower_size_cm", 0.0))), (", " + inf) if inf != "" else ""]
+	if info.has("bloom_doy") and int(info["bloom_doy"]) > 0:
+		t = "%s, le %s" % [t, ContestEdition.date_text(int(info["bloom_doy"]))]
+	return t
+
+
+## « fruit charnu de 6 cm, mûr vers le 20 septembre ».
+func fruit_words() -> String:
+	var kind: int = sim.get_fruit_kind()
+	var names_k: Array = ["charnu", "noix", "samare", "cône pendant", "cône dressé", "graine à arille", "cynorrhodon", "akènes"]
+	var t: String = "%s, %s cm" % [names_k[clampi(kind, 0, 7)], _num(float(_floral.get("fruit_size_cm", 0.0)))]
+	if info.has("ripe_doy") and int(info["ripe_doy"]) > 0:
+		t += ", mûr le %s" % ContestEdition.date_text(int(info["ripe_doy"]))
+	return t
+
+
+func _discreet_flowers() -> bool:
+	return float(_floral.get("flower_display", 1.0)) < 0.1
 
 
 # ------------------------------------------------ dessin ------------------------------------------
@@ -589,12 +694,17 @@ func _daub(pts_in: PackedVector2Array, base_raw: Color, seed_i: int, edge: float
 
 func _paper() -> void:
 	var r: Rect2 = Rect2(Vector2.ZERO, Vector2(PLATE_W, PLATE_H))
+	if thumb:
+		draw_rect(r, PAPER.lightened(0.12))
+		draw_rect(RULE_GREEN, Color(0.30, 0.38, 0.22, 0.85), false, 6.0)
+		return
 	if _bg != null:
 		# Image peinte : couvre la planche en gardant ses proportions.
 		var ts: Vector2 = _bg.get_size()
 		var k: float = maxf(PLATE_W / ts.x, PLATE_H / ts.y)
 		var src_size: Vector2 = Vector2(PLATE_W, PLATE_H) / k
 		draw_texture_rect_region(_bg, r, Rect2((ts - src_size) * 0.5, src_size))
+		_veil()
 		return
 	# Papier peint en code : fond crème, touches de couteau, bords plus chauds, cadre brun à deux filets.
 	draw_rect(r, Color(0.36, 0.27, 0.18))
@@ -620,20 +730,43 @@ func _paper() -> void:
 	draw_rect(RULE_GREEN, Color(0.30, 0.38, 0.22, 0.85), false, 2.0)
 	draw_rect(RULE_GREEN.grow(-5), Color(0.30, 0.38, 0.22, 0.6), false, 1.0)
 	draw_rect(RULE_GOLD, Color(0.78, 0.60, 0.22, 0.8), false, 1.2)
+	_veil()
+
+
+## Voile de papier uni sur l'intérieur du cadre (le cadre peint et ses coins restent), plus fort derrière les ports :
+## les dessins se lisent sur un fond calme.
+func _veil() -> void:
+	var inner: Rect2 = RULE_GOLD.grow(-4)
+	draw_rect(inner, Color(PAPER.lightened(0.10), 0.86))
+	if thumb:
+		draw_rect(inner, Color(PAPER.lightened(0.12), 0.95))
+		return
+	for k: int in 4:
+		draw_rect(PORT_BOX.grow(-float(k) * 6.0 + 10.0), Color(PAPER.lightened(0.14), 0.22))
 
 
 func _draw() -> void:
-	if size.x < 100.0 or size.y < 100.0 or sim == null:
+	if size.x < 60.0 or size.y < 40.0 or sim == null:
 		return
 	_fit()
 	_text_mode()
 	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.WALL)
 	_shapes()
 	_paper()
-	_draw_leaf()
-	_draw_flowers()
-	_draw_port_ground()
-	_draw_section()
+	if thumb:
+		_draw_leaf(T_LEAF, false)
+		_draw_flowers(T_FLOWER)
+		_draw_fruit(T_FRUIT)
+		_draw_port_ground(T_PORT)
+		return
+	_draw_leaf(LEAF_BOX, true)
+	_draw_flowers(FLOWER_BOX)
+	_draw_fruit(FRUIT_BOX)
+	for b: Rect2 in ([PORT_SUMMER, PORT_WINTER] if bare else [PORT_ONE]):
+		_draw_port_ground(b)
+	_draw_ruler()
+	if not (sim.is_bed() or sim.get_trunk_diameter_cm() <= 0.05):
+		_draw_section()
 	_draw_facts_box()
 	_draw_title_rule()
 	_text_mode()
@@ -643,12 +776,37 @@ func _draw() -> void:
 	_shapes()
 
 
-func _draw_leaf() -> void:
+## Règle graduée en mètres à côté des ports, du sol au sommet de l'arbre (même échelle que les ports).
+func _draw_ruler() -> void:
+	if _px_per_m <= 0.0 or port_texture == null:
+		return
+	var h: float = sim.get_height_m()
+	var gy: float = PORT_BOX.end.y - 4.0
+	var top: float = gy - h * _px_per_m
+	var x: float = RULER_X
+	draw_line(Vector2(x, gy), Vector2(x, top), Color(INK, 0.75), 1.4, true)
+	var step: float = 1.0
+	for c: float in [0.5, 1.0, 2.0, 5.0, 10.0]:
+		step = c
+		if h / c <= 8.0:
+			break
+	var m: float = 0.0
+	while m <= h + 0.001:
+		var y: float = gy - m * _px_per_m
+		draw_line(Vector2(x - 6, y), Vector2(x + 6, y), Color(INK, 0.75), 1.2, true)
+		m += step
+	_text_mode()
+	var f: Font = _font(true)
+	draw_string(f, _o + Vector2(x - 12, top - 10) * _s, "%s m" % _num(h), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(8, roundi(17 * _s)), INK)
+	draw_string(f, _o + Vector2(x + 9, gy + 5) * _s, "0", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(8, roundi(15 * _s)), INK_MID)
+	_shapes()
+
+
+func _draw_leaf(box: Rect2, with_scale: bool) -> void:
 	var p: Dictionary = _leaf
 	var kind: int = int(p.get("type", 0))
 	var col: Color = p.get("color", Color(0.35, 0.5, 0.25))
 	col.a = 1.0
-	var box: Rect2 = LEAF_BOX
 	if kind == 1 or kind == 2:
 		# Rameau garni : aiguilles (ou écailles) de part et d'autre d'un rameau brun.
 		var a: Vector2 = Vector2(box.position.x + 30, box.get_center().y + 60)
@@ -712,6 +870,8 @@ func _draw_leaf() -> void:
 			continue
 		pts2.append(xf * raw[i])
 	_daub(pts2, col, 11, 1.2)
+	if with_scale:
+		_scale_bar(Vector2(box.position.x + 4, box.end.y + 2), length / (ll * 100.0))
 	var vein: Color = Color(paint(col).lightened(0.45), 0.8)
 	if palm:
 		var lobes: int = int(p.get("lobes", 0))
@@ -741,38 +901,220 @@ func _draw_leaf() -> void:
 			tv += 0.09
 
 
-## Fleur générique : cinq pétales de la couleur du moteur ; autant de fleurs sur le brin que la floraison du jour.
-func _draw_flowers() -> void:
-	var col: Color = sim.get_flower_color()
+## Barre d'échelle : une longueur ronde (1, 2, 5, 10, 20 cm…) qui fait de 40 à 140 px de planche.
+func _scale_bar(at: Vector2, px_per_cm: float) -> void:
+	if px_per_cm <= 0.0:
+		return
+	var cm: float = 1.0
+	for c: float in [0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0]:
+		cm = c
+		if c * px_per_cm >= 40.0:
+			break
+	var w: float = cm * px_per_cm
+	draw_line(at, at + Vector2(w, 0), Color(INK, 0.8), 2.0, true)
+	for x: float in [0.0, w]:
+		draw_line(at + Vector2(x, -5), at + Vector2(x, 5), Color(INK, 0.8), 1.4, true)
+	_text_mode()
+	draw_string(_font(true), _o + (at + Vector2(w + 8, 6)) * _s, "%s cm" % _num(cm), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(8, roundi(16 * _s)), INK_MID)
+	_shapes()
+
+
+## La fleur d'après les traits du moteur : corolle (nombre, largeur, échancrure, coupe des pétales ; deux lèvres si
+## zygomorphe ; cœur et étamines) disposée selon l'inflorescence ; chaton ou épi discret si les fleurs ne sont pas
+## voyantes ; petit cône dressé pour un résineux.
+func _draw_flowers(box: Rect2) -> void:
+	var col: Color = _floral.get("flower_color", sim.get_flower_color())
 	col.a = 1.0
-	var fd: float = clampf(sim.get_flower_density(), 0.0, 1.0)
-	var n: int = clampi(1 + roundi(fd * 7.0), 1, 8)
-	var box: Rect2 = FLOWER_BOX
-	var a: Vector2 = Vector2(box.position.x + 40, box.end.y - 20)
-	var c1: Vector2 = Vector2(box.position.x + 160, box.position.y + 40)
-	var b: Vector2 = Vector2(box.end.x - 50, box.position.y + 70)
-	var stem: PackedVector2Array = PackedVector2Array()
-	for i: int in 25:
-		var t: float = float(i) / 24.0
-		stem.append(a.lerp(c1, t).lerp(c1.lerp(b, t), t))
 	var green: Color = paint(Color(0.36, 0.42, 0.22))
-	draw_polyline(stem, Color(INK, 0.55), 4.5, true)
-	draw_polyline(stem, green, 3.0, true)
-	var alpha: float = 1.0 if fd > 0.02 else 0.6
-	var cones: bool = sim.get_fruit_kind() == 3 or sim.get_fruit_kind() == 4  # résineux : un petit cône dressé
-	var big: bool = n == 1
-	for k: int in n:
-		var t: float = 0.95 if big else 0.30 + 0.65 * float(k) / float(maxi(n - 1, 1))
-		var j: int = int(t * 24.0)
-		var base: Vector2 = stem[clampi(j, 0, 24)]
-		var off: Vector2 = Vector2(0, -22).rotated(0.9 * (_h(float(k) * 2.3) - 0.5))
-		var cpos: Vector2 = base + off
-		draw_line(base, cpos, green, 1.6, true)
-		var r: float = (44.0 if big else 24.0) * (0.85 + 0.3 * _h(float(k) + 0.4))
-		if cones:
-			_cone(cpos, r, col, alpha, 50 + k)
+	var fk: int = sim.get_fruit_kind()
+	var c: Vector2 = box.get_center()
+	var u: float = minf(box.size.x, box.size.y)
+	if fk == 3 or fk == 4:
+		draw_line(Vector2(c.x, box.end.y - 6), Vector2(c.x, c.y + u * 0.30), green, 3.0, true)
+		_cone(Vector2(c.x, c.y + u * 0.30), u * 0.5, col, 1.0, 50)
+		return
+	if _discreet_flowers():
+		# Chatons pendants : une chaîne de petites écailles le long d'un axe courbe.
+		for k: int in 2:
+			var top: Vector2 = Vector2(box.position.x + box.size.x * (0.35 + 0.3 * k), box.position.y + 10)
+			draw_line(top - Vector2(0, 6), top, green, 2.0, true)
+			var n: int = 11
+			for i: int in n:
+				var t: float = float(i) / float(n - 1)
+				var pt: Vector2 = top + Vector2(sin(t * 1.6) * u * 0.10 * (1.0 if k == 0 else -1.0), t * box.size.y * 0.78)
+				var rr: float = u * 0.055 * (1.0 - 0.35 * t)
+				draw_circle(pt, rr, Color(paint(col).darkened(0.1 * float(i % 2)), 1.0))
+				draw_arc(pt, rr, 0.0, TAU, 12, Color(INK, 0.35), 0.8, true)
+		return
+	var inf: String = String(_floral.get("inflorescence", "solitary"))
+	var spots: Array = []   # [position, rayon]
+	match inf:
+		"solitary":
+			draw_line(Vector2(c.x - u * 0.1, box.end.y - 4), c + Vector2(0, u * 0.1), green, 3.0, true)
+			spots.append([c - Vector2(0, u * 0.05), u * 0.40])
+		"corymb", "cluster":
+			var nn: int = 5 if inf == "corymb" else 3
+			var stem0: Vector2 = Vector2(c.x, box.end.y - 4)
+			for i: int in nn:
+				var a: float = -PI * 0.5 + (float(i) - (nn - 1) * 0.5) * 0.42
+				var pos: Vector2 = c + Vector2(cos(a), sin(a) * 0.55) * u * 0.30 - Vector2(0, u * 0.05)
+				draw_line(stem0, pos, green, 1.8, true)
+				spots.append([pos, u * (0.20 if nn == 5 else 0.24)])
+		_:
+			# Grappe, panicule, épi, étages : un axe, les fleurs plus petites vers la pointe.
+			var base: Vector2 = Vector2(c.x - u * 0.15, box.end.y - 4)
+			var tip: Vector2 = Vector2(c.x + u * 0.12, box.position.y + 6)
+			draw_line(base, tip, green, 2.6, true)
+			var nn2: int = 8
+			for i: int in nn2:
+				var t2: float = 0.12 + 0.85 * float(i) / float(nn2 - 1)
+				var on: Vector2 = base.lerp(tip, t2)
+				var side: float = 1.0 if i % 2 == 0 else -1.0
+				var stalk: float = 0.0 if inf == "spike" or inf == "verticillaster" else u * 0.10 * (1.0 - t2 * 0.6)
+				var pos2: Vector2 = on + Vector2(side * (stalk + u * 0.06), 0)
+				if stalk > 0.0:
+					draw_line(on, pos2, green, 1.2, true)
+				spots.append([pos2, u * 0.13 * (1.0 - 0.45 * t2)])
+	var zyg: bool = String(_floral.get("symmetry", "")) == "zygomorphic"
+	for k2: int in spots.size():
+		var sp: Array = spots[k2]
+		if zyg:
+			_lipped(sp[0], sp[1], col)
 		else:
-			_flower(cpos, r, 0.6 * _h(float(k) * 5.1), col, alpha, 50 + k)
+			_corolla(sp[0], sp[1], 0.6 * _h(float(k2) * 5.1), col, 50 + k2)
+
+
+## Corolle régulière : `petal_count` pétales (5 si le moteur n'en donne pas), largeur, échancrure et coupe du moteur ;
+## cœur de la couleur secondaire, couronne d'étamines selon `stamen_display`.
+func _corolla(c: Vector2, r: float, rot: float, col: Color, seed_i: int) -> void:
+	var n: int = int(_floral.get("petal_count", 5))
+	if n < 3:
+		n = 5
+	var wr: float = clampf(float(_floral.get("petal_width_ratio", 0.6)), 0.25, 1.2)
+	var notch: float = clampf(float(_floral.get("petal_notch", 0.0)), 0.0, 1.0)
+	var cup: float = clampf(float(_floral.get("petal_cup", 0.0)), 0.0, 1.0)
+	var rr: float = r * (1.0 - 0.3 * cup)
+	for i: int in n:
+		var ang: float = rot + TAU * float(i) / float(n)
+		var pts: PackedVector2Array = PackedVector2Array()
+		for s2: int in 17:
+			var uu: float = float(s2) / 16.0 * PI
+			var half: float = sin(uu) * rr * 0.5 * wr * (1.0 - 0.2 * cos(uu))
+			var ly: float = (1.0 - cos(uu)) * 0.5 * rr
+			if notch > 0.05 and s2 > 6 and s2 < 10:
+				ly -= rr * 0.18 * notch * (1.0 - absf(float(s2) - 8.0) / 2.0)
+			pts.append(c + Vector2(half, ly).rotated(ang - PI * 0.5))
+		_daub(pts, col.lerp(PAPER, 0.05), seed_i * 7 + i, 0.8)
+	var heart: Color = _floral.get("flower_color_secondary", Color(0.85, 0.66, 0.20))
+	draw_circle(c, rr * 0.20, paint(heart))
+	var st: float = clampf(float(_floral.get("stamen_display", 0.3)), 0.0, 1.0)
+	var ns: int = roundi(6.0 + 14.0 * st)
+	for i: int in ns:
+		var a: float = TAU * float(i) / float(ns) + rot
+		var e: Vector2 = c + Vector2.from_angle(a) * rr * (0.22 + 0.18 * st)
+		draw_line(c + Vector2.from_angle(a) * rr * 0.12, e, Color(INK, 0.35), 0.8, true)
+		draw_circle(e, maxf(1.2, rr * 0.035), paint(Color(0.88, 0.70, 0.22)))
+
+
+## Fleur à deux lèvres (zygomorphe) vue de profil : lèvre supérieure en casque, lèvre inférieure lobée.
+func _lipped(c: Vector2, r: float, col: Color) -> void:
+	var lip: float = clampf(float(_floral.get("lip_ratio", 1.0)), 0.4, 2.0)
+	var tube: PackedVector2Array = PackedVector2Array([c + Vector2(-r * 0.6, r * 0.1), c + Vector2(0, -r * 0.08), c + Vector2(0, r * 0.18), c + Vector2(-r * 0.6, r * 0.22)])
+	_daub(tube, col.darkened(0.1), 71, 0.6)
+	var up: PackedVector2Array = PackedVector2Array()
+	for i: int in 12:
+		var a: float = PI + PI * float(i) / 11.0
+		up.append(c + Vector2(cos(a) * r * 0.45 + r * 0.25, sin(a) * r * 0.55 * lip))
+	_daub(up, col, 72, 0.7)
+	var low: PackedVector2Array = PackedVector2Array()
+	var lobes: int = maxi(int(_floral.get("lower_lip_lobes", 3)), 1)
+	for i: int in 16:
+		var t: float = float(i) / 15.0
+		var wob: float = 1.0 + 0.15 * sin(t * PI * float(lobes))
+		low.append(c + Vector2(r * (0.05 + 0.6 * t), r * (0.15 + 0.35 * sin(t * PI) * wob)))
+	_daub(low, col.lightened(0.08), 73, 0.7)
+
+
+## Le fruit mûr d'après le moteur : forme selon `fruit_kind`, allongement, sépales, pendant ou dressé, couleur mûre.
+func _draw_fruit(box: Rect2) -> void:
+	var kind: int = sim.get_fruit_kind()
+	var col: Color = _floral.get("fruit_color_ripe", sim.get_fruit_color())
+	col.a = 1.0
+	var c: Vector2 = box.get_center() + Vector2(0, box.size.y * 0.06)
+	var u: float = minf(box.size.x, box.size.y)
+	var elong: float = clampf(float(_floral.get("fruit_elongation", 1.0)), 0.5, 3.0)
+	var stalk_col: Color = paint(Color(0.38, 0.30, 0.18))
+	match kind:
+		1:  # noix (gland, noisette, châtaigne) : ovoïde et sa cupule
+			var r: float = u * 0.26
+			_daub(_oval(c - Vector2(0, r * 0.2), r * 0.8, r * 0.8 * elong * 1.15), col, 81, 1.0)
+			var cup: PackedVector2Array = PackedVector2Array()
+			for i: int in 17:
+				var a: float = float(i) / 16.0 * PI
+				cup.append(c + Vector2(-cos(a) * r * 0.95, r * 0.35 + sin(a) * r * 0.55))
+			_daub(cup, col.darkened(0.35).lerp(Color(0.45, 0.38, 0.22), 0.4), 82, 1.0)
+			for i: int in 6:
+				var y: float = c.y + r * (0.45 + 0.08 * i)
+				draw_line(Vector2(c.x - r * 0.8, y), Vector2(c.x + r * 0.8, y), Color(INK, 0.25), 0.8, true)
+			draw_line(c + Vector2(0, r * 0.9), c + Vector2(0, r * 1.3), stalk_col, 3.0, true)
+		2:  # samare : la graine et son aile
+			var seedp: Vector2 = c + Vector2(-u * 0.22, u * 0.12)
+			var wing: PackedVector2Array = PackedVector2Array([seedp, seedp + Vector2(u * 0.18, -u * 0.30), seedp + Vector2(u * 0.48, -u * 0.32), seedp + Vector2(u * 0.50, -u * 0.20), seedp + Vector2(u * 0.10, u * 0.06)])
+			_daub(wing, col.lerp(PAPER, 0.25), 83, 0.9)
+			for i: int in 5:
+				draw_line(seedp, seedp + Vector2(u * (0.20 + 0.07 * i), -u * (0.30 - 0.02 * i)), Color(INK, 0.25), 0.8, true)
+			_daub(_oval(seedp, u * 0.09, u * 0.07), col.darkened(0.25), 84, 1.0)
+		3, 4:  # cône mûr, pendant ou dressé
+			var dir: float = 1.0 if kind == 3 else -1.0
+			draw_line(c - Vector2(0, dir * u * 0.40), c - Vector2(0, dir * u * 0.30), stalk_col, 3.0, true)
+			var cone_c: Vector2 = c + Vector2(0, dir * u * 0.05)
+			var rx: float = u * 0.15
+			var ry: float = u * 0.15 * clampf(elong * 1.8, 1.4, 3.2)
+			ry = minf(ry, u * 0.40)
+			_daub(_oval(cone_c, rx, ry), col, 85, 1.0)
+			var rows: int = 9
+			for i: int in rows:
+				var y: float = cone_c.y - ry + (float(i) + 0.5) * 2.0 * ry / float(rows)
+				var half: float = rx * sqrt(maxf(0.0, 1.0 - pow((y - cone_c.y) / ry, 2.0)))
+				draw_line(Vector2(cone_c.x - half, y), Vector2(cone_c.x, y + dir * ry * 0.10), Color(INK, 0.45), 0.9, true)
+				draw_line(Vector2(cone_c.x + half, y), Vector2(cone_c.x, y + dir * ry * 0.10), Color(INK, 0.45), 0.9, true)
+		5:  # arille : coupe charnue ouverte sur une graine sombre
+			var r5: float = u * 0.20
+			_daub(_oval(c, r5, r5 * 1.1), col, 86, 1.0)
+			_daub(_oval(c - Vector2(0, r5 * 0.25), r5 * 0.45, r5 * 0.55), Color(0.18, 0.14, 0.10), 87, 0.8)
+			draw_line(c - Vector2(0, r5 * 1.1), c - Vector2(0, r5 * 1.6), stalk_col, 2.5, true)
+		7:  # akènes / nucules : le calice qui les garde, et les graines
+			var cal: PackedVector2Array = PackedVector2Array([c + Vector2(-u * 0.16, -u * 0.20), c + Vector2(u * 0.16, -u * 0.20), c + Vector2(u * 0.08, u * 0.22), c + Vector2(-u * 0.08, u * 0.22)])
+			_daub(cal, paint(_floral.get("calyx_color", Color(0.40, 0.46, 0.26))), 88, 0.9)
+			for i: int in 4:
+				_daub(_oval(c + Vector2((float(i) - 1.5) * u * 0.07, -u * 0.24), u * 0.04, u * 0.05), col.darkened(0.3), 89 + i, 0.6)
+		_:  # charnu (0) et cynorrhodon (6) : ovale à pédoncule ; trois petits fruits s'ils sont petits
+			var small: bool = float(_floral.get("fruit_size_cm", 3.0)) < 2.5
+			var nn: int = 3 if small else 1
+			var pend: bool = bool(_floral.get("fruit_pendent", true))
+			for i: int in nn:
+				var r6: float = u * (0.17 if small else 0.30)
+				var pos: Vector2 = c + Vector2((float(i) - (nn - 1) * 0.5) * r6 * 1.9, (0.12 * u if i % 2 == 1 else 0.0))
+				var attach: Vector2 = pos - Vector2(0, r6 * elong * 0.95) if pend else pos + Vector2(0, r6 * elong * 0.95)
+				draw_line(attach, attach + Vector2(r6 * 0.15, -r6 * 0.7) if pend else attach + Vector2(r6 * 0.15, r6 * 0.7), stalk_col, 2.5, true)
+				_daub(_oval(pos, r6, r6 * elong), col, 90 + i, 1.0)
+				draw_circle(pos + Vector2(-r6 * 0.35, -r6 * elong * 0.35), r6 * 0.15, Color(1, 1, 1, 0.35))
+				if kind == 6 or float(_floral.get("sepals_on_fruit", 0.0)) > 0.3:
+					var tipf: Vector2 = pos + Vector2(0, r6 * elong) if pend else pos - Vector2(0, r6 * elong)
+					for s3: int in 5:
+						var a: float = -PI * 0.5 + (float(s3) - 2.0) * 0.45
+						var d: Vector2 = Vector2(cos(a), -sin(a) if pend else sin(a)) * r6 * 0.45
+						draw_line(tipf, tipf + d, paint(Color(0.30, 0.34, 0.18)), 2.0, true)
+	if float(_floral.get("fruit_display", 1.0)) <= 0.0 and kind != 3 and kind != 4:
+		draw_rect(box, Color(PAPER, 0.35))  # fruits peu visibles sur l'arbre : dessinés pâles
+
+
+func _oval(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for k: int in 32:
+		var a: float = TAU * float(k) / 32.0
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	return pts
 
 
 ## Fleur d'un résineux (cône femelle) : écailles en losanges serrées sur un ovale dressé.
@@ -791,28 +1133,12 @@ func _cone(c: Vector2, r: float, col: Color, alpha: float, seed_i: int) -> void:
 		draw_line(Vector2(c.x + half, y), Vector2(c.x, y + r * 0.12), Color(INK, 0.4 * alpha), 0.8, true)
 
 
-func _flower(c: Vector2, r: float, rot: float, col: Color, alpha: float, seed_i: int) -> void:
-	for i: int in 5:
-		var ang: float = rot + TAU * float(i) / 5.0
-		var pts: PackedVector2Array = PackedVector2Array()
-		for s: int in 16:
-			var u: float = float(s) / 15.0 * PI
-			var pr: Vector2 = Vector2(sin(u) * r * 0.55 * (1.0 - 0.2 * cos(u)), (1.0 - cos(u)) * 0.5 * r)
-			pts.append(c + Vector2(pr.x * 0.9, pr.y).rotated(ang - PI * 0.5) * 1.0)
-		var cc: Color = col.lerp(PAPER, 0.08)
-		cc.a = alpha
-		_daub(pts, cc, seed_i * 7 + i, 0.8)
-	draw_circle(c, r * 0.20, Color(paint(Color(0.85, 0.66, 0.20)), alpha))
-	for i: int in 9:
-		draw_circle(c + Vector2.from_angle(float(i) * 0.7 + rot) * r * 0.16, 1.4, Color(INK, 0.5 * alpha))
-
-
-func _draw_port_ground() -> void:
-	var gy: float = PORT_BOX.end.y - 4.0
+func _draw_port_ground(box: Rect2) -> void:
+	var gy: float = box.end.y - 4.0
 	var rg: RandomNumberGenerator = RandomNumberGenerator.new()
 	rg.seed = 21
 	for i: int in 26:
-		var x: float = rg.randf_range(PORT_BOX.position.x + 40, PORT_BOX.end.x - 40)
+		var x: float = rg.randf_range(box.position.x + 30, box.end.x - 30)
 		var w: float = rg.randf_range(30, 90)
 		draw_line(Vector2(x - w * 0.5, gy + rg.randf_range(-3, 5)), Vector2(x + w * 0.5, gy + rg.randf_range(-3, 5)),
 			Color(paint(Color(0.48, 0.42, 0.26)).lerp(PAPER, rg.randf_range(0.1, 0.5)), 0.55), rg.randf_range(3, 7), true)
@@ -820,7 +1146,7 @@ func _draw_port_ground() -> void:
 		var f: Font = _font(true)
 		_text_mode()
 		var s: String = "…"
-		draw_string(f, _o + Vector2(PORT_BOX.get_center().x - 6, PORT_BOX.get_center().y) * _s, s, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(8, roundi(30 * _s)), Color(INK, 0.5))
+		draw_string(f, _o + Vector2(box.get_center().x - 6, box.get_center().y) * _s, s, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(8, roundi(30 * _s)), Color(INK, 0.5))
 		_shapes()
 
 
@@ -881,15 +1207,15 @@ func _ring_poly(c: Vector2, r: float, amp: float, seed_i: int) -> PackedVector2A
 
 func _draw_facts_box() -> void:
 	var b: Rect2 = FACTS_BOX
-	draw_rect(b, Color(PAPER.lightened(0.10), 0.55))
+	draw_rect(b, Color(PAPER.lightened(0.10), 0.92))
 	draw_rect(b, Color(INK, 0.55), false, 1.2)
 	draw_rect(b.grow(-5), Color(INK, 0.30), false, 0.7)
-	var y: float = b.position.y + 54
+	var y: float = b.position.y + 50
 	draw_line(Vector2(b.position.x + 40, y), Vector2(b.end.x - 40, y), Color(INK, 0.35), 0.8, true)
 
 
 func _draw_title_rule() -> void:
-	var y: float = 728.0
+	var y: float = 716.0
 	var cx: float = TITLE_X
 	draw_line(Vector2(cx - 220, y), Vector2(cx - 18, y), Color(INK, 0.6), 1.0, true)
 	draw_line(Vector2(cx + 18, y), Vector2(cx + 220, y), Color(INK, 0.6), 1.0, true)
