@@ -85,7 +85,9 @@ impl Backend {
     pub fn begin_load(&mut self, path: &Path) -> Result<(), SaveError> {
         let file = SaveFile::read(path)?;
         let replay = Replay::new(&file, LOAD_CHECKPOINTS)?; // resolves species and soil: fails early
-        let species = file.builtin_species_index().ok_or_else(|| SaveError::UnknownSpecies(file.species.name.clone()))?;
+        // The species of the menu, found by name; a designed plant carries its own genome, which the
+        // replay grows (`SaveFile::genome`).
+        let species = dendro_core::Genome::index_of(&file.species.name).ok_or_else(|| SaveError::UnknownSpecies(file.species.name.clone()))?;
         let soil = file.soil_index().ok_or_else(|| SaveError::UnknownSoil(file.soil.clone()))?;
         *self = Backend::with_site(file.seed, soil, species);
         let cancel = Arc::new(AtomicBool::new(false));

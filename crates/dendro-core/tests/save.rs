@@ -258,3 +258,20 @@ fn load_time_200_year_pruned_oak() {
     println!("200-year oak, {} cuts: replay {:.2} s, hash match {}", file.meta.cuts, dt.as_secs_f32(), back.state_hash() == s.state_hash());
     assert_eq!(back.state_hash(), s.state_hash());
 }
+
+/// A plant whose genome differs from its species file (a design of the free mode, a laboratory
+/// variety) carries its genome in the save, and the replay grows that plant; an unchanged species
+/// is saved by name only.
+#[test]
+fn designed_genome_travels_with_the_save() {
+    let plain = Simulation::new(Genome::by_id("malus_domestica").unwrap(), 5);
+    assert!(SaveFile::capture(&plain, "espèce", 0).species.genome.is_none());
+    let mut g = Genome::by_id("malus_domestica").unwrap();
+    g.reproduction.fruit_set *= 1.5;
+    let mut sim = Simulation::new(g.clone(), 5);
+    sim.advance_years(6);
+    let file = SaveFile::capture(&sim, "conception", 0);
+    assert_eq!(file.species.genome.as_ref(), Some(&g));
+    let back = SaveFile::from_ron(&file.to_ron()).unwrap().replay().unwrap();
+    assert_eq!(back.state_hash(), sim.state_hash());
+}

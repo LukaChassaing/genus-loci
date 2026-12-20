@@ -58,6 +58,9 @@ const PANELS: Array = [
 	["flux", "Flux", "L", "Bilan des flux du jour (eau, sels, sucres, gaz, mycorhizes) ; active le calque Flux"],
 	["sol", "Sol", "S", "Horizons, eau de chaque couche, nappe, roche ; opacité du sol"],
 	["meca", "Mécanique", "M", "Tenue au vent et au poids propre, vitesses critiques, tempêtes"],
+	["conception", "Conception", "D", "Régler les caractères héréditaires de la plante, curiosités comprises, puis la replanter"],
+	["comparer", "Comparer", "K", "Faire pousser côte à côte les conceptions gardées et les classer chiffre par chiffre"],
+	["savoir", "Savoir", "B", "Ce que les sources disent de cette plante, et le savoir-faire du jardinier"],
 ]
 ## Calques : identifiant, nom, touche, info-bulle.
 const OVERLAYS: Array = [
@@ -795,6 +798,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		slot.toggle("flux")
 	elif k.keycode == KEY_S:
 		slot.toggle("sol")
+	elif k.keycode == KEY_D:
+		slot.toggle("conception")
+	elif k.keycode == KEY_K:
+		slot.toggle("comparer")
+	elif k.keycode == KEY_B:
+		slot.toggle("savoir")
 	elif k.keycode == KEY_I:
 		set_expert(not expert)
 	elif k.physical_keycode == KEY_1 or k.keycode == KEY_KP_1:

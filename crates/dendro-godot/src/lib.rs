@@ -339,6 +339,43 @@ impl TreeSim {
     fn get_species_common_names(&self) -> PackedStringArray {
         Backend::species_common_names().iter().map(|n| GString::from(n.as_str())).collect()
     }
+    /// Published values of a species (`data/validation/<id>.ron`, next to the species directory), for
+    /// the « Savoir » panel: `[{quantity, value, min, max, has_value, has_min, has_max, unit, spread, age, site, extra, source,
+    /// source_kind, note}]` (value, min, max, age: -1 when absent; text fields "" when absent). `[]` when
+    /// the species has no reference file or it does not parse.
+    #[func]
+    fn get_species_facts(&self, id: GString) -> Array<VarDictionary> {
+        let mut out = Array::new();
+        let Some(dir) = dendro_core::Genome::species_dir().parent().map(|p| p.join("validation")) else {
+            return out;
+        };
+        let Ok(file) = dendro_validate::data::load(&dir.join(format!("{id}.ron"))) else {
+            return out;
+        };
+        let num = |v: Option<f64>| v.unwrap_or(-1.0).to_variant();
+        let txt = |v: &Option<String>| v.clone().unwrap_or_default().to_variant();
+        for e in &file.entries {
+            let mut d = VarDictionary::new();
+            let mut put = |k: &str, v: Variant| d.set(&k.to_variant(), &v);
+            put("quantity", e.quantity.to_variant());
+            put("value", num(e.value));
+            put("min", num(e.min));
+            put("max", num(e.max));
+            put("has_value", e.value.is_some().to_variant());
+            put("has_min", e.min.is_some().to_variant());
+            put("has_max", e.max.is_some().to_variant());
+            put("unit", e.unit.to_variant());
+            put("spread", e.spread_kind.to_variant());
+            put("age", num(e.conditions.age_years));
+            put("site", txt(&e.conditions.site));
+            put("extra", txt(&e.conditions.extra));
+            put("source", e.source.to_variant());
+            put("source_kind", e.source_kind.to_variant());
+            put("note", txt(&e.note));
+            out.push(&d);
+        }
+        out
+    }
     /// Registry ids of the built-in species (`data/species/<id>.ron`), in index order.
     #[func]
     fn get_species_ids(&self) -> PackedStringArray {

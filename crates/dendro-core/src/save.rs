@@ -219,7 +219,12 @@ impl SaveFile {
                 cuts,
                 state_hash: format!("{:016x}", sim.state_hash()),
             },
-            species: SpeciesRef { name: sim.genome().species.clone(), genome: None },
+            // A plant whose genome differs from its species file (a design of the free mode, a
+            // laboratory variety) carries its genome: the replay must grow the same plant.
+            species: SpeciesRef {
+                name: sim.genome().species.clone(),
+                genome: if Genome::find(&sim.genome().species).as_ref() == Some(sim.genome()) { None } else { Some(sim.genome().clone()) },
+            },
             seed: sim.seed(),
             climate: sim.climate_params().clone(),
             soil: sim.soil_profile().name.clone(),

@@ -1,0 +1,198 @@
+class_name SavoirPanel
+extends PanelContainer
+## Panneau « Savoir » du mode libre (touche B) : ce qu'on sait de l'espèce affichée, et le savoir-faire du jardinier.
+## - Ce qu'en disent les sources : les valeurs publiées de `data/validation/<espèce>.ron` (TreeSim.get_species_facts),
+##   chiffre par chiffre, avec leurs conditions et leur source. Rien n'est écrit à la main pour une espèce : chaque
+##   nouvelle plante qui a son fichier de références a sa fiche.
+## - Pour un fruitier : les formes de taille et les porte-greffes (encyclopédie de l'atelier, `partie.json`).
+## - Savoir-faire : toutes les entrées de l'encyclopédie de l'atelier (le mode libre n'attend aucun déblocage),
+##   repliées, un clic ouvre le texte.
+
+const PARTIE: String = "res://data/atelier/partie.json"
+## Observables montrés (les autres restent dans le rapport du banc) : clé, libellé.
+const LABELS: Dictionary = {
+	"height_m": "Hauteur",
+	"dbh_cm": "Diamètre du tronc",
+	"crown_width_m": "Largeur de la couronne",
+	"longevity_years": "Longévité",
+	"age_first_flowering_years": "Premières fleurs",
+	"budburst_doy": "Débourrement",
+	"flowering_doy": "Floraison",
+	"fruit_maturity_doy": "Fruits mûrs",
+	"leaf_fall_doy": "Chute des feuilles",
+	"sowing_doy": "Semis",
+	"harvest_doy": "Récolte",
+	"emergence_days": "Levée après semis",
+	"crop_cycle_days": "Cycle de culture",
+	"root_depth_m": "Profondeur des racines",
+	"max_altitude_m": "Altitude maximale",
+	"flower_diameter_cm": "Diamètre d'une fleur",
+	"yield_t_ha": "Rendement",
+	"frost_kill_90pct_c": "Gel qui tue 90 % des plantes",
+	"germination_temp_min_c": "Germination, température minimale",
+	"germination_temp_opt_c": "Germination, température idéale",
+	"height_increment_cm_yr": "Croissance en hauteur",
+	"ring_width_mm": "Largeur des cernes",
+	"needle_length_cm": "Longueur des aiguilles",
+	"cone_length_cm": "Longueur des cônes",
+	"soil_ph_range": "pH du sol",
+	"dry_density_kg_m3": "Densité du bois sec",
+}
+const UNITS: Dictionary = {"years": "ans", "days": "jours", "degC": "°C", "cm/yr": "cm par an", "t/ha": "t/ha", "kg/m3": "kg/m³", "pH": "", "m": "m", "cm": "cm", "mm": "mm"}
+
+var sim: TreeSim
+var _partie: Dictionary = {}
+var _species: int = -1
+var _head: Label
+var _facts: VBoxContainer
+var _fruit: Label
+var _savoir: VBoxContainer
+var shown_facts: int = 0       # nombre de chiffres affichés (lu par les auto-tests)
+
+
+func _init(s: TreeSim) -> void:
+	sim = s
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var f: FileAccess = FileAccess.open(PARTIE, FileAccess.READ)
+	if f != null:
+		var d: Variant = JSON.parse_string(f.get_as_text())
+		if d is Dictionary:
+			_partie = d
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	add_child(col)
+	_head = UiStyle.label("", "CardTitle")
+	_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_head)
+	col.add_child(UiStyle.caps_label("Ce qu'en disent les sources"))
+	_facts = VBoxContainer.new()
+	_facts.add_theme_constant_override("separation", 4)
+	col.add_child(_facts)
+	_fruit = UiStyle.label("", "SmallLabel")
+	_fruit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_fruit)
+	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.caps_label("Savoir-faire"))
+	_savoir = VBoxContainer.new()
+	_savoir.add_theme_constant_override("separation", 2)
+	col.add_child(_savoir)
+	_build_savoir()
+	visibility_changed.connect(func() -> void:
+		if is_visible_in_tree():
+			refresh())
+	refresh()
+
+
+## Relit la fiche si l'espèce affichée a changé.
+func refresh(force: bool = false) -> void:
+	if _facts == null or (sim.get_species() == _species and not force):
+		return
+	_species = sim.get_species()
+	var id: String = String(sim.get_species_ids()[_species])
+	_head.text = "%s — %s (%s)" % [String(sim.get_species_common_names()[_species]), String(sim.get_species_names()[_species]), String(sim.get_species_categories()[_species]).to_lower()]
+	for c: Node in _facts.get_children():
+		c.queue_free()
+	shown_facts = 0
+	var by_q: Dictionary = {}
+	for e: Dictionary in sim.get_species_facts(id):
+		var q: String = String(e["quantity"])
+		if LABELS.has(q) and value_text(e) != "":
+			if not by_q.has(q):
+				by_q[q] = []
+			(by_q[q] as Array).append(e)
+	for q: String in LABELS:  # ordre fixe : taille, âge, calendrier, racines…
+		if not by_q.has(q):
+			continue
+		_facts.add_child(UiStyle.label(String(LABELS[q]), "CardTitle"))
+		for e: Dictionary in by_q[q]:
+			var cond: Array = []
+			if float(e["age"]) > 0.0:
+				cond.append("à %d ans" % roundi(float(e["age"])))
+			if String(e["site"]) != "":
+				cond.append(String(e["site"]))
+			var l: Label = UiStyle.label("%s%s" % [value_text(e), (" — " + ", ".join(cond)) if not cond.is_empty() else ""], "SmallLabel")
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.tooltip_text = "Source : %s" % String(e["source"])
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
+			_facts.add_child(l)
+			var src: Label = UiStyle.label("    " + short_source(String(e["source"])), "DimLabel")
+			src.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			src.add_theme_font_size_override("font_size", 12)
+			_facts.add_child(src)
+			shown_facts += 1
+	if shown_facts == 0:
+		var none: Label = UiStyle.label("Pas encore de valeurs publiées relevées pour cette plante.", "SmallLabel")
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_facts.add_child(none)
+	var fr: Dictionary = ((_partie.get("encyclopedie", {}) as Dictionary).get("fruitiers", {}) as Dictionary).get(id, {})
+	var lines: Array = []
+	if fr.has("formes"):
+		lines.append("Formes de taille : %s" % String(fr["formes"]))
+	if fr.has("porte_greffes"):
+		lines.append("Selon le porte-greffe : %s" % String(fr["porte_greffes"]))
+	_fruit.text = "\n".join(lines)
+	_fruit.visible = not lines.is_empty()
+
+
+## « 25 à 35 m », « 30 m », « vers le 12 avril », « au plus 50 ans »… ; "" si rien de chiffré.
+static func value_text(e: Dictionary) -> String:
+	var unit: String = String(e["unit"])
+	var v: float = float(e["value"])
+	var lo: float = float(e["min"])
+	var hi: float = float(e["max"])
+	var has_v: bool = bool(e.get("has_value", false))
+	var has_lo: bool = bool(e.get("has_min", false))
+	var has_hi: bool = bool(e.get("has_max", false))
+	var doy: bool = unit == "doy" or unit == "day of year"
+	if not doy and not UNITS.has(unit):
+		return ""
+	var fmt: Callable = func(x: float) -> String:
+		if doy:
+			return ContestEdition.date_text(roundi(x))
+		var digits: int = 0 if absf(x) >= 10.0 or is_equal_approx(x, roundf(x)) else 1
+		return UiStyle.num(x, digits)
+	var u: String = "" if doy else String(UNITS[unit])
+	var core: String = ""
+	if has_lo and has_hi and not is_equal_approx(lo, hi):
+		core = "du %s au %s" % [fmt.call(lo), fmt.call(hi)] if doy else "%s à %s" % [fmt.call(lo), fmt.call(hi)]
+	elif has_v:
+		core = ("vers le %s" if doy else "%s") % fmt.call(v)
+		if String(e["spread"]) == "max_record":
+			core = "jusqu'à " + core
+	elif has_hi:
+		core = ("jusqu'au %s" if doy else "au plus %s") % fmt.call(hi)
+	elif has_lo:
+		core = ("à partir du %s" if doy else "au moins %s") % fmt.call(lo)
+	if core == "":
+		return ""
+	return ("%s %s" % [core, u]).strip_edges()
+
+
+## Auteurs et année d'une référence (« Stephan B.R., Wagner I., Kleinschmit J. 2003 »).
+static func short_source(s: String) -> String:
+	var re: RegEx = RegEx.create_from_string("\\b(1[5-9]|20)\\d\\d\\b")
+	var m: RegExMatch = re.search(s)
+	if m != null and m.get_end() <= 120:
+		return s.substr(0, m.get_end())
+	return s.substr(0, 80) + ("…" if s.length() > 80 else "")
+
+
+func _build_savoir() -> void:
+	for e: Dictionary in (_partie.get("encyclopedie", {}) as Dictionary).get("savoir", []):
+		var b: Button = UiStyle.button("▸ " + String(e.get("titre", "")), 14)
+		b.flat = true
+		var t: Label = UiStyle.label(String(e.get("texte", "")), "SmallLabel")
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.visible = false
+		b.pressed.connect(func() -> void:
+			t.visible = not t.visible
+			b.text = ("▾ " if t.visible else "▸ ") + String(e.get("titre", "")))
+		_savoir.add_child(b)
+		_savoir.add_child(t)
+
+
+func savoir_count() -> int:
+	return _savoir.get_child_count() / 2 if _savoir != null else 0

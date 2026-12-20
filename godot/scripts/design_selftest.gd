@@ -1,0 +1,95 @@
+class_name DesignSelftest
+extends RefCounted
+## Auto-tests des panneaux du mode libre « Conception », « Comparer » et « Savoir » (main.gd, DENDRO_SELFTEST=1).
+## Les conceptions de test vont dans un fichier à part (DesignStore.path), effacé avant et après.
+
+
+static func run(host: Node, check: Callable) -> void:
+	var sim: TreeSim = host.get("sim")
+	var hud: Hud = host.get("hud")
+	var design: DesignPanel = host.get("design_panel")
+	var compare: ComparePanel = host.get("compare_panel")
+	var savoir: SavoirPanel = host.get("savoir_panel")
+	var keep_path: String = DesignStore.path
+	DesignStore.path = "user://selftest_conceptions.json"
+	DesignStore.clear()
+	var apple: int = sim.find_species("malus_domestica")
+	var start_species: int = sim.get_species()
+	var start_days: float = sim.get_age_years() * 365.0
+	host.call("set_design", apple, {})
+	await host.get_tree().process_frame
+
+	# Les trois panneaux, par leurs touches.
+	for pair: Array in [[KEY_D, "conception"], [KEY_K, "comparer"], [KEY_B, "savoir"]]:
+		host.call("_press_key", pair[0])
+		await host.get_tree().process_frame
+		check.call("mode libre : la touche ouvre le panneau « %s »" % pair[1], hud.current_panel() == pair[1], hud.current_panel())
+	hud.open_panel("conception")
+	await host.get_tree().process_frame
+
+	# Conception : un caractère poussé au-delà de la borne de l'espèce = curiosité ; Replanter refait pousser l'arbre.
+	var axes: Array = sim.get_heredity_axes()
+	check.call("conception : un réglage par caractère héréditaire", axes.size() > 0 and design._sliders.size() == axes.size(), "%d axes" % axes.size())
+	var ax: String = ""
+	for a: Dictionary in axes:
+		if String(a["id"]) == "fruits":
+			ax = "fruits"
+	if ax == "":
+		ax = String(axes[0]["id"])
+	var far: float = sim.heredity_max_sigma() + 1.0
+	(design._sliders[ax] as HSlider).value = far
+	check.call("conception : au-delà de la borne, la plante est une curiosité", design._status.text.begins_with("Curiosité"), design._status.text)
+	check.call("conception : la fiche technique montre l'écart", design._sheet.get_child_count() >= 4)
+	host.call("_advance_days_direct", 400.0)
+	design.replant()
+	await host.get_tree().process_frame
+	check.call("conception : « Replanter » refait pousser l'arbre de la graine avec la conception", sim.get_age_years() < 0.1
+		and is_equal_approx(float(design.applied.get(ax, 0.0)), far) and sim.get_species() == apple, "âge %.2f" % sim.get_age_years())
+	design._name_edit.text = "Pommier d'essai"
+	design.keep_design()
+	check.call("conception : « Garder » range la conception", DesignStore.count() == 1 and String(DesignStore.all()[0]["nom"]) == "Pommier d'essai"
+		and bool(DesignStore.all()[0]["curiosite"]))
+
+	# Comparer : la conception et l'espèce telle quelle, 3 ans, une année par image.
+	hud.open_panel("comparer")
+	await host.get_tree().process_frame
+	compare.start([DesignStore.all()[0], {"nom": "Pommier (espèce)", "espece": "malus_domestica", "z": {}}], 3)
+	var frames: int = 0
+	while compare.is_running() and frames < 200:
+		await host.get_tree().process_frame
+		frames += 1
+	var ok: bool = compare.results.size() == 2
+	for r: Dictionary in compare.results:
+		ok = ok and float((r["valeurs"] as Dictionary).get("height", 0.0)) > 0.1
+	check.call("comparer : deux plantes poussent 3 ans et se comparent", ok, str(compare.results))
+	var fg: Array = compare.results.map(func(r: Dictionary) -> float: return float((r["valeurs"] as Dictionary).get("fruit_set", 0.0)))
+	check.call("comparer : la conception « plus de fruits » a ses propres valeurs", ax != "fruits" or not is_equal_approx(fg[0], fg[1]), str(fg))
+	host.call("set_design", apple, {})
+	compare.plant(0)
+	await host.get_tree().process_frame
+	check.call("comparer : « Planter » remplace l'arbre par la conception", is_equal_approx(float(design.applied.get(ax, 0.0)), far))
+
+	# Changer d'espèce efface la conception (elle vaut pour son espèce).
+	hud.species_selected.emit(sim.find_species("prunus_avium"))
+	await host.get_tree().process_frame
+	check.call("conception : changer d'espèce repart de l'espèce telle quelle", design.z.is_empty() and design.applied.is_empty())
+
+	# Savoir : les valeurs publiées de l'espèce, groupées, et tout le savoir-faire.
+	host.call("set_design", apple, {})
+	hud.open_panel("savoir")
+	await host.get_tree().process_frame
+	savoir.refresh(true)
+	check.call("savoir : les valeurs publiées du pommier, avec leurs sources", savoir.shown_facts >= 5, "%d valeurs" % savoir.shown_facts)
+	check.call("savoir : les formes de taille d'un fruitier", savoir._fruit.visible and savoir._fruit.text.contains("Formes de taille"))
+	check.call("savoir : toutes les entrées Savoir-faire, sans déblocage", savoir.savoir_count() >= 7, str(savoir.savoir_count()))
+	var frost: String = SavoirPanel.value_text({"unit": "degC", "value": -20.0, "min": -1.0, "max": -1.0, "has_value": true, "has_min": false, "has_max": false, "spread": "single"})
+	check.call("savoir : une température négative s'écrit", frost.contains("20") and frost.contains("°C"), frost)
+	var date: String = SavoirPanel.value_text({"unit": "doy", "value": -1.0, "min": 100.0, "max": 120.0, "has_value": false, "has_min": true, "has_max": true, "spread": "range"})
+	check.call("savoir : une période de l'année s'écrit en dates", date.begins_with("du "), date)
+
+	hud.open_panel("")
+	DesignStore.clear()
+	DesignStore.path = keep_path
+	# La scène retrouve son arbre (les tests suivants lisent son espèce et son âge).
+	host.call("set_design", start_species, {})
+	host.call("_advance_days_direct", start_days)

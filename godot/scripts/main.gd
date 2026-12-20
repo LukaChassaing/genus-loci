@@ -38,6 +38,9 @@ var prune_tool: PruneTool         # pruning tool « Taille » (T), wounds, contr
 var save_flow: SaveFlow           # save / load: F5 / F9, autosave, loading card (save_flow.gd)
 var flux: RootFlux               # root material + water / nutrient flux (dashes, motes)
 var mech_panel: MechPanel         # static mechanics « Mécanique » (M): wind slider, safety, critical speeds
+var design_panel: DesignPanel     # « Conception » (D) : caractères héréditaires réglables, curiosités comprises
+var compare_panel: ComparePanel   # « Comparer » (K) : conceptions gardées, poussées côte à côte
+var savoir_panel: SavoirPanel     # « Savoir » (B) : valeurs publiées de l'espèce, savoir-faire
 var mech_mi: MeshInstance3D       # the wood coloured by safety factor, shown instead of the bark while the panel is open
 # Wind (wind_sway.gd): smoothed mean wind of the display, sway phases, sway parameters of the tree (TreeSim.get_sway).
 var _wind_u: float = 0.0
@@ -203,6 +206,14 @@ func _ready() -> void:
 	mech_panel = MechPanel.new(sim)
 	mech_panel.host = self
 	hud.register_panel("meca", mech_panel, "Mécanique")
+	design_panel = DesignPanel.new(sim)
+	design_panel.host = self
+	hud.register_panel("conception", design_panel, "Conception")
+	compare_panel = ComparePanel.new(sim)
+	compare_panel.host = self
+	hud.register_panel("comparer", compare_panel, "Comparer")
+	savoir_panel = SavoirPanel.new(sim)
+	hud.register_panel("savoir", savoir_panel, "Savoir")
 	hud.mech_toggled.connect(func(on: bool) -> void:
 		if on:
 			mech_panel.refresh())
@@ -296,7 +307,27 @@ func _on_soil_selected(index: int) -> void:
 ## Changing the species restarts the same seed with the other tree (same site).
 func _on_species_selected(index: int) -> void:
 	sim.set_species(index)
+	sim.set_breeding({})  # une conception vaut pour son espèce
 	_apply_seed(seed_value)
+	_after_species_change({})
+
+
+## Panneau « Conception » et « Comparer » : replante l'espèce `index` avec les valeurs génétiques `z` (même graine).
+func set_design(index: int, z: Dictionary) -> void:
+	var changed: bool = index != sim.get_species()
+	sim.set_species(index)
+	sim.set_breeding(z)
+	if changed:
+		hud.select_species(index)
+	_apply_seed(seed_value)
+	_after_species_change(z)
+
+
+func _after_species_change(z: Dictionary) -> void:
+	if design_panel != null:
+		design_panel.rebuild(z)  # les caractères héréditaires changent avec l'espèce
+	if savoir_panel != null:
+		savoir_panel.refresh()
 
 
 ## Bark, leaf and info-panel look of the species now simulated (textures are generated on first use and
@@ -1170,7 +1201,7 @@ func _simulate() -> void:
 #   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS)
 #   DENDRO_CAMDIST=1.5    distance for the "leaves" preset
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
-#   DENDRO_PANEL=cernes|flux|sol|meca|taille   panneau latéral ouvert (un seul à la fois)
+#   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir   panneau latéral ouvert (un seul à la fois)
 #   DENDRO_OVERLAY=eau|flux|none   calque actif (Flux par défaut) ; DENDRO_EXPERT=1 mode Expert (lu par le Hud)
 #   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_HOVER=tronc|racines étiquette de survol
 #   DENDRO_URGENT="texte"  bandeau urgent (capture)
@@ -2280,6 +2311,7 @@ func _run_selftest() -> void:
 	_press_key(KEY_M)
 	await get_tree().process_frame
 
+	await DesignSelftest.run(self, _check)  # free mode: Conception, Comparer, Savoir panels
 	await UiSelftest.run(self, _check)  # shell screens: title, setup, plates, options, pause, settings, HUD fit
 
 	print("[selftest] %s (%d failure%s)" % ["ALL PASSED" if _failures == 0 else "FAILED", _failures, "" if _failures == 1 else "s"])

@@ -16,6 +16,9 @@ Un arbre pousse jour après jour à partir de ses gènes (un génome de traits m
 - **Taille** (« Taille », touche T) : coupes à la souris, plaies, compartimentation et pourriture, chronologie rejouable, annulation, sauts dans le temps, opérations en un clic (élaguer, éclaircir, réduire, têtard), et **arbre témoin** : la silhouette fantôme de l'arbre jamais taillé (même graine), avec un tableau de comparaison (hauteur, diamètre, feuillage, réserves, vigueur, carie, espérance de vie).
 - **Mécanique** (« Mécanique », touche M) : tenue de l'arbre sous son poids et une rafale constante (curseur 0 à 50 m/s, avec km/h et Beaufort) : facteur de sécurité, point faible, mode de ruine attendu (rupture du tronc, d'une charpentière, déracinement) et vitesse critique de chaque mode ; le bois est coloré du vert (sûr) au rouge (rompt). Lecture statique sans rétroaction : rien ne casse encore. Valeurs et écarts : `docs/sources.md`, « Mécanique statique ».
 - **Vue des cernes** (« Cernes ») : coupe du tronc à 1,3 m, survol et zoom à la molette.
+- **Conception** (« Conception », touche D) : un réglage par caractère héréditaire de l'espèce (précocité, vigueur, fruits, résistance au froid…), de « moins … » à « plus … », jusqu'au-delà de la borne de l'espèce (une curiosité, que le mode libre fait pousser quand même) ; la fiche technique « espèce → conception » ; « Replanter » refait pousser l'arbre de la graine avec ces valeurs ; « Garder » range la conception (`user://conceptions.json`). Une plante conçue garde son génome dans ses sauvegardes.
+- **Comparer** (« Comparer », touche K) : jusqu'à trois conceptions gardées, ou l'espèce telle quelle, poussent avec la graine et la météo de l'arbre affiché jusqu'à 10, 20 ou 40 ans, puis se classent ligne par ligne (hauteur, diamètre, couronne, fruits, réserves, vent qui les casse, gel, nouaison) ; « Planter » remplace l'arbre affiché.
+- **Savoir** (« Savoir », touche B) : les valeurs publiées de l'espèce (`data/validation/<espèce>.ron`), groupées par sujet, avec leurs conditions et leur source ; les formes de taille d'un fruitier ; tout le savoir-faire de l'encyclopédie de l'atelier.
 - **Planches d'herbier** (menu « Planches ») : planches botaniques du chêne et du merisier, entièrement dessinées par le code (les autres espèces ont une fiche générique).
 - **Menus** : écran titre, préparation de l'Arboretum (espèce, sol, âge de départ, graine), options, pause. « Laboratoire » est au menu mais désactivé (« à venir »).
 
@@ -34,6 +37,9 @@ Un arbre pousse jour après jour à partir de ses gènes (un génome de traits m
 | **G** | Repères de hauteur et de profondeur |
 | **T** | Outil de taille (survoler une branche, clic : couper ; Maj : coupe rase) |
 | **M** | Panneau « Mécanique » (vent constant, sécurité, vitesses critiques) |
+| **D** | Panneau « Conception » (caractères héréditaires, curiosités, replanter) |
+| **K** | Panneau « Comparer » (conceptions gardées, poussées côte à côte) |
+| **B** | Panneau « Savoir » (valeurs publiées de l'espèce, savoir-faire) |
 | **Ctrl+Z** | Annuler la dernière coupe (outil de taille actif) |
 | **Espace** | Lecture / pause |
 | **Échap** | Menu pause |
