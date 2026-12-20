@@ -14,7 +14,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 `scripts/plante.py liste` donne toutes les plantes connues et leurs états.
 
-**Vérifier que les photos libres montrent bien la plante** : `scripts/verifier_photos.py [<id>…]` envoie chaque photo Commons citée dans une fiche à Pl@ntNet (compte gratuit, 500 requêtes par jour, clé dans `PLANTNET_API_KEY` ou `~/.config/dendrologia/plantnet.key`, jamais dans le dépôt) et range le verdict dans `docs/species/photos_verifiees.tsv` : ok, à regarder (hybride rattaché à un parent, port d'hiver…), autre plante, pas de plante. Les deux derniers se tranchent à l'œil avant d'utiliser la photo ; `--essai` liste ce qui serait envoyé sans rien envoyer.
+**Vérifier que les photos libres montrent bien la plante** : `scripts/verifier_photos.py [<id>…]` envoie chaque photo Commons citée dans une fiche à Pl@ntNet (compte gratuit, 500 requêtes par jour, clé dans `PLANTNET_API_KEY` ou `~/.config/dendrologia/plantnet.key`, jamais dans le dépôt) et range le verdict dans `docs/species/photos_verifiees.tsv` : ok, à regarder (hybride rattaché à un parent, port d'hiver…), incertain (score faible, souvent un arbre vu de loin), autre plante, pas de plante. Les trois derniers se tranchent à l'œil avant d'utiliser la photo ; `--essai` liste ce qui serait envoyé sans rien envoyer.
 
 ## Arbres de grande taille, *Larousse des plantes & fleurs de jardin*, p. 60-61 (2026-12-20)
 

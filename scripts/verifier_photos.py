@@ -17,7 +17,8 @@ Pour chaque lien `commons.wikimedia.org/wiki/File:…` de `docs/species/candidat
    - ok : l'espèce de la fiche arrive en tête ;
    - à regarder : elle est dans la liste sans être première, ou seul le genre de la première correspond
      (cas courant des hybrides, que Pl@ntNet rattache souvent à un parent, et des photos de port d'hiver) ;
-   - autre plante : ni l'espèce ni le genre ;
+   - autre plante : ni l'espèce ni le genre, et Pl@ntNet est assez sûr de lui (première réponse à 0,3 ou plus) ;
+   - incertain : ni l'espèce ni le genre, mais la première réponse est sous 0,3 (souvent un arbre entier vu de loin) ;
    - pas de plante : Pl@ntNet ne reconnaît aucune plante sur la photo.
 Les liens vers une catégorie Commons ne sont pas vérifiés (pas une photo précise).
 
@@ -46,6 +47,7 @@ KEY_FILE = pathlib.Path.home() / ".config" / "dendrologia" / "plantnet.key"
 API = "https://my-api.plantnet.org/v2/identify/all"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 UA = "dendrologia-photo-check/1.0 (verification de photos de plantes)"
+UNSURE = 0.3  # sous ce score, la première réponse de Pl@ntNet ne permet pas de dire « autre plante »
 COLUMNS = ["fichier", "espece_attendue", "fiche", "verdict", "rang", "premiere_espece", "score_premiere", "score_attendue", "date"]
 FILE_LINK = re.compile(r"https?://commons\.wikimedia\.org/wiki/(File:[^\s\]>\"]+)")
 CATEGORY_LINK = re.compile(r"https?://commons\.wikimedia\.org/wiki/Category:")
@@ -93,9 +95,18 @@ def save_results(rows: dict) -> None:
 
 
 def get(url: str, timeout: int = 60) -> bytes:
+    """Lecture d'une page de Commons ; sur 429 (trop de requêtes), attend ce que Commons demande puis réessaie."""
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    for wait in (10, 30, 60, 120, 0):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait == 0:
+                raise
+            after = e.headers.get("Retry-After", "")
+            time.sleep(max(wait, int(after)) if after.isdigit() else wait)
+    raise AssertionError("inaccessible")
 
 
 def commons_image(title: str) -> bytes:
@@ -146,6 +157,8 @@ def verdict(expected: str, answer: dict):
             return ("ok" if i == 0 else "à regarder"), str(i + 1), first, s_first, f"{results[i]['score']:.3f}"
     if latin_key(first).split(" ")[0] == key.split(" ")[0]:
         return "à regarder", "", first, s_first, ""
+    if results[0]["score"] < UNSURE:
+        return "incertain", "", first, s_first, ""
     return "autre plante", "", first, s_first, ""
 
 
@@ -184,7 +197,7 @@ def main(argv) -> int:
     sent = 0
     for fiche, espece, t in todo:
         if sent >= maxi:
-            print(f"Arrêt à {maxi} requêtes (--max) ; relancer demain pour la suite.")
+            print(f"Arrêt à {maxi} requêtes (--max) ; relancer pour la suite.")
             break
         try:
             image = commons_image(t)
@@ -207,7 +220,7 @@ def main(argv) -> int:
         rows[(t, espece)] = dict(zip(COLUMNS, [t, espece, fiche, v, rang, first, s_first, s_exp, today]))
         save_results(rows)  # à chaque photo : une interruption ne perd rien
         print(f"  {v:13} {fiche} — {t}" + (f" (1re : {first} {s_first})" if v != "ok" else f" ({s_first})"))
-        time.sleep(0.5)
+        time.sleep(2)  # Commons limite les téléchargements rapprochés
         if answer.get("remainingIdentificationRequests") == 0:
             print("Quota du jour épuisé ; relancer demain.")
             break
