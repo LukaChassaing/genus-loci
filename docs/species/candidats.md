@@ -22,7 +22,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Aesculus* × *carnea* | marronnier à fleurs rouges | hybride ; cultivar ‘Briotii’ ; **dans le jeu** (`aesculus_carnea`, 2026-12-20) |
 | *Aesculus chinensis* | marronnier de Chine | croissance lente, fleurs à mi-été ; **dans le jeu** (`aesculus_chinensis`, 2026-12-20) |
 | *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées ; **dans le jeu** (`acer_macrophyllum`, 2026-12-20) |
-| *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ |
+| *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ ; **dans le jeu** (`acer_platanoides`, 2026-12-20) |
 | *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide |
 | *Populus alba* | peuplier blanc | feuilles blanches dessous |
 | *Populus* × *canescens* | peuplier grisard | hybride, port subconique |
