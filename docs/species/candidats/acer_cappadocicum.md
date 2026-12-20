@@ -4,7 +4,7 @@ id: acer_cappadocicum
 nom_fr: érable de Cappadoce
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (58b611a)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Érable de Cappadoce (*Acer cappadocicum*)
