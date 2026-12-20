@@ -30,11 +30,12 @@
         apical_dominance_young: 0.80,
         // calibrated by eye: broad, rounded adult crown with heavy limbs [foc_crown, vdberk_crown].
         apical_dominance_mature: 0.46,
-        // estimated: fast pioneer, matures early.
+        // calibrated: crown widening from 28 years (W/H about 0.4-0.5 at 40, 0.7 at 90); 20-25
+        // made the crown too wide and the trunk die before 140 years (docs/sources.md, populus_nigra).
         maturity_age_years: 28.0,
         // estimated.
         apical_dominance_branches: 0.5,
-        // estimated: shorter conical youth than the hybrid clones.
+        // calibrated with maturity_age_years (at least 8 years: readable DBH, ADDING_A_SPECIES.md).
         juvenile_phase_years: 10.0,
         // estimated: a few heavy limbs [vdberk_crown].
         lateral_competition: 1.7,
@@ -59,7 +60,8 @@
         // estimated.
         gravitropism: 0.5,
         lateral_gravitropism: 0.3,
-        // calibrated by eye: lower branches drooping [tso_port].
+        // calibrated by eye: wide-spreading low limbs, near horizontal; the drooping lower branches
+        // of var. betulifolia [tso_port] are not reached (> 90 would be needed).
         limb_setpoint_low_deg: 80.0,
         // calibrated by eye: upper branches rising irregularly [tso_port].
         limb_setpoint_high_deg: 38.0,
