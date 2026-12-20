@@ -62,6 +62,8 @@ const PANELS: Array = [
 	["comparer", "Comparer", "K", "Faire pousser côte à côte les conceptions gardées et les classer chiffre par chiffre"],
 	["savoir", "Savoir", "B", "Ce que les sources disent de cette plante, et le savoir-faire du jardinier"],
 ]
+## Panneaux rangés sous le bouton « Concevoir ▾ » (un seul bouton dans la barre : elle tient à 1280 px et 130 %).
+const DESIGN_PANELS: Array[String] = ["conception", "comparer", "savoir"]
 ## Calques : identifiant, nom, touche, info-bulle.
 const OVERLAYS: Array = [
 	["", "Aucun", "0", "Pas de calque : l'arbre seul"],
@@ -150,6 +152,8 @@ var flux_panel_button: Button
 var soil_panel_button: Button
 var mech_button: Button
 var overlay_button: Button
+var design_button: Button          # « Concevoir ▾ » : Conception, Comparer, Savoir
+var _design_menu: PanelContainer
 var water_button: Button        # calque Eau
 var flux_button: Button         # calque Flux
 var none_button: Button         # aucun calque
@@ -282,6 +286,8 @@ func _build_top_bar(root: Control) -> void:
 	h.add_child(VSeparator.new())
 	for e: Array in PANELS:
 		var id: String = e[0]
+		if id in DESIGN_PANELS:
+			continue
 		var b: Button = _bar_button(e[1], "%s (%s) — %s" % [e[1], e[2], e[3]])
 		b.toggled.connect(func(on: bool) -> void: _on_panel_button(id, on))
 		_panel_buttons[id] = b
@@ -290,6 +296,9 @@ func _build_top_bar(root: Control) -> void:
 	flux_panel_button = _panel_buttons["flux"]
 	soil_panel_button = _panel_buttons["sol"]
 	mech_button = _panel_buttons["meca"]
+	design_button = _bar_button("Concevoir ▾", "Concevoir sa plante : Conception (D), Comparer (K), Savoir (B)")
+	design_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_design_menu, design_button, on))
+	h.add_child(design_button)
 	h.add_child(VSeparator.new())
 	overlay_button = _bar_button("Calque", "Calques (1 : Eau du sol, 2 : Flux, 0 : aucun) : un thème à la fois, peint sur l'arbre et le sol")
 	overlay_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_overlay_menu, overlay_button, on))
@@ -407,6 +416,25 @@ func _dropdown_panel() -> PanelContainer:
 
 
 func _build_menus(root: Control) -> void:
+	_design_menu = _dropdown_panel()
+	root.add_child(_design_menu)
+	var dv: VBoxContainer = VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 4)
+	_design_menu.add_child(dv)
+	dv.add_child(UiStyle.label("CONCEVOIR SA PLANTE", "CardTitle"))
+	for e: Array in PANELS:
+		if not (String(e[0]) in DESIGN_PANELS):
+			continue
+		var pid: String = e[0]
+		var db: Button = _no_focus(Button.new()) as Button
+		db.text = "%s  (%s)" % [e[1], e[2]]
+		db.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		db.tooltip_text = e[3]
+		db.pressed.connect(func() -> void:
+			_show_dropdown(_design_menu, design_button, false)
+			design_button.set_pressed_no_signal(false)
+			open_panel(pid))
+		dv.add_child(db)
 	# Calques (exclusivité gérée par set_overlay / _sync_overlay_buttons, pas par un ButtonGroup : un groupe
 	# relâcherait les autres boutons avec signal, au milieu du changement)
 	_overlay_menu = _dropdown_panel()
@@ -519,7 +547,7 @@ func _build_menus(root: Control) -> void:
 
 func _show_dropdown(d: PanelContainer, anchor: Button, on: bool) -> void:
 	if on:
-		for other: Array in [[_menu, menu_button], [_overlay_menu, overlay_button]]:
+		for other: Array in [[_menu, menu_button], [_overlay_menu, overlay_button], [_design_menu, design_button]]:
 			if other[0] != d:
 				(other[0] as Control).visible = false
 				(other[1] as Button).set_pressed_no_signal(false)
@@ -534,8 +562,10 @@ func _show_dropdown(d: PanelContainer, anchor: Button, on: bool) -> void:
 func _close_dropdowns() -> void:
 	_show_dropdown(_menu, menu_button, false)
 	_show_dropdown(_overlay_menu, overlay_button, false)
+	_show_dropdown(_design_menu, design_button, false)
 	menu_button.set_pressed_no_signal(false)
 	overlay_button.set_pressed_no_signal(false)
+	design_button.set_pressed_no_signal(false)
 
 
 func is_menu_open() -> bool:
@@ -789,7 +819,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var handled: bool = true
 	if k.keycode == KEY_F1 or k.unicode == 63 or k.keycode == KEY_H:  # 63 = « ? » (Maj + , en AZERTY)
 		toggle_help()
-	elif k.keycode == KEY_ESCAPE and (help.visible or _menu.visible or _overlay_menu.visible):
+	elif k.keycode == KEY_ESCAPE and (help.visible or _menu.visible or _overlay_menu.visible or _design_menu.visible):
 		help.visible = false
 		_close_dropdowns()
 	elif k.keycode == KEY_C:
@@ -823,7 +853,7 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton) or not (event as InputEventMouseButton).pressed:
 		return
 	var p: Vector2 = (event as InputEventMouseButton).position
-	for pair: Array in [[_menu, menu_button], [_overlay_menu, overlay_button]]:
+	for pair: Array in [[_menu, menu_button], [_overlay_menu, overlay_button], [_design_menu, design_button]]:
 		var d: Control = pair[0]
 		if not d.visible:
 			continue
@@ -845,7 +875,7 @@ func toggle_help() -> void:
 
 ## Le point d'écran est-il sur l'interface (barres, panneau, colonne, menus) ? Sert à l'outil de taille et au survol.
 func covers(p: Vector2) -> bool:
-	for c: Control in [_info_panel, _bottom_panel, slot, _expert_col, _menu, _overlay_menu, help, overlay_legend, _legend, _toast]:
+	for c: Control in [_info_panel, _bottom_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast]:
 		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
 			return true
 	return false

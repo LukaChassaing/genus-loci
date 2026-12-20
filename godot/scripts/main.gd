@@ -261,6 +261,7 @@ func _species_from_env(v: String) -> int:
 ## without resetting the simulation.
 func on_tree_loaded() -> void:
 	seed_value = sim.get_seed()
+	_after_species_change(sim.get_breeding())  # une conception chargée garde ses réglages
 	_clear_debris()
 	if "_peak_h" in self:
 		set("_peak_h", 0.0)

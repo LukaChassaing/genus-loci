@@ -77,7 +77,9 @@ pub fn common_name(species: &str) -> String {
 impl Backend {
     /// Write the current tree to `path`. `written_unix`: current time from the caller.
     pub fn save_to(&self, path: &Path, name: &str, written_unix: i64) -> Result<(), SaveError> {
-        SaveFile::capture(&self.sim, name, written_unix).write(path)
+        let mut file = SaveFile::capture(&self.sim, name, written_unix);
+        file.breeding = self.breeding.clone();
+        file.write(path)
     }
 
     /// Start loading `path`: on success the backend is reset to the saved species, soil and seed
@@ -90,6 +92,7 @@ impl Backend {
         let species = dendro_core::Genome::index_of(&file.species.name).ok_or_else(|| SaveError::UnknownSpecies(file.species.name.clone()))?;
         let soil = file.soil_index().ok_or_else(|| SaveError::UnknownSoil(file.soil.clone()))?;
         *self = Backend::with_site(file.seed, soil, species);
+        self.breeding = file.breeding.clone();
         let cancel = Arc::new(AtomicBool::new(false));
         let day = Arc::new(AtomicU64::new(0));
         let (flag, progress) = (cancel.clone(), day.clone());

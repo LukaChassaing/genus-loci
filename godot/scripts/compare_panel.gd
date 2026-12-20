@@ -1,8 +1,9 @@
 class_name ComparePanel
 extends PanelContainer
 ## Panneau « Comparer » du mode libre (touche K) : faire pousser côte à côte, jusqu'à trois plantes, les
-## conceptions gardées (DesignStore) et, si on veut, l'espèce en cours telle quelle, avec la même graine et la même
-## météo que l'arbre affiché, puis les classer chiffre par chiffre (le meilleur de chaque ligne en vert).
+## conceptions gardées (DesignStore) et, si on veut, l'espèce en cours telle quelle, avec la même graine et le même
+## sol que l'arbre affiché (sans sa sécheresse forcée), puis les classer chiffre par chiffre (le meilleur de chaque
+## ligne en vert).
 ## Chaque plante pousse dans son propre TreeSim, une année par image (la fenêtre reste fluide), lue en juillet de
 ## la dernière année. « Planter » remplace l'arbre affiché par cette conception.
 
@@ -44,7 +45,7 @@ func _ready() -> void:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	add_child(col)
-	var intro: Label = UiStyle.label("Coche jusqu'à trois plantes : elles poussent avec la graine et la météo de l'arbre affiché, puis se comparent ligne par ligne.", "SmallLabel")
+	var intro: Label = UiStyle.label("Coche jusqu'à trois plantes : elles poussent avec la même graine et le même sol que l'arbre affiché, puis se comparent ligne par ligne.", "SmallLabel")
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(intro)
 	_list = VBoxContainer.new()

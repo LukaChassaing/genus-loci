@@ -150,6 +150,11 @@ impl TreeSim {
     }
     /// Genetic values of the plant (laboratory), `{axis id: z}` in additive standard deviations,
     /// applied to the species genome from the next `reset` on. `{}`: the species mean.
+    /// Genetic values in use (`set_breeding`, or those of a loaded save), `{axis id: z}`.
+    #[func]
+    fn get_breeding(&self) -> VarDictionary {
+        Self::breeding_dict(&self.backend.breeding)
+    }
     #[func]
     fn set_breeding(&mut self, values: VarDictionary) {
         let mut b = dendro_core::Breeding::new();

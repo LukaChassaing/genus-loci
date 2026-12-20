@@ -24,8 +24,22 @@ static func run(host: Node, check: Callable) -> void:
 		host.call("_press_key", pair[0])
 		await host.get_tree().process_frame
 		check.call("mode libre : la touche ouvre le panneau « %s »" % pair[1], hud.current_panel() == pair[1], hud.current_panel())
-	hud.open_panel("conception")
+	# « Concevoir ▾ » : un seul bouton dans la barre, son menu ouvre les trois panneaux ; le menu ≡ reste à l'écran.
+	hud.open_panel("")
+	hud.design_button.button_pressed = true
 	await host.get_tree().process_frame
+	check.call("barre : « Concevoir ▾ » ouvre son menu", hud._design_menu.visible)
+	var first: Button = null
+	for c: Node in hud._design_menu.find_children("*", "Button", true, false):
+		first = c as Button
+		break
+	if first != null:
+		first.pressed.emit()
+	await host.get_tree().process_frame
+	check.call("barre : le menu « Concevoir » ouvre « Conception » et se ferme", hud.current_panel() == "conception" and not hud._design_menu.visible, hud.current_panel())
+	var view_w: float = host.get_viewport().get_visible_rect().size.x
+	check.call("barre : le menu ≡ tient dans la fenêtre", hud.menu_button.get_global_rect().end.x <= view_w + 0.5,
+		"%.0f / %.0f px" % [hud.menu_button.get_global_rect().end.x, view_w])
 
 	# Conception : un caractère poussé au-delà de la borne de l'espèce = curiosité ; Replanter refait pousser l'arbre.
 	var axes: Array = sim.get_heredity_axes()
@@ -53,7 +67,9 @@ static func run(host: Node, check: Callable) -> void:
 	# Comparer : la conception et l'espèce telle quelle, 3 ans, une année par image.
 	hud.open_panel("comparer")
 	await host.get_tree().process_frame
-	compare.start([DesignStore.all()[0], {"nom": "Pommier (espèce)", "espece": "malus_domestica", "z": {}}], 3)
+	# La vigueur change la croissance en quelques années : les arbres simulés doivent différer.
+	var vig: String = "vigueur" if design._sliders.has("vigueur") else ax
+	compare.start([{"nom": "Vigueur +2", "espece": "malus_domestica", "z": {vig: 2.0}}, {"nom": "Pommier (espèce)", "espece": "malus_domestica", "z": {}}], 3)
 	var frames: int = 0
 	while compare.is_running() and frames < 200:
 		await host.get_tree().process_frame
@@ -62,8 +78,9 @@ static func run(host: Node, check: Callable) -> void:
 	for r: Dictionary in compare.results:
 		ok = ok and float((r["valeurs"] as Dictionary).get("height", 0.0)) > 0.1
 	check.call("comparer : deux plantes poussent 3 ans et se comparent", ok, str(compare.results))
-	var fg: Array = compare.results.map(func(r: Dictionary) -> float: return float((r["valeurs"] as Dictionary).get("fruit_set", 0.0)))
-	check.call("comparer : la conception « plus de fruits » a ses propres valeurs", ax != "fruits" or not is_equal_approx(fg[0], fg[1]), str(fg))
+	var hs: Array = compare.results.map(func(r: Dictionary) -> float: return float((r["valeurs"] as Dictionary).get("height", 0.0)) + float((r["valeurs"] as Dictionary).get("crown", 0.0)))
+	check.call("comparer : la conception pousse autrement que l'espèce (les TreeSim de la comparaison reçoivent ses valeurs)",
+		hs.size() == 2 and not is_equal_approx(hs[0], hs[1]), str(hs))
 	host.call("set_design", apple, {})
 	compare.plant(0)
 	await host.get_tree().process_frame

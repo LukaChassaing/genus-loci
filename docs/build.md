@@ -67,7 +67,7 @@ Limites honnêtes : sous Windows le job utilise `Godot_*_win64_console.exe` (pr�
 2. Projet > Exporter : créer « Linux » et « Windows Desktop », décocher « Embed PCK » au besoin.
 3. **Point d'attention** : les entrées du `.gdextension` pointent hors du projet (`res://../target/...`). L'export Godot n'embarque que `res://` ; la bibliothèque ne serait pas livrée. Solution proposée : copier les bibliothèques release dans `godot/bin/` (déjà dans `.gitignore`) avant l'export et ajouter dans le `.gdextension` des entrées `res://bin/...` (ou un second fichier de chemins d'export), puis vérifier que l'exécutable lancé hors de l'éditeur charge bien `TreeSim`.
 4. Ligne de commande : `godot --headless --path godot --export-release "Windows Desktop" ../build/dendrologia.exe` (idem `"Linux"`).
-5. **Espèces** : le moteur ne les embarque plus (seul le chêne l'est, pour les valeurs par défaut). Copier `data/species` dans `data/species` à côté de l'exécutable exporté : la bibliothèque le lit au lancement (`crates/dendro-godot/src/lib.rs`, `on_stage_init`). `DENDRO_SPECIES_DIR` désigne un autre dossier.
+5. **Espèces** : le moteur ne les embarque plus (seul le chêne l'est, pour les valeurs par défaut). Copier `data/species` et `data/validation` (les valeurs publiées du panneau « Savoir ») dans un dossier `data` à côté de l'exécutable exporté : la bibliothèque le lit au lancement (`crates/dendro-godot/src/lib.rs`, `on_stage_init`). `DENDRO_SPECIES_DIR` désigne un autre dossier.
 
 ## Déterminisme
 

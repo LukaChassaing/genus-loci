@@ -274,4 +274,9 @@ fn designed_genome_travels_with_the_save() {
     assert_eq!(file.species.genome.as_ref(), Some(&g));
     let back = SaveFile::from_ron(&file.to_ron()).unwrap().replay().unwrap();
     assert_eq!(back.state_hash(), sim.state_hash());
+    // The front-end's genetic values travel with the file (and an older file without them reads).
+    let mut with_z = file.clone();
+    with_z.breeding.insert("vigueur".into(), 2.0);
+    assert_eq!(SaveFile::from_ron(&with_z.to_ron()).unwrap().breeding, with_z.breeding);
+    assert!(!file.to_ron().contains("breeding"));
 }

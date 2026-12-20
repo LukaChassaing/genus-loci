@@ -194,6 +194,12 @@ pub struct SaveFile {
     /// The whole intervention log, oldest first. After a rewind it may
     /// hold events later than `day` (re-applied when their day comes).
     pub events: Vec<SavedEvent>,
+    /// Genetic values the front-end applied to the species (`{axis: z}`,
+    /// see `crate::heredity`), so that a loaded design can be grown again
+    /// from a new seed. Not used by the replay, which grows the embedded
+    /// genome; empty (and not written) for a plain species.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub breeding: crate::heredity::Breeding,
 }
 
 /// Only the version, read first so that another format fails cleanly.
@@ -230,6 +236,7 @@ impl SaveFile {
             soil: sim.soil_profile().name.clone(),
             day: sim.days_elapsed(),
             events: log.iter().map(SavedEvent::from).collect(),
+            breeding: Default::default(),
         }
     }
 
