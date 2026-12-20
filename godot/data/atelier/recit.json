@@ -1,9 +1,9 @@
 {
-	"_note": "Les scènes du récit (docs/jeu/recit.md §5), dans l'ordre de la partie, pour le présentateur de scènes (story_panel.gd). « statut » : « jeu » si la scène se joue déjà dans la partie (ses répliques sont alors lues dans partie.json, « source »), « proposition » si elle n'est encore qu'écrite. « planche » : l'image du lieu (art/<planche>) ; « planche_a_peindre » : la planche voulue n'existe pas encore, une planche proche la remplace. Chaque choix dit ses options et leur effet de jeu. Textes : [proposition] tant que le propriétaire ne les a pas validés.",
+	"_note": "Les scènes du récit (docs/jeu/recit.md §5), dans l'ordre de la partie, pour le présentateur de scènes (story_panel.gd). « statut » : « jeu » si la scène se joue dans la partie, « proposition » si elle n'est encore qu'écrite ; « source » : les répliques sont lues dans partie.json (prologue, choix B, arrivées aux labos), sinon dans « lignes ». « declencheur » : quand la scène se joue (AtelierState.recit_due), un objet ou une liste d'alternatives ; toutes les conditions d'un objet doivent tenir : « lieu » (la planche où l'on est : carte, laboratoire, demandes pour l'Hôtel de ville…), « semaine » (à partir de cette semaine), « date » ([an après annee_base, jour de l'année], à partir de ce jour), « labo » (labo atteint), « apres » (une scène jouée, « delai » jours plus tôt au moins), « jury » (un jury tenu pour l'une de ces éditions, l'année « an » si donnée), « finale » (la Grande Finale ouverte), « fin » (la fin retenue, partie.json « recit.fins »). Les effets des choix sont dans partie.json (« recit »). « planche » : l'image du lieu (art/<planche>) ; « planche_a_peindre » : la planche voulue n'existe pas encore, une planche proche la remplace. Chaque choix dit ses options et leur effet de jeu. Textes : [proposition] tant que le propriétaire ne les a pas validés.",
 	"scenes": [
 		{"id": "prologue_jardiniers", "acte": "Prologue", "titre": "Les jardiniers de Clairsève", "planche": "atelier/parc", "statut": "jeu", "source": "prologue:jardiniers", "quand": "Ouverture d'une partie neuve, un lundi de mars de l'an 1."},
 		{"id": "prologue_annonce", "acte": "Prologue", "titre": "L'atelier de Pépé Nière", "planche": "atelier/atelier_serres", "statut": "jeu", "source": "prologue:atelier_pepe", "quand": "Le même jour, première ouverture de l'atelier."},
-		{"id": "prologue_carte", "acte": "Prologue", "titre": "Clairsève, sur les toits", "planche": "atelier/carte_clairseve", "statut": "proposition", "quand": "Première ouverture de la carte.",
+		{"id": "prologue_carte", "acte": "Prologue", "titre": "Clairsève, sur les toits", "planche": "atelier/carte_clairseve", "statut": "jeu", "quand": "Première ouverture de la carte.", "declencheur": {"lieu": "carte", "apres": "prologue_annonce"},
 			"lignes": [
 				{"qui": "narration", "texte": "Carl déplie la carte de la ville sur l'établi et pose un doigt sur l'Atelier."},
 				{"qui": "carl", "texte": "Ici, le simulateur et le labo. En bas, sur la pente, mon verger et la forêt."},
@@ -11,7 +11,7 @@
 				{"qui": "carl", "texte": "Les autres lieux s'ouvriront plus tard : l'Hôtel de ville, le Parc des Vieux Arbres, l'Arène."},
 				{"qui": "narration", "texte": "Clique un lieu de la carte pour y aller. « L'atelier », en bas à gauche, te ramène ici."}
 			]},
-		{"id": "prologue_haute_tige", "acte": "Prologue", "titre": "Les petits nouveaux", "planche": "atelier/serres", "statut": "proposition", "quand": "Fin du prologue, quatrième semaine.",
+		{"id": "prologue_haute_tige", "acte": "Prologue", "titre": "Les petits nouveaux", "planche": "atelier/serres", "statut": "jeu", "quand": "Fin du prologue, quatrième semaine.", "declencheur": {"semaine": 4, "apres": "prologue_annonce"},
 			"lignes": [
 				{"qui": "narration", "texte": "Deux silhouettes en manteau clair s'arrêtent devant la serre. Les jumeaux Haute-Tige, de Haute-Culture."},
 				{"qui": "narcisse", "texte": "Alors c'est vous, l'équipe de Clairsève. On voulait voir les petits nouveaux."},
@@ -21,7 +21,7 @@
 				{"qui": "carl", "texte": "On verra. Bonne route à vous deux."},
 				{"qui": "narration", "texte": "Haute-Culture inscrit ses plantes dans toutes les catégories. Le prix se gagne au total : il faudra des plantes de Line et des plantes de Carl."}
 			]},
-		{"id": "acte1_labo", "acte": "Acte I", "titre": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "statut": "proposition", "quand": "Ouverture de l'acte I, première visite au labo.",
+		{"id": "acte1_labo", "acte": "Acte I", "titre": "Le labo de l'Atelier", "planche": "atelier/laboratoire", "statut": "jeu", "quand": "Ouverture de l'acte I, première visite au labo.", "declencheur": {"lieu": "laboratoire", "apres": "prologue_annonce"},
 			"lignes": [
 				{"qui": "narration", "texte": "Au fond de l'Atelier, derrière les serres, Pépé Nière a dégagé sa paillasse : une loupe, un microscope, des pinceaux fins, des sachets de papier."},
 				{"qui": "pepe", "texte": "Voilà mon coin. Ici, on fait deux choses. La première : étudier une plante. On lit ce qu'elle transmettra à ses graines, pas seulement ce qu'elle montre cette année."},
@@ -29,9 +29,9 @@
 				{"qui": "pepe", "texte": "Une unité de temps. La seconde : croiser deux plantes de la même espèce qui ont fleuri cette année. Le pollen de l'une sur la fleur de l'autre, un sachet de papier par-dessus. Deux unités de temps."},
 				{"qui": "carl", "texte": "Et on récupère des graines ?"},
 				{"qui": "pepe", "texte": "Trois sachets d'une nouvelle variété, rangés à la grainothèque. Les graines ressemblent aux deux parents, en moyenne. Vous semez, vous regardez, et vous recroisez les meilleures."},
-				{"qui": "narration", "texte": "Pour revenir au labo, clique « Laboratoire » dans l'Atelier : Pépé te demande ce que tu veux faire. Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété, accomplir deux demandes, s'inscrire au concours d'été."}
+				{"qui": "narration", "texte": "Pour revenir au labo, clique « Laboratoire » dans l'Atelier : Pépé te demande ce que tu veux faire. Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété obtenue, accomplir une demande."}
 			]},
-		{"id": "acte1_fete_semis", "acte": "Acte I", "titre": "La Fête des semis", "planche": "concours/pres_printemps", "statut": "proposition", "quand": "Fin du printemps de l'an 1 : un petit concours local, sans Haute-Culture.",
+		{"id": "acte1_fete_semis", "acte": "Acte I", "titre": "La Fête des semis", "planche": "concours/pres_printemps", "statut": "jeu", "quand": "Fin du printemps de l'an 1 : un petit concours local, sans Haute-Culture.", "declencheur": {"date": [0, 152], "apres": "prologue_haute_tige"},
 			"lignes": [
 				{"qui": "narration", "texte": "Aux Prés de la Fête, des tables à tréteaux, des pots alignés, et Ève Aluation avec son carnet de jury."},
 				{"qui": "eve", "texte": "La Fête des semis n'est qu'un échauffement. Un concours se joue en quatre temps : vous inscrivez vos plantes, vous les préparez, vous les cultivez, et le jour du jury vous en présentez une par catégorie."},
@@ -39,7 +39,7 @@
 				{"qui": "eve", "texte": "Inscrivez-en plusieurs : le jour venu, vous choisirez celle qui est au mieux. Le jury mesure ce qu'il voit ce jour-là, pas ce qu'elle promettait."},
 				{"qui": "carl", "texte": "C'est là que le simulateur sert : il nous dit laquelle sera en fleur à la bonne date."}
 			]},
-		{"id": "acte1_verdict_ete", "acte": "Acte I", "titre": "Le verdict de l'été", "planche": "concours/arene_pres", "statut": "proposition", "quand": "Jour du jury de l'Édition d'été de l'an 1 (perdue au total la première fois).",
+		{"id": "acte1_verdict_ete", "acte": "Acte I", "titre": "Le verdict de l'été", "planche": "concours/arene_pres", "statut": "jeu", "quand": "Jour du jury de l'Édition d'été de l'an 1 (perdue au total la première fois).", "declencheur": {"jury": ["ete"], "an": 0},
 			"lignes": [
 				{"qui": "narration", "texte": "Les gradins de l'Arène des Prés sont pleins. Paul Itique serre la main de tout le monde."},
 				{"qui": "eve", "texte": "Au total de l'Édition d'été : Haute-Culture, première. Clairsève, deuxième."},
@@ -48,7 +48,7 @@
 				{"qui": "simon", "texte": "Votre merisier a fleuri trois jours trop tôt. Le reste était juste."},
 				{"qui": "carl", "texte": "Trois jours. On regardera la précocité au labo."}
 			]},
-		{"id": "choix_a", "acte": "Acte I", "titre": "Les serres ouvertes", "planche": "atelier/atelier_serres", "statut": "proposition", "quand": "La semaine qui suit le verdict de l'été.",
+		{"id": "choix_a", "acte": "Acte I", "titre": "Les serres ouvertes", "planche": "atelier/atelier_serres", "statut": "jeu", "quand": "La semaine qui suit le verdict de l'été.", "declencheur": [{"apres": "acte1_verdict_ete", "delai": 7}, {"date": [0, 186]}],
 			"lignes": [
 				{"qui": "narration", "texte": "Le lundi qui suit l'Édition d'été, une file de visiteurs attend devant l'Atelier. Paul Itique se fraie un passage jusqu'aux serres."},
 				{"qui": "paul", "texte": "Vous avez vu la file ? Depuis le jury, toute la vallée veut voir où poussent les plantes de Clairsève."},
@@ -64,7 +64,7 @@
 		{"id": "choix_b", "acte": "Acte I", "titre": "Deux lettres", "planche": "atelier/atelier_serres", "statut": "jeu", "source": "choix_b", "quand": "Fin de l'acte I, quand les objectifs du carnet sont faits."},
 		{"id": "arrivee_cooperative", "acte": "Acte II", "titre": "Le labo de la Coopérative", "planche": "atelier/labo_cooperative", "statut": "jeu", "source": "arrivee:station:cooperative", "voie": "Coopérative", "quand": "Ouverture de l'acte II, voie de la Coopérative."},
 		{"id": "arrivee_conservatoire", "acte": "Acte II", "titre": "Le labo du Conservatoire", "planche": "atelier/labo_conservatoire", "statut": "jeu", "source": "arrivee:station:conservatoire", "voie": "Conservatoire", "quand": "Ouverture de l'acte II, voie du Conservatoire."},
-		{"id": "acte2_hiver", "acte": "Acte II", "titre": "L'hiver rude", "planche": "atelier/simulateur", "statut": "proposition", "quand": "Début de l'hiver de l'an 1 : le simulateur annonce un gel tardif possible.",
+		{"id": "acte2_hiver", "acte": "Acte II", "titre": "L'hiver rude", "planche": "atelier/simulateur", "statut": "jeu", "quand": "Début de l'hiver de l'an 1 : le simulateur annonce un gel tardif possible.", "declencheur": {"labo": 1, "date": [0, 335]},
 			"lignes": [
 				{"qui": "narration", "texte": "Sur l'écran du simulateur, les huit météos possibles du printemps ne se ressemblent pas. Dans trois d'entre elles, il gèle fin avril."},
 				{"qui": "carl", "texte": "Si ça gèle quand les merisiers sont en fleur, on perd les fruits de l'année."},
@@ -72,7 +72,7 @@
 				{"qui": "carl", "texte": "Non, mais on peut s'y préparer : une lignée plus tardive, ou une qui supporte mieux le gel. Au labo, ça se modifie."},
 				{"qui": "narration", "texte": "La résistance au froid et la précocité sont dans l'arbre des gènes. L'Édition de printemps se tient à Montcimes, en montagne."}
 			]},
-		{"id": "choix_c", "acte": "Acte II", "titre": "Le budget de Paul", "planche": "atelier/demandes", "statut": "proposition", "quand": "Milieu de l'hiver de l'an 1, à l'Hôtel de ville.",
+		{"id": "choix_c", "acte": "Acte II", "titre": "Le budget de Paul", "planche": "atelier/demandes", "statut": "jeu", "quand": "Milieu de l'hiver de l'an 1, à l'Hôtel de ville.", "declencheur": [{"lieu": "demandes", "apres": "acte2_hiver", "date": [1, 15]}, {"apres": "acte2_hiver", "date": [1, 46]}],
 			"lignes": [
 				{"qui": "narration", "texte": "Paul Itique a étalé deux devis sur son bureau, au milieu des demandes des habitants."},
 				{"qui": "paul", "texte": "La ville peut payer une chose cette année, pas deux. Une nouvelle serre, chauffée, pour Line. Ou un verger communal sur le coteau, pour Carl."},
@@ -81,10 +81,10 @@
 				{"qui": "paul", "texte": "Décidez entre vous. Moi, je signe."}
 			],
 			"choix": {"question": "Que finance la ville ?", "options": [
-				{"texte": "La nouvelle serre de Line.", "gain": "Deux places de plus dans la serre chauffée, 3 sachets d'aubergine et 3 de poivron, et le trait Taille des fleurs.", "effet": "Deux places de plus dans la serre chauffée de Line."},
+				{"texte": "La nouvelle serre de Line.", "gain": "Deux places de plus dans la serre chauffée, 3 sachets de tomate et 3 de courgette, et le trait Taille des fleurs.", "effet": "Deux places de plus dans la serre chauffée de Line."},
 				{"texte": "Le verger communal de Carl.", "gain": "Trois places de plus au verger, 2 plants de prunier et 1 de cerisier, et le trait Étalement.", "effet": "Trois places de plus au verger de Carl, avec de jeunes arbres."}
 			]}},
-		{"id": "acte2_sablerive", "acte": "Acte II", "titre": "Sablerive, en pleine sécheresse", "planche": "concours/sablerive", "statut": "proposition", "quand": "Jour du jury de l'Édition d'automne, à Sablerive.",
+		{"id": "acte2_sablerive", "acte": "Acte II", "titre": "Sablerive, en pleine sécheresse", "planche": "concours/sablerive", "statut": "jeu", "quand": "Jour du jury de l'Édition d'automne, à Sablerive.", "declencheur": {"jury": ["automne"]},
 			"lignes": [
 				{"qui": "narration", "texte": "Il n'a pas plu à Sablerive depuis sept semaines. Sous les voiles tendues au-dessus des gradins, toute la vallée est venue."},
 				{"qui": "ariane", "texte": "Bienvenue à Sablerive. Chez nous, une plante qui a besoin d'arrosage deux fois par jour n'a rien à faire en finale. Haute-Culture arrose ses courges matin et soir, d'ailleurs."},
@@ -93,7 +93,7 @@
 				{"qui": "line", "texte": "Il n'a pas plu. Nos poiriers ont des racines plus profondes, c'est tout."},
 				{"qui": "rose", "texte": "Narcisse, ils ont gagné. Dis bravo."}
 			]},
-		{"id": "acte2_montcimes", "acte": "Acte II", "titre": "Le gel de Montcimes", "planche": "concours/montcimes", "statut": "proposition", "quand": "Jour du jury de l'Édition de printemps, à Montcimes, après le gel tardif.",
+		{"id": "acte2_montcimes", "acte": "Acte II", "titre": "Le gel de Montcimes", "planche": "concours/montcimes", "statut": "jeu", "quand": "Jour du jury de l'Édition de printemps, à Montcimes, après le gel tardif.", "declencheur": {"jury": ["hiver", "printemps"]},
 			"lignes": [
 				{"qui": "narration", "texte": "Il a gelé à Montcimes dans la nuit du 24 avril. Sur les tables du jury, beaucoup de fleurs ont bruni."},
 				{"qui": "gilles", "texte": "Bienvenue à Montcimes ! Nos poiriers ont fleuri trois jours après le gel. Le vôtre aussi, j'ai vu. Vous avez du flair, ou un bon simulateur."},
@@ -103,7 +103,7 @@
 				{"qui": "simon", "texte": "Bien joué."}
 			]},
 		{"id": "arrivee_hesperides", "acte": "Acte III", "titre": "Le Jardin des Hespérides", "planche": "atelier/labo_hesperides", "statut": "jeu", "source": "arrivee:hesperides", "quand": "Ouverture de l'acte III, quand le carnet du deuxième labo est rempli."},
-		{"id": "acte3_theme", "acte": "Acte III", "titre": "Le thème de l'année", "planche": "concours/arene_pres", "statut": "proposition", "quand": "Début de l'acte III, été de l'an 2.",
+		{"id": "acte3_theme", "acte": "Acte III", "titre": "Le thème de l'année", "planche": "concours/arene_pres", "statut": "jeu", "quand": "Début de l'acte III, été de l'an 2.", "declencheur": {"labo": 2},
 			"lignes": [
 				{"qui": "narration", "texte": "Ève Aluation tire un papier plié d'un bocal de verre, devant les deux villes."},
 				{"qui": "eve", "texte": "Le thème de la Grande Finale sera : « le bleu »."},
@@ -111,7 +111,7 @@
 				{"qui": "eve", "texte": "C'est le principe. Le jury notera aussi ce qui sort de l'ordinaire. Vous avez un an."},
 				{"qui": "narration", "texte": "Le thème change à chaque partie. Il compte pour un prix à part, en plus des catégories."}
 			]},
-		{"id": "choix_d", "acte": "Acte III", "titre": "Fidèle ou audacieux", "planche": "atelier/labo_hesperides", "statut": "proposition", "quand": "Acte III, devant la vitrine des curiosités du Jardin.",
+		{"id": "choix_d", "acte": "Acte III", "titre": "Fidèle ou audacieux", "planche": "atelier/labo_hesperides", "statut": "jeu", "quand": "Acte III, devant la vitrine des curiosités du Jardin.", "declencheur": [{"lieu": "laboratoire", "labo": 2, "apres": "acte3_theme"}, {"labo": 2, "apres": "acte3_theme", "delai": 28}],
 			"lignes": [
 				{"qui": "narration", "texte": "Jeanne Étique ouvre la vitrine des curiosités : des plantes poussées au-delà de leur espèce, qui n'ont pas de graines."},
 				{"qui": "jeanne", "texte": "Ici, on peut tout essayer. Mais à la Finale, que voulez-vous montrer à la vallée ?"},
@@ -119,17 +119,17 @@
 				{"qui": "carl", "texte": "Ou des variétés qui existent vraiment, retrouvées une à une. Le jury les reconnaîtra."}
 			],
 			"choix": {"question": "Que présentez-vous à la Grande Finale ?", "options": [
-				{"texte": "Fidèle au vivant : des variétés réelles.", "gain": "Germaine ou Abel vous confient 4 sachets de variétés anciennes, et le trait Couleur des fruits.", "effet": "Le jury récompense la justesse : chaque variété retrouvée de l'herbier compte. Avec la voie du Conservatoire, la fin « Le Conservatoire de la vallée » devient possible."},
+				{"texte": "Fidèle au vivant : des variétés réelles.", "gain": "Les graines du vieux poirier et du vieux pommier du Parc : 4 sachets de leurs variétés anciennes, et le trait Couleur des fruits.", "effet": "Le jury récompense la justesse : chaque variété retrouvée de l'herbier compte. Avec la voie du Conservatoire, la fin « Le Conservatoire de la vallée » devient possible."},
 				{"texte": "L'audace : une variété nouvelle.", "gain": "Jeanne vous offre 2 bons de modification, et les traits Fleur double et Port pleureur.", "effet": "Le prix d'originalité compte plus, au plus près de la borne de l'espèce. Le risque aussi : une curiosité ne concourt pas."}
 			]}},
-		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "concours/haute_culture", "statut": "proposition", "quand": "Été de l'an 3 : la dernière saison du récit.",
+		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "concours/haute_culture", "statut": "jeu", "quand": "Été de l'an 3 : la dernière saison du récit.", "declencheur": {"finale": true},
 			"lignes": [
 				{"qui": "narration", "texte": "À Haute-Culture, les allées sont ratissées et les buis taillés en sphères parfaites. Les deux villes ont inscrit toutes leurs plantes."},
 				{"qui": "simon", "texte": "Vingt ans que je prépare ce jour. Pour la première fois, je ne sais pas qui va gagner."},
 				{"qui": "paul", "texte": "Moi, je sais. Enfin, j'espère."},
 				{"qui": "narration", "texte": "Toutes les catégories, sur une saison entière. Le jour du jury, présente une plante par catégorie : celle que le simulateur donne au mieux ce jour-là."}
 			]},
-		{"id": "fin_grand_prix", "acte": "Fins", "titre": "Le Grand Prix", "planche": "atelier/atelier_serres", "statut": "proposition", "voie": "Clairsève devant Haute-Culture au total", "quand": "Fin du récit.",
+		{"id": "fin_grand_prix", "acte": "Fins", "titre": "Le Grand Prix", "planche": "atelier/atelier_serres", "statut": "jeu", "voie": "Clairsève devant Haute-Culture au total", "quand": "Fin du récit.", "declencheur": {"fin": "grand_prix"},
 			"lignes": [
 				{"qui": "eve", "texte": "Au total de la Grande Finale : Clairsève, première."},
 				{"qui": "narration", "texte": "Le soir, on dresse des tables sur les toits de Clairsève, entre les serres."},
@@ -137,14 +137,14 @@
 				{"qui": "line", "texte": "L'an prochain, vous reprenez le titre ?"},
 				{"qui": "simon", "texte": "On essaiera."}
 			]},
-		{"id": "fin_conservatoire", "acte": "Fins", "titre": "Le Conservatoire de la vallée", "planche": "atelier/grainotheque", "statut": "proposition", "voie": "voie du Conservatoire, choix D « fidèle », 8 variétés réelles dans l'herbier", "quand": "Fin du récit.",
+		{"id": "fin_conservatoire", "acte": "Fins", "titre": "Le Conservatoire de la vallée", "planche": "atelier/grainotheque", "statut": "jeu", "voie": "voie du Conservatoire, choix D « fidèle », 8 variétés réelles dans l'herbier", "quand": "Fin du récit.", "declencheur": {"fin": "conservatoire"},
 			"lignes": [
 				{"qui": "germaine", "texte": "Huit variétés retrouvées, avec leurs graines. Certaines n'avaient pas été semées depuis cinquante ans."},
 				{"qui": "eve", "texte": "La vallée confie sa réserve de semences à Clairsève."},
 				{"qui": "carl", "texte": "Alors la Grainothèque va manquer de place."},
 				{"qui": "narration", "texte": "Clairsève devient la gardienne des semences de la vallée. Les saisons libres commencent."}
 			]},
-		{"id": "fin_prix_public", "acte": "Fins", "titre": "Le Prix du public", "planche": "concours/arene_pres", "statut": "proposition", "voie": "perdre au total, gagner le prix du public", "quand": "Fin du récit.",
+		{"id": "fin_prix_public", "acte": "Fins", "titre": "Le Prix du public", "planche": "concours/arene_pres", "statut": "jeu", "voie": "perdre au total, gagner le prix du public", "quand": "Fin du récit.", "declencheur": {"fin": "prix_public"},
 			"lignes": [
 				{"qui": "eve", "texte": "Haute-Culture remporte la Grande Finale. Le prix du public revient à Clairsève."},
 				{"qui": "line", "texte": "Les gens se sont arrêtés devant nos plantes. C'est déjà ça."},

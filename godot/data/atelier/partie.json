@@ -417,6 +417,12 @@
 					{"type": "trait_marque", "origine": "croisement", "seuil": 1.5, "axes": ["couleur_fleurs", "couleur_fruits", "pleureur"], "texte": "Obtenir par croisement une variété nettement marquée sur la couleur des fleurs ou des fruits, ou le port pleureur"}]}},
 		{"id": "hesperides", "nom": "Le labo du Jardin des Hespérides", "planche": "atelier/labo_hesperides", "hote": "jeanne", "accueil": "Line, Carl. Qu'est-ce que vous voulez essayer aujourd'hui ?", "gestes": ["etudier", "croiser", "modifier", "varietes"], "ouvrir_traits": true,
 			"pas": 1.0, "par_semaine": 2,
+			"pour_passer": [
+				{"type": "choix", "id": "d", "texte": "Répondre à Jeanne : fidèle au vivant ou audace"},
+				{"type": "varietes", "origine": "edition", "n": 3, "texte": "Obtenir trois variétés modifiées dans l'éditeur de génome"},
+				{"type": "trait_marque", "seuil": 2.0, "texte": "Obtenir une variété marquée à deux écarts-types sur un trait"},
+				{"type": "jalon", "id": "medaille", "texte": "Gagner une médaille à un concours"}
+			],
 			"apporte": "Tout le labo : un cran par modification, deux par semaine, jusqu'à la borne de l'espèce et au-delà (les curiosités de laboratoire).",
 			"arrivee": [
 				{"qui": "narration", "texte": "Jeanne Étique est passée à l'Atelier. Elle a laissé une carte d'invitation au Jardin des Hespérides."},
@@ -901,5 +907,29 @@
 			"variete_superieure": {"points": 2, "texte": "une variété dépasse ses parents"},
 			"demande": {"points": 2, "texte": "demande accomplie"}, "medaille": {"points": 2, "texte": "une médaille au concours"}
 		}
+	},
+	"_note_recit": "Le récit joué dans la partie (docs/jeu/recit.md §5, §7, §9). Les scènes et leurs déclencheurs sont dans data/atelier/recit.json ; ici, les effets des choix A, C et D, la Grande Finale et les fins. Une option : « id » (ce que lit recit_choice), « resume » (le journal du parcours), « reputation » (tout de suite), « credits_semaine » (à chaque fin de semaine), « places » (lieu -> places en plus ou en moins ; une place occupée reste jusqu'au départ de sa plante), « gains » (« stock » : sachets ou plants ; « traits » : ouverts d'office ; « bons » : bons de modification ; « anciennes » : la variété ancienne de ces vieux arbres du Parc, « sachets » chacune), « ponderation » (choix D : le poids de la justesse et de l'originalité dans la note du jury, lu par jury_weights). « finale » : l'édition de la Grande Finale dans concours.editions, son année (après annee_base) et la date (an, jour de l'année) à partir de laquelle elle s'ouvre, une fois les objectifs de l'acte III remplis. « fins » : la première dont la condition « si » est remplie quand la Grande Finale est jugée (« devant » : Clairsève devant Haute-Culture au total ; « voie » ; « choix » : lettre -> option ; « varietes » : variétés obtenues sans curiosité [repli tant que l'herbier des variétés réelles n'existe pas] ; « prix_public »). La dernière, sans condition, est la fin par défaut. Crédits, réputation, places, sachets, pondérations, dates : réglages de jeu, pas des faits.",
+	"recit": {
+		"ponderation_defaut": {"justesse": 1.0, "originalite": 1.0},
+		"choix": {
+			"a": {"scene": "choix_a", "titre": "Les serres ouvertes", "options": [
+				{"id": "ouvrir", "resume": "les serres de Pépé ouvertes au public", "reputation": 3, "credits_semaine": 6, "semaine": "Billets des serres ouvertes", "places": {"potager": -1, "serre": -1}},
+				{"id": "fermer", "resume": "les serres gardées fermées, les boutures de Pépé", "gains": {"stock": {"rosa_gallica": 2, "salvia_sclarea": 2}, "traits": ["fleur_double"]}}
+			]},
+			"c": {"scene": "choix_c", "titre": "Le budget de Paul", "options": [
+				{"id": "serre", "resume": "la nouvelle serre de Line", "places": {"serre": 2}, "gains": {"stock": {"solanum_lycopersicum": 3, "cucurbita_pepo": 3}, "traits": ["taille_fleur"]}},
+				{"id": "verger", "resume": "le verger communal de Carl", "places": {"verger": 3}, "gains": {"stock": {"prunus_domestica": 2, "prunus_avium": 1}, "traits": ["etalement"]}}
+			]},
+			"d": {"scene": "choix_d", "titre": "Fidèle ou audacieux", "options": [
+				{"id": "fidele", "resume": "fidèle au vivant : des variétés réelles", "ponderation": {"justesse": 1.5, "originalite": 0.5}, "gains": {"anciennes": {"arbres": ["poirier", "pommier"], "sachets": 2}, "traits": ["couleur_fruits"]}},
+				{"id": "audace", "resume": "l'audace : une variété nouvelle", "ponderation": {"justesse": 0.5, "originalite": 1.5}, "gains": {"bons": 2, "traits": ["fleur_double", "pleureur"]}}
+			]}
+		},
+		"finale": {"edition": "finale", "an": 2, "ouvre": [2, 60], "journal": "Les objectifs de l'acte III sont remplis : la Grande Finale vous attend à Haute-Culture."},
+		"fins": [
+			{"id": "grand_prix", "scene": "fin_grand_prix", "si": {"devant": true}},
+			{"id": "conservatoire", "scene": "fin_conservatoire", "si": {"voie": "conservatoire", "choix": {"d": "fidele"}, "varietes": 8}},
+			{"id": "prix_public", "scene": "fin_prix_public", "si": {}}
+		]
 	}
 }

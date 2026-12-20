@@ -228,9 +228,13 @@ func plant(id: int) -> Dictionary:
 	return {}
 
 
-## Nombre d'emplacements d'un lieu (planches des serres, places du verger).
+## Nombre d'emplacements d'un lieu (planches des serres, places du verger), avec les places gagnées ou perdues
+## aux choix du récit ; une place perdue mais occupée reste jusqu'au départ de sa plante.
 func slots(lieu: String) -> int:
-	return int(((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("places", 0))
+	var n: int = maxi(0, int(((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("places", 0)) + places_bonus(lieu))
+	for p: Dictionary in live_plants(lieu):
+		n = maxi(n, int(p.get("slot", -1)) + 1)
+	return n
 
 
 ## La plante à cet emplacement, ou {} s'il est libre.
@@ -249,7 +253,7 @@ func free_slot(lieu: String) -> int:
 
 
 func places_left(lieu: String) -> int:
-	return int(((cfg.get("lieux", {}) as Dictionary).get(lieu, {}) as Dictionary).get("places", 0)) - live_plants(lieu).size()
+	return slots(lieu) - live_plants(lieu).size()
 
 
 ## Espèces de la grainothèque qu'on peut mettre en place dans ce lieu.
@@ -503,6 +507,7 @@ func end_week() -> Dictionary:
 			lines.append(changes[id])
 	var reqs: Array = _check_requests()
 	reqs.append_array(_check_envies())
+	reqs.append_array(_recit_week())
 	for p: Dictionary in live_plants():
 		var pv: Dictionary = variety(String(p.get("variete", "")))
 		if not pv.is_empty() and String(pv.get("origine", "")) != "graines" and has_flowered(int(p["id"])):
@@ -1114,6 +1119,8 @@ func _goal_count(g: Dictionary) -> int:
 		"jalon":
 			var id: String = String(g.get("id", ""))
 			return (genes.get("jalons", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k == id or k.begins_with(id + ":")).size()
+		"choix":
+			return 1 if recit_choice(String(g.get("id", ""))) != "" else 0
 		"demandes":
 			var ou: String = String(g.get("ou", ""))
 			var ids: Array = (cfg.get("demandes", []) as Array).filter(func(r: Dictionary) -> bool: return ou == "" or String(r.get("ou", "mairie")) == ou).map(func(r: Dictionary) -> String: return String(r["id"]))
@@ -2440,6 +2447,7 @@ func to_dict() -> Dictionary:
 	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue, "encyclo": encyclo, "visites": visites, "vues": vues}
 	d["ventes"] = ventes
 	d["concours"] = concours
+	d["recit"] = recit
 	return d
 
 
@@ -2456,6 +2464,7 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.encyclo = d.get("encyclo", {})
 	s.visites = d.get("visites", {})
 	s.vues = d.get("vues", {})
+	s.recit = d.get("recit", {})
 	if not d.has("vues") and s.day > 0:
 		# Une partie commencée avant le prologue ne le rejoue pas.
 		for sc: Dictionary in (s.cfg.get("prologue", {}) as Dictionary).get("scenes", []):
@@ -2516,6 +2525,8 @@ static func from_dict(d: Dictionary) -> AtelierState:
 		if int(p.get("slot", 0)) == -2:
 			p["slot"] = s.free_slot(String(p["lieu"]))
 	s.rebuild()
+	if not d.has("recit") and s.day > 0:
+		s._recit_mark_past()
 	return s
 
 
@@ -3045,3 +3056,345 @@ func edition_total(y: int, ed: Dictionary) -> Array:
 				var nom: String = String(eqs[k]["nom"])
 				teams_sum[nom] = float(teams_sum.get(nom, 0.0)) + float(j["notes"][k + 1])
 	return [a, b, n, (ed.get("categories", []) as Array).size(), teams_sum]
+
+
+# ------------------------------------------------ récit ------------------------------------------
+# Les scènes du récit (data/atelier/recit.json, docs/jeu/recit.md §5, §9) jouées dans la partie : chaque scène dit
+# quand elle se joue (« declencheur »). Les effets des choix A, C et D, la Grande Finale et les fins sont dans
+# partie.json (« recit »). Une scène jouée est notée dans `vues` (« recit:<id> » -> jour de partie).
+
+const RECIT_PATH: String = "res://data/atelier/recit.json"
+
+## Les choix du récit faits dans la partie : {"choix": {lettre: {option, j}}, "finale": jour où la Grande Finale s'est
+## ouverte}.
+var recit: Dictionary = {}
+## Les scènes de recit.json (lues une fois, jamais sauvegardées).
+var _recit_scenes: Array = []
+
+
+func recit_cfg() -> Dictionary:
+	return cfg.get("recit", {})
+
+
+func recit_scenes() -> Array:
+	if _recit_scenes.is_empty():
+		var f: FileAccess = FileAccess.open(RECIT_PATH, FileAccess.READ)
+		if f != null:
+			var d: Variant = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_recit_scenes = (d as Dictionary).get("scenes", [])
+	return _recit_scenes
+
+
+func recit_scene(id: String) -> Dictionary:
+	for sc: Dictionary in recit_scenes():
+		if String(sc["id"]) == id:
+			return sc
+	return {}
+
+
+## Une scène du récit est-elle jouée ? Celles qui se jouaient déjà (« source » : prologue, choix B, arrivées aux
+## labos) se lisent dans la partie.
+func recit_seen(id: String) -> bool:
+	var src: String = String(recit_scene(id).get("source", ""))
+	if src.begins_with("prologue:"):
+		return vues.has(src)
+	if src == "choix_b":
+		return voie_choisie and labo >= 1
+	if src.begins_with("arrivee:"):
+		var parts: PackedStringArray = src.split(":")
+		for k: int in labs().size():
+			if String(lab(k).get("id", "")) == parts[1]:
+				return labo >= k and (parts.size() < 3 or (voie_choisie and voie == parts[2]))
+		return false
+	return vues.has("recit:" + id)
+
+
+## La prochaine scène du récit à jouer, à la planche `lieu` où l'on est ({} s'il n'y en a pas) : la première, dans
+## l'ordre de recit.json, qui n'est pas jouée et dont le déclencheur est rempli. Rien tant que le prologue ou le
+## choix B attendent.
+func recit_due(lieu: String = "") -> Dictionary:
+	if choice_pending() or not prologue_next().is_empty():
+		return {}
+	for sc: Dictionary in recit_scenes():
+		if not sc.has("declencheur") or not sc.has("lignes") or recit_seen(String(sc["id"])):
+			continue
+		if recit_ready(sc, lieu):
+			return sc
+	return {}
+
+
+## Le déclencheur d'une scène est-il rempli (un objet, ou une liste d'alternatives) ? `lieu` = "*" : n'importe où.
+func recit_ready(sc: Dictionary, lieu: String) -> bool:
+	var d: Variant = sc.get("declencheur", {})
+	for c: Dictionary in (d if d is Array else [d]):
+		if _recit_cond(c, lieu):
+			return true
+	return false
+
+
+func _recit_cond(c: Dictionary, lieu: String) -> bool:
+	if c.has("lieu") and lieu != "*" and String(c["lieu"]) != lieu:
+		return false
+	if c.has("semaine") and week() < int(c["semaine"]):
+		return false
+	if c.has("date") and day < _recit_date(c["date"]):
+		return false
+	if c.has("labo") and labo < int(c["labo"]):
+		return false
+	if c.has("apres"):
+		var id: String = String(c["apres"])
+		if not recit_seen(id):
+			return false
+		if c.has("delai") and day - int(vues.get("recit:" + id, day)) < int(c["delai"]):
+			return false
+	if c.has("jury") and not _recit_jury_held(c["jury"], int(c.get("an", -1))):
+		return false
+	if c.has("finale") and not finale_open():
+		return false
+	if c.has("fin") and recit_ending() != String(c["fin"]):
+		return false
+	return true
+
+
+## Le jour de partie d'une date du récit [an après annee_base, jour de l'année].
+func _recit_date(dt: Array) -> int:
+	return game_day(int(cfg.get("annee_base", 100)) + int(dt[0]), int(dt[1]))
+
+
+## Un jury s'est-il tenu pour l'une de ces éditions (l'année annee_base + `an`, ou n'importe laquelle) ?
+func _recit_jury_held(eds: Array, an: int) -> bool:
+	for key: String in (_contest_data()["jury"] as Dictionary).keys():
+		var parts: PackedStringArray = key.split(":")
+		if parts.size() >= 2 and parts[1] in eds and (an < 0 or int(parts[0]) == int(cfg.get("annee_base", 100)) + an):
+			return true
+	return false
+
+
+## Une scène sans choix est jouée : on la note (le jour sert aux délais des scènes suivantes).
+func recit_play_done(id: String) -> void:
+	vues["recit:" + id] = day
+
+
+## Une partie d'avant le récit joué ne rejoue pas les scènes déjà dépassées ; les choix restent à faire.
+func _recit_mark_past() -> void:
+	var changed: bool = true
+	while changed:
+		changed = false
+		for sc: Dictionary in recit_scenes():
+			var id: String = String(sc["id"])
+			if sc.has("declencheur") and sc.has("lignes") and not sc.has("choix") and not recit_seen(id) and recit_ready(sc, "*"):
+				recit_play_done(id)
+				changed = true
+
+
+# Les choix A, C et D (partie.json, « recit.choix ») ; le choix B est celui du deuxième labo (`choose_voie`).
+
+## L'option retenue d'un choix du récit (« a », « c », « d ») : son « id », "" tant qu'il n'est pas fait.
+func recit_choice(letter: String) -> String:
+	return String(((recit.get("choix", {}) as Dictionary).get(letter, {}) as Dictionary).get("option", ""))
+
+
+## La lettre du choix posé par la scène `scene_id`, "" si la scène ne pose pas de choix du récit.
+func recit_choice_letter(scene_id: String) -> String:
+	var all: Dictionary = recit_cfg().get("choix", {})
+	for k: String in all.keys():
+		if String((all[k] as Dictionary).get("scene", "")) == scene_id:
+			return k
+	return ""
+
+
+func _recit_option(letter: String, option: String) -> Dictionary:
+	for o: Dictionary in ((recit_cfg().get("choix", {}) as Dictionary).get(letter, {}) as Dictionary).get("options", []):
+		if String(o["id"]) == option:
+			return o
+	return {}
+
+
+## Répondre au choix de la scène `scene_id` par l'option `k` : la scène est jouée, l'effet appliqué (réputation,
+## places, gains), le parcours écrit au journal. Renvoie "" ou la raison du refus.
+func choose_recit(scene_id: String, k: int) -> String:
+	var letter: String = recit_choice_letter(scene_id)
+	if letter == "":
+		return "Cette scène ne pose pas de choix."
+	if recit_choice(letter) != "":
+		return "Ce choix est déjà fait."
+	var ch: Dictionary = (recit_cfg().get("choix", {}) as Dictionary)[letter]
+	var opts: Array = ch.get("options", [])
+	if k < 0 or k >= opts.size():
+		return "Cette réponse n'existe pas."
+	var o: Dictionary = opts[k]
+	if not recit.has("choix"):
+		recit["choix"] = {}
+	(recit["choix"] as Dictionary)[letter] = {"option": String(o["id"]), "j": day}
+	vues["recit:" + scene_id] = day
+	journal.append("%s : choix %s, « %s » : %s." % [date_text(), letter.to_upper(), String(ch.get("titre", "")), String(o.get("resume", o["id"]))])
+	if int(o.get("reputation", 0)) != 0:
+		gain_reputation(int(o["reputation"]))
+		journal.append("%s : +%d de réputation." % [date_text(), int(o["reputation"])])
+	_recit_relocate()
+	_recit_gains(o.get("gains", {}))
+	return ""
+
+
+## Les places gagnées ou perdues dans un lieu par les choix faits.
+func places_bonus(lieu: String) -> int:
+	var n: int = 0
+	for letter: String in (recit.get("choix", {}) as Dictionary).keys():
+		n += int((_recit_option(letter, recit_choice(letter)).get("places", {}) as Dictionary).get(lieu, 0))
+	return n
+
+
+## Une place perdue : la plante qui l'occupe passe sur une place libre restante, s'il y en a une.
+func _recit_relocate() -> void:
+	for lieu: String in (cfg.get("lieux", {}) as Dictionary).keys():
+		var n: int = maxi(0, int((cfg["lieux"][lieu] as Dictionary).get("places", 0)) + places_bonus(lieu))
+		for p: Dictionary in live_plants(lieu):
+			if int(p.get("slot", -1)) < n:
+				continue
+			for i: int in n:
+				if plant_at(lieu, i).is_empty():
+					p["slot"] = i
+					break
+
+
+## Les gains d'une réponse : sachets, plants et traits (apply_gains), bons de modification, variétés anciennes du Parc.
+func _recit_gains(g: Dictionary) -> void:
+	var base: Dictionary = {}
+	for k: String in ["stock", "traits"]:
+		if g.has(k):
+			base[k] = g[k]
+	apply_gains(base)
+	if int(g.get("bons", 0)) > 0:
+		bons += int(g["bons"])
+		journal.append("%s : vous recevez %d bons de modification, pour le labo." % [date_text(), int(g["bons"])])
+	var an: Dictionary = g.get("anciennes", {})
+	for id: String in an.get("arbres", []):
+		var a: Dictionary = old_tree(id)
+		if a.is_empty():
+			continue
+		var v: Dictionary = old_variety(id)
+		if v.is_empty():
+			var half: Dictionary = {}
+			var z: Dictionary = old_tree_values(id)
+			for k: String in z.keys():
+				half[k] = 0.5 * float(z[k])
+			v = {"id": varietes.size() + 1, "espece": String(a["espece"]), "nom": String(a.get("variete", a["nom"])), "z": half, "parents": [], "j": day, "origine": "ancienne", "arbre": id}
+			varietes.append(v)
+		var key: String = "%s@%d" % [String(a["espece"]), int(v["id"])]
+		var n: int = int(an.get("sachets", 1))
+		stock[key] = int(stock.get(key, 0)) + n
+		journal.append("%s : %d sachets de la variété ancienne %s rejoignent la grainothèque." % [date_text(), n, String(v["nom"])])
+
+
+## Le poids de la justesse et de l'originalité dans la note du jury (choix D) : {justesse, originalite}.
+func jury_weights() -> Dictionary:
+	var o: Dictionary = _recit_option("d", recit_choice("d"))
+	var w: Dictionary = o.get("ponderation", recit_cfg().get("ponderation_defaut", {"justesse": 1.0, "originalite": 1.0}))
+	return {"justesse": float(w.get("justesse", 1.0)), "originalite": float(w.get("originalite", 1.0))}
+
+
+## Le journal du parcours : les choix faits, dans l'ordre du récit : [{lettre, titre, reponse, j}].
+func parcours() -> Array:
+	var out: Array = []
+	var all: Dictionary = recit_cfg().get("choix", {})
+	for letter: String in ["a", "b", "c", "d"]:
+		if letter == "b":
+			if voie_choisie and labo >= 1:
+				for o: Dictionary in (lab(1).get("choix", {}) as Dictionary).get("options", []):
+					if String(o["voie"]) == voie:
+						out.append({"lettre": "B", "titre": "Qui nous ouvre sa porte ?", "reponse": String(o["texte"]), "j": -1})
+			continue
+		var opt: String = recit_choice(letter)
+		if opt == "" or not all.has(letter):
+			continue
+		out.append({"lettre": letter.to_upper(), "titre": String((all[letter] as Dictionary).get("titre", "")), "reponse": String(_recit_option(letter, opt).get("resume", opt)), "j": int(((recit["choix"] as Dictionary)[letter] as Dictionary).get("j", 0))})
+	return out
+
+
+## À chaque fin de semaine : les crédits des choix (billets des serres ouvertes), l'ouverture de la Grande Finale.
+func _recit_week() -> Array:
+	var out: Array = []
+	for letter: String in (recit.get("choix", {}) as Dictionary).keys():
+		var o: Dictionary = _recit_option(letter, recit_choice(letter))
+		var n: int = int(o.get("credits_semaine", 0))
+		if n != 0:
+			credits += n
+			out.append("%s : %s, +%d crédits." % [date_text(), String(o.get("semaine", o["id"])), n])
+	if not recit.has("finale") and _finale_reached():
+		recit["finale"] = day
+		out.append("%s : %s" % [date_text(), String((recit_cfg().get("finale", {}) as Dictionary).get("journal", "La Grande Finale s'ouvre."))])
+	return out
+
+
+# L'acte III, la Grande Finale et les fins.
+
+## Les objectifs de l'acte III (« pour_passer » du dernier labo) sont-ils tous remplis ?
+func acte3_ready() -> bool:
+	if not is_last_lab():
+		return false
+	var goals: Array = lab_goals()
+	return not goals.is_empty() and goals.all(func(g: Dictionary) -> bool: return bool(g["fait"]))
+
+
+func _finale_reached() -> bool:
+	var fc: Dictionary = recit_cfg().get("finale", {})
+	return acte3_ready() and day >= _recit_date(fc.get("ouvre", [2, 60]))
+
+
+## La Grande Finale est-elle ouverte (objectifs de l'acte III remplis et an 3 commencé) ? Une fois ouverte, elle le reste.
+func finale_open() -> bool:
+	return recit.has("finale") or _finale_reached()
+
+
+## Le classement de la Grande Finale : {} tant qu'elle n'est pas jugée, sinon {jouee, clairseve, haute_culture (totaux),
+## rang (de Clairsève), prix_public}. Repli : l'édition « recit.finale.edition » de concours.editions, l'année
+## annee_base + « an », jugée quand toutes ses catégories ont leurs notes ; pas encore de prix du public.
+func finale_result() -> Dictionary:
+	var fc: Dictionary = recit_cfg().get("finale", {})
+	for ed: Dictionary in contest_cfg().get("editions", []):
+		if String(ed["id"]) != String(fc.get("edition", "finale")):
+			continue
+		var t: Array = edition_total(int(cfg.get("annee_base", 100)) + int(fc.get("an", 2)), ed)
+		if int(t[2]) == 0 or int(t[2]) < int(t[3]):
+			return {}
+		var teams: Dictionary = t[4]
+		var rang: int = 1
+		for v: Variant in teams.values():
+			if float(v) > float(t[0]):
+				rang += 1
+		return {"jouee": true, "clairseve": float(t[0]), "haute_culture": float(teams.get("Haute-Culture", t[1])), "rang": rang, "prix_public": false}
+	return {}
+
+
+## Les variétés obtenues sans curiosité (croisement, modification, variété ancienne) : le compte de la fin du
+## Conservatoire, en attendant l'herbier des variétés réelles.
+func varietes_fideles() -> int:
+	return varietes.filter(func(v: Dictionary) -> bool: return not bool(v.get("curiosite", false)) and String(v.get("origine", "")) != "graines").size()
+
+
+## La fin du récit (« id » de partie.json, « recit.fins »), "" tant que la Grande Finale n'est pas jugée.
+func recit_ending() -> String:
+	var r: Dictionary = finale_result()
+	if not bool(r.get("jouee", false)):
+		return ""
+	for f: Dictionary in recit_cfg().get("fins", []):
+		if _ending_ok(f.get("si", {}), r):
+			return String(f["id"])
+	return ""
+
+
+func _ending_ok(si: Dictionary, r: Dictionary) -> bool:
+	if bool(si.get("devant", false)) and not float(r.get("clairseve", 0.0)) > float(r.get("haute_culture", 0.0)):
+		return false
+	if si.has("voie") and not (voie_choisie and voie == String(si["voie"])):
+		return false
+	var ch: Dictionary = si.get("choix", {})
+	for letter: String in ch.keys():
+		if recit_choice(letter) != String(ch[letter]):
+			return false
+	if si.has("varietes") and varietes_fideles() < int(si["varietes"]):
+		return false
+	if si.has("prix_public") and bool(r.get("prix_public", false)) != bool(si["prix_public"]):
+		return false
+	return true

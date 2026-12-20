@@ -13,6 +13,8 @@ static var finished: bool = false
 
 static func run(host: Node, check: Callable) -> void:
 	finished = false
+	# Les scènes du récit ne se lancent pas d'elles-mêmes pendant les tests des autres écrans (voir `_recit`).
+	AtelierScreen.recit_auto = false
 	var s: AtelierState = AtelierState.new_game(4242)
 	s.save_path = SAVE
 	check.call("atelier: partie neuve, verger de départ", s.live_plants("verger").size() == 3 and s.live_plants("potager").is_empty())
@@ -24,6 +26,7 @@ static func run(host: Node, check: Callable) -> void:
 	_auberge(check)
 	_encyclo(check)
 	_contests(check)
+	await _recit(host, check)
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
@@ -906,7 +909,7 @@ static func _three_labs(check: Callable) -> void:
 	t.voie = "conservatoire"
 	check.call("labos: les objectifs du deuxième labo sont faits", t.lab_ready(), str(t.lab_goals()))
 	t._check_lab()
-	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().is_empty() and not t.lab_ready())
+	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().size() == 4 and not t.lab_ready() and not t.acte3_ready())
 	t.used.clear()
 	t.modifs.clear()
 	tz["fruits"] = 2.9
@@ -1339,3 +1342,197 @@ static func _encyclo(check: Callable) -> void:
 	s.encyclo_read("perso:line")
 	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	check.call("encyclopédie: les entrées annoncées et lues sont sauvegardées", back.encyclo_news().is_empty() and int(back.encyclo["perso:line"]) == 1 and back.encyclo_unread() == s.encyclo_unread())
+
+
+## Le récit joué (docs/jeu/recit.md §5, §7, §9) : chaque scène de recit.json se déclenche à son moment, chaque choix
+## (A, C, D) a ses effets, les objectifs de l'acte III ouvrent la Grande Finale, les trois fins se lisent dans son
+## classement ; une partie relue garde tout ; une partie d'avant ne rejoue pas les scènes dépassées ; à l'écran, une
+## scène s'ouvre seule dans le présentateur et un choix se fait par ses boutons.
+static func _recit(host: Node, check: Callable) -> void:
+	var t: AtelierState = AtelierState.new_game(4250)
+	t.save_path = SAVE
+	var due: Callable = func(lieu: String) -> String: return String(t.recit_due(lieu).get("id", ""))
+	var props: Array = t.recit_scenes().filter(func(sc: Dictionary) -> bool: return sc.has("declencheur"))
+	check.call("récit: seize scènes ont un déclencheur, toutes au statut « jeu »", props.size() == 16 and props.all(func(sc: Dictionary) -> bool: return String(sc["statut"]) == "jeu" and sc.has("lignes")) and t.recit_scenes().all(func(sc: Dictionary) -> bool: return String(sc["statut"]) == "jeu"))
+	check.call("récit: rien avant la fin du prologue", due.call("carte") == "" and due.call("laboratoire") == "")
+	for sc: Dictionary in (t.cfg["prologue"] as Dictionary)["scenes"]:
+		t.prologue_seen(String(sc["id"]))
+	check.call("récit: déclencheur prologue_carte, la première ouverture de la carte", due.call("carte") == "prologue_carte" and due.call("atelier") == "")
+	check.call("récit: déclencheur acte1_labo, la première visite au labo", due.call("laboratoire") == "acte1_labo")
+	t.recit_play_done("prologue_carte")
+	t.recit_play_done("acte1_labo")
+	check.call("récit: une scène jouée ne revient pas", due.call("carte") == "" and due.call("laboratoire") == "" and t.recit_seen("acte1_labo"))
+	t.day = 3 * 7
+	check.call("récit: déclencheur prologue_haute_tige, la quatrième semaine", t.week() == 4 and due.call("atelier") == "prologue_haute_tige")
+	t.recit_play_done("prologue_haute_tige")
+	t.day = t.game_day(100, 151)
+	check.call("récit: pas de Fête des semis avant la fin du printemps", due.call("atelier") == "")
+	t.day = t.game_day(100, 152)
+	check.call("récit: déclencheur acte1_fete_semis, la fin du printemps de l'an 1", due.call("atelier") == "acte1_fete_semis")
+	t.recit_play_done("acte1_fete_semis")
+	t.day = t.game_day(100, 172)
+	check.call("récit: pas de verdict sans jury", due.call("atelier") == "")
+	(t._contest_data()["jury"] as Dictionary)["100:ete:concours"] = {"choix": -1, "jour": t.day}
+	check.call("récit: déclencheur acte1_verdict_ete, le jury de l'Édition d'été de l'an 1", due.call("atelier") == "acte1_verdict_ete")
+	t.recit_play_done("acte1_verdict_ete")
+	t.day += 6
+	check.call("récit: le choix A attend la semaine qui suit le verdict", due.call("atelier") == "")
+	t.day += 1
+	check.call("récit: déclencheur choix_a, la semaine après le verdict", due.call("atelier") == "choix_a")
+	var u: AtelierState = AtelierState.new_game(4251)
+	for sc: Dictionary in (u.cfg["prologue"] as Dictionary)["scenes"]:
+		u.prologue_seen(String(sc["id"]))
+	u.day = u.game_day(100, 185)
+	u._recit_mark_past()
+	check.call("récit: choix_a, sans jury d'été, pas avant juillet", String(u.recit_due("atelier").get("id", "")) == "")
+	u.day += 1
+	check.call("récit: choix_a, sans jury d'été, se pose quand même début juillet", String(u.recit_due("atelier").get("id", "")) == "choix_a", String(u.recit_due("atelier").get("id", "")))
+	check.call("récit: une scène à choix n'est pas jouée tant qu'on n'a pas répondu", not t.recit_seen("choix_a") and t.recit_choice("a") == "")
+	# Choix A, « Garder fermé » : les boutures de Pépé.
+	var shut: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	var ros0: int = int(shut.stock.get("rosa_gallica", 0))
+	var scl0: int = int(shut.stock.get("salvia_sclarea", 0))
+	check.call("récit: choix A, une réponse inconnue est refusée", shut.choose_recit("choix_a", 5) != "" and shut.recit_choice("a") == "")
+	check.call("récit: effet choix A fermé, 2 rosiers galliques, 2 sauges sclarées, le trait Fleur double, toutes les places", shut.choose_recit("choix_a", 1) == "" and shut.recit_choice("a") == "fermer" and int(shut.stock["rosa_gallica"]) == ros0 + 2 and int(shut.stock["salvia_sclarea"]) == scl0 + 2 and shut.is_open("fleur_double") and shut.slots("potager") == 6 and shut.slots("serre") == 4 and shut.recit_seen("choix_a"))
+	check.call("récit: choix A, une seule réponse", shut.choose_recit("choix_a", 0) != "" and shut.recit_choice("a") == "fermer")
+	# Choix A, « Ouvrir » : un potager plein garde sa sixième plante jusqu'à son départ.
+	t.stock["lactuca_sativa"] = 10
+	for k: int in 6:
+		t.used.clear()
+		t.sow("potager", "lactuca_sativa")
+	var rep0: int = t.reputation
+	check.call("récit: effet choix A ouvert, +3 de réputation tout de suite", t.choose_recit("choix_a", 0) == "" and t.recit_choice("a") == "ouvrir" and t.reputation == rep0 + 3)
+	check.call("récit: effet choix A ouvert, une place de moins à la serre, et au potager plein la plante reste", t.slots("serre") == 3 and t.slots("potager") == 6 and t.places_left("potager") == 0 and t.live_plants("potager").size() == 6)
+	var last: Dictionary = t.plant_at("potager", 5)
+	last["retiree"] = true
+	t.sims.erase(int(last["id"]))
+	check.call("récit: effet choix A ouvert, la plante partie, le potager a cinq places", t.slots("potager") == 5 and t.places_left("potager") == 0 and t.sow("potager", "lactuca_sativa") != "")
+	var cr0: int = t.credits
+	var wk: Array = t._recit_week()
+	check.call("récit: effet choix A ouvert, 6 crédits de billets par semaine", t.credits == cr0 + 6 and wk.size() == 1 and String(wk[0]).contains("Billets des serres ouvertes, +6 crédits"), str(wk))
+	var b: Dictionary = t.end_week()
+	check.call("récit: effet choix A ouvert, les billets au bilan de chaque fin de semaine", (b["demandes"] as Array).any(func(l: String) -> bool: return l.contains("Billets des serres ouvertes, +6 crédits")), str(b["demandes"]))
+	# Le choix B (déjà en jeu), puis l'acte II.
+	t.labo = 1
+	t.voie = "conservatoire"
+	t.voie_choisie = true
+	t.day = t.game_day(100, 334)
+	check.call("récit: pas d'hiver avant décembre", due.call("atelier") == "")
+	t.day = t.game_day(100, 335)
+	check.call("récit: déclencheur acte2_hiver, le début de l'hiver de l'an 1, au deuxième labo", due.call("atelier") == "acte2_hiver")
+	t.recit_play_done("acte2_hiver")
+	t.day = t.game_day(101, 15)
+	check.call("récit: déclencheur choix_c, à l'Hôtel de ville au milieu de l'hiver", due.call("demandes") == "choix_c" and due.call("atelier") == "")
+	t.day = t.game_day(101, 46)
+	check.call("récit: choix_c, sans visite à l'Hôtel de ville, se pose mi-février", due.call("atelier") == "choix_c")
+	var vg: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	var tom0: int = int(t.stock.get("solanum_lycopersicum", 0))
+	var cou0: int = int(t.stock.get("cucurbita_pepo", 0))
+	check.call("récit: effet choix C serre, deux places de plus dans la serre, tomates, courgettes, le trait Taille des fleurs", t.choose_recit("choix_c", 0) == "" and t.recit_choice("c") == "serre" and t.slots("serre") == 5 and t.slots("verger") == 5 and int(t.stock["solanum_lycopersicum"]) == tom0 + 3 and int(t.stock["cucurbita_pepo"]) == cou0 + 3 and t.is_open("taille_fleur"))
+	var pru0: int = int(vg.stock.get("prunus_domestica", 0))
+	check.call("récit: effet choix C verger, trois places de plus au verger, de jeunes arbres, le trait Étalement", vg.choose_recit("choix_c", 1) == "" and vg.recit_choice("c") == "verger" and vg.slots("verger") == 8 and vg.slots("serre") == 3 and int(vg.stock["prunus_domestica"]) == pru0 + 2 and int(vg.stock.get("prunus_avium", 0)) >= 1 and vg.is_open("etalement"))
+	check.call("récit: déclencheur acte2_sablerive, le jury de l'Édition d'automne", due.call("atelier") == "")
+	(t._contest_data()["jury"] as Dictionary)["100:automne:concours"] = {"choix": -1, "jour": t.day}
+	check.call("récit: déclencheur acte2_sablerive, après le jury de Sablerive", due.call("atelier") == "acte2_sablerive")
+	t.recit_play_done("acte2_sablerive")
+	(t._contest_data()["jury"] as Dictionary)["101:hiver:concours"] = {"choix": -1, "jour": t.day}
+	check.call("récit: déclencheur acte2_montcimes, après le jury de Montcimes", due.call("atelier") == "acte2_montcimes")
+	t.recit_play_done("acte2_montcimes")
+	# L'acte III.
+	t.labo = 2
+	t.labo_debut = t.day
+	check.call("récit: déclencheur acte3_theme, l'arrivée au Jardin des Hespérides", t.recit_seen("arrivee_hesperides") and due.call("atelier") == "acte3_theme")
+	t.recit_play_done("acte3_theme")
+	check.call("récit: déclencheur choix_d, au labo du Jardin", due.call("laboratoire") == "choix_d" and due.call("atelier") == "")
+	t.day += 28
+	check.call("récit: choix_d, sans visite au labo, se pose quatre semaines après le thème", due.call("atelier") == "choix_d")
+	check.call("récit: choix D pas fait, le jury pèse justesse et originalité à égalité", t.jury_weights() == {"justesse": 1.0, "originalite": 1.0})
+	var au: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	var bons0: int = au.bons
+	check.call("récit: effet choix D audace, l'originalité pèse plus, 2 bons de modification, Fleur double et Port pleureur", au.choose_recit("choix_d", 1) == "" and au.recit_choice("d") == "audace" and au.jury_weights() == {"justesse": 0.5, "originalite": 1.5} and au.bons == bons0 + 2 and au.is_open("fleur_double") and au.is_open("pleureur"))
+	var nv: int = t.varietes.size()
+	check.call("récit: effet choix D fidèle, la justesse pèse plus, les variétés anciennes du poirier et du pommier du Parc, Couleur des fruits", t.choose_recit("choix_d", 0) == "" and t.recit_choice("d") == "fidele" and t.jury_weights() == {"justesse": 1.5, "originalite": 0.5} and t.varietes.size() == nv + 2 and int(t.stock.get("pyrus_communis@%d" % int(t.old_variety("poirier")["id"]), 0)) == 2 and int(t.stock.get("malus_domestica@%d" % int(t.old_variety("pommier")["id"]), 0)) == 2 and t.is_open("couleur_fruits"))
+	# Les objectifs de l'acte III, puis la Grande Finale.
+	var g3: Array = t.lab_goals()
+	check.call("récit: acte III, quatre objectifs, le choix D est fait, pas encore la Finale", g3.size() == 4 and bool(g3[0]["fait"]) and not t.acte3_ready() and not t.finale_open())
+	for k: int in 3:
+		t.varietes.append({"id": t.varietes.size() + 1, "espece": "solanum_lycopersicum", "nom": "x", "z": {"fruits": 2.2}, "parents": [], "j": t.day, "origine": "edition"})
+	(t.genes["jalons"] as Dictionary)["medaille:test"] = {"j": t.day}
+	check.call("récit: acte III, les objectifs remplis", t.acte3_ready(), str(t.lab_goals()))
+	t.day = t.game_day(102, 53)
+	check.call("récit: la Grande Finale attend l'an 3", not t.finale_open() and due.call("atelier") == "")
+	var b3: Dictionary = t.end_week()
+	check.call("récit: objectifs remplis et an 3 commencé, la Grande Finale s'ouvre (journal)", t.finale_open() and t.recit.has("finale") and (b3["demandes"] as Array).any(func(l: String) -> bool: return l.contains("Grande Finale vous attend")), str(b3["demandes"]))
+	check.call("récit: déclencheur finale_ouverture, la Grande Finale ouverte", due.call("atelier") == "finale_ouverture")
+	t.recit_play_done("finale_ouverture")
+	check.call("récit: pas de fin tant que la Grande Finale n'est pas jugée", t.finale_result().is_empty() and t.recit_ending() == "" and due.call("atelier") == "")
+	# Les fins, lues dans le classement de la Grande Finale (une édition « finale » simulée ici).
+	(t.cfg["concours"]["editions"] as Array).append({"id": "finale", "titre": "La Grande Finale", "categories": [{"id": "fleurs", "jour_jury": 172}, {"id": "fruits", "jour_jury": 200}]})
+	var jury: Dictionary = t._contest_data()["jury"]
+	var hc: Array = [{"id": "haute_culture", "nom": "Haute-Culture", "raw": 1.0, "resume": ""}]
+	jury["102:finale:fleurs"] = {"choix": 1, "jour": t.day, "notes": [100.0, 70.0], "equipes": hc}
+	check.call("récit: une Grande Finale à moitié jugée n'a pas de classement", t.finale_result().is_empty())
+	jury["102:finale:fruits"] = {"choix": 1, "jour": t.day, "notes": [60.0, 100.0], "equipes": hc}
+	var r: Dictionary = t.finale_result()
+	check.call("récit: finale_result, Clairsève 160, Haute-Culture 170, deuxième", bool(r.get("jouee", false)) and is_equal_approx(float(r["clairseve"]), 160.0) and is_equal_approx(float(r["haute_culture"]), 170.0) and int(r["rang"]) == 2, str(r))
+	check.call("récit: fin par défaut, le Prix du public", t.recit_ending() == "prix_public" and due.call("atelier") == "fin_prix_public")
+	t.voie = "conservatoire"
+	while t.varietes_fideles() < 8:
+		t.varietes.append({"id": t.varietes.size() + 1, "espece": "salvia_officinalis", "nom": "x", "z": {}, "parents": [], "j": t.day, "origine": "croisement"})
+	check.call("récit: fin du Conservatoire, voie B, choix D fidèle, 8 variétés", t.recit_ending() == "conservatoire" and due.call("atelier") == "fin_conservatoire")
+	t.voie = "cooperative"
+	check.call("récit: pas de Conservatoire par la Coopérative", t.recit_ending() == "prix_public")
+	jury["102:finale:fruits"]["notes"] = [90.0, 80.0]
+	check.call("récit: fin du Grand Prix, Clairsève devant Haute-Culture", t.recit_ending() == "grand_prix" and due.call("atelier") == "fin_grand_prix" and int(t.finale_result()["rang"]) == 1)
+	# Le journal du parcours.
+	var pc: Array = t.parcours()
+	check.call("récit: journal du parcours, A, B, C, D dans l'ordre", pc.map(func(e: Dictionary) -> String: return String(e["lettre"])) == ["A", "B", "C", "D"] and String(pc[0]["reponse"]).contains("ouvertes") and String(pc[2]["reponse"]).contains("serre") and t.journal.any(func(l: String) -> bool: return l.contains("choix C, « Le budget de Paul »")), str(pc))
+	# Sauvegarde, et une partie d'avant le récit joué.
+	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	check.call("récit: une partie relue garde les choix, les places, la Finale et les scènes jouées", back.recit_choice("a") == "ouvrir" and back.recit_choice("c") == "serre" and back.recit_choice("d") == "fidele" and back.slots("serre") == 5 and back.finale_open() and back.recit_seen("acte3_theme") and back.jury_weights()["justesse"] == 1.5)
+	var old: Dictionary = AtelierState.new_game(4252).to_dict()
+	old.erase("recit")
+	old["day"] = AtelierState.new_game(4252).game_day(100, 190)
+	(old["vues"] as Dictionary)["prologue:jardiniers"] = true
+	(old["vues"] as Dictionary)["prologue:atelier_pepe"] = true
+	var ob: AtelierState = AtelierState.from_dict(old)
+	check.call("récit: une partie d'avant ne rejoue pas les scènes dépassées, mais le choix A reste à faire", ob.recit_seen("prologue_haute_tige") and ob.recit_seen("acte1_fete_semis") and ob.recit_seen("prologue_carte") and String(ob.recit_due("atelier").get("id", "")) == "choix_a", str(ob.vues))
+	# À l'écran : la carte ouvre « Clairsève, sur les toits », puis le choix A se fait par ses boutons.
+	var w: AtelierState = AtelierState.new_game(4253)
+	w.save_path = SAVE
+	for sc: Dictionary in (w.cfg["prologue"] as Dictionary)["scenes"]:
+		w.prologue_seen(String(sc["id"]))
+	var tree_ref: SceneTree = host.get_tree()
+	var prev: AtelierState = Game.atelier
+	Game.atelier = w
+	AtelierScreen.recit_auto = true
+	var scr: AtelierScreen = (load("res://scripts/atelier/atelier_screen.gd") as GDScript).new() as AtelierScreen
+	host.add_child(scr)
+	await tree_ref.process_frame
+	scr._recit_tick()
+	check.call("récit: écran, rien à l'atelier au début", scr.recit_panel == null)
+	scr.go("carte")
+	scr._recit_tick()
+	var pn: StoryPanel = scr.recit_panel
+	check.call("récit: écran, la carte ouvre « Clairsève, sur les toits » dans le présentateur", pn != null and is_instance_valid(pn) and pn.title_l.text == "Clairsève, sur les toits" and pn.current_text().begins_with("Carl déplie la carte"), "" if pn == null else pn.title_l.text)
+	for k: int in (w.recit_scene("prologue_carte")["lignes"] as Array).size():
+		if pn != null and is_instance_valid(pn):
+			pn.advanced.emit()
+	await tree_ref.process_frame
+	check.call("récit: écran, la dernière réplique ferme la scène, jouée et sauvegardée", scr.recit_panel == null and w.recit_seen("prologue_carte") and AtelierState.load_game(SAVE).recit_seen("prologue_carte"))
+	scr.go("atelier")
+	scr.play_recit(w.recit_scene("choix_a"))
+	pn = scr.recit_panel
+	for k: int in (w.recit_scene("choix_a")["lignes"] as Array).size():
+		pn.advanced.emit()
+	check.call("récit: écran, le choix A propose ses deux réponses", pn.choice_buttons().size() == 2 and scr.recit_panel == pn)
+	pn.chosen.emit(1)
+	await tree_ref.process_frame
+	check.call("récit: écran, « Garder fermé » ferme la scène et fait le choix", scr.recit_panel == null and w.recit_choice("a") == "fermer" and w.is_open("fleur_double"))
+	scr.go("journal")
+	await tree_ref.process_frame
+	check.call("récit: écran, le journal montre le parcours", scr.find_child("Parcours_A", true, false) != null)
+	AtelierScreen.recit_auto = false
+	scr.queue_free()
+	Game.atelier = prev
+	await tree_ref.process_frame

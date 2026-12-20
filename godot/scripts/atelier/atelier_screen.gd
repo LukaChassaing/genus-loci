@@ -179,6 +179,7 @@ func _ready() -> void:
 	_vig_mat.shader = sh
 	_build()
 	resized.connect(_layout)
+	_recit_on = OS.get_environment("DENDRO_ATELIER_SHOT") == "" or OS.get_environment("DENDRO_ATELIER_RECIT") == "1"
 	_prologue_waiting = not state.choice_pending() and not state.prologue_next().is_empty() and (OS.get_environment("DENDRO_ATELIER_SHOT") == "" or OS.get_environment("DENDRO_ATELIER_PROLOGUE") == "1")
 	go("atelier")
 	if OS.get_environment("DENDRO_ATELIER_SHOT") == "":
@@ -711,7 +712,7 @@ func _place_frames() -> void:
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var info: Dictionary = _lieu(z)
 		var n: int = state.live_plants(z).size()
-		var v: Array = AtelierIcons.value(String(ZONE_ICONS.get(z, "planter")), "%s · %d/%d" % [info.get("titre", z), n, int(info.get("places", 0))], 17, UiStyle.TITLE, 26)
+		var v: Array = AtelierIcons.value(String(ZONE_ICONS.get(z, "planter")), "%s · %d/%d" % [info.get("titre", z), n, state.slots(z)], 17, UiStyle.TITLE, 26)
 		tag.add_child(v[0])
 		markers.add_child(tag)
 		tag.reset_size()
@@ -1868,7 +1869,7 @@ func _carnet_tip() -> String:
 func _refresh_carnet() -> void:
 	if carnet_button == null:
 		return
-	var goals: Array = state.lab_goals() if not state.is_last_lab() else []
+	var goals: Array = state.lab_goals()
 	var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
 	var sig: String = "%d|%s|%s|%d|%s" % [state.labo, state.voie, ",".join(goals.map(func(g: Dictionary) -> String: return "%s:%s" % [g["fait"], g["compte"]])), state.reputation, ",".join(state.contests_signed().map(func(e: Dictionary) -> String: return String(e["cle"])))]
 	if sig == _carnet_sig:
@@ -1895,6 +1896,7 @@ func _process(delta: float) -> void:
 	if _carnet_t >= 0.5:
 		_carnet_t = 0.0
 		_refresh_carnet()
+		_recit_tick()
 
 
 func _toggle_carnet() -> void:
@@ -1918,7 +1920,7 @@ func _fill_carnet() -> void:
 	v.add_child(UiStyle.caps_label("Carnet d'objectifs · Chapitre %d" % (state.labo + 1), 12, UiStyle.TEXT_DIM))
 	v.add_child(UiStyle.serif_label(state.lab_name(), 20, UiStyle.TITLE))
 	_carnet_contests(v)
-	if state.is_last_lab():
+	if state.is_last_lab() and state.lab_goals().is_empty():
 		v.add_child(_carnet_text(String(state.lab().get("apporte", ""))))
 		v.add_child(_carnet_text("Il n'y a plus de labo à ouvrir : tous les gestes sont permis.", true))
 		return
@@ -1936,6 +1938,9 @@ func _fill_carnet() -> void:
 		row.add_child(t)
 		v.add_child(row)
 	v.add_child(HSeparator.new())
+	if state.is_last_lab():
+		v.add_child(_carnet_text(_finale_goal_text(), true))
+		return
 	v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine. %s" % [_lower_first(state.lab_name(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
 
 
@@ -2472,6 +2477,7 @@ func _show_journal() -> void:
 	v.name = "Journal_Pages"
 	v.add_theme_constant_override("separation", 6)
 	modal_box.add_child(v)
+	_journal_parcours(v)
 	for l: String in lines:
 		var row: Array = AtelierIcons.value(_line_icon(l), l, 15, UiStyle.TEXT, 22)
 		(row[1] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -3996,3 +4002,104 @@ func show_encyclo(focus: String = "") -> void:
 	right.add_child(body)
 	_fit_modal_later()
 	_check_encyclo()
+
+
+# ------------------------------------------------ récit ------------------------------------------
+# Les scènes du récit (data/atelier/recit.json) se jouent d'elles-mêmes quand leur déclencheur est rempli
+# (AtelierState.recit_due), dans le présentateur, une à la fois : jamais par-dessus le prologue, une scène de labo,
+# une autre scène ou une fenêtre ouverte (le choix de la plante présentée au jury, par exemple).
+
+## Faux : aucune scène du récit ne se lance d'elle-même (les auto-tests des autres écrans).
+static var recit_auto: bool = true
+## Faux pendant une capture d'écran (DENDRO_ATELIER_SHOT), sauf DENDRO_ATELIER_RECIT=1.
+var _recit_on: bool = true
+var recit_panel: StoryPanel
+var _recit_sc: Dictionary = {}
+var _recit_i: int = 0
+
+
+func _recit_busy() -> bool:
+	return _prologue_waiting or modal.visible or (lab_scene != null and is_instance_valid(lab_scene)) \
+		or (prologue_panel != null and is_instance_valid(prologue_panel)) or (recit_panel != null and is_instance_valid(recit_panel))
+
+
+## Deux fois par seconde : la scène due à la planche où l'on est, s'il y en a une et que rien d'autre n'est ouvert.
+func _recit_tick() -> void:
+	if not recit_auto or not _recit_on or _recit_busy():
+		return
+	var sc: Dictionary = state.recit_due(place)
+	if not sc.is_empty():
+		play_recit(sc)
+
+
+func play_recit(sc: Dictionary) -> void:
+	_recit_sc = sc
+	_recit_i = 0
+	if recit_panel == null or not is_instance_valid(recit_panel):
+		recit_panel = StoryPanel.new()
+		recit_panel.name = "Atelier_Recit"
+		add_child(recit_panel)
+		recit_panel.advanced.connect(_next_recit_line)
+		recit_panel.chosen.connect(_on_recit_chosen)
+	var art: String = String(sc.get("planche", ART_HUB))
+	recit_panel.setup(String(sc.get("acte", "Le récit")), String(sc.get("titre", "")), art if Game.load_art(art) != null else ART_HUB, state.cfg.get("personnages", {}))
+	Sfx.play_one_of(self, Sfx.PAGES, Sfx.PAGE_DB)
+	recit_panel.show_upto(sc.get("lignes", []), 0)
+
+
+func _next_recit_line() -> void:
+	if recit_panel == null or _recit_sc.is_empty():
+		return
+	_recit_i += 1
+	var lines: Array = _recit_sc.get("lignes", [])
+	if _recit_i < lines.size():
+		recit_panel.show_upto(lines, _recit_i)
+		return
+	if _recit_sc.has("choix") and state.recit_choice_letter(String(_recit_sc["id"])) != "":
+		var ch: Dictionary = _recit_sc["choix"]
+		var opts: Array = []
+		var list: Array = ch.get("options", [])
+		for k: int in list.size():
+			opts.append({"i": k, "texte": String(list[k]["texte"]), "detail": String(list[k].get("gain", ""))})
+		recit_panel.show_choices(opts, String(ch.get("question", "")))
+		return
+	state.recit_play_done(String(_recit_sc["id"]))
+	_end_recit()
+
+
+func _on_recit_chosen(k: int) -> void:
+	if _recit_sc.is_empty() or state.choose_recit(String(_recit_sc["id"]), k) != "":
+		return
+	_end_recit()
+
+
+func _end_recit() -> void:
+	state.save()
+	_recit_sc = {}
+	if recit_panel != null and is_instance_valid(recit_panel):
+		recit_panel.queue_free()
+	recit_panel = null
+	_refresh()
+	if place in ["line", "carl"]:
+		go(place)
+
+
+## En haut du journal : le parcours, un choix par ligne (A à D).
+func _journal_parcours(v: VBoxContainer) -> void:
+	var list: Array = state.parcours()
+	if list.is_empty():
+		return
+	v.add_child(UiStyle.caps_label("Le parcours", 12, UiStyle.TEXT_DIM))
+	for e: Dictionary in list:
+		var l: Label = _carnet_text("Choix %s · %s : %s." % [String(e["lettre"]), String(e["titre"]), _lower_first(String(e["reponse"]).trim_suffix("."))])
+		l.name = "Parcours_%s" % String(e["lettre"])
+		l.custom_minimum_size = Vector2(modal_width - 80.0, 0)
+		v.add_child(l)
+	v.add_child(HSeparator.new())
+
+
+## Au carnet de l'acte III : ce qui suit les objectifs.
+func _finale_goal_text() -> String:
+	if state.finale_open():
+		return "La Grande Finale est ouverte : toutes les catégories, à Haute-Culture."
+	return "Quand tout est coché, la Grande Finale s'ouvre au début de l'an 3, à Haute-Culture."

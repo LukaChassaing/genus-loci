@@ -215,15 +215,16 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 - le simulateur et ses huit météos ;
 - le lecteur de dialogues sur parchemin (`dialogue_box.gd`) ;
 - la carte de Clairsève et le Marché : chaque fin de semaine, ce qui est mûr se vend (seed_master.md §6.15) ;
-- les climats Prés, Sud et Montagne du moteur.
+- les climats Prés, Sud et Montagne du moteur ;
+- (2026-12-20) les 22 scènes du récit, jouées à leur moment dans la partie ; les choix A, C et D avec leurs effets ; le journal du parcours ; les objectifs de l'acte III, qui ouvrent la Grande Finale ; les trois fins, lues dans son classement (§9).
 
 **À construire, dans l'ordre proposé** :
 1. Les **laboratoires 1, 2 et 3** : les gestes, le pas, la borne et la cadence en données ; une modification à pas et à borne donnés dans le moteur (§6.15).
 2. Le **carnet d'objectifs** et les **chapitres** : objectifs lus dans le moteur ; scènes de passage, avec le lecteur de dialogues.
 3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Hôtel de ville, Marché, Parc des Vieux Arbres, Arène des Prés.
 4. **Les concours branchés sur les plantes de l'atelier**, en quatre phases, et le calendrier des éditions par terrain.
-5. **Les choix** A à D, avec leurs effets (données), et le journal du parcours.
-6. **Les fins** et **les saisons libres** (thèmes de l'année, Haute-Culture qui apprend, défis).
+5. ~~**Les choix** A à D, avec leurs effets (données), et le journal du parcours.~~ Fait (§9).
+6. **Les fins** (faites, §9, avec deux replis) et **les saisons libres** (thèmes de l'année, Haute-Culture qui apprend, défis).
 7. **Les planches à peindre** (style au couteau, sans texte, Line et Carl sans dérive) :
    - la carte de Clairsève et la carte de la vallée ;
    - le labo de la Coopérative, le Conservatoire, le Jardin des Hespérides ;
@@ -239,8 +240,8 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 **Les scènes** sont dans `godot/data/atelier/recit.json`, dans l'ordre de la partie :
 - 22 scènes, les 4 choix ;
 - chaque scène a sa planche, son moment, sa condition (voie, choix) et, pour un choix, les options et leur effet de jeu ;
-- les 6 scènes déjà jouées dans la partie (« Les jardiniers de Clairsève » et « L'atelier de Pépé Nière » au début d'une partie neuve, le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
-- les 20 autres sont des **[propositions]** à valider.
+- les 6 scènes jouées les premières (« Les jardiniers de Clairsève » et « L'atelier de Pépé Nière » au début d'une partie neuve, le choix B, l'arrivée au deuxième labo par chaque voie, l'arrivée aux Hespérides) gardent leurs répliques dans `partie.json` (champ `source`) ;
+- les 16 autres ont leurs répliques dans `recit.json` ; elles se jouent aussi dans la partie depuis le 2026-12-20 (ci-dessous). Leurs textes restent des **[propositions]**, acceptées pour la v1.
 
 **Le présentateur des scènes** (`godot/scripts/atelier/story_panel.gd`), sur le modèle demandé par le propriétaire (planche à gauche, texte à droite, avec notre propre habillage) :
 - la planche du lieu occupe l'écran ;
@@ -253,7 +254,64 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 
 **Personnages ajoutés aux scènes** : Paul Itique, Rose et Narcisse Haute-Tige (un portrait commun), Simon Métrie.
 
+### 9.1 Les scènes dans la partie (2026-12-20)
+
+Chaque scène de `recit.json` porte un **déclencheur** (champ `declencheur`, à côté de la prose `quand`). Quand il est rempli, la scène s'ouvre d'elle-même dans le présentateur, une seule fois :
+- jamais par-dessus le prologue, le choix B, une scène de labo, une autre scène ou une fenêtre ouverte (le choix de la plante présentée au jury, par exemple) : elle attend ;
+- plusieurs scènes dues en même temps passent l'une après l'autre, dans l'ordre de `recit.json` ;
+- les dates sont des seuils (« à partir de »), jamais des fenêtres : une semaine sautée ne fait rien manquer ;
+- une scène à choix ne compte comme jouée qu'à la réponse ; une partie fermée avant la retrouve.
+
+| Scène | Se joue |
+|---|---|
+| Clairsève, sur les toits | à la première ouverture de la carte, après le prologue |
+| Les petits nouveaux | à partir de la semaine 4 |
+| Le labo de l'Atelier | à la première visite au labo, après le prologue |
+| La Fête des semis | à partir du 1er juin de l'an 1 |
+| Le verdict de l'été | après le jury de l'Édition d'été de l'an 1 |
+| Choix A · Les serres ouvertes | une semaine après le verdict ; sans jury d'été, à partir du 5 juillet de l'an 1 |
+| L'hiver rude | au deuxième labo, à partir du 1er décembre de l'an 1 |
+| Choix C · Le budget de Paul | à l'Hôtel de ville, après l'hiver rude et à partir du 15 janvier de l'an 2 ; sans visite, à partir du 15 février |
+| Sablerive, en pleine sécheresse | après un jury de l'Édition d'automne |
+| Le gel de Montcimes | après un jury de l'édition de Montcimes |
+| Le thème de l'année | à l'arrivée au Jardin des Hespérides |
+| Choix D · Fidèle ou audacieux | à la visite suivante au labo du Jardin ; sans visite, quatre semaines après le thème |
+| La Grande Finale à Haute-Culture | quand la Grande Finale s'ouvre (ci-dessous) |
+| Les trois fins | quand la Grande Finale est jugée, selon la fin retenue |
+
+Une partie commencée avant le 2026-12-20 ne rejoue pas les scènes déjà dépassées ; les choix qui restent possibles se posent encore.
+
+**Les effets des choix** sont des données (`partie.json`, `recit.choix`) ; tout chiffre est un réglage de jeu :
+- **A, ouvrir** : +3 de réputation tout de suite, 6 crédits de billets à chaque fin de semaine (au bilan), une place de moins au potager et une à la serre. Une place retirée mais occupée garde sa plante jusqu'à ce qu'elle parte.
+- **A, garder fermé** : 2 plants de rosier gallique, 2 sachets de sauge sclarée, le trait Fleur double ouvert.
+- **C, la nouvelle serre** : deux places de plus à la serre, 3 sachets de tomate et 3 de courgette, le trait Taille des fleurs. Le moteur n'a ni aubergine ni poivron : la scène le disait, elle dit maintenant tomate et courgette.
+- **C, le verger communal** : trois places de plus au verger, 2 plants de prunier et 1 de cerisier, le trait Étalement.
+- **D, fidèle** : la justesse pèse 1,5 et l'originalité 0,5 dans la note du jury ; les variétés anciennes du vieux poirier et du vieux pommier du Parc (2 sachets chacune) ; le trait Couleur des fruits.
+- **D, audace** : la justesse pèse 0,5 et l'originalité 1,5 ; 2 bons de modification ; les traits Fleur double et Port pleureur.
+- Le poids du jury se lit par `jury_weights()` (1 et 1 tant que D n'est pas fait) ; c'est le concours qui l'applique.
+
+**Le journal du parcours** : chaque réponse s'écrit au journal (« choix C, « Le budget de Paul » : la nouvelle serre de Line ») ; en haut du journal, « Le parcours » liste les choix A à D faits.
+
+**L'acte III et la Grande Finale.** Le labo du Jardin des Hespérides a désormais son carnet (réglages de jeu) :
+- répondre à Jeanne (choix D) ;
+- obtenir trois variétés modifiées dans l'éditeur de génome ;
+- obtenir une variété marquée à deux écarts-types sur un trait ;
+- gagner une médaille à un concours.
+
+Quand tout est coché et que l'an 3 est commencé (1er mars), la Grande Finale s'ouvre : une ligne au bilan et au journal, puis la scène « La Grande Finale à Haute-Culture ». `finale_open()` le dit au concours.
+
+**Les fins**, dans cet ordre, la première qui convient (`partie.json`, `recit.fins`) :
+1. **Le Grand Prix** : Clairsève devant Haute-Culture au total de la Grande Finale ;
+2. **Le Conservatoire de la vallée** : la voie du Conservatoire, le choix D « fidèle », et 8 variétés ;
+3. **Le Prix du public** : sinon.
+
+Le classement se lit par `finale_result()` (`{jouee, clairseve, haute_culture, rang, prix_public}`). Deux replis, en attendant ce qui manque :
+- **[repli]** l'herbier des variétés réelles n'existe pas encore : les « 8 variétés » de la fin du Conservatoire comptent les variétés obtenues sans curiosité (croisement, modification, variété ancienne) ;
+- **[repli]** le prix du public n'existe pas encore : le Prix du public est la fin par défaut d'une Grande Finale perdue ;
+- tant que le concours ne livre pas sa Grande Finale, `finale_result()` lit l'édition `finale` de `concours.editions` (l'an 3), jugée quand toutes ses catégories ont leurs notes.
+
 **Pas encore** :
-- les 20 scènes proposées ne se déclenchent pas encore dans la partie ;
+- l'herbier des variétés réelles et le prix du public (voir les replis) ;
+- les visiteurs des serres ouvertes dans les scènes suivantes (§5, choix A) ;
 - la planche des jardins de Haute-Culture (Grande Finale) est à peindre ;
 - un portrait séparé pour Rose et pour Narcisse.
