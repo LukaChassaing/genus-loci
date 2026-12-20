@@ -44,7 +44,16 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Populus nigra* | peuplier noir | cultivar ‘Italica’, le peuplier d'Italie en colonne |
 | *Acer cappadocicum* | érable de Cappadoce | sous-espèce *lobelii*, silhouette étroite |
 
-Fiches coupées sur les photos, à rephotographier : *Tilia oliveri*, un *Quercus* (*muehlenbergii* ?).
+## Arbres de grande taille, intérêt estival, *Larousse*, p. 62-63 (2026-12-20)
+
+| Plante | Nom français | Ce qui la distingue |
+|---|---|---|
+| *Tilia oliveri* | tilleul d'Oliver | feuilles en cœur blanc argenté dessous, fleurs parfumées en été |
+| *Juglans nigra* | noyer noir | croissance rapide, nombreuses folioles, noix comestibles ; AGM |
+| *Quercus muehlenbergii* | chêne de Muhlenberg | cime arrondie, feuilles fortement dentées |
+| *Celtis australis* | micocoulier de Provence | feuilles dentées, petits fruits noir-pourpre |
+| *Platanus* × *hispanica* | platane commun | hybride, écorce en plaques, fruits sphériques pendants ; toxique, AGM |
+| *Nothofagus alpina* | hêtre austral raulí | conique, croissance rapide, couleurs d'automne ; le livre écrit « × » à tort ? |
 
 ## Variétés réelles d'espèces déjà dans le jeu
 

@@ -486,7 +486,7 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
     - *Quercus robur* f. *fastigiata* : port dressé en colonne, dense ; soleil, sol drainé, très rustique.
     - *Populus* × *canadensis* ‘Serotina de Selys’ : port érigé, croissance rapide, feuilles vert pâle puis vert-gris, chatons rouges au printemps ; soleil, sol humide, très rustique.
   - ***Juglans regia***, noyer commun : feuillage caduc, cime arrondie, 5 à 7 folioles aromatiques, jeunes feuilles pourpre bronzé, adultes vert moyen luisant, noix comestibles ; soleil, sol drainé, très rustique, AGM. Dans le jeu : `larousse_grande_taille` (au moins 15 m) dans `data/validation/juglans_regia.ron`.
-  - Fiches coupées sur les photos (*Tilia oliveri*, un *Quercus*) : non reprises.
+  - **Pages 62-63** (numéro 63 visible ; seconde série de photos) : *Tilia oliveri* (p. 62), *Juglans nigra* (p. 63, AGM), *Quercus muehlenbergii* (fiche coupée sur la première série, lue en entier ici), *Celtis australis*, *Platanus* × *hispanica* (toxique, AGM), *Nothofagus alpina* (écrit « *Nothofagus* × *alpina* » dans le livre, alors que c'est une espèce : à vérifier). Toutes très rustiques (trois flocons), au soleil ; sol humide pour *Nothofagus*, bien drainé pour les autres. Détail dans `docs/species/candidats/<plante>.md`.
 
 ## Marronnier d'Inde, *Aesculus hippocastanum* (2026-12-20)
 
