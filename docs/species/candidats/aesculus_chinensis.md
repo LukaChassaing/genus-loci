@@ -4,7 +4,7 @@ id: aesculus_chinensis
 nom_fr: marronnier de Chine
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (97e3518)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Marronnier de Chine (*Aesculus chinensis*)
