@@ -4,7 +4,7 @@ id: populus_maximowiczii
 nom_fr: peuplier de Maximowicz
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 10 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (9d24ca5)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Peuplier de Maximowicz (*Populus maximowiczii*)
