@@ -393,6 +393,23 @@ impl TreeSim {
         }
         out
     }
+    /// What the game sets for a species (its genome), for the botanical sheet: `{shade, drought, waterlogging}`
+    /// tolerances 0..1, `leaf_frost_c` (frost that damages expanding leaves), `flower_frost_c` and `deciduous`;
+    /// `{}` for an unknown index.
+    #[func]
+    fn get_species_sheet(&self, index: i32) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        let Some(g) = dendro_core::Genome::registry().get(index.max(0) as usize) else {
+            return d;
+        };
+        d.set(&"shade".to_variant(), &g.tolerances.shade.to_variant());
+        d.set(&"drought".to_variant(), &g.tolerances.drought.to_variant());
+        d.set(&"waterlogging".to_variant(), &g.roots.waterlogging_tolerance.to_variant());
+        d.set(&"leaf_frost_c".to_variant(), &g.tolerances.frost_c.to_variant());
+        d.set(&"flower_frost_c".to_variant(), &g.reproduction.flower_frost_c.to_variant());
+        d.set(&"deciduous".to_variant(), &g.leaf.deciduous.to_variant());
+        d
+    }
     /// Botanical classification (`data/taxonomy.ron`, next to the species directory), for the « Classification »
     /// panel: `{familles: {latin: {fr, autres_noms}}, genres: {latin: {famille, fr, ancienne_famille}},
     /// hybrides: {latin: {parents, source}}, rangs: [{espece, rang, abrev, nom, nom_complet, fr, note, trait, source}],

@@ -1,0 +1,817 @@
+class_name BotanyScreen
+extends PanelContainer
+## Écran « Botanique » du mode libre (touche N), plein écran, sur papier comme une page de livre.
+## - La clé : la classification dessinée niveau par niveau, comme la clé visuelle du Larousse des plantes & fleurs
+##   de jardin (p. 13) : famille, genres de la famille, espèces du genre, hybrides reliés à leurs deux parents,
+##   sous-espèces, variétés et formes réelles, groupes, cultivars réels et conceptions gardées. Un clic sur une plante
+##   la choisit (le reste de la clé se recentre sur son genre) ; la barre du bas mène à sa fiche ou à sa 3D.
+## - La fiche : la page de la plante, comme une fiche du livre : nom, place dans la classification, pictogrammes
+##   (exposition, sol, rusticité), silhouette à l'échelle, variantes réelles, réglages du jeu, et toutes les valeurs
+##   publiées de data/validation/<espèce>.ron avec leur source.
+## Données : data/taxonomy.ron (TreeSim.get_taxonomy), le registre des espèces, TreeSim.get_species_sheet et
+## get_species_facts ; rien n'est écrit pour une espèce dans ce script.
+
+## Définitions des niveaux (nos mots, d'après la p. 13 du Larousse).
+const LEVELS: Array = [
+	["famille", "Famille", "Des genres proches, aux caractères communs. Son nom latin finit par -aceae ; il s'écrit droit."],
+	["genre", "Genre", "Des espèces proches. Premier mot du nom latin, avec une majuscule, en italique."],
+	["espece", "Espèce", "Des plantes qui se reproduisent entre elles. Nom latin en deux mots, en italique."],
+	["hybride", "Hybride", "Le croisement de deux espèces : un « × » dans le nom, relié à ses deux parents."],
+	["sous", "Sous-espèce, variété, forme", "Des variantes nées dans la nature : « subsp. », « var. » ou « f. », puis un mot en italique."],
+	["groupe", "Groupe de cultivars", "Des cultivars qui se ressemblent, réunis sous un nom commun."],
+	["cultivar", "Cultivar", "Une plante obtenue en culture, par sélection : son nom, droit, entre apostrophes."],
+]
+const LINK: Color = Color(0.36, 0.62, 0.60)    # liens de la clé : vert d'eau, comme dans le livre
+const LABEL_W: float = 250.0
+
+var sim: TreeSim
+var host: Node                 # main.gd : set_design, hud
+var tax: Dictionary = {}
+var focus: String = ""         # nom latin de la plante choisie
+var view: String = "cle"       # "cle" ou "fiche"
+var nodes: Dictionary = {}     # clé de nœud (nom latin, « genre:X », « famille:X ») -> Control (lu par les auto-tests)
+var links: Array = []          # [clé parent, clé enfant]
+var selection: Dictionary = {} # ce que montre la barre du bas : {kind: espece|rang|conception, ...}
+var fiche_facts: int = 0       # valeurs publiées montrées sur la fiche (auto-tests)
+
+var _latin: PackedStringArray
+var _common: PackedStringArray
+var _ids: PackedStringArray
+var _cats: PackedStringArray
+var _families: OptionButton
+var _family_keys: Array = []
+var _tab_cle: Button
+var _tab_fiche: Button
+var _scroll: ScrollContainer
+var _page: Control
+var _bar: HBoxContainer
+var _bar_text: RichTextLabel
+var _bar_buttons: HBoxContainer
+var _lines: _LinkLayer
+
+
+func _init(s: TreeSim, h: Node) -> void:
+	sim = s
+	host = h
+
+
+func _ready() -> void:
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = UiStyle.paper_theme()
+	add_theme_stylebox_override("panel", UiStyle.box(UiStyle.P_BG, UiStyle.P_LINE, 1, 22.0, 14.0))
+	tax = sim.get_taxonomy()
+	_latin = sim.get_species_names()
+	_common = sim.get_species_common_names()
+	_ids = sim.get_species_ids()
+	_cats = sim.get_species_categories()
+	var was: bool = UiStyle.paper
+	UiStyle.paper = true
+	var outer: VBoxContainer = VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	add_child(outer)
+	var head: HBoxContainer = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.add_child(UiStyle.serif_label("Botanique", 26, UiStyle.TEXT, 700))
+	_tab_cle = _tab("Clé de classification", "cle")
+	_tab_fiche = _tab("Fiche de la plante", "fiche")
+	head.add_child(_tab_cle)
+	head.add_child(_tab_fiche)
+	var sp: Control = Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	head.add_child(UiStyle.label("Famille", "SmallLabel"))
+	_families = OptionButton.new()
+	_families.custom_minimum_size = Vector2(230, 0)
+	for f: String in _sorted_families():
+		_family_keys.append(f)
+		_families.add_item("%s (%d)" % [String(tax["familles"][f]["fr"]), _species_in_family(f).size()])
+	_families.item_selected.connect(func(i: int) -> void:
+		var spp: Array = _species_in_family(String(_family_keys[i]))
+		if not spp.is_empty():
+			show_plant(String(spp[0])))
+	head.add_child(_families)
+	var close: Button = UiStyle.button("Fermer (Échap)", 15)
+	close.pressed.connect(close_screen)
+	head.add_child(close)
+	outer.add_child(head)
+	outer.add_child(UiStyle.rule(UiStyle.LINE))
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(_scroll)
+	outer.add_child(UiStyle.rule(UiStyle.LINE))
+	_bar = HBoxContainer.new()
+	_bar.add_theme_constant_override("separation", 10)
+	_bar_text = UiStyle.latin_label("", 16, UiStyle.TEXT)
+	_bar_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bar.add_child(_bar_text)
+	_bar_buttons = HBoxContainer.new()
+	_bar_buttons.add_theme_constant_override("separation", 8)
+	_bar.add_child(_bar_buttons)
+	outer.add_child(_bar)
+	UiStyle.paper = was
+	if String(tax.get("erreur", "")) != "":
+		push_warning("Botanique : %s" % String(tax["erreur"]))
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		close_screen()
+		get_viewport().set_input_as_handled()
+
+
+# ------------------------------------------------------------------------------------------ ouvrir, fermer
+
+## Ouvre l'écran sur la plante du jardin (ou `latin`), dans la vue `v` (« cle » ou « fiche »).
+func open(v: String = "cle", latin: String = "") -> void:
+	visible = true
+	view = v
+	show_plant(latin if latin != "" else String(_latin[sim.get_species()]))
+
+
+func close_screen() -> void:
+	visible = false
+
+
+func toggle() -> void:
+	if visible:
+		close_screen()
+	else:
+		open()
+
+
+func show_view(v: String) -> void:
+	view = v
+	show_plant(focus)
+
+
+# ------------------------------------------------------------------------------------------ données
+
+static func genus_of(latin: String) -> String:
+	return latin.get_slice(" ", 0)
+
+
+func _index_of(latin: String) -> int:
+	return _latin.find(latin)
+
+
+func _family_of(latin: String) -> String:
+	return String(((tax.get("genres", {}) as Dictionary).get(genus_of(latin), {}) as Dictionary).get("famille", ""))
+
+
+## Espèces d'un genre : celles du jeu, puis les parents d'hybrides absents du jeu.
+func _species_in_genus(genus: String) -> Array:
+	var out: Array = []
+	for l: String in _latin:
+		if genus_of(l) == genus:
+			out.append(l)
+	for h: Dictionary in (tax.get("hybrides", {}) as Dictionary).values():
+		for p: String in h["parents"]:
+			if genus_of(p) == genus and not out.has(p):
+				out.append(p)
+	return out
+
+
+func _genera_in_family(fam: String) -> Array:
+	var out: Array = []
+	var gens: Dictionary = tax.get("genres", {})
+	for g: String in gens:
+		if String(gens[g]["famille"]) == fam and _species_in_genus(g).any(func(l: String) -> bool: return _index_of(l) >= 0):
+			out.append(g)
+	out.sort()
+	return out
+
+
+func _species_in_family(fam: String) -> Array:
+	var out: Array = []
+	for g: String in _genera_in_family(fam):
+		for l: String in _species_in_genus(g):
+			if _index_of(l) >= 0:
+				out.append(l)
+	return out
+
+
+func _sorted_families() -> Array:
+	var out: Array = []
+	for f: String in tax.get("familles", {}):
+		if not _species_in_family(f).is_empty():
+			out.append(f)
+	out.sort_custom(func(a: String, b: String) -> bool: return String(tax["familles"][a]["fr"]) < String(tax["familles"][b]["fr"]))
+	return out
+
+
+func _hybrid_of(latin: String) -> Dictionary:
+	return (tax.get("hybrides", {}) as Dictionary).get(latin, {})
+
+
+func _ranks(latin: String, kinds: Array) -> Array:
+	return (tax.get("rangs", []) as Array).filter(func(r: Dictionary) -> bool: return String(r["espece"]) == latin and String(r["rang"]) in kinds)
+
+
+func _designs(latin: String) -> Array:
+	var i: int = _index_of(latin)
+	var out: Array = []
+	if i < 0:
+		return out
+	for k: int in DesignStore.count():
+		var d: Dictionary = DesignStore.all()[k]
+		if String(d.get("espece", "")) == String(_ids[i]):
+			out.append(d)
+	return out
+
+
+# ------------------------------------------------------------------------------------------ affichage
+
+## Choisit `latin` et redessine la vue courante autour de lui.
+func show_plant(latin: String) -> void:
+	if _scroll == null or latin == "":
+		return
+	focus = latin
+	var fi: int = _family_keys.find(_family_of(latin))
+	if fi >= 0 and _families.selected != fi:
+		_families.select(fi)
+	_tab_cle.set_pressed_no_signal(view == "cle")
+	_tab_fiche.set_pressed_no_signal(view == "fiche")
+	nodes.clear()
+	links.clear()
+	if _page != null:
+		_page.queue_free()
+	_page = _build_key(latin) if view == "cle" else _build_sheet(latin)
+	_scroll.add_child(_page)
+	_scroll.scroll_vertical = 0
+	_select_species(latin)
+
+
+func _tab(text: String, v: String) -> Button:
+	var b: Button = UiStyle.button(text, 16)
+	b.toggle_mode = true
+	b.pressed.connect(func() -> void: show_view(v))
+	return b
+
+
+## La clé : une rangée par niveau, son titre et sa définition à gauche, les plantes à droite, reliées par des
+## filets comme dans le livre.
+func _build_key(latin: String) -> Control:
+	var was: bool = UiStyle.paper
+	UiStyle.paper = true
+	var wrap: Control = Control.new()
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rows: VBoxContainer = VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	rows.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	wrap.add_child(rows)
+	_lines = _LinkLayer.new()
+	_lines.screen = self
+	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wrap.add_child(_lines)
+	rows.resized.connect(func() -> void:
+		wrap.custom_minimum_size = Vector2(0, rows.size.y)
+		_lines.queue_redraw())
+
+	var genus: String = genus_of(latin)
+	var fam: String = _family_of(latin)
+	var famd: Dictionary = (tax.get("familles", {}) as Dictionary).get(fam, {})
+	var gend: Dictionary = (tax.get("genres", {}) as Dictionary).get(genus, {})
+	var row: HFlowContainer
+
+	# Famille.
+	row = _row(rows, 0)
+	var fnote: String = ""
+	if not (famd.get("autres_noms", PackedStringArray()) as PackedStringArray).is_empty():
+		fnote = "aussi " + ", ".join(famd["autres_noms"])
+	row.add_child(_node("famille:" + fam, "%s\n%s" % [fam, String(famd.get("fr", ""))], fnote, false, true, false,
+		func() -> void: pass))
+	# Genres.
+	row = _row(rows, 1)
+	for g: String in _genera_in_family(fam):
+		var n: int = _species_in_genus(g).filter(func(l: String) -> bool: return _index_of(l) >= 0).size()
+		var sub: String = "%s · %d" % [String(tax["genres"][g]["fr"]), n]
+		if g == genus and String(gend.get("ancienne_famille", "")) != "":
+			sub += "\nautrefois %s" % String(gend["ancienne_famille"])
+		row.add_child(_node("genre:" + g, g, sub, g == genus, true, true, func() -> void:
+			var first: Array = _species_in_genus(g).filter(func(l: String) -> bool: return _index_of(l) >= 0 and not l.contains("×"))
+			if first.is_empty():
+				first = _species_in_genus(g).filter(func(l: String) -> bool: return _index_of(l) >= 0)
+			show_plant(String(first[0]))))
+		links.append(["famille:" + fam, "genre:" + g])
+	# Espèces (hors hybrides) et hybrides.
+	var all: Array = _species_in_genus(genus)
+	var pure: Array = all.filter(func(l: String) -> bool: return not l.contains("×"))
+	var hybs: Array = all.filter(func(l: String) -> bool: return l.contains("×"))
+	row = _row(rows, 2)
+	for l: String in pure:
+		row.add_child(_species_node(l))
+		links.append(["genre:" + genus, l])
+	row = _row(rows, 3)
+	if hybs.is_empty():
+		row.add_child(_empty("Aucun hybride de ce genre dans le jeu."))
+	for h: String in hybs:
+		row.add_child(_species_node(h))
+		var hd: Dictionary = _hybrid_of(h)
+		if hd.is_empty():
+			links.append(["genre:" + genus, h])
+		for p: String in hd.get("parents", []):
+			links.append([p, h])
+	# Sous l'espèce, groupes, cultivars : pour toutes les espèces du genre, reliés à la leur.
+	for spec: Array in [[4, ["sous_espece", "variete", "forme"]], [5, ["groupe"]], [6, ["cultivar"]]]:
+		row = _row(rows, int(spec[0]))
+		var n_items: int = 0
+		for l: String in all:
+			for r: Dictionary in _ranks(l, spec[1]):
+				row.add_child(_rank_node(r))
+				links.append([l, String(r["nom_complet"])])
+				n_items += 1
+			if int(spec[0]) == 6:
+				for d: Dictionary in _designs(l):
+					var nm: String = LatinNames.cultivar_name(l, String(d.get("nom", "Sans nom")))
+					row.add_child(_node(nm, nm, "votre conception", false, true, true, func() -> void: _select_design(l, d)))
+					links.append([l, nm])
+					n_items += 1
+		if n_items == 0:
+			row.add_child(_empty("Rien de relevé pour ce genre." if int(spec[0]) != 6 else "Aucun cultivar relevé ; vos conceptions gardées s'ajouteront ici."))
+	UiStyle.paper = was
+	return wrap
+
+
+## Une rangée de la clé : titre et définition à gauche, plantes à droite.
+func _row(rows: VBoxContainer, level: int) -> HFlowContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 16)
+	var left: VBoxContainer = VBoxContainer.new()
+	left.custom_minimum_size = Vector2(LABEL_W, 0)
+	left.add_theme_constant_override("separation", 2)
+	left.add_child(UiStyle.serif_label(String(LEVELS[level][1]), 17, UiStyle.TEXT, 700))
+	var d: Label = UiStyle.serif_label(String(LEVELS[level][2]), 13, UiStyle.TEXT_DIM, 400, true)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size = Vector2(LABEL_W, 0)
+	left.add_child(d)
+	r.add_child(left)
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.add_theme_constant_override("h_separation", 22)
+	flow.add_theme_constant_override("v_separation", 18)
+	flow.sort_children.connect(func() -> void:
+		if _lines != null:
+			_lines.queue_redraw())
+	r.add_child(flow)
+	var m: MarginContainer = MarginContainer.new()
+	m.add_theme_constant_override("margin_top", 12)
+	m.add_theme_constant_override("margin_bottom", 12)
+	m.add_child(r)
+	rows.add_child(m)
+	var rule: ColorRect = ColorRect.new()
+	rule.color = Color(UiStyle.P_LINE, 0.25)
+	rule.custom_minimum_size = Vector2(0, 1)
+	rows.add_child(rule)
+	return flow
+
+
+func _empty(text: String) -> Label:
+	var l: Label = UiStyle.serif_label(text, 13, UiStyle.TEXT_OFF, 400, true)
+	return l
+
+
+func _species_node(l: String) -> Control:
+	var i: int = _index_of(l)
+	var sub: String = String(_common[i]) if i >= 0 else "pas dans le jeu"
+	return _node(l, l, sub, l == focus, i >= 0, true, func() -> void: show_plant(l))
+
+
+func _rank_node(r: Dictionary) -> Control:
+	var sub: String = String(r["fr"]) if String(r["fr"]) != "" else String(r["note"])
+	return _node(String(r["nom_complet"]), String(r["nom_complet"]), sub, false, true, true, func() -> void: _select_rank(r))
+
+
+## Une case de la clé : nom latin mis en forme, une ligne dessous. `latin` false : le texte s'écrit droit (famille).
+func _node(key: String, text: String, sub: String, selected: bool, enabled: bool, latin: bool, on_click: Callable) -> Control:
+	var p: PanelContainer = PanelContainer.new()
+	var bg: Color = Color(UiStyle.P_ACCENT, 0.16) if selected else Color(1, 1, 1, 0.55 if enabled else 0.18)
+	var border: Color = UiStyle.P_ACCENT if selected else (UiStyle.P_LINE if enabled else Color(UiStyle.P_LINE, 0.4))
+	p.add_theme_stylebox_override("panel", UiStyle.box(bg, border, 2 if selected else 1, 12.0, 6.0))
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 1)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col: Color = UiStyle.TEXT if enabled else UiStyle.TEXT_OFF
+	var name_l: RichTextLabel = UiStyle.latin_label(text, 16, col, 700 if selected else 400)
+	if not latin:
+		name_l.text = text.replace("[", "[lb]")
+	name_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(name_l)
+	if sub != "":
+		var s: Label = UiStyle.label(sub, "DimLabel")
+		s.add_theme_font_size_override("font_size", 12)
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(s)
+	p.add_child(v)
+	p.set_meta("on_click", on_click if enabled else Callable())
+	if enabled and on_click.is_valid():
+		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		p.gui_input.connect(func(ev: InputEvent) -> void:
+			var mb: InputEventMouseButton = ev as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				on_click.call()
+				if mb.double_click and _index_of(key) >= 0:
+					show_view("fiche"))
+	nodes[key] = p
+	return p
+
+
+# ------------------------------------------------------------------------------------------ barre du bas
+
+func _clear_bar() -> void:
+	for c: Node in _bar_buttons.get_children():
+		c.queue_free()
+
+
+func _bar_button(text: String, f: Callable) -> Button:
+	var was: bool = UiStyle.paper
+	UiStyle.paper = true
+	var b: Button = UiStyle.button(text, 15)
+	UiStyle.paper = was
+	b.pressed.connect(f)
+	_bar_buttons.add_child(b)
+	return b
+
+
+func _select_species(latin: String) -> void:
+	selection = {"kind": "espece", "latin": latin}
+	_clear_bar()
+	var i: int = _index_of(latin)
+	var fam: String = _family_of(latin)
+	var famfr: String = String(((tax.get("familles", {}) as Dictionary).get(fam, {}) as Dictionary).get("fr", fam))
+	_bar_text.text = "%s%s · %s" % [LatinNames.bbcode(latin), (" — " + String(_common[i])) if i >= 0 else " — pas encore dans le jeu", famfr]
+	if i < 0:
+		return
+	if view == "cle":
+		_bar_button("Fiche botanique", func() -> void: show_view("fiche"))
+	else:
+		_bar_button("Voir dans la clé", func() -> void: show_view("cle"))
+	_bar_button("Concevoir à partir d'elle", func() -> void:
+		see_in_3d(latin)
+		var hud: Hud = host.get("hud")
+		if hud != null:
+			hud.open_panel("conception"))
+	_bar_button("Déjà au jardin : revenir à la 3D" if i == sim.get_species() else "Voir en 3D", func() -> void: see_in_3d(latin))
+
+
+func _select_rank(r: Dictionary) -> void:
+	selection = {"kind": "rang", "rang": r}
+	_clear_bar()
+	_bar_text.text = "%s — %s. [color=#%s]Source : %s[/color]" % [LatinNames.bbcode(String(r["nom_complet"])),
+		(String(r["fr"]) + " : " if String(r["fr"]) != "" else "") + String(r["note"]), UiStyle.P_DIM.to_html(false), String(r["source"]).replace("[", "[lb]")]
+	var i: int = _index_of(String(r["espece"]))
+	_bar_button("Fiche de l'espèce", func() -> void:
+		view = "fiche"
+		show_plant(String(r["espece"])))
+	if String(r["trait"]) != "" and i >= 0:
+		var tr: String = String(r["trait"])
+		_bar_button("Essayer en conception", func() -> void:
+			host.call("set_design", i, {tr: 2.0})
+			close_screen()
+			var hud: Hud = host.get("hud")
+			if hud != null:
+				hud.open_panel("conception"))
+
+
+func _select_design(latin: String, d: Dictionary) -> void:
+	selection = {"kind": "conception", "conception": d}
+	_clear_bar()
+	_bar_text.text = "%s — votre conception%s" % [LatinNames.bbcode(LatinNames.cultivar_name(latin, String(d.get("nom", "")))), ", une curiosité" if bool(d.get("curiosite", false)) else ""]
+	var i: int = _index_of(latin)
+	_bar_button("La planter et voir en 3D", func() -> void:
+		host.call("set_design", i, (d.get("z", {}) as Dictionary).duplicate())
+		close_screen())
+
+
+## Met `latin` au jardin (si ce n'est pas déjà lui) et revient à la vue 3D.
+func see_in_3d(latin: String) -> void:
+	var i: int = _index_of(latin)
+	if i >= 0 and i != sim.get_species():
+		host.call("set_design", i, {})
+	close_screen()
+
+
+## Clic sur une case de la clé (auto-tests) ; false si elle n'est pas affichée ou pas cliquable.
+func click(key: String) -> bool:
+	if not nodes.has(key):
+		return false
+	var cb: Callable = (nodes[key] as Control).get_meta("on_click", Callable())
+	if not cb.is_valid():
+		return false
+	cb.call()
+	return true
+
+
+# ------------------------------------------------------------------------------------------ la fiche
+
+func _build_sheet(latin: String) -> Control:
+	var was: bool = UiStyle.paper
+	UiStyle.paper = true
+	var i: int = _index_of(latin)
+	var page: HBoxContainer = HBoxContainer.new()
+	page.add_theme_constant_override("separation", 36)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var left: VBoxContainer = VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 0.9
+	page.add_child(left)
+	var right: VBoxContainer = VBoxContainer.new()
+	right.add_theme_constant_override("separation", 4)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.1
+	page.add_child(right)
+
+	# Titre, comme une fiche du livre : nom latin en gras italique, nom français entre parenthèses.
+	left.add_child(UiStyle.latin_label(latin, 34, UiStyle.TEXT, 700))
+	if i >= 0:
+		left.add_child(UiStyle.serif_label("(%s)" % String(_common[i]), 22, UiStyle.TEXT))
+	# Place dans la classification, chaque niveau mène à la clé.
+	var crumbs: HFlowContainer = HFlowContainer.new()
+	crumbs.add_theme_constant_override("h_separation", 6)
+	var fam: String = _family_of(latin)
+	var famd: Dictionary = (tax.get("familles", {}) as Dictionary).get(fam, {})
+	var gend: Dictionary = (tax.get("genres", {}) as Dictionary).get(genus_of(latin), {})
+	for c: Array in [["Famille des %s (%s)" % [String(famd.get("fr", "?")), fam], false], ["›", false], [genus_of(latin), true], ["(%s)" % String(gend.get("fr", "")), false], ["›", false], [latin, true]]:
+		var lbl: RichTextLabel = UiStyle.latin_label(String(c[0]), 15, UiStyle.TEXT_DIM)
+		if not bool(c[1]):
+			lbl.text = String(c[0]).replace("[", "[lb]")
+		lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		crumbs.add_child(lbl)
+	var to_key: Button = UiStyle.button("Voir dans la clé", 13)
+	to_key.pressed.connect(func() -> void: show_view("cle"))
+	crumbs.add_child(to_key)
+	left.add_child(crumbs)
+	if String(gend.get("ancienne_famille", "")) != "":
+		left.add_child(_note("Les livres anciens rangent le genre %s dans les %s." % [genus_of(latin), String(gend["ancienne_famille"])]))
+	var hd: Dictionary = _hybrid_of(latin)
+	if not hd.is_empty():
+		left.add_child(UiStyle.latin_label("Hybride : %s × %s" % [hd["parents"][0], hd["parents"][1]], 15, UiStyle.TEXT))
+
+	var facts: Array = sim.get_species_facts(String(_ids[i])) if i >= 0 else []
+	var sheet: Dictionary = sim.get_species_sheet(i) if i >= 0 else {}
+	# Pictogrammes et silhouette.
+	if i >= 0:
+		var pict: _Pictos = _Pictos.new()
+		pict.setup(sheet, facts)
+		left.add_child(pict)
+		for t: String in pict.captions():
+			left.add_child(_note(t))
+		var sil: _Silhouette = _Silhouette.new()
+		sil.setup(facts, String(_cats[i]), bool(sheet.get("deciduous", true)))
+		left.add_child(sil)
+		left.add_child(_note(sil.caption()))
+		var cls: String = SavoirPanel.size_class(facts) if String(_cats[i]) in SavoirPanel.TREE_CATEGORIES else ""
+		if cls != "":
+			left.add_child(_note("Au jardin : arbre de %s (classes du Larousse, d'après la plus grande hauteur publiée)." % cls))
+	# Variantes réelles.
+	var variants: Array = _ranks(latin, ["sous_espece", "variete", "forme", "groupe", "cultivar"])
+	if not variants.is_empty():
+		left.add_child(UiStyle.caps_label("Variantes réelles", 14, UiStyle.TEXT))
+		for r: Dictionary in variants:
+			var rl: RichTextLabel = UiStyle.latin_label("", 14, UiStyle.TEXT)
+			rl.text = "%s — %s" % [LatinNames.bbcode(String(r["nom_complet"])), ((String(r["fr"]) + " : ") if String(r["fr"]) != "" else "") + String(r["note"])]
+			left.add_child(rl)
+	# Réglages du jeu.
+	if i >= 0:
+		left.add_child(UiStyle.caps_label("Dans le jeu", 14, UiStyle.TEXT))
+		left.add_child(_note("Réglages de la plante simulée (tolérances de 0 à 1, d'après les notes publiées de 0 à 5) : ombre %s, sécheresse %s, sol gorgé d'eau %s ; les jeunes feuilles gèlent à %s °C ; feuillage %s." % [
+			UiStyle.num(float(sheet.get("shade", 0.0)), 2), UiStyle.num(float(sheet.get("drought", 0.0)), 2), UiStyle.num(float(sheet.get("waterlogging", 0.0)), 2),
+			UiStyle.num(float(sheet.get("leaf_frost_c", 0.0)), 1), "caduc" if bool(sheet.get("deciduous", true)) else "persistant"]))
+
+	# Ce qu'en disent les sources : toutes les valeurs publiées, groupées.
+	right.add_child(UiStyle.caps_label("Ce qu'en disent les sources", 14, UiStyle.TEXT))
+	fiche_facts = SavoirPanel.fill_facts(right, facts)
+	if fiche_facts == 0:
+		right.add_child(_note("Pas encore de valeurs publiées relevées pour cette plante."))
+	UiStyle.paper = was
+	return page
+
+
+func _note(text: String) -> Label:
+	var l: Label = UiStyle.label(text, "SmallLabel")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+# ------------------------------------------------------------------------------------------ dessins
+
+## Les filets de la clé, entre le bas d'une case et le haut de ses cases filles (coude à mi-hauteur).
+class _LinkLayer:
+	extends Control
+	var screen: BotanyScreen
+
+	func _draw() -> void:
+		if screen == null:
+			return
+		var inv: Transform2D = get_global_transform().affine_inverse()
+		for pair: Array in screen.links:
+			var a: Control = screen.nodes.get(pair[0])
+			var b: Control = screen.nodes.get(pair[1])
+			if a == null or b == null or not a.is_visible_in_tree() or not b.is_visible_in_tree():
+				continue
+			var ra: Rect2 = a.get_global_rect()
+			var rb: Rect2 = b.get_global_rect()
+			var p0: Vector2 = inv * Vector2(ra.get_center().x, ra.end.y)
+			var p1: Vector2 = inv * Vector2(rb.get_center().x, rb.position.y)
+			if p1.y <= p0.y:  # même rangée (rare) : un trait direct
+				p0 = inv * ra.get_center()
+				p1 = inv * rb.get_center()
+				draw_line(p0, p1, LINK, 2.0, true)
+				continue
+			var mid: float = p1.y - 10.0
+			draw_polyline(PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1]), LINK, 2.0, true)
+
+
+## Pictogrammes de la fiche, lus comme la légende du Larousse (p. 8) : exposition (soleil, mi-ombre, ombre),
+## sol (bien drainé, humide, très humide), rusticité (un, deux ou trois flocons). Exposition et sol viennent des
+## tolérances du jeu (elles-mêmes tirées des notes publiées) ; la rusticité, de la plus basse température
+## d'hiver publiée (frost_hardiness_c).
+class _Pictos:
+	extends Control
+	var expo: int = 1      # 1 soleil, 2 jusqu'à la mi-ombre, 3 jusqu'à l'ombre
+	var soil: int = 1      # 1 bien drainé, 2 humide, 3 très humide
+	var snow: int = -1     # 0 à 3 flocons ; -1 sans valeur publiée
+	var cold_c: float = 0.0
+
+	func setup(sheet: Dictionary, facts: Array) -> void:
+		var sh: float = float(sheet.get("shade", 0.0))
+		expo = 3 if sh >= 0.65 else (2 if sh >= 0.35 else 1)
+		var wl: float = float(sheet.get("waterlogging", 0.0))
+		soil = 3 if wl >= 0.65 else (2 if wl >= 0.35 else 1)
+		var lo: float = INF
+		for e: Dictionary in facts:
+			if String(e.get("quantity", "")) != "frost_hardiness_c":
+				continue
+			for k: Array in [["has_min", "min"], ["has_value", "value"], ["has_max", "max"]]:
+				if bool(e.get(k[0], false)):
+					lo = minf(lo, float(e[k[1]]))
+					break
+		if lo < INF:
+			cold_c = lo
+			snow = 3 if lo <= -15.0 else (2 if lo <= -5.0 else (1 if lo <= 0.0 else 0))
+		custom_minimum_size = Vector2(0, 46)
+
+	func captions() -> Array:
+		var e: String = ["", "au soleil", "du soleil à la mi-ombre", "du soleil à l'ombre"][expo]
+		var s: String = ["", "sol bien drainé", "supporte un sol humide", "supporte un sol très humide"][soil]
+		var c: String = "rusticité : pas de valeur publiée"
+		if snow >= 0:
+			c = "%s (jusqu'à %s °C publiés)" % [["non rustique", "semi-rustique", "rustique", "très rustique"][snow], UiStyle.num(cold_c, 0)]
+		return ["%s · %s · %s" % [e.left(1).to_upper() + e.substr(1), s, c]]
+
+	func _draw() -> void:
+		var ink: Color = UiStyle.P_INK
+		var off: Color = Color(UiStyle.P_OFF, 0.45)
+		var x: float = 18.0
+		var y: float = 22.0
+		# Exposition : soleil, demi-soleil, ombre.
+		for k: int in 3:
+			var c: Color = ink if k < expo else off
+			var ctr: Vector2 = Vector2(x, y)
+			if k == 0:
+				draw_arc(ctr, 7.0, 0.0, TAU, 24, c, 1.6, true)
+				for a: int in 8:
+					var d: Vector2 = Vector2.RIGHT.rotated(a * TAU / 8.0)
+					draw_line(ctr + d * 10.0, ctr + d * 14.0, c, 1.6, true)
+			elif k == 1:
+				draw_arc(ctr, 10.0, 0.0, TAU, 24, c, 1.6, true)
+				draw_colored_polygon(_half_disc(ctr, 10.0), c)
+			else:
+				draw_circle(ctr, 10.0, c)
+			x += 36.0
+		x += 16.0
+		# Sol : goutte vide, à moitié pleine, pleine.
+		for k: int in 3:
+			var c2: Color = ink if k + 1 == soil else off
+			_drop(Vector2(x, y), k, c2)
+			x += 30.0
+		x += 16.0
+		# Rusticité : flocons.
+		for k: int in 3:
+			var c3: Color = ink if k < snow else off
+			_flake(Vector2(x, y), c3)
+			x += 30.0
+
+	func _half_disc(c: Vector2, r: float) -> PackedVector2Array:
+		var pts: PackedVector2Array = PackedVector2Array()
+		for a: int in 13:
+			pts.append(c + Vector2.UP.rotated(PI * a / 12.0) * r)
+		return pts
+
+	func _drop(c: Vector2, fill: int, col: Color) -> void:
+		var pts: PackedVector2Array = PackedVector2Array([c + Vector2(0, -13)])
+		for a: int in 17:
+			pts.append(c + Vector2(0, 3) + Vector2.RIGHT.rotated(-PI * 0.15 + PI * 1.3 * a / 16.0) * 8.0)
+		pts.append(c + Vector2(0, -13))
+		draw_polyline(pts, col, 1.6, true)
+		if fill == 1:
+			draw_colored_polygon(_arc(c + Vector2(0, 3), 8.0, 0.0, PI), col)  # moitié basse
+		elif fill == 2:
+			draw_colored_polygon(pts.slice(0, pts.size() - 1), col)
+
+	func _arc(c: Vector2, r: float, a0: float, a1: float) -> PackedVector2Array:
+		var out: PackedVector2Array = PackedVector2Array()
+		for a: int in 9:
+			out.append(c + Vector2.RIGHT.rotated(a0 + (a1 - a0) * a / 8.0) * r)
+		return out
+
+	func _flake(c: Vector2, col: Color) -> void:
+		for a: int in 3:
+			var d: Vector2 = Vector2.UP.rotated(a * PI / 3.0) * 11.0
+			draw_line(c - d, c + d, col, 1.8, true)
+			for s: float in [-1.0, 1.0]:
+				var tip: Vector2 = c + d * s
+				var back: Vector2 = c + d * s * 0.6
+				draw_line(back, tip.lerp(back, 0.4) + d.orthogonal().normalized() * 3.5, col, 1.4, true)
+				draw_line(back, tip.lerp(back, 0.4) - d.orthogonal().normalized() * 3.5, col, 1.4, true)
+
+
+## Silhouette à l'échelle, comme dans les fiches du livre : axe des hauteurs (0 à 30 m, plus si la plante dépasse)
+## et axe de l'étalement ; hauteur et largeur = les plus grandes valeurs publiées (largeur absente : contour
+## pointillé, à 0,6 fois la hauteur).
+class _Silhouette:
+	extends Control
+	var h_m: float = 0.0
+	var w_m: float = 0.0
+	var w_known: bool = false
+	var conifer: bool = false
+	var low: bool = false
+
+	func setup(facts: Array, category: String, _deciduous: bool) -> void:
+		for e: Dictionary in facts:
+			var q: String = String(e.get("quantity", ""))
+			if q != "height_m" and q != "crown_width_m":
+				continue
+			var v: float = -1.0
+			for k: Array in [["has_max", "max"], ["has_value", "value"], ["has_min", "min"]]:
+				if bool(e.get(k[0], false)):
+					v = float(e[k[1]])
+					break
+			if q == "height_m":
+				h_m = maxf(h_m, v)
+			else:
+				w_m = maxf(w_m, v)
+		w_known = w_m > 0.0
+		if not w_known:
+			w_m = h_m * 0.6
+		conifer = category == "Résineux"
+		low = h_m > 0.0 and h_m < 3.0
+		custom_minimum_size = Vector2(0, 200 if h_m > 0.0 else 0)
+
+	func caption() -> String:
+		if h_m <= 0.0:
+			return "Silhouette : aucune hauteur publiée."
+		var t: String = "Silhouette : jusqu'à %s m de haut" % UiStyle.num(h_m, 0 if h_m >= 10.0 else 1)
+		t += (", %s m d'étalement" % UiStyle.num(w_m, 0 if w_m >= 10.0 else 1)) if w_known else ", étalement non publié (pointillés)"
+		return t + " — plus grandes valeurs publiées."
+
+	func _draw() -> void:
+		if h_m <= 0.0:
+			return
+		var ink: Color = UiStyle.P_INK
+		var green: Color = Color(0.20, 0.58, 0.36)
+		var top: float = 30.0 if h_m <= 30.0 else ceilf(h_m / 10.0) * 10.0
+		if low:
+			top = ceilf(h_m)
+		var H: float = size.y - 26.0
+		var scale: float = H / top
+		var base: Vector2 = Vector2(70.0 + w_m * 0.5 * scale + 10.0, H + 6.0)
+		var axis_x: float = base.x + w_m * 0.5 * scale + 30.0
+		# Axes : hauteur à droite, étalement dessous, comme dans le livre.
+		draw_line(Vector2(axis_x, base.y), Vector2(axis_x, base.y - top * scale), ink, 1.2)
+		draw_line(Vector2(axis_x - 4, base.y - top * scale), Vector2(axis_x + 4, base.y - top * scale), ink, 1.2)
+		var f: Font = UiStyle.font(400)
+		draw_string(f, Vector2(axis_x + 6, base.y - top * scale + 4), "%s m" % UiStyle.num(top, 0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+		draw_string(f, Vector2(axis_x + 6, base.y + 4), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+		var wx0: float = base.x - w_m * 0.5 * scale
+		draw_line(Vector2(wx0, base.y + 8), Vector2(axis_x, base.y + 8), ink, 1.2)
+		draw_string(f, Vector2(wx0 - 2, base.y + 22), "%s m" % UiStyle.num(w_m, 0 if w_m >= 10.0 else 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+		# Silhouette : tronc, puis cône (résineux) ou couronne arrondie.
+		var h: float = h_m * scale
+		var w: float = w_m * scale
+		var trunk: float = h * (0.12 if conifer else 0.28)
+		draw_rect(Rect2(base.x - maxf(2.0, w * 0.03), base.y - trunk, maxf(4.0, w * 0.06), trunk), green)
+		var pts: PackedVector2Array = PackedVector2Array()
+		if conifer:
+			pts = PackedVector2Array([Vector2(base.x, base.y - h), Vector2(base.x + w * 0.5, base.y - trunk), Vector2(base.x - w * 0.5, base.y - trunk)])
+		else:
+			var cy: float = base.y - trunk - (h - trunk) * 0.5
+			for a: int in 40:
+				var t: float = TAU * a / 40.0
+				pts.append(Vector2(base.x + cos(t) * w * 0.5, cy + sin(t) * (h - trunk) * 0.5))
+		if w_known:
+			draw_colored_polygon(pts, green)
+		else:
+			var closed: PackedVector2Array = pts.duplicate()
+			closed.append(pts[0])
+			for k: int in closed.size() - 1:
+				if k % 2 == 0:
+					draw_line(closed[k], closed[k + 1], green, 2.0, true)

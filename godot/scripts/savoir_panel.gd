@@ -76,12 +76,12 @@ func _ready() -> void:
 	_family.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_family.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fam_row.add_child(_family)
-	var to_key: Button = UiStyle.button("Classification (N)", 13)
-	to_key.tooltip_text = "Voir la plante parmi ses parentes : famille, genre, hybrides, cultivars"
+	var to_key: Button = UiStyle.button("Fiche botanique (N)", 13)
+	to_key.tooltip_text = "Écran Botanique : la fiche complète de la plante et sa place dans la clé de classification"
 	to_key.pressed.connect(func() -> void:
 		var hud: Node = _find_hud()
 		if hud != null:
-			hud.call("open_panel", "classement"))
+			hud.call("open_botany", "fiche"))
 	fam_row.add_child(to_key)
 	col.add_child(fam_row)
 	col.add_child(UiStyle.caps_label("Ce qu'en disent les sources"))
@@ -115,39 +115,13 @@ func refresh(force: bool = false) -> void:
 	for c: Node in _facts.get_children():
 		c.queue_free()
 	shown_facts = 0
-	var by_q: Dictionary = {}
 	var facts: Array = sim.get_species_facts(id)
 	var cls: String = size_class(facts) if String(sim.get_species_categories()[_species]) in TREE_CATEGORIES else ""
 	if cls != "":
 		var c: Label = UiStyle.label("Au jardin : arbre de %s, d'après la plus grande hauteur publiée ci-dessous (classes du Larousse)." % cls, "SmallLabel")
 		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_facts.add_child(c)
-	for e: Dictionary in facts:
-		var q: String = String(e["quantity"])
-		if LABELS.has(q) and value_text(e) != "":
-			if not by_q.has(q):
-				by_q[q] = []
-			(by_q[q] as Array).append(e)
-	for q: String in LABELS:  # ordre fixe : taille, âge, calendrier, racines…
-		if not by_q.has(q):
-			continue
-		_facts.add_child(UiStyle.label(String(LABELS[q]), "CardTitle"))
-		for e: Dictionary in by_q[q]:
-			var cond: Array = []
-			if float(e["age"]) > 0.0:
-				cond.append("à %d ans" % roundi(float(e["age"])))
-			if String(e["site"]) != "":
-				cond.append(String(e["site"]))
-			var l: Label = UiStyle.label("%s%s" % [value_text(e), (" — " + ", ".join(cond)) if not cond.is_empty() else ""], "SmallLabel")
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.tooltip_text = "Source : %s" % String(e["source"])
-			l.mouse_filter = Control.MOUSE_FILTER_PASS
-			_facts.add_child(l)
-			var src: Label = UiStyle.label("    " + short_source(String(e["source"])), "DimLabel")
-			src.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			src.add_theme_font_size_override("font_size", 12)
-			_facts.add_child(src)
-			shown_facts += 1
+	shown_facts = fill_facts(_facts, facts)
 	if shown_facts == 0:
 		var none: Label = UiStyle.label("Pas encore de valeurs publiées relevées pour cette plante.", "SmallLabel")
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -176,6 +150,40 @@ func _find_hud() -> Node:
 	var n: Node = get_parent()
 	while n != null and not (n is Hud):
 		n = n.get_parent()
+	return n
+
+
+## Les valeurs publiées, groupées par grandeur dans un ordre fixe (taille, âge, calendrier, racines…), chacune avec ses
+## conditions et sa source ; rend le nombre de valeurs montrées. Sert au Savoir et à la fiche de l'écran Botanique.
+static func fill_facts(box: VBoxContainer, facts: Array) -> int:
+	var by_q: Dictionary = {}
+	var n: int = 0
+	for e: Dictionary in facts:
+		var q: String = String(e["quantity"])
+		if LABELS.has(q) and value_text(e) != "":
+			if not by_q.has(q):
+				by_q[q] = []
+			(by_q[q] as Array).append(e)
+	for q: String in LABELS:
+		if not by_q.has(q):
+			continue
+		box.add_child(UiStyle.label(String(LABELS[q]), "CardTitle"))
+		for e: Dictionary in by_q[q]:
+			var cond: Array = []
+			if float(e["age"]) > 0.0:
+				cond.append("à %d ans" % roundi(float(e["age"])))
+			if String(e["site"]) != "":
+				cond.append(String(e["site"]))
+			var l: Label = UiStyle.label("%s%s" % [value_text(e), (" — " + ", ".join(cond)) if not cond.is_empty() else ""], "SmallLabel")
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.tooltip_text = "Source : %s" % String(e["source"])
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
+			box.add_child(l)
+			var src: Label = UiStyle.label("    " + short_source(String(e["source"])), "DimLabel")
+			src.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			src.add_theme_font_size_override("font_size", 12)
+			box.add_child(src)
+			n += 1
 	return n
 
 

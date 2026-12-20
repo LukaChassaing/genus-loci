@@ -41,7 +41,7 @@ var mech_panel: MechPanel         # static mechanics « Mécanique » (M): wind 
 var design_panel: DesignPanel     # « Conception » (D) : caractères héréditaires réglables, curiosités comprises
 var compare_panel: ComparePanel   # « Comparer » (K) : conceptions gardées, poussées côte à côte
 var savoir_panel: SavoirPanel     # « Savoir » (B) : valeurs publiées de l'espèce, savoir-faire
-var classification_panel: ClassificationPanel   # « Classification » (N) : famille, genre, espèce, hybrides, cultivars
+var botany_screen: BotanyScreen   # « Botanique » (N), plein écran : clé de classification et fiche de chaque plante
 var mech_mi: MeshInstance3D       # the wood coloured by safety factor, shown instead of the bark while the panel is open
 # Wind (wind_sway.gd): smoothed mean wind of the display, sway phases, sway parameters of the tree (TreeSim.get_sway).
 var _wind_u: float = 0.0
@@ -218,8 +218,8 @@ func _ready() -> void:
 	hud.register_panel("comparer", compare_panel, "Comparer")
 	savoir_panel = SavoirPanel.new(sim)
 	hud.register_panel("savoir", savoir_panel, "Savoir")
-	classification_panel = ClassificationPanel.new(sim, self)
-	hud.register_panel("classement", classification_panel, "Classification")
+	botany_screen = BotanyScreen.new(sim, self)
+	hud.set_botany(botany_screen)
 	hud.mech_toggled.connect(func(on: bool) -> void:
 		if on:
 			mech_panel.refresh())
@@ -335,8 +335,7 @@ func _after_species_change(z: Dictionary) -> void:
 		design_panel.rebuild(z)  # les caractères héréditaires changent avec l'espèce
 	if savoir_panel != null:
 		savoir_panel.refresh()
-	if classification_panel != null and classification_panel.is_visible_in_tree():
-		classification_panel.show_plant(String(sim.get_species_names()[sim.get_species()]))
+
 
 
 ## Bark, leaf and info-panel look of the species now simulated (textures are generated on first use and
@@ -1210,7 +1209,7 @@ func _simulate() -> void:
 #   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS)
 #   DENDRO_CAMDIST=1.5    distance for the "leaves" preset
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
-#   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|classement   panneau latéral ouvert (un seul à la fois)
+#   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois)
 #   DENDRO_OVERLAY=eau|flux|none   calque actif (Flux par défaut) ; DENDRO_EXPERT=1 mode Expert (lu par le Hud)
 #   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_HOVER=tronc|racines étiquette de survol
 #   DENDRO_URGENT="texte"  bandeau urgent (capture)

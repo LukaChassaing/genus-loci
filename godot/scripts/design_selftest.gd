@@ -121,28 +121,36 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("savoir : chaque plante du jeu a sa famille et son genre (data/taxonomy.ron)", String(tax.get("erreur", "x")) == "" and no_family.is_empty(), str(no_family))
 	check.call("savoir : la famille s'affiche sous le nom", savoir._family.text.begins_with("Famille des Rosacées"), savoir._family.text)
 
-	# Classification : la clé du Larousse, une plante au centre, un clic passe à une parente.
+	# Botanique : écran plein, la clé du Larousse et la fiche ; un clic passe d'une plante à l'autre.
 	hud.open_panel("")
 	host.call("set_design", sim.find_species("quercus_robur"), {})
 	host.call("_press_key", KEY_N)
 	await host.get_tree().process_frame
-	var cl: ClassificationPanel = host.get("classification_panel")
-	check.call("classification : la touche N ouvre le panneau, centré sur la plante du jardin", hud.current_panel() == "classement" and cl.focus == "Quercus robur", cl.focus)
-	check.call("classification : la famille des Fagacées montre ses genres (châtaigniers, hêtres, chênes)",
-		cl.chips.has("Castanea") and cl.chips.has("Fagus") and cl.chips.has("Quercus") and cl.chips.has("Quercus petraea"), str(cl.chips.keys()))
-	check.call("classification : un clic sur une espèce parente recentre la clé, avec ses formes réelles",
-		cl.click("Fagus sylvatica") and cl.focus == "Fagus sylvatica" and cl.chips.has("Fagus sylvatica f. pendula"), str(cl.chips.keys()))
-	cl.plant_focus()
+	var bot: BotanyScreen = host.get("botany_screen")
+	check.call("botanique : la touche N ouvre l'écran plein, sur la clé, centré sur la plante du jardin", bot.visible and bot.view == "cle" and bot.focus == "Quercus robur", bot.focus)
+	check.call("botanique : la famille des Fagacées montre ses genres, le genre ses espèces, reliés par des filets",
+		bot.nodes.has("famille:Fagaceae") and bot.nodes.has("genre:Castanea") and bot.nodes.has("genre:Fagus") and bot.nodes.has("Quercus petraea")
+		and bot.links.has(["famille:Fagaceae", "genre:Fagus"]) and bot.links.has(["genre:Quercus", "Quercus robur"])
+		and bot.nodes.has("Quercus robur f. fastigiata") and bot.links.has(["Quercus robur", "Quercus robur f. fastigiata"]), str(bot.nodes.keys()))
+	check.call("botanique : un clic sur un genre recentre la clé sur ses espèces et leurs formes",
+		bot.click("genre:Fagus") and bot.focus == "Fagus sylvatica" and bot.nodes.has("Fagus sylvatica f. pendula"), str(bot.nodes.keys()))
+	bot.show_plant("Populus × canescens")
+	check.call("botanique : un hybride est relié à ses deux parents ; celui qui manque au jeu est grisé, pas cliquable",
+		bot.links.has(["Populus alba", "Populus × canescens"]) and bot.links.has(["Populus tremula", "Populus × canescens"])
+		and not bot.click("Populus tremula") and bot.click("Populus alba") and bot.focus == "Populus alba", str(bot.links))
+	bot.show_view("fiche")
 	await host.get_tree().process_frame
-	check.call("classification : « Planter » met la plante au centre dans le jardin", sim.get_species() == sim.find_species("fagus_sylvatica") and cl.plant_button.disabled)
-	cl.show_plant("Populus × canescens")
-	check.call("classification : un hybride montre ses parents ; celui qui manque au jeu est grisé, pas cliquable",
-		cl.chips.has("Populus alba") and cl.chips.has("Populus tremula") and not cl.click("Populus tremula") and cl.click("Populus alba") and cl.focus == "Populus alba"
-		and cl.chips.has("Populus × canescens"), str(cl.chips.keys()))
-	var rose_fam: int = cl._family_keys.find("Rosaceae")
-	cl._families.select(rose_fam)
-	cl._families.item_selected.emit(rose_fam)
-	check.call("classification : « Aller à la famille » passe aux Rosacées", cl._family_of(cl.focus) == "Rosaceae", cl.focus)
+	check.call("botanique : la fiche montre les valeurs publiées de la plante", bot.view == "fiche" and bot.fiche_facts >= 5, "%d valeurs" % bot.fiche_facts)
+	bot.see_in_3d("Populus alba")
+	await host.get_tree().process_frame
+	check.call("botanique : « Voir en 3D » met la plante au jardin et ferme l'écran", not bot.visible and sim.get_species() == sim.find_species("populus_alba"))
+	hud.open_botany("fiche")
+	check.call("botanique : le Savoir ouvre directement la fiche", bot.visible and bot.view == "fiche" and bot.focus == "Populus alba")
+	var rose_fam: int = bot._family_keys.find("Rosaceae")
+	bot._families.select(rose_fam)
+	bot._families.item_selected.emit(rose_fam)
+	check.call("botanique : « Famille » passe aux Rosacées", bot._family_of(bot.focus) == "Rosaceae", bot.focus)
+	bot.close_screen()
 
 	hud.open_panel("")
 	DesignStore.clear()

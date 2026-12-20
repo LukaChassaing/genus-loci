@@ -61,10 +61,10 @@ const PANELS: Array = [
 	["conception", "Conception", "D", "Régler les caractères héréditaires de la plante, curiosités comprises, puis la replanter"],
 	["comparer", "Comparer", "K", "Faire pousser côte à côte les conceptions gardées et les classer chiffre par chiffre"],
 	["savoir", "Savoir", "B", "Ce que les sources disent de cette plante, et le savoir-faire du jardinier"],
-	["classement", "Classification", "N", "Famille, genre, espèce, hybrides et cultivars : passer d'une plante à ses parentes"],
+	["botanique", "Botanique", "N", "Plein écran : la clé de classification (famille, genre, espèce, hybrides, cultivars) et la fiche botanique de chaque plante"],
 ]
 ## Panneaux rangés sous le bouton « Concevoir ▾ » (un seul bouton dans la barre : elle tient à 1280 px et 130 %).
-const DESIGN_PANELS: Array[String] = ["conception", "comparer", "savoir", "classement"]
+const DESIGN_PANELS: Array[String] = ["conception", "comparer", "savoir", "botanique"]
 ## Calques : identifiant, nom, touche, info-bulle.
 const OVERLAYS: Array = [
 	["", "Aucun", "0", "Pas de calque : l'arbre seul"],
@@ -78,7 +78,7 @@ const SHORTCUTS: Array = [
 		["Double-clic", "Recentrer sur le tronc"], ["F", "Recadrer l'arbre"], ["R", "Vue des racines"],
 		["E", "Vue d'ensemble"], ["X", "Sol transparent / opaque"], ["G", "Repères d'échelle"]]],
 	["Panneaux (un seul à la fois)", [["C", "Cernes"], ["L", "Flux"], ["S", "Sol"], ["M", "Mécanique"], ["T", "Taille (outil)"]]],
-	["Concevoir (mode libre)", [["D", "Conception"], ["K", "Comparer"], ["B", "Savoir"], ["N", "Classification"]]],
+	["Concevoir (mode libre)", [["D", "Conception"], ["K", "Comparer"], ["B", "Savoir"], ["N", "Botanique (plein écran)"]]],
 	["Calques et affichage", [["1", "Calque Eau du sol"], ["2", "Calque Flux"], ["0", "Aucun calque"], ["I", "Mode Expert"],
 		["F1 · ? · H", "Cette aide"]]],
 	["Taille (outil actif)", [["Clic", "Couper la branche survolée"], ["Maj + clic", "Coupe rase"], ["Ctrl+Z", "Annuler la coupe"]]],
@@ -769,9 +769,27 @@ func _on_panel_button(id: String, on: bool) -> void:
 ## Ouvre le panneau `id` dans l'emplacement unique ("" : ferme). Seule porte d'entrée : boutons, touches, accroches
 ## et tests passent par ici (ou par les boutons, qui y mènent).
 func open_panel(id: String) -> void:
+	if id.begins_with("botanique"):  # « botanique » : la clé ; « botanique_fiche » : la fiche (captures)
+		open_botany("fiche" if id == "botanique_fiche" else "cle")
+		return
 	if id != "" and not slot.has_panel(id):
 		id = ""
 	slot.open(id)
+
+
+## L'écran Botanique (plein écran, main.gd) : ouvert par la touche N, le menu « Concevoir » et le Savoir.
+var botany: Control
+
+
+## Ouvre l'écran Botanique sur la plante du jardin, dans la vue « cle » ou « fiche ».
+func open_botany(view: String = "cle") -> void:
+	if botany != null and not design_locked:
+		botany.call("open", view)
+
+
+func set_botany(c: Control) -> void:
+	botany = c
+	_root.add_child(c)
 
 
 ## Ajoute un panneau à l'emplacement (main.gd : flux, mécanique ; prune_tool.gd : taille).
@@ -841,8 +859,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		slot.toggle("comparer")
 	elif k.keycode == KEY_B and not design_locked:
 		slot.toggle("savoir")
-	elif k.keycode == KEY_N and not design_locked:
-		slot.toggle("classement")
+	elif k.keycode == KEY_N and not design_locked and botany != null:
+		botany.call("toggle")
 	elif k.keycode == KEY_I:
 		set_expert(not expert)
 	elif k.physical_keycode == KEY_1 or k.keycode == KEY_KP_1:
@@ -884,7 +902,7 @@ func toggle_help() -> void:
 
 ## Le point d'écran est-il sur l'interface (barres, panneau, colonne, menus) ? Sert à l'outil de taille et au survol.
 func covers(p: Vector2) -> bool:
-	for c: Control in [_info_panel, _bottom_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast]:
+	for c: Control in [_info_panel, _bottom_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast, botany]:
 		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
 			return true
 	return false
