@@ -13,7 +13,7 @@ const AXES: Array = ["precocite", "vigueur", "fruits", "floraison", "recolte", "
 ## Épithètes d'espèce qui ne s'accordent pas (noms en apposition, génitifs) : exclues de la vérification des genres.
 const NOT_ADJ: Array = ["cepa", "carota", "melo", "myrtillus", "betulus", "rosmarinus", "avium", "abies", "pinaster",
 		"robur", "faba", "lens", "melongena", "pepo", "ampeloprasum", "uva_crispa", "menziesii", "lycopersicum",
-		"ananassa", "pseudoplatanus", "hippocastanum", "maximowiczii"]
+		"ananassa", "pseudoplatanus", "hippocastanum", "maximowiczii", "tulipifera"]
 
 
 ## Vrai quand `run` est allé au bout : une erreur de script l'interrompt sans échec visible (voir UiSelftest).

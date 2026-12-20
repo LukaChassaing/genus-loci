@@ -30,7 +30,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Populus* × *canescens* | peuplier grisard | hybride, port subconique ; **dans le jeu** (`populus_canescens`, 2026-12-20) |
 | *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ ; **dans le jeu** (`populus_canadensis`, 2026-12-20) |
 | *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs ; **dans le jeu** (`prunus_serotina`, 2026-12-20) |
-| *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été |
+| *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été ; **dans le jeu** (`liriodendron_tulipifera`, 2026-12-20) |
 | *Brachychiton acerifolius* | arbre-flamme | non rustique (minimum 7-10 °C) : hors du climat du jeu |
 
 ## Arbres de grande taille, intérêt estival, *Larousse*, pages suivant la p. 61 (2026-12-20)
