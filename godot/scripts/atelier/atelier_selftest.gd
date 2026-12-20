@@ -1326,6 +1326,7 @@ static func _encyclo(check: Callable) -> void:
 	check.call("encyclopédie: la fiche de la tomate dit son nom latin et où elle pousse", tom.size() == 1 and String(tom[0]["latin"]) == "Solanum lycopersicum" and String(tom[0]["texte"]).contains("potager"), str(tom))
 	# Savoir-faire : le porte-greffe dès le début, la taille après la première taille de Carl ; la fiche d'un fruitier dit ses formes et ses porte-greffes.
 	check.call("encyclopédie: le porte-greffe est connu dès le début, pas encore la taille", "savoir:porte_greffe" in ids and not ids.any(func(i: String) -> bool: return i == "savoir:trois_tailles"))
+	check.call("encyclopédie: « Le nom d'une plante » est connu dès le début", "savoir:noms_plantes" in ids)
 	var tree: int = -1
 	for p: Dictionary in s.plants:
 		if not bool(p["lit"]):

@@ -441,6 +441,17 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
 - **Soyk S. et al., dont Lippman Z.B. (2017).** Variation in the flowering gene SELF PRUNING 5G promotes day-neutrality and early yield in tomato. *Nature Genetics* 49: 162-168. DOI 10.1038/ng.3733.
   Utilisé par : l'onglet Modifier du laboratoire (exemple réel d'édition ciblée : des mutations CRISPR/Cas9 de *SP5G* font fleurir la tomate tôt, quelle que soit la longueur du jour). Aucun chiffre n'en est tiré : la taille du cran d'une modification (`edit_step`, `data/heredity.ron`) est un réglage de jeu. D'après le résumé ; liste complète des auteurs non relevée.
 
+## Noms des plantes (2026-12-20)
+
+- **Livre papier du propriétaire, chapitre « Origine et noms des plantes », p. 13, « Clé visuelle pour la classification des plantes »** (lu sur photo ; *Larousse des plantes & fleurs de jardin* d'après l'ensemble des livres reçus, **[titre à confirmer]**). Faits repris avec nos mots, jamais le texte ni les illustrations.
+  - Classement hiérarchique et système binomial de Linné : nom de genre suivi de l'espèce, en italique, le genre avec une majuscule.
+  - Famille : groupe de genres aux caractères communs, nom finissant généralement par -acées (-aceae), limites parfois discutées. Exemple de la page : Éricacées, avec *Daboecia*, *Calluna*, *Erica*, *Vaccinium*, *Kalmia*, *Rhododendron*.
+  - Sous l'espèce : sous-espèce (« subsp. »), variété (« var. »), forme (« f. », variante mineure souvent de couleur de fleurs ou de port), en romain suivi d'une épithète en italique.
+  - Cultivar : variante obtenue en culture, par sélection ou artificiellement ; nom en romain entre guillemets simples. Groupe de cultivars : cultivars aux caractères communs, nom généralement en langue moderne.
+  - Hybride : croisement sexuel entre espèces d'un même genre (hybride interspécifique) ou de genres distincts, noté « × » ; exemple *Viburnum farreri* × *V. grandiflorum* = *Viburnum* × *bodnantense*.
+  - Chimère de greffe : plante d'origine non sexuelle, née de tissus mêlés au point de greffe, notée « + » ; exemple + *Laburnocytisus adamii* (*Laburnum anagyroides* + *Chamaecytisus purpureus*).
+  - Dans le jeu : entrée « Le nom d'une plante » de l'encyclopédie (rubrique Savoir-faire, `partie.json`, connue dès le début). Le rattachement de *Vaccinium myrtillus* aux Éricacées vient de la page (genre *Vaccinium* dans la famille).
+
 ## Taille des fruitiers et porte-greffes (2026-12-14)
 
 - **Beccaletto J., Retournard D. & Eyraud M.-C.** *La taille des arbres fruitiers.* Éditions Ulmer. Livre papier du propriétaire, lu sur photos de pages (sommaire p. 4-5, p. 16-23). Faits repris avec nos mots, jamais le texte ni les illustrations.
