@@ -612,6 +612,19 @@ class _LinkLayer:
 		if screen == null:
 			return
 		var inv: Transform2D = get_global_transform().affine_inverse()
+		# Une hauteur de coude par hybride d'une même rangée : les filets de deux hybrides ne se confondent pas.
+		var lanes: Dictionary = {}
+		var per_row: Dictionary = {}
+		var n_parents: Dictionary = {}
+		for pair: Array in screen.links:
+			n_parents[pair[1]] = int(n_parents.get(pair[1], 0)) + 1
+		for pair: Array in screen.links:
+			var c: Control = screen.nodes.get(pair[1])
+			if c == null or lanes.has(pair[1]) or int(n_parents[pair[1]]) < 2:
+				continue
+			var ry: int = roundi(c.get_global_rect().position.y)
+			lanes[pair[1]] = int(per_row.get(ry, 0))
+			per_row[ry] = int(per_row.get(ry, 0)) + 1
 		for pair: Array in screen.links:
 			var a: Control = screen.nodes.get(pair[0])
 			var b: Control = screen.nodes.get(pair[1])
@@ -626,7 +639,7 @@ class _LinkLayer:
 				p1 = inv * rb.get_center()
 				draw_line(p0, p1, LINK, 2.0, true)
 				continue
-			var mid: float = p1.y - 10.0
+			var mid: float = maxf(p0.y + 6.0, p1.y - 10.0 - 9.0 * float(lanes.get(pair[1], 0)))
 			draw_polyline(PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1]), LINK, 2.0, true)
 
 
