@@ -105,9 +105,7 @@ Liens seulement, rien n'a été téléchargé. Licences lues sur Wikimedia Commo
 - Port en feuilles : [Aesculus carnea, Cyril and Methodius park, Belgrade.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea,_Cyril_and_Methodius_park,_Belgrade.jpg), Gmihail, mai 2015, CC BY-SA 3.0 rs.
 - Hiver, arbre sans feuilles avec chancre : [Red Horse-chestnut with canker, York.jpg](https://commons.wikimedia.org/wiki/File:Red_Horse-chestnut_with_canker,_York.jpg), Zakhx150, décembre 2019, CC BY 4.0.
 - Rameaux d'hiver : [Aesculus carnea winter twigs, Cyril and Methodius park, Belgrade.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea_winter_twigs,_Cyril_and_Methodius_park,_Belgrade.jpg), Gmihail, février 2014, CC BY-SA 3.0 rs.
-- Débourrement : [Aesculus carnea bud opening, Cyril and Methodius park, Belgrade.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea_bud_opening,_Cyril_and_Methodius_park,_Belgrade.jpg), Gmihail, 30 mars 2014, CC BY-SA 3.0 rs.
 - Feuille : [Aesculus carnea leaf.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea_leaf.jpg), Gmihail, 2021, CC BY-SA 3.0 rs.
-- Fleurs ('Briotii') : [Aesculus X carnea Briotii RBG.JPG](https://commons.wikimedia.org/wiki/File:Aesculus_X_carnea_Briotii_RBG.JPG), Mykola Swarnyk, 2014, CC BY-SA 3.0.
 - Fruit : [Aesculus carnea fruit, Cyril and Methodius park, Belgrade.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea_fruit,_Cyril_and_Methodius_park,_Belgrade.jpg), Gmihail, octobre 2013, CC BY-SA 3.0 rs.
 - Graines : [Aesculus carnea seeds, Cyril and Methodius park, Belgrade.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea_seeds,_Cyril_and_Methodius_park,_Belgrade.jpg), Gmihail, septembre 2018, CC BY-SA 3.0 rs.
 - Écorce : [Aesculus carnea bark, Cyril and Methodius park, Belgrade.jpg](https://commons.wikimedia.org/wiki/File:Aesculus_carnea_bark,_Cyril_and_Methodius_park,_Belgrade.jpg), Gmihail, 2010, CC BY-SA 3.0 rs.

@@ -99,7 +99,6 @@ Licences et descriptions lues dans les métadonnées de Wikimedia Commons (API, 
 - Fleurs d'un arbre mâle : https://commons.wikimedia.org/wiki/File:2015-4-13-Schwarzpappel-_544-k.jpg (CC BY-SA 4.0, Bodow, 13 avril 2015).
 - Chatons mâles de la var. *betulifolia* (Royaume-Uni) : https://commons.wikimedia.org/wiki/File:Black_Poplar_-_Male_Flower_-_geograph.org.uk_-_742986.jpg (CC BY-SA 2.0, Bob Embleton).
 - Inflorescence femelle (Autriche, série de S. Lefnaer) : https://commons.wikimedia.org/wiki/File:Populus_nigra_sl15.jpg (CC BY-SA 4.0).
-- Fruits et dispersion des graines par le vent et l'eau (Valladolid, Espagne) : https://commons.wikimedia.org/wiki/File:Populus_nigra_01_by-dpc.jpg (CC BY 3.0, David Perez).
 - Arbre couvert de fruits cotonneux (Orto Botanico di Cascina Rosa, Milan) : https://commons.wikimedia.org/wiki/File:Black_Poplar,_Orto_Botanico_di_Cascina_Rosa_(Milan).jpg (CC BY-SA 4.0, Sang83).
 - Feuille, face supérieure : https://commons.wikimedia.org/wiki/File:Populus_nigra_15-p.bot-popu.nigra-05.jpg (CC BY-SA 4.0, Gilles Ayotte) ; face inférieure : https://commons.wikimedia.org/wiki/File:Populus_nigra_15-p.bot-popu.nigra-04.jpg ; rameau feuillé : https://commons.wikimedia.org/wiki/File:Populus_nigra_15-p.bot-popu.nigra-03.jpg (même auteur, même licence).
 - Jeunes feuilles d'un arbre femelle : https://commons.wikimedia.org/wiki/File:Populus_nigra_-_juvenile_leaves.JPG (CC BY-SA 3.0, Dimìtar Nàydenov).
