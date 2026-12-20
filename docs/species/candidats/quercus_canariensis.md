@@ -4,7 +4,7 @@ id: quercus_canariensis
 nom_fr: chêne zéen
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (7d9acda)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne zéen (*Quercus canariensis*)
