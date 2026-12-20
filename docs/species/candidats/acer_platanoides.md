@@ -4,7 +4,7 @@ id: acer_platanoides
 nom_fr: érable plane
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 9 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (b986709)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Érable plane (*Acer platanoides*)
