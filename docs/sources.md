@@ -568,6 +568,27 @@ Marché de l'atelier (2026-12-10, `godot/data/atelier/partie.json`, `marche`) :
 
 Boutique de l'atelier (2026-12-10, `partie.json`, `boutique`) : **réglages de jeu**, pas des faits : à la grainothèque, sachet de graines 4 crédits, plant de pépinière 10 crédits ; au bilan, graines de saison 3 crédits, bon de modification 15 crédits, plant surprise 40 crédits, 21 jours de retard admis pour les graines de saison ; modification d'un génome au labo 20 crédits et un sachet (`prix_modification`). Les dates de semis viennent des données des espèces (`sowing_doy`, sourcées dans chaque fichier).
 
+Concours du récit (2026-12-20, `godot/data/atelier/partie.json`, `concours`) : **réglages de jeu**, pas des faits.
+- **Éditions** :
+  - les années où chacune a lieu : la Fête des semis l'an 1, la Grande Finale l'an 3, les saisons libres à partir de l'an 4 ;
+  - les jours des jurys : Fête des semis le 1er juin, Montcimes du 5 au 15 mai ;
+  - les catégories et leurs espèces ;
+  - les entrées rivales (espèces, graines, âges) ;
+  - les récompenses de la Fête des semis (8 et 3 crédits, 30 et 10 de réputation) ;
+  - l'équipe locale « Les jardins familiaux » (−0,5 écart-type de vigueur) ;
+  - les exclusions du paquet de Montcimes en mai, lues dans le moteur (poirier et pommier en fleur le 15 mai, sauges en fleur, aucun rosier, aucun fruit mûr).
+- **Thème de l'année** :
+  - la liste des six thèmes, leurs jours, leurs familles ;
+  - la mesure « une fleur qui n'existait pas » (fleurs ouvertes × distance à l'espèce) ;
+  - la mesure « le plus petit fruit » (l'inverse du calibre moyen).
+- **Choix D** : la note × (justesse × (1 − distance) + originalité × distance), avec les poids de l'option (`recit.choix.d`) ; en audace, une curiosité ne concourt pas.
+- **Prix du public** : la somme des fleurs ouvertes et des fruits mûrs des plantes présentées.
+- **Saisons libres** :
+  - l'ordre des terrains ;
+  - la progression de Haute-Culture : +0,1 écart-type par an sur la vigueur, la floraison, les fruits et la récolte ;
+  - les défis et leurs récompenses (60 ou 80 de réputation).
+- **Nouvelle saison+** : Haute-Culture gagne +0,3 écart-type par niveau.
+
 Les valeurs suivantes sont des calibrations déclarées comme telles dans le code : lambda de dominance apicale, `vigour_per_light`, `hydraulic_path_max_m` et exposants, `growth_coefficient` (budget de bois par unité de feuillage, ajusté sur White 1998 et Pryor 1988), plancher de 1 m du chemin moyen dans `area_per_foliage`, seuil de rayon du redressement autotropique, angles de consigne, seuils d'ombre, taux d'affaissement et de redressement, 10 % d'interception, LAI 6 du couvert plein, anomalies du générateur météo, réduction de l'amplitude thermique les jours de pluie (facteur 0,75), écarts-types mensuels de Tx et Tn (calés sur les comptages de jours de la fiche de Rennes), coefficients a, b, r du débourrement, paramètres de sénescence, couleurs et poids de pigments d'automne.
 
 Recalibrations liées à la croissance radiale adaptative (charpentières) : chêne `growth_coefficient` 4,65e-4 → 3,8e-4 et `hydraulic_foliage_exponent` 0,65 → 1,2 (sans recalage, la part prise par les charpentières faisait tomber le tronc à ~70 cm à 100 ans et ~92 cm à 150 ans ; après : DBH médian 33, 49, 80, 109, 130 cm à 40, 60, 100, 150, 200 ans contre 32, 47, 76, 103, 124 avant et 32, 48, 78, 106, 128 chez White) ; chêne `straightening_min_radius_mm` 25 → 40 mm (avec des axes plus épais, 25 mm redressait plus d'axes : houppier plus étroit, L/H 0,91 à 100 ans sur la graine 1, et 11 charpentières ≥ 0,2 DBH ; parmi 25, 30, 35 et 40 mm, seul 40 garde tous les tests d'architecture, mono-graine et sensibles, dans leurs bandes : **choix par les tests**, pas par une mesure). Nouveaux traits estimés : `adaptive_min_diameter_cm` (5 cm, seuil des charpentières de `mechanics.rs`) et `adaptive_max_budget_share` (0,3 ; mesuré sur un calage intermédiaire, seuil de redressement encore à 25 mm : entre 0,2 et 1,0, DBH à 150 ans à ~1 % près, sécurité minimale des charpentières 4,5-4,9 à 0,2 contre 5,0-5,1 à 1,0). Coût : la passe de croissance adaptative (O(n), deux fois par an) allonge la simulation de 200 ans d'un chêne de 2,18 à 2,58 s (graine 42, même génome avec et sans) ; banc `DENDRO_BENCH` à 10 ans/s sur le chêne de 150 ans inchangé (59,7 FPS, plafonné par la synchronisation verticale ; temps de script moyen 8,5 → 9,4 ms).

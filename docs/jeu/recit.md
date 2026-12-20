@@ -57,7 +57,7 @@ La vallée relie les villes du concours. Chaque édition a lieu sur un **terrain
 | **Haute-Culture** | les Prés | la championne : sa grande arène de marbre blanc, entourée de jardins à la française, reçoit la Grande Finale (acte III) |
 | **Les Prés de la Fête** | les Prés | l'Arène des Prés, aux portes de Clairsève : un grand amphithéâtre neuf, en pierre claire, avec des verrières au-dessus des gradins ; Paul Itique l'a fait construire pour attirer du monde en ville. Elle reçoit l'Édition d'été (acte I) |
 | **Sablerive** | le Sud (collines sèches) | une ville concurrente, au bout de la route du Sud : son arène de grès ancienne, aux voiles tendues sur les gradins, reçoit l'Édition d'automne (acte II). Son équipe, menée par Ariane Dité, ne jure que par les plantes qui savent avoir soif |
-| **Montcimes** | la Montagne | une ville concurrente, dans la vallée alpine : son arène de granit aux galeries de bois reçoit l'Édition d'hiver (acte II), la plus dure : presque rien ne fleurit en mars. Son équipe, menée par Gilles Lacier, connaît le gel par cœur |
+| **Montcimes** | la Montagne | une ville concurrente, dans la vallée alpine : son arène de granit aux galeries de bois reçoit l'Édition de printemps (acte II), en mai, après le gel tardif. Son équipe, menée par Gilles Lacier, connaît le gel par cœur |
 | **Le Jardin des Hespérides** | les Prés, sur la colline | le grand laboratoire (acte III) |
 
 ### 3.2 Clairsève (carte de la ville, à la manière de *Bladesong*)
@@ -76,7 +76,7 @@ Une carte peinte sur parchemin, dont les lieux s'ouvrent au fil du récit. Chaqu
 | **La Coopérative** et ses ruchers | acte II, voie A | le labo de la Coopérative (laboratoire 2, voie A) |
 | **Le Conservatoire** (la vieille réserve de graines sous la bibliothèque) | acte II, voie B | le labo du Conservatoire (laboratoire 2, voie B) |
 | **L'Arène des Prés** | acte I | l'arène de concours botaniques ouverte par Paul Itique, aux portes de Clairsève : on y inscrit ses plantes à l'Édition d'été |
-| **Les Arènes de Sablerive et de Montcimes** | acte II | au bout des routes du Sud et de la montagne, sur les bords de la carte : les Éditions d'automne et d'hiver |
+| **Les Arènes de Sablerive et de Montcimes** | acte II | au bout des routes du Sud et de la montagne, sur les bords de la carte : les Éditions d'automne et de printemps |
 | **Le Belvédère** | acte III | la vue sur la vallée ; on y voit le Jardin des Hespérides et Haute-Culture |
 
 ### 3.3 Les villes du concours (2026-12-12)
@@ -153,7 +153,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
   - le **choix C · « Le budget de Paul »** : la ville peut payer **une nouvelle serre** (deux places de plus pour Line, la serre chauffée) ou **un verger communal** (trois places de plus pour Carl, de jeunes arbres). Le style de jeu en dépend.
 - **Les concours** :
   - l'**Édition d'automne à Sablerive** : la sécheresse ; grosse courge, fruits d'automne, graines gardées ;
-  - l'**Édition de printemps à Montcimes** : le gel tardif ; floraison, jeunes plants, meilleure greffe. Clairsève peut y battre Haute-Culture dans plusieurs catégories.
+  - l'**Édition de printemps à Montcimes** : le gel tardif ; floraison, jeunes plants, et « la plus belle couronne » à la place de « meilleure greffe » (le jeu ne greffe pas). Clairsève peut y battre Haute-Culture dans plusieurs catégories.
 - **La fin d'acte** : Jeanne Étique, qui a suivi Clairsève, l'invite au Jardin des Hespérides.
 
 ### Acte III · Le Jardin des Hespérides (laboratoire 3 : tout)
@@ -180,7 +180,7 @@ Le **temps de jeu visé** (environ 25 semaines par heure, l'hiver accéléré) :
 
 Après la Finale, le jeu continue, **une édition par saison, sans fin**. La boucle reste maîtrisée parce que chaque édition a un but nouveau :
 - **Un thème de l'année différent** chaque année, tiré dans une liste qui grandit.
-- **Un terrain qui tourne** (Prés, Sud, Montagne) : des climats différents dans le moteur, donc des stratégies différentes.
+- **Un terrain qui tourne** (les Prés, Sablerive, Montcimes). [proposition, 2026-12-20] La différence entre terrains passe par leur thème du lieu, pas par leur climat (séjour au terrain retiré le 2026-12-09). Un climat par terrain reste une piste possible : le moteur sait décaler le climat d'un lieu (`climate::SiteShift`).
 - **Haute-Culture apprend** : chaque année, ses entrées gagnent un peu. On peut tenir le titre, pas le garder sans effort.
 - **L'herbier des variétés réelles** est une collection à compléter (§6.14), de même que l'arbre des gènes, les curiosités et les médailles par catégorie.
 - **Les défis de saison** : par exemple « gagner une édition sans modifier un seul génome », ou « une médaille avec un arbre planté dans la partie ».
@@ -211,7 +211,7 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 - l'atelier et la semaine ;
 - les demandes et les réussites ;
 - le labo à onglets, l'arbre des gènes, les curiosités ;
-- la tranche du concours d'été ;
+- les concours du récit, en quatre phases, avec plusieurs catégories par édition (détail ci-dessous) ;
 - le simulateur et ses huit météos ;
 - le lecteur de dialogues sur parchemin (`dialogue_box.gd`) ;
 - la carte de Clairsève et le Marché : chaque fin de semaine, ce qui est mûr se vend (seed_master.md §6.15) ;
@@ -222,15 +222,45 @@ Seize parcours (2 × 2 × 2 × 2) et trois fins. Le jeu peut afficher le parcour
 1. Les **laboratoires 1, 2 et 3** : les gestes, le pas, la borne et la cadence en données ; une modification à pas et à borne donnés dans le moteur (§6.15).
 2. Le **carnet d'objectifs** et les **chapitres** : objectifs lus dans le moteur ; scènes de passage, avec le lecteur de dialogues.
 3. **La carte de Clairsève**, sur une planche peinte : lieux qui s'ouvrent ; Hôtel de ville, Marché, Parc des Vieux Arbres, Arène des Prés.
-4. **Les concours branchés sur les plantes de l'atelier**, en quatre phases, et le calendrier des éditions par terrain.
+4. ~~Les concours branchés sur les plantes de l'atelier~~ : faits (ci-dessous).
 5. ~~**Les choix** A à D, avec leurs effets (données), et le journal du parcours.~~ Fait (§9).
-6. **Les fins** (faites, §9, avec deux replis) et **les saisons libres** (thèmes de l'année, Haute-Culture qui apprend, défis).
+6. ~~**Les fins**~~ (faites, §9) ~~et **les saisons libres**~~ (faites, ci-dessous).
+
 7. **Les planches à peindre** (style au couteau, sans texte, Line et Carl sans dérive) :
    - la carte de Clairsève et la carte de la vallée ;
    - le labo de la Coopérative, le Conservatoire, le Jardin des Hespérides ;
    - l'Hôtel de ville, le Marché, le Parc des Vieux Arbres ;
    - les trois terrains de concours ;
    - les portraits de Germaine, Abel, Jeanne, Paul, Rose et Narcisse, Simon et Ève.
+
+**Les concours du récit (codés le 2026-12-20)** (`partie.json`, `concours` ; `atelier_state.gd`) :
+- **Les éditions, à leur date** (années comptées depuis l'an 1) :
+  - la **Fête des semis**, l'an 1 seulement, le 1er juin aux Prés. Concours local contre « Les jardins familiaux », sans Haute-Culture, avec des récompenses plus petites. Deux catégories : les premiers semis en fleur, la plus belle couronne du verger ;
+  - l'**Édition d'été**, les ans 1 et 2 (l'an 2, c'est « l'Édition d'été de l'an 2 »). Catégories : floraison du verger (25 avril), sauges (20 mai), tomates (7 septembre), la catégorie tirée aux cartes (21 juin) ;
+  - l'**Édition d'automne à Sablerive**, au deuxième labo. Catégories : la grosse courge (calibre), les fruits d'automne, les graines gardées (seules les plantes nées de graines gardées dans l'atelier), la catégorie tirée ;
+  - l'**Édition de printemps à Montcimes**, au deuxième labo, en mai après le gel tardif (id interne `hiver`). Catégories : floraison de printemps, jeunes plants, la plus belle couronne (à la place de « meilleure greffe » : le jeu ne greffe pas ; la couronne la plus régulière, mesure de symétrie du moteur), la catégorie tirée.
+- **La Grande Finale**, l'an 3 :
+  - toutes les catégories fixes des trois éditions et le thème de l'année, d'avril à septembre ;
+  - planche de Haute-Culture au jury, inscription à l'Arène des Prés (la carte n'a pas encore de lieu pour Haute-Culture) ;
+  - **le prix du public** : la ville dont les plantes présentées montrent le plus de fleurs ouvertes et de fruits mûrs, toutes catégories réunies ;
+  - `finale_result()` donne au récit, une fois toutes les catégories jugées, `jouee`, `total_gagne` (Clairsève devant Haute-Culture au total), `rang`, `prix_public` et le classement des quatre villes.
+- **Le thème de l'année** :
+  - tiré au début de l'acte III, d'après la graine de la partie, parmi six thèmes : le bleu, le plus petit fruit, le premier fruit mûr de la vallée, une fleur qui n'existait pas, le blanc, l'arbre le plus régulier ;
+  - il devient une catégorie de l'été de l'an 2 et de la Finale ;
+  - chacun se mesure dans le moteur.
+- **Le choix D** :
+  - une fois fait, il pondère au jury la note des plantes de Clairsève : fidèle, la justesse (proche de la moyenne de l'espèce) ; audace, l'originalité (loin de la moyenne). En audace, une curiosité ne concourt pas ;
+  - le jury lit le choix par `choice_d()` (`recit_choice("d")`), avec les poids de l'option (`recit.choix.d`, « ponderation ») : justesse × (1 − distance) + originalité × distance. La justesse attend l'herbier des variétés réelles, qui n'existe pas encore : d'ici là, c'est la proximité de la moyenne de l'espèce.
+- **Les saisons libres**, à partir de l'an 4 :
+  - une édition par saison, sans fin : printemps, été, automne, et une Édition d'hiver (la couronne la plus régulière, le plus gros tronc) ;
+  - le terrain tourne d'année en année (les Prés, Sablerive, Montcimes) : l'arène, la ville qui reçoit et sa planche changent, pas le climat ;
+  - un thème différent chaque année ;
+  - Haute-Culture gagne un peu chaque année ;
+  - trois défis de saison : une catégorie gagnée sans modifier de génome de l'année, une médaille avec un arbre planté dans la partie, le thème gagné.
+- **La Nouvelle saison+** (`new_game_plus()`) : une partie neuve, avec une autre météo. Elle garde l'herbier (les variétés obtenues) et les médailles ; Haute-Culture y est plus forte d'entrée.
+- **Pas encore** :
+  - un bouton pour lancer la Nouvelle saison+ ;
+  - une planche par terrain pour les saisons libres : les arènes existantes servent de repli.
 
 **[ouvert]** Tout ce document attend la validation du propriétaire : noms, personnages, choix, fins, rythme.
 
@@ -305,13 +335,12 @@ Quand tout est coché et que l'an 3 est commencé (1er mars), la Grande Finale s
 2. **Le Conservatoire de la vallée** : la voie du Conservatoire, le choix D « fidèle », et 8 variétés ;
 3. **Le Prix du public** : sinon.
 
-Le classement se lit par `finale_result()` (`{jouee, clairseve, haute_culture, rang, prix_public}`). Deux replis, en attendant ce qui manque :
+Le classement se lit par `finale_result()` : {} tant que la Finale n'est pas jugée, puis `{jouee, clairseve, haute_culture, rang, prix_public, total_gagne, classement…}` (l'édition `finale` du concours, §8). Un repli, en attendant ce qui manque :
 - **[repli]** l'herbier des variétés réelles n'existe pas encore : les « 8 variétés » de la fin du Conservatoire comptent les variétés obtenues sans curiosité (croisement, modification, variété ancienne) ;
-- **[repli]** le prix du public n'existe pas encore : le Prix du public est la fin par défaut d'une Grande Finale perdue ;
-- tant que le concours ne livre pas sa Grande Finale, `finale_result()` lit l'édition `finale` de `concours.editions` (l'an 3), jugée quand toutes ses catégories ont leurs notes.
+- le prix du public existe (§8), mais la fin « Le Prix du public » reste la fin par défaut d'une Grande Finale perdue : `recit.fins` ne lit pas encore `prix_public`.
 
 **Pas encore** :
-- l'herbier des variétés réelles et le prix du public (voir les replis) ;
+- l'herbier des variétés réelles (voir le repli) ;
 - les visiteurs des serres ouvertes dans les scènes suivantes (§5, choix A) ;
 - la carte de la vallée est peinte (`atelier/carte_vallee`, 2026-12-20) mais n'a pas encore d'écran (le Belvédère).
 

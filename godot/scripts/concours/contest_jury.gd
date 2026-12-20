@@ -214,6 +214,18 @@ static func judge(cond: String, theme: String, sim: TreeSim) -> Dictionary:
 		"panier":
 			var mg: Dictionary = measure(KIND_GARDEN, sim) if sim.is_bed() else {"raw": 0.0, "resume": "pas un légume"}
 			return {"raw": float(mg["raw"]), "resume": String(mg["resume"])}
+		"petit_fruit":
+			# Le plus petit calibre moyen des légumes mûrs : la note brute est l'inverse du calibre (en cm).
+			var mp: Dictionary = measure(KIND_GARDEN, sim) if sim.is_bed() else {"mesures": {}}
+			var pc: float = float((mp["mesures"] as Dictionary).get("calibre_cm", 0.0))
+			return {"raw": 1.0 / pc if pc > 0.0 else 0.0, "resume": "calibre moyen %s cm" % UiStyle.num(pc, 1) if pc > 0.0 else "pas de légume mûr à mesurer"}
+		"fleur_nouvelle":
+			# Des fleurs ouvertes, sur une plante loin de la moyenne de son espèce ; une curiosité ne concourt pas.
+			var dd: Dictionary = species_distance(sim)
+			if bool(dd.get("curiosite", false)):
+				return {"raw": 0.0, "resume": "une curiosité de laboratoire : elle ne concourt pas"}
+			var dist: float = clampf(float(dd.get("distance", 0.0)), 0.0, 1.0)
+			return {"raw": fd * dist * (0.6 + 0.4 * reserve), "resume": "en fleur à %d %%, à %d %% de la borne de l'espèce" % [pct, int(round(dist * 100.0))]}
 	return {"raw": 0.0, "resume": "thème inconnu"}
 
 
@@ -254,3 +266,18 @@ static func colour_name(c: Color) -> String:
 		if colour_match(t, c) >= 0.5:
 			return {"fleurs_blanches": "blanches", "fleurs_bleues": "bleues", "fleurs_roses": "roses", "fleurs_jaunes": "jaunes"}[t]
 	return "d'une autre couleur"
+
+
+## La distance d'une plante à la moyenne de son espèce, lue sur ses valeurs génétiques : {distance (0 = la
+## moyenne, 1 = la borne), curiosite (au-delà de la borne)} (TreeSim.heredity_distance).
+static func species_distance(sim: TreeSim) -> Dictionary:
+	if sim == null:
+		return {"distance": 0.0, "curiosite": false}
+	return sim.heredity_distance(sim.get_breeding())
+
+
+## Ce que le public voit d'une plante présentée : ses fleurs ouvertes et ses fruits mûrs (0..2). Réglage de jeu.
+static func spectacle(sim: TreeSim) -> float:
+	if sim == null or not bool(sim.get_vitality().get("alive", true)):
+		return 0.0
+	return clampf(sim.get_flower_density(), 0.0, 1.0) + _fruit_load(sim)

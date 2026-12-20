@@ -1967,7 +1967,7 @@ func _carnet_contests(v: VBoxContainer) -> void:
 		var mark: Label = UiStyle.serif_label("○" if n_reg + n_el == 0 else "◐", 18, UiStyle.TEXT_DIM if n_reg + n_el == 0 else UiStyle.ACCENT)
 		mark.custom_minimum_size = Vector2(20, 0)
 		row.add_child(mark)
-		var t: Label = _carnet_text("%s, %s : jury le %s, %s." % [_place_title_of(String(e["edition"]["id"])), String(e["categorie"].get("titre", "")), state.date_text(int(e["jour"])), who])
+		var t: Label = _carnet_text("%s, %s : jury le %s, %s." % [String(e["edition"].get("titre", "")), String(e["categorie"].get("titre", "")), state.date_text(int(e["jour"])), who])
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
 		v.add_child(row)
@@ -3189,8 +3189,9 @@ func _shot(path: String) -> void:
 		else:
 			_on_poi(panel)
 		# DENDRO_ATELIER_TIRAGE=1 : la scène du tirage de la première édition (état final).
-		if OS.get_environment("DENDRO_ATELIER_TIRAGE") == "1" and not state.contest_entries().is_empty():
-			_show_draw(String(state.contest_entries()[0]["cle"]), false)
+		var drawn: Array = state.contest_entries().filter(func(e: Dictionary) -> bool: return (e["categorie"] as Dictionary).has("critere"))
+		if OS.get_environment("DENDRO_ATELIER_TIRAGE") == "1" and not drawn.is_empty():
+			_show_draw(String(drawn[0]["cle"]), false)
 		if panel == "laboratoire":
 			var tom: Array = state.live_plants("potager").filter(func(q: Dictionary) -> bool: return String(q["espece"]) == "solanum_lycopersicum")
 			var cer: Array = state.live_plants("verger").filter(func(q: Dictionary) -> bool: return String(q["espece"]) == "prunus_avium")
@@ -3317,8 +3318,11 @@ var arena_ed: String = "ete"
 
 
 func _arena_edition() -> Dictionary:
-	for ed: Dictionary in state.contest_cfg().get("editions", []):
-		if String(ed["id"]) == arena_ed:
+	var es: Array = _arena_entries()
+	if not es.is_empty():
+		return es[0]["edition"]
+	for ed: Dictionary in state.editions():
+		if state.edition_arena(ed) == arena_ed:
 			return ed
 	return {}
 
@@ -3330,10 +3334,15 @@ func _arena_art() -> String:
 
 ## Le concours de l'arène ouverte (une entrée de contest_entries), ou {}.
 func _arena_entry() -> Dictionary:
-	for e: Dictionary in state.contest_entries():
-		if String(e["edition"]["id"]) == arena_ed:
-			return e
-	return {}
+	var es: Array = _arena_entries()
+	return es[0] if not es.is_empty() else {}
+
+
+## Les concours de l'arène ouverte (plusieurs éditions et catégories peuvent s'y tenir), jury le plus proche d'abord.
+func _arena_entries() -> Array:
+	var es: Array = state.contest_entries().filter(func(e: Dictionary) -> bool: return state.edition_arena(e["edition"]) == arena_ed)
+	es.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["jour"]) < int(b["jour"]))
+	return es
 
 
 ## La prochaine catégorie où la plante `id` est inscrite et pas encore jugée.
@@ -3353,7 +3362,7 @@ func _fill_arena_side() -> void:
 	# Les résultats des années passées dans cette arène.
 	var any: bool = false
 	for key: String in (state.concours.get("jury", {}) as Dictionary).keys():
-		if key.get_slice(":", 1) != arena_ed or not (state.jury_result(key) as Dictionary).has("notes"):
+		if not (state.jury_result(key) as Dictionary).has("notes") or state.edition_arena(state._contest_def(key)["edition"]) != arena_ed:
 			continue
 		any = true
 		var d: Dictionary = state._contest_def(key)
@@ -3361,6 +3370,13 @@ func _fill_arena_side() -> void:
 		l.name = "Arene_Total"
 	if not any:
 		_side_text("Pas encore de résultat ici.", 15)
+	# Le thème de l'année et les défis de saison, une fois tirés.
+	var th: Dictionary = state.year_theme(state.year_of(state.day))
+	if not th.is_empty():
+		side_box.add_child(UiStyle.rule())
+		_side_text("Le thème de l'année : %s." % String(th["titre"]), 15, UiStyle.ACCENT, true)
+	for d: Dictionary in state.season_challenges(state.year_of(state.day)):
+		_side_text("%s Défi : %s (+%d réputation)." % ["✓" if bool(d["reussi"]) else "○", String(d["titre"]), int(d.get("reputation", 0))], 14)
 
 
 ## Le nom de l'arène ouverte (le lieu de la carte qui y mène).
@@ -3631,12 +3647,24 @@ func _scene_arena() -> void:
 	grid.size = r.size
 	scene_layer.add_child(grid)
 	var ink: Color = Color(0.20, 0.16, 0.10)
-	var entry: Dictionary = _arena_entry()
-	for e: Dictionary in ([entry] if not entry.is_empty() else []):
+	# Plusieurs catégories : le tableau défile.
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "Arene_Defile"
+	scroll.position = r.position
+	scroll.size = r.size
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	grid.position = Vector2.ZERO
+	scene_layer.add_child(scroll)
+	grid.reparent(scroll, false)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("v_separation", 10)
+	for e: Dictionary in _arena_entries():
 		var cat: Dictionary = e["categorie"]
 		var key: String = String(e["cle"])
 		var note: PanelContainer = _paper()
-		note.name = "Arene_" + String(e["edition"]["id"])
+		# Le concours tiré au sort garde le nom de son édition ; une catégorie fixe y ajoute la sienne.
+		var nid: String = String(e["edition"]["id"]) + ("" if String(cat["id"]) == "concours" else "_" + String(cat["id"]))
+		note.name = "Arene_" + nid
 		note.custom_minimum_size = Vector2(r.size.x, 0)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_theme_constant_override("separation", 6)
@@ -3661,7 +3689,7 @@ func _scene_arena() -> void:
 			jl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			side.add_child(jl)
 			var db: Button = UiStyle.button("Le tirage", 14, HORIZONTAL_ALIGNMENT_CENTER)
-			db.name = "Arene_Tirage_" + String(e["edition"]["id"])
+			db.name = "Arene_Tirage_" + nid
 			db.pressed.connect(_show_draw.bind(key, true))
 			side.add_child(db)
 			row.add_child(side)
@@ -3677,11 +3705,11 @@ func _scene_arena() -> void:
 				var signed: bool = state.contest_signed(key)
 				var itxt: String = ("Plantes inscrites : " + ", ".join(names) + ".") if not names.is_empty() else ("Clairsève est inscrite, sans plante choisie : le jour du jury, toutes les plantes de l'atelier admises concourront." if signed else "Clairsève n'est pas inscrite.")
 				var il: Label = UiStyle.serif_label(itxt, 14, ink)
-				il.name = "Arene_Etat_" + String(e["edition"]["id"])
+				il.name = "Arene_Etat_" + nid
 				il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(il)
 				var sb: Button = UiStyle.button("Se désinscrire" if signed else "S'inscrire au concours", 15, HORIZONTAL_ALIGNMENT_CENTER)
-				sb.name = "Arene_Engager_" + String(e["edition"]["id"])
+				sb.name = "Arene_Engager_" + nid
 				sb.pressed.connect(func() -> void:
 					var err: String = state.contest_signup(key, not state.contest_signed(key))
 					if err == "":
@@ -3691,7 +3719,7 @@ func _scene_arena() -> void:
 					_refresh_carnet_now())
 				v.add_child(sb)
 				var b: Button = UiStyle.button("Choisir les plantes", 15, HORIZONTAL_ALIGNMENT_CENTER)
-				b.name = "Arene_Inscrire_" + String(e["edition"]["id"])
+				b.name = "Arene_Inscrire_" + nid
 				b.icon = AtelierIcons.texture("reputation")
 				b.add_theme_constant_override("icon_max_width", 20)
 				b.pressed.connect(_show_register.bind(key))
@@ -3703,7 +3731,7 @@ func _scene_arena() -> void:
 			_:
 				var j: Dictionary = state.jury_result(key)
 				var res: Label = UiStyle.serif_label(_jury_line(j), 14, Color(0.25, 0.45, 0.20) if int(j.get("rang", 2)) == 1 else ink, 600, true)
-				res.name = "Arene_Resultat_" + String(e["edition"]["id"])
+				res.name = "Arene_Resultat_" + nid
 				res.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(res)
 		grid.add_child(note)
@@ -3791,19 +3819,24 @@ func _show_jury(key: String) -> void:
 	var j: Dictionary = state.jury_result(key)
 	var d: Dictionary = state._contest_def(key)
 	var cat: Dictionary = d["categorie"]
-	arena_ed = String(d["edition"].get("id", ""))
+	arena_ed = state.edition_arena(d["edition"])
+	var jury_art: String = String(d["edition"].get("planche", ""))
+	if jury_art == "" or Game.load_art(jury_art) == null:
+		jury_art = _arena_art()
 	if jury_panel != null and is_instance_valid(jury_panel):
 		jury_panel.queue_free()
 	jury_panel = StoryPanel.new()
 	jury_panel.name = "Jury_Scene"
 	add_child(jury_panel)
-	jury_panel.setup(String(d["edition"].get("titre", "")), "Jour du jury : %s" % String(cat.get("titre", "")), _arena_art(), state.cfg.get("personnages", {}))
+	jury_panel.setup(String(d["edition"].get("titre", "")), "Jour du jury : %s" % String(cat.get("titre", "")), jury_art, state.cfg.get("personnages", {}))
 	var th: String = (" Le thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""
 	jury_panel.say("narration", "%s, %s. Les plantes inscrites sont alignées sur les tables du jury." % [String(d["edition"].get("terrain", d["edition"].get("titre", ""))), state.date_text(int(j.get("jour", state.day)))])
 	if String(d["edition"].get("hote", "")) != "" and String(d["edition"].get("accueil_jury", "")) != "":
 		# La ville qui reçoit l'édition accueille les concurrents, puis Ève Aluation ouvre le jury.
 		jury_panel.say(String(d["edition"]["hote"]), String(d["edition"]["accueil_jury"]))
-	jury_panel.say("eve", "Catégorie : %s.%s Nous avons relevé l'état de chaque plante inscrite. Laquelle présentez-vous face à Haute-Culture, Sablerive et Montcimes ?" % [String(cat.get("titre", "")).to_lower(), th])
+	var rivals: Array = AtelierState.jury_teams(j).map(func(t: Dictionary) -> String: return String(t["nom"]))
+	var face: String = (" face à " + AtelierState._join_fr(rivals)) if not rivals.is_empty() else ""
+	jury_panel.say("eve", "Catégorie : %s.%s Nous avons relevé l'état de chaque plante inscrite. Laquelle présentez-vous%s ?" % [String(cat.get("titre", "")).to_lower(), th, face])
 	var opts: Array = []
 	for pid: String in (j.get("mesures", {}) as Dictionary).keys():
 		var m: Dictionary = j["mesures"][pid]

@@ -27,6 +27,8 @@ static func run(host: Node, check: Callable) -> void:
 	_encyclo(check)
 	_contests(check)
 	await _recit(host, check)
+	_contests_story(check)
+
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
 	var stock0: int = int(s.stock.get("solanum_lycopersicum", 0))
@@ -384,7 +386,7 @@ static func run(host: Node, check: Callable) -> void:
 	var tok: Button = scr.find_child("Tirage_Continuer", true, false) as Button
 	check.call("carte: « Continuer », la réponse du tirage, dans la colonne d'Ève", tok != null and tdlg != null and tdlg.is_ancestor_of(tok))
 	scr._close_draw()
-	var ae: Dictionary = scr._arena_entry()
+	var ae: Dictionary = scr._arena_entries().filter(func(e: Dictionary) -> bool: return String(e["categorie"]["id"]) == "concours")[0]
 	var ib: Button = scr.find_child("Arene_Inscrire_ete", true, false) as Button
 	if ib != null:
 		ib.pressed.emit()
@@ -1140,20 +1142,28 @@ static func _contests(check: Callable) -> void:
 	var t: AtelierState = AtelierState.new_game(4)
 	t.save_path = SAVE
 	var es: Array = t.contest_entries()
-	check.call("concours: au début, l'édition d'été seule, ouverte aux inscriptions", es.size() == 1 and String(es[0]["edition"]["id"]) == "ete" and String(es[0]["etat"]) == "inscriptions")
-	var ete: Dictionary = es[0]
+	var ed_ids: Dictionary = {}
+	for e: Dictionary in es:
+		ed_ids[String(e["edition"]["id"])] = true
+	check.call("concours: au début, la Fête des semis et l'Édition d'été, ouvertes aux inscriptions", ed_ids.keys().size() == 2 and ed_ids.has("ete") and ed_ids.has("fete_semis") and es.all(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions"), str(ed_ids.keys()))
+	var ete: Dictionary = es.filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "ete" and String(e["categorie"]["id"]) == "concours")[0]
+	var tir: Callable = func(ed: Dictionary) -> Dictionary:
+		var cs: Array = (ed["categories"] as Array).filter(func(c: Dictionary) -> bool: return bool(c.get("tirage", false)))
+		return cs[0] if not cs.is_empty() else {}
 	var vk: String = String(ete["cle"])
 	var cat: Dictionary = ete["categorie"]
 	var fam: Dictionary = cat.get("famille", {})
 	var crit: Dictionary = cat.get("critere", {})
 	check.call("concours: l'édition tire une carte Famille et une carte Critère", not fam.is_empty() and not crit.is_empty() and String(cat["titre"]).contains(String(fam["titre"])), String(cat.get("titre", "")))
-	check.call("concours: le tirage est le même à chaque fois", t.resolve_cat(int(ete["annee"]), ete["edition"], (ete["edition"]["categories"] as Array)[0])["titre"] == cat["titre"])
+	check.call("concours: le tirage est le même à chaque fois", t.resolve_cat(int(ete["annee"]), ete["edition"], tir.call(ete["edition"]))["titre"] == cat["titre"])
 	check.call("concours: le critère tiré est permis par la famille", not String(crit["id"]) in (fam.get("exclut", []) as Array))
 	# Les paquets des lieux, sur 40 années : jamais une carte retirée par le lieu, ni une paire exclue.
 	var ok_decks: bool = true
 	var seen_f: Dictionary = {}
 	for ed: Dictionary in t.contest_cfg()["editions"]:
-		var c0: Dictionary = (ed["categories"] as Array)[0]
+		var c0: Dictionary = tir.call(ed)
+		if c0.is_empty():
+			continue
 		for yy: int in range(100, 140):
 			var dr: Dictionary = t.draw_cards(yy, ed, c0)
 			var fi: String = String(dr["famille"]["id"])
@@ -1167,8 +1177,8 @@ static func _contests(check: Callable) -> void:
 	check.call("concours: les tirages respectent les paquets des lieux et les familles", ok_decks)
 	check.call("concours: plusieurs familles sortent au fil des ans", seen_f.size() >= 4, str(seen_f.keys()))
 	var hiver: Dictionary = (t.contest_cfg()["editions"] as Array).filter(func(e: Dictionary) -> bool: return String(e["id"]) == "hiver")[0]
-	check.call("concours: Montcimes retire les fruitiers et le potager de son paquet", not t.deck((hiver["categories"] as Array)[0], "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) in ["fruitiers", "potager"]))
-	check.call("concours: les sauges ne concourent pas aux plus gros légumes", not t.criteria_for((ete["edition"]["categories"] as Array)[0], t.card("familles", "sauges")).any(func(c: Dictionary) -> bool: return String(c["id"]) == "calibre"))
+	check.call("concours: Montcimes, au printemps, retire les rosiers et le potager de son paquet, pas les fruitiers", not t.deck(tir.call(hiver), "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) in ["rosiers", "potager"]) and t.deck(tir.call(hiver), "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) == "fruitiers") and int(tir.call(hiver)["jour_jury"]) > 120)
+	check.call("concours: les sauges ne concourent pas aux plus gros légumes", not t.criteria_for(tir.call(ete["edition"]), t.card("familles", "sauges")).any(func(c: Dictionary) -> bool: return String(c["id"]) == "calibre"))
 	check.call("concours: la famille des sauges, ce sont les espèces salvia_", t.family_species(t.card("familles", "sauges")).all(func(x: String) -> bool: return x.begins_with("salvia_")) and t.family_species(t.card("familles", "sauges")).size() >= 10)
 	# Des plantes de la famille tirée pour s'inscrire (le verger de départ n'en est pas toujours).
 	var esp: Array = cat.get("especes", [])
@@ -1232,18 +1242,18 @@ static func _contests(check: Callable) -> void:
 	check.call("concours: +100 de réputation pour une première place, +30 pour une deuxième", t.reputation - rep_before == (100 if rang == 1 else 30), "%d -> %d, rang %d" % [rep_before, t.reputation, rang])
 	check.call("concours: première place, médaille dans l'arbre des gènes ; deuxième, pas de médaille", (rang == 1) == (t.genes["jalons"] as Dictionary).keys().any(func(k: String) -> bool: return k.begins_with("medaille")))
 	var tot: Array = t.edition_total(int(ete["annee"]), ete["edition"])
-	check.call("concours: le total de l'édition, Clairsève et chaque ville", int(tot[2]) == 1 and int(tot[3]) == 1 and (tot[4] as Dictionary).has("Sablerive") and (tot[4] as Dictionary).has("Montcimes"))
+	check.call("concours: le total de l'édition, Clairsève et chaque ville (l'été a quatre catégories)", int(tot[3]) == 4 and int(tot[2]) >= 1 and (tot[4] as Dictionary).has("Sablerive") and (tot[4] as Dictionary).has("Montcimes"))
 	var t2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
 	check.call("concours: inscriptions et résultats gardés à la sauvegarde", t2.jury_result(vk).has("notes") and int(t2.jury_result(vk)["choix"]) == int(best))
 	var old: Dictionary = t.to_dict()
 	old.erase("concours")
-	check.call("concours: une sauvegarde d'avant les concours se relit", AtelierState.from_dict(old).contest_entries().size() == 1)
+	check.call("concours: une sauvegarde d'avant les concours se relit", AtelierState.from_dict(old).contest_entries().size() >= 1)
 	# Au deuxième labo, Sablerive (automne) et Montcimes (hiver) s'ajoutent ; sans plante inscrite, Haute-Culture l'emporte.
 	t.labo = 1
 	var ids: Array = t.contest_entries().map(func(e: Dictionary) -> String: return String(e["edition"]["id"]))
-	check.call("concours: au deuxième labo, l'automne et l'hiver s'ajoutent", "automne" in ids and "hiver" in ids and ids.size() == 3, str(ids))
+	check.call("concours: au deuxième labo, l'automne et le printemps de Montcimes s'ajoutent", "automne" in ids and "hiver" in ids and not "finale" in ids, str(ids))
 	var au: Dictionary = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "automne")[0]
-	check.call("concours: Sablerive retire les rosiers de son paquet", not t.deck((au["edition"]["categories"] as Array)[0], "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) == "rosiers"))
+	check.call("concours: Sablerive retire les rosiers de son paquet", not t.deck(tir.call(au["edition"]), "familles").any(func(c: Dictionary) -> bool: return String(c["id"]) == "rosiers"))
 	guard = 0
 	while t.day <= int(au["jour"]) and guard < 30:
 		t.used.clear()
@@ -1270,7 +1280,8 @@ static func _contests(check: Callable) -> void:
 		guard += 1
 	var jh: Dictionary = t.jury_result(hk)
 	var admitted: bool = t.plant_age_years(t.plant(int(newcomer["id"]))) <= amax
-	check.call("concours: inscrite sans plante, le jury mesure les plantes admises ce jour-là", (not admitted) or (jh.get("mesures", {}) as Dictionary).has(str(int(newcomer["id"]))), "%s ; %s" % [hk, str((jh.get("mesures", {}) as Dictionary).keys())])
+	# Au plus « par_categorie » plantes, les plus âgées d'abord : la nouvelle venue concourt, ou trois plus âgées.
+	check.call("concours: inscrite sans plante, le jury mesure les plantes admises ce jour-là", (not admitted) or (jh.get("mesures", {}) as Dictionary).has(str(int(newcomer["id"]))) or (jh.get("mesures", {}) as Dictionary).size() == int(t.contest_cfg().get("par_categorie", 3)), "%s ; %s" % [hk, str((jh.get("mesures", {}) as Dictionary).keys())])
 	# Les rangs de jardinier : seuils croissants, la réputation fait monter, le journal le dit.
 	var rk: AtelierState = AtelierState.new_game(5)
 	var rl: Array = rk.ranks()
@@ -1292,7 +1303,7 @@ static func _contests(check: Callable) -> void:
 	check.call("concours: Carl peut équilibrer un arbre", t.actions_for(t.live_plants("verger")[0]).any(func(a: Array) -> bool: return a[0] == "equilibrer"))
 	check.call("concours: couleur des fleurs, le bleu d'une sauge est bleu et pas blanc", ContestJury.colour_match("fleurs_bleues", Color("5747c7")) > 0.9 and ContestJury.colour_match("fleurs_blanches", Color("5747c7")) == 0.0 and ContestJury.colour_match("fleurs_blanches", Color("f7f5eb")) > 0.9)
 	# L'an prochain, l'édition d'été revient, avec de nouvelles inscriptions.
-	var nx: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "ete")
+	var nx: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "ete" and String(e["categorie"]["id"]) == "concours")
 	check.call("concours: l'édition revient l'année suivante", nx.size() == 1 and int(nx[0]["annee"]) == int(ete["annee"]) + 1 and String(nx[0]["etat"]) == "inscriptions")
 	var jours: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["etat"]) == "inscriptions").map(func(e: Dictionary) -> int: return int(e["jour"]))
 	var sorted_j: Array = jours.duplicate()
@@ -1311,6 +1322,139 @@ static func _contests(check: Callable) -> void:
 		if not ResourceLoader.exists("res://audio/musique/%s.ogg" % mu):
 			missing.append(mu)
 	check.call("sons : tous les bruitages et toutes les ambiances des planches existent", missing.is_empty(), str(missing))
+
+
+## Les concours du récit (docs/jeu/recit.md §4 à §6) : chaque édition à sa date, la Grande Finale et son classement,
+## le thème de l'année, le choix D au jury, les saisons libres, la Nouvelle saison+.
+static func _contests_story(check: Callable) -> void:
+	var t: AtelierState = AtelierState.new_game(9)
+	var y1: int = int(t.cfg.get("annee_base", 100))
+	# Chaque édition à sa date.
+	var fete: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "fete_semis")
+	check.call("récit: la Fête des semis, fin du printemps de l'an 1, sans Haute-Culture, deux catégories", fete.size() == 2 and fete.all(func(e: Dictionary) -> bool: return int(e["annee"]) == y1 and t.doy_of(int(e["jour"])) == 152) and t.teams_for(fete[0]["edition"]).size() == 1 and String(t.teams_for(fete[0]["edition"])[0]["id"]) == "voisins")
+	check.call("récit: la Fête des semis n'a lieu que l'an 1 ; la Finale que l'an 3", not t.edition_held(t.edition_by_id("fete_semis"), y1 + 1) and t.edition_held(t.edition_by_id("finale"), y1 + 2) and not t.edition_held(t.edition_by_id("finale"), y1 + 1))
+	var ete_cats: Array = t.edition_categories(t.edition_by_id("ete"), y1).map(func(c: Dictionary) -> String: return String(c["id"]))
+	check.call("récit: l'Édition d'été, sauges, tomates, floraison du verger et la catégorie tirée", ete_cats.has("sauges") and ete_cats.has("tomates") and ete_cats.has("verger") and ete_cats.has("concours"), str(ete_cats))
+	var au_cats: Array = t.edition_categories(t.edition_by_id("automne"), y1).map(func(c: Dictionary) -> String: return String(c["id"]))
+	check.call("récit: Sablerive, grosse courge, fruits d'automne, graines gardées", au_cats.has("grosse_courge") and au_cats.has("fruits_automne") and au_cats.has("graines_gardees"), str(au_cats))
+	var hv: Dictionary = t.edition_by_id("hiver")
+	check.call("récit: Montcimes au printemps (après le gel de fin avril), floraison, jeunes plants et couronne", String(hv["titre"]).contains("printemps") and t.edition_categories(hv, y1).all(func(c: Dictionary) -> bool: return int(c["jour_jury"]) >= 120 and int(c["jour_jury"]) <= 140) and t.edition_categories(hv, y1).size() == 4)
+	check.call("récit: l'été de l'an 2 a son titre ; pas d'Édition d'été l'an 3 (la Finale)", String(t.edition_for(t.edition_by_id("ete"), y1 + 1)["titre"]) == "L'Édition d'été de l'an 2" and not t.edition_held(t.edition_by_id("ete"), y1 + 2))
+	# Chaque édition, celles des saisons libres comprises, se tient dans une arène de la carte.
+	var arenes: Array = ((t.cfg.get("carte", {}) as Dictionary).get("lieux", []) as Array).filter(func(l: Dictionary) -> bool: return l.has("edition")).map(func(l: Dictionary) -> String: return String(l["edition"]))
+	var lost: Array = []
+	for ed: Dictionary in t.editions():
+		for yy: int in [y1, y1 + 2, y1 + 3, y1 + 4, y1 + 5]:
+			if t.edition_held(ed, yy) and not t.edition_arena(t.edition_for(ed, yy)) in arenes:
+				lost.append("%s/%d" % [String(ed["id"]), yy])
+	check.call("récit: chaque édition a son arène sur la carte (on peut s'y inscrire)", lost.is_empty(), str(lost))
+	# Graines gardées : seules les plantes nées de graines gardées.
+	var gg: Dictionary = t.edition_categories(t.edition_by_id("automne"), y1).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "graines_gardees")[0]
+	check.call("récit: une plante achetée ne concourt pas aux graines gardées", t.contest_eligible(gg).is_empty())
+	# Le thème de l'année : tiré à l'acte III, d'après la graine de la partie, mesurable.
+	check.call("récit: pas de thème avant l'acte III", t.year_theme(y1 + 1).is_empty() and not t.edition_categories(t.edition_by_id("ete"), y1 + 1).any(func(c: Dictionary) -> bool: return String(c["id"]) == "theme"))
+	t.labo = t.labs().size() - 1
+	var th: Dictionary = t.year_theme(y1 + 1)
+	check.call("récit: à l'acte III, Ève tire le thème ; l'été de l'an 2 a sa catégorie", not th.is_empty() and t.edition_categories(t.edition_by_id("ete"), y1 + 1).any(func(c: Dictionary) -> bool: return String(c["id"]) == "theme" and String(c["titre"]).contains(String(th["titre"]))), str(th.get("titre", "")))
+	var seen_t: Dictionary = {}
+	for w: int in 12:
+		var o: AtelierState = AtelierState.new_game(100 + w)
+		o.labo = o.labs().size() - 1
+		seen_t[String(o.year_theme(y1 + 2)["id"])] = true
+	check.call("récit: le thème change d'une partie à l'autre", seen_t.size() >= 3, str(seen_t.keys()))
+	var probe: TreeSim = TreeSim.new()
+	probe.set_species(probe.find_species("salvia_pratensis"))
+	probe.reset(21)
+	probe.reseed_weather_at(1, 0)
+	probe.advance_days(365.0 * 3 + 135.0)
+	var known: bool = true
+	for tt: Dictionary in t.themes():
+		known = known and String(ContestJury.judge("", String(tt["mesure"]), probe)["resume"]) != "thème inconnu"
+	check.call("récit: chaque thème se mesure dans le moteur", known)
+	var blue: Dictionary = ContestJury.judge("", "fleurs_bleues", probe)
+	check.call("récit: le bleu d'une sauge des prés se juge", float(blue["raw"]) > 0.0, String(blue["resume"]))
+	# Le choix D : par défaut aucun ; il pondère la note des plantes de Clairsève.
+	check.call("récit: sans choix D, le jury ne pondère pas", t.choice_d() == "" and is_equal_approx(t.choice_factor(probe, ""), 1.0))
+	var far: TreeSim = TreeSim.new()
+	far.set_species(far.find_species("salvia_pratensis"))
+	var zf: Dictionary = {}
+	for ax: Dictionary in far.get_heredity_axes():
+		zf[String(ax["id"])] = 1.2
+	far.set_breeding(zf)
+	far.reset(3)
+	var mean: TreeSim = TreeSim.new()
+	mean.set_species(mean.find_species("salvia_pratensis"))
+	mean.set_breeding({})
+	mean.reset(3)
+	check.call("récit: fidèle, le jury récompense la justesse ; audace, l'originalité", t.choice_factor(mean, "fidele") > t.choice_factor(far, "fidele") and t.choice_factor(far, "audace") > t.choice_factor(mean, "audace"), "%.3f %.3f %.3f %.3f" % [t.choice_factor(mean, "fidele"), t.choice_factor(far, "fidele"), t.choice_factor(mean, "audace"), t.choice_factor(far, "audace")])
+	t.set_choice_d("Audace")
+	check.call("récit: le choix D se lit par un accesseur", t.choice_d() == "audace")
+	t.set_choice_d("fidele")
+	# La Grande Finale : toutes les catégories, un classement total, le prix du public.
+	var fin: Dictionary = t.edition_by_id("finale")
+	var y3: int = t.finale_year()
+	var fcats: Array = t.edition_categories(fin, y3)
+	check.call("récit: la Finale reprend toutes les catégories fixes, plus le thème", fcats.size() == 10 and fcats.any(func(c: Dictionary) -> bool: return String(c["id"]) == "theme"), str(fcats.size()))
+	check.call("récit: avant la Finale, pas de résultat", t.finale_result().is_empty())
+	t.day = t.game_day(y3, 100)
+	t.rebuild()
+	var fe: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "finale")
+	check.call("récit: la Finale s'ouvre l'an 3, à Haute-Culture", fe.size() == 10 and String(fe[0]["edition"]["planche"]) == "concours/haute_culture")
+	for sp: String in ["salvia_pratensis", "fragaria_ananassa"]:
+		t._add_plant("fleurs", sp, 5, 2, -1, t.draw_values(sp, "", 5))
+	for e: Dictionary in fe:
+		t.contest_signup(String(e["cle"]))
+	var days: Array = []
+	for c: Dictionary in fcats:
+		if not int(c["jour_jury"]) in days:
+			days.append(int(c["jour_jury"]))
+	days.sort()
+	for d: int in days:
+		var g: int = t.game_day(y3, d)
+		for id: int in t.sims.keys():
+			(t.sims[id] as TreeSim).advance_days(float(g - t.day))
+		t.day = g
+		t._judge_day(g)
+	var weighted: bool = false
+	for k: String in t.juries_waiting():
+		var j: Dictionary = t.jury_result(k)
+		weighted = weighted or (String(j.get("choix_d", "")) == "fidele" and (j["mesures"] as Dictionary).values().any(func(m: Dictionary) -> bool: return float(m.get("ponderation", 1.0)) > 1.0))
+		var best: String = ""
+		for pid: String in (j["mesures"] as Dictionary).keys():
+			if best == "" or float(j["mesures"][pid]["raw"]) > float(j["mesures"][best]["raw"]):
+				best = pid
+		t.present(k, int(best))
+	check.call("récit: le choix D fidèle pondère la note au jury", weighted)
+	var fr: Dictionary = t.finale_result()
+	check.call("récit: la Finale produit un classement total des quatre villes", bool(fr.get("termine", false)) and bool(fr["jouee"]) and (fr["classement"] as Array).size() == 4 and fr.has("prix_public") and int(fr["jugees"]) == 10, str(fr))
+	check.call("récit: total gagné si Clairsève est devant Haute-Culture", bool(fr["total_gagne"]) == (float(fr["clairseve"]) > float(fr["haute_culture"])))
+	check.call("récit: le prix du public suit ce que le public a vu", bool(fr["prix_public"]) == t.public_prize(y3, fin) and float(t.public_votes(y3, fin)["Clairsève"]) > 0.0, str(t.public_votes(y3, fin)))
+	# Les saisons libres : une édition par saison, le terrain qui tourne, Haute-Culture qui progresse, les défis.
+	var y4: int = y3 + 1
+	check.call("récit: une saison libre suit la Finale", t.is_free_year(y4) and not t.is_free_year(y3) and t.edition_held(t.edition_by_id("ete"), y4) and t.edition_held(t.edition_by_id("libre_hiver"), y4) and not t.edition_held(t.edition_by_id("libre_hiver"), y3))
+	var arenas: Dictionary = {}
+	for yy: int in [y4, y4 + 1, y4 + 2]:
+		arenas[t.edition_arena(t.edition_for(t.edition_by_id("ete"), yy))] = true
+	check.call("récit: le terrain de l'été tourne, les Prés, Sablerive, Montcimes", arenas.size() == 3, str(arenas.keys()))
+	var saisons: Dictionary = {}
+	for ed: Dictionary in t.editions():
+		if t.edition_held(ed, y4) and ed.has("saison"):
+			saisons[String(ed["saison"])] = true
+	check.call("récit: une édition par saison pendant les saisons libres", saisons.size() == 4, str(saisons.keys()))
+	var e4: Dictionary = t.edition_for(t.edition_by_id("ete"), y4)
+	check.call("récit: le terrain change l'arène et la ville, pas le climat", e4.has("libre") and not e4.has("climat") and String(e4["ville"]) != "" and String(e4["titre"]).contains(" · "), String(e4.get("titre", "")))
+	var hc: Dictionary = t.teams()[0]
+	check.call("récit: Haute-Culture progresse chaque année des saisons libres", float(t.team_strengths(hc, y4 + 1).get("vigueur", 0.0)) > float(t.team_strengths(hc, y4).get("vigueur", 0.0)) and t.team_strengths(hc, y3).get("vigueur", 0.0) == 0.0)
+	check.call("récit: les thèmes des saisons libres changent chaque année", String(t.year_theme(y4)["id"]) != String(t.year_theme(y4 + 1)["id"]) and String(t.year_theme(y4 + 1)["id"]) != String(t.year_theme(y4 + 2)["id"]))
+	check.call("récit: trois défis de saison, pas avant les saisons libres", t.season_challenges(y4).size() == 3 and t.season_challenges(y3).is_empty())
+	# La Nouvelle saison+ garde l'herbier et les médailles, avec une Haute-Culture plus forte.
+	t.concours["herbier"] = [{"nom": "Sauge des prés 'Ciel d'été'", "espece": "salvia_pratensis", "origine": "croisement"}]
+	var n_med: int = t.medals().size()
+	var ng: AtelierState = t.new_game_plus()
+	check.call("récit: la Nouvelle saison+ garde l'herbier et les médailles", ng.herbier().any(func(h: Dictionary) -> bool: return String(h["nom"]) == "Sauge des prés 'Ciel d'été'") and ng.medals().size() == n_med and ng.day == 0 and ng.labo == 0, "%d médailles" % n_med)
+	check.call("récit: Haute-Culture plus forte d'entrée en Nouvelle saison+", ng.ng_plus_level() == 1 and float(ng.team_strengths(ng.teams()[0], y1).get("vigueur", 0.0)) > 0.0)
+	var ng2: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(ng.to_dict())))
+	check.call("récit: la Nouvelle saison+ est gardée à la sauvegarde", ng2.ng_plus_level() == 1 and ng2.herbier().size() == ng.herbier().size())
 
 
 ## L'encyclopédie (§6.19) : ce qu'on connaît au début, ce qui s'ajoute (labo, voie), annoncé une seule fois, sauvegardé.
@@ -1467,7 +1611,10 @@ static func _recit(host: Node, check: Callable) -> void:
 	t.recit_play_done("finale_ouverture")
 	check.call("récit: pas de fin tant que la Grande Finale n'est pas jugée", t.finale_result().is_empty() and t.recit_ending() == "" and due.call("atelier") == "")
 	# Les fins, lues dans le classement de la Grande Finale (une édition « finale » simulée ici).
-	(t.cfg["concours"]["editions"] as Array).append({"id": "finale", "titre": "La Grande Finale", "categories": [{"id": "fleurs", "jour_jury": 172}, {"id": "fruits", "jour_jury": 200}]})
+	var fin_ed: Dictionary = t.finale_edition()
+	fin_ed["categories"] = [{"id": "fleurs", "jour_jury": 172}, {"id": "fruits", "jour_jury": 200}]
+	fin_ed.erase("categories_de")
+	fin_ed.erase("theme")
 	var jury: Dictionary = t._contest_data()["jury"]
 	var hc: Array = [{"id": "haute_culture", "nom": "Haute-Culture", "raw": 1.0, "resume": ""}]
 	jury["102:finale:fleurs"] = {"choix": 1, "jour": t.day, "notes": [100.0, 70.0], "equipes": hc}

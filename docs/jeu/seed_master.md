@@ -169,7 +169,17 @@ Pourquoi plusieurs plantes par catégorie : deux plantes de la même espèce ne 
   - **Haute-Culture** cultive les espèces de la famille tirée (deux graines chacune) et présente la meilleure. Quand la symétrie est tirée, elle réduit la couronne de ses arbres au cœur de l'hiver de l'année du jury (une réduction de couronne le dernier hiver rend la couronne plus régulière : test `tests/symmetry.rs`, mesuré sur cerisier, poirier, chêne ; répétée chaque hiver, elle l'abîme). Carl a la même taille : « Équilibrer ».
   - **À l'écran** : des cartes en papier ivoire au cadre doré, une illustration peinte par carte (`art/cartes/<id>`, 19 cartes et le dos ; le jeu écrit le titre). La première visite d'une arène retourne les deux cartes tirées, puis montre le paquet du lieu, les cartes retirées estompées.
 - **Les arènes (codées le 2026-12-10), à la place de la Gare.** Pour attirer du monde en ville, Paul Itique a ouvert l'**Arène des Prés**, aux portes de Clairsève (Édition d'été) ; l'**Arène de Sablerive** et l'**Arène de Montcimes** sont au bout des routes du Sud et de la montagne, sur les bords de la carte (Éditions d'automne et d'hiver, au deuxième labo). On s'y inscrit directement ; le jury s'y tient. La carte de Clairsève est repeinte avec les trois arènes (la gare et le tramway retirés).
-- **Écarts et limites** : la Grande Finale n'existe pas encore ; « graines gardées » et « meilleure greffe » attendent leurs mécaniques ; la planche de la Gare n'est pas peinte (le tableau des demandes la remplace) ; la tranche du menu principal (« Concours ») reste en place, inchangée.
+- **Les concours du récit (codés le 2026-12-20)**. Chaque édition a de nouveau plusieurs catégories : les catégories fixes du récit, plus la catégorie tirée aux cartes. Détail dans `docs/jeu/recit.md` §8.
+  - **Les éditions ont leurs années** : la Fête des semis l'an 1 (sans Haute-Culture), l'Édition d'été les ans 1 et 2, la Grande Finale l'an 3, les saisons libres ensuite. Clés `an`, `an_min`, `sauf_an` de `partie.json`.
+  - **Montcimes passe au printemps** : son jury tombe en mai, après le gel tardif. Son paquet est recalculé d'après les floraisons mesurées dans le moteur au 15 mai.
+  - **Les graines gardées concourent** : la catégorie n'admet que les plantes nées de graines gardées dans l'atelier.
+  - **La meilleure greffe est remplacée** par « la plus belle couronne » (la symétrie) : le jeu ne greffe pas.
+  - **La Finale** reprend toutes les catégories fixes et le thème de l'année. Elle donne un classement total et le prix du public (`finale_result()`).
+  - **Le choix D** pondère la note de Clairsève au jury, par la justesse ou l'originalité.
+  - **Les saisons libres** : le terrain tourne, sans changer de climat ; Haute-Culture progresse ; il y a des défis de saison.
+  - **La Nouvelle saison+** garde l'herbier et les médailles.
+  - Réglages notés dans `docs/sources.md`.
+- **Écarts et limites** : la meilleure greffe n'a pas de mécanique (remplacée, voir ci-dessus) ; la planche de la Gare n'est pas peinte (le tableau des demandes la remplace) ; la tranche du menu principal (« Concours ») reste en place, inchangée.
 - Auto-test : 21 contrôles `concours:` de plus (inscription, désinscription, espèce refusée, même météo, jury au jour exact, choix, notes, médaille, sans inscription, total, sauvegarde, retour l'année suivante, fiches de la Gare).
 
 ### 3.3 Haute-Culture, la rivale [proposition]
