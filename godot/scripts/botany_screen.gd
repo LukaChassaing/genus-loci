@@ -23,6 +23,10 @@ const LEVELS: Array = [
 ]
 const LINK: Color = Color(0.36, 0.62, 0.60)    # liens de la clé : vert d'eau, comme dans le livre
 const LABEL_W: float = 250.0
+const THUMB_W: float = 176.0     # miniature d'une case de la clé, à 16/9
+const THUMB_MIN_W: float = 100.0 # en dessous, la rangée passe plutôt sur deux lignes
+const CARD_PAD: float = 30.0     # marges intérieures d'une case (mesurées dès la première mise en page)
+const CARD_SEP: float = 22.0     # écart entre deux cases d'une rangée
 
 var sim: TreeSim
 var host: Node                 # main.gd : set_design, hud
@@ -316,6 +320,8 @@ func _build_key(latin: String) -> Control:
 		if g == genus and String(gend.get("ancienne_famille", "")) != "":
 			sub += "\nautrefois %s" % String(gend["ancienne_famille"])
 		var rep_sp: Array = _species_in_genus(g).filter(func(l: String) -> bool: return _index_of(l) >= 0 and not l.contains("×"))
+		if rep_sp.is_empty():  # genre dont le jeu n'a qu'un hybride (le fraisier cultivé)
+			rep_sp = _species_in_genus(g).filter(func(l: String) -> bool: return _index_of(l) >= 0)
 		var g_thumb: String = String(_ids[_index_of(String(rep_sp[0]))]) if not rep_sp.is_empty() else ""
 		row.add_child(_node("genre:" + g, g, sub, g == genus, true, true, func() -> void:
 			var first: Array = _species_in_genus(g).filter(func(l: String) -> bool: return _index_of(l) >= 0 and not l.contains("×"))
@@ -363,6 +369,29 @@ func _build_key(latin: String) -> Control:
 	return wrap
 
 
+## Largeur des miniatures pour que toutes les cases d'une rangée tiennent sur une ligne, d'après la largeur réelle de
+## la rangée (sans descendre sous THUMB_MIN_W : au-delà, la rangée passe sur plusieurs lignes, et ses filets sur un
+## râteau à gauche).
+func _fit_row(flow: HFlowContainer) -> void:
+	var cards: Array = flow.get_children().filter(func(c: Node) -> bool: return (c as Control).has_meta("thumb"))
+	if cards.is_empty() or flow.size.x <= 0.0:
+		return
+	var pad: float = CARD_PAD
+	var c0: Control = cards[0]
+	var t0: Control = c0.get_meta("thumb")
+	if c0.size.x > t0.size.x:
+		pad = c0.size.x - t0.size.x
+	var w: float = clampf(floorf((flow.size.x - 2.0) / float(cards.size()) - CARD_SEP - pad), THUMB_MIN_W, THUMB_W)
+	if absf(w - t0.custom_minimum_size.x) < 1.0:
+		return
+	for c: Control in cards:
+		var t: Control = c.get_meta("thumb")
+		t.custom_minimum_size = Vector2(w, roundf(w * 9.0 / 16.0))
+		for l: Node in (t.get_parent().get_parent() as Control).get_children():
+			if l is Label:
+				(l as Control).custom_minimum_size = Vector2(w, 0)
+
+
 ## Une rangée de la clé : titre et définition à gauche, plantes à droite.
 func _row(rows: VBoxContainer, level: int) -> HFlowContainer:
 	var r: HBoxContainer = HBoxContainer.new()
@@ -379,12 +408,13 @@ func _row(rows: VBoxContainer, level: int) -> HFlowContainer:
 	var flow: HFlowContainer = HFlowContainer.new()
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	flow.add_theme_constant_override("h_separation", 22)
+	flow.add_theme_constant_override("h_separation", int(CARD_SEP))
 	flow.add_theme_constant_override("v_separation", 18)
 	flow.sort_children.connect(func() -> void:
 		if _lines != null:
 			_lines.queue_redraw())
 	r.add_child(flow)
+	flow.resized.connect(func() -> void: _fit_row(flow))
 	var m: MarginContainer = MarginContainer.new()
 	m.add_theme_constant_override("margin_top", 12)
 	m.add_theme_constant_override("margin_bottom", 12)
@@ -448,6 +478,7 @@ func _node(key: String, text: String, sub: String, selected: bool, enabled: bool
 				on_click.call()
 				if mb.double_click and _index_of(key) >= 0:
 					show_view("fiche"))
+	p.set_meta("key", key)
 	nodes[key] = p
 	return p
 
@@ -460,13 +491,19 @@ func _add_thumb(n: Control, id: String) -> void:
 	holder.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.PAPER_DARK, 0.35), Color(0, 0, 0, 0), 0, 0.0, 0.0))
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var r: TextureRect = TextureRect.new()
-	r.custom_minimum_size = Vector2(176, 99)
+	r.custom_minimum_size = Vector2(THUMB_W, roundf(THUMB_W * 9.0 / 16.0))
+	n.set_meta("thumb", r)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(r)
 	v.add_child(holder)
 	v.move_child(holder, 0)
+	# La ligne sous le nom passe à la ligne plutôt que d'élargir la case.
+	for c: Node in v.get_children():
+		if c is Label:
+			(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			(c as Control).custom_minimum_size = Vector2(THUMB_W, 0)
 	if id == "":
 		return
 	var t: Texture2D = plates.thumb(id)
@@ -784,19 +821,77 @@ func _note(text: String) -> Label:
 
 # ------------------------------------------------------------------------------------------ dessins
 
-## Les filets de la clé, entre le bas d'une case et le haut de ses cases filles (coude à mi-hauteur).
+## Les filets de la clé, entre le bas d'une case et le haut de ses cases filles. Un coude simple quand il ne traverse
+## aucune case ; sinon (case fille sur une deuxième ligne de sa rangée, ou rangée sautée) le filet passe par les
+## couloirs vides : sous la ligne du parent, le long d'une colonne libre à gauche des cases, puis au-dessus de la
+## ligne de la fille. Jamais un filet ne passe sur une case.
 class _LinkLayer:
 	extends Control
 	var screen: BotanyScreen
 
-	func _draw() -> void:
+	## Le tracé d'un filet, en coordonnées globales.
+	func route(a: Control, b: Control, lane: int, trunk_lane: int) -> PackedVector2Array:
+		var ra: Rect2 = a.get_global_rect()
+		var rb: Rect2 = b.get_global_rect()
+		var p0: Vector2 = Vector2(ra.get_center().x, ra.end.y)
+		var p1: Vector2 = Vector2(rb.get_center().x, rb.position.y)
+		if p1.y <= p0.y:
+			return PackedVector2Array([ra.get_center(), rb.get_center()])
+		var mid: float = maxf(p0.y + 6.0, p1.y - 10.0 - 9.0 * float(lane))
+		var direct: PackedVector2Array = PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1])
+		if not crosses(direct, a, b):
+			return direct
+		# Par les couloirs : bas de la ligne du parent, colonne à gauche de la rangée de la fille, haut de sa ligne.
+		var below: float = _line_edge(a, true) + 8.0
+		# Parent sur la dernière ligne de sa rangée : le râteau part du même filet que la première ligne de la fille.
+		var flow_top: float = (b.get_parent() as Control).get_global_rect().position.y - 10.0
+		if flow_top > below and not crosses(PackedVector2Array([p0, Vector2(p0.x, flow_top)]), a, b):
+			below = flow_top
+		var above: float = _line_edge(b, false) - 8.0 - 4.0 * float(lane)
+		var flow: Control = b.get_parent() as Control
+		var x: float = flow.get_global_rect().position.x - 5.0 - 4.0 * float(trunk_lane % 3)
+		return PackedVector2Array([p0, Vector2(p0.x, below), Vector2(x, below), Vector2(x, above), Vector2(p1.x, above), p1])
+
+	## Bas (ou haut) de la ligne de cases où se trouve `c` dans sa rangée.
+	func _line_edge(c: Control, bottom: bool) -> float:
+		var r: Rect2 = c.get_global_rect()
+		var edge: float = r.end.y if bottom else r.position.y
+		for s: Node in c.get_parent().get_children():
+			var sc: Control = s as Control
+			if sc == null or not sc.visible:
+				continue
+			var sr: Rect2 = sc.get_global_rect()
+			if sr.position.y < r.end.y and sr.end.y > r.position.y:
+				edge = maxf(edge, sr.end.y) if bottom else minf(edge, sr.position.y)
+		return edge
+
+	## Vrai si le tracé passe sur une case autre que ses deux bouts.
+	func crosses(pts: PackedVector2Array, a: Control, b: Control) -> bool:
+		for k: String in screen.nodes:
+			var c: Control = screen.nodes[k]
+			if c == a or c == b or not is_instance_valid(c) or not c.is_visible_in_tree():
+				continue
+			var r: Rect2 = c.get_global_rect().grow(-1.0)
+			for i: int in pts.size() - 1:
+				if _seg_hits(pts[i], pts[i + 1], r):
+					return true
+		return false
+
+	static func _seg_hits(p: Vector2, q: Vector2, r: Rect2) -> bool:
+		var lo: Vector2 = Vector2(minf(p.x, q.x), minf(p.y, q.y))
+		var hi: Vector2 = Vector2(maxf(p.x, q.x), maxf(p.y, q.y))
+		return lo.x <= r.end.x and hi.x >= r.position.x and lo.y <= r.end.y and hi.y >= r.position.y
+
+	## Tous les tracés de la clé (global), avec leurs couloirs : [[a, b, points], ...].
+	func routes() -> Array:
+		var out: Array = []
 		if screen == null:
-			return
-		var inv: Transform2D = get_global_transform().affine_inverse()
+			return out
 		# Une hauteur de coude par hybride d'une même rangée : les filets de deux hybrides ne se confondent pas.
 		var lanes: Dictionary = {}
 		var per_row: Dictionary = {}
 		var n_parents: Dictionary = {}
+		var trunks: Dictionary = {}
 		for pair: Array in screen.links:
 			n_parents[pair[1]] = int(n_parents.get(pair[1], 0)) + 1
 		for pair: Array in screen.links:
@@ -811,17 +906,19 @@ class _LinkLayer:
 			var b: Control = screen.nodes.get(pair[1])
 			if a == null or b == null or not a.is_visible_in_tree() or not b.is_visible_in_tree():
 				continue
-			var ra: Rect2 = a.get_global_rect()
-			var rb: Rect2 = b.get_global_rect()
-			var p0: Vector2 = inv * Vector2(ra.get_center().x, ra.end.y)
-			var p1: Vector2 = inv * Vector2(rb.get_center().x, rb.position.y)
-			if p1.y <= p0.y:  # même rangée (rare) : un trait direct
-				p0 = inv * ra.get_center()
-				p1 = inv * rb.get_center()
-				draw_line(p0, p1, LINK, 2.0, true)
-				continue
-			var mid: float = maxf(p0.y + 6.0, p1.y - 10.0 - 9.0 * float(lanes.get(pair[1], 0)))
-			draw_polyline(PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1]), LINK, 2.0, true)
+			if not trunks.has(pair[0]):
+				trunks[pair[0]] = trunks.size()
+			out.append([a, b, route(a, b, int(lanes.get(pair[1], 0)), int(trunks[pair[0]]))])
+		return out
+
+	func _draw() -> void:
+		var inv: Transform2D = get_global_transform().affine_inverse()
+		for r: Array in routes():
+			var pts: PackedVector2Array = r[2]
+			var loc: PackedVector2Array = PackedVector2Array()
+			for p: Vector2 in pts:
+				loc.append(inv * p)
+			draw_polyline(loc, LINK, 2.0, true)
 
 
 ## Pictogrammes de la fiche, lus comme la légende du Larousse (p. 8) : exposition (soleil, mi-ombre, ombre),

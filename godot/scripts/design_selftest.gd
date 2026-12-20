@@ -134,6 +134,17 @@ static func run(host: Node, check: Callable) -> void:
 		and bot.nodes.has("Quercus robur f. fastigiata") and bot.links.has(["Quercus robur", "Quercus robur f. fastigiata"]), str(bot.nodes.keys()))
 	check.call("botanique : un clic sur un genre recentre la clé sur ses espèces et leurs formes",
 		bot.click("genre:Fagus") and bot.focus == "Fagus sylvatica" and bot.nodes.has("Fagus sylvatica f. pendula"), str(bot.nodes.keys()))
+	# Rosacées : six genres, deux lignes de cases, quatorze rosiers ; aucun filet ne passe sur une case.
+	for foc: String in ["Malus domestica", "Rosa canina"]:
+		bot.show_plant(foc)
+		for _f: int in 3:
+			await host.get_tree().process_frame
+		var bad: Array = []
+		var rts: Array = bot._lines.routes()
+		for r: Array in rts:
+			if bot._lines.crosses(r[2], r[0], r[1]):
+				bad.append("%s→%s" % [(r[0] as Control).get_meta("key", ""), (r[1] as Control).get_meta("key", "")])
+		check.call("botanique : clé de %s, aucun filet ne passe sur une case" % foc, rts.size() > 6 and bad.is_empty(), "%d filets, %s" % [rts.size(), str(bad)])
 	bot.show_plant("Populus × canescens")
 	check.call("botanique : un hybride est relié à ses deux parents ; celui qui manque au jeu est grisé, pas cliquable",
 		bot.links.has(["Populus alba", "Populus × canescens"]) and bot.links.has(["Populus tremula", "Populus × canescens"])
