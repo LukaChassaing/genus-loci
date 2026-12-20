@@ -813,7 +813,7 @@ func _fill_stock_side() -> void:
 		var how: String = {"ancienne": "variété ancienne : ", "graines": ""}.get(String(vv.get("origine", "")), "obtenue au labo : ")
 		var origin_t: String = how + state.variety_origin(vv)
 		card.add_child(AtelierIcons.value("vigueur", origin_t.substr(0, 1).to_upper() + origin_t.substr(1), 14, UiStyle.TEXT_DIM)[0])
-		var lat2: Label = UiStyle.serif_label(state.variety_latin(vv), 14, UiStyle.ACCENT, 400, true)
+		var lat2: RichTextLabel = UiStyle.latin_label(state.variety_latin(vv), 14, UiStyle.ACCENT)
 		lat2.name = "Graine_Latin"
 		card.add_child(lat2)
 		var dv: Label = UiStyle.serif_label(_distinct_text(String(vv["espece"]), vv["z"]), 14, UiStyle.TEXT, 400, true)
@@ -1749,7 +1749,7 @@ func _study_widget(id: int) -> Control:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
-	var lat: Label = UiStyle.serif_label(state.plant_latin(id), 15, UiStyle.ACCENT, 400, true)
+	var lat: RichTextLabel = UiStyle.latin_label(state.plant_latin(id), 15, UiStyle.ACCENT)
 	lat.name = "Labo_Latin"
 	col.add_child(lat)
 	for q: Dictionary in petals:
@@ -2348,7 +2348,7 @@ func _plant_card(box: VBoxContainer, p: Dictionary, hero: String) -> void:
 			live.spinning = false
 			live.turn(-(e as InputEventMouseMotion).relative.x * 0.01))
 	box.add_child(UiStyle.serif_label(state.plant_name(id), 24, UiStyle.ACCENT))
-	var latin_l: Label = UiStyle.serif_label(state.plant_latin(id), 15, UiStyle.TEXT_DIM, 400, true)
+	var latin_l: RichTextLabel = UiStyle.latin_label(state.plant_latin(id), 15, UiStyle.TEXT_DIM)
 	latin_l.name = "Latin_%d" % id
 	box.add_child(latin_l)
 	var since: String = "planche semée le %s" % state.date_text(int(p["debut"])) if bool(p["lit"]) else "arrivée le %s (%d an%s à l'arrivée)" % [state.date_text(int(p["debut"])), int(p["age"]), "s" if int(p["age"]) > 1 else ""]

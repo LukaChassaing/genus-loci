@@ -61,9 +61,10 @@ const PANELS: Array = [
 	["conception", "Conception", "D", "Régler les caractères héréditaires de la plante, curiosités comprises, puis la replanter"],
 	["comparer", "Comparer", "K", "Faire pousser côte à côte les conceptions gardées et les classer chiffre par chiffre"],
 	["savoir", "Savoir", "B", "Ce que les sources disent de cette plante, et le savoir-faire du jardinier"],
+	["classement", "Classification", "N", "Famille, genre, espèce, hybrides et cultivars : passer d'une plante à ses parentes"],
 ]
 ## Panneaux rangés sous le bouton « Concevoir ▾ » (un seul bouton dans la barre : elle tient à 1280 px et 130 %).
-const DESIGN_PANELS: Array[String] = ["conception", "comparer", "savoir"]
+const DESIGN_PANELS: Array[String] = ["conception", "comparer", "savoir", "classement"]
 ## Calques : identifiant, nom, touche, info-bulle.
 const OVERLAYS: Array = [
 	["", "Aucun", "0", "Pas de calque : l'arbre seul"],
@@ -77,6 +78,7 @@ const SHORTCUTS: Array = [
 		["Double-clic", "Recentrer sur le tronc"], ["F", "Recadrer l'arbre"], ["R", "Vue des racines"],
 		["E", "Vue d'ensemble"], ["X", "Sol transparent / opaque"], ["G", "Repères d'échelle"]]],
 	["Panneaux (un seul à la fois)", [["C", "Cernes"], ["L", "Flux"], ["S", "Sol"], ["M", "Mécanique"], ["T", "Taille (outil)"]]],
+	["Concevoir (mode libre)", [["D", "Conception"], ["K", "Comparer"], ["B", "Savoir"], ["N", "Classification"]]],
 	["Calques et affichage", [["1", "Calque Eau du sol"], ["2", "Calque Flux"], ["0", "Aucun calque"], ["I", "Mode Expert"],
 		["F1 · ? · H", "Cette aide"]]],
 	["Taille (outil actif)", [["Clic", "Couper la branche survolée"], ["Maj + clic", "Coupe rase"], ["Ctrl+Z", "Annuler la coupe"]]],
@@ -839,6 +841,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		slot.toggle("comparer")
 	elif k.keycode == KEY_B and not design_locked:
 		slot.toggle("savoir")
+	elif k.keycode == KEY_N and not design_locked:
+		slot.toggle("classement")
 	elif k.keycode == KEY_I:
 		set_expert(not expert)
 	elif k.physical_keycode == KEY_1 or k.keycode == KEY_KP_1:

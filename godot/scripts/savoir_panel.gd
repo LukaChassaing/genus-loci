@@ -47,7 +47,8 @@ const UNITS: Dictionary = {"years": "ans", "days": "jours", "degC": "°C", "cm/y
 var sim: TreeSim
 var _partie: Dictionary = {}
 var _species: int = -1
-var _head: Label
+var _head: RichTextLabel
+var _family: Label
 var _facts: VBoxContainer
 var _fruit: Label
 var _savoir: VBoxContainer
@@ -68,9 +69,21 @@ func _ready() -> void:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	add_child(col)
-	_head = UiStyle.label("", "CardTitle")
-	_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_head = UiStyle.latin_label("", 16, UiStyle.TEXT, 700)
 	col.add_child(_head)
+	var fam_row: HBoxContainer = HBoxContainer.new()
+	_family = UiStyle.label("", "SmallLabel")
+	_family.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_family.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fam_row.add_child(_family)
+	var to_key: Button = UiStyle.button("Classification (N)", 13)
+	to_key.tooltip_text = "Voir la plante parmi ses parentes : famille, genre, hybrides, cultivars"
+	to_key.pressed.connect(func() -> void:
+		var hud: Node = _find_hud()
+		if hud != null:
+			hud.call("open_panel", "classement"))
+	fam_row.add_child(to_key)
+	col.add_child(fam_row)
 	col.add_child(UiStyle.caps_label("Ce qu'en disent les sources"))
 	_facts = VBoxContainer.new()
 	_facts.add_theme_constant_override("separation", 4)
@@ -96,7 +109,9 @@ func refresh(force: bool = false) -> void:
 		return
 	_species = sim.get_species()
 	var id: String = String(sim.get_species_ids()[_species])
-	_head.text = "%s — %s (%s)" % [String(sim.get_species_common_names()[_species]), String(sim.get_species_names()[_species]), String(sim.get_species_categories()[_species]).to_lower()]
+	var latin: String = String(sim.get_species_names()[_species])
+	_head.text = "%s — %s (%s)" % [String(sim.get_species_common_names()[_species]), LatinNames.bbcode(latin), String(sim.get_species_categories()[_species]).to_lower()]
+	_family.text = family_text(sim.get_taxonomy(), latin)
 	for c: Node in _facts.get_children():
 		c.queue_free()
 	shown_facts = 0
@@ -145,6 +160,23 @@ func refresh(force: bool = false) -> void:
 		lines.append("Selon le porte-greffe : %s" % String(fr["porte_greffes"]))
 	_fruit.text = "\n".join(lines)
 	_fruit.visible = not lines.is_empty()
+
+
+## « Famille des Fagacées (Fagaceae), genre Quercus : les chênes. » ("" si la classification ne connaît pas le genre).
+static func family_text(tax: Dictionary, latin: String) -> String:
+	var genus: String = latin.get_slice(" ", 0)
+	var g: Dictionary = (tax.get("genres", {}) as Dictionary).get(genus, {})
+	if g.is_empty():
+		return ""
+	var f: Dictionary = (tax.get("familles", {}) as Dictionary).get(String(g["famille"]), {})
+	return "Famille des %s (%s), genre %s : les %s." % [String(f.get("fr", "?")), String(g["famille"]), genus, String(g.get("fr", ""))]
+
+
+func _find_hud() -> Node:
+	var n: Node = get_parent()
+	while n != null and not (n is Hud):
+		n = n.get_parent()
+	return n
 
 
 ## Classe de taille d'après la plus grande hauteur publiée ("" sans hauteur).

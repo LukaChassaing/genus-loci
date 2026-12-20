@@ -22,6 +22,7 @@ Les deux pilotes sont les modèles à copier :
 
 - Nom : binôme latin en minuscules, espaces → `_` : `Fagus sylvatica` → `data/species/fagus_sylvatica.ron`. Le test `species_registry` vérifie que le nom du fichier correspond au champ `species`.
 - En-tête : `species` (binôme latin), `common_name` (anglais), `common_name_fr` (libellé du menu), `category` : `Broadleaf` (feuillu), `FruitTree` (fruitier) ou `Conifer` (résineux). L'ordre du menu est catégorie puis nom français ; **les indices d'espèce changent quand on ajoute un fichier** : on ne stocke jamais un indice, toujours l'id ou le nom latin.
+- **Classification** : `data/taxonomy.ron` doit connaître le genre (premier mot de `species`) et sa famille ; pour un genre nouveau, ajouter le genre (famille, nom français, ancienne famille de Cronquist s'il y en a une) et la famille si elle manque. Un hybride (« × ») y inscrit ses deux parents, avec leur source. Les sous-espèces, variétés, formes et cultivars réels relevés dans un livre vont dans `rangs`. Le test `taxonomy` le vérifie ; le panneau « Classification » du mode libre (touche N) et la ligne « Famille des… » du Savoir le lisent.
 - Syntaxe RON : les énumérations s'écrivent sans guillemets (`leaf_type: Needle`, `mycorrhiza: Ecto`, `fruit_kind: ConePendent`), les couleurs comme des triplets `(r, g, b)` de 0 à 1, `Some(0.55)` / `None` pour les options. Un champ absent prend sa valeur par défaut (indiquée ci-dessous) ; préférez écrire chaque champ explicitement.
 
 ## 3. Les traits, un par un

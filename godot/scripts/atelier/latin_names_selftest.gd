@@ -98,9 +98,9 @@ static func run(_host: Node, check: Callable) -> void:
 	check.call("noms latins: l'ordre des clés de z ne change pas le nom", JSON.stringify(t1) == JSON.stringify(t2))
 
 	# Forme et accord.
-	check.call("noms latins: affichage « Quercus robur var. … », féminin", String(a["affichage"]) == "Quercus robur var. " + String(a["epithete"]) and a["genre"] == "Quercus" and a["espece"] == "robur" and a["accord"] == "f" and _forms("pleureur", "+", "f").has(a["epithete"]), str(a))
+	check.call("noms latins: un cultivar, « Quercus robur ‘…’ », majuscule, féminin", String(a["affichage"]) == LatinNames.cultivar_name("Quercus robur", String(a["epithete"])) and String(a["affichage"]).contains(" ‘" + String(a["epithete"]).left(1).to_upper()) and a["genre"] == "Quercus" and a["espece"] == "robur" and a["accord"] == "f" and _forms("pleureur", "+", "f").has(a["epithete"]), str(a))
 	var acer: Dictionary = LatinNames.latin_for("acer_pseudoplatanus", {}, {"pleureur": 2.0}, 3)
-	check.call("noms latins: Acer est neutre (pendulum, pas pendula)", acer["accord"] == "n" and _forms("pleureur", "+", "n").has(acer["epithete"]) and String(acer["affichage"]).begins_with("Acer pseudoplatanus var. "), str(acer))
+	check.call("noms latins: Acer est neutre (pendulum, pas pendula)", acer["accord"] == "n" and _forms("pleureur", "+", "n").has(acer["epithete"]) and String(acer["affichage"]).begins_with("Acer pseudoplatanus ‘"), str(acer))
 	var acer_all: bool = true
 	var quercus_all: bool = true
 	for s: int in 20:
@@ -132,7 +132,7 @@ static func run(_host: Node, check: Callable) -> void:
 	var old: Dictionary = LatinNames.latin_for("pyrus_communis", {}, {}, 4)
 	check.call("noms latins: z vides (parties d'avant le labo) : un nom quand même", gen_forms.has(old["epithete"]), str(old))
 
-	# Pas d'autonyme : Betula pendula pleureuse n'est jamais « var. pendula ».
+	# Pas d'autonyme : Betula pendula pleureuse n'est jamais ‘Pendula’.
 	var autonym: bool = false
 	for s: int in 50:
 		autonym = autonym or LatinNames.latin_for("betula_pendula", {}, {"pleureur": 2.0}, s)["epithete"] == "pendula"
@@ -145,13 +145,16 @@ static func run(_host: Node, check: Callable) -> void:
 	check.call("noms latins: une épithète seule dans `deja` est évitée aussi", bare["epithete"] != a["epithete"])
 	var all_taken: Array = []
 	for f: String in _forms("pleureur", "+", "f"):
-		all_taken.append("Quercus robur var. " + f)
+		all_taken.append(LatinNames.cultivar_name("Quercus robur", f))
 	var spill: Dictionary = LatinNames.latin_for("quercus_robur", {}, {"pleureur": 2.0}, 1, all_taken)
 	check.call("noms latins: axe épuisé, un autre nom libre", not all_taken.has(spill["affichage"]) and String(spill["epithete"]) != "", str(spill))
 	for f: String in gen_forms:
-		all_taken.append("Quercus robur var. " + f)
+		all_taken.append(LatinNames.cultivar_name("Quercus robur", f))
 	var last: Dictionary = LatinNames.latin_for("quercus_robur", {}, {"pleureur": 2.0}, 1, all_taken)
 	check.call("noms latins: réserve et génériques épuisés, un nom composé libre", not all_taken.has(last["affichage"]) and String(last["epithete"]).contains("-"), str(last))
 	var other_species: Dictionary = LatinNames.latin_for("prunus_avium", {}, {"pleureur": 2.0}, 1, all_taken)
 	check.call("noms latins: la même épithète reste permise sur une autre espèce", not String(other_species["epithete"]).contains("-"), str(other_species))
+	# Mise en forme : genre et épithètes en italique, signe d'hybride, rangs et cultivar en romain.
+	check.call("noms latins: BBCode d'un cultivar d'hybride", LatinNames.bbcode("Populus × canadensis ‘Robusta’") == "[i]Populus[/i] × [i]canadensis[/i] ‘Robusta’", LatinNames.bbcode("Populus × canadensis ‘Robusta’"))
+	check.call("noms latins: BBCode d'une forme", LatinNames.bbcode("Fagus sylvatica f. pendula") == "[i]Fagus[/i] [i]sylvatica[/i] f. [i]pendula[/i]", LatinNames.bbcode("Fagus sylvatica f. pendula"))
 	finished = true

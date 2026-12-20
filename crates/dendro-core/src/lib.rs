@@ -38,6 +38,7 @@ pub mod mechanics;
 pub mod mesh;
 pub mod perennation;
 pub mod phenology;
+pub mod taxonomy;
 pub mod pruning;
 pub mod rings;
 mod rng;

@@ -113,6 +113,37 @@ static func run(host: Node, check: Callable) -> void:
 	var date: String = SavoirPanel.value_text({"unit": "doy", "value": -1.0, "min": 100.0, "max": 120.0, "has_value": false, "has_min": true, "has_max": true, "spread": "range"})
 	check.call("savoir : une période de l'année s'écrit en dates", date.begins_with("du "), date)
 
+	var tax: Dictionary = sim.get_taxonomy()
+	var no_family: Array = []
+	for n: String in sim.get_species_names():
+		if SavoirPanel.family_text(tax, n) == "":
+			no_family.append(n)
+	check.call("savoir : chaque plante du jeu a sa famille et son genre (data/taxonomy.ron)", String(tax.get("erreur", "x")) == "" and no_family.is_empty(), str(no_family))
+	check.call("savoir : la famille s'affiche sous le nom", savoir._family.text.begins_with("Famille des Rosacées"), savoir._family.text)
+
+	# Classification : la clé du Larousse, une plante au centre, un clic passe à une parente.
+	hud.open_panel("")
+	host.call("set_design", sim.find_species("quercus_robur"), {})
+	host.call("_press_key", KEY_N)
+	await host.get_tree().process_frame
+	var cl: ClassificationPanel = host.get("classification_panel")
+	check.call("classification : la touche N ouvre le panneau, centré sur la plante du jardin", hud.current_panel() == "classement" and cl.focus == "Quercus robur", cl.focus)
+	check.call("classification : la famille des Fagacées montre ses genres (châtaigniers, hêtres, chênes)",
+		cl.chips.has("Castanea") and cl.chips.has("Fagus") and cl.chips.has("Quercus") and cl.chips.has("Quercus petraea"), str(cl.chips.keys()))
+	check.call("classification : un clic sur une espèce parente recentre la clé, avec ses formes réelles",
+		cl.click("Fagus sylvatica") and cl.focus == "Fagus sylvatica" and cl.chips.has("Fagus sylvatica f. pendula"), str(cl.chips.keys()))
+	cl.plant_focus()
+	await host.get_tree().process_frame
+	check.call("classification : « Planter » met la plante au centre dans le jardin", sim.get_species() == sim.find_species("fagus_sylvatica") and cl.plant_button.disabled)
+	cl.show_plant("Populus × canescens")
+	check.call("classification : un hybride montre ses parents ; celui qui manque au jeu est grisé, pas cliquable",
+		cl.chips.has("Populus alba") and cl.chips.has("Populus tremula") and not cl.click("Populus tremula") and cl.click("Populus alba") and cl.focus == "Populus alba"
+		and cl.chips.has("Populus × canescens"), str(cl.chips.keys()))
+	var rose_fam: int = cl._family_keys.find("Rosaceae")
+	cl._families.select(rose_fam)
+	cl._families.item_selected.emit(rose_fam)
+	check.call("classification : « Aller à la famille » passe aux Rosacées", cl._family_of(cl.focus) == "Rosaceae", cl.focus)
+
 	hud.open_panel("")
 	DesignStore.clear()
 	DesignStore.path = keep_path

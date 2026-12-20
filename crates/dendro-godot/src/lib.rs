@@ -393,6 +393,61 @@ impl TreeSim {
         }
         out
     }
+    /// Botanical classification (`data/taxonomy.ron`, next to the species directory), for the « Classification »
+    /// panel: `{familles: {latin: {fr, autres_noms}}, genres: {latin: {famille, fr, ancienne_famille}},
+    /// hybrides: {latin: {parents, source}}, rangs: [{espece, rang, abrev, nom, nom_complet, fr, note, trait, source}],
+    /// erreur}` (`rang`: sous_espece, variete, forme, groupe, cultivar; `erreur` "" when the file reads).
+    #[func]
+    fn get_taxonomy(&self) -> VarDictionary {
+        let mut out = VarDictionary::new();
+        let (t, err) = match dendro_core::taxonomy::Taxonomy::read() {
+            Ok(t) => (t, String::new()),
+            Err(e) => (dendro_core::taxonomy::Taxonomy::default(), e),
+        };
+        let strs = |v: &[String]| v.iter().map(|s| GString::from(s.as_str())).collect::<PackedStringArray>();
+        let mut fams = VarDictionary::new();
+        for (k, f) in &t.familles {
+            let mut d = VarDictionary::new();
+            d.set(&"fr".to_variant(), &f.fr.to_variant());
+            d.set(&"autres_noms".to_variant(), &strs(&f.autres_noms).to_variant());
+            fams.set(&k.to_variant(), &d.to_variant());
+        }
+        let mut gens = VarDictionary::new();
+        for (k, g) in &t.genres {
+            let mut d = VarDictionary::new();
+            d.set(&"famille".to_variant(), &g.famille.to_variant());
+            d.set(&"fr".to_variant(), &g.fr.to_variant());
+            d.set(&"ancienne_famille".to_variant(), &g.ancienne_famille.to_variant());
+            gens.set(&k.to_variant(), &d.to_variant());
+        }
+        let mut hybs = VarDictionary::new();
+        for (k, h) in &t.hybrides {
+            let mut d = VarDictionary::new();
+            d.set(&"parents".to_variant(), &strs(&h.parents).to_variant());
+            d.set(&"source".to_variant(), &h.source.to_variant());
+            hybs.set(&k.to_variant(), &d.to_variant());
+        }
+        let mut ranks = Array::<VarDictionary>::new();
+        for r in &t.rangs {
+            let mut d = VarDictionary::new();
+            d.set(&"espece".to_variant(), &r.espece.to_variant());
+            d.set(&"rang".to_variant(), &r.rang.id().to_variant());
+            d.set(&"abrev".to_variant(), &r.rang.abbreviation().to_variant());
+            d.set(&"nom".to_variant(), &r.nom.to_variant());
+            d.set(&"nom_complet".to_variant(), &r.full_name().to_variant());
+            d.set(&"fr".to_variant(), &r.fr.to_variant());
+            d.set(&"note".to_variant(), &r.note.to_variant());
+            d.set(&"trait".to_variant(), &r.trait_id.to_variant());
+            d.set(&"source".to_variant(), &r.source.to_variant());
+            ranks.push(&d);
+        }
+        out.set(&"familles".to_variant(), &fams.to_variant());
+        out.set(&"genres".to_variant(), &gens.to_variant());
+        out.set(&"hybrides".to_variant(), &hybs.to_variant());
+        out.set(&"rangs".to_variant(), &ranks.to_variant());
+        out.set(&"erreur".to_variant(), &err.to_variant());
+        out
+    }
     /// Registry ids of the built-in species (`data/species/<id>.ron`), in index order.
     #[func]
     fn get_species_ids(&self) -> PackedStringArray {

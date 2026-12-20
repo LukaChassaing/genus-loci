@@ -450,6 +450,24 @@ static func serif_label(text: String, size: int, color: Color = TEXT, weight: in
 	return l
 
 
+## Nom latin mis en forme (LatinNames.bbcode) : genre et épithètes en italique ; « × », « subsp. », « var. », « f. »,
+## « Groupe » et ‘Cultivar’ en romain, comme dans les livres. `text` est le nom brut, pas du BBCode.
+static func latin_label(text: String, size: int, color: Color = TEXT, weight: int = 400) -> RichTextLabel:
+	var l: RichTextLabel = RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.fit_content = true
+	l.scroll_active = false
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	l.add_theme_font_override("normal_font", font(weight, false))
+	l.add_theme_font_override("italics_font", font(weight, true))
+	for k: String in ["normal_font_size", "italics_font_size"]:
+		l.add_theme_font_size_override(k, maxi(size, FONT_MIN))
+	l.add_theme_color_override("default_color", on(color))
+	l.text = LatinNames.bbcode(text)
+	return l
+
+
 ## Filet horizontal fin.
 static func rule(color: Color = LINE) -> ColorRect:
 	var r: ColorRect = ColorRect.new()

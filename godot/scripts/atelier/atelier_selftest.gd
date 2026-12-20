@@ -156,8 +156,8 @@ static func run(host: Node, check: Callable) -> void:
 	var ev: Dictionary = s.varietes[-1]
 	check.call("atelier: labo, modifier un sachet donne une variété d'un cran sur l'axe choisi", ed == "" and String(ev["origine"]) == "edition" and absf(float(ev["z"]["fruits"]) - minf(float(sb["fruits"]) + 1.0, 3.0)) < 1e-4 and absf(float(ev["z"]["precocite"]) - float(sb["precocite"])) < 1e-6 and s.values_of(cb) == before and s.credits == 50 - int(s.cfg.get("prix_modification", 20)) and int(s.stock.get(AtelierState.variety_key(ev), 0)) == 3 and int(s.stock.get(skey, 0)) == gardees - 1, ed)
 	var lat: String = s.variety_latin(ev)
-	check.call("atelier: nom latin, la variété modifiée a son épithète (« Prunus avium var. … »), le même à chaque lecture, le sachet garde le nom de l'espèce",
-		lat.begins_with("Prunus avium var. ") and s.variety_latin(ev) == lat and s.variety_latin(sachet) == "Prunus avium" and s.plant_latin(cb) == "Prunus avium", lat)
+	check.call("atelier: nom latin, la variété modifiée est un cultivar (« Prunus avium ‘…’ »), le même à chaque lecture, le sachet garde le nom de l'espèce",
+		lat.begins_with("Prunus avium ‘") and lat.ends_with("’") and s.variety_latin(ev) == lat and s.variety_latin(sachet) == "Prunus avium" and s.plant_latin(cb) == "Prunus avium", lat)
 	check.call("atelier: labo, la variété modifiée garde le sachet de départ (z_parent) et le dit", ev.get("z_parent", {}) == sb and String(ev.get("source", "")) == skey and s.variety_origin(ev).contains(String(sachet["nom"])))
 	# L'arbre des gènes (§6.14) : les quatre traits du départ sont ouverts ; étudier, croiser, modifier rapportent des
 	# points (une seule fois) ; un trait se trouve sur une plante étudiée qui le porte, puis s'ouvre contre des points.
@@ -452,7 +452,7 @@ static func run(host: Node, check: Callable) -> void:
 	(tbtn.call("Labo_Plante_%d" % ca) as Button).pressed.emit()
 	await tree_ref.process_frame
 	var rose: TraitRose = talk.find_child("Labo_Rose", true, false) as TraitRose
-	check.call("labo: l'étude dans la conversation : la rose des caractères (un pétale par caractère ouvert), le nom latin", scr.lab_pick == ca and rose != null and rose.petals.size() == s.heredity_axes(String(s.plant(ca)["espece"])).filter(func(ax: Dictionary) -> bool: return s.is_open(String(ax["id"]))).size() and (talk.find_child("Labo_Latin", true, false) as Label).text == s.plant_latin(ca) and tbtn.call("Labo_VersCroiser") != null)
+	check.call("labo: l'étude dans la conversation : la rose des caractères (un pétale par caractère ouvert), le nom latin", scr.lab_pick == ca and rose != null and rose.petals.size() == s.heredity_axes(String(s.plant(ca)["espece"])).filter(func(ax: Dictionary) -> bool: return s.is_open(String(ax["id"]))).size() and (talk.find_child("Labo_Latin", true, false) as RichTextLabel).get_parsed_text() == s.plant_latin(ca) and tbtn.call("Labo_VersCroiser") != null)
 	if rose != null and rose.petals.size() > 0:
 		var pc: Vector2 = rose._center() + Vector2.from_angle(rose._angle(0)) * rose._r_mean() * 0.6
 		check.call("labo: la rose, survoler un pétale le trouve", rose.petal_at(pc) == 0)

@@ -1,6 +1,8 @@
 class_name LatinNames
 extends RefCounted
-## Nom latin d'une variété créée au labo (croisement, modification du génome) : « Quercus robur var. pendula ».
+## Nom latin d'une variété créée au labo (croisement, modification du génome) : un cultivar, « Quercus robur ‘Pendula’ »
+## (nom de l'espèce, puis nom du cultivar en romain, entre apostrophes, avec une majuscule : Larousse des plantes &
+## fleurs de jardin, p. 13). Les mots gardent la forme latine accordée au genre, comme les cultivars anciens (‘Pendula’).
 ## Fonctions pures : aucun état de partie. Les mots et le genre grammatical de chaque genre botanique sont des
 ## données (data/atelier/noms_latins.json). L'épithète vient de l'axe héréditaire le plus modifié entre le parent
 ## et l'enfant (|Δz| le plus grand), dans le sens du changement, accordée au genre du nom de genre ; le tirage dépend
@@ -72,6 +74,40 @@ static func _parts(espece: String) -> PackedStringArray:
 	return PackedStringArray([genus.to_lower().capitalize(), sp.to_lower()])
 
 
+## Nom d'un cultivar : « Quercus robur » et « pendula » -> « Quercus robur ‘Pendula’ ».
+static func cultivar_name(species_lat: String, epithete: String) -> String:
+	return "%s ‘%s’" % [species_lat, epithete.left(1).to_upper() + epithete.substr(1)]
+
+
+## Mots d'un nom latin écrits en romain (le reste, genre et épithètes, en italique).
+const ROMAN: Array[String] = ["×", "+", "=", "subsp.", "var.", "f.", "Groupe", "cv."]
+
+
+## Nom latin en BBCode pour un RichTextLabel : « [i]Populus[/i] × [i]canadensis[/i] ‘Robusta’ ». Genre et épithètes
+## en italique ; signe d'hybride, rangs et cultivar (entre apostrophes) en romain ; le nom d'un groupe aussi.
+static func bbcode(latin: String) -> String:
+	var q: int = latin.find("‘")
+	var head: String = latin if q < 0 else latin.substr(0, q).strip_edges()
+	var out: Array = []
+	var roman_next: bool = false
+	for w: String in head.split(" ", false):
+		if w in ROMAN:
+			out.append(w)
+			roman_next = w == "Groupe"
+		elif roman_next:
+			out.append(_esc(w))
+		else:
+			out.append("[i]%s[/i]" % _esc(w))
+	var s: String = " ".join(out)
+	if q >= 0:
+		s += (" " if s != "" else "") + _esc(latin.substr(q))
+	return s
+
+
+static func _esc(s: String) -> String:
+	return s.replace("[", "[lb]")
+
+
 ## Les axes modifiés entre parent et enfant, du plus modifié au moins modifié : [{axe, sens, delta}] avec
 ## delta = |Δz|. Une clé absente vaut 0 (parties d'avant le labo) ; un axe inconnu du fichier est ignoré ; à égalité,
 ## l'ordre du fichier départage (jamais l'ordre des clés de z, qui peut changer d'une sauvegarde à l'autre).
@@ -89,14 +125,14 @@ static func ranked_axes(z_parent: Dictionary, z_child: Dictionary) -> Array:
 
 
 ## Nom latin d'une variété. `deja` : noms déjà pris, retirés du tirage ; une entrée avec une espace se compare au
-## nom complet (« Quercus robur var. pendula »), une entrée sans espace à l'épithète seule. La même épithète sur deux
+## nom complet (« Quercus robur ‘Pendula’ »), une entrée sans espace à l'épithète seule. La même épithète sur deux
 ## espèces différentes est permise quand `deja` donne des noms complets.
-## Rend {genre: « Quercus », espece: « robur », epithete: « pendula », affichage: « Quercus robur var. pendula »,
+## Rend {genre: « Quercus », espece: « robur », epithete: « pendula », affichage: « Quercus robur ‘Pendula’ »,
 ## accord: "f", axe: "pleureur" ("" si générique), sens: "+" / "-" ("" si générique)}.
 static func latin_for(espece: String, z_parent: Dictionary, z_child: Dictionary, seed: int, deja: Array = []) -> Dictionary:
 	var g: String = gender_of(espece)
 	var p: PackedStringArray = _parts(espece)
-	var prefix: String = species_latin(espece) + " var. "
+	var prefix: String = species_latin(espece)
 	var taken: Dictionary = {}
 	for x: Variant in deja:
 		taken[String(x)] = true
@@ -133,16 +169,16 @@ static func latin_for(espece: String, z_parent: Dictionary, z_child: Dictionary,
 		epithete = String(selection[rng.randi_range(0, selection.size() - 1)])
 	else:
 		epithete = _compound(primary if not primary.is_empty() else generic_words(), g, p[1], prefix, taken, rng)
-	return {"genre": p[0], "espece": p[1], "epithete": epithete, "affichage": prefix + epithete, "accord": g, "axe": axe, "sens": sens}
+	return {"genre": p[0], "espece": p[1], "epithete": epithete, "affichage": cultivar_name(prefix, epithete), "accord": g, "axe": axe, "sens": sens}
 
 
-## Les formes accordées encore libres : ni l'épithète de l'espèce elle-même (pas de « Betula pendula var. pendula »),
-## ni un nom déjà pris.
+## Les formes accordées encore libres : ni l'épithète de l'espèce elle-même (pas de « Betula pendula ‘Pendula’ »),
+## ni un nom déjà pris. `prefix` : le nom latin de l'espèce.
 static func _free(ws: Array, g: String, sp: String, prefix: String, taken: Dictionary) -> Array:
 	var out: Array = []
 	for w: Variant in ws:
 		var form: String = String((w as Dictionary).get(g, ""))
-		if form != "" and form != sp and not taken.has(form) and not taken.has(prefix + form) and not out.has(form):
+		if form != "" and form != sp and not taken.has(form) and not taken.has(cultivar_name(prefix, form)) and not out.has(form):
 			out.append(form)
 	return out
 
@@ -165,10 +201,10 @@ static func _compound(base: Array, g: String, sp: String, prefix: String, taken:
 	for h: String in heads:
 		for t: String in tails:
 			var c: String = h + "-" + t
-			if h != t and not taken.has(c) and not taken.has(prefix + c):
+			if h != t and not taken.has(c) and not taken.has(cultivar_name(prefix, c)):
 				return c
 	var root: String = String(heads[0]) if not heads.is_empty() else "nova"
 	var k: int = 2
-	while taken.has("%s-%d" % [root, k]) or taken.has(prefix + "%s-%d" % [root, k]):
+	while taken.has("%s-%d" % [root, k]) or taken.has(cultivar_name(prefix, "%s-%d" % [root, k])):
 		k += 1
 	return "%s-%d" % [root, k]

@@ -30,6 +30,7 @@ VALIDATION = ROOT / "data" / "validation"
 CANDIDATS = ROOT / "docs" / "species" / "candidats"
 INDEX_MD = ROOT / "docs" / "species" / "candidats.md"
 SOURCES = ROOT / "docs" / "sources.md"
+TAXONOMY = ROOT / "data" / "taxonomy.ron"
 
 RANKS = {"subsp", "ssp", "var", "f", "forma", "cv", "syn"}
 
@@ -117,6 +118,10 @@ def search(query: str) -> int:
     if hits:
         for i in hits:
             print(f"  - {i['kind']} : {i['file'].relative_to(ROOT)}" + (f" ({i['detail']})" if i["detail"] else ""))
+        genus = key.split(" ")[0].capitalize()
+        if TAXONOMY.exists():
+            m = re.search(r'"%s":\s*\(famille:\s*"([^"]+)"' % re.escape(genus), TAXONOMY.read_text(encoding="utf-8"))
+            print(f"  - genre {genus}, famille " + (m.group(1) if m else "inconnue de data/taxonomy.ron (à ajouter avant l'implémentation)"))
         cites = sum(1 for line in SOURCES.read_text(encoding="utf-8").splitlines() if key and key in fold(line))
         if cites:
             print(f"  - cité dans docs/sources.md : {cites} ligne(s)")

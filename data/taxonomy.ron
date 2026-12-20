@@ -1,0 +1,109 @@
+// Classification botanique des plantes du jeu : familles, genres, parents des hybrides, et rangs réels sous l'espèce
+// (sous-espèces, variétés, formes, groupes, cultivars) relevés dans les livres. Aucun effet sur la croissance : sert
+// au panneau « Classification » du mode libre, au nom latin affiché et à scripts/plante.py.
+//
+// Une espèce = un genre (le premier mot de `species:` dans data/species/<id>.ron). Une nouvelle espèce d'un genre
+// absent ajoute son genre ici, et sa famille si elle manque (test `taxonomy` de dendro-core).
+//
+// Familles : classification APG IV pour les plantes à fleurs (Angiosperm Phylogeny Group 2016, Bot. J. Linn. Soc.
+// 181 : 1-20) et Christenhusz et al. 2011 (Phytotaxa 19 : 55-70) pour les conifères. `autres_noms` : noms de famille
+// admis en concurrence par le code de nomenclature (Compositae, Cruciferae, Labiatae, Leguminosae, Umbelliferae).
+// `ancienne_famille` d'un genre : son rattachement dans la classification de Cronquist (1981), encore courant dans
+// les livres de jardin.
+(
+    familles: {
+        "Amaranthaceae": (fr: "Amaranthacées"),
+        "Amaryllidaceae": (fr: "Amaryllidacées"),
+        "Apiaceae": (fr: "Apiacées", autres_noms: ["Umbelliferae"]),
+        "Asteraceae": (fr: "Astéracées", autres_noms: ["Compositae"]),
+        "Betulaceae": (fr: "Bétulacées"),
+        "Brassicaceae": (fr: "Brassicacées", autres_noms: ["Cruciferae"]),
+        "Cucurbitaceae": (fr: "Cucurbitacées"),
+        "Ericaceae": (fr: "Éricacées"),
+        "Fabaceae": (fr: "Fabacées", autres_noms: ["Leguminosae"]),
+        "Fagaceae": (fr: "Fagacées"),
+        "Grossulariaceae": (fr: "Grossulariacées"),
+        "Juglandaceae": (fr: "Juglandacées"),
+        "Lamiaceae": (fr: "Lamiacées", autres_noms: ["Labiatae"]),
+        "Magnoliaceae": (fr: "Magnoliacées"),
+        "Malvaceae": (fr: "Malvacées"),
+        "Oleaceae": (fr: "Oléacées"),
+        "Pinaceae": (fr: "Pinacées"),
+        "Rosaceae": (fr: "Rosacées"),
+        "Salicaceae": (fr: "Salicacées"),
+        "Sapindaceae": (fr: "Sapindacées"),
+        "Solanaceae": (fr: "Solanacées"),
+        "Taxaceae": (fr: "Taxacées"),
+        "Vitaceae": (fr: "Vitacées"),
+    },
+    genres: {
+        "Abies": (famille: "Pinaceae", fr: "sapins"),
+        "Acer": (famille: "Sapindaceae", fr: "érables", ancienne_famille: "Aceraceae"),
+        "Aesculus": (famille: "Sapindaceae", fr: "marronniers", ancienne_famille: "Hippocastanaceae"),
+        "Allium": (famille: "Amaryllidaceae", fr: "ails, oignons et poireaux", ancienne_famille: "Liliaceae"),
+        "Alnus": (famille: "Betulaceae", fr: "aulnes"),
+        "Beta": (famille: "Amaranthaceae", fr: "bettes et betteraves", ancienne_famille: "Chenopodiaceae"),
+        "Betula": (famille: "Betulaceae", fr: "bouleaux"),
+        "Brassica": (famille: "Brassicaceae", fr: "choux et navets"),
+        "Capsicum": (famille: "Solanaceae", fr: "piments et poivrons"),
+        "Carpinus": (famille: "Betulaceae", fr: "charmes"),
+        "Castanea": (famille: "Fagaceae", fr: "châtaigniers"),
+        "Corylus": (famille: "Betulaceae", fr: "noisetiers"),
+        "Cucumis": (famille: "Cucurbitaceae", fr: "concombres et melons"),
+        "Cucurbita": (famille: "Cucurbitaceae", fr: "courges"),
+        "Daucus": (famille: "Apiaceae", fr: "carottes"),
+        "Fagus": (famille: "Fagaceae", fr: "hêtres"),
+        "Fragaria": (famille: "Rosaceae", fr: "fraisiers"),
+        "Fraxinus": (famille: "Oleaceae", fr: "frênes"),
+        "Juglans": (famille: "Juglandaceae", fr: "noyers"),
+        "Lactuca": (famille: "Asteraceae", fr: "laitues"),
+        "Larix": (famille: "Pinaceae", fr: "mélèzes"),
+        "Lathyrus": (famille: "Fabaceae", fr: "gesses et pois"),
+        "Liriodendron": (famille: "Magnoliaceae", fr: "tulipiers"),
+        "Malus": (famille: "Rosaceae", fr: "pommiers"),
+        "Ocimum": (famille: "Lamiaceae", fr: "basilics"),
+        "Pastinaca": (famille: "Apiaceae", fr: "panais"),
+        "Petroselinum": (famille: "Apiaceae", fr: "persils"),
+        "Phaseolus": (famille: "Fabaceae", fr: "haricots"),
+        "Picea": (famille: "Pinaceae", fr: "épicéas"),
+        "Pinus": (famille: "Pinaceae", fr: "pins"),
+        "Populus": (famille: "Salicaceae", fr: "peupliers"),
+        "Prunus": (famille: "Rosaceae", fr: "cerisiers, pruniers et pêchers"),
+        "Pseudotsuga": (famille: "Pinaceae", fr: "douglas"),
+        "Pyrus": (famille: "Rosaceae", fr: "poiriers"),
+        "Quercus": (famille: "Fagaceae", fr: "chênes"),
+        "Raphanus": (famille: "Brassicaceae", fr: "radis"),
+        "Ribes": (famille: "Grossulariaceae", fr: "groseilliers et cassis"),
+        "Rosa": (famille: "Rosaceae", fr: "rosiers"),
+        "Rubus": (famille: "Rosaceae", fr: "ronces et framboisiers"),
+        "Salvia": (famille: "Lamiaceae", fr: "sauges"),
+        "Solanum": (famille: "Solanaceae", fr: "tomates, aubergines et pommes de terre"),
+        "Spinacia": (famille: "Amaranthaceae", fr: "épinards", ancienne_famille: "Chenopodiaceae"),
+        "Taxus": (famille: "Taxaceae", fr: "ifs"),
+        "Tilia": (famille: "Malvaceae", fr: "tilleuls", ancienne_famille: "Tiliaceae"),
+        "Vaccinium": (famille: "Ericaceae", fr: "myrtilles et airelles"),
+        "Vicia": (famille: "Fabaceae", fr: "vesces, fèves et lentilles"),
+        "Vitis": (famille: "Vitaceae", fr: "vignes"),
+    },
+    // Hybrides (signe ×) : leurs deux parents. Un parent absent du jeu reste affiché, grisé.
+    hybrides: {
+        "Aesculus × carnea": (parents: ["Aesculus hippocastanum", "Aesculus pavia"], source: "Trees and Shrubs Online (d'après Bean), fiche Aesculus × carnea"),
+        "Fragaria × ananassa": (parents: ["Fragaria chiloensis", "Fragaria virginiana"], source: "[à sourcer]"),
+        "Populus × canadensis": (parents: ["Populus deltoides", "Populus nigra"], source: "Service public de Wallonie, Fichier écologique des essences, fiche Populus × euramericana"),
+        "Populus × canescens": (parents: ["Populus alba", "Populus tremula"], source: "Caudullo & de Rigo 2016, atlas européen JRC, fiche Populus alba"),
+    },
+    // Rangs réels sous l'espèce (sous-espèce, variété, forme, groupe de cultivars, cultivar), relevés dans les livres.
+    // `trait` : id du caractère héréditaire du jeu (data/heredity.ron) qui s'en approche, absent s'il n'y en a pas.
+    rangs: [
+        (espece: "Fagus sylvatica", rang: Forme, nom: "atropunicea", fr: "hêtre pourpre", note: "feuilles pourpres", source: "Larousse des plantes & fleurs de jardin, p. 61"),
+        (espece: "Fagus sylvatica", rang: Forme, nom: "pendula", fr: "hêtre pleureur", note: "port pleureur, feuilles jaunes et brun orangé en automne", trait: "pleureur", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
+        (espece: "Quercus robur", rang: Forme, nom: "fastigiata", fr: "chêne pyramidal", note: "port dressé en colonne, dense", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
+        (espece: "Castanea sativa", rang: Cultivar, nom: "Albomarginata", note: "feuilles bordées de blanc", source: "Larousse des plantes & fleurs de jardin, p. 61"),
+        (espece: "Carpinus betulus", rang: Cultivar, nom: "Fastigiata", note: "port en flamme", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 58"),
+        (espece: "Acer platanoides", rang: Cultivar, nom: "Crimson King", note: "feuilles pourpres, fleurs jaunes teintées de rouge", source: "Larousse des plantes & fleurs de jardin, p. 60-61"),
+        (espece: "Aesculus × carnea", rang: Cultivar, nom: "Briotii", note: "fleurs rouges en fin de printemps, feuilles luisantes", source: "Larousse des plantes & fleurs de jardin, p. 60-61"),
+        (espece: "Populus × canadensis", rang: Cultivar, nom: "Robusta", note: "vigoureux, port étalé, chatons rouge grisâtre", source: "Larousse des plantes & fleurs de jardin, p. 60-61"),
+        (espece: "Populus × canadensis", rang: Cultivar, nom: "Serotina de Selys", note: "port érigé, croissance rapide, chatons rouges", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
+        (espece: "Populus nigra", rang: Cultivar, nom: "Italica", fr: "peuplier d'Italie", note: "colonne étroite aux branches dressées, clone mâle", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
+    ],
+)
