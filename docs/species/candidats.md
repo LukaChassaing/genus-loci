@@ -31,7 +31,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ ; **dans le jeu** (`populus_canadensis`, 2026-12-20) |
 | *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs ; **dans le jeu** (`prunus_serotina`, 2026-12-20) |
 | *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été ; **dans le jeu** (`liriodendron_tulipifera`, 2026-12-20) |
-| *Brachychiton acerifolius* | arbre-flamme | non rustique (minimum 7-10 °C) : hors du climat du jeu |
+| *Brachychiton acerifolius* | arbre-flamme | non rustique (minimum 7-10 °C) : hors du climat du jeu ; **écartée** (2026-12-20, gèlerait chaque hiver ; fichier d'informations et recherche avancée gardés pour une future serre) |
 
 ## Arbres de grande taille, intérêt estival, *Larousse*, pages suivant la p. 61 (2026-12-20)
 
