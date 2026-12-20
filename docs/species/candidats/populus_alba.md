@@ -4,7 +4,7 @@ id: populus_alba
 nom_fr: peuplier blanc
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 13 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (d330cc1)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Peuplier blanc (*Populus alba*)
