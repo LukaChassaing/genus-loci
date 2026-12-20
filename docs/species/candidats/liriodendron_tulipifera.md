@@ -4,7 +4,7 @@ id: liriodendron_tulipifera
 nom_fr: tulipier de Virginie
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 9 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (e93e6f9)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Tulipier de Virginie (*Liriodendron tulipifera*)
