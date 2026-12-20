@@ -28,7 +28,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide ; **dans le jeu** (`populus_maximowiczii`, 2026-12-20) |
 | *Populus alba* | peuplier blanc | feuilles blanches dessous ; **dans le jeu** (`populus_alba`, 2026-12-20) |
 | *Populus* × *canescens* | peuplier grisard | hybride, port subconique ; **dans le jeu** (`populus_canescens`, 2026-12-20) |
-| *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ |
+| *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ ; **dans le jeu** (`populus_canadensis`, 2026-12-20) |
 | *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs ; **dans le jeu** (`prunus_serotina`, 2026-12-20) |
 | *Liriodendron tulipifera* | tulipier de Virginie | fleurs en tulipe à mi-été |
 | *Brachychiton acerifolius* | arbre-flamme | non rustique (minimum 7-10 °C) : hors du climat du jeu |
@@ -58,5 +58,5 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Malus* ‘Katherine’ | `malus_domestica` (genre) | fleurs doubles, petits fruits jaunes lavés de rouge (p. 59) |
 | *Fagus sylvatica* f. *pendula*, hêtre pleureur | `fagus_sylvatica` | port pleureur (trait « port pleureur » du jeu), feuilles jaunes et brun orangé en automne |
 | *Quercus robur* f. *fastigiata*, chêne pyramidal | `quercus_robur` | port dressé en colonne, dense (trait « port colonnaire » du jeu) |
-| *Populus* × *canadensis* ‘Serotina de Selys’ | `populus_canadensis` (candidat) | port érigé, croissance rapide, feuilles vert pâle puis vert-gris, chatons rouges |
+| *Populus* × *canadensis* ‘Serotina de Selys’ | `populus_canadensis` | port érigé, croissance rapide, feuilles vert pâle puis vert-gris, chatons rouges |
 | *Juglans regia* (fiche du Larousse) | `juglans_regia` | jeunes feuilles aromatiques pourpre bronzé, noix comestibles |

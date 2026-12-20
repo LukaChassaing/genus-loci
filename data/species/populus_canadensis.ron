@@ -1,0 +1,396 @@
+// Canadian poplar, Populus × canadensis Moench (P. × euramericana (Dode) Guinier), hybrids of
+// P. deltoides and P. nigra multiplied as clones; reference clone: 'Robusta' (male), the cultivar of
+// the Larousse [larousse_port] and the best documented by dated open-grown trees [tso_*].
+// Starting point: populus_canescens.ron (hybrid poplar of the game: light-demanding, fast,
+// diffuse-porous tree of floodplains). References: data/validation/populus_canadensis.ron, trait
+// sheet docs/species/populus_canadensis.md, facts and sources in
+// docs/species/candidats/populus_canadensis.md.
+// Fields written without a comment keep the populus_canescens.ron value (status: proxy /
+// stylised, not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
+// source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
+// (bark, leaf shape, colours) are calibrated by eye.
+// Known gaps of the engine: the species is a set of clones of very different habit (columnar
+// 'Eugenei', round 'Marilandica', cup-shaped 'Serotina', vase-shaped 'Regenerata' [tso_architecture])
+// and sex (male 'Robusta', female 'Marilandica' [tso_sex]); one genome cannot hold them: it follows
+// 'Robusta' (male: red catkins drawn, no fruit drawn). Suckers from the roots [pladias_buds] are only
+// the generic root_suckering after the trunk dies; the bronze colour of the young leaves
+// [tso_leaf_colour, rhs_robusta_leaf_colour] has no rendering (no budburst colour); no budburst or
+// leaf-fall date in days was found: the phenology is estimated.
+(
+    species: "Populus × canadensis",
+    common_name: "Canadian poplar",
+    common_name_fr: "Peuplier du Canada",
+    category: Broadleaf,
+    // Vigorous tree with a spreading habit [larousse_port]; 'Robusta' narrowly conical, upright
+    // [rhs_robusta_port]; 20-40 m [pladias_height], more than 30 m [fichier_height], up to 35 m
+    // [rhs_height]. Open-grown 'Robusta' in Britain and Ireland: 20.1 m at 20 years, 21.9 m at 34,
+    // 32.0 m at 28, 31.1 m at 74 [tso_*]; records 39-46 m ('Eugenei', 'Serotina' [tso_*]).
+    architecture: (
+        // estimated: narrowly conical young 'Robusta' [rhs_robusta_port]; excurrent youth keeps a
+        // readable DBH.
+        apical_dominance_young: 0.82,
+        // calibrated by eye: spreading adult habit [larousse_port]; crown W/H 0.24 at 20 years,
+        // 0.46 at 70 (14 m wide), 0.59 at 100 (species_probe and grow, seed 1).
+        apical_dominance_mature: 0.46,
+        // estimated: fast pioneer, matures early.
+        maturity_age_years: 35.0,
+        // estimated.
+        apical_dominance_branches: 0.5,
+        // estimated: conical for longer than the grey poplar [rhs_robusta_port].
+        juvenile_phase_years: 12.0,
+        // estimated.
+        lateral_competition: 1.6,
+        // calibrated (first lever of height): see docs/sources.md, populus_canadensis.
+        vigour_per_light: 7.8,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.05,
+        // calibrated: about 1 m of height a year over the first 25-30 years [tso_kingscliff_28,
+        // tso_metz_25, tso_kew_eugenei_20]; no annual shoot length published.
+        max_shoot_length_m: 1.3,
+        // estimated.
+        lateral_buds_per_shoot: 3,
+        lateral_buds_per_metamer: 0.4,
+        // estimated.
+        bud_lifetime_years: 2,
+        // estimated: no branch angle published [absence_branch_angle]; upright branches of
+        // 'Robusta' [rhs_robusta_port].
+        branching_angle_deg: 40.0,
+        // estimated (spiral, 2/5).
+        phyllotaxis_deg: 144.0,
+        max_order: 120,
+        // estimated.
+        gravitropism: 0.5,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: upright then spreading [rhs_robusta_port, larousse_port].
+        limb_setpoint_low_deg: 70.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 36.0,
+        // calibrated by eye: twigs not pendulous.
+        twig_setpoint_deg: 65.0,
+        // calibrated by eye: more than 8 m wide [rhs_spread, rhs_robusta_spread]; no crown width
+        // measured [absence_crown_width].
+        crown_spread_ratio: 0.9,
+        phototropism: 0.12,
+        // estimated.
+        sinuosity_deg: 6.0,
+        // estimated.
+        leader_loss_probability: 0.04,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: very light-demanding at all ages, no lateral competition tolerated
+        // [fichier_light, niinemets_shade 1.67/5].
+        shedding_threshold: 0.12,
+        // estimated.
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        // estimated: an open-grown tree keeps lower limbs; the 13.7 m clear bole of the Fairlawne
+        // 'Serotina' [tso_fairlawne_bole] is not followed (5.9 m simulated).
+        clear_bole_fraction: 0.25,
+        // estimated.
+        clear_bole_max_m: 5.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // estimated.
+        epicormic_rate: 0.03,
+        // calibrated: see docs/sources.md, populus_canadensis (records 39-46 m [tso_*]).
+        hydraulic_path_max_m: 52.0,
+        // calibrated: fast start.
+        hydraulic_exponent: 1.0,
+        // calibrated: pioneer (upper end of the range in ADDING_A_SPECIES.md).
+        hydraulic_foliage_exponent: 1.5,
+        // spiral, no planar fans.
+        lateral_planarity: 0.0,
+    ),
+    // 'Robusta': 5-13 x 4-10 cm, petiole 2.5-5 cm [tso_leaf_robusta]; 10-12 cm [wpde_leaf];
+    // ovate to triangular [rhs_robusta_leaf]; coarsely toothed; "slightly lobed" [larousse_feuilles];
+    // dark glossy green in summer, yellow in autumn [larousse_feuilles, rhs_robusta_leaf_colour].
+    leaf: (
+        // measured [tso_leaf_robusta 5-13, wpde_leaf 7-12].
+        length_cm: 9.0,
+        // measured [tso_leaf_robusta 4-10].
+        width_cm: 7.5,
+        // unlobed: the "slight lobes" of the Larousse are taken as coarse teeth.
+        lobes: 0,
+        // calibrated by eye: coarse teeth.
+        serration: 0.55,
+        deciduous: true,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // rendering.
+        leaves_per_shoot: 8.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering.
+        foliage_density: 3.8,
+        // rendering.
+        tip_bunching: 0.25,
+        // measured, in sense: petiole 2.5-5 cm for a 5-13 cm blade [tso_leaf_robusta].
+        petiole_ratio: 0.4,
+        // rendering: flattened petiole of the black poplars, fluttering leaf.
+        leaf_droop: 0.55,
+        // rendering.
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        // rendering.
+        colour_spread: 0.35,
+    ),
+    // Calibrated by eye: yellow autumn colour [larousse_feuilles, rhs_robusta_leaf_colour].
+    pigments: (
+        chlorophyll: 1.0,
+        // calibrated by eye.
+        carotenoids: 1.1,
+        // calibrated by eye.
+        anthocyanins: 0.03,
+        // calibrated by eye.
+        tannins: 0.15,
+    ),
+    // Leafy from April to October depending on the clone [fichier_leaf_period]; 'Robusta' flushes
+    // after the Lombardy poplar [maa_robusta_budburst]; 'Serotina' leafless until early-mid May in
+    // England [tso_serotina_budburst]; catkins in March-April before the leaves [pladias_flowering,
+    // rhs_robusta_flowering, commons_catkins_photo]. No date in days: values ESTIMATED for Rennes.
+    phenology: (
+        // estimated.
+        chilling_requirement_days: 75.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // estimated: later than the grey poplar (220), 'Robusta' after 'Italica'
+        // [maa_robusta_budburst].
+        gdd_budburst: 260.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // estimated: leafy until October [fichier_leaf_period].
+        senescence_photoperiod_h: 13.5,
+        senescence_temp_base_c: 19.0,
+        senescence_cdd: 100.0,
+        // estimated.
+        leaf_fall_days: 20.0,
+    ),
+    // Poplar wood of Europe (genus, at 12 % moisture): 450 kg/m3, MOE 9.8 GPa, MOR 62 MPa, not
+    // durable [tropix_density, tropix_moe, tropix_mor, tropix_durability].
+    wood: (
+        // estimated: basal density from the density at 12 % [tropix_density 450] times about 0.83
+        // (light hardwoods); no basal density published for the hybrid.
+        density_kg_m3: 375.0,
+        // proxy: genus Populus at 12 % moisture [tropix_moe 9.8], not green.
+        elasticity_gpa: 9.8,
+        // proxy: genus Populus (diffuse-porous, populus_maximowiczii:hro_structure).
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering: rings hardly visible.
+        ring_contrast: 0.12,
+        // estimated: not durable [tropix_durability].
+        snag_years_per_m: 20.0,
+        // calibrated: see docs/sources.md, populus_canadensis.
+        growth_coefficient: 0.00125,
+        // estimated.
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 14.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering: ribbed trunk of 'Marilandica' [tso_bark]; deeply fissured dark bark of the
+        // P. nigra parent (proxy, atlas_nigra_bark).
+        bark_irregularity: 0.14,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering.
+        root_flare: 0.35,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 3,
+    ),
+    // Ribbed, without burrs ('Marilandica') [tso_bark]; parent P. nigra dark brown to black, deeply
+    // fissured (proxy, atlas_nigra_bark).
+    bark: (
+        // calibrated by eye: grey-brown furrowed old bark.
+        color: (0.40, 0.38, 0.34),
+        // calibrated by eye: smooth grey-green young bark.
+        young_color: (0.58, 0.58, 0.50),
+        // calibrated by eye: darker base of big trunks.
+        old_darkening: (0.18, 0.18, 0.18),
+        // calibrated by eye.
+        lenticels: 0.5,
+        // calibrated by eye: deeply fissured [atlas_nigra_bark].
+        fissures: 0.75,
+        // calibrated by eye.
+        gloss: 0.08,
+    ),
+    // Spreading to oblique roots, deep or shallow depending on the soil [fichier_roots]; clone
+    // 'I-214' (another deltoides x nigra) rooting to 2.4-2.8 m in southern France [jha_root_depth];
+    // vigorous roots [rhs_roots].
+    roots: (
+        // estimated: spreading to oblique system [fichier_roots].
+        taproot_dominance: 0.3,
+        // estimated.
+        taproot_decline_years: 5.0,
+        // proxy: clone 'I-214', 2.4-2.8 m [jha_root_depth].
+        max_depth_m: 2.6,
+        // estimated: spreading, vigorous roots [fichier_roots, rhs_roots].
+        lateral_spread: 2.0,
+        lateral_count: 8,
+        // estimated.
+        lateral_depth_m: 0.4,
+        sinker_tendency: 0.25,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 1.0,
+        max_penetration_mpa: 3.2,
+        // measured [niinemets_waterlogging 2.13/5]; sensitive to waterlogging in the growing season
+        // [fichier_waterlogging].
+        waterlogging_tolerance: 0.43,
+        // estimated: sensitive to anaerobic, compact soils [fichier_waterlogging].
+        hypoxia_sensitivity: 0.45,
+        drought_deepening: 0.6,
+        hydrotropism: 0.5,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    tolerances: (
+        // estimated: no frost threshold for young leaves [absence_late_frost]; very sensitive to late
+        // frost when young [fichier_late_frost]; the -15 degC of the Larousse [larousse_rusticite]
+        // and H7 [rhs_hardiness] are winter hardiness, not modelled.
+        frost_c: -3.0,
+        // measured [niinemets_drought 1.77/5]; very sensitive to water deficit [fichier_drought].
+        drought: 0.35,
+        // measured [niinemets_shade 1.67/5].
+        shade: 0.33,
+    ),
+    // Dioecious, wind-pollinated [pladias_sex, tso_sex]; 'Robusta' is male, catkins 6.4 cm
+    // [tso_catkins_robusta], red [rhs_robusta_catkins], reddish grey [larousse_chatons]; female clones
+    // bear brown capsules with cotton in late June [pladias_fruit, commons_cotton_photo].
+    reproduction: (
+        // measured [fichier_first_flowering]: sexual maturity at about 8 years.
+        first_flowering_age_years: 8.0,
+        // calibrated by eye: red hanging catkins [rhs_robusta_catkins, larousse_chatons].
+        flower_display: 0.35,
+        // 'Robusta' is male: no fruit drawn (female clones not represented).
+        fruit_display: 0.0,
+        // estimated: catkins in March-April, before the leaves [pladias_flowering,
+        // rhs_robusta_flowering, commons_catkins_photo].
+        bloom_gdd: 70.0,
+        // estimated.
+        bloom_duration_gdd: 50.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured [tso_catkins_robusta 6.4, wpde_catkins about 7].
+        flower_cluster_cm: 6.5,
+        // measured [tso_catkins_others 10-15] (female clones; not drawn).
+        fruit_cluster_cm: 12.0,
+        // calibrated by eye: red catkins [rhs_robusta_catkins], reddish grey [larousse_chatons].
+        flower_color: (0.55, 0.20, 0.18),
+        fruit_set: 0.3,
+        // estimated.
+        flower_frost_c: -3.0,
+        // estimated: cotton photographed in late June [commons_cotton_photo], about 90 days after
+        // the catkins (female clones only).
+        fruit_ripening_days: 90.0,
+        // estimated: seeds viable at most 4 weeks [fichier_seeds].
+        fruit_persistence_days: 20.0,
+        // rendering.
+        fruit_color_unripe: (0.55, 0.60, 0.32),
+        // rendering: brown capsules [pladias_fruit] and white fluff.
+        fruit_color_ripe: (0.85, 0.83, 0.76),
+        // capsule with cottony seeds, approximated by the Samara texture.
+        fruit_kind: Samara,
+        // not found for this species; proxy populus_maximowiczii (one seed,
+        // populus_maximowiczii:nakamura_seed_mass).
+        fruit_mass_g: 0.0005,
+        // measured, in sense: fruiting every 1 to 2 years [fichier_seeds].
+        crop_interval_years: 1.5,
+        off_year_crop: 0.3,
+    ),
+    // 50-60 years in poplar plantations (felled at 18-30) [fichier_longevity]; open-grown park trees
+    // much older: 'Eugenei' of Colesbourne alive at 115 [tso_colesbourne_alive], mother tree of
+    // 'Eugenei' dead at about 113 [tso_metz_death], 'Marilandica' of Kew measured at about 138
+    // [tso_kew_alive]. Divergent: the genome follows the isolated park trees.
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
+        // value exists; see docs/sources.md, populus_canadensis. While > 0 the decline_* values are
+        // ignored.
+        maintenance_per_m: 0.0055,
+    ),
+    // Populus forms ecto- and arbuscular mycorrhizas; not checked for this hybrid
+    // [absence_mycorrhiza] (estimated: Ecto, as populus_canescens).
+    symbiosis: (
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.3,
+    ),
+    // Stump sprouts, roots easily from cuttings [fichier_sprouts]; buds on lateral roots, bud bank
+    // down to 10 cm [pladias_buds].
+    pruning: (
+        // estimated.
+        epicormic_potential: 0.6,
+        // estimated.
+        sprout_vigour: 1.8,
+        // estimated: stump sprouts [fichier_sprouts], no rate.
+        stump_sprouting: 0.7,
+        // estimated: root buds [pladias_buds], no rate.
+        root_suckering: 0.4,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 2.2,
+        // estimated: not durable wood [tropix_durability].
+        compartmentalization: 0.3,
+        // estimated.
+        decay_infection_rate: 0.1,
+        decay_axial_m_per_year: 0.08,
+        decay_radial_mm_per_year: 6.0,
+        // estimated.
+        pathogen_dormant_risk: 0.04,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // estimated: park trees alive at 115-138 years [tso_colesbourne_alive, tso_kew_alive], dead
+        // at about 113 [tso_metz_death]; 50-60 years in plantations [fichier_longevity].
+        typical_lifespan_years: 110.0,
+    ),
+    mechanics: (
+        // estimated: about twice the basal density (light hardwood, general knowledge).
+        green_density_kg_m3: 800.0,
+        // estimated: MOR 62 MPa at 12 % [tropix_mor] times about 0.6 (usual green/dry ratio).
+        green_mor_mpa: 37.0,
+        // estimated: MOE 9.8 GPa at 12 % [tropix_moe] times about 0.8 (usual green/dry ratio).
+        green_moe_gpa: 7.8,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES used as in the Q. robur pilot (docs/sources.md,
+        // Ecarts connus).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)
