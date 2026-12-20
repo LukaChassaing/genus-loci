@@ -4,7 +4,7 @@ id: populus_canescens
 nom_fr: peuplier grisard
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 14 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (7fc32f2)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Peuplier grisard (*Populus × canescens*)
