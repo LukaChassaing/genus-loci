@@ -141,4 +141,7 @@ Manque : âge des premières fleurs, date de débourrement, profondeur d'enracin
 
 ## Implémentation
 
-À faire : `data/species/quercus_canariensis.ron` et `data/validation/quercus_canariensis.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : `data/species/quercus_canariensis.ron` (Feuillus, parti de `quercus_robur.ron`, fruits d'après `quercus_petraea.ron`), `data/validation/quercus_canariensis.ron` (123 entrées, dont les faits du Larousse et la légende p. 8), fiche `docs/species/quercus_canariensis.md`, valeurs calibrées, mesurées et estimées dans `docs/sources.md`.
+
+- Banc (5 graines) : 20 ✅, 2 ⚠️, 0 ❌, conformité pondérée 95 %. Simulé : 17,1 m et 39 cm à 43 ans ; 19,7 m et 64 cm à 70 ans ; 23,1 m et 93 cm à 105 ans ; 26,7 m et 113 cm à 138 ans ; 29,3 m à 180 ans, 33 m au plus ; aucune mort avant 400 ans ; pleine floraison au jour 117, glands mûrs au jour 284, chute des feuilles finie vers le jour 349 puis feuilles mortes gardées l'hiver.
+- Écarts : 18,3-27,4 m des arbres britanniques dépassés à l'âge adulte du banc (180 ans) et record de 30,5 m dépassé de 8 % (⚠️) ; DBH maximal de 216 cm sur 400 ans contre « jusqu'à 1-1,5 m » ; semi-persistance des feuilles vertes, hybridation et vagues de croissance du semis non modélisées ; phénologie, bois, racines et âge de première floraison repris du chêne pédonculé.
