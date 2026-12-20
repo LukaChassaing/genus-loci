@@ -131,4 +131,7 @@ Ce qui manque : profondeur d'enracinement (Holloway et al. 2017, *Earth Surface 
 
 ## Implémentation
 
-À faire : `data/species/populus_nigra.ron` et `data/validation/populus_nigra.ron`, selon `docs/species/ADDING_A_SPECIES.md`.
+Faite le 2026-12-20 : `data/species/populus_nigra.ron` (Feuillus, parti de `populus_canadensis.ron`, espèce sauvage au houppier large ; génome mâle), `data/validation/populus_nigra.ron` (102 entrées, dont les faits du Larousse et la légende p. 8), fiche `docs/species/populus_nigra.md`, valeurs calibrées, mesurées et estimées dans `docs/sources.md`. Le cultivar ‘Italica’ est noté comme variété réelle dans `docs/species/candidats.md` (trait « port colonnaire »).
+
+- Banc (5 graines) : 27 ✅, 5 ⚠️, 11 ❌, conformité pondérée 74 %. Simulé : 10,0 m et 11 cm de DBH à 10 ans (Great Yeldham : ~15,8 m et ~37 cm) ; 30,0 m et ~1,32 m à 90 ans ; 34,8 m et 1,90 m au plus ; houppier de 22 m à 90 ans (L/H ~0,7) ; mort médiane à 145 ans ; première floraison à 10 ans ; floraison au jour 86, débourrement au jour 101, chute au jour 278, graines mûres au jour 142.
+- Écarts : records britanniques d'âge inconnu plus petits que l'arbre simulé ; 30 m au plus (Flora of China) contre 34,8 m ; étalement de 15-20 m contre 22 m ; jeune arbre plus lent que l'arbre planté de Great Yeldham ; dioécie (aucun fruit dessiné), régénération par les crues, broussins et rouille non modélisés.

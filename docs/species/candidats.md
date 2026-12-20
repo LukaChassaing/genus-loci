@@ -41,7 +41,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Alnus incana* | aulne blanc | régions froides et humides, sols pauvres ; **dans le jeu** (`alnus_incana`, 2026-12-20) |
 | *Quercus canariensis* | chêne zéen | feuilles semi-caduques gardées jusqu'à la fin de l'hiver ; **dans le jeu** (`quercus_canariensis`, 2026-12-20) |
 | *Quercus macranthera* | chêne macranthera | très branchu, feuilles profondément lobées |
-| *Populus nigra* | peuplier noir | cultivar ‘Italica’, le peuplier d'Italie en colonne |
+| *Populus nigra* | peuplier noir | cultivar ‘Italica’, le peuplier d'Italie en colonne ; **dans le jeu** (`populus_nigra`, espèce sauvage au houppier large, 2026-12-20) |
 | *Acer cappadocicum* | érable de Cappadoce | sous-espèce *lobelii*, silhouette étroite |
 
 ## Arbres de grande taille, intérêt estival, *Larousse*, p. 62-63 (2026-12-20)
@@ -68,4 +68,5 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Fagus sylvatica* f. *pendula*, hêtre pleureur | `fagus_sylvatica` | port pleureur (trait « port pleureur » du jeu), feuilles jaunes et brun orangé en automne |
 | *Quercus robur* f. *fastigiata*, chêne pyramidal | `quercus_robur` | port dressé en colonne, dense (trait « port colonnaire » du jeu) |
 | *Populus* × *canadensis* ‘Serotina de Selys’ | `populus_canadensis` | port érigé, croissance rapide, feuilles vert pâle puis vert-gris, chatons rouges |
+| *Populus nigra* ‘Italica’, peuplier d'Italie | `populus_nigra` | port colonnaire (trait « port colonnaire » du jeu) : colonne étroite, branches dressées ; clone mâle (chatons rouges), croissance très rapide, perd ses branches dès 40-50 ans |
 | *Juglans regia* (fiche du Larousse) | `juglans_regia` | jeunes feuilles aromatiques pourpre bronzé, noix comestibles |
