@@ -2,6 +2,7 @@
 espece: Brachychiton acerifolius
 id: brachychiton_acerifolius
 nom_fr: arbre-flamme
+synonymes: Sterculia acerifolia
 categorie: Feuillus
 recherche_avancee: à faire  # à faire | faite (date, nombre de sources)
 implementation: à faire  # à faire | faite (commit) | écartée (raison)

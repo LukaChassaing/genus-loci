@@ -1,6 +1,6 @@
 # Ajouter une espèce à Dendrologia
 
-Ce guide s'adresse à qui écrit un nouveau génome **sans toucher au code**. Une espèce = **un fichier** `data/species/<nom_latin>.ron`. Rien d'autre à modifier, et rien à recompiler : le moteur lit le dossier `data/species` au premier usage (`Genome::species_dir`, ou la variable `DENDRO_SPECIES_DIR`). Le fichier est placé dans le menu « Espèce » sous sa catégorie, lisible dans les sauvegardes (par son nom latin), parcouru par l'exemple `state_hash` et par le banc de validation dès que `data/validation/<nom_latin>.ron` existe.
+Ce guide s'adresse à qui écrit un nouveau génome **sans toucher au code**. Avant tout, vérifier que la plante n'est pas déjà connue : `scripts/plante.py chercher "<nom>"` (espèces du jeu, références, candidates de `docs/species/candidats/`, variétés notées). Une espèce = **un fichier** `data/species/<nom_latin>.ron`. Rien d'autre à modifier, et rien à recompiler : le moteur lit le dossier `data/species` au premier usage (`Genome::species_dir`, ou la variable `DENDRO_SPECIES_DIR`). Le fichier est placé dans le menu « Espèce » sous sa catégorie, lisible dans les sauvegardes (par son nom latin), parcouru par l'exemple `state_hash` et par le banc de validation dès que `data/validation/<nom_latin>.ron` existe.
 
 Les deux pilotes sont les modèles à copier :
 

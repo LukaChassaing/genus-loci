@@ -7,6 +7,13 @@ Plantes relevées dans les livres du propriétaire, qui n'ont pas encore de gén
 
 Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
+**Avant de créer une plante, chercher si elle est déjà connue** : `scripts/plante.py chercher "<nom latin ou français>"`.
+- Le nom est ramené à « genre espèce ». Une forme (f.), une variété (var.), une sous-espèce (subsp.), un cultivar entre apostrophes ou un hybride (×) retrouvent donc leur espèce.
+- La commande lit les espèces du jeu, leurs références sourcées, les candidates (et leurs `synonymes`), les tableaux ci-dessous et les sources.
+- Si la plante est connue, on complète les fichiers listés au lieu d'en créer un nouveau.
+
+`scripts/plante.py liste` donne toutes les plantes connues et leurs états.
+
 ## Arbres de grande taille, *Larousse des plantes & fleurs de jardin*, p. 60-61 (2026-12-20)
 
 | Plante | Nom français | Ce qui la distingue |
