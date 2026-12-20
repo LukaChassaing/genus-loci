@@ -148,6 +148,9 @@ pub struct Backend {
     /// Additive genetic values of the plant (laboratory, `dendro_core::heredity`),
     /// applied to the species genome at the next reset. Empty: the species mean.
     pub(crate) breeding: dendro_core::Breeding,
+    /// Free mode: genetic values expressed up to the bound of a genome edit (curiosities grow as set);
+    /// false elsewhere (the workshop, the story), where they stop at the bound of the species.
+    pub(crate) curiosities: bool,
 }
 
 /// The mechanics model and critical speeds of one state of the tree (they do not depend on the wind
@@ -200,21 +203,28 @@ impl Backend {
 
     /// As `with_site`, the species genome expressed with these genetic values.
     pub fn with_site_bred(seed: u64, soil: usize, species: usize, breeding: &dendro_core::Breeding) -> Self {
+        Self::with_site_bred_free(seed, soil, species, breeding, false)
+    }
+
+    /// As `with_site_bred`; `curiosities`: the values are expressed up to the bound of a genome edit
+    /// (`Heredity::express_within`, the free mode) instead of the bound of the species.
+    pub fn with_site_bred_free(seed: u64, soil: usize, species: usize, breeding: &dendro_core::Breeding, curiosities: bool) -> Self {
         let mut presets = SoilProfile::presets();
         let soil = if soil < presets.len() { soil } else { 0 };
         let profile = presets.swap_remove(soil);
         let genomes = Genome::registry();
         let species = if species < genomes.len() { species } else { Genome::default_index() };
-        let genome = dendro_core::Heredity::get().express(&genomes[species], breeding);
+        let h = dendro_core::Heredity::get();
+        let genome = h.express_within(&genomes[species], breeding, if curiosities { h.edit_max_sigma } else { h.max_sigma });
         let mut sim = Simulation::with_site(genome, seed, ClimateParams::default(), profile);
         sim.set_record_wind_debris(true);
-        let mut b = Self { sim, carry_days: 0.0, drought: false, soil, species, timeline: prune::Timeline::default(), load: save_load::LoadState::default(), mech: None, sway: Sway::default(), breeding: breeding.clone() };
+        let mut b = Self { sim, carry_days: 0.0, drought: false, soil, species, timeline: prune::Timeline::default(), load: save_load::LoadState::default(), mech: None, sway: Sway::default(), breeding: breeding.clone(), curiosities };
         b.timeline_reset();
         b
     }
 
     pub fn reset(&mut self, seed: u64) {
-        *self = Self::with_site_bred(seed, self.soil, self.species, &self.breeding);
+        *self = Self::with_site_bred_free(seed, self.soil, self.species, &self.breeding, self.curiosities);
     }
 
     /// Separate weather seed (see `Simulation::reseed_weather`); day 0 only. The rewind
@@ -241,7 +251,7 @@ impl Backend {
     /// A copy of the live simulation whose future weather is drawn with another seed
     /// (`Simulation::fork_weather`); its own timeline starts from today.
     pub fn forked(&self, weather_seed: u64) -> Backend {
-        let mut b = Backend::with_site_bred(self.sim.seed(), self.soil, self.species, &self.breeding);
+        let mut b = Backend::with_site_bred_free(self.sim.seed(), self.soil, self.species, &self.breeding, self.curiosities);
         b.sim = self.sim.checkpoint();
         b.sim.fork_weather(weather_seed);
         b.drought = self.drought;

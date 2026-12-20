@@ -75,7 +75,7 @@ impl Backend {
     fn timeline_base(&mut self) -> Simulation {
         if self.timeline.base.is_none() {
             // Only valid before anything happened: rebuild the fresh simulation of this site.
-            let fresh = Backend::with_site_bred(self.sim.seed(), self.soil, self.species, &self.breeding).sim;
+            let fresh = Backend::with_site_bred_free(self.sim.seed(), self.soil, self.species, &self.breeding, self.curiosities).sim;
             self.timeline.base = Some(fresh);
         }
         self.timeline.base.clone().expect("base set")

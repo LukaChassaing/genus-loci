@@ -91,8 +91,10 @@ impl Backend {
         // replay grows (`SaveFile::genome`).
         let species = dendro_core::Genome::index_of(&file.species.name).ok_or_else(|| SaveError::UnknownSpecies(file.species.name.clone()))?;
         let soil = file.soil_index().ok_or_else(|| SaveError::UnknownSoil(file.soil.clone()))?;
+        let curiosities = self.curiosities;
         *self = Backend::with_site(file.seed, soil, species);
         self.breeding = file.breeding.clone();
+        self.curiosities = curiosities;
         let cancel = Arc::new(AtomicBool::new(false));
         let day = Arc::new(AtomicU64::new(0));
         let (flag, progress) = (cancel.clone(), day.clone());

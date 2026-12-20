@@ -163,6 +163,7 @@ func start(picks: Array = [], years: int = -1) -> void:
 	results.clear()
 	for d: Dictionary in picks:
 		var t: TreeSim = TreeSim.new()
+		t.set_free_curiosities(sim.get_free_curiosities())
 		t.set_soil(sim.get_soil())
 		t.set_species(maxi(sim.find_species(String(d.get("espece", ""))), 0))
 		t.set_breeding((d.get("z", {}) as Dictionary).duplicate())

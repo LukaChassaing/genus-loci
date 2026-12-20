@@ -28,8 +28,9 @@
     max_sigma: 3.0,
     edit_step: 1.0,
     // Une modification du génome peut aller au-delà de max_sigma, jusqu'à edit_max_sigma : la plante est alors une
-    // CURIOSITÉ DE LABORATOIRE (§6.14) : le moteur ne la simule pas (l'expression reste bornée à max_sigma), le jeu
-    // ne la sème ni ne la plante. Réglage de jeu [à sourcer].
+    // CURIOSITÉ DE LABORATOIRE (§6.14). Dans l'atelier et le récit, l'expression reste bornée à max_sigma et le jeu
+    // ne la sème ni ne la plante. Le mode libre (panneau « Conception ») la fait pousser telle quelle, jusqu'à
+    // edit_max_sigma (Heredity::express_within) ; chaque champ garde ses propres limites. Réglage de jeu [à sourcer].
     edit_max_sigma: 5.0,
     axes: [
         (

@@ -3,8 +3,8 @@ extends PanelContainer
 ## Panneau « Conception » du mode libre (touche D) : on conçoit sa plante comme on règle un moteur.
 ## - Un réglage par caractère héréditaire de l'espèce (TreeSim.get_heredity_axes), de « moins … » à « plus … », en
 ##   crans d'un demi-écart-type génétique, jusqu'à la borne la plus large du jeu (heredity_edit_max_sigma). Au-delà de
-##   la borne de l'espèce (heredity_max_sigma), la plante devient une curiosité ; le moteur borne l'expression à la
-##   borne de l'espèce (dendro_core::heredity, `express`) : une curiosité pousse comme à la borne, le panneau le dit.
+##   la borne de l'espèce (heredity_max_sigma), la plante devient une curiosité. Le mode libre la fait pousser telle
+##   quelle (TreeSim.set_free_curiosities, `Heredity::express_within`) ; ailleurs, elle pousse comme à la borne.
 ## - La fiche technique « espèce → conception » (TreeSim.heredity_preview), dans les unités du jeu.
 ## - « Replanter » refait pousser l'arbre de la graine avec ces valeurs (mêmes graine et météo) ; « Revenir à
 ##   l'espèce » efface les réglages ; « Garder » range la conception pour le panneau « Comparer » (DesignStore).
@@ -187,7 +187,8 @@ func _refresh() -> void:
 		w.add_theme_color_override("font_color", CURIO if absf(v) > bound + 0.01 else UiStyle.TEXT_DIM)
 	var d: Dictionary = sim.heredity_distance(z)
 	if bool(d.get("curiosite", false)):
-		_status.text = "Curiosité de laboratoire : au moins un caractère dépasse ce que l'espèce produit. Le simulateur la fait pousser comme à la borne de l'espèce : au-delà, la plante ne change plus."
+		_status.text = ("Curiosité : au moins un caractère dépasse ce que l'espèce produit dans la nature. Le mode libre la fait pousser telle quelle."
+			if sim.get_free_curiosities() else "Curiosité de laboratoire : au moins un caractère dépasse ce que l'espèce produit. Elle pousse comme à la borne de l'espèce : au-delà, la plante ne change plus.")
 		_status.add_theme_color_override("font_color", CURIO)
 	elif z.is_empty():
 		_status.text = "L'espèce telle qu'elle est."

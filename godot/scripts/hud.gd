@@ -153,6 +153,7 @@ var soil_panel_button: Button
 var mech_button: Button
 var overlay_button: Button
 var design_button: Button          # « Concevoir ▾ » : Conception, Comparer, Savoir
+var design_locked: bool = false    # vue d'une plante de l'atelier ou du récit : pas de « Concevoir »
 var _design_menu: PanelContainer
 var water_button: Button        # calque Eau
 var flux_button: Button         # calque Flux
@@ -235,6 +236,10 @@ func set_plant_view() -> void:
 func hide_site_controls() -> void:
 	for n: Control in _site_nodes:
 		n.visible = false
+	# Concevoir sa plante (D, K, B) appartient au mode libre : une plante de l'atelier ou du récit ne se replante pas.
+	if design_button != null:
+		design_button.visible = false
+	design_locked = true
 
 
 func _bar_button(text: String, tip: String, toggle: bool = true) -> Button:
@@ -828,11 +833,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		slot.toggle("flux")
 	elif k.keycode == KEY_S:
 		slot.toggle("sol")
-	elif k.keycode == KEY_D:
+	elif k.keycode == KEY_D and not design_locked:
 		slot.toggle("conception")
-	elif k.keycode == KEY_K:
+	elif k.keycode == KEY_K and not design_locked:
 		slot.toggle("comparer")
-	elif k.keycode == KEY_B:
+	elif k.keycode == KEY_B and not design_locked:
 		slot.toggle("savoir")
 	elif k.keycode == KEY_I:
 		set_expert(not expert)

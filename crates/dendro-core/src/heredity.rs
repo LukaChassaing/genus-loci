@@ -142,11 +142,22 @@ impl Heredity {
     }
 
     /// The genome expressed with these genetic values. All-zero values give
-    /// back the genome unchanged (bit for bit).
+    /// back the genome unchanged (bit for bit). Values are bounded to the
+    /// species (`max_sigma`): a laboratory curiosity grows as at the bound.
     pub fn express(&self, g: &Genome, z: &Breeding) -> Genome {
+        self.express_within(g, z, self.max_sigma)
+    }
+
+    /// As [`Self::express`], values bounded by `bound` instead of the bound of
+    /// the species (itself never beyond `edit_max_sigma`). The free mode of
+    /// the game grows its curiosities with `bound = edit_max_sigma`: past the
+    /// species, the fields keep their own limits (`field_bounds`, a
+    /// multiplicative change never below 5 % of the species value).
+    pub fn express_within(&self, g: &Genome, z: &Breeding, bound: f32) -> Genome {
+        let bound = bound.clamp(0.0, self.edit_max_sigma.max(self.max_sigma));
         let mut out = g.clone();
         for axis in &self.axes {
-            let v = z.get(&axis.id).copied().unwrap_or(0.0).clamp(-self.max_sigma, self.max_sigma);
+            let v = z.get(&axis.id).copied().unwrap_or(0.0).clamp(-bound, bound);
             if v == 0.0 {
                 continue;
             }

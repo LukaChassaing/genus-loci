@@ -151,6 +151,9 @@ func _ready() -> void:
 			sim.set_species(int(cfg["species"]))
 		if int(cfg["years"]) > 0:
 			start_days = float(cfg["years"]) * 365.0 + 100.0  # start in spring of that year
+	# Mode libre : les curiosités du panneau « Conception » poussent telles qu'on les règle ; une plante de
+	# l'atelier ou du récit reste bornée à son espèce.
+	sim.set_free_curiosities(not cfg.has("plante") and not cfg.has("story"))
 	if not cfg.has("plante"):
 		sim.reset(seed_value)
 	# A save: reset to its species / soil / seed now, regrow it by replay in the background (SaveFlow).

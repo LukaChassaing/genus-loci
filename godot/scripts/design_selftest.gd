@@ -53,6 +53,11 @@ static func run(host: Node, check: Callable) -> void:
 	var far: float = sim.heredity_max_sigma() + 1.0
 	(design._sliders[ax] as HSlider).value = far
 	check.call("conception : au-delà de la borne, la plante est une curiosité", design._status.text.begins_with("Curiosité"), design._status.text)
+	var vg: String = "vigueur" if design._sliders.has("vigueur") else ax
+	var at_bound: Dictionary = sim.heredity_preview({vg: sim.heredity_max_sigma()})
+	var past: Dictionary = sim.heredity_preview({vg: sim.heredity_edit_max_sigma()})
+	check.call("mode libre : une curiosité pousse telle qu'on la règle (au-delà de la borne, la plante change encore)",
+		sim.get_free_curiosities() and str(at_bound) != str(past), "%s / %s" % [str(at_bound.get("shoot_m")), str(past.get("shoot_m"))])
 	check.call("conception : la fiche technique montre l'écart", design._sheet.get_child_count() >= 4)
 	host.call("_advance_days_direct", 400.0)
 	design.replant()

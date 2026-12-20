@@ -150,6 +150,17 @@ impl TreeSim {
     }
     /// Genetic values of the plant (laboratory), `{axis id: z}` in additive standard deviations,
     /// applied to the species genome from the next `reset` on. `{}`: the species mean.
+    /// Free mode: the genetic values are expressed up to the bound of a genome edit, so a curiosity
+    /// grows as set (`Heredity::express_within`), from the next reset on; off by default (the workshop
+    /// and the story stop at the bound of the species).
+    #[func]
+    fn set_free_curiosities(&mut self, on: bool) {
+        self.backend.curiosities = on;
+    }
+    #[func]
+    fn get_free_curiosities(&self) -> bool {
+        self.backend.curiosities
+    }
     /// Genetic values in use (`set_breeding`, or those of a loaded save), `{axis id: z}`.
     #[func]
     fn get_breeding(&self) -> VarDictionary {
@@ -217,7 +228,8 @@ impl TreeSim {
     fn heredity_preview(&self, values: VarDictionary) -> VarDictionary {
         let reg = dendro_core::Genome::registry();
         let g0 = &reg[self.backend.species_index().min(reg.len() - 1)];
-        let g = dendro_core::Heredity::get().express(g0, &Self::breeding_of(&values));
+        let h = dendro_core::Heredity::get();
+        let g = h.express_within(g0, &Self::breeding_of(&values), if self.backend.curiosities { h.edit_max_sigma } else { h.max_sigma });
         let mut d = VarDictionary::new();
         let mut put = |k: &str, v: Variant| d.set(&k.to_variant(), &v);
         let rgb = |c: [f32; 3]| Color::from_rgb(c[0], c[1], c[2]).to_variant();
