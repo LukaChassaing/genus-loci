@@ -4,7 +4,7 @@ id: populus_canadensis
 nom_fr: peuplier du Canada
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (817a0f2)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Peuplier du Canada (*Populus × canadensis*)
