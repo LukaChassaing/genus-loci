@@ -4,7 +4,7 @@ id: prunus_serotina
 nom_fr: cerisier noir
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 10 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (df8f0e9)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Cerisier noir (*Prunus serotina*)
