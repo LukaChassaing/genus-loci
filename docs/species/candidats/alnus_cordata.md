@@ -4,7 +4,7 @@ id: alnus_cordata
 nom_fr: aulne à feuilles en cœur
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 9 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (39026f5)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Aulne à feuilles en cœur (*Alnus cordata*)
