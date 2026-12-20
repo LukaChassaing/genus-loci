@@ -4,7 +4,7 @@ id: aesculus_hippocastanum
 nom_fr: marronnier d'Inde
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 7 sources)  # à faire | faite (date, nombre de sources)
-implementation: faite (852cbbc)  # à faire | faite (commit) | écartée (raison)
+implementation: faite (7731444)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Marronnier d'Inde (*Aesculus hippocastanum*)
