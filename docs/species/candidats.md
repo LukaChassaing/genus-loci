@@ -24,7 +24,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Acer macrophyllum* | érable macrophylle | très grandes feuilles lobées ; **dans le jeu** (`acer_macrophyllum`, 2026-12-20) |
 | *Acer platanoides* | érable plane | cultivar pourpre ‘Crimson King’ ; **dans le jeu** (`acer_platanoides`, 2026-12-20) |
 | *Populus maximowiczii* | peuplier de Maximowicz | port conique, croissance rapide ; **dans le jeu** (`populus_maximowiczii`, 2026-12-20) |
-| *Populus alba* | peuplier blanc | feuilles blanches dessous |
+| *Populus alba* | peuplier blanc | feuilles blanches dessous ; **dans le jeu** (`populus_alba`, 2026-12-20) |
 | *Populus* × *canescens* | peuplier grisard | hybride, port subconique ; **dans le jeu** (`populus_canescens`, 2026-12-20) |
 | *Populus* × *canadensis* | peuplier du Canada | hybride ; cultivar ‘Robusta’ |
 | *Prunus serotina* | cerisier noir | grappes blanches parfumées, fruits noirs |
