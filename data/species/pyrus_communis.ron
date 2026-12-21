@@ -231,6 +231,12 @@
         fruit_color_unripe: (0.55, 0.65, 0.25),
         fruit_color_ripe: (0.75, 0.70, 0.30),
         fruit_kind: Fleshy, // proxy Malus domestica pilot, estimated
+        // Botanical plate (renderer only): a pome with pips [à sourcer]; the
+        // wild fruit is roundish to pear-shaped [à sourcer], faint blush (estimated).
+        fruit_core: Pips,
+        fruit_blush: 0.12,
+        fruit_height_ratio: 1.1,
+        fruit_neck: 0.45,
         // Alternate bearing not quantified for the pear: apple proxy (estimated).
         crop_interval_years: 2.0,
         off_year_crop: 0.5, // proxy Malus domestica pilot, estimated

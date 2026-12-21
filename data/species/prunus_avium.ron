@@ -336,6 +336,10 @@
         fruit_persistence_days: 18.0,
         fruit_color_unripe: (0.45, 0.62, 0.22),
         fruit_color_ripe: (0.50, 0.04, 0.07),
+        // Botanical plate (renderer only): a drupe, one stone [à sourcer];
+        // dark red flesh of the wild cherry [à sourcer].
+        fruit_core: Stone,
+        fruit_flesh_color: Some((0.55, 0.10, 0.12)),
     ),
     // Short-lived pioneer: vigour declines from ~85 years (heart rot,
     // cankers), the tree is senescent by ~120-130 years.

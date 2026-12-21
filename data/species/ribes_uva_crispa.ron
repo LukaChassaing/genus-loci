@@ -158,6 +158,9 @@
         fruit_color_unripe: (0.60, 0.78, 0.45),  // estimé
         fruit_color_ripe: (0.72, 0.85, 0.50),  // grosse baie verte translucide veinée (conception §7.1)
         fruit_kind: Fleshy,  // baie
+        // Planche botanique : baie, graines dans la pulpe verte [à sourcer].
+        fruit_core: Seeds,
+        fruit_flesh_color: Some((0.78, 0.86, 0.58)),
         bloom_flushes_max: 1,  // proxy
         fruit_overwinter: 0.0,  // pas de fruit en hiver
     ),

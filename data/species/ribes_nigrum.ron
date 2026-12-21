@@ -158,6 +158,9 @@
         fruit_color_unripe: (0.55, 0.70, 0.40),  // estimé
         fruit_color_ripe: (0.06, 0.05, 0.10),  // cassis noir brillant (conception §7.1)
         fruit_kind: Fleshy,  // baie
+        // Planche botanique : baie, graines dans la pulpe verdâtre [à sourcer].
+        fruit_core: Seeds,
+        fruit_flesh_color: Some((0.55, 0.58, 0.30)),
         bloom_flushes_max: 1,  // proxy
         fruit_overwinter: 0.0,  // pas de fruit en hiver
     ),

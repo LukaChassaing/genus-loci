@@ -224,6 +224,11 @@
         fruit_color_unripe: (0.45, 0.55, 0.22),
         fruit_color_ripe: (0.30, 0.12, 0.35),
         fruit_kind: Fleshy, // proxy Malus domestica pilot, estimated
+        // Botanical plate (renderer only): a drupe, one stone [à sourcer];
+        // oval, yellow-green flesh [à sourcer].
+        fruit_core: Stone,
+        fruit_height_ratio: 1.15,
+        fruit_flesh_color: Some((0.86, 0.78, 0.36)),
         // Annual bearing assumed (no alternation source read, estimated).
         crop_interval_years: 1.0,
         off_year_crop: 0.15,

@@ -158,6 +158,9 @@
         fruit_color_unripe: (0.45, 0.62, 0.30),  // estimé
         fruit_color_ripe: (0.22, 0.10, 0.25),  // raisin noir pruiné (conception §7.1)
         fruit_kind: Fleshy,  // baie
+        // Planche botanique : baie, pulpe vert pâle, pépins [à sourcer].
+        fruit_core: Seeds,
+        fruit_flesh_color: Some((0.80, 0.84, 0.60)),
         bloom_flushes_max: 1,  // proxy
         fruit_overwinter: 0.0,  // pas de fruit en hiver
     ),

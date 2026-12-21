@@ -970,6 +970,46 @@ pub struct ReproductionTraits {
     /// Meiosis type (future breeding lab, M6; no effect on growth).
     #[serde(default, skip_serializing_if = "MeiosisKind::is_regular")]
     pub meiosis_kind: MeiosisKind,
+    /// What a cut ripe fruit shows on the botanical plate (renderer only):
+    /// a stone (drupe), pips in a five-celled core (pome), seeds in the
+    /// flesh (berry). `Unspecified` = no section drawn.
+    #[serde(default, skip_serializing_if = "FruitCore::is_unspecified")]
+    pub fruit_core: FruitCore,
+    /// Share of the ripe skin covered by `fruit_color_ripe` (a blush and its
+    /// streaks over a `fruit_color_unripe` ground, as on an apple), 0 =
+    /// uniform ripe colour (renderer only).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub fruit_blush: f32,
+    /// Height / diameter of a large fleshy fruit (an apple is a little
+    /// wider than tall); 0 = round (renderer only).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub fruit_height_ratio: f32,
+    /// Narrowing of the stalk end, 0 (round) .. 1 (pear-shaped) (renderer only).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub fruit_neck: f32,
+    /// Colour of the flesh in section (RGB 0..1); `None` = pale cream
+    /// (renderer only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fruit_flesh_color: Option<[f32; 3]>,
+}
+
+/// Inside of a fleshy fruit, for the section of the botanical plate.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FruitCore {
+    #[default]
+    Unspecified,
+    /// One stone in the flesh (drupe: cherry, plum).
+    Stone,
+    /// Five cartilaginous cells holding the pips (pome: apple, pear).
+    Pips,
+    /// Small seeds scattered in the flesh (berry: currant, grape, bilberry).
+    Seeds,
+}
+
+impl FruitCore {
+    fn is_unspecified(&self) -> bool {
+        *self == FruitCore::Unspecified
+    }
 }
 
 fn bloom_window_default() -> (u32, u32, u32) {
@@ -1076,6 +1116,11 @@ impl Default for ReproductionTraits {
             fruit_overwinter: 0.0,
             ploidy: 2,
             meiosis_kind: MeiosisKind::Regular,
+            fruit_core: FruitCore::Unspecified,
+            fruit_blush: 0.0,
+            fruit_height_ratio: 0.0,
+            fruit_neck: 0.0,
+            fruit_flesh_color: None,
         }
     }
 }

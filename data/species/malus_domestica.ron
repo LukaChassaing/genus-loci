@@ -238,6 +238,12 @@
         fruit_color_unripe: (0.50, 0.66, 0.25),
         fruit_color_ripe: (0.74, 0.30, 0.12),
         fruit_kind: Fleshy,
+        // Botanical plate (renderer only): a pome, pips in five cartilaginous
+        // cells [à sourcer]; red blush and streaks over a green-yellow ground,
+        // a little wider than tall (seedling apples vary) [à sourcer].
+        fruit_core: Pips,
+        fruit_blush: 0.55,
+        fruit_height_ratio: 0.88,
         // Alternate bearing: strong / weak years 2:1 in British cider
         // orchards [cider_uk_biennial_ratio] (stylised: strict alternation,
         // off years at half the crop).

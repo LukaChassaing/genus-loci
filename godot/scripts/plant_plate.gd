@@ -34,9 +34,9 @@ const RULE_GREEN: Rect2 = Rect2(62, 56, 1548, 814)
 const RULE_GOLD: Rect2 = Rect2(74, 68, 1524, 790)
 const INNER: Rect2 = Rect2(82, 74, 1508, 786)
 const CORNERS: Array[Rect2] = [Rect2(60, 55, 230, 160), Rect2(1380, 55, 230, 160), Rect2(60, 700, 230, 170), Rect2(1380, 700, 230, 170)]
-const LEAF_BOX: Rect2 = Rect2(110, 225, 420, 200)
+const LEAF_BOX: Rect2 = Rect2(110, 222, 420, 186)
 const FLOWER_BOX: Rect2 = Rect2(110, 486, 205, 124)
-const FRUIT_BOX: Rect2 = Rect2(325, 486, 205, 124)
+const FRUIT_BOX: Rect2 = Rect2(322, 472, 228, 150)
 const PORT_SUMMER: Rect2 = Rect2(560, 84, 300, 560)
 const PORT_WINTER: Rect2 = Rect2(880, 84, 300, 560)
 const PORT_ONE: Rect2 = Rect2(560, 84, 620, 560)
@@ -603,7 +603,12 @@ func flower_words() -> String:
 func fruit_words() -> String:
 	var kind: int = sim.get_fruit_kind()
 	var names_k: Array = ["charnu", "noix", "samare", "cône pendant", "cône dressé", "graine à arille", "cynorrhodon", "akènes"]
-	var t: String = "%s, %s cm" % [names_k[clampi(kind, 0, 7)], _num(float(_floral.get("fruit_size_cm", 0.0)))]
+	var nm: String = names_k[clampi(kind, 0, 7)]
+	if kind == 0:
+		nm = {"pips": "à pépins", "stone": "à noyau", "seeds": "baie"}.get(String(_floral.get("fruit_core", "")), nm)
+	var t: String = "%s, %s cm" % [nm, _num(float(_floral.get("fruit_size_cm", 0.0)))]
+	if kind == 0 and String(_floral.get("fruit_core", "")) != "":
+		t += ", et sa coupe"
 	if info.has("ripe_doy") and int(info["ripe_doy"]) > 0:
 		t += ", mûr le %s" % ContestEdition.date_text(int(info["ripe_doy"]))
 	return t
@@ -761,7 +766,7 @@ func _draw() -> void:
 		return
 	_draw_leaf(LEAF_BOX, true)
 	_draw_flowers(FLOWER_BOX)
-	_draw_fruit(FRUIT_BOX)
+	_draw_fruit(FRUIT_BOX, true)
 	for b: Rect2 in ([PORT_SUMMER, PORT_WINTER] if bare else [PORT_ONE]):
 		_draw_port_ground(b)
 	_draw_ruler()
@@ -1036,7 +1041,8 @@ func _lipped(c: Vector2, r: float, col: Color) -> void:
 
 
 ## Le fruit mûr d'après le moteur : forme selon `fruit_kind`, allongement, sépales, pendant ou dressé, couleur mûre.
-func _draw_fruit(box: Rect2) -> void:
+func _draw_fruit(box: Rect2, with_scale: bool = false) -> void:
+	_fruit_scale = with_scale
 	var kind: int = sim.get_fruit_kind()
 	var col: Color = _floral.get("fruit_color_ripe", sim.get_fruit_color())
 	col.a = 1.0
@@ -1088,25 +1094,230 @@ func _draw_fruit(box: Rect2) -> void:
 			_daub(cal, paint(_floral.get("calyx_color", Color(0.40, 0.46, 0.26))), 88, 0.9)
 			for i: int in 4:
 				_daub(_oval(c + Vector2((float(i) - 1.5) * u * 0.07, -u * 0.24), u * 0.04, u * 0.05), col.darkened(0.3), 89 + i, 0.6)
-		_:  # charnu (0) et cynorrhodon (6) : ovale à pédoncule ; trois petits fruits s'ils sont petits
-			var small: bool = float(_floral.get("fruit_size_cm", 3.0)) < 2.5
-			var nn: int = 3 if small else 1
-			var pend: bool = bool(_floral.get("fruit_pendent", true))
-			for i: int in nn:
-				var r6: float = u * (0.17 if small else 0.30)
-				var pos: Vector2 = c + Vector2((float(i) - (nn - 1) * 0.5) * r6 * 1.9, (0.12 * u if i % 2 == 1 else 0.0))
-				var attach: Vector2 = pos - Vector2(0, r6 * elong * 0.95) if pend else pos + Vector2(0, r6 * elong * 0.95)
-				draw_line(attach, attach + Vector2(r6 * 0.15, -r6 * 0.7) if pend else attach + Vector2(r6 * 0.15, r6 * 0.7), stalk_col, 2.5, true)
-				_daub(_oval(pos, r6, r6 * elong), col, 90 + i, 1.0)
-				draw_circle(pos + Vector2(-r6 * 0.35, -r6 * elong * 0.35), r6 * 0.15, Color(1, 1, 1, 0.35))
-				if kind == 6 or float(_floral.get("sepals_on_fruit", 0.0)) > 0.3:
-					var tipf: Vector2 = pos + Vector2(0, r6 * elong) if pend else pos - Vector2(0, r6 * elong)
-					for s3: int in 5:
-						var a: float = -PI * 0.5 + (float(s3) - 2.0) * 0.45
-						var d: Vector2 = Vector2(cos(a), -sin(a) if pend else sin(a)) * r6 * 0.45
-						draw_line(tipf, tipf + d, paint(Color(0.30, 0.34, 0.18)), 2.0, true)
+		_:  # charnu (0) et cynorrhodon (6) : le fruit entier, et sa coupe si le moteur sait ce qu'elle montre
+			_draw_fleshy(box, kind, col)
 	if float(_floral.get("fruit_display", 1.0)) <= 0.0 and kind != 3 and kind != 4:
 		draw_rect(box, Color(PAPER, 0.35))  # fruits peu visibles sur l'arbre : dessinés pâles
+
+
+var _fruit_scale: bool = false
+
+
+## Fruit charnu, à la manière des planches de pomologie : le fruit entier, pédoncule en haut, peint en volume (fond
+## de la couleur du fruit vert, joue et stries de la couleur mûre si `fruit_blush`, ombre propre, reflet, lenticelles
+## et œil du calice pour un fruit à pépins, sillon pour un fruit à noyau) ; à côté (ou dessous dans une case haute),
+## sa coupe : loges en étoile et pépins, noyau dans la chair, ou graines dans la pulpe. Les petits fruits vont par deux
+## ou trois. Forme (hauteur sur diamètre, col de poire), couleurs et coupe viennent du génome.
+func _draw_fleshy(box: Rect2, kind: int, ripe_in: Color) -> void:
+	var ripe: Color = paint(ripe_in)
+	var blush: float = clampf(float(_floral.get("fruit_blush", 0.0)), 0.0, 1.0)
+	# Le fond d'un fruit mûr à joue colorée : le vert du fruit jeune, jauni.
+	var ground: Color = paint((_floral.get("fruit_color_unripe", ripe_in) as Color).lerp(Color(0.88, 0.80, 0.36), 0.5))
+	ground.a = 1.0
+	var core: String = String(_floral.get("fruit_core", ""))
+	var size_cm: float = maxf(float(_floral.get("fruit_size_cm", 3.0)), 0.3)
+	var hr: float = float(_floral.get("fruit_height_ratio", 0.0))
+	if hr <= 0.0:
+		hr = clampf(float(_floral.get("fruit_elongation", 1.0)), 0.6, 2.4)
+	var neck: float = clampf(float(_floral.get("fruit_neck", 0.0)), 0.0, 1.0)
+	var section: bool = kind == 0 and core != ""
+	var tall: bool = box.size.y > box.size.x * 1.1
+	var whole: Rect2 = box
+	var cut: Rect2 = Rect2()
+	if section:
+		if tall:
+			whole = Rect2(box.position, Vector2(box.size.x, box.size.y * 0.58))
+			cut = Rect2(box.position + Vector2(0, box.size.y * 0.58), Vector2(box.size.x, box.size.y * 0.42))
+		else:
+			whole = Rect2(box.position, Vector2(box.size.x * 0.58, box.size.y))
+			cut = Rect2(box.position + Vector2(box.size.x * 0.58, 0), Vector2(box.size.x * 0.42, box.size.y))
+	var n: int = 1 if size_cm >= 2.5 else (2 if core == "stone" else 3)
+	# Rayon : le fruit et son pédoncule (0,6 r au-dessus) tiennent dans la case.
+	var r: float = minf(whole.size.x / (2.1 * float(n) - 0.3 * float(n - 1)), whole.size.y / (2.0 * hr + 0.75)) * 0.92
+	var top_y: float = whole.get_center().y - (2.0 * hr * r + 0.6 * r) * 0.5 + 0.6 * r
+	for i: int in n:
+		var off: float = (float(i) - float(n - 1) * 0.5) * r * 1.85
+		var cy: float = top_y + hr * r + (0.10 * r if i % 2 == 1 else 0.0)
+		_fruit_body(Vector2(whole.get_center().x + off, cy), r, hr, neck, kind, core, ground, ripe, blush, 90 + i)
+	if n > 1:  # les pédoncules rejoignent un même point
+		var knot: Vector2 = Vector2(whole.get_center().x, top_y - 0.55 * r)
+		for i: int in n:
+			var off2: float = (float(i) - float(n - 1) * 0.5) * r * 1.85
+			var st: Vector2 = Vector2(whole.get_center().x + off2, top_y + (0.10 * r if i % 2 == 1 else 0.0) + _dip(core) * hr * r)
+			draw_polyline(PackedVector2Array([st, st.lerp(knot, 0.5) + Vector2(0, -r * 0.12), knot]), paint(Color(0.40, 0.33, 0.18)), maxf(1.6, r * 0.07), true)
+	if section:
+		var rc: float = minf(cut.size.x * 0.46, cut.size.y / (2.0 * hr + 0.2) * 0.95)
+		if n > 1:
+			rc = minf(rc, r * 1.35)
+		_fruit_section(cut.get_center(), rc, hr, neck, core, ground, ripe, blush)
+	if _fruit_scale:
+		_scale_bar(Vector2(box.position.x + 4, box.end.y + 2), 2.0 * r / size_cm)
+
+
+## Creux du pédoncule (en part de la demi-hauteur) : marqué sur un fruit à pépins, léger sur un fruit à noyau.
+func _dip(core: String) -> float:
+	return 0.16 if core == "pips" else (0.06 if core == "stone" else 0.0)
+
+
+## Contour du fruit, pédoncule en haut : ovale de hauteur `hr`, col de poire, creux du pédoncule, cuvette de l'œil.
+func _fruit_outline(c: Vector2, r: float, hr: float, neck: float, core: String) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	var dip: float = _dip(core)
+	var eye: float = 0.06 if core == "pips" else 0.0
+	for k: int in 64:
+		var a: float = TAU * float(k) / 64.0
+		var x: float = sin(a)
+		var y: float = -cos(a)
+		if y < 0.0:  # moitié du pédoncule : le col
+			x *= 1.0 - neck * 0.55 * pow(-y, 1.4)
+		else:
+			x *= 1.0 + neck * 0.10 * y
+		if absf(x) < 0.32:
+			var w: float = 1.0 - pow(x / 0.32, 2.0)
+			y += (dip * w) if y < 0.0 else (-eye * w)
+		pts.append(c + Vector2(x * r, y * r * hr))
+	return pts
+
+
+func _fruit_body(c: Vector2, r: float, hr: float, neck: float, kind: int, core: String, ground: Color, ripe: Color, blush: float, seed_i: int) -> void:
+	var shape: PackedVector2Array = _fruit_outline(c, r, hr, neck, core)
+	var rg: RandomNumberGenerator = RandomNumberGenerator.new()
+	rg.seed = seed_i
+	var top: Vector2 = c + Vector2(0, -r * hr * (1.0 - _dip(core)))
+	# Pédoncule, posé dans son creux.
+	var stalk: Color = paint(Color(0.40, 0.31, 0.17))
+	draw_polyline(PackedVector2Array([top + Vector2(0, r * 0.05), top + Vector2(r * 0.04, -r * 0.30), top + Vector2(r * 0.14, -r * 0.58)]), stalk, maxf(1.6, r * 0.075), true)
+	# Fond, puis joue colorée côté lumière, et ses stries le long des méridiens.
+	draw_colored_polygon(shape, ground if blush > 0.0 else ripe)
+	if blush > 0.0:
+		var bc: Vector2 = c + LIGHT * r * 0.35
+		var br: float = r * (0.45 + blush * 0.85)
+		for layer: int in 6:  # joue fondue : des ovales de plus en plus petits, de plus en plus couvrants
+			var k: float = 1.25 - 0.13 * float(layer)
+			var disc: PackedVector2Array = _oval(bc, br * k, br * k * hr)
+			for poly: PackedVector2Array in Geometry2D.intersect_polygons(shape, disc):
+				if _valid(poly):
+					draw_colored_polygon(poly, Color(ripe.lerp(ground, 0.25 - 0.04 * float(layer)), 0.30))
+		for i: int in 22:
+			var phi: float = rg.randf_range(-1.35, 1.35)
+			var line: PackedVector2Array = PackedVector2Array()
+			for k: int in 13:
+				var t: float = -0.92 + 1.84 * float(k) / 12.0
+				var hw: float = sqrt(maxf(0.0, 1.0 - t * t))
+				var p: Vector2 = c + Vector2(sin(phi) * hw * r * (1.0 - neck * 0.55 * pow(maxf(-t, 0.0), 1.4)), t * r * hr)
+				if p.distance_to(bc) < br * rg.randf_range(0.8, 1.2):
+					line.append(p)
+				elif line.size() > 1:
+					break
+			if line.size() > 1:
+				draw_polyline(line, Color(ripe.darkened(rg.randf_range(0.05, 0.25)), rg.randf_range(0.25, 0.5)), maxf(1.0, r * rg.randf_range(0.02, 0.045)), true)
+	# Ombre propre côté opposé à la lumière, en deux passes.
+	for pass_: Array in [[0.42, 0.30, 0.40], [0.20, 0.45, 0.30]]:
+		var moved: PackedVector2Array = PackedVector2Array()
+		for p: Vector2 in shape:
+			moved.append(p + LIGHT * r * float(pass_[0]))
+		for poly: PackedVector2Array in Geometry2D.clip_polygons(shape, moved):
+			if _valid(poly):
+				draw_colored_polygon(poly, Color(0.16, 0.07, 0.04, float(pass_[1]) * float(pass_[2]) * 2.0))
+	# Lenticelles d'un fruit à pépins : petits points clairs.
+	if core == "pips":
+		var inner: PackedVector2Array = _fruit_outline(c, r * 0.86, hr, neck, core)
+		for i: int in 46:
+			var q: Vector2 = c + Vector2(rg.randf_range(-r, r), rg.randf_range(-r * hr, r * hr))
+			if Geometry2D.is_point_in_polygon(q, inner):
+				draw_circle(q, maxf(0.7, r * 0.018), Color(ground.lightened(0.45), 0.75))
+	# Sillon d'un fruit à noyau.
+	if core == "stone":
+		var groove: PackedVector2Array = PackedVector2Array()
+		for k: int in 11:
+			var t2: float = -0.85 + 1.7 * float(k) / 10.0
+			groove.append(c + Vector2(r * 0.30 * sqrt(maxf(0.0, 1.0 - t2 * t2)) + r * 0.05, t2 * r * hr))
+		draw_polyline(groove, Color(ripe.darkened(0.45), 0.45), maxf(1.0, r * 0.03), true)
+	# Reflet de la lumière, et contour à l'encre.
+	var hl: Vector2 = c + Vector2(LIGHT.x * r * 0.42, LIGHT.y * r * hr * 0.42)
+	draw_colored_polygon(_oval(hl, r * 0.17, r * 0.11), Color(1, 1, 1, 0.28))
+	draw_circle(hl + Vector2(-r * 0.03, -r * 0.02), r * 0.05, Color(1, 1, 1, 0.55))
+	var closed: PackedVector2Array = shape.duplicate()
+	closed.append(shape[0])
+	draw_polyline(closed, Color(INK, 0.55), maxf(1.0, r * 0.02), true)
+	# Œil du calice d'un fruit à pépins (sépales séchés au fond de la cuvette) ; sépales d'un cynorrhodon.
+	var bottom: Vector2 = c + Vector2(0, r * hr * (1.0 - (0.06 if core == "pips" else 0.0)))
+	if core == "pips":
+		for s3: int in 5:
+			var a3: float = -PI * 0.5 + (float(s3) - 2.0) * 0.38
+			draw_line(bottom, bottom + Vector2(cos(a3), sin(a3)) * r * 0.10, Color(0.30, 0.22, 0.12, 0.85), maxf(1.0, r * 0.03), true)
+	if kind == 6 or float(_floral.get("sepals_on_fruit", 0.0)) > 0.3:
+		for s4: int in 5:
+			var a4: float = PI * 0.5 + (float(s4) - 2.0) * 0.45
+			draw_line(bottom, bottom + Vector2(cos(a4), sin(a4)) * r * 0.5, paint(Color(0.30, 0.34, 0.18)), maxf(1.5, r * 0.06), true)
+
+
+## La coupe : à pépins, coupe en travers (cinq loges en étoile, un pépin dans chacune, faisceaux en cercle) ; à noyau,
+## coupe en long (le noyau dans la chair) ; baie, coupe en travers (graines dans la pulpe).
+func _fruit_section(c: Vector2, r: float, hr: float, neck: float, core: String, ground: Color, ripe: Color, blush: float) -> void:
+	var flesh: Color = paint(_floral.get("fruit_flesh_color", Color(0.95, 0.90, 0.70)))
+	flesh.a = 1.0
+	var skin: Color = ripe if blush <= 0.0 else ripe.lerp(ground, 0.35)
+	var ink: Color = Color(INK, 0.5)
+	match core:
+		"stone":
+			var outer: PackedVector2Array = _fruit_outline(c, r, hr, neck, core)
+			draw_colored_polygon(outer, skin)
+			draw_colored_polygon(_fruit_outline(c, r * 0.93, hr, neck, core), flesh)
+			var stone_c: Vector2 = c + Vector2(0, r * hr * 0.05)
+			var stone: PackedVector2Array = _oval(stone_c, r * 0.36, r * hr * 0.50)
+			draw_colored_polygon(stone, paint(Color(0.78, 0.66, 0.48)))
+			draw_colored_polygon(_oval(stone_c + Vector2(-r * 0.08, -r * 0.10), r * 0.12, r * hr * 0.20), Color(1, 1, 1, 0.18))
+			var cs: PackedVector2Array = stone.duplicate()
+			cs.append(stone[0])
+			draw_polyline(cs, ink, 1.2, true)
+			draw_line(stone_c + Vector2(0, -r * hr * 0.50), stone_c + Vector2(0, r * hr * 0.50), Color(INK, 0.3), 1.0, true)
+			var co: PackedVector2Array = outer.duplicate()
+			co.append(outer[0])
+			draw_polyline(co, ink, 1.2, true)
+		_:
+			var ry: float = r * (0.96 if core == "pips" else 1.0)
+			var disc: PackedVector2Array = _oval(c, r, ry)
+			draw_colored_polygon(disc, skin)
+			var fl: PackedVector2Array = _oval(c, r * 0.94, ry * 0.94)
+			draw_colored_polygon(fl, flesh)
+			draw_colored_polygon(_oval(c + Vector2(r * 0.15, r * 0.18), r * 0.70, ry * 0.70), Color(flesh.darkened(0.06), 0.5))
+			if core == "pips":
+				for k: int in 10:  # faisceaux libéro-ligneux
+					var a: float = TAU * float(k) / 10.0 + 0.31
+					draw_circle(c + Vector2.from_angle(a) * r * 0.56, maxf(0.8, r * 0.022), Color(INK, 0.30))
+				var star: PackedVector2Array = PackedVector2Array()
+				for k: int in 10:
+					var a2: float = -PI * 0.5 + TAU * float(k) / 10.0
+					star.append(c + Vector2.from_angle(a2) * r * (0.46 if k % 2 == 0 else 0.15))
+				draw_colored_polygon(star, flesh.darkened(0.10))
+				var cl: PackedVector2Array = star.duplicate()
+				cl.append(star[0])
+				draw_polyline(cl, Color(INK, 0.40), maxf(1.0, r * 0.02), true)
+				for k: int in 5:
+					var a3: float = -PI * 0.5 + TAU * float(k) / 5.0
+					var pc: Vector2 = c + Vector2.from_angle(a3) * r * 0.29
+					var pip: PackedVector2Array = PackedVector2Array()
+					for j: int in 16:  # pépin en goutte, pointe vers le centre
+						var t: float = TAU * float(j) / 16.0
+						var w: float = r * 0.075 * (0.6 + 0.4 * cos(t))
+						pip.append(pc + Vector2(cos(t) * r * 0.14, sin(t) * w).rotated(a3))
+					draw_colored_polygon(pip, paint(Color(0.32, 0.18, 0.09)))
+					draw_circle(pc + Vector2.from_angle(a3) * r * 0.03 + Vector2(-r * 0.01, -r * 0.015), maxf(0.6, r * 0.015), Color(1, 1, 1, 0.35))
+			else:
+				var rg: RandomNumberGenerator = RandomNumberGenerator.new()
+				rg.seed = 97
+				for k: int in 9:
+					var a4: float = TAU * float(k) / 9.0 + rg.randf_range(-0.2, 0.2)
+					var sc: Vector2 = c + Vector2.from_angle(a4) * r * rg.randf_range(0.30, 0.55)
+					var sd: PackedVector2Array = _oval(Vector2.ZERO, r * 0.075, r * 0.045)
+					var placed: PackedVector2Array = PackedVector2Array()
+					for q: Vector2 in sd:
+						placed.append(sc + q.rotated(a4))
+					draw_colored_polygon(placed, paint(Color(0.66, 0.54, 0.32)))
+			var cd: PackedVector2Array = disc.duplicate()
+			cd.append(disc[0])
+			draw_polyline(cd, ink, 1.2, true)
 
 
 func _oval(c: Vector2, rx: float, ry: float) -> PackedVector2Array:

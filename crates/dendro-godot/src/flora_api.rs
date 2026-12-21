@@ -90,8 +90,30 @@ impl TreeSim {
         d.set("fruit_display", r.fruit_display);
         d.set("showy_corolla", r.showy_corolla);
         d.set("flower_size_cm", if f.flower_size_cm > 0.0 { f.flower_size_cm } else { r.flower_cluster_cm / 3.0 });
-        d.set("fruit_size_cm", if f.fruit_size_cm > 0.0 { f.fruit_size_cm } else { r.fruit_cluster_cm / 3.0 });
+        // A large fleshy fruit of a cluster-card species (apple, pear) is one fruit of the card's size, as drawn
+        // in 3D (godot/scripts/main.gd); otherwise a third of the cluster.
+        let fruit_cm = if f.fruit_size_cm > 0.0 {
+            f.fruit_size_cm
+        } else if !f.architectural() && r.fruit_kind == dendro_core::FruitKind::Fleshy && r.fruit_cluster_cm >= 5.0 {
+            r.fruit_cluster_cm
+        } else {
+            r.fruit_cluster_cm / 3.0
+        };
+        d.set("fruit_size_cm", fruit_cm);
         d.set("fruit_mass_g", r.fruit_mass_g);
+        // Section and skin of a fleshy fruit (plates only).
+        let core = match r.fruit_core {
+            dendro_core::FruitCore::Unspecified => "",
+            dendro_core::FruitCore::Stone => "stone",
+            dendro_core::FruitCore::Pips => "pips",
+            dendro_core::FruitCore::Seeds => "seeds",
+        };
+        d.set("fruit_core", core);
+        d.set("fruit_blush", r.fruit_blush);
+        d.set("fruit_height_ratio", r.fruit_height_ratio);
+        d.set("fruit_neck", r.fruit_neck);
+        d.set("fruit_color_unripe", color(r.fruit_color_unripe));
+        d.set("fruit_flesh_color", color(r.fruit_flesh_color.unwrap_or([0.95, 0.90, 0.70])));
         d.set("leaves_per_node", g.habit.leaves_per_node as i64);
         d.set("square_stem", g.habit.stem_section == StemSection::Square);
         d

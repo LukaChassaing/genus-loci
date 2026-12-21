@@ -274,6 +274,10 @@
         fruit_color_unripe: (0.70, 0.10, 0.08),
         fruit_color_ripe: (0.10, 0.03, 0.05),
         fruit_kind: Fleshy,
+        // Botanical plate (renderer only): a drupe, one stone [à sourcer];
+        // dark purple flesh [à sourcer].
+        fruit_core: Stone,
+        fruit_flesh_color: Some((0.30, 0.08, 0.14)),
         // Good crops every 1-5 years, about every other year on the
         // Allegheny Plateau (marquis_crops): measured.
         crop_interval_years: 2.0,
