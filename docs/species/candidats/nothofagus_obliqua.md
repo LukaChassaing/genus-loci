@@ -5,7 +5,7 @@ nom_fr: hêtre austral roble
 synonymes: Fagus obliqua, Lophozonia obliqua, Lophozonia heterocarpa
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (08960ef)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Hêtre austral roble (*Nothofagus obliqua*)
