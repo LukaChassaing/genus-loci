@@ -1,0 +1,370 @@
+// Silver lime, Tilia tomentosa Moench.
+// Starting point: tilia_cordata.ron (same genus, same review of Radoglou et al. 2009 for both
+// species). References: data/validation/tilia_tomentosa.ron, trait sheet
+// docs/species/tilia_tomentosa.md, detailed facts and sources
+// docs/species/candidats/tilia_tomentosa.md.
+// Fields written without a comment keep the tilia_cordata.ron value (status: proxy T. cordata /
+// stylised, not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
+// source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
+// (bark, leaf shape, colours) are calibrated by eye.
+// Genome of the wild species (upright, regular dome); the weeping cultivar 'Petiolaris' of the
+// Larousse is noted in data/taxonomy.ron (rangs) and has no genome of its own.
+// Known gaps of the engine: the silver felted underside of the leaf [rhs_leaf, tso_leaf] has no
+// trait (not drawn); the bract-winged nutlet cluster is approximated by a Nut; the weeping habit of
+// 'Petiolaris' and winter hardening (RHS H6, -15 degC at the Larousse) are not simulated.
+(
+    species: "Tilia tomentosa",
+    common_name: "Silver lime",
+    common_name_fr: "Tilleul argenté",
+    category: Broadleaf,
+    // Large tree, up to 40 m [tso_height_max], about 30 m [rhs_height], 18-24 m and 15-21 m as a
+    // street tree in the United States [cornell_height, ncsu_height]; 37 m measured in Belgium and
+    // France [tso_tervuren, tso_sarrot]. Regular domed crown [tso_crown], broad pyramid, upright
+    // [rhs_crown]; 9-15 m wide [ncsu_crown_width]. Fast growth when young [rad_growth_young,
+    // ncsu_growth]; clear bole of 11-13 m in a stand after 45 years [rad_clear_bole_stand].
+    architecture: (
+        // proxy T. cordata.
+        apical_dominance_young: 0.72,
+        // estimated: upright regular dome on a continuing stem, more excurrent than T. cordata
+        // [tso_crown, rhs_crown].
+        apical_dominance_mature: 0.48,
+        // estimated.
+        maturity_age_years: 50.0,
+        apical_dominance_branches: 0.52,
+        juvenile_phase_years: 15.0,
+        // proxy T. cordata.
+        lateral_competition: 2.0,
+        // calibrated: height at the adult age of the bench (see docs/sources.md).
+        vigour_per_light: 5.9,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.04,
+        // calibrated: fast growth when young [rad_growth_young, ncsu_growth]; no published maximum
+        // shoot length of an open tree.
+        max_shoot_length_m: 0.7,
+        // proxy T. cordata.
+        lateral_buds_per_shoot: 3,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // proxy T. cordata (branch angle not found).
+        branching_angle_deg: 50.0,
+        // estimated (general botanical knowledge): distichous leaves.
+        phyllotaxis_deg: 180.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // estimated: broad pyramid, upright, ascending limbs [rhs_crown].
+        limb_setpoint_low_deg: 52.0,
+        limb_setpoint_high_deg: 28.0,
+        // estimated: twig tips often pendulous [rhs_crown].
+        twig_setpoint_deg: 75.0,
+        // calibrated: 9-15 m wide [ncsu_crown_width], more than 8 m [rhs_crown_width]; about
+        // 10 m for 25 m in 'Varsaviensis' [tso_varsaviensis_crown].
+        crown_spread_ratio: 0.30,
+        phototropism: 0.12,
+        // estimated.
+        sinuosity_deg: 8.0,
+        // estimated: regular crown, fewer forks than T. cordata.
+        leader_loss_probability: 0.08,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: less shade-tolerant than T. cordata [niinemets_shade 3.34/5 against 4.18].
+        shedding_threshold: 0.08,
+        // estimated.
+        shade_survival_years: 4,
+        shedding_mean_threshold: 0.0,
+        // proxy T. cordata (isolated tree; 11-13 m only in a stand [rad_clear_bole_stand]).
+        clear_bole_fraction: 0.12,
+        // proxy T. cordata.
+        clear_bole_max_m: 3.5,
+        clear_bole_limb_ratio: 0.5,
+        // proxy T. cordata.
+        retrenchment_onset_years: 250.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // estimated: a stem suddenly exposed to light throws epicormic shoots [rad_epicormic].
+        epicormic_rate: 0.06,
+        // calibrated: up to 40 m [tso_height_max], 37 m measured [tso_tervuren, tso_sarrot].
+        hydraulic_path_max_m: 34.0,
+        // calibrated.
+        hydraulic_exponent: 1.6,
+        hydraulic_foliage_exponent: 1.2,
+        // proxy T. cordata.
+        lateral_planarity: 0.25,
+    ),
+    // Rounded heart-shaped leaf, 6-11 x 6-11 cm, teeth ending in a small point, white felted
+    // underside [tso_leaf]; up to 10 cm [ncsu_leaf]; dark green above [rhs_leaf].
+    leaf: (
+        // measured [tso_leaf 6-11 cm].
+        length_cm: 9.0,
+        // measured [tso_leaf 6-11 cm].
+        width_cm: 8.5,
+        // unlobed, rarely 3-5 lobes [tso_leaf].
+        lobes: 0,
+        // estimated: finely toothed, teeth mucronate [tso_leaf].
+        serration: 0.45,
+        deciduous: true,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // rendering.
+        leaves_per_shoot: 8.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering: dense crown.
+        foliage_density: 4.2,
+        // rendering.
+        tip_bunching: 0.2,
+        // rendering.
+        petiole_ratio: 0.45,
+        // rendering.
+        leaf_droop: 0.45,
+        // rendering.
+        spur_foliage: 0.5,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Calibrated by eye: dark green, yellow in autumn [rhs_autumn, ncsu_autumn].
+    pigments: (
+        // calibrated by eye: dark green above [rhs_leaf].
+        chlorophyll: 1.1,
+        // calibrated by eye.
+        carotenoids: 1.0,
+        // calibrated by eye.
+        anthocyanins: 0.03,
+        // calibrated by eye.
+        tannins: 0.2,
+    ),
+    // Latest of the limes to flower: mid-July to early August [koch_flowering]; late July in the
+    // United Kingdom [tso_flowering_photo]. Budburst late March, leaves unfolded late April, leaf fall
+    // mid to late October in southern Romania [bsc_*] (warmer than Rennes; not tuned on).
+    phenology: (
+        // proxy T. cordata.
+        chilling_requirement_days: 50.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated on [bsc_leaf_unfolded] (southern Romania, a warmer site): leaves out in April.
+        gdd_budburst: 300.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // calibrated on [bsc_leaf_fall_start, bsc_leaf_fall_end]: fall from mid to late October,
+        // about 17 days.
+        senescence_photoperiod_h: 12.1,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 160.0,
+        leaf_fall_days: 17.0,
+    ),
+    // Air-dry density 489.5 kg/m3, MOE 8.6 GPa in bending [cavus_density, cavus_moe].
+    wood: (
+        // estimated: air-dry density [cavus_density] taken as is (basal density, lower, not found).
+        density_kg_m3: 490.0,
+        // measured [cavus_moe] (dry wood).
+        elasticity_gpa: 8.6,
+        // diffuse-porous wood (genus).
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering.
+        ring_contrast: 0.15,
+        // estimated: soft, perishable wood (genus).
+        snag_years_per_m: 100.0,
+        // calibrated on the diameters of large trees [tso_dbh_max, tso_tortworth_dbh].
+        growth_coefficient: 0.00042,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 9.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.06,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering.
+        root_flare: 0.6,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 6,
+    ),
+    // Smooth light grey to silvery when young, then ridged and fissured [ncsu_bark]; flat
+    // interlacing ridges from about 30 years [tso_bark].
+    bark: (
+        // calibrated by eye.
+        color: (0.46, 0.44, 0.40),
+        // calibrated by eye: light silvery grey.
+        young_color: (0.58, 0.57, 0.53),
+        // calibrated by eye.
+        old_darkening: (0.06, 0.05, 0.04),
+        // calibrated by eye.
+        lenticels: 0.1,
+        // calibrated by eye: flat interlacing ridges.
+        fissures: 0.5,
+        // calibrated by eye.
+        gloss: 0.0,
+    ),
+    // Rooting depth not found [absence_root_depth]: T. cordata values. Suckers [rad_sprouting].
+    roots: (
+        // proxy T. cordata.
+        taproot_dominance: 0.5,
+        // proxy T. cordata.
+        taproot_decline_years: 12.0,
+        // proxy T. cordata (not found).
+        max_depth_m: 3.0,
+        // proxy T. cordata.
+        lateral_spread: 1.4,
+        lateral_count: 8,
+        lateral_depth_m: 0.45,
+        sinker_tendency: 0.25,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // measured [niinemets_waterlogging 1.52/5].
+        waterlogging_tolerance: 0.30,
+        // estimated: avoids pseudogley clays and flood plains [rad_soil_avoid].
+        hypoxia_sensitivity: 0.35,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention).
+    tolerances: (
+        // proxy T. cordata (frost threshold of young leaves not found).
+        frost_c: -3.0,
+        // measured [niinemets_drought 2.81/5].
+        drought: 0.56,
+        // measured [niinemets_shade 3.34/5].
+        shade: 0.67,
+    ),
+    // Limes in a stand flower at 25-30 years [rad_flower_age] (no figure for T. tomentosa alone);
+    // 4-10 flowers per pendent cyme under a bract of 5-11.5 cm [tso_flowers]; cream white
+    // [ncsu_flowers, larousse_fleurs]; flowering mid-July to early August [koch_flowering].
+    reproduction: (
+        // proxy: limes in a stand [rad_flower_age 25-30] (seedling tree).
+        first_flowering_age_years: 28.0,
+        // fragrant cream cymes under a pale bract; display chosen by eye.
+        flower_display: 0.6,
+        // small nutlets with a bract; approximation (Nut, drawn as round fruit).
+        fruit_display: 0.3,
+        // calibrated: the last lime to flower, mid-July to early August [koch_flowering doy 196-217,
+        // tso_flowering_photo]; the tree bloom window closes on day 170 (default bloom_window_doy,
+        // kept for every tree), so bloom is set as late as the window allows: about day 171,
+        // late June (gap, docs/sources.md).
+        bloom_gdd: 1000.0,
+        // estimated: 11 days of flowering [koch_flowering_duration].
+        bloom_duration_gdd: 200.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // rendering: bract of 5-11.5 cm [tso_flowers].
+        flower_cluster_cm: 8.0,
+        // rendering.
+        fruit_cluster_cm: 4.0,
+        // rendering: cream white [ncsu_flowers, larousse_fleurs].
+        flower_color: (0.93, 0.90, 0.64),
+        fruit_set: 0.3,
+        // proxy T. cordata (not found).
+        flower_frost_c: -2.5,
+        // estimated: nutlets ripe in late summer [ncsu_fruit].
+        fruit_ripening_days: 60.0,
+        // estimated.
+        fruit_persistence_days: 70.0,
+        // rendering.
+        fruit_color_unripe: (0.55, 0.65, 0.30),
+        // rendering: grey-beige [ncsu_fruit].
+        fruit_color_ripe: (0.62, 0.57, 0.46),
+        // bract-winged nutlet (approximation).
+        fruit_kind: Nut,
+        // proxy T. cordata.
+        crop_interval_years: 2.5,
+        // proxy T. cordata.
+        off_year_crop: 0.3,
+    ),
+    // Stands are judged biologically mature at 150-200 years in Romania [rad_exploitability]; no age
+    // at death of an isolated tree was found [absence_longevity].
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs):
+        // maintenance of the living wood per metre of collar-to-leaf
+        // distance, relative to the production of the same foliage.
+        // Calibrated: no measured value exists, and no published longevity of
+        // an isolated tree exists either; tuned (seeds 1-5) so that the trunk
+        // lives well beyond the 150-200-year stand maturity [rad_exploitability]
+        // (see docs/sources.md: the calibration validates nothing).
+        // While > 0 the age-scheduled decline_* values above are ignored.
+        maintenance_per_m: 0.0012,
+    ),
+    symbiosis: (
+        // proxy T. cordata (genus: ectomycorrhizal).
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.35,
+    ),
+    // Sprouts abundantly from the stump and suckers; a stem suddenly exposed throws epicormic
+    // shoots and may scald [rad_sprouting, rad_epicormic].
+    pruning: (
+        // estimated from [rad_epicormic].
+        epicormic_potential: 0.9,
+        // estimated from [rad_sprouting].
+        sprout_vigour: 3.0,
+        // estimated from [rad_sprouting].
+        stump_sprouting: 1.0,
+        // estimated from [rad_sprouting] (suckers).
+        root_suckering: 0.3,
+        // estimated.
+        compensatory_growth: 0.5,
+        woundwood_ratio: 2.2,
+        compartmentalization: 0.7,
+        decay_infection_rate: 0.04,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // estimated: stands mature at 150-200 years [rad_exploitability]; no longevity of an
+        // isolated tree found. Sets the bench run (300 years) and its adult age (120 years).
+        typical_lifespan_years: 200.0,
+    ),
+    mechanics: (
+        // estimated: the T. cordata values (Q. robur proxy scaled by density) scaled again by the
+        // ratio of densities (490/535); no green-wood table for this species was read.
+        green_density_kg_m3: 786.0,
+        // estimated, same scaling (the MOR of [cavus_mor] is a dry-wood value).
+        green_mor_mpa: 43.6,
+        // estimated, same scaling.
+        green_moe_gpa: 6.6,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES, as the Q. robur pilot (docs/sources.md,
+        // Ecarts connus).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

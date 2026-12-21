@@ -65,7 +65,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus castaneifolia* | chêne à feuilles de châtaignier | feuilles fortement dentées, luisantes, grises dessous ; **dans le jeu** (`quercus_castaneifolia`, 2026-12-21) |
 | *Juglans ailantifolia* | noyer du Japon | fiche de la variété *cordiformis* ; longs chatons mâles vert-jaune en début d'été ; **dans le jeu** (`juglans_ailantifolia`, 2026-12-21) |
 | *Quercus nigra* | chêne d'eau (« chêne nigra » dans le livre) | feuillage vert vif gardé jusqu'au cœur de l'hiver ; **dans le jeu** (`quercus_nigra`, 2026-12-21) |
-| *Tilia tomentosa* | tilleul argenté | fiche du cultivar ‘Petiolaris’ (espèce non écrite dans le livre) : branches pendantes, feuilles argentées dessous, fleurs très parfumées ; toxique, AGM |
+| *Tilia tomentosa* | tilleul argenté | fiche du cultivar ‘Petiolaris’ (espèce non écrite dans le livre) : branches pendantes, feuilles argentées dessous, fleurs très parfumées ; toxique, AGM ; **dans le jeu** (`tilia_tomentosa`, 2026-12-21) |
 | *Quercus frainetto* | chêne de Hongrie | croissance rapide, large cime en dôme, grandes feuilles profondément lobées ; **dans le jeu** (`quercus_frainetto`, 2026-12-21) |
 | *Quercus palustris* | chêne des marais | branches minces pendantes au bout, écarlate en automne ; AGM ; **dans le jeu** (`quercus_palustris`, 2026-12-21) |
 | *Carya ovata* | caryer ovale (« noyer blanc d'Amérique » dans le livre) | écorce grise en plaques, 5 folioles étroites, jaune d'or en automne ; AGM ; **dans le jeu** (`carya_ovata`, 2026-12-21) |

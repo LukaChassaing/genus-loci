@@ -113,5 +113,6 @@
         (espece: "Populus alba", rang: Cultivar, nom: "Raket", note: "port dressé et étroit ; feuilles souvent lobées, blanches dessous, jaunes en automne", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
         (espece: "Liriodendron tulipifera", rang: Cultivar, nom: "Aureomarginatum", note: "feuilles vert foncé bordées de jaune", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
         (espece: "Juglans ailantifolia", rang: Variete, nom: "cordiformis", fr: "heartnut (noyer à noix en cœur)", note: "noix aplatie en cœur, à coque mince qui s'ouvre sur la suture ; forme de culture connue seulement du Japon (Trees and Shrubs Online) ; port étalé, longs chatons vert-jaune", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
+        (espece: "Tilia tomentosa", rang: Cultivar, nom: "Petiolaris", fr: "tilleul argenté pleureur", note: "port étalé, branches pendantes, pétioles longs ; feuilles en cœur argentées dessous, fleurs jaune crème très parfumées ; sans doute un seul clone, apparemment stérile (Trees and Shrubs Online)", trait: "pleureur", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
     ],
 )
