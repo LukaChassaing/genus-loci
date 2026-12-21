@@ -1,0 +1,322 @@
+// Chestnut-leaved oak, Quercus castaneifolia C.A.Mey. (section Cerris; Caucasus and Hyrcanian forests)
+// Starting point: quercus_robur.ron, the closest oak of the game for this tree: a large, long-lived,
+// light-demanding oak with a broad spreading crown when open-grown (docs/species/candidats/
+// quercus_castaneifolia.md, facts 4, 7, 13, 26). The leaf shape comes from castanea_sativa.ron
+// (unlobed, toothed). References: data/validation/quercus_castaneifolia.ron, trait sheet
+// docs/species/quercus_castaneifolia.md.
+// Fields written without a comment keep the quercus_robur.ron value (status: proxy / stylised,
+// not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/quercus_castaneifolia.ron], proxy (another species, named), estimated (general
+// knowledge, no source read), calibrated (tuned so the simulated tree matches the references).
+// Rendering fields (bark, leaf shape, colours) are calibrated by eye.
+// Growth is calibrated on the dated park trees [tso_hillier_height, tso_argentina_height, tso_kew_height,
+// tso_longwood_dbh, commons_rendeux_dbh] and the 25-36 m cultivated height [tso_height, tpd_height, cubg_height]; the
+// Hyrcanian forest giants (50-63 m) are not comparable with an open-grown tree. Longevity: 450-600
+// years announced for Iranian veterans [ios_lirasara_longevity, ios_gavzan_longevity] (dating method not given).
+// Known gaps of the engine: acorns ripen in their second year [tso_acorn_biennial] but the fruit
+// cycle is annual (the simulated acorn ripens in the autumn of its flowering); acorns are not
+// drawn; winter hardening (-15 to -20 degC) is not modelled; no published date of budburst,
+// flowering or leaf fall.
+(
+    species: "Quercus castaneifolia",
+    common_name: "Chestnut-leaved oak",
+    common_name_fr: "Chêne à feuilles de châtaignier",
+    category: Broadleaf,
+    // Large spreading tree [rhs_form], "port étalé" [larousse_port]; ovoid dense crown in the
+    // nursery [vdb_form]; long clear bole in the forest [fatehi_bole]; Longwood tree 15.5 m tall and
+    // 21.9 m wide [tso_longwood_crown].
+    architecture: (
+        apical_dominance_young: 0.75,
+        // proxy: Q. robur (decurrent spreading crown when open-grown).
+        apical_dominance_mature: 0.42,
+        maturity_age_years: 50.0,
+        apical_dominance_branches: 0.52,
+        juvenile_phase_years: 15.0,
+        lateral_competition: 3.0,
+        vigour_per_light: 5.7,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.045,
+        // calibrated (no annual shoot length published): 25 m at ~43 years [tso_hillier_height], 15.2 m in
+        // 21 years [tso_argentina_height]; about 65 cm/year early in Iranian stands [fatehi_dbh_increment].
+        // Q. robur 0.5; with 0.7, 21.6 m at 40 years.
+        max_shoot_length_m: 0.85,
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        branching_angle_deg: 52.0,
+        // proxy: genus Quercus (2/5).
+        phyllotaxis_deg: 144.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        limb_setpoint_low_deg: 60.0,
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 65.0,
+        // calibrated: 20-30 m wide for 30 m tall [vdb_crown], more than 8 m [rhs_crown], Longwood
+        // 21.9 m wide for 15.5 m tall [tso_longwood_crown]. Q. robur 1.15; 0.75 barely narrows the
+        // old crown (42.7 m instead of 45.4 m at 300 years).
+        crown_spread_ratio: 1.0,
+        phototropism: 0.12,
+        sinuosity_deg: 8.0,
+        // estimated: straighter bole than Q. robur (60 % of the boles branch-free over 10 m in the
+        // forest [fatehi_bole]); Q. robur 0.25.
+        leader_loss_probability: 0.15,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // proxy: Q. robur (light-demanding [ios_light, fatehi_light]).
+        shedding_threshold: 0.09,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        retrenchment_onset_years: 200.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        epicormic_rate: 0.04,
+        // calibrated: 25-30 m in cultivation [tso_height], about 30 m [cubg_height], up to 35 m
+        // [tpd_height]; Kew 36.6 m at ~171 years [tso_kew_height], Belgium 34.6-34.8 m
+        // [tso_tervuren_height, tso_groenendaal_height]. Q. robur 37; with 37, 32 m at 180 years.
+        hydraulic_path_max_m: 40.0,
+        hydraulic_exponent: 1.8,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Chestnut-like leaf: oblong to lanceolate, 8-12 large triangular teeth per side, glossy dark
+    // green above, grey-white felted below [tso_leaf_teeth, ios_leaf_colour, vdb_leaf_colour, larousse_feuillage].
+    leaf: (
+        // measured [tso_leaf_length 7-20 cm, vdb_leaf_length 5-15 cm, rhs_leaf_length about 15 cm].
+        length_cm: 14.0,
+        // measured [tso_leaf_width 2.5-7 cm, vdb_leaf_width 2-7 cm].
+        width_cm: 4.5,
+        // measured (qualitative): toothed, not lobed like the other oaks; drawn as castanea_sativa.
+        lobes: 0,
+        // measured (qualitative): 8-12 large teeth per side [tso_leaf_teeth], 7-15 [ios_leaf_teeth].
+        serration: 0.85,
+        deciduous: true,
+        // measured (qualitative): dry leaves partly kept until mid or late winter [ios_marcescence];
+        // value of Q. robur.
+        marcescence: 0.5,
+        marcescence_max_age_years: 30.0,
+        leaves_per_shoot: 7.0,
+        cluster_size_leaves: 3.0,
+        foliage_density: 5.0,
+        // proxy: castanea_sativa-like spacing along the shoot, between it (0.35) and Q. robur (0.75).
+        tip_bunching: 0.55,
+        // measured: petiole 1-2.5 cm [tso_petiole] on a 14 cm blade.
+        petiole_ratio: 0.12,
+        leaf_droop: 0.15,
+        spur_foliage: 4.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Slightly coppery at budburst, then glossy green, yellow-brown in autumn [rhs_leaf_colour]: by eye.
+    pigments: (
+        chlorophyll: 1.0,
+        carotenoids: 0.7,
+        anthocyanins: 0.06,
+        tannins: 0.8,
+    ),
+    // No date of budburst, flowering or leaf fall found [absence_phenology]: Q. robur kept as a proxy.
+    phenology: (
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // proxy: Q. robur (308).
+        gdd_budburst: 308.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // proxy: Q. robur.
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 190.0,
+        leaf_fall_days: 21.0,
+    ),
+    // Ring-porous wood, heartwood basal density 0.65, oven-dry 0.80 [ayobi_basal_density, ayobi_oven_dry_density, ayobi_ring].
+    wood: (
+        // measured: heartwood basal density 0.65 +- 0.05 g/cm3 [ayobi_basal_density].
+        density_kg_m3: 650.0,
+        // proxy: Q. robur.
+        elasticity_gpa: 9.0,
+        // measured: ring-porous [ayobi_ring].
+        ring_porous: true,
+        earlywood_share: 0.35,
+        ring_contrast: 1.0,
+        snag_years_per_m: 500.0,
+        // calibrated on the dated open-grown trees: 53 cm at ~43 years [tso_hillier_dbh], 112 cm at ~59
+        // years [tso_longwood_dbh], 31 cm at 54 years [commons_rendeux_dbh], 2.52 m at ~171 years [tso_kew_dbh].
+        // Q. robur 0.00038; 0.00065 gave 46 cm at 43 years.
+        growth_coefficient: 0.0008,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 9.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        bark_irregularity: 0.07,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.7,
+        root_flare_height_radii: 2.5,
+        // measured (qualitative): buttresses on old trees [tso_dbh_max].
+        buttress_lobes: 6,
+    ),
+    // Smooth at first, then fissured into dark grey to black-grey scales ("black oak" in Persian)
+    // [ios_bark]; old bark grey-brown, deeply furrowed [vdb_bark]: by eye.
+    bark: (
+        color: (0.26, 0.25, 0.24),
+        young_color: (0.42, 0.41, 0.38),
+        old_darkening: (0.08, 0.07, 0.06),
+        lenticels: 0.0,
+        fissures: 0.8,
+        gloss: 0.0,
+    ),
+    // No rooting depth found [absence_root_depth]: Q. robur kept.
+    roots: (
+        taproot_dominance: 0.9,
+        taproot_decline_years: 12.0,
+        // proxy: Q. robur (no depth value in the references).
+        max_depth_m: 4.5,
+        lateral_spread: 1.4,
+        lateral_count: 8,
+        lateral_depth_m: 0.45,
+        sinker_tendency: 0.25,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // estimated: well-drained soils asked by every source [larousse_sol, rhs_soil, fatehi_soil],
+        // but present on hydromorphic flats in Iran [ios_soil_hydromorphic]; below Q. robur (0.4).
+        waterlogging_tolerance: 0.3,
+        hypoxia_sensitivity: 0.0,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention); the species is not rated:
+    // estimated from qualitative statements.
+    tolerances: (
+        // proxy: Q. robur (no spring frost threshold found [absence_spring_frost]).
+        frost_c: -3.0,
+        // estimated: no drought rating found [absence_drought]; grows on the dry site of Kew, slowly
+        // [tso_kew_drought], warm sunny slopes in Iran [ios_altitude]; Q. robur 0.45.
+        drought: 0.45,
+        // estimated: light-demanding [ios_light, fatehi_light, rhs_light]; as Q. robur (0.3).
+        shade: 0.3,
+    ),
+    // Wind-pollinated, monoecious; male catkins 3.5-10 cm with the leaves [ios_catkins, vdb_catkins,
+    // cubg_flowering]; acorns 2.8-4 x 1.5-2 cm, ripe in the second year [tso_acorn_biennial], falling
+    // from early September to early December [ios_acorn_fall]; very irregular crops [ios_mast].
+    reproduction: (
+        // proxy: Q. robur (no age of first flowering found [absence_first_flowering]).
+        first_flowering_age_years: 35.0,
+        flower_display: 0.0,
+        fruit_display: 0.0,
+        // measured (qualitative): catkins with the unfolding leaves [cubg_flowering]: close to
+        // gdd_budburst (no date).
+        bloom_gdd: 310.0,
+        bloom_duration_gdd: 120.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured: male catkins 3.5-10 cm [ios_catkins], 7-10 cm [vdb_catkins].
+        flower_cluster_cm: 7.0,
+        // measured: acorns 2.8-4 cm long, single or in pairs [tso_acorn, vdb_acorn].
+        fruit_cluster_cm: 4.0,
+        flower_color: (0.70, 0.62, 0.25),
+        fruit_set: 0.3,
+        // proxy: Q. robur.
+        flower_frost_c: -2.5,
+        // calibrated: acorn fall from early September to early December [ios_acorn_fall]; the second
+        // year of maturation [tso_acorn_biennial] cannot be represented (annual fruit cycle), the
+        // acorn ripens in the autumn of its flowering.
+        fruit_ripening_days: 155.0,
+        // measured: acorn fall over September-early December [ios_acorn_fall] (shortened, the cycle
+        // is cleared on 31 December).
+        fruit_persistence_days: 60.0,
+        fruit_color_unripe: (0.35, 0.45, 0.15),
+        fruit_color_ripe: (0.50, 0.36, 0.18),
+        // acorn (drawn as a round fruit; display is 0 as for the other oaks).
+        fruit_kind: Nut,
+        // proxy: Q. robur (no acorn mass found [absence_acorn_mass]).
+        fruit_mass_g: 3.5,
+        // estimated from [ios_mast] (no interval published): 378 acorns per tree in 2009 against 4549 and 4364 in 2011, 4807 / 1377 / 4144
+        // at the national botanic garden [ios_mast]: a poor year every 2-3 years.
+        crop_interval_years: 2.5,
+        // measured: 378 / 4549 = 0.08 [ios_mast].
+        off_year_crop: 0.1,
+    ),
+    // 450-600 years announced for Iranian veterans [ios_lirasara_longevity, ios_gavzan_longevity] (dating not given).
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs). Calibrated (no measured
+        // value exists): seeds 1-5, the trunk must outlive the 400 simulated years of the bench
+        // (450-600 years [ios_lirasara_longevity, ios_gavzan_longevity]: censored series only). While > 0 the
+        // age-scheduled decline_* values above are ignored.
+        maintenance_per_m: 0.0014,
+    ),
+    symbiosis: (
+        // estimated: Fagaceae, ectomycorrhizal as the other oaks (not stated in the sources read).
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.35,
+    ),
+    // No sprouting or suckering data found: Q. robur kept.
+    pruning: (
+        epicormic_potential: 0.9,
+        sprout_vigour: 2.2,
+        stump_sprouting: 0.85,
+        root_suckering: 0.0,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 2.2,
+        compartmentalization: 0.7,
+        decay_infection_rate: 0.04,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // measured: 450-500 and 550-600 years for two dated Iranian veterans [ios_lirasara_longevity,
+        // ios_gavzan_longevity]. The bench simulates 400 years (its ceiling), adult age 300.
+        typical_lifespan_years: 500.0,
+    ),
+    mechanics: (
+        // proxy: Q. robur (no green-wood table read; ayobi gives dry values only).
+        green_density_kg_m3: 1026.0,
+        // proxy: Q. robur (dry MOR 88.7 MPa in the heartwood [ayobi_mor], not a green value).
+        green_mor_mpa: 57.0,
+        // proxy: Q. robur.
+        green_moe_gpa: 8.6,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES, as the other oaks (docs/sources.md, Ecarts
+        // connus).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

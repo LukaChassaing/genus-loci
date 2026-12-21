@@ -62,7 +62,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Sassafras albidum* | sassafras | feuilles aromatiques de formes variées (ovales à lobées), jaunes ou rouges en automne ; sol acide |
 | *Nothofagus obliqua* | hêtre austral roble | élégant, croissance rapide, branches arquées, orange et rouge en automne ; sol humide |
 | *Firmiana simplex* | parasol chinois | grandes feuilles lobées, fleurs jaune citron, fruits papyracés en forme de feuille ; minimum 2 °C selon le livre |
-| *Quercus castaneifolia* | chêne à feuilles de châtaignier | feuilles fortement dentées, luisantes, grises dessous |
+| *Quercus castaneifolia* | chêne à feuilles de châtaignier | feuilles fortement dentées, luisantes, grises dessous ; **dans le jeu** (`quercus_castaneifolia`, 2026-12-21) |
 | *Juglans ailantifolia* | noyer du Japon | fiche de la variété *cordiformis* ; longs chatons mâles vert-jaune en début d'été |
 | *Quercus nigra* | chêne aquatique (« chêne nigra » dans le livre) | feuillage vert vif gardé jusqu'au cœur de l'hiver |
 | *Tilia tomentosa* | tilleul argenté | fiche du cultivar ‘Petiolaris’ (espèce non écrite dans le livre) : branches pendantes, feuilles argentées dessous, fleurs très parfumées ; toxique, AGM |
