@@ -67,7 +67,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus nigra* | chêne aquatique (« chêne nigra » dans le livre) | feuillage vert vif gardé jusqu'au cœur de l'hiver |
 | *Tilia tomentosa* | tilleul argenté | fiche du cultivar ‘Petiolaris’ (espèce non écrite dans le livre) : branches pendantes, feuilles argentées dessous, fleurs très parfumées ; toxique, AGM |
 | *Quercus frainetto* | chêne de Hongrie | croissance rapide, large cime en dôme, grandes feuilles profondément lobées |
-| *Quercus palustris* | chêne des marais | branches minces pendantes au bout, écarlate en automne ; AGM |
+| *Quercus palustris* | chêne des marais | branches minces pendantes au bout, écarlate en automne ; AGM ; **dans le jeu** (`quercus_palustris`, 2026-12-21) |
 | *Carya ovata* | noyer blanc d'Amérique | écorce grise en plaques, 5 folioles étroites, jaune d'or en automne ; AGM |
 | *Quercus rubra* | chêne rouge d'Amérique | croissance rapide, grandes feuilles lobées rouge brunâtre en automne ; AGM ; **dans le jeu** (`quercus_rubra`, 2026-12-21) |
 | *Quercus laurifolia* | chêne à feuilles de laurier | feuilles étroites lustrées gardées tard dans l'année |
