@@ -102,7 +102,14 @@ func refresh(force: bool = false) -> void:
 	if v == _ver and not force:
 		return
 	_ver = v
-	_fill(sim.get_flower_instances())
+	var t0: int = Time.get_ticks_usec()
+	var mm: Array = sim.get_flower_multimesh()
+	Prof.add("gd.flora.get_multimesh", t0)
+	t0 = Time.get_ticks_usec()
+	_fill(mm[0], mm[1], mm[2])
+	Prof.add("gd.flora.fill", t0)
+	if OS.get_environment("DENDRO_CAM") == "flowers":
+		_aim(sim.get_flower_instances())
 
 
 ## Fleurs placées par l'architecture, ou fleurs voyantes et fruits charnus d'une espèce à cartes (pommier, cerisier,
@@ -117,53 +124,10 @@ func _clear() -> void:
 	counts = Vector2i.ZERO
 
 
-static func _pack(c: Color) -> float:
-	return float(int(round(clampf(c.r, 0.0, 1.0) * 255.0)) + 256 * int(round(clampf(c.g, 0.0, 1.0) * 255.0)) + 65536 * int(round(clampf(c.b, 0.0, 1.0) * 255.0)))
-
-
-func _fill(a: PackedFloat32Array) -> void:
-	var n: int = a.size() / STRIDE
-	var nf: int = 0
-	for i: int in n:
-		if a[i * STRIDE] < 0.5:
-			nf += 1
-	# Deux tampons locaux (les tableaux compactés se copient à l'affectation : on n'en réaffecte aucun).
-	var bf: PackedFloat32Array = PackedFloat32Array()
-	var bt: PackedFloat32Array = PackedFloat32Array()
-	bf.resize(nf * MM_STRIDE)
-	bt.resize((n - nf) * MM_STRIDE)
-	var kf: int = 0
-	var kt: int = 0
-	var lo: Vector3 = Vector3(1e9, 1e9, 1e9)
-	var hi: Vector3 = -lo
-	for i: int in n:
-		var o: int = i * STRIDE
-		var fruit: bool = a[o] > 0.5
-		var p: Vector3 = Vector3(a[o + 1], a[o + 2], a[o + 3])
-		var y: Vector3 = Vector3(a[o + 4], a[o + 5], a[o + 6]).normalized()
-		var ax: Vector3 = Vector3(a[o + 7], a[o + 8], a[o + 9])
-		var s: float = a[o + 11]
-		# Repère : +Y = vers où la fleur regarde, +Z = vers la pointe de l'axe porteur (la lèvre supérieure).
-		var z: Vector3 = ax - y * ax.dot(y)
-		if z.length_squared() < 1e-6:
-			z = y.cross(Vector3.RIGHT if absf(y.x) < 0.9 else Vector3.FORWARD)
-		z = z.normalized()
-		var x: Vector3 = y.cross(z)
-		var vals: Array[float] = [x.x * s, y.x * s, z.x * s, p.x, x.y * s, y.y * s, z.y * s, p.y, x.z * s, y.z * s, z.z * s, p.z,
-			a[o + 10], _pack(Color(a[o + 12], a[o + 13], a[o + 14])), _pack(Color(a[o + 15], a[o + 16], a[o + 17])), s]
-		if fruit:
-			var w: int = kt * MM_STRIDE
-			for k: int in MM_STRIDE:
-				bt[w + k] = vals[k]
-			kt += 1
-		else:
-			var w: int = kf * MM_STRIDE
-			for k: int in MM_STRIDE:
-				bf[w + k] = vals[k]
-			kf += 1
-		lo = lo.min(p)
-		hi = hi.max(p)
-	var aabb: AABB = AABB(lo - Vector3.ONE * 0.1, (hi - lo) + Vector3.ONE * 0.2) if n > 0 else AABB()
+## Instances déjà rangées par le moteur (TreeSim.get_flower_multimesh : repère, stade, couleurs, taille).
+func _fill(bf: PackedFloat32Array, bt: PackedFloat32Array, aabb: AABB) -> void:
+	var kf: int = bf.size() / MM_STRIDE
+	var kt: int = bt.size() / MM_STRIDE
 	for k: String in _mmi:
 		var mi: MultiMeshInstance3D = _mmi[k]
 		var mm: MultiMesh = mi.multimesh
@@ -174,8 +138,6 @@ func _fill(a: PackedFloat32Array) -> void:
 			mm.buffer = bt if is_fruit else bf
 		mi.custom_aabb = aabb
 	counts = Vector2i(kf, kt)
-	if OS.get_environment("DENDRO_CAM") == "flowers":
-		_aim(a)
 
 
 ## DENDRO_CAM=flowers (captures) : vise une fleur ouverte (ou un fruit s'il n'y en a pas) sur le pourtour, à mi-hauteur

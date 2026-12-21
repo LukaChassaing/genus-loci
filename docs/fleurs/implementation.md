@@ -60,3 +60,16 @@ Machine de l'utilisateur : Radeon HD 7950 (la cible), i5-3570K ; 1280 x 720, MSA
 | Églantier en accéléré, 10 ans/s depuis 5 ans | — | 207,3 images/s (médiane 4,1 ms, p99 13,7 ms, aucune image > 33 ms) |
 
 Les fleurs coûtent ~1,5 ms de GPU à un églantier en pleine floraison (environ 1 000 fleurs et boutons). La ligne « accéléré » a été mesurée avec la vigueur basale précédente (2,5). Tout reste très au-dessus de 60 images/s : l'imposteur pré-rendu (LOD1) de la conception n'a pas été fait.
+
+### Performance des fleurs et fruits en 3D des espèces à cartes (banc `DENDRO_BENCH`, 2026-12-21)
+
+Même machine et mêmes réglages (1280 x 720, MSAA 2, `DENDRO_VSYNC=0`, `DENDRO_PROFILE=1`), merisier (`DENDRO_SPECIES=prunus_avium`), graine au hasard. Statique : 20 ans, 22 avril (`DENDRO_DOY=112`, pleine floraison, ~4 000 fleurs). Accéléré : depuis 18 ans. « Sans » = `DENDRO_NO_FLORA=1`.
+
+| Scène | Sans fleurs | Remplissage en GDScript | Remplissage en Rust |
+|---|---|---|---|
+| Statique, pleine floraison | 491,9 images/s (GPU 1,76 ms) | 374,3 images/s (GPU 2,44 ms) | 393,4 images/s (GPU 2,31 ms) |
+| Statique, 19 juin (fruits) | — | 377,4 images/s (GPU 2,42 ms) | — |
+| Accéléré 10 ans/s | 282,1 images/s, p99 10,8 ms, 0 image > 33 ms | 147,7 images/s, p99 58,0 ms, **57 images > 33 ms** | 258,7 images/s, p99 12,1 ms, 0 image > 33 ms |
+| Accéléré 1 an/s | 395,2 images/s, p99 7,3 ms | 312,3 images/s, p99 23,2 ms, 3 images > 33 ms | 362,0 images/s, p99 7,8 ms, 0 image > 33 ms |
+
+Le coût venait de `FlowerView._fill` : une boucle GDScript sur chaque instance (repère, couleurs compactées), 16,5 ms par appel en moyenne et jusqu'à 57 ms, à chaque changement de version des fleurs. En accéléré, ces saccades ralentissaient aussi la reconstruction des maillages (34 au lieu de 75 en 8 s). `TreeSim.get_flower_multimesh` range maintenant les instances dans les deux tampons de MultiMesh côté Rust : ~0,9 ms pour la lecture et ~0,5 ms pour l'envoi par mise à jour. Les fleurs coûtent ~0,55 ms de GPU au merisier en pleine floraison.

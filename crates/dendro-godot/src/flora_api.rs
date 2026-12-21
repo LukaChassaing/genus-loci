@@ -41,6 +41,56 @@ impl TreeSim {
         PackedFloat32Array::from(&v[..])
     }
 
+    /// The same instances, already packed for the two MultiMeshes of `FlowerView`
+    /// (`flower_mesh.gd`): `[flowers, fruits, aabb]`, each buffer 16 floats per instance (a 3x4
+    /// transform by rows, then the custom data: stage, colour packed r + 256 g + 65536 b, second
+    /// colour packed, size). Frame: +Y = facing, +Z = toward the tip of the bearing axis, scaled by the
+    /// size. Built here rather than in GDScript: a cherry in bloom carries thousands of flowers and the
+    /// GDScript loop took ~16 ms (up to 57 ms) at each change in the time-lapse (bench 2026-12-21).
+    #[func]
+    fn get_flower_multimesh(&self) -> VarArray {
+        let inst = self.backend.live().flower_instances();
+        let (mut bf, mut bt) = (Vec::<f32>::new(), Vec::<f32>::new());
+        let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
+        let pack = |c: [f32; 3]| -> f32 {
+            let q = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round();
+            q(c[0]) + 256.0 * q(c[1]) + 65536.0 * q(c[2])
+        };
+        for i in &inst {
+            let y = Vector3::from_array(i.facing).normalized();
+            let ax = Vector3::from_array(i.axis);
+            let mut z = ax - y * ax.dot(y);
+            if z.length_squared() < 1e-6 {
+                z = y.cross(if y.x.abs() < 0.9 { Vector3::new(1.0, 0.0, 0.0) } else { Vector3::new(0.0, 0.0, -1.0) });
+            }
+            let z = z.normalized();
+            let x = y.cross(z);
+            let (p, s) = (i.pos, i.size_m);
+            let buf = if i.kind == FlowerKind::Fruit { &mut bt } else { &mut bf };
+            buf.extend_from_slice(&[
+                x.x * s, y.x * s, z.x * s, p[0],
+                x.y * s, y.y * s, z.y * s, p[1],
+                x.z * s, y.z * s, z.z * s, p[2],
+                i.stage, pack(i.color), pack(i.color2), s,
+            ]);
+            for k in 0..3 {
+                lo[k] = lo[k].min(p[k]);
+                hi[k] = hi[k].max(p[k]);
+            }
+        }
+        let aabb = if inst.is_empty() {
+            Aabb::default()
+        } else {
+            let lo = Vector3::from_array(lo) - Vector3::splat(0.1);
+            Aabb::new(lo, Vector3::from_array(hi) + Vector3::splat(0.1) - lo)
+        };
+        let mut out = VarArray::new();
+        out.push(&PackedFloat32Array::from(&bf[..]).to_variant());
+        out.push(&PackedFloat32Array::from(&bt[..]).to_variant());
+        out.push(&aabb.to_variant());
+        out
+    }
+
     /// Floral traits of the species, for the flower templates and the plates: inflorescence,
     /// symmetry ("actinomorphic" / "zygomorphic"), petal_count, petal shape, lips, stamens, colours
     /// of this individual (OKLCH variation), calyx, fruit size and shape; plus leaves_per_node and

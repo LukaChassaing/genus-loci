@@ -1206,7 +1206,7 @@ func _simulate() -> void:
 #   DENDRO_STORM="year:doy:speed;..."  storms asked for (gust m/s at 10 m) on those days (prune_tool.gd, merged with
 #                         DENDRO_PRUNE); the daily wind never breaks anything
 #   DENDRO_DROUGHT_YEARS=n  forced drought during the last n years before the shot
-#   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS)
+#   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS, day DENDRO_DOY)
 #   DENDRO_CAMDIST=1.5    distance for the "leaves" preset
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
 #   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois)
@@ -1475,7 +1475,8 @@ func _run_bench(seconds: float, shot: String) -> void:
 	var static_bench: bool = OS.get_environment("DENDRO_STATIC") == "1"
 	if static_bench:
 		var by: String = OS.get_environment("DENDRO_YEARS")
-		_advance_days_direct((float(by) if by != "" else 200.0) * 365.0 + 199.0)
+		var bd: String = OS.get_environment("DENDRO_DOY")
+		_advance_days_direct((float(by) if by != "" else 200.0) * 365.0 + (float(bd) - 1.0 if bd != "" else 199.0))
 		_apply_view_env()
 		_rebuild_meshes(true)
 		hud.set_playing(false)
