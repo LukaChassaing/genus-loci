@@ -55,6 +55,24 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Platanus* × *hispanica* | platane commun | hybride, écorce en plaques, fruits sphériques pendants ; toxique, AGM |
 | *Nothofagus alpina* | hêtre austral raulí | conique, croissance rapide, couleurs d'automne ; le « × » du livre est une erreur (espèce, pas hybride : RHS, POWO) |
 
+## Arbres de grande taille, intérêt estival, *Larousse*, p. 64-65 (2026-12-21)
+
+| Plante | Nom français | Ce qui la distingue |
+|---|---|---|
+| *Sassafras albidum* | sassafras | feuilles aromatiques de formes variées (ovales à lobées), jaunes ou rouges en automne ; sol acide |
+| *Nothofagus obliqua* | hêtre austral roble | élégant, croissance rapide, branches arquées, orange et rouge en automne ; sol humide |
+| *Firmiana simplex* | parasol chinois | grandes feuilles lobées, fleurs jaune citron, fruits papyracés en forme de feuille ; minimum 2 °C selon le livre |
+| *Quercus castaneifolia* | chêne à feuilles de châtaignier | feuilles fortement dentées, luisantes, grises dessous |
+| *Juglans ailantifolia* | noyer du Japon | fiche de la variété *cordiformis* ; longs chatons mâles vert-jaune en début d'été |
+| *Quercus nigra* | chêne aquatique (« chêne nigra » dans le livre) | feuillage vert vif gardé jusqu'au cœur de l'hiver |
+| *Tilia tomentosa* | tilleul argenté | fiche du cultivar ‘Petiolaris’ (espèce non écrite dans le livre) : branches pendantes, feuilles argentées dessous, fleurs très parfumées ; toxique, AGM |
+| *Quercus frainetto* | chêne de Hongrie | croissance rapide, large cime en dôme, grandes feuilles profondément lobées |
+| *Quercus palustris* | chêne des marais | branches minces pendantes au bout, écarlate en automne ; AGM |
+| *Carya ovata* | noyer blanc d'Amérique | écorce grise en plaques, 5 folioles étroites, jaune d'or en automne ; AGM |
+| *Quercus rubra* | chêne rouge d'Amérique | croissance rapide, grandes feuilles lobées rouge brunâtre en automne ; AGM |
+| *Quercus laurifolia* | chêne à feuilles de laurier | feuilles étroites lustrées gardées tard dans l'année |
+| *Pterocarya* × *rehderiana* | ptérocaryer de Rehder | hybride, croissance très rapide, longs chatons de fruits ailés ; sol humide |
+
 ## Variétés réelles d'espèces déjà dans le jeu
 
 Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (« votre création existe déjà »), quand le jeu aura un herbier des variétés réelles.
@@ -71,3 +89,7 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Populus nigra* ‘Italica’, peuplier d'Italie | `populus_nigra` | port colonnaire (trait « port colonnaire » du jeu) : colonne étroite, branches dressées ; clone mâle (chatons rouges), croissance très rapide, perd ses branches dès 40-50 ans |
 | *Acer cappadocicum* subsp. *lobelii*, érable de Lobel | `acer_cappadocicum` | port colonnaire (trait « port colonnaire » du jeu) : silhouette étroite, la plupart des arbres cultivés fastigiés, houppier de 4-8 m ; feuilles à 5 lobes ; endémique du sud de l'Italie, souvent traité comme espèce (*Acer lobelii*) |
 | *Juglans regia* (fiche du Larousse) | `juglans_regia` | jeunes feuilles aromatiques pourpre bronzé, noix comestibles |
+| *Quercus petraea* ‘Columna’ | `quercus_petraea` | port colonnaire (trait « port colonnaire » du jeu) : dressé et étroit ; feuilles lobées à bord ondulé, coriaces, d'abord teintées de bronze puis vert sombre (p. 64-65) |
+| *Populus alba* ‘Raket’ | `populus_alba` | port colonnaire (trait « port colonnaire » du jeu) : dressé et étroit ; feuilles souvent lobées, vert sombre, blanches dessous, jaunes en automne ; sol humide (p. 64-65) |
+| *Liriodendron tulipifera* ‘Aureomarginatum’ | `liriodendron_tulipifera` | feuilles vert foncé bordées de jaune ; fleurs en coupe blanc verdâtre teinté d'orange en été ; sol acide, AGM (p. 64-65) |
+| *Fagus sylvatica* (fiche du Larousse, p. 64-65) | `fagus_sylvatica` | port étalé ; jeunes feuilles vert pâle, puis vert moyen à sombre, jaune profond et brun orangé en automne quand les faînes tombent ; AGM |

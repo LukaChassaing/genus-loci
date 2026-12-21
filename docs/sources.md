@@ -694,6 +694,17 @@ Le détail par espèce et par valeur est dans `docs/potager/valeurs.md`. En rés
 - **Proxy *A. platanoides*** : `first_flowering_age_years` 25, `fruit_mass_g` 0,115, `crop_interval_years` 1, `density_kg_m3` 500, bois vert (`mechanics`) et `elasticity_gpa`, sénescence et chute des feuilles, système racinaire (hors profondeur), rejets de souche et plaies, `typical_lifespan_years` 150.
 - **Valeurs estimées** (aucune source lue) : `max_shoot_length_m` 0,8 (croissance « rapide » ou « moyenne » selon les fiches, aucune pousse chiffrée) ; `max_depth_m` 3 ; `waterlogging_tolerance` 0,25 (sol drainé demandé partout) ; `frost_c` et `flower_frost_c` −2,5 °C ; tolérances 0-1 (sécheresse 0,6, ombre 0,55, jeune 0,75 ; aucune note chiffrée) ; `fruit_persistence_days` 60 ; `flower_display` 0,35 (fleurs peu voyantes) ; mycorhize arbusculaire (genre *Acer*, non vérifié pour l'espèce) ; couleurs et pigments (à l'œil, automne jaune).
 
+## Arbres de grande taille, intérêt estival, p. 64-65 (2026-12-21)
+
+- ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photos), rubrique « Arbres grande taille, intérêt estival », p. 64-65 (couleur verte ; la p. 65 ouvre la couleur « vert, jaune »). Faits repris avec nos mots ; pictogrammes lus avec la légende de la p. 8.
+  - **Espèces absentes du jeu** (détail dans `docs/species/candidats/<plante>.md`) : *Sassafras albidum* (sol acide), *Nothofagus obliqua* (sol humide), *Firmiana simplex* (minimum 2 °C, aucun flocon : non rustique selon le livre), *Quercus castaneifolia*, *Juglans ailantifolia* (fiche de la var. *cordiformis*), *Quercus nigra*, *Tilia* ‘Petiolaris’ (rattaché à *Tilia tomentosa*, toxique, AGM), *Quercus frainetto*, *Quercus palustris* (AGM), *Carya ovata* (AGM), *Quercus rubra* (p. 65, AGM), *Quercus laurifolia*, *Pterocarya* × *rehderiana* (sol humide). Toutes très rustiques (trois flocons, jusqu'à −15 °C) sauf *Firmiana*, toutes au soleil.
+  - **Variétés et fiches d'espèces du jeu** :
+    - *Quercus petraea* ‘Columna’ : port dressé et étroit ; feuilles lobées à bord ondulé, coriaces, d'abord teintées de bronze puis vert sombre ; soleil, sol drainé, très rustique.
+    - *Populus alba* ‘Raket’ : port dressé et étroit ; feuilles souvent lobées, vert sombre, blanches dessous, jaunes en automne ; soleil, sol humide, très rustique.
+    - *Liriodendron tulipifera* ‘Aureomarginatum’ : vigoureux ; feuilles lobées tronquées, vert foncé bordées de jaune ; fleurs en coupe blanc verdâtre teinté d'orange en été ; soleil, sol drainé, sol acide, très rustique, AGM.
+    - *Fagus sylvatica*, hêtre commun : port étalé ; feuilles ovales à bord ondulé, vert pâle jeunes, puis vert moyen à sombre, jaune profond et brun orangé en automne, quand tombent les faînes ; soleil, sol drainé, très rustique, AGM.
+  - **Dans le jeu** : les trois cultivars sont notés dans `data/taxonomy.ron` (‘Columna’ et ‘Raket’ avec le trait « port colonnaire ») et dans le tableau des variétés réelles de `docs/species/candidats.md`.
+
 ## Larousse : utilisation du livre, p. 8 (2026-12-20)
 
 - ***Larousse des plantes & fleurs de jardin*** (livre papier du propriétaire, lu sur photo), « Utilisation du livre », p. 8.

@@ -106,5 +106,8 @@
         (espece: "Populus × canadensis", rang: Cultivar, nom: "Serotina de Selys", note: "port érigé, croissance rapide, chatons rouges", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
         (espece: "Populus nigra", rang: Cultivar, nom: "Italica", fr: "peuplier d'Italie", note: "colonne étroite aux branches dressées, clone mâle", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
         (espece: "Acer cappadocicum", rang: SousEspece, nom: "lobelii", fr: "érable de Lobel", note: "silhouette étroite, dressée ; arbres cultivés en général fastigiés", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
+        (espece: "Quercus petraea", rang: Cultivar, nom: "Columna", note: "port dressé et étroit ; feuilles lobées, coriaces, d'abord bronze puis vert sombre", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
+        (espece: "Populus alba", rang: Cultivar, nom: "Raket", note: "port dressé et étroit ; feuilles souvent lobées, blanches dessous, jaunes en automne", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
+        (espece: "Liriodendron tulipifera", rang: Cultivar, nom: "Aureomarginatum", note: "feuilles vert foncé bordées de jaune", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
     ],
 )
