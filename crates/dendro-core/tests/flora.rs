@@ -16,7 +16,7 @@ fn trees() -> Vec<Genome> {
 #[test]
 fn f1_new_blocks_default_to_the_former_behaviour() {
     let trees = trees();
-    assert_eq!(trees.len(), 43, "the 43 trees of the registry");
+    assert_eq!(trees.len(), 44, "the 44 trees of the registry");
     let r = ReproductionTraits::default();
     assert_eq!(r.bloom_window_doy, (40, 200, 170), "former hard-coded bloom window");
     assert_eq!((r.bloom_flushes_max, r.rebloom_after_cut, r.fruit_overwinter, r.ploidy), (1, 0.0, 0.0, 2));
