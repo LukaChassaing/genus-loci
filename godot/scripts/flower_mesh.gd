@@ -94,7 +94,7 @@ func refresh(force: bool = false) -> void:
 		_traits = sim.get_floral_traits()
 		_build_templates()
 		force = true
-	if not bool(_traits.get("architectural", false)):
+	if not _in_3d(_traits):
 		if counts != Vector2i.ZERO:
 			_clear()
 		return
@@ -103,6 +103,12 @@ func refresh(force: bool = false) -> void:
 		return
 	_ver = v
 	_fill(sim.get_flower_instances())
+
+
+## Fleurs placées par l'architecture, ou fleurs voyantes et fruits charnus d'une espèce à cartes (pommier, cerisier,
+## groseillier : le moteur les répartit sur ses bouquets, TreeSim.get_floral_traits « flowers_3d » / « fruits_3d »).
+static func _in_3d(t: Dictionary) -> bool:
+	return bool(t.get("architectural", false)) or bool(t.get("flowers_3d", false)) or bool(t.get("fruits_3d", false))
 
 
 func _clear() -> void:
@@ -210,16 +216,21 @@ func _aim(a: PackedFloat32Array) -> void:
 
 func _build_templates() -> void:
 	builds += 1
-	var t: Dictionary = _traits
-	if not bool(t.get("architectural", false)):
+	var t: Dictionary = _traits.duplicate()
+	if not _in_3d(t):
 		return
 	var zygo: bool = String(t.get("symmetry", "")) == "zygomorphic"
-	var hip: bool = int(host.get("sim").get_fruit_kind()) == 6 if host != null else false
+	var fkind: int = int(host.get("sim").get_fruit_kind()) if host != null else 0
+	var hip: bool = fkind == 6
+	if not bool(t.get("architectural", false)) and bool(t.get("showy_corolla", false)) and float(t.get("stamen_display", 0.0)) <= 0.0:
+		t["stamen_display"] = 0.6  # corolle voyante d'une espèce à cartes (Rosacées) : sa couronne d'étamines
+	var hr: float = _fruit_hr(t)
+	var fruit_mesh: ArrayMesh = _hip(t) if hip else (_bunch_fruit() if _is_bunch() else (_calyx_fruit(t) if fkind == 7 else _fleshy(t)))
 	var meshes: Dictionary = {
 		"flower": _bilabiate(t) if zygo else _actinomorphic(t),
-		"fruit": _hip(t) if hip else (_bunch_fruit() if _is_bunch() else _calyx_fruit(t)),
+		"fruit": fruit_mesh,
 		"flower_far": _far_flower(zygo),
-		"fruit_far": _octahedron(float(t.get("fruit_elongation", 1.0))),
+		"fruit_far": _octahedron(hr if fkind == 0 else float(t.get("fruit_elongation", 1.0))),
 	}
 	var modes: Dictionary = {"flower": 1 if zygo else 0, "fruit": 2, "flower_far": 3, "fruit_far": 2}
 	for k: String in meshes:
@@ -232,6 +243,20 @@ func _build_templates() -> void:
 		m.set_shader_parameter("calyx_color", t.get("calyx_color", Color(0.3, 0.4, 0.2)))
 		m.set_shader_parameter("stamen_color", Color(0.96, 0.78, 0.18))
 		m.set_shader_parameter("zygo", zygo)
+		var ground: Color = (t.get("fruit_color_unripe", Color(0.5, 0.6, 0.25)) as Color).lerp(Color(0.88, 0.80, 0.36), 0.5)
+		m.set_shader_parameter("ground_color", ground)
+		m.set_shader_parameter("blush", float(t.get("fruit_blush", 0.0)))
+		m.set_shader_parameter("ripe_color", t.get("fruit_color_ripe", Color(0.7, 0.2, 0.1)))
+		m.set_shader_parameter("lenticels", 1.0 if String(t.get("fruit_core", "")) == "pips" else 0.0)
+		m.set_shader_parameter("stalk_color", Color(0.40, 0.30, 0.16))
+		# Espèce à cartes, de loin : la fleur grossie à la taille de son bouquet (moins, pour un gros fruit seul).
+		var far_k: float = 1.0
+		if k.ends_with("_far") and not bool(t.get("architectural", false)):
+			if k.begins_with("flower"):
+				far_k = clampf(_cluster_ratio(t, false), 1.0, 4.0)
+			else:
+				far_k = clampf(_cluster_ratio(t, true), 1.3, 3.0)
+		m.set_shader_parameter("far_scale", far_k)
 		mi.material_override = m
 		_mat[k] = m
 
@@ -469,6 +494,90 @@ static func _hip(t: Dictionary) -> ArrayMesh:
 	return _finish(st)
 
 
+## Bouquet sur fleur (ou grappe de fruits sur fruit) d'une espèce à cartes, d'après le moteur.
+static func _cluster_ratio(t: Dictionary, fruit: bool) -> float:
+	var one: float = maxf(float(t.get("fruit_size_cm" if fruit else "flower_size_cm", 1.0)), 0.1)
+	var cluster: float = float(t.get("fruit_cluster_cm" if fruit else "flower_cluster_cm", one))
+	return cluster / one
+
+
+## Hauteur sur diamètre d'un fruit charnu (génome : fruit_height_ratio, sinon fruit_elongation).
+static func _fruit_hr(t: Dictionary) -> float:
+	var hr: float = float(t.get("fruit_height_ratio", 0.0))
+	return hr if hr > 0.0 else clampf(float(t.get("fruit_elongation", 1.0)), 0.6, 2.4)
+
+
+## Fruit charnu de diamètre 1, pendu sous son pédoncule le long de +Y (l'attache à l'origine) : corps de révolution
+## de hauteur `fruit_height_ratio`, col de poire (`fruit_neck`), creux du pédoncule (marqué pour un fruit à pépins,
+## léger pour un fruit à noyau), cuvette de l'œil et ses sépales séchés (pépins). Couleurs des sommets : r = partie
+## (0 peau, 0.33 œil, 0.85 pédoncule), g = latitude (0 pédoncule .. 1 œil), b = longitude / 2π (joue et stries).
+static func _fleshy(t: Dictionary) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hr: float = _fruit_hr(t)
+	var neck: float = clampf(float(t.get("fruit_neck", 0.0)), 0.0, 1.0)
+	var core: String = String(t.get("fruit_core", ""))
+	var dip: float = 0.16 if core == "pips" else (0.07 if core == "stone" else 0.02)
+	var eye: float = 0.07 if core == "pips" else 0.0
+	var fruit_m: float = maxf(float(t.get("fruit_size_cm", 2.0)) * 0.01, 0.002)
+	var stalk: float = clampf(float(t.get("pedicel_m", 0.01)) / fruit_m, 0.25, 3.0)
+	var top: float = stalk  # haut du fruit (épaule), sous le pédoncule
+	var nlat: int = 14
+	var nlon: int = 18
+	var rings: Array = []
+	for i: int in nlat + 1:
+		var tt: float = float(i) / float(nlat)
+		var th: float = PI * tt
+		var y: float = -cos(th)  # -1 épaule (pédoncule) .. 1 œil
+		var r: float = 0.5 * sin(th)
+		if y < 0.0:
+			r *= 1.0 - neck * 0.55 * pow(-y, 1.4)
+		else:
+			r *= 1.0 + neck * 0.10 * y
+		var yy: float = top + hr * 0.5 * (1.0 + y)
+		if tt < 0.16:
+			yy += dip * hr * pow(1.0 - tt / 0.16, 2.0)  # le creux du pédoncule
+		if tt > 0.86:
+			yy -= eye * hr * pow((tt - 0.86) / 0.14, 2.0)  # la cuvette de l'œil
+		var row: Array = []
+		for j: int in nlon + 1:
+			var ph: float = TAU * float(j) / float(nlon)
+			row.append(Vector3(cos(ph) * r, yy, sin(ph) * r))
+		rings.append(row)
+	for i: int in nlat:
+		for j: int in nlon:
+			var t0: float = float(i) / float(nlat)
+			var t1: float = float(i + 1) / float(nlat)
+			var l0: float = float(j) / float(nlon)
+			var l1: float = float(j + 1) / float(nlon)
+			_quad(st, rings[i][j], rings[i + 1][j], rings[i + 1][j + 1], rings[i][j + 1],
+				Color(0.0, t0, l0), Color(0.0, t1, l0), Color(0.0, t1, l1), Color(0.0, t0, l1))
+	# Pédoncule : tige fine un peu arquée, de l'attache au fond du creux.
+	var sr: float = 0.035 if stalk < 0.8 else 0.025
+	var bottom_y: float = top + dip * hr * 0.9
+	var sides: int = 4
+	var segs: Array = [Vector3(0.0, 0.0, 0.0), Vector3(0.03, bottom_y * 0.5, 0.0), Vector3(0.0, bottom_y, 0.0)]
+	for k: int in 2:
+		for q: int in sides:
+			var a0: float = TAU * float(q) / float(sides)
+			var a1: float = TAU * float(q + 1) / float(sides)
+			var o0: Vector3 = Vector3(cos(a0), 0.0, sin(a0)) * sr
+			var o1: Vector3 = Vector3(cos(a1), 0.0, sin(a1)) * sr
+			var c: Color = Color(0.85, 0.0, 0.0)
+			_quad(st, segs[k] + o0, segs[k + 1] + o0, segs[k + 1] + o1, segs[k] + o1, c, c, c, c)
+	# Œil : cinq sépales séchés au fond de la cuvette.
+	if core == "pips":
+		var ey: float = top + hr - eye * hr
+		for k: int in 5:
+			var a: float = TAU * float(k) / 5.0
+			var d: Vector3 = Vector3(cos(a), 0.0, sin(a))
+			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.025
+			st.set_color(Color(0.33, 1.0, 0.0)); st.add_vertex(Vector3(0.0, ey, 0.0) - sd)
+			st.set_color(Color(0.33, 1.0, 0.0)); st.add_vertex(Vector3(0.0, ey, 0.0) + sd)
+			st.set_color(Color(0.33, 1.0, 0.0)); st.add_vertex(Vector3(0.0, ey + 0.01, 0.0) + d * 0.09)
+	return _finish(st)
+
+
 ## Calice persistant (tétrakène des Lamiacées) : cloche à 5 dents, diamètre 1 au bord ; la couleur 2 de l'instance.
 static func _calyx_fruit(t: Dictionary) -> ArrayMesh:
 	var st: SurfaceTool = SurfaceTool.new()
@@ -545,7 +654,17 @@ uniform int mode = 0;            // 0 rose (actinomorphe), 1 sauge (bilabiée), 
 uniform bool zygo = false;
 uniform vec3 calyx_color : source_color = vec3(0.3, 0.4, 0.2);
 uniform vec3 stamen_color : source_color = vec3(0.96, 0.78, 0.18);
+uniform vec3 ground_color : source_color = vec3(0.7, 0.72, 0.3);
+uniform vec3 stalk_color : source_color = vec3(0.40, 0.30, 0.16);
+uniform vec3 ripe_color : source_color = vec3(0.7, 0.2, 0.1);
+uniform float blush = 0.0;
+uniform float far_scale = 1.0;   // de loin, une fleur (un fruit) d'une espèce à cartes figure tout son bouquet       // part de la peau colorée par la couleur mûre (joue, stries)
+uniform float lenticels = 0.0;   // points clairs d'un fruit à pépins
 varying vec3 c1;
+varying float lon;
+varying float turn;
+varying vec3 lp;
+varying float rip;
 varying vec3 c2;
 varying float part;
 varying float radial;
@@ -563,6 +682,10 @@ void vertex() {
 	c2 = unpack(INSTANCE_CUSTOM.z);
 	part = COLOR.r;
 	radial = COLOR.g;
+	lon = COLOR.b * 6.2831853;
+	turn = fract(sin(float(INSTANCE_ID) * 12.9898) * 43758.5453) * 6.2831853;
+	lp = VERTEX;
+	rip = clamp(stage - 1.0, 0.0, 1.0);
 	vec3 v = VERTEX;
 	wilt = 0.0;
 	if (mode == 0 || mode == 1 || mode == 3) {
@@ -603,6 +726,7 @@ void vertex() {
 		// Fruit : il grossit (stade 0..1) puis mûrit (1..2).
 		v *= mix(0.3, 1.0, clamp(stage, 0.0, 1.0));
 	}
+	v *= far_scale;
 	vec3 o3 = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec3 off = wind_sway(o3) - o3;
 	VERTEX = v + inverse(mat3(MODEL_MATRIX)) * off;
@@ -610,8 +734,35 @@ void vertex() {
 void fragment() {
 	vec3 col;
 	if (mode == 2) {
-		col = part < 0.2 ? c1 : (part < 0.5 ? c2 : calyx_color);
-		ROUGHNESS = part < 0.2 ? 0.32 : 0.8;
+		if (part < 0.2) {
+			col = c1;
+			if (blush > 0.0) {
+				// Joue du côté tourné vers le soleil (au hasard d'un fruit à l'autre) et stries le long des méridiens.
+				float side = 0.5 + 0.5 * cos(lon - turn);
+				float streak = sin(lon * 23.0 + sin(lon * 5.0 + turn) * 2.5) * 0.5 + 0.5;
+				float m = smoothstep(1.0 - blush - 0.15, 1.0 - blush + 0.30, side + 0.22 * (streak - 0.5));
+				// Le fond jaunit en mûrissant ; la joue prend la couleur mûre franche (pas le brun d'un mélange vert-rouge).
+				vec3 ground = mix(c1, ground_color, 0.4 + 0.5 * rip);
+				col = mix(ground, ripe_color, m * smoothstep(0.05, 0.8, rip));
+			}
+			// Creux du pédoncule et cuvette de l'œil, plus sombres.
+			col *= 1.0 - 0.35 * smoothstep(0.14, 0.0, radial) - 0.25 * smoothstep(0.88, 1.0, radial);
+			if (lenticels > 0.5) {
+				// Un point par cellule, à une place tirée au hasard : petits points ronds.
+				vec3 q = lp * 70.0;
+				vec3 cell = floor(q);
+				vec3 at = fract(sin(vec3(dot(cell, vec3(12.9898, 78.233, 37.719)), dot(cell, vec3(39.35, 11.13, 83.17)), dot(cell, vec3(73.1, 52.9, 19.7)))) * 43758.5453);
+				float d = length(fract(q) - at);
+				col = mix(col, mix(ground_color, vec3(0.95, 0.90, 0.70), 0.6), (1.0 - smoothstep(0.10, 0.16, d)) * step(0.45, at.x) * 0.7);
+			}
+		} else if (part < 0.5) {
+			col = c2 * 0.45;
+		} else if (part > 0.8) {
+			col = stalk_color;
+		} else {
+			col = calyx_color;
+		}
+		ROUGHNESS = part < 0.2 ? 0.30 : 0.8;
 		SPECULAR = part < 0.2 ? 0.6 : 0.2;
 	} else {
 		if (part < 0.2) {

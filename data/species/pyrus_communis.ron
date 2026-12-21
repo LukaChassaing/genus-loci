@@ -217,6 +217,8 @@
         // Wild fruit 1.5-3 cm, stony [fr_wiki_wild_fruit]: the free-standing seedling
         // pear is not the large cultivated fruit.
         fruit_cluster_cm: 3.0,
+        // One fruit per pedicel: the middle of the published 1.5-3 cm [fr_wiki_wild_fruit].
+        fruit_diameter_cm: 2.2,
         flower_color: (0.97, 0.96, 0.95),
         showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.2,

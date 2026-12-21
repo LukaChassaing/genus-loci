@@ -1683,20 +1683,58 @@ impl Simulation {
     /// clusters are the subset of flower clusters that set fruit, hanging.
     /// At most [`FLOWER_TRI_BUDGET`] triangles.
     pub fn flower_mesh(&self) -> MeshData {
-        if self.bed.is_some() {
+        let (clusters, _) = self.blossom_layout();
+        if clusters.is_empty() {
             return MeshData::default();
+        }
+        mesh::build_leaves(&clusters, FLOWER_TRI_BUDGET)
+    }
+
+    /// The blossom-card species' flowers and fruits drawn in 3D instead of as
+    /// cards (`crate::floral::FlowerInstance`, see [`Self::blossom_layout`]).
+    pub fn card_flower_instances(&self) -> Vec<crate::floral::FlowerInstance> {
+        self.blossom_layout().1
+    }
+
+    /// Showy flowers (a coloured corolla) and fleshy fruits of a blossom-card
+    /// species are drawn in 3D from the floral templates (renderer); the
+    /// others (catkins, cones, samaras, nuts) stay cards.
+    pub fn blossoms_in_3d(&self) -> (bool, bool) {
+        let r = &self.genome.reproduction;
+        let fl = r.showy_corolla && r.flower_display > 0.0;
+        let fr = matches!(r.fruit_kind, crate::FruitKind::Fleshy | crate::FruitKind::Hip) && r.fruit_display > 0.0;
+        (fl, fr)
+    }
+
+    /// Blossom clusters of a blossom-card species: crossed cards, or for the
+    /// kinds drawn in 3D ([`Self::blossoms_in_3d`]) single flowers and fruits
+    /// spread over the cluster (a few flowers of `flower_size_cm` in a
+    /// cluster of `flower_cluster_cm`; one fruit per pedicel when the fruit
+    /// is as large as the fruit cluster, else a few).
+    fn blossom_layout(&self) -> (Vec<LeafCluster>, Vec<crate::floral::FlowerInstance>) {
+        use crate::floral::{FlowerInstance, FlowerKind};
+        if self.bed.is_some() {
+            return (Vec::new(), Vec::new());
         }
         use crate::math::Vec3;
         // Flowers placed by the architecture are drawn from
         // `flower_instances` (crate::floral), not as blossom cards.
         if self.genome.floral.architectural() {
-            return MeshData::default();
+            return (Vec::new(), Vec::new());
         }
         let fl_amount = self.flower_density();
         let fr_amount = self.fruit_density();
         if fl_amount <= 0.0 && fr_amount <= 0.0 {
-            return MeshData::default();
+            return (Vec::new(), Vec::new());
         }
+        let (fl3d, fr3d) = self.blossoms_in_3d();
+        let mut inst: Vec<FlowerInstance> = Vec::new();
+        let flower_m = self.genome.flower_diameter_cm() * 0.01;
+        let fruit_m = self.genome.fruit_diameter_cm() * 0.01;
+        let (fc1, fc2) = self.flower_colors();
+        let calyx = self.genome.floral.calyx_color;
+        let bloom = self.bloom_progress();
+        let ripe = self.repro.ripeness(&self.genome.reproduction);
         let r = &self.genome.reproduction;
         let year = self.year();
         let ext = self.shoots.ext;
@@ -1719,7 +1757,7 @@ impl Simulation {
             })
             .collect();
         if cand.is_empty() {
-            return MeshData::default();
+            return (Vec::new(), Vec::new());
         }
         let mut center = Vec3::ZERO;
         for &i in &cand {
@@ -1760,18 +1798,51 @@ impl Simulation {
                 if fl_amount > 0.0 && u(7) < fl_open {
                     let dir = (n.dir + Vec3::new(u(8) - 0.5, u(9) - 0.5, u(10) - 0.5)).normalize_or(n.dir);
                     let col = [(fcol[0] * v).min(1.0), (fcol[1] * v).min(1.0), (fcol[2] * v).min(1.0), 1.0];
-                    clusters.push(LeafCluster { pos, dir, size: size * (0.8 + 0.4 * u(11)), color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0] });
+                    let csize = size * (0.8 + 0.4 * u(11));
+                    if fl3d {
+                        // A few flowers over the cluster, facing outwards, opening one after the other.
+                        let k = ((r.flower_cluster_cm * 0.01 / flower_m.max(1e-3)).round() as usize).clamp(1, 4);
+                        let side = dir.cross(Vec3::Y).normalize_or(Vec3::new(1.0, 0.0, 0.0));
+                        let side2 = dir.cross(side).normalize_or(Vec3::new(0.0, 0.0, 1.0));
+                        for j in 0..k {
+                            let w = |s: u64| rng::unit(rng::mix(ck ^ (s + 64 * (j as u64 + 1))));
+                            let a = std::f32::consts::TAU * (j as f32 / k as f32 + 0.3 * w(1));
+                            let off = (side * a.dcos() + side2 * a.dsin()) * (csize * 0.28 * w(2).sqrt()) + dir * (csize * 0.25 * w(3));
+                            let out = (pos - center).normalize_or(Vec3::Y);
+                            let facing = (dir * 0.5 + out * 0.6 + Vec3::Y * 0.3 + Vec3::new(w(4) - 0.5, w(5) - 0.5, w(6) - 0.5) * 0.6).normalize_or(Vec3::Y);
+                            let stage = (bloom * 1.5 - 0.25 - 0.45 * w(7)).clamp(-1.0, 0.99);
+                            let c1 = [(fc1[0] * v).min(1.0), (fc1[1] * v).min(1.0), (fc1[2] * v).min(1.0)];
+                            inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });
+                        }
+                    } else {
+                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0] });
+                    }
                 }
                 // Fruits: the clusters that set fruit, hanging on pedicels.
                 if fr_amount > 0.0 && u(12) < set && u(13) < remaining {
                     let dir = (Vec3::new(0.0, -1.0, 0.0) + Vec3::new(u(14) - 0.5, u(15) - 0.5, u(16) - 0.5) * 0.8).normalize_or(-Vec3::Y);
                     let col = [(rcol[0] * v).min(1.0), (rcol[1] * v).min(1.0), (rcol[2] * v).min(1.0), 0.5];
                     let s = size * fruit_ratio * (0.4 + 0.6 * swell) * (0.8 + 0.4 * u(17));
-                    clusters.push(LeafCluster { pos, dir, size: s, color: col, key: ck ^ 0xF4E1, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0] });
+                    if fr3d {
+                        // One fruit per pedicel when it is as large as the cluster (apple), else a few (cherries).
+                        let nf = if fruit_m * 1.5 >= r.fruit_cluster_cm * 0.01 { 1 } else { ((r.fruit_cluster_cm * 0.01 / fruit_m.max(1e-3)).round() as usize).clamp(2, 4) };
+                        for j in 0..nf {
+                            let w = |s: u64| rng::unit(rng::mix(ck ^ 0xF4E1 ^ (s + 64 * (j as u64 + 1))));
+                            // Pedicels from one point, splayed evenly: neighbouring fruits 1.1 diameters apart.
+                            let a = std::f32::consts::TAU * (j as f32 / nf as f32 + w(1) * 0.1);
+                            let out = Vec3::new(a.dcos(), 0.0, a.dsin());
+                            let off = if nf == 1 { Vec3::ZERO } else { out * (fruit_m * 0.55 / (std::f32::consts::PI / nf as f32).dsin()) };
+                            let hang = (dir + out * if nf == 1 { 0.0 } else { 0.35 } + Vec3::new(w(3) - 0.5, 0.0, w(4) - 0.5) * 0.3).normalize_or(-Vec3::Y);
+                            let c = [col[0], col[1], col[2]];
+                            inst.push(FlowerInstance { kind: FlowerKind::Fruit, pos: (pos + off).to_array(), facing: hang.to_array(), axis: n.dir.to_array(), stage: swell.clamp(0.0, 1.0) + ripe, size_m: fruit_m * (0.9 + 0.2 * w(5)), color: c, color2: calyx });
+                        }
+                    } else {
+                        clusters.push(LeafCluster { pos, dir, size: s, color: col, key: ck ^ 0xF4E1, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0] });
+                    }
                 }
             }
         }
-        mesh::build_leaves(&clusters, FLOWER_TRI_BUDGET)
+        (clusters, inst)
     }
 
 }

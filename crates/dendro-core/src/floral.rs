@@ -307,8 +307,11 @@ impl Simulation {
     pub fn flower_instances(&self) -> Vec<FlowerInstance> {
         let g = &self.genome;
         let (f, r) = (&g.floral, &g.reproduction);
-        if !f.architectural() || !self.trunk_alive() {
+        if !self.trunk_alive() {
             return Vec::new();
+        }
+        if !f.architectural() {
+            return self.card_flower_instances();
         }
         let rp = &self.repro;
         let blooming = rp.stage == ReproStage::Blooming;

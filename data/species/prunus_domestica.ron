@@ -209,6 +209,8 @@
         // Fruit 2-3 cm for the insititia type (trait sheet); up to 8 cm for
         // cultivated varieties.
         fruit_cluster_cm: 2.5,
+        // One fruit per pedicel, 2-3 cm (insititia type, trait sheet above).
+        fruit_diameter_cm: 2.5,
         flower_color: (0.98, 0.97, 0.94),
         showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         fruit_set: 0.3,

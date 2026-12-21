@@ -958,13 +958,39 @@ func _draw_flowers(box: Rect2) -> void:
 			draw_line(Vector2(c.x - u * 0.1, box.end.y - 4), c + Vector2(0, u * 0.1), green, 3.0, true)
 			spots.append([c - Vector2(0, u * 0.05), u * 0.40])
 		"corymb", "cluster":
-			var nn: int = 5 if inf == "corymb" else 3
-			var stem0: Vector2 = Vector2(c.x, box.end.y - 4)
-			for i: int in nn:
-				var a: float = -PI * 0.5 + (float(i) - (nn - 1) * 0.5) * 0.42
-				var pos: Vector2 = c + Vector2(cos(a), sin(a) * 0.55) * u * 0.30 - Vector2(0, u * 0.05)
-				draw_line(stem0, pos, green, 1.8, true)
-				spots.append([pos, u * (0.20 if nn == 5 else 0.24)])
+			# Bouquet : pédoncules arqués depuis un même point, deux fleurs de face, deux de trois quarts, des boutons.
+			var spur: Vector2 = Vector2(c.x - u * 0.05, box.end.y - 6)
+			var plan: Array = [[-0.32, -0.10, 1.0, false], [0.30, -0.22, 0.55, false], [0.02, -0.34, 0.85, false],
+				[-0.08, 0.06, 0.5, false], [0.40, 0.02, 0.0, true], [-0.42, -0.30, 0.0, true]]
+			if inf == "corymb":
+				plan.append([0.18, 0.10, 0.7, false])
+			for i: int in plan.size():
+				var q: Array = plan[i]
+				var pos: Vector2 = c + Vector2(float(q[0]) * box.size.x * 0.9, float(q[1]) * box.size.y * 1.1)
+				var mid: Vector2 = spur.lerp(pos, 0.5) + Vector2(float(q[0]) * u * 0.25, u * 0.05)
+				var curve: PackedVector2Array = PackedVector2Array()
+				for k: int in 9:
+					var t: float = float(k) / 8.0
+					curve.append(spur.lerp(mid, t).lerp(mid.lerp(pos, t), t))
+				draw_polyline(curve, green, 1.6, true)
+				if bool(q[3]):
+					spots.append([pos, u * 0.11, -1.0])
+				else:
+					spots.append([pos, u * 0.27, float(q[2])])
+			# Deux feuilles de la rosette autour du point d'attache.
+			for side: float in [-1.0, 1.0]:
+				var tip: Vector2 = spur + Vector2(side * u * 0.42, -u * 0.12)
+				var lf: PackedVector2Array = PackedVector2Array()
+				for k: int in 13:
+					var t: float = float(k) / 12.0 * PI
+					var along: Vector2 = spur.lerp(tip, (1.0 - cos(t)) * 0.5)
+					lf.append(along + (tip - spur).normalized().orthogonal() * sin(t) * u * 0.07 * side)
+				for k: int in 12:
+					var t: float = float(12 - k) / 12.0 * PI
+					var along: Vector2 = spur.lerp(tip, (1.0 - cos(t)) * 0.5)
+					lf.append(along - (tip - spur).normalized().orthogonal() * sin(t) * u * 0.07 * side)
+				_daub(lf, Color(0.30, 0.45, 0.20), 61 + int(side), 0.7)
+				draw_line(spur, tip, Color(INK, 0.3), 0.8, true)
 		_:
 			# Grappe, panicule, épi, étages : un axe, les fleurs plus petites vers la pointe.
 			var base: Vector2 = Vector2(c.x - u * 0.15, box.end.y - 4)
@@ -981,17 +1007,24 @@ func _draw_flowers(box: Rect2) -> void:
 					draw_line(on, pos2, green, 1.2, true)
 				spots.append([pos2, u * 0.13 * (1.0 - 0.45 * t2)])
 	var zyg: bool = String(_floral.get("symmetry", "")) == "zygomorphic"
+	# Les boutons et les fleurs de trois quarts d'abord, les fleurs de face par-dessus.
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return (float(a[2]) if a.size() > 2 else 1.0) < (float(b[2]) if b.size() > 2 else 1.0))
 	for k2: int in spots.size():
 		var sp: Array = spots[k2]
+		var tilt: float = float(sp[2]) if sp.size() > 2 else 1.0
 		if zyg:
 			_lipped(sp[0], sp[1], col)
+		elif tilt < 0.0:
+			_bud(sp[0], sp[1], col, 0.3 * (_h(float(k2) * 3.7) - 0.5))
 		else:
-			_corolla(sp[0], sp[1], 0.6 * _h(float(k2) * 5.1), col, 50 + k2)
+			_corolla(sp[0], sp[1], 0.6 * _h(float(k2) * 5.1), col, 50 + k2, tilt)
 
 
-## Corolle régulière : `petal_count` pétales (5 si le moteur n'en donne pas), largeur, échancrure et coupe du moteur ;
-## cœur de la couleur secondaire, couronne d'étamines selon `stamen_display`.
-func _corolla(c: Vector2, r: float, rot: float, col: Color, seed_i: int) -> void:
+## Corolle régulière : `petal_count` pétales (5 si le moteur n'en donne pas), largeur, échancrure et coupe du moteur,
+## vue de face (`tilt` 1) ou de trois quarts (`tilt` < 1, la fleur s'aplatit et laisse voir ses sépales). Chaque
+## pétale est peint du fond au bord (base plus soutenue, nervures, bord à l'encre) ; au centre le réceptacle, les
+## styles, et la couronne d'étamines (filets et anthères) selon `stamen_display`.
+func _corolla(c: Vector2, r: float, rot: float, col: Color, seed_i: int, tilt: float = 1.0) -> void:
 	var n: int = int(_floral.get("petal_count", 5))
 	if n < 3:
 		n = 5
@@ -999,26 +1032,86 @@ func _corolla(c: Vector2, r: float, rot: float, col: Color, seed_i: int) -> void
 	var notch: float = clampf(float(_floral.get("petal_notch", 0.0)), 0.0, 1.0)
 	var cup: float = clampf(float(_floral.get("petal_cup", 0.0)), 0.0, 1.0)
 	var rr: float = r * (1.0 - 0.3 * cup)
+	var ty: float = clampf(tilt, 0.35, 1.0)
+	var flat: Callable = func(v: Vector2) -> Vector2: return c + Vector2(v.x, v.y * ty)
+	var sec: Color = _floral.get("flower_color_secondary", col)
+	var base_tint: Color = col.lerp(sec, 0.5).darkened(0.12) if sec != col else col.darkened(0.10).lerp(Color(0.85, 0.80, 0.45), 0.25)
+	# Sépales entre les pétales, visibles surtout de trois quarts.
+	var calyx: Color = paint(_floral.get("calyx_color", Color(0.35, 0.45, 0.22)))
+	for i: int in 5:
+		var a: float = rot + TAU * (float(i) + 0.5) / 5.0
+		var tri: PackedVector2Array = PackedVector2Array([flat.call(Vector2.from_angle(a + 0.25) * rr * 0.12), flat.call(Vector2.from_angle(a) * rr * (0.55 + 0.25 * (1.0 - ty))), flat.call(Vector2.from_angle(a - 0.25) * rr * 0.12)])
+		draw_colored_polygon(tri, calyx)
+	# Pétales, du fond vers l'avant (de trois quarts, ceux du haut passent derrière).
+	var order: Array = []
 	for i: int in n:
-		var ang: float = rot + TAU * float(i) / float(n)
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool: return sin(rot + TAU * float(a) / float(n) - PI * 0.5) < sin(rot + TAU * float(b) / float(n) - PI * 0.5))
+	for i: int in order:
+		var ang: float = rot + TAU * float(i) / float(n) - PI * 0.5
 		var pts: PackedVector2Array = PackedVector2Array()
-		for s2: int in 17:
-			var uu: float = float(s2) / 16.0 * PI
+		for s2: int in 21:
+			var uu: float = float(s2) / 20.0 * PI
 			var half: float = sin(uu) * rr * 0.5 * wr * (1.0 - 0.2 * cos(uu))
 			var ly: float = (1.0 - cos(uu)) * 0.5 * rr
-			if notch > 0.05 and s2 > 6 and s2 < 10:
-				ly -= rr * 0.18 * notch * (1.0 - absf(float(s2) - 8.0) / 2.0)
-			pts.append(c + Vector2(half, ly).rotated(ang - PI * 0.5))
-		_daub(pts, col.lerp(PAPER, 0.05), seed_i * 7 + i, 0.8)
-	var heart: Color = _floral.get("flower_color_secondary", Color(0.85, 0.66, 0.20))
-	draw_circle(c, rr * 0.20, paint(heart))
+			if notch > 0.05 and s2 > 8 and s2 < 12:
+				ly -= rr * 0.18 * notch * (1.0 - absf(float(s2) - 10.0) / 2.0)
+			# Bord légèrement ondulé.
+			ly += rr * 0.015 * sin(float(s2) * 2.3 + float(seed_i + i))
+			pts.append(flat.call(Vector2(half, ly).rotated(ang)))
+		_daub(pts, col.lerp(PAPER, 0.04), seed_i * 7 + i, 0.0)
+		# Base du pétale plus soutenue, en fondu.
+		for layer: int in 3:
+			var k: float = 0.55 - 0.15 * float(layer)
+			var inner: PackedVector2Array = PackedVector2Array()
+			for s3: int in 13:
+				var uu2: float = float(s3) / 12.0 * PI
+				inner.append(flat.call(Vector2(sin(uu2) * rr * 0.5 * wr * k * 0.9, (1.0 - cos(uu2)) * 0.5 * rr * k).rotated(ang)))
+			draw_colored_polygon(inner, Color(paint(base_tint), 0.22))
+		# Nervures.
+		for v: int in 5:
+			var f: float = (float(v) - 2.0) / 2.0
+			var tip: Vector2 = flat.call(Vector2(f * rr * 0.22 * wr, rr * (0.78 - 0.12 * absf(f))).rotated(ang))
+			var mid: Vector2 = flat.call(Vector2(f * rr * 0.12 * wr, rr * 0.40).rotated(ang))
+			draw_polyline(PackedVector2Array([flat.call(Vector2(0, rr * 0.08).rotated(ang)), mid, tip]), Color(col.darkened(0.25), 0.22), 0.7, true)
+		var closed: PackedVector2Array = pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, Color(INK, 0.45), 0.8, true)
+	# Réceptacle, styles, étamines.
+	var heart: Color = _floral.get("flower_color_secondary", Color(0.80, 0.78, 0.40))
+	draw_colored_polygon(_oval(c, rr * 0.16, rr * 0.16 * ty), paint(heart.lerp(Color(0.62, 0.68, 0.30), 0.5)))
 	var st: float = clampf(float(_floral.get("stamen_display", 0.3)), 0.0, 1.0)
-	var ns: int = roundi(6.0 + 14.0 * st)
+	if st <= 0.0 and bool(_floral.get("showy_corolla", false)):
+		st = 0.6
+	var ns: int = roundi(8.0 + 14.0 * st)
 	for i: int in ns:
 		var a: float = TAU * float(i) / float(ns) + rot
-		var e: Vector2 = c + Vector2.from_angle(a) * rr * (0.22 + 0.18 * st)
-		draw_line(c + Vector2.from_angle(a) * rr * 0.12, e, Color(INK, 0.35), 0.8, true)
-		draw_circle(e, maxf(1.2, rr * 0.035), paint(Color(0.88, 0.70, 0.22)))
+		var len_: float = rr * (0.24 + 0.16 * st) * (0.85 + 0.3 * _h(float(i) * 1.7 + float(seed_i)))
+		var e: Vector2 = flat.call(Vector2.from_angle(a) * len_) - Vector2(0, rr * 0.06 * (1.0 - ty))
+		draw_line(flat.call(Vector2.from_angle(a) * rr * 0.10), e, Color(0.92, 0.90, 0.80, 0.9), 0.9, true)
+		draw_circle(e, maxf(1.2, rr * 0.04), paint(Color(0.90, 0.72, 0.22)))
+		draw_arc(e, maxf(1.2, rr * 0.04), 0.0, TAU, 8, Color(INK, 0.35), 0.6, true)
+	for k: int in 5:  # styles
+		var a2: float = TAU * float(k) / 5.0 + rot
+		draw_line(c, flat.call(Vector2.from_angle(a2) * rr * 0.07) - Vector2(0, rr * 0.05), paint(Color(0.70, 0.74, 0.42)), 1.2, true)
+
+
+## Bouton fermé : pétales serrés en goutte, teinte plus soutenue (couleur secondaire si le moteur en donne une),
+## dans son calice.
+func _bud(c: Vector2, r: float, col: Color, lean: float) -> void:
+	var sec: Color = _floral.get("flower_color_secondary", col)
+	var bud_col: Color = (sec if sec != col else col).darkened(0.10)
+	var pts: PackedVector2Array = PackedVector2Array()
+	for k: int in 20:
+		var t: float = TAU * float(k) / 20.0
+		var w: float = r * 0.55 * (0.75 + 0.25 * sin(t))
+		pts.append(c + Vector2(cos(t) * w, sin(t) * r * 0.75 - r * 0.2 * (1.0 - sin(t))).rotated(lean))
+	_daub(pts, bud_col, 41, 0.8)
+	draw_line(c + Vector2(0, -r * 0.7).rotated(lean), c + Vector2(0, r * 0.3).rotated(lean), Color(bud_col.darkened(0.3), 0.4), 0.8, true)
+	var calyx: Color = paint(_floral.get("calyx_color", Color(0.35, 0.45, 0.22)))
+	for k: int in 3:
+		var a: float = PI * 0.5 + (float(k) - 1.0) * 0.6 + lean
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, r * 0.45).rotated(lean), c + Vector2.from_angle(a + 0.3) * r * 0.2, c + Vector2.from_angle(a - PI) * r * 0.55 + Vector2(0, r * 0.2)]), calyx)
 
 
 ## Fleur à deux lèvres (zygomorphe) vue de profil : lèvre supérieure en casque, lèvre inférieure lobée.
@@ -1131,7 +1224,7 @@ func _draw_fleshy(box: Rect2, kind: int, ripe_in: Color) -> void:
 		else:
 			whole = Rect2(box.position, Vector2(box.size.x * 0.58, box.size.y))
 			cut = Rect2(box.position + Vector2(box.size.x * 0.58, 0), Vector2(box.size.x * 0.42, box.size.y))
-	var n: int = 1 if size_cm >= 2.5 else (2 if core == "stone" else 3)
+	var n: int = 1 if size_cm >= 2.5 else (3 if core == "seeds" else 2)
 	# Rayon : le fruit et son pédoncule (0,6 r au-dessus) tiennent dans la case.
 	var r: float = minf(whole.size.x / (2.1 * float(n) - 0.3 * float(n - 1)), whole.size.y / (2.0 * hr + 0.75)) * 0.92
 	var top_y: float = whole.get_center().y - (2.0 * hr * r + 0.6 * r) * 0.5 + 0.6 * r

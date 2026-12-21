@@ -2182,21 +2182,27 @@ func _run_selftest() -> void:
 	_check("cherry bark look: lenticels, no fissures", sim.get_bark_lenticels() > 0.5 and sim.get_bark_fissures() < 0.5 and bark_mat.roughness < 0.7,
 		"rough %.2f" % bark_mat.roughness)
 	_advance_days_direct(12.0 * 365.0)
-	var bloom_verts: int = 0
+	# Fleurs voyantes d'une espèce à cartes : dessinées en 3D par FlowerView (instances du moteur), plus en cartes.
+	var bloom_n: int = 0
 	var bloom_doy: int = -1
 	for d: int in 140:
 		sim.advance_days(1.0)
-		var vc: int = sim.build_flower_mesh().get_surface_count()
-		if vc > 0 and sim.get_flower_density() > 0.3:
-			var arr: Array = sim.build_flower_mesh().surface_get_arrays(0)
-			bloom_verts = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var n_inst: int = sim.get_flower_instances().size() / 18
+		if n_inst > 0 and sim.get_flower_density() > 0.3:
+			bloom_n = n_inst
 			bloom_doy = sim.get_day_of_year()
 			break
-	_check("cherry >= 10 y: flower mesh non-empty at bloom", bloom_verts > 0 and bloom_verts <= 60000, "%d verts, doy %d" % [bloom_verts, bloom_doy])
+	_check("cherry >= 10 y: 3D flowers at bloom, no blossom cards", bloom_n > 0 and bloom_n <= 20000 and sim.build_flower_mesh().get_surface_count() == 0,
+		"%d flowers, doy %d" % [bloom_n, bloom_doy])
 	_rebuild_meshes(true)
 	_update_view_state(1.0)
-	_check("flower mesh instance shows the blossoms", flower_mi.mesh != null and flower_mi.mesh.get_surface_count() > 0
-		and (flower_mat.get_shader_parameter("flower_keep") as float) > 0.0)
+	var fview: FlowerView = null
+	for ch: Node in get_children():
+		if ch is FlowerView:
+			fview = ch
+	if fview != null:
+		fview.refresh(true)
+	_check("FlowerView draws the cherry blossoms", fview != null and fview.counts.x > 0, str(fview.counts if fview != null else Vector2i.ZERO))
 	hud.species_selected.emit(oak_i)
 	_check("species switch back: oak simulated", sim.get_species() == oak_i and sim.get_leaf_lobes() > 0)
 	_advance_days_direct(12.0 * 365.0 + 102.0)

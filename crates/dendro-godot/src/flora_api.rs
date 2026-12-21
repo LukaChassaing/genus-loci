@@ -89,18 +89,15 @@ impl TreeSim {
         d.set("flower_display", r.flower_display);
         d.set("fruit_display", r.fruit_display);
         d.set("showy_corolla", r.showy_corolla);
-        d.set("flower_size_cm", if f.flower_size_cm > 0.0 { f.flower_size_cm } else { r.flower_cluster_cm / 3.0 });
-        // A large fleshy fruit of a cluster-card species (apple, pear) is one fruit of the card's size, as drawn
-        // in 3D (godot/scripts/main.gd); otherwise a third of the cluster.
-        let fruit_cm = if f.fruit_size_cm > 0.0 {
-            f.fruit_size_cm
-        } else if !f.architectural() && r.fruit_kind == dendro_core::FruitKind::Fleshy && r.fruit_cluster_cm >= 5.0 {
-            r.fruit_cluster_cm
-        } else {
-            r.fruit_cluster_cm / 3.0
-        };
+        d.set("flower_size_cm", g.flower_diameter_cm());
+        let (fl3d, fr3d) = sim.blossoms_in_3d();
+        d.set("flowers_3d", fl3d);
+        d.set("fruits_3d", fr3d);
+        let fruit_cm = g.fruit_diameter_cm();
         d.set("fruit_size_cm", fruit_cm);
         d.set("fruit_mass_g", r.fruit_mass_g);
+        d.set("flower_cluster_cm", r.flower_cluster_cm);
+        d.set("fruit_cluster_cm", r.fruit_cluster_cm);
         // Section and skin of a fleshy fruit (plates only).
         let core = match r.fruit_core {
             dendro_core::FruitCore::Unspecified => "",

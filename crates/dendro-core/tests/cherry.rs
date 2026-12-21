@@ -2,6 +2,7 @@
 //! against the oak grown on the same seed (same weather) and site.
 
 use dendro_core::phenology::leaf_colour;
+use dendro_core::FlowerKind;
 use dendro_core::{
     ClimateParams, Genome, MeshData, Phase, ReproStage, ShapeMetrics, Simulation, SoilProfile, TreeStats, FLOWER_TRI_BUDGET,
     LEAF_TRI_BUDGET, ROOT_TRI_BUDGET, WOOD_TRI_BUDGET,
@@ -591,23 +592,26 @@ fn cherry_meshes_within_budget() {
         }
         if !saw_bloom && sim.flower_density() > 0.95 {
             saw_bloom = true;
-            let m = sim.flower_mesh();
-            check_mesh(&m, "flowers", FLOWER_TRI_BUDGET);
-            assert!(m.vertex_count() <= 60_000, "{} flower vertices", m.vertex_count());
-            assert!(m.triangle_count() > 5_000, "sparse bloom: {} tris", m.triangle_count());
-            assert!(m.colors.iter().all(|c| c[3] == 1.0 && c[0] > 0.8 && c[2] > 0.7), "white flowers expected");
+            // Showy flowers and fleshy fruits are drawn in 3D (flower_instances), not as cards.
+            assert!(sim.flower_mesh().is_empty(), "no blossom cards for the cherry");
+            let inst = sim.flower_instances();
+            let fl: Vec<_> = inst.iter().filter(|i| i.kind == FlowerKind::Flower).collect();
+            assert!(fl.len() > 1_000, "sparse bloom: {} flowers", fl.len());
+            assert!(fl.len() <= 20_000, "{} flowers", fl.len());
+            assert!(fl.iter().all(|i| i.color[0] > 0.8 && i.color[2] > 0.7), "white flowers expected");
+            assert!(fl.iter().all(|i| i.size_m > 0.005 && i.size_m < 0.05 && i.pos.iter().all(|v| v.is_finite())));
             let bole = sim.shape_metrics().clear_bole_m;
-            let low = m.positions.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
+            let low = fl.iter().map(|i| i.pos[1]).fold(f32::MAX, f32::min);
             assert!(low > 0.8 * bole, "flowers at {low} m, below the clear bole {bole} m");
             let h = sim.height_m();
-            assert!(m.positions.iter().all(|p| p[1] < h + 1.0));
+            assert!(fl.iter().all(|i| i.pos[1] < h + 1.0));
         }
         if !saw_fruit && sim.fruit_density() > 0.5 && sim.fruit_ripeness() > 0.9 {
             saw_fruit = true;
-            let m = sim.flower_mesh();
-            check_mesh(&m, "fruits", FLOWER_TRI_BUDGET);
-            assert!(m.vertex_count() <= 60_000);
-            assert!(m.colors.iter().all(|c| c[3] == 0.5), "fruit cards have alpha 0.5");
+            let inst = sim.flower_instances();
+            let fr: Vec<_> = inst.iter().filter(|i| i.kind == FlowerKind::Fruit).collect();
+            assert!(!fr.is_empty() && fr.len() <= 20_000, "{} fruits", fr.len());
+            assert!(fr.iter().all(|i| i.stage > 1.8 && i.facing[1] < 0.0), "ripe, hanging fruit");
         }
         if sim.day_of_year() == 200 {
             check_mesh(&sim.leaf_mesh(), "leaves", LEAF_TRI_BUDGET);

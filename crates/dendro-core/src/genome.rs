@@ -991,6 +991,11 @@ pub struct ReproductionTraits {
     /// (renderer only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fruit_flesh_color: Option<[f32; 3]>,
+    /// Diameter of one fruit (cm) of a blossom-card species, when the fruit
+    /// cluster holds a single fruit (pear, plum); 0 = see
+    /// [`Genome::fruit_diameter_cm`] (renderer only).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub fruit_diameter_cm: f32,
 }
 
 /// Inside of a fleshy fruit, for the section of the botanical plate.
@@ -1121,6 +1126,7 @@ impl Default for ReproductionTraits {
             fruit_height_ratio: 0.0,
             fruit_neck: 0.0,
             fruit_flesh_color: None,
+            fruit_diameter_cm: 0.0,
         }
     }
 }
@@ -1427,6 +1433,30 @@ fn registry_cache() -> &'static [Genome] {
 }
 
 impl Genome {
+    /// Diameter of one flower (cm): the floral trait, else a third of the
+    /// flower cluster.
+    pub fn flower_diameter_cm(&self) -> f32 {
+        let f = self.floral.flower_size_cm;
+        if f > 0.0 { f } else { self.reproduction.flower_cluster_cm / 3.0 }
+    }
+
+    /// Diameter of one fruit (cm): the floral trait, else
+    /// `reproduction.fruit_diameter_cm`, else the whole fruit cluster for a
+    /// large fleshy fruit of a blossom-card species (>= 5 cm, apple: one
+    /// fruit per card, as drawn in 3D), else a third of the cluster.
+    pub fn fruit_diameter_cm(&self) -> f32 {
+        let (f, r) = (&self.floral, &self.reproduction);
+        if f.fruit_size_cm > 0.0 {
+            f.fruit_size_cm
+        } else if r.fruit_diameter_cm > 0.0 {
+            r.fruit_diameter_cm
+        } else if !f.architectural() && r.fruit_kind == FruitKind::Fleshy && r.fruit_cluster_cm >= 5.0 {
+            r.fruit_cluster_cm
+        } else {
+            r.fruit_cluster_cm / 3.0
+        }
+    }
+
     /// Built-in pedunculate oak (*Quercus robur*).
     pub fn quercus_robur() -> Genome {
         Genome::by_id("quercus_robur").expect("built-in Quercus robur genome")
