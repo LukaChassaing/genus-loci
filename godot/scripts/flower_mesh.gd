@@ -15,7 +15,8 @@ extends Node3D
 ## le tampon d'instances change.
 ##
 ## Niveaux de détail : la plage de visibilité de Godot s'applique au nœud entier (toute la plante), pas à chaque
-## instance. Près (< NEAR_M) : gabarits complets ; loin : gabarits simplifiés (disque de 6 triangles, octaèdre).
+## instance. Près (< NEAR_M) : gabarits complets ; loin : gabarits simplifiés (disque de 6 triangles, octaèdre),
+## grossis pour une espèce à cartes selon la distance (_update_far_grow).
 ## L'imposteur pré-rendu de la conception (LOD1 par SubViewport) n'est pas fait : le banc DENDRO_BENCH ne l'a pas
 ## demandé (voir docs/fleurs/implementation.md, mesure de performance).
 ##
@@ -23,6 +24,10 @@ extends Node3D
 ## lit lui-même `host.sim` (version des fleurs, espèce) et suit `host.flower_mi.visible`.
 
 const NEAR_M: float = 9.0
+## De loin, une fleur d'une espèce à cartes (son bouquet) garde au moins ce diamètre à l'écran, au plus FAR_MAX_GROW
+## fois sa taille : sinon un merisier en fleurs vu en entier n'est qu'un semis de points (réglage du rendu, à l'œil).
+const FAR_MIN_PX: float = 5.0
+const FAR_MAX_GROW: float = 3.5
 const STRIDE: int = 18
 ## Floats par instance du tampon MultiMesh : transformation 3D (12) + données personnalisées (4).
 const MM_STRIDE: int = 16
@@ -32,6 +37,7 @@ var _species: int = -1
 var _seed_age: float = -1.0
 var _ver: int = -1
 var _traits: Dictionary = {}
+var far_grow: float = 1.0       # grossissement lointain de l'image courante (lu par l'auto-test)
 var _mat: Dictionary = {}          # "flower", "fruit", "flower_far", "fruit_far" -> ShaderMaterial
 var _mmi: Dictionary = {}          # same keys -> MultiMeshInstance3D
 ## Statistiques pour l'auto-test et le banc.
@@ -81,6 +87,24 @@ func _process(_delta: float) -> void:
 	var fm: Node3D = host.get("flower_mi") as Node3D
 	visible = fm == null or fm.visible
 	refresh()
+	_update_far_grow()
+
+
+## De loin, la fleur d'une espèce à cartes (déjà grossie à son bouquet) garde au moins FAR_MIN_PX à l'écran : à 25 m,
+## un bouquet de merisier de 6 cm ne couvre que 2 px et l'arbre en fleurs n'est qu'un semis de points.
+func _update_far_grow() -> void:
+	var m: ShaderMaterial = _mat.get("flower_far")
+	if m == null or bool(_traits.get("architectural", true)) or counts.x == 0:
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var mi: MultiMeshInstance3D = _mmi["flower_far"]
+	var dist: float = cam.global_position.distance_to(mi.global_transform * mi.custom_aabb.get_center())
+	var px: float = 2.0 * dist * tan(deg_to_rad(cam.fov) * 0.5) / maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	var d: float = 0.84 * float(m.get_shader_parameter("far_scale")) * maxf(float(_traits.get("flower_size_cm", 1.0)), 0.1) / 100.0
+	far_grow = clampf(FAR_MIN_PX * px / d, 1.0, FAR_MAX_GROW)
+	m.set_shader_parameter("far_grow", far_grow)
 
 
 ## Met à jour les instances si l'espèce ou la version des fleurs a changé (appelé chaque image, et par l'auto-test).
@@ -620,7 +644,8 @@ uniform vec3 ground_color : source_color = vec3(0.7, 0.72, 0.3);
 uniform vec3 stalk_color : source_color = vec3(0.40, 0.30, 0.16);
 uniform vec3 ripe_color : source_color = vec3(0.7, 0.2, 0.1);
 uniform float blush = 0.0;
-uniform float far_scale = 1.0;   // de loin, une fleur (un fruit) d'une espèce à cartes figure tout son bouquet       // part de la peau colorée par la couleur mûre (joue, stries)
+uniform float far_scale = 1.0;   // de loin, une fleur (un fruit) d'une espèce à cartes figure tout son bouquet
+uniform float far_grow = 1.0;    // de loin, grossissement pour que le bouquet ne se réduise pas à un point (FlowerView)
 uniform float lenticels = 0.0;   // points clairs d'un fruit à pépins
 varying vec3 c1;
 varying float lon;
@@ -689,6 +714,7 @@ void vertex() {
 		v *= mix(0.3, 1.0, clamp(stage, 0.0, 1.0));
 	}
 	v *= far_scale;
+	v *= far_grow;
 	vec3 o3 = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec3 off = wind_sway(o3) - o3;
 	VERTEX = v + inverse(mat3(MODEL_MATRIX)) * off;
@@ -736,10 +762,18 @@ void fragment() {
 		} else {
 			col = stamen_color;
 		}
+		float lit = 0.35;
+		if (mode == 3) {
+			// De loin : un bouquet de corolles se lit dans leur couleur (le cœur ne fait qu'une touche), éclairé
+			// comme une masse tournée vers le regard plutôt que par trois plans croisés (sinon un semis gris).
+			col = mix(c1, c2, 0.12);
+			NORMAL = normalize(NORMAL * 0.5 + VIEW * 0.5);
+			lit = 0.6;
+		}
 		col = mix(col, vec3(0.45, 0.34, 0.24), wilt * 0.6);
 		ROUGHNESS = 0.65;
 		SPECULAR = 0.25;
-		BACKLIGHT = col * 0.35;
+		BACKLIGHT = col * lit;
 	}
 	ALBEDO = col;
 }

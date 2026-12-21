@@ -2204,6 +2204,10 @@ func _run_selftest() -> void:
 	if fview != null:
 		fview.refresh(true)
 	_check("FlowerView draws the cherry blossoms", fview != null and fview.counts.x > 0, str(fview.counts if fview != null else Vector2i.ZERO))
+	if fview != null:
+		fview._update_far_grow()
+	_check("FlowerView: seen whole, the cherry bouquets are enlarged so the bloom reads as a cloud",
+		fview != null and fview.far_grow > 1.2 and fview.far_grow <= FlowerView.FAR_MAX_GROW, str(fview.far_grow if fview != null else 0.0))
 	hud.species_selected.emit(oak_i)
 	_check("species switch back: oak simulated", sim.get_species() == oak_i and sim.get_leaf_lobes() > 0)
 	_advance_days_direct(12.0 * 365.0 + 102.0)
