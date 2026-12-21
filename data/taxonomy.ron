@@ -71,6 +71,7 @@
         "Populus": (famille: "Salicaceae", fr: "peupliers"),
         "Prunus": (famille: "Rosaceae", fr: "cerisiers, pruniers et pêchers"),
         "Pseudotsuga": (famille: "Pinaceae", fr: "douglas"),
+        "Pterocarya": (famille: "Juglandaceae", fr: "ptérocaryers"),
         "Pyrus": (famille: "Rosaceae", fr: "poiriers"),
         "Quercus": (famille: "Fagaceae", fr: "chênes"),
         "Raphanus": (famille: "Brassicaceae", fr: "radis"),
@@ -91,6 +92,7 @@
         "Aesculus × carnea": (parents: ["Aesculus hippocastanum", "Aesculus pavia"], source: "Trees and Shrubs Online (d'après Bean), fiche Aesculus × carnea"),
         "Fragaria × ananassa": (parents: ["Fragaria chiloensis", "Fragaria virginiana"], source: "[à sourcer]"),
         "Populus × canadensis": (parents: ["Populus deltoides", "Populus nigra"], source: "Service public de Wallonie, Fichier écologique des essences, fiche Populus × euramericana"),
+        "Pterocarya × rehderiana": (parents: ["Pterocarya stenoptera", "Pterocarya fraxinifolia"], source: "Rubinstein & Dosmann 2020, Novon 28(4) : 232-234 ; Bean, Trees and Shrubs Hardy in the British Isles (graines de P. stenoptera de Segrez, pollen de P. fraxinifolia ; hybrides de mère inverse à Borde Hill)"),
         "Populus × canescens": (parents: ["Populus alba", "Populus tremula"], source: "Caudullo & de Rigo 2016, atlas européen JRC, fiche Populus alba"),
     },
     // Rangs réels sous l'espèce (sous-espèce, variété, forme, groupe de cultivars, cultivar), relevés dans les livres.

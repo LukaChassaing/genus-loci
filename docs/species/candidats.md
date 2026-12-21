@@ -71,7 +71,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Carya ovata* | caryer ovale (« noyer blanc d'Amérique » dans le livre) | écorce grise en plaques, 5 folioles étroites, jaune d'or en automne ; AGM ; **dans le jeu** (`carya_ovata`, 2026-12-21) |
 | *Quercus rubra* | chêne rouge d'Amérique | croissance rapide, grandes feuilles lobées rouge brunâtre en automne ; AGM ; **dans le jeu** (`quercus_rubra`, 2026-12-21) |
 | *Quercus laurifolia* | chêne laurier (« chêne laurifolia » dans le livre) | feuilles étroites lustrées gardées tard dans l'année ; **dans le jeu** (`quercus_laurifolia`, 2026-12-21) |
-| *Pterocarya* × *rehderiana* | ptérocaryer de Rehder | hybride, croissance très rapide, longs chatons de fruits ailés ; sol humide |
+| *Pterocarya* × *rehderiana* | ptérocaryer de Rehder | hybride, croissance très rapide, longs chatons de fruits ailés ; sol humide ; **dans le jeu** (`pterocarya_rehderiana`, 2026-12-21) |
 
 ## Variétés réelles d'espèces déjà dans le jeu
 
