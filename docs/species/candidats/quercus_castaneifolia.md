@@ -4,7 +4,7 @@ id: quercus_castaneifolia
 nom_fr: chêne à feuilles de châtaignier
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 10 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (509cd55)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne à feuilles de châtaignier (*Quercus castaneifolia*)
