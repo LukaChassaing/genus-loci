@@ -47,6 +47,7 @@
         "Brassica": (famille: "Brassicaceae", fr: "choux et navets"),
         "Capsicum": (famille: "Solanaceae", fr: "piments et poivrons"),
         "Carpinus": (famille: "Betulaceae", fr: "charmes"),
+        "Carya": (famille: "Juglandaceae", fr: "caryers"),
         "Castanea": (famille: "Fagaceae", fr: "châtaigniers"),
         "Corylus": (famille: "Betulaceae", fr: "noisetiers"),
         "Cucumis": (famille: "Cucurbitaceae", fr: "concombres et melons"),
