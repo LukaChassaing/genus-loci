@@ -1,0 +1,369 @@
+// Roble beech (hêtre austral roble), Nothofagus obliqua (Mirb.) Oerst.
+// (syn. Fagus obliqua, Lophozonia obliqua, Lophozonia heterocarpa [tso]).
+// Nothofagaceae (Fagaceae in older works and still at Forest Research [fr]).
+// Starting point: fagus_sylvatica.ron (Fagales, ectomycorrhizal, nut in a
+// cupule), moved towards a fast-growing light-demanding pioneer (levers of
+// betula_pendula.ron). References: data/validation/nothofagus_obliqua.ron,
+// trait sheet docs/species/nothofagus_obliqua.md, facts and sources
+// docs/species/candidats/nothofagus_obliqua.md.
+//
+// WHAT IS SIMULATED: an own-rooted, open-grown tree of a mild, moist west
+// European site. Native to central-southern Chile and western Argentina
+// (33-43° S); every European reference is a planted tree (parks, arboreta)
+// or a forestry trial (Brechfa, a stand, not comparable).
+//
+// Statuses used in comments: measured [reference id of
+// data/validation/nothofagus_obliqua.ron], proxy (another species, named),
+// estimated (general knowledge, no source read), calibrated (tuned so the
+// simulated tree matches the references). Fields written without a comment
+// keep the fagus_sylvatica.ron value (proxy, not re-tuned).
+//
+// ENGINE GAPS (reported in docs/sources.md, « Écarts connus », no code
+// touched):
+//  - winter cold kill: the species may be killed below about -14 to -16 °C,
+//    roughly one winter in 50 in most of Britain [fr_hardiness,
+//    fcin82_hardiness]; the engine has no winter hardening and no
+//    mortality from winter cold;
+//  - three small winged nuts in a 4-valved cupule [tso_fruit]: a Nut is drawn
+//    as a round fruit (left undrawn here, as beech);
+//  - provenance differences in frost hardiness [wp_provenance, fcin82_provenance].
+(
+    species: "Nothofagus obliqua",
+    common_name: "Roble beech",
+    common_name_fr: "Hêtre austral roble",
+    category: Broadleaf,
+    // Stem often imperfectly straight, often forked [tso_form, osu_form];
+    // slender crown [tso_form]; heavy limbs almost perpendicular to the trunk
+    // [medina_form]; arching branches (Larousse) [larousse_port].
+    architecture: (
+        // estimated: strong leader in youth (pioneer, fast height growth).
+        apical_dominance_young: 0.76,
+        // calibrated by eye: the leader keeps going (slender crown
+        // [tso_form]) but forks are frequent [osu_form].
+        apical_dominance_mature: 0.53,
+        // estimated.
+        maturity_age_years: 45.0,
+        apical_dominance_branches: 0.52,
+        // estimated.
+        juvenile_phase_years: 12.0,
+        // calibrated by eye: a few heavy limbs [medina_form].
+        lateral_competition: 2.0,
+        // calibrated on the height of dated park trees [tso_glasnevin,
+        // tso_tortworth]; fast growth [larousse_croissance, fr_growth].
+        vigour_per_light: 6.0,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.035,
+        // calibrated: no maximal annual shoot published; mean 0.45 m/yr over
+        // 67 years in the Brechfa stand [brechfa_height] gives a floor.
+        max_shoot_length_m: 0.8,
+        lateral_buds_per_shoot: 3,
+        lateral_buds_per_metamer: 0.5,
+        // estimated.
+        bud_lifetime_years: 3,
+        // calibrated by eye: limbs almost perpendicular to the trunk
+        // [medina_form].
+        branching_angle_deg: 55.0,
+        // estimated: leaves two-ranked (distichous) as in Fagus (general
+        // knowledge, no source read).
+        phyllotaxis_deg: 180.0,
+        max_order: 120,
+        gravitropism: 0.4,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: limbs spread then arch [medina_form, larousse_port].
+        limb_setpoint_low_deg: 75.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 42.0,
+        // calibrated by eye: arching twigs [larousse_port].
+        twig_setpoint_deg: 85.0,
+        // calibrated: slender crown [tso_form]; more than 8 m wide in 20-50
+        // years [rhs_crown_width].
+        crown_spread_ratio: 0.85,
+        phototropism: 0.15,
+        // estimated: stem "imperfectly straight" [tso_form].
+        sinuosity_deg: 8.0,
+        // estimated: forked stems frequent [osu_form], stem form below that of
+        // N. alpina [fr_form]; more relays than beech (0.06).
+        leader_loss_probability: 0.10,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: light-demanding [fr_light, dezzotti_light]; shaded
+        // branches die sooner than in beech (0.06).
+        shedding_threshold: 0.10,
+        // estimated.
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated: open-grown bole short.
+        clear_bole_fraction: 0.15,
+        // estimated.
+        clear_bole_max_m: 6.0,
+        clear_bole_limb_ratio: 0.5,
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // estimated: no epicormic shoots reported.
+        epicormic_rate: 0.0,
+        // calibrated: tallest European tree 36 m [tso_cobden], up to 40 m in
+        // the wild [tso_height, osu_height, medina_height].
+        hydraulic_path_max_m: 31.0,
+        // calibrated: fast early height growth, maximum mean increment near
+        // 30 years in stands [fr_mai].
+        hydraulic_exponent: 1.5,
+        // calibrated (pioneer, between beech 1.2 and birch 1.5).
+        hydraulic_foliage_exponent: 1.4,
+        // estimated: fan-like sprays as Fagus; calibrated by eye.
+        lateral_planarity: 0.35,
+    ),
+    // Leaf 3-8 x 2-4 cm, ovate to narrowly oblong, oblique base, doubly
+    // toothed margin [tso_leaf, osu_leaf, medina_leaf].
+    leaf: (
+        // measured [tso_leaf, osu_leaf]: middle of 3-8 cm.
+        length_cm: 5.5,
+        // measured [tso_leaf 2-4 cm, osu_leaf 1.5-3 cm]: middle value.
+        width_cm: 2.8,
+        lobes: 0,
+        // measured, qualitative: doubly toothed margin [osu_leaf,
+        // medina_leaf]; calibrated by eye.
+        serration: 0.5,
+        deciduous: true,
+        // estimated: no marcescence reported.
+        marcescence: 0.0,
+        marcescence_max_age_years: 0.0,
+        // estimated (rendering).
+        leaves_per_shoot: 10.0,
+        cluster_size_leaves: 3.0,
+        // rendering: lighter crown than beech.
+        foliage_density: 3.8,
+        tip_bunching: 0.3,
+        petiole_ratio: 0.08,
+        leaf_droop: 0.3,
+        spur_foliage: 1.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        // rendering: autumn colour very variable from tree to tree
+        // [medina_autumn].
+        colour_spread: 0.6,
+    ),
+    // Calibrated by eye (no spectral measurement): dark green, orange and red
+    // in autumn [larousse_feuilles], also yellow [osu_autumn, rhs_autumn].
+    pigments: (
+        chlorophyll: 1.0,
+        carotenoids: 0.85,
+        anthocyanins: 0.6,
+        tannins: 0.3,
+    ),
+    // No European budburst or leaf-fall date published. Early flushing and
+    // late hardening-off [fr_phenology, fcin82_phenology], but "in step with
+    // most northern-hemisphere broadleaves" [tso_gen_phenology] (tension kept).
+    phenology: (
+        // proxy (Fagus sylvatica).
+        chilling_requirement_days: 60.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // estimated: earlier than beech (308) [fr_phenology]; no date.
+        gdd_budburst: 260.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 17.0,
+        // estimated: late hardening-off [fr_phenology]: later colouring than
+        // beech (100).
+        senescence_cdd: 140.0,
+        leaf_fall_days: 25.0,
+    ),
+    // Density: 700 kg/m3 at 12 % moisture [medina_density] (basal density not
+    // found; same convention as the beech and oak pilots, which also carry a
+    // 12 % value).
+    wood: (
+        // measured [medina_density] (12 % moisture, not basal).
+        density_kg_m3: 700.0,
+        // proxy (Fagus sylvatica).
+        elasticity_gpa: 9.7,
+        // estimated: diffuse-porous as Fagus (no anatomy source read).
+        ring_porous: false,
+        earlywood_share: 0.5,
+        ring_contrast: 0.3,
+        // estimated: very durable wood (up to 30 years in ground contact
+        // [medina_durability]).
+        snag_years_per_m: 250.0,
+        // calibrated on the DBH of dated park trees [tso_tortworth,
+        // tso_sunningdale].
+        growth_coefficient: 0.00057,
+        twig_radius_mm: 2.5,
+        // calibrated: ceiling raised for a fast-growing tree (beech 9).
+        max_ring_width_mm: 14.0,
+        collar_flare: 0.15,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // bark in shallow plates [tso_bark, medina_bark].
+        bark_irregularity: 0.06,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.35,
+        root_flare_height_radii: 2.0,
+        buttress_lobes: 5,
+    ),
+    // Smooth for about ten years, then cracked into broad shallow rectangular
+    // plates [tso_bark]; grey-brown to dark brown [osu_bark].
+    bark: (
+        // calibrated by eye.
+        color: (0.40, 0.35, 0.30),
+        // calibrated by eye.
+        young_color: (0.45, 0.40, 0.34),
+        old_darkening: (0.05, 0.05, 0.05),
+        lenticels: 0.15,
+        // calibrated by eye: plates.
+        fissures: 0.45,
+        gloss: 0.05,
+    ),
+    // No rooting depth found (absence_root_depth): beech values kept.
+    roots: (
+        // estimated.
+        taproot_dominance: 0.35,
+        taproot_decline_years: 8.0,
+        // estimated: no source.
+        max_depth_m: 2.0,
+        lateral_spread: 1.3,
+        lateral_count: 8,
+        lateral_depth_m: 0.3,
+        sinker_tendency: 0.35,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 1.0,
+        max_penetration_mpa: 3.2,
+        // estimated: no data (absence_waterlogging); unsuited to compacted
+        // and peaty soils [fr_soil], fresh but draining soil [rhs_soil].
+        waterlogging_tolerance: 0.3,
+        // estimated.
+        hypoxia_sensitivity: 0.9,
+        drought_deepening: 0.35,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    tolerances: (
+        // estimated: young leaves damaged by out-of-season frosts
+        // [fr_phenology, fcin82_phenology]; the lethal temperature is not
+        // given. The -14 to -16 °C thresholds are winter kills of the tree,
+        // not modelled.
+        frost_c: -2.0,
+        // estimated: more heat- and drought-tolerant than N. alpina [fr_soil];
+        // a little above beech (0.48).
+        drought: 0.5,
+        // estimated: light-demanding, less shade-tolerant than N. alpina
+        // [fr_light], early-successional [dezzotti_light].
+        shade: 0.3,
+    ),
+    // Fruits abundantly [fr_regeneration]; age of first fruiting and interval
+    // between good seed years not found.
+    reproduction: (
+        // estimated (absence_first_flowering).
+        first_flowering_age_years: 20.0,
+        // small inconspicuous flowers [medina_flowers, osu_flowers]: not drawn.
+        flower_display: 0.0,
+        // three small winged nuts in a cupule 8-15 mm [tso_fruit]: a Nut is
+        // drawn as a round fruit; not drawn.
+        fruit_display: 0.0,
+        // estimated: flowers with the young leaves [medina_phenology].
+        bloom_gdd: 280.0,
+        bloom_duration_gdd: 120.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        flower_cluster_cm: 3.0,
+        // measured [tso_fruit]: cupule 8-15 mm.
+        fruit_cluster_cm: 1.2,
+        flower_color: (0.55, 0.50, 0.30),
+        fruit_set: 0.4,
+        // estimated (beech).
+        flower_frost_c: -2.0,
+        // estimated: dispersal from February in the southern hemisphere
+        // [medina_phenology] (about August in the north, our transposition).
+        fruit_ripening_days: 120.0,
+        fruit_persistence_days: 30.0,
+        fruit_color_unripe: (0.40, 0.48, 0.20),
+        fruit_color_ripe: (0.55, 0.42, 0.25),
+        fruit_kind: Nut,
+        // measured [dezzotti_seed_mass]: 6.15 mg per seed (fresh weight).
+        fruit_mass_g: 0.00615,
+        // estimated (absence_mast_interval): abundant fruiting [fr_regeneration].
+        crop_interval_years: 2.0,
+        off_year_crop: 0.3,
+    ),
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Calibrated (crates/dendro-core/src/vitality.rs): no measured value
+        // exists; tuned (seeds 1-5) so that the trunk dies, emergently,
+        // after "little more than a century" in cultivation
+        // [tso_longevity_cultivated] and well before the 450 years of wild
+        // trees [tso_longevity_wild].
+        maintenance_per_m: 0.0062,
+    ),
+    // Ectomycorrhizal expected for Nothofagus [à sourcer] (no source read).
+    symbiosis: (
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.35,
+    ),
+    // Phytophthora pseudosyringae kills mature stands; grey squirrels strip
+    // bark, less than on beech [fr_pests]. Values are calibrations (beech).
+    pruning: (
+        epicormic_potential: 0.15,
+        sprout_vigour: 0.8,
+        // estimated: no stump sprouting reported.
+        stump_sprouting: 0.1,
+        root_suckering: 0.0,
+        compensatory_growth: 0.4,
+        woundwood_ratio: 2.2,
+        // estimated: durable red heartwood [tso_wood, medina_durability].
+        compartmentalization: 0.55,
+        decay_infection_rate: 0.05,
+        decay_axial_m_per_year: 0.05,
+        decay_radial_mm_per_year: 4.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // estimated from [tso_longevity_cultivated] (about a century in
+        // cultivation) and the dated trees alive at 113 years
+        // [tso_tortworth]: bench duration 200 years, adult age 90.
+        typical_lifespan_years: 150.0,
+    ),
+    mechanics: (
+        // estimated: Fagus sylvatica value (1138) scaled by the 12 % density
+        // ratio 700/710; no green-wood table read.
+        green_density_kg_m3: 1122.0,
+        // estimated, same scaling.
+        green_mor_mpa: 62.3,
+        // estimated, same scaling.
+        green_moe_gpa: 9.4,
+        crown_drag_coefficient: 0.2,
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg as the pilots; does not tolerate wind
+        // exposure [fr_wind].
+        anchorage_nm_per_kg: 178.1,
+    ),
+)
