@@ -4,7 +4,7 @@ id: sassafras_albidum
 nom_fr: sassafras
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (5ba846c)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Sassafras (*Sassafras albidum*)
