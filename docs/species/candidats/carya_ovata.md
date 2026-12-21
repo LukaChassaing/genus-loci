@@ -5,7 +5,7 @@ nom_fr: caryer ovale
 synonymes: noyer blanc d'Amérique (nom du Larousse, générique pour les caryers, voir Recherche avancée)
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (6be18fa)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Caryer ovale (*Carya ovata*)
