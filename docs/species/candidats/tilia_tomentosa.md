@@ -5,7 +5,7 @@ nom_fr: tilleul argenté
 synonymes: Tilia argentea, Tilia petiolaris
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (3f8b4d7)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Tilleul argenté (*Tilia tomentosa*)
