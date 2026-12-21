@@ -4,7 +4,7 @@ id: quercus_palustris
 nom_fr: chêne des marais
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 9 sources)  # à faire | faite (date, nombre de sources)
-implementation: faite (2026-12-21)  # à faire | faite (commit) | écartée (raison)
+implementation: faite (3ada525)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne des marais (*Quercus palustris*)
