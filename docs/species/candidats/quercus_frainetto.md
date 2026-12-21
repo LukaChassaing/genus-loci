@@ -5,7 +5,7 @@ nom_fr: chêne de Hongrie
 synonymes: Quercus conferta, Quercus farnetto
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 9 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (6494998)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne de Hongrie (*Quercus frainetto*)
