@@ -69,7 +69,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus frainetto* | chêne de Hongrie | croissance rapide, large cime en dôme, grandes feuilles profondément lobées |
 | *Quercus palustris* | chêne des marais | branches minces pendantes au bout, écarlate en automne ; AGM |
 | *Carya ovata* | noyer blanc d'Amérique | écorce grise en plaques, 5 folioles étroites, jaune d'or en automne ; AGM |
-| *Quercus rubra* | chêne rouge d'Amérique | croissance rapide, grandes feuilles lobées rouge brunâtre en automne ; AGM |
+| *Quercus rubra* | chêne rouge d'Amérique | croissance rapide, grandes feuilles lobées rouge brunâtre en automne ; AGM ; **dans le jeu** (`quercus_rubra`, 2026-12-21) |
 | *Quercus laurifolia* | chêne à feuilles de laurier | feuilles étroites lustrées gardées tard dans l'année |
 | *Pterocarya* × *rehderiana* | ptérocaryer de Rehder | hybride, croissance très rapide, longs chatons de fruits ailés ; sol humide |
 
