@@ -1,0 +1,358 @@
+// Sassafras, Sassafras albidum (Nutt.) Nees (Lauraceae)
+// Started from the black cherry (data/species/prunus_serotina.ron): North American, light-demanding
+// pioneer of old fields, root-suckering, dark bird-dispersed drupes. Adjusted to a smaller tree with
+// a narrow, flat-topped crown of short limbs at a wide angle, sympodial branching, shallow lateral
+// roots and very strong suckering. References: data/validation/sassafras_albidum.ron, trait sheet
+// docs/species/sassafras_albidum.md, facts and sources docs/species/candidats/sassafras_albidum.md.
+// Statuses used in comments: measured [reference id of data/validation/sassafras_albidum.ron],
+// proxy (another species, named), estimated (general knowledge, no source read), calibrated (tuned
+// so the simulated tree matches the references). Fields without a comment keep the black cherry's
+// value (proxy / stylised, not re-tuned). Rendering fields (bark, leaf shape, colours) are
+// calibrated by eye.
+// Known gaps of the engine: (1) three leaf shapes on the same shoot (entire, mitten, three-lobed)
+// [griggs_leaf_forms, tso_leaf_forms]: one shape per genome, the three-lobed one is drawn;
+// (2) dioecious [griggs_dioecious]: every simulated tree flowers and fruits as a female would;
+// (3) suckers only after the trunk dies or is cut: the clonal thicket of a living tree
+// [griggs_suckers] is not represented (one trunk is simulated); (4) lime-induced chlorosis
+// [rhs_soil, ncsu_chlorosis...] acts on growth through `soil_ph`, without yellow leaves on screen;
+// (5) allelopathy [griggs_allelopathy] is outside the model of one tree; (6) winter hardiness
+// (-15 C in the Larousse, RHS H5/H6, USDA zones 4-9) is not modelled.
+(
+    species: "Sassafras albidum",
+    common_name: "Sassafras",
+    common_name_fr: "Sassafras",
+    category: Broadleaf,
+    // Short stout limbs spreading at right angles, narrow flat-topped crown in the native range
+    // [griggs_port]; pyramidal or irregular when young, oval and irregular when adult [cornell_form,
+    // uky_form]; sympodial branching [uiuc_sympodial]; erect then spreading (Larousse
+    // [larousse_port]). Height 9-20 m, rarely 30 m [tso_height, nrcs_height, ncsu_size]; just under
+    // 20 m and 13 m in England [tso_savill, tso_weston].
+    architecture: (
+        // estimated: single stem in youth (pyramidal young tree [cornell_form]); kept >= 0.6 so the
+        // stem does not fork below 1.3 m (see ADDING_A_SPECIES.md, § 5).
+        apical_dominance_young: 0.70,
+        // calibrated: oval irregular adult crown [cornell_form], 10.7 m wide at 60 years (7.5-12 m
+        // [ncsu_spread]); 0.46 gave a crown as wide as tall. Sympodial branching [uiuc_sympodial]
+        // is carried by leader_loss_probability.
+        apical_dominance_mature: 0.52,
+        // estimated.
+        maturity_age_years: 35.0,
+        apical_dominance_branches: 0.50,
+        // estimated.
+        juvenile_phase_years: 10.0,
+        lateral_competition: 2.0,
+        // calibrated (first lever of height), with hydraulic_path_max_m: see below.
+        vigour_per_light: 7.0,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.05,
+        // measured: up to ~65 cm a year in good conditions [tso_growth]; suckers fed by the parent
+        // root gain 3.7 m in 3 years [griggs_sucker_growth] (not a seedling leader).
+        max_shoot_length_m: 0.65,
+        lateral_buds_per_shoot: 5,
+        lateral_buds_per_metamer: 0.35,
+        bud_lifetime_years: 3,
+        // measured: twigs at ~60 degrees from the stem on young plants [vt_branch_angle].
+        branching_angle_deg: 60.0,
+        // estimated: alternate, spiral (not checked in the sources read).
+        phyllotaxis_deg: 137.5,
+        max_order: 120,
+        gravitropism: 0.6,
+        lateral_gravitropism: 0.35,
+        // calibrated by eye: adult limbs spreading at right angles to the stem [griggs_port].
+        limb_setpoint_low_deg: 80.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 45.0,
+        // calibrated by eye.
+        twig_setpoint_deg: 70.0,
+        // calibrated: spread 7.5-12 m for 9-18 m tall landscape trees [ncsu_spread, cornell_spread,
+        // uky_spread], 6-8 m for 9-18 m [nrcs_spread]; crown taller than wide (Larousse silhouette).
+        crown_spread_ratio: 0.4,
+        phototropism: 0.10,
+        sinuosity_deg: 6.0,
+        // estimated: sympodial branching [uiuc_sympodial], the leader is often relayed.
+        leader_loss_probability: 0.10,
+        leader_loss_angle_deg: 18.0,
+        sag_coefficient: 2.5,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 6.0,
+        sag_max_droop_deg: 5.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 6.0,
+        straightening_min_radius_mm: 25.0,
+        // estimated: intolerant of shade at every age, overtopped trees die among the first
+        // [griggs_shade]; good natural pruning in dense stands [griggs_pruning].
+        shedding_threshold: 0.11,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        clear_bole_fraction: 0.2,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.12,
+        retrenchment_ramp_years: 30.0,
+        retrenchment_reach: 0.6,
+        // estimated: abundant sprouts on young trees [griggs_sprouts].
+        epicormic_rate: 0.01,
+        // calibrated: 17.9 m at 60 years, the bench's adult age (9-20 m [tso_height], 9-18 m
+        // [ncsu_size, nrcs_height], just under 20 m [tso_savill]), 20.3 m at most over 150 years
+        // (30 m on the best native sites [griggs_height_max]).
+        hydraulic_path_max_m: 21.0,
+        // calibrated.
+        hydraulic_exponent: 1.3,
+        hydraulic_foliage_exponent: 1.5,
+    ),
+    // Blade 8-18 x 5-12 cm [tso_leaf], 7.5-15 cm [vt_leaf], 10-15 x 5-10 cm [ncsu_leaf]; entire
+    // margin [vt_leaf, uky_leaf]; aromatic, whitish beneath (not drawn).
+    leaf: (
+        // measured, middle of [tso_leaf 8-18, ncsu_leaf 10-15].
+        length_cm: 12.0,
+        // measured, middle of [tso_leaf 5-12, ncsu_leaf 5-10].
+        width_cm: 8.0,
+        // measured: the three-lobed form [griggs_leaf_forms]; the entire and mitten forms on the
+        // same shoot are not drawn (one shape per genome).
+        lobes: 3,
+        // measured: entire margin [vt_leaf].
+        serration: 0.0,
+        deciduous: true,
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        // rendering.
+        leaves_per_shoot: 7.0,
+        cluster_size_leaves: 2.8,
+        // rendering: calibrated by eye.
+        foliage_density: 4.0,
+        tip_bunching: 0.2,
+        // estimated: petiole not measured in the sources read.
+        petiole_ratio: 0.18,
+        leaf_droop: 0.5,
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 50.0,
+        spur_min_light: 0.08,
+        colour_spread: 0.6,
+    ),
+    // Calibrated by eye: dark glossy green (Larousse [larousse_feuilles]); yellow, orange, red to
+    // purple in autumn [rhs_autumn, nrcs_autumn, uky_autumn].
+    pigments: (
+        chlorophyll: 1.15,
+        carotenoids: 1.0,
+        anthocyanins: 0.85,
+        tannins: 0.15,
+        anthocyanin_persistence: 0.6,
+        anthocyanin_color: (0.82, 0.20, 0.10),
+    ),
+    // Leaves emerging on 26 April at Weston Park, Staffordshire, in a dated photograph [tso_weston_budburst];
+    // flowers in March-April at leaf-out in the native range [griggs_flowering], with or just before
+    // the leaves elsewhere [rhs_flowering, ncsu_flowering, uconn_flowering]. No leaf-fall date found
+    // [absence_leaf_fall_doy].
+    phenology: (
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: budburst at the end of April at Rennes (photo of Weston Park [tso_weston_budburst]).
+        gdd_budburst: 320.0,
+        chill_forcing_gdd: 250.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 180.0,
+        // estimated: no date found [absence_leaf_fall_doy].
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 18.0,
+        senescence_cdd: 140.0,
+        leaf_fall_days: 16.0,
+    ),
+    wood: (
+        // measured, with a caveat: relative density 0.42, basic or 12 % not stated by the page
+        // [wooddb_density].
+        density_kg_m3: 420.0,
+        // proxy: 7.72 GPa at 12 % moisture [wooddb_moe] (dry wood).
+        elasticity_gpa: 7.72,
+        // estimated [à sourcer]: porosity of the rings not found in the sources read.
+        ring_porous: true,
+        earlywood_share: 0.35,
+        ring_contrast: 0.5,
+        // calibrated: DBH 38.5 cm at 60 years and 59 cm at most (up to 60 cm [wpen_dbh]; 38 cm at
+        // most for forest trees [griggs_dbh_max] and 0.6-1 m [wooddb_dbh]: divergence kept).
+        growth_coefficient: 0.000360,
+        twig_radius_mm: 2.8,
+        max_ring_width_mm: 10.0,
+        pipe_exponent: 2.1,
+        limb_draw_boost: 1.3,
+        bark_irregularity: 0.06,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        collar_flare: 0.2,
+        root_flare: 0.35,
+        root_flare_height_radii: 1.5,
+        buttress_lobes: 0,
+        // estimated: durable to very durable wood [wooddb_durability].
+        snag_years_per_m: 300.0,
+    ),
+    // Rendering, by eye: green young bark, then red-brown, thick and deeply furrowed [vt_bark,
+    // uky_bark, nrcs_bark].
+    bark: (
+        color: (0.36, 0.24, 0.18),
+        young_color: (0.40, 0.48, 0.28),
+        old_darkening: (0.08, 0.06, 0.05),
+        lenticels: 0.2,
+        fissures: 0.75,
+        gloss: 0.05,
+    ),
+    // Shallow: large laterals almost all between 15 and 50 cm deep, extending 74 cm a year (Indiana
+    // old fields, Duncan 1935 cited by [griggs_roots, griggs_root_extension]); a "deep taproot" in
+    // [nrcs_taproot] (divergence kept).
+    roots: (
+        // estimated, following [griggs_roots] rather than [nrcs_taproot].
+        taproot_dominance: 0.25,
+        taproot_decline_years: 5.0,
+        // estimated: no maximum depth published.
+        max_depth_m: 1.2,
+        lateral_spread: 2.6,
+        lateral_count: 10,
+        // measured: middle of 0.15-0.50 m [griggs_roots].
+        lateral_depth_m: 0.33,
+        sinker_tendency: 0.15,
+        branching_probability: 0.35,
+        max_order: 3,
+        // measured [griggs_root_extension].
+        annual_extension_m: 0.74,
+        max_penetration_mpa: 2.6,
+        // estimated: root rot on wet clay [nrcs_wet_clay], tolerates a soil wet at times
+        // [cornell_moisture].
+        waterlogging_tolerance: 0.25,
+        hypoxia_sensitivity: 0.9,
+        hypoxia_air_porosity: 0.15,
+        drought_deepening: 0.3,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.6,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.0,
+    ),
+    tolerances: (
+        // estimated: no threshold found [absence_frost_new_leaves] (the -15 C of the Larousse is
+        // winter hardiness, not modelled).
+        frost_c: -2.0,
+        // estimated: tolerates passing drought [cornell_moisture]; grows on pure dune sand
+        // [griggs_soils].
+        drought: 0.5,
+        // estimated: intolerant of shade at every age [griggs_shade]; part shade tolerated in
+        // cultivation [rhs_light, ncsu_light] (divergence kept).
+        shade: 0.18,
+        shade_juvenile: None,
+        shade_juvenile_years: 8.0,
+        shade_mature_years: 20.0,
+    ),
+    reproduction: (
+        // measured: first seeds at about 10 years [griggs_first_seed] (the engine flowers one year
+        // later).
+        first_flowering_age_years: 9.0,
+        // estimated: small yellowish-green flowers, not showy (Larousse [larousse_fleurs]).
+        flower_display: 0.4,
+        fruit_display: 0.5,
+        // calibrated: flowers with or just before the leaves [griggs_flowering, ncsu_flowering].
+        bloom_gdd: 305.0,
+        bloom_duration_gdd: 110.0,
+        min_wood_age_years: 1,
+        min_light: 0.2,
+        max_wood_radius_mm: 25.0,
+        flower_density: 2.5,
+        // measured: loose drooping racemes ~5 cm [vt_flower, ncsu_flower].
+        flower_cluster_cm: 5.0,
+        // rendering: a few 1 cm drupes on red pedicels [griggs_fruit] (calibrated by eye).
+        fruit_cluster_cm: 2.5,
+        // calibrated by eye: yellowish green [vt_flower, larousse_fleurs].
+        flower_color: (0.78, 0.82, 0.36),
+        // measured: no petals [nrcs_flower].
+        showy_corolla: false,
+        // estimated (dioecy not modelled: every tree sets fruit).
+        fruit_set: 0.3,
+        flower_frost_c: -2.0,
+        // calibrated: flowers in March-May, fruit ripe in August-September [griggs_fruit_ripe,
+        // ncsu_fruit_ripe].
+        fruit_ripening_days: 120.0,
+        // estimated: eaten by birds [griggs_dispersal].
+        fruit_persistence_days: 20.0,
+        fruit_color_unripe: (0.40, 0.55, 0.25),
+        // measured: dark blue drupe [griggs_fruit].
+        fruit_color_ripe: (0.10, 0.13, 0.32),
+        fruit_kind: Fleshy,
+        // measured: one-seeded drupe [griggs_fruit].
+        fruit_core: Stone,
+        // measured: good crops every 1 or 2 years [griggs_crop_interval].
+        crop_interval_years: 1.5,
+        off_year_crop: 0.4,
+    ),
+    // No longevity published [absence_longevity].
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 40.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (vitality.rs). Calibrated without a published longevity
+        // [absence_longevity]: trunk deaths at 103, 108, 110, 116, 123 years (seeds 1-5,
+        // examples/ageing), median 110, near the estimated typical_lifespan_years.
+        maintenance_per_m: 0.0060,
+    ),
+    // Arbuscular: the usual type of the Lauraceae, not verified for the species
+    // [absence_mycorrhiza] (estimated, [à sourcer]).
+    symbiosis: (
+        mycorrhiza: Arbuscular,
+        carbon_cost: 0.10,
+        phosphorus_share: 0.7,
+        nitrogen_share: 0.2,
+        water_share: 0.03,
+        hyphal_reach_m: 0.12,
+    ),
+    // Prolific root suckers forming thickets [griggs_suckers, uconn_suckers]; suckers 3.7 m in 3 years
+    // [griggs_sucker_growth]; abundant stump sprouts on young trees [griggs_sprouts]; suckers after
+    // root or trunk injury [uky_suckers]. Values estimated for these rankings.
+    pruning: (
+        epicormic_potential: 0.4,
+        sprout_vigour: 2.0,
+        stump_sprouting: 0.8,
+        root_suckering: 0.95,
+        compensatory_growth: 0.3,
+        woundwood_ratio: 1.8,
+        // estimated: durable wood [wooddb_durability].
+        compartmentalization: 0.55,
+        decay_infection_rate: 0.06,
+        decay_axial_m_per_year: 0.08,
+        decay_radial_mm_per_year: 6.0,
+        pathogen_dormant_risk: 0.1,
+        pathogen_summer_risk: 0.05,
+        pathogen_dieback_years: 3.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.4,
+        sap_bleeding: 0.05,
+        // estimated: no longevity published [absence_longevity]; the bench takes the simulated
+        // duration (150 years) and the adult age (60 years) from it.
+        typical_lifespan_years: 100.0,
+    ),
+    mechanics: (
+        // estimated: 420 kg/m3 [wooddb_density] with ~75 % green moisture (general value).
+        green_density_kg_m3: 735.0,
+        // estimated: 62.1 MPa dry [wooddb_mor] x 0.6 (usual green/dry ratio).
+        green_mor_mpa: 37.0,
+        // estimated: 7.72 GPa dry [wooddb_moe] x 0.8 (usual green/dry ratio).
+        green_moe_gpa: 6.2,
+        crown_drag_coefficient: 0.2,
+        vogel_exponent: -1.0,
+        // ForestGALES Sitka spruce (proxy, as the pilots).
+        anchorage_nm_per_kg: 178.1,
+    ),
+    // Soil reaction: optimum pH 6.0-7.0 [griggs_ph], tolerated 5.0-7.4 [cornell_ph]; acid soil in the
+    // Larousse [larousse_sol] and NC State (prefers acid) [ncsu_ph]; chlorosis on alkaline soils in
+    // five sources [tso_chlorosis, ncsu_chlorosis, uconn_chlorosis, uiuc_chlorosis, uky_chlorosis].
+    // opt_low 5.0 (lower tolerance bound of [cornell_ph], taken as the start of the plateau because
+    // the Larousse and NC State rank it an acid-soil plant: estimated) so that the default brown
+    // forest soil (pH 5.5-6.0) gives a factor of 1; opt_high 7.0 [griggs_ph]; max 9.0 (estimated:
+    // chlorosis above 7.4 [cornell_ph], a weakened tree rather than a dead one; with max 8.0 the
+    // tree did not grow at all on the shallow rendzina, pH 7.5-8.3); min 3.5 (grows on pure dune
+    // sand [griggs_soils], estimated). Seed 1 at 60 years on the rendzina: 6.9 m and 5.8 cm DBH,
+    // against 15.6 m and 21.2 cm without the response.
+    soil_ph: Some((min: 3.5, opt_low: 5.0, opt_high: 7.0, max: 9.0)),
+)
