@@ -4,7 +4,7 @@ id: quercus_laurifolia
 nom_fr: chêne laurier  # EPPO ; variantes : « chêne laurifolia » (Larousse), « chêne à feuilles de laurier » (non trouvé dans une source)
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 14 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (e2440ff)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne laurier (*Quercus laurifolia*)
