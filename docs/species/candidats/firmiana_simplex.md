@@ -5,7 +5,7 @@ nom_fr: parasol chinois
 synonymes: Firmiana platanifolia, Sterculia platanifolia
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (d849567)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Parasol chinois (*Firmiana simplex*)
