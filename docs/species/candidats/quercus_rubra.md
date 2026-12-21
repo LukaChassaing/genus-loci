@@ -5,7 +5,7 @@ nom_fr: chêne rouge d'Amérique
 synonymes: Quercus borealis, Quercus borealis var. maxima
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 14 sources)  # à faire | faite (date, nombre de sources)
-implementation: faite (2026-12-21)  # à faire | faite (commit) | écartée (raison)
+implementation: faite (1bfaf8f)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne rouge d'Amérique (*Quercus rubra*)
