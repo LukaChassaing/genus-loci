@@ -4,7 +4,7 @@ id: pterocarya_rehderiana
 nom_fr: ptérocaryer de Rehder
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (8b5e9e9)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Ptérocaryer de Rehder (*Pterocarya* × *rehderiana*)
@@ -128,4 +128,4 @@ Manque : dates de débourrement, de floraison et de chute des feuilles mesurées
 
 ## Implémentation
 
-À faire.
+Faite le 2026-12-21 (commit 8b5e9e9) : `data/species/pterocarya_rehderiana.ron`, `data/validation/pterocarya_rehderiana.ron`, fiche `docs/species/pterocarya_rehderiana.md` ; valeurs et écarts dans `docs/sources.md`.
