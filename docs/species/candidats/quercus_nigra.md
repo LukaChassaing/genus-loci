@@ -4,7 +4,7 @@ id: quercus_nigra
 nom_fr: chêne d'eau
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 13 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (037ac0b)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne d'eau (*Quercus nigra*)
