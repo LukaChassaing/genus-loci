@@ -1,0 +1,315 @@
+// Hungarian oak, Quercus frainetto Ten. (syn. Q. farnetto Ten., Q. conferta Kit.)
+// Starting point: quercus_petraea.ron, the closest oak of the game: a white oak of the same
+// section, wood of comparable quality, natural hybrids with it, the same straight slender bole
+// (docs/species/candidats/quercus_frainetto.md, facts 5, 19, 31). References:
+// data/validation/quercus_frainetto.ron, trait sheet docs/species/quercus_frainetto.md.
+// Fields written without a comment keep the quercus_petraea.ron value (status: proxy / stylised,
+// not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/quercus_frainetto.ron], proxy (another species, named), estimated (general
+// knowledge, no source read), calibrated (tuned so the simulated tree matches the references).
+// Rendering fields (bark, leaf shape, colours) are calibrated by eye.
+// Growth is calibrated on the dated open-grown trees of Britain [tso_munden, tso_cortachy,
+// tso_edinburgh, tso_kew] (planting dates approximate, diameters from girth / pi) and on the
+// 30-40 m wild height [atlas_height, euforgen_height]; longevity on 200-400 years [atlas_longevity,
+// euforgen_longevity].
+// Known gaps of the engine: acorns are not drawn (as for the other oaks); winter hardening (-15 to
+// -20 degC) is not modelled; no published date of budburst, flowering or leaf fall in W Europe.
+(
+    species: "Quercus frainetto",
+    common_name: "Hungarian oak",
+    common_name_fr: "Chêne de Hongrie",
+    category: Broadleaf,
+    // Straight slender bole like the sessile oak [atlas_trunk], broad dense crown [euforgen_height],
+    // oval when young then rounded [osu_form]; "port étalé, large cime en dôme" [larousse_port].
+    architecture: (
+        apical_dominance_young: 0.75,
+        // proxy: Q. petraea (slender bole as in the sessile oak [atlas_trunk]).
+        apical_dominance_mature: 0.48,
+        maturity_age_years: 50.0,
+        apical_dominance_branches: 0.52,
+        juvenile_phase_years: 15.0,
+        lateral_competition: 2.4,
+        vigour_per_light: 5.7,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.045,
+        // calibrated (no annual shoot length published): fast early growth [larousse_croissance,
+        // euforgen_growth], 25-26 m at 83-84 years [tso_munden, tso_cortachy]; Q. petraea 0.5.
+        max_shoot_length_m: 0.7,
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        branching_angle_deg: 52.0,
+        phyllotaxis_deg: 144.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        limb_setpoint_low_deg: 60.0,
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 65.0,
+        // calibrated: crown 12-21 m wide [ncsu_crown], more than 8 m [rhs_crown], up to 20 m
+        // [wp_crown]; Q. petraea 1.0.
+        crown_spread_ratio: 0.5,
+        phototropism: 0.12,
+        sinuosity_deg: 6.0,
+        leader_loss_probability: 0.15,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: very light-demanding, does not stand shade [euforgen_light, atlas_light]:
+        // shaded branches die sooner than in Q. petraea (0.09, 3 years).
+        shedding_threshold: 0.10,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        // estimated: shorter-lived than Q. petraea (200).
+        retrenchment_onset_years: 150.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        epicormic_rate: 0.025,
+        // calibrated: 30-40 m in the wild [atlas_height, euforgen_height, tso_height]; strong
+        // height growth usually stops at 60-80 years [euforgen_growth]. Q. petraea 37.
+        hydraulic_path_max_m: 29.0,
+        hydraulic_exponent: 1.8,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Large obovate leaf, the most deeply lobed of the oaks, 7-10 pairs of lobes, very short
+    // petiole, leaves bunched at the shoot tip [euforgen_leaf, atlas_leaf, tso_leaf].
+    leaf: (
+        // measured [euforgen_leaf 10-20 cm, tso_leaf 15-20 cm, ncsu_leaf 15-25 cm].
+        length_cm: 15.0,
+        // measured [euforgen_leaf 5-12 cm, tso_leaf 7.5-11.5 cm].
+        width_cm: 8.0,
+        // measured [euforgen_leaf 7-9 pairs, tso_leaf 6-10 per side].
+        lobes: 8,
+        serration: 0.0,
+        deciduous: true,
+        // proxy: Q. petraea (marcescence not reported in the sources read).
+        marcescence: 0.5,
+        marcescence_max_age_years: 30.0,
+        leaves_per_shoot: 7.0,
+        cluster_size_leaves: 3.0,
+        foliage_density: 5.0,
+        // measured (qualitative): leaves bunched towards the end of the twig [euforgen_leaf].
+        tip_bunching: 0.85,
+        // measured: petiole 2-6 mm [euforgen_petiole], <= 8 mm [tso_petiole] on a 15 cm blade.
+        petiole_ratio: 0.03,
+        leaf_droop: 0.15,
+        spur_foliage: 4.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Autumn russet brown to coppery, sometimes golden yellow [ncsu_autumn], brown and yellow
+    // [rhs_autumn]: by eye.
+    pigments: (
+        chlorophyll: 1.0,
+        carotenoids: 0.65,
+        anthocyanins: 0.08,
+        tannins: 0.9,
+    ),
+    // Only published date: budburst mid-April to early May in NW Greece [stagakis_budburst],
+    // another climate. No date in W Europe: Q. petraea kept as a proxy.
+    phenology: (
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // proxy: Q. petraea (312).
+        gdd_budburst: 312.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // proxy: Q. petraea; leaf area declines slowly until October in Greece [stagakis_senescence].
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 100.0,
+        leaf_fall_days: 21.0,
+    ),
+    // Wood comparable with the sessile oak's, sometimes sold as such [euforgen_wood, atlas_wood];
+    // no species density found [absence_wood_density].
+    wood: (
+        // proxy: Q. petraea (650, dry wood).
+        density_kg_m3: 650.0,
+        // proxy: Q. petraea.
+        elasticity_gpa: 9.0,
+        // estimated: white oak, ring-porous as Q. petraea (not stated in the sources read).
+        ring_porous: true,
+        earlywood_share: 0.35,
+        ring_contrast: 1.0,
+        // proxy: Q. petraea (fairly durable wood [atlas_wood]).
+        snag_years_per_m: 500.0,
+        // calibrated on the dated British trees (open-grown): 0.90-0.92 m at 83-84 years [tso_munden,
+        // tso_cortachy], 0.78 m at 111-125 years [tso_edinburgh], 1.12 m at ~135 years [tso_kew].
+        // Q. petraea 0.00038 (not fitted).
+        growth_coefficient: 0.00065,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 9.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        bark_irregularity: 0.07,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.7,
+        root_flare_height_radii: 2.5,
+        buttress_lobes: 5,
+    ),
+    // Smooth and grey until 10-12 years, then small flat dark grey-brown scales [euforgen_bark,
+    // atlas_bark]: by eye.
+    bark: (
+        color: (0.34, 0.31, 0.29),
+        young_color: (0.46, 0.45, 0.42),
+        old_darkening: (0.08, 0.07, 0.06),
+        lenticels: 0.0,
+        fissures: 0.6,
+        gloss: 0.0,
+    ),
+    // No rooting depth found [absence_root_depth]: Q. petraea kept. Tolerates heavy soils and
+    // some waterlogging [atlas_soil].
+    roots: (
+        // proxy: Q. petraea.
+        taproot_dominance: 0.95,
+        taproot_decline_years: 18.0,
+        // proxy: Q. petraea (no depth value in the references).
+        max_depth_m: 5.0,
+        lateral_spread: 1.4,
+        lateral_count: 8,
+        lateral_depth_m: 0.45,
+        sinker_tendency: 0.25,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // estimated: "a little waterlogging" on heavy soils [atlas_soil]; a little more than Q.
+        // petraea (0.24) and Q. cerris (1.29/5 in Niinemets & Valladares; this species not rated).
+        waterlogging_tolerance: 0.3,
+        // proxy: Q. petraea.
+        hypoxia_sensitivity: 0.4,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention); the species is not in
+    // their appendix [absence_niinemets]: neighbours used as proxies.
+    tolerances: (
+        // estimated: more frost-sensitive than Q. petraea [euforgen_frost]; no threshold found.
+        frost_c: -2.5,
+        // proxy: Q. cerris (4.29/5), than which the atlas ranks it more drought-resistant
+        // [atlas_drought]; summer leaf water potential down to -3.4 MPa [stagakis_drought].
+        drought: 0.86,
+        // estimated: very light-demanding, does not stand shade [euforgen_light, atlas_light]; below
+        // Q. cerris (2.55/5) and Q. pubescens (2.31/5).
+        shade: 0.42,
+    ),
+    // Wind-pollinated, monoecious; green male catkins 4-5 cm [euforgen_flowers]; acorns 2-2.5 cm,
+    // 2-7 together, nearly sessile, ripe in the first half of October [euforgen_acorn_maturity];
+    // heavy crops every 5-8 years [atlas_mast].
+    reproduction: (
+        // proxy: Q. petraea (no age of first flowering found).
+        first_flowering_age_years: 45.0,
+        flower_display: 0.0,
+        fruit_display: 0.0,
+        // proxy: Q. petraea (flowers in spring with the young leaves [ncsu_flowering]; no date).
+        bloom_gdd: 330.0,
+        bloom_duration_gdd: 120.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured: male catkins 4-5 cm [euforgen_flowers].
+        flower_cluster_cm: 4.5,
+        // measured: 2-7 acorns of 2-2.5 cm, nearly sessile [euforgen_acorn, euforgen_cluster].
+        fruit_cluster_cm: 4.5,
+        flower_color: (0.55, 0.60, 0.28),
+        fruit_set: 0.3,
+        // proxy: Q. robur.
+        flower_frost_c: -2.5,
+        // calibrated: acorns ripe in the first half of October [euforgen_acorn_maturity].
+        fruit_ripening_days: 152.0,
+        fruit_persistence_days: 20.0,
+        fruit_color_unripe: (0.35, 0.45, 0.15),
+        fruit_color_ripe: (0.45, 0.32, 0.15),
+        // acorn (drawn as a round fruit; display is 0 as for the other oaks).
+        fruit_kind: Nut,
+        // proxy: Q. petraea (no acorn mass found [absence_acorn_mass]).
+        fruit_mass_g: 3.0,
+        // measured: heavy crops every 5-8 years [atlas_mast] (lower half: the engine never gives two
+        // full crops in a row).
+        crop_interval_years: 5.5,
+        // default.
+        off_year_crop: 0.15,
+    ),
+    // Very rarely beyond 200 years [atlas_longevity]; life cycle 200-400 years [euforgen_longevity].
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs). Calibrated (no measured
+        // value exists): seeds 1-5, median trunk death within 200-400 years [atlas_longevity,
+        // euforgen_longevity]. While > 0 the age-scheduled decline_* values above are ignored.
+        maintenance_per_m: 0.00285,
+    ),
+    symbiosis: (
+        // estimated: Fagaceae, ectomycorrhizal as the other oaks (not stated in the sources read).
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.35,
+    ),
+    // Excellent stump sprouts, long managed as coppice [euforgen_coppice, atlas_coppice].
+    pruning: (
+        epicormic_potential: 0.6,
+        // estimated from [euforgen_coppice] ("excellent"); Q. petraea 2.2.
+        sprout_vigour: 2.4,
+        // estimated from [euforgen_coppice] ("excellent"); Q. petraea 0.8.
+        stump_sprouting: 0.9,
+        root_suckering: 0.0,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 2.2,
+        compartmentalization: 0.7,
+        decay_infection_rate: 0.04,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // measured: 200-400 years [euforgen_longevity], very rarely beyond 200 [atlas_longevity];
+        // lower half of the range. The bench simulates 350 years, adult age 150.
+        typical_lifespan_years: 250.0,
+    ),
+    mechanics: (
+        // proxy: Q. petraea (itself scaled from the Q. robur proxy); no green-wood table read.
+        green_density_kg_m3: 1042.0,
+        // proxy: Q. petraea.
+        green_mor_mpa: 57.9,
+        // proxy: Q. petraea.
+        green_moe_gpa: 8.7,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES, as the other oaks (docs/sources.md, Ecarts
+        // connus).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)
