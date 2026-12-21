@@ -56,6 +56,7 @@
         "Cucurbita": (famille: "Cucurbitaceae", fr: "courges"),
         "Daucus": (famille: "Apiaceae", fr: "carottes"),
         "Fagus": (famille: "Fagaceae", fr: "hêtres"),
+        "Firmiana": (famille: "Malvaceae", fr: "parasols chinois", ancienne_famille: "Sterculiaceae"),
         "Fragaria": (famille: "Rosaceae", fr: "fraisiers"),
         "Fraxinus": (famille: "Oleaceae", fr: "frênes"),
         "Juglans": (famille: "Juglandaceae", fr: "noyers"),

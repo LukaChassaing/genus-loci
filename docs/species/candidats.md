@@ -61,7 +61,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 |---|---|---|
 | *Sassafras albidum* | sassafras | feuilles aromatiques de formes variées (ovales à lobées), jaunes ou rouges en automne ; sol acide ; **dans le jeu** (`sassafras_albidum`, 2026-12-21) |
 | *Nothofagus obliqua* | hêtre austral roble | élégant, croissance rapide, branches arquées, orange et rouge en automne ; sol humide ; **dans le jeu** (`nothofagus_obliqua`, 2026-12-21) |
-| *Firmiana simplex* | parasol chinois | grandes feuilles lobées, fleurs jaune citron, fruits papyracés en forme de feuille ; minimum 2 °C selon le livre |
+| *Firmiana simplex* | parasol chinois | grandes feuilles lobées, fleurs jaune citron, fruits papyracés en forme de feuille ; minimum 2 °C selon le livre ; **dans le jeu** (`firmiana_simplex`, 2026-12-21) |
 | *Quercus castaneifolia* | chêne à feuilles de châtaignier | feuilles fortement dentées, luisantes, grises dessous ; **dans le jeu** (`quercus_castaneifolia`, 2026-12-21) |
 | *Juglans ailantifolia* | noyer du Japon | fiche de la variété *cordiformis* ; longs chatons mâles vert-jaune en début d'été ; **dans le jeu** (`juglans_ailantifolia`, 2026-12-21) |
 | *Quercus nigra* | chêne d'eau (« chêne nigra » dans le livre) | feuillage vert vif gardé jusqu'au cœur de l'hiver ; **dans le jeu** (`quercus_nigra`, 2026-12-21) |
