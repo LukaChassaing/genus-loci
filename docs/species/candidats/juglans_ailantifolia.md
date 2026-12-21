@@ -5,7 +5,7 @@ nom_fr: noyer du Japon
 synonymes: Juglans sieboldiana, Juglans mandshurica var. sachalinensis, Juglans ailanthifolia, Juglans cordiformis (var. cordiformis seulement)
 categorie: Feuillus
 recherche_avancee: faite (2026-12-21, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (2a69e44)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Noyer du Japon (*Juglans ailantifolia*)
