@@ -1,6 +1,6 @@
 // Roble beech (hêtre austral roble), Nothofagus obliqua (Mirb.) Oerst.
-// (syn. Fagus obliqua, Lophozonia obliqua, Lophozonia heterocarpa [tso]).
-// Nothofagaceae (Fagaceae in older works and still at Forest Research [fr]).
+// (syn. Fagus obliqua, Lophozonia obliqua, Lophozonia heterocarpa [tso_synonyms]).
+// Nothofagaceae (Fagaceae in older works and still at Forest Research [fr_family]).
 // Starting point: fagus_sylvatica.ron (Fagales, ectomycorrhizal, nut in a
 // cupule), moved towards a fast-growing light-demanding pioneer (levers of
 // betula_pendula.ron). References: data/validation/nothofagus_obliqua.ron,
@@ -49,7 +49,7 @@
         // calibrated by eye: a few heavy limbs [medina_form].
         lateral_competition: 2.0,
         // calibrated on the height of dated park trees [tso_glasnevin,
-        // tso_tortworth]; fast growth [larousse_croissance, fr_growth].
+        // tso_tortworth]; fast growth [larousse_croissance, fr_yield_class].
         vigour_per_light: 6.0,
         bud_break_threshold: 1.0,
         // estimated.
@@ -163,7 +163,7 @@
     ),
     // No European budburst or leaf-fall date published. Early flushing and
     // late hardening-off [fr_phenology, fcin82_phenology], but "in step with
-    // most northern-hemisphere broadleaves" [tso_gen_phenology] (tension kept).
+    // most northern-hemisphere broadleaves" [tsog_phenology] (tension kept).
     phenology: (
         // proxy (Fagus sylvatica).
         chilling_requirement_days: 60.0,
@@ -274,12 +274,12 @@
     reproduction: (
         // estimated (absence_first_flowering).
         first_flowering_age_years: 20.0,
-        // small inconspicuous flowers [medina_flowers, osu_flowers]: not drawn.
+        // small inconspicuous flowers [medina_flowers, tso_flowers]: not drawn.
         flower_display: 0.0,
         // three small winged nuts in a cupule 8-15 mm [tso_fruit]: a Nut is
         // drawn as a round fruit; not drawn.
         fruit_display: 0.0,
-        // estimated: flowers with the young leaves [medina_phenology].
+        // estimated: flowers with the young leaves [medina_flowering].
         bloom_gdd: 280.0,
         bloom_duration_gdd: 120.0,
         min_wood_age_years: 0,
@@ -294,7 +294,7 @@
         // estimated (beech).
         flower_frost_c: -2.0,
         // estimated: dispersal from February in the southern hemisphere
-        // [medina_phenology] (about August in the north, our transposition).
+        // [medina_flowering] (about August in the north, our transposition).
         fruit_ripening_days: 120.0,
         fruit_persistence_days: 30.0,
         fruit_color_unripe: (0.40, 0.48, 0.20),
