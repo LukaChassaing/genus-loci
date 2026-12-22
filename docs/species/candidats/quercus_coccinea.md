@@ -4,7 +4,7 @@ id: quercus_coccinea
 nom_fr: chêne écarlate
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 16 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (e95fc65)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne écarlate (*Quercus coccinea*)
