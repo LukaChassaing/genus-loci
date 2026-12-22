@@ -87,7 +87,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM ; **dans le jeu** (`quercus_phellos`, 2026-12-22) |
 | *Zelkova serrata* | zelkova du Japon (nom à sourcer) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) |
 | *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM |
-| *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne |
+| *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne ; **dans le jeu** (`quercus_alba`, 2026-12-22) |
 | *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide |
 
 ## Variétés réelles d'espèces déjà dans le jeu
