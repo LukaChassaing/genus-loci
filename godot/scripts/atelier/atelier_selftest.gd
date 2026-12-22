@@ -742,6 +742,16 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("atelier: fermer le journal ramène à la planche d'où on l'a ouvert", scr.place == jfrom and scr.place != "journal", jfrom)
 	scr.go("carte")
 	await tree_ref.process_frame
+	var icones_barre: Array = []
+	for bn: String in ["Barre_demandes", "Barre_journal", "Barre_carte", "Barre_encyclo"]:
+		var bb: Button = scr.find_child(bn, true, false) as Button
+		icones_barre.append(bb.icon if bb != null else null)
+	icones_barre.append(scr.back_button.icon)
+	var icones_distinctes: Dictionary = {}
+	for t: Variant in icones_barre:
+		if t != null:
+			icones_distinctes[t] = true
+	check.call("atelier: les cinq boutons du bas ont chacun leur icône, toutes différentes", icones_distinctes.size() == 5, str(icones_distinctes.size()))
 	check.call("atelier: la barre du bas, un seul bouton pour l'Atelier, sans grainothèque, simulateur ni gènes", scr.back_button.visible and not scr.back_button.disabled and not scr.hub_links.visible and scr.find_child("Barre_genes", true, false) == null and scr.find_child("Barre_simulateur", true, false) == null and scr.find_child("Barre_grainotheque", true, false) == null)
 	check.call("atelier: l'écran courant est retenu dans la partie, et relu", String(s.ecran.get("place", "")) == "carte" and String(AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).ecran.get("place", "")) == "carte")
 	scr.go("atelier")

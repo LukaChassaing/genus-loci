@@ -45,7 +45,7 @@ const HERO_COLORS: Dictionary = {"Line": Color(0.62, 0.86, 0.52), "Carl": Color(
 const HERO_ROLE: Dictionary = {"Line": "Le potager, la serre, les fleurs", "Carl": "Le verger, la forêt"}
 ## Icône de chaque bouton de la barre du bas, et de chaque zone.
 ## (La carte et l'encyclopédie n'ont pas encore d'icône peinte à elles : pas d'icône plutôt qu'une icône qui trompe.)
-const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur"}
+const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur", "carte": "carte", "encyclo": "encyclo"}
 const ZONE_ICONS: Dictionary = {"potager": "recolter", "serre": "temperature", "fleurs": "fleur", "verger": "fruit", "foret": "vigueur"}
 ## Largeur du panneau latéral (part de l'écran).
 const SIDE_FRAC: float = 0.25
@@ -501,8 +501,8 @@ func _bottom_bar() -> Control:
 	back_button.name = "Barre_atelier"
 	back_button.tooltip_text = "L'Atelier des serres : le laboratoire, le simulateur, la grainothèque et l'arbre des gènes."
 	_tight(back_button)
-	if AtelierIcons.texture("arroser") != null:
-		back_button.icon = AtelierIcons.texture("arroser")
+	if AtelierIcons.texture("atelier") != null:
+		back_button.icon = AtelierIcons.texture("atelier")
 		back_button.add_theme_constant_override("icon_max_width", 24)
 	back_button.pressed.connect(func() -> void: go("atelier"))
 	h.add_child(back_button)

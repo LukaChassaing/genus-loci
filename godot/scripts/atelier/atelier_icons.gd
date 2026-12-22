@@ -8,6 +8,7 @@ const GLYPHS: Dictionary = {
 	"temps": "◷", "credits": "◈", "reputation": "★", "semaine": "▦", "temperature": "°",
 	"arroser": "≈", "pailler": "≋", "recolter": "◒", "tailler": "✂", "equilibrer": "◎", "semer": "∴", "planter": "↟",
 	"arracher": "⤒", "fleur": "✿", "fruit": "●", "gel": "✳", "vigueur": "♥",
+	"carte": "⌖", "encyclo": "❧", "atelier": "⌂",
 }
 
 static var _cache: Dictionary = {}
