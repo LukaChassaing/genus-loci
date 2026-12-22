@@ -73,6 +73,23 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus laurifolia* | chêne laurier (« chêne laurifolia » dans le livre) | feuilles étroites lustrées gardées tard dans l'année ; **dans le jeu** (`quercus_laurifolia`, 2026-12-21) |
 | *Pterocarya* × *rehderiana* | ptérocaryer de Rehder | hybride, croissance très rapide, longs chatons de fruits ailés ; sol humide ; **dans le jeu** (`pterocarya_rehderiana`, 2026-12-21) |
 
+## Arbres de grande taille, intérêt automnal, *Larousse*, p. 66-67 (2026-12-22)
+
+| Plante | Nom français | Ce qui la distingue |
+|---|---|---|
+| *Ceiba speciosa* | faux kapokier (nom à sourcer ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66) |
+| *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide |
+| *Quercus ellipsoidalis* | chêne ellipsoïdalis (nom du livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne |
+| *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles |
+| *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines |
+| *Cercidiphyllum japonicum* | arbre à caramel (nom à sourcer) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM |
+| *Spathodea campanulata* | tulipier du Gabon (nom à sourcer) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre |
+| *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM |
+| *Zelkova serrata* | zelkova du Japon (nom à sourcer) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) |
+| *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM |
+| *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne |
+| *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide |
+
 ## Variétés réelles d'espèces déjà dans le jeu
 
 Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (« votre création existe déjà »), quand le jeu aura un herbier des variétés réelles.
@@ -93,3 +110,9 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Populus alba* ‘Raket’ | `populus_alba` | port colonnaire (trait « port colonnaire » du jeu) : dressé et étroit ; feuilles souvent lobées, vert sombre, blanches dessous, jaunes en automne ; sol humide (p. 64-65) |
 | *Liriodendron tulipifera* ‘Aureomarginatum’ | `liriodendron_tulipifera` | feuilles vert foncé bordées de jaune ; fleurs en coupe blanc verdâtre teinté d'orange en été ; sol acide, AGM (p. 64-65) |
 | *Fagus sylvatica* (fiche du Larousse, p. 64-65) | `fagus_sylvatica` | port étalé ; jeunes feuilles vert pâle, puis vert moyen à sombre, jaune profond et brun orangé en automne quand les faînes tombent ; AGM |
+| *Acer pseudoplatanus* f. *erythrocarpum* | `acer_pseudoplatanus` | vigoureux, port étalé ; ailes des jeunes fruits rouge vif en automne (p. 66-67) |
+| *Acer platanoides* ‘Palmatifidum’ | `acer_platanoides` | vigoureux, port étalé ; feuilles vert pâle très découpées en lobes étroits, jaunes ou orange en automne ; petites fleurs jaunes à mi-printemps (p. 66-67) |
+| *Prunus avium* (fiche du Larousse, p. 67) | `prunus_avium` | port étalé, écorce rayée de bandes rouges ; fleurs blanches au printemps, fruits rouge foncé, feuilles vert foncé qui rougissent en automne ; toxique, AGM |
+| *Acer rubrum* ‘Scanlon’ | `acer_rubrum` (candidate) | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
+| *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` (candidate) | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
+| *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` (candidate) | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |

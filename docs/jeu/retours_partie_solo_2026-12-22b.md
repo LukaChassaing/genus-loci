@@ -2,7 +2,7 @@
 
 Trois parties entières du mode Récit (l'atelier de Clairsève), rejouées après les corrections 4a070bd et f2cc132, pour vérifier en vrai les points du premier rapport (`retours_partie_solo_2026-12-22.md`) et relever ce qui ne va pas ou manque encore. Le code du jeu et ses données n'ont pas été touchés.
 
-## Corrigé depuis (LOT2)
+## Corrigé depuis (eff712e)
 
 - « Passer jusqu'au printemps » s'arrêtait au bout d'une semaine avec les serres ouvertes : la ligne des billets est reconnue où qu'elle soit dans la phrase.
 - Acte III : ses trois objectifs chiffrés ne comptent que ce qui est obtenu depuis l'ouverture du Jardin (« depuis_labo ») ; le carnet dit la vraie date d'ouverture de la Finale (repoussée comprise).
