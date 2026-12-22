@@ -90,6 +90,28 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne |
 | *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide |
 
+## Arbres de grande taille, intérêt hivernal / toute l'année, *Larousse*, p. 68-69 [page à vérifier] (2026-12-22)
+
+Couleur « vert » à partir de la colonne de *Ficus benghalensis* ; le haut des deux premières colonnes (*E. dalrympleana*, *B. papyrifera*, *B. ermanii*, *E. gunnii*, *F. elastica* ‘Doescheri’) n'est pas visible, leur couleur reste à lire [à vérifier]. Le numéro de page n'est pas visible non plus : déduit de la section précédente (p. 66-67), huit fiches sur la page de gauche (p. 68), huit sur celle de droite (p. 69).
+
+| Plante | Nom français | Ce qui la distingue |
+|---|---|---|
+| *Eucalyptus dalrympleana* | (aucun dans le livre, à sourcer) | persistant, écorce blanc crème puis gris rosé qui pèle, feuilles longues et pendantes ; deux flocons, AGM |
+| *Betula ermanii* | bouleau d'Erman (à sourcer ; « bouleau ermanii » dans le livre) | écorce blanc rosé qui pèle, à larges lenticelles ; belle couleur d'automne |
+| *Ficus benghalensis* | figuier des banians (« figuier des Banyans » dans le livre) | persistant, racines adventives qui deviennent des troncs (un seul tronc simulé : pas représentable fidèlement) ; toxique ; minimum 15-18 °C selon le livre |
+| *Eucalyptus coccifera* | (aucun dans le livre, à sourcer) | persistant, écorce gris-bleu et blanche qui pèle, feuilles aromatiques gris bleuté ; deux flocons, AGM |
+| *Eucalyptus gunnii* | gommier cidre (à sourcer) | conique, persistant, feuilles jeunes bleu argenté et adultes bleu-vert ; deux flocons, AGM |
+| *Betula papyrifera* | bouleau à canots | écorce blanche luisante qui s'exfolie, chatons jaunâtres, jaune clair en automne |
+| *Ficus elastica* | caoutchouc | fiche du cultivar ‘Doescheri’ : feuilles persistantes coriaces panachées ; toxique, AGM ; minimum 10 °C selon le livre |
+| *Archontophoenix alexandrae* | palmier d'Alexandra (à sourcer) | palmier aux palmes en plumes arquées ; hors du modèle d'arbre ramifié ; minimum 15 °C selon le livre |
+| *Quercus* × *turneri* | chêne × turneri (nom du livre) | hybride (parents à sourcer), semi-persistant, feuilles lobées coriaces tombées juste avant les nouvelles |
+| *Nothofagus dombeyi* | hêtre austral coigüe (à sourcer) | persistant, conique, pousses retombantes, feuilles fortement dentées ; sol humide, deux flocons |
+| *Quercus suber* | chêne-liège | persistant, écorce épaisse de liège, feuilles grisâtres dessous ; deux flocons |
+| *Washingtonia robusta* | palmier du Mexique (à sourcer) | palmier à croissance rapide, palmes en éventail, drupes noires ; hors du modèle d'arbre ramifié ; minimum 10 °C selon le livre |
+| *Macadamia integrifolia* | noyer du Queensland | persistant, noix brunes comestibles, feuilles en verticilles ; sol humide ; minimum 10-13 °C selon le livre |
+| *Syagrus romanzoffiana* | palmier de la reine (à sourcer ; « cocos » dans le livre) | palmier aux palmes en plume, gros amas de fleurs jaunes ; hors du modèle d'arbre ramifié ; minimum 18 °C selon le livre |
+| *Quercus* × *hispanica* | chêne × hispanica (calqué sur le latin, à sourcer) | fiche du cultivar ‘Lucombeana’ : hybride (parents à sourcer), semi-persistant, feuilles dentées grises dessous ; AGM |
+
 ## Variétés réelles d'espèces déjà dans le jeu
 
 Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (« votre création existe déjà »), quand le jeu aura un herbier des variétés réelles.
@@ -116,3 +138,6 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Acer rubrum* ‘Scanlon’ | `acer_rubrum` (candidate) | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
 | *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` (candidate) | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
 | *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` (candidate) | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |
+| *Betula pendula* ‘Tristis’ (« bouleau lacinié pleureur » dans le livre) | `betula_pendula` | port pleureur (trait « port pleureur » du jeu) : arbre frêle, branchettes pendantes, écorce blanche ; feuilles ovales crantées (pas laciniées sur la fiche malgré le nom), dorées en automne ; AGM (p. 69 [page à vérifier]) |
+| *Ficus elastica* ‘Doescheri’ (« caoutchouc ‘Doescheri’ » dans le livre) | `ficus_elastica` (candidate) | feuilles vert foncé panachées de vert-gris, de jaune et de blanc ; minimum 10 °C (p. 68 [page à vérifier]) |
+| *Quercus* × *hispanica* ‘Lucombeana’ (« chêne ‘Lucombeana’ » dans le livre) | `quercus_hispanica` (candidate) | semi-persistant, port étalé, feuilles dentées brillantes, vert sombre dessus et grises dessous ; AGM (p. 69 [page à vérifier]) |
