@@ -52,7 +52,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Juglans nigra* | noyer noir | croissance rapide, nombreuses folioles, noix comestibles ; AGM ; **dans le jeu** (`juglans_nigra`, 2026-12-22) |
 | *Quercus muehlenbergii* | chêne de Muhlenberg | cime arrondie, feuilles fortement dentées ; **dans le jeu** (`quercus_muehlenbergii`, 2026-12-22) |
 | *Celtis australis* | micocoulier de Provence | feuilles dentées, petits fruits noir-pourpre ; **dans le jeu** (`celtis_australis`, 2026-12-22) |
-| *Platanus* × *hispanica* | platane commun | hybride, écorce en plaques, fruits sphériques pendants ; toxique, AGM |
+| *Platanus* × *hispanica* | platane commun | hybride, écorce en plaques, fruits sphériques pendants ; toxique, AGM ; **dans le jeu** (`platanus_hispanica`, 2026-12-22) |
 | *Nothofagus alpina* | hêtre austral raulí | conique, croissance rapide, couleurs d'automne ; le « × » du livre est une erreur (espèce, pas hybride : RHS, POWO) ; **dans le jeu** (`nothofagus_alpina`, 2026-12-22) |
 
 ## Arbres de grande taille, intérêt estival, *Larousse*, p. 64-65 (2026-12-21)
