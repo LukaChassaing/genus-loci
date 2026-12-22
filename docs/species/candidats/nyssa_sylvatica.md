@@ -4,7 +4,7 @@ id: nyssa_sylvatica
 nom_fr: tupélo
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 20 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (d874e97)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Tupélo (*Nyssa sylvatica*)
