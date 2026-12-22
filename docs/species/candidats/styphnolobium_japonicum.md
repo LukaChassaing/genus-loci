@@ -5,7 +5,7 @@ nom_fr: sophora du Japon
 synonymes: Sophora japonica
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 20 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (262d2bc)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Sophora du Japon (*Styphnolobium japonicum*)
