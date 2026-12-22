@@ -4,7 +4,7 @@ id: tilia_oliveri
 nom_fr: tilleul d'Oliver
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 7 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (d35a39a)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Tilleul d'Oliver (*Tilia oliveri*)
