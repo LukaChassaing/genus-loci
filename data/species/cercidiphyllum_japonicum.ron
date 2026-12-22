@@ -359,8 +359,8 @@
         fruit_color_ripe: (0.32, 0.20, 0.16),
         // follicles drawn as small round fruits.
         fruit_kind: Nut,
-        // measured, as a mass per seed, from a seed catalogue seen only as a snippet: about 2.5
-        // million seeds per kg [sheffield_seeds]; no primary source [absence_wpsm].
+        // estimated: order of magnitude of a mass per seed from a seed catalogue seen only as a
+        // snippet, about 2.5 million seeds per kg [sheffield_seeds]; no primary source [absence_wpsm].
         fruit_mass_g: 0.0004,
         // measured, in sense: abundant flowers, fruits and seeds every year [sakio_annual_crop].
         crop_interval_years: 1.0,
@@ -375,8 +375,9 @@
         decline_min_vigour: 0.3,
         // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
         // value exists; tuned (example ageing, seeds 1-5: trunk deaths at 103, 206, 220, 229 and 321
-        // years, median 220; 0.0036 gave 229 and 0.0034 left one trunk alive at 350, the response is
-        // not monotonic) between the 100-200 years of city trees [paris_longevity] and the living stems
+        // years, median 220; with an earlier growth_coefficient of 0.0003, 0.0036 gave 229 and 0.0034
+        // left one trunk alive at 350; with the final 0.00038, the bench at 0.0036 gave a median of
+        // 266 [179-350]: the response is not monotonic) between the 100-200 years of city trees [paris_longevity] and the living stems
         // of 226 years [kubo_stem_age]. Every dead trunk resprouts from the stump (example ageing).
         // While > 0 the decline_* values are ignored.
         maintenance_per_m: 0.004,
