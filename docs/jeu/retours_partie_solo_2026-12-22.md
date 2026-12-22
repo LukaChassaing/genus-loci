@@ -30,15 +30,18 @@ Dans tout ce document, `shots/` désigne `/tmp/claude-1000/-home-lkcs-code-dendr
    - Les jurys de la Finale ne vérifient pas que la Finale est ouverte (`finale_open()`), et les fins non plus.
    - Capture : `shots/cons_131_arret.png`. Journal : `cons_log.txt`, dernières lignes.
    - Ce qui a bloqué l'acte II est un objectif mal guidé, pas impossible (point 2.4).
+   - **Corrigé (4a070bd)** : la Finale est repoussée d'un an tant que les objectifs de l'acte III ne sont pas remplis ; l'année prévue rejoue les éditions de saison. Le guidage de l'objectif (2.4) reste à faire.
 2. **Une scène du récit s'ouvre par-dessus la fenêtre du jury.**
    - Au premier jury de l'Édition d'été (« Floraison du verger », 26 avril de l'an 1), la scène « Le verdict de l'été » s'ouvre au-dessus de la question d'Ève Aluation. Le joueur ou la joueuse lit donc le verdict de l'édition avant d'avoir choisi la plante à présenter.
    - Dans le code, `_recit_busy()` (`atelier_screen.gd`) ne tient pas compte de `jury_panel`.
    - Capture `shots/coop_015_choix_Jour_du_jury__Flora.png` : elle devait montrer la question du jury, elle montre la scène du verdict.
+   - **Corrigé (4a070bd)** : `_recit_busy()` tient compte de la fenêtre du jury ; vérifié en rejouant la partie jusqu'au 26 avril.
 3. **Le simulateur ne sait pas projeter une laitue.**
    - Partie `ui2` : reprise de `coop2_avant_Fidèle_ou_audacieux.json`, 16 août de l'an 1. Au simulateur, on choisit « Laitue n°13 » (dans la serre), puis « Projeter ».
    - L'écran reste vide, aujourd'hui comme le 13 septembre. Le texte dit « Sur 8 années simulées : aucune tomate mûre le 13 septembre ».
    - L'outil censé être le cœur du jeu répond donc sur une autre espèce, sans rien montrer.
    - Capture : `shots/ui2_015_ui_simulateur.png`.
+   - Cause : la laitue avait été récoltée le 28 juin, la planche était vide. **Corrigé (4a070bd)** : la planche est marquée « (récoltée) », l'écran dit qu'elle est vide, et la prévision compte ce que la planche donne au lieu de parler de tomates.
 
 Le jeu lui-même n'a fait **aucune erreur de script** en environ 260 semaines jouées (les seules erreurs de la sortie de Godot venaient du pilote). Les boutons essayés un par un ont tous fait ce qu'ils annonçaient (section 4), sauf la projection de la laitue.
 
@@ -49,6 +52,7 @@ Le jeu lui-même n'a fait **aucune erreur de script** en environ 260 semaines jo
    - Partie Coopérative : Sablerive est première (847), Haute-Culture deuxième (787), Clairsève dernière (310), et `prix_public` vaut faux. Partie Conservatoire : Sablerive est première, Haute-Culture troisième.
    - Dans `recit.md` §9, c'est la fin par défaut d'une Finale perdue. Le texte affirme pourtant un prix que la partie n'a pas donné.
    - Capture : `shots/coop2_142_scene_Le_Prix_du_public.png`.
+   - **Corrigé (4a070bd)** : la fin nomme le vrai vainqueur et la place de Clairsève ; le prix du public n'est dit que s'il est gagné.
 2. **Les verdicts sont écrits d'avance et contredisent les jurys qu'on vient de jouer.** Les verdicts se jouent en plus après le *premier* jury de l'édition, alors que les autres catégories restent à juger.
    - « Le verdict de l'été », 26 avril de l'an 1. Ève : « Clairsève, deuxième », « le prix du public revient à Clairsève, pour sa sauge ». Simon : « Votre merisier a fleuri trois jours trop tôt ». Le jury réel venait de donner Clairsève quatrième avec 0 point, les merisiers déjà défleuris. Aucune sauge n'avait été jugée : son jury tombe le 21 mai, les tomates le 8 septembre.
    - « Sablerive, en pleine sécheresse », 13 septembre. Ève : « Grosse courge : Haute-Culture. Fruits d'automne : Clairsève. Graines gardées : Clairsève. » En réalité, Clairsève est quatrième aux graines gardées. Les fruits d'automne (21 septembre) et la courge (28 septembre, gagnée par Montcimes) ne sont pas encore jugés.
