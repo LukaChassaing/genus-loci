@@ -4,7 +4,7 @@ id: quercus_ellipsoidalis
 nom_fr: chêne ellipsoïdal
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 25 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (6d8e194)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne ellipsoïdal (*Quercus ellipsoidalis*)
@@ -149,5 +149,5 @@ Ce qui manque dans les sources : dates de débourrement et de chute des feuilles
 Faite le 2026-12-22 : `data/species/quercus_ellipsoidalis.ron` (Feuillus, « Chêne ellipsoïdal » dans le menu ; parti de `quercus_coccinea.ron`, branches basses retombantes et chicots gardés à mi-chemin de `quercus_palustris.ron`), `data/validation/quercus_ellipsoidalis.ron` (239 entrées, dont 11 entrées d'absence), fiche `docs/species/quercus_ellipsoidalis.md`, valeurs calibrées, mesurées, proxy et estimées dans `docs/sources.md`. Aucune capture Godot.
 
 - Banc (5 graines) : 43 ✅, 10 ⚠️, 5 ❌, 16 ℹ️, conformité pondérée 82 %. Simulé : 19,3 m et ~61 cm à 90 ans (âge adulte du banc), houppier de 15,8 m ; 20,3 m et 78 cm au plus ; morts du tronc de 40 à 189 ans, médiane 146 ans ; pleine floraison au jour 121, glands mûrs au jour 263.
-- Les ❌ : hauteur de culture de Van den Berk (8-15 m) et de Purdue (15,2-18,3 m) ; DBH du champion britannique (63,4 cm, arbres plantés depuis 1974) ; maturité des glands en août (Trees and Shrubs Online) et en octobre (Illinois State Museum), le moteur tombant entre les deux. Les ⚠️ : diamètres « jusqu'à 60 cm » des fiches de l'aire (78 cm au plus simulé, records de 116 et 140 cm), hauteurs maximales de 20 et 15 m, houppiers de 8-15 et 12-15 m, floraison « en mai » au jour 121.
+- Les ❌ : hauteur de culture de Van den Berk (8-15 m) et de Purdue (15,2-18,3 m) ; DBH des champions britanniques (63,1 et 63,4 cm, dont l'arbre de Kew, planté en 1974) ; maturité des glands en août (Trees and Shrubs Online) et en octobre (Illinois State Museum), le moteur tombant entre les deux. Les ⚠️ : diamètres « jusqu'à 60 cm » des fiches de l'aire (78 cm au plus simulé, records de 116 et 140 cm), hauteurs maximales de 20 et 15 m, houppiers de 8-15 et 12-15 m, floraison « en mai » au jour 121.
 - Non représentables : gland mûr en deux saisons ; aoûtement du bois et gel hivernal en climat maritime ; chicots morts gardés sur le tronc (seulement un élagage naturel faible). Phénologie de débourrement, gel des feuilles et des fleurs, bois et notes de tolérance repris du chêne écarlate, du chêne rouge et du chêne pédonculé.
