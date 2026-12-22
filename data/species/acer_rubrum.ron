@@ -1,0 +1,413 @@
+// Red maple, Acer rubrum L.
+// Starting point: acer_platanoides.ron (same genus, diffuse-porous, arbuscular, flowers on bare wood
+// before the leaves, fast youth, lifespan near 150-200 years). References:
+// data/validation/acer_rubrum.ron, trait sheet docs/species/acer_rubrum.md, facts and sources in
+// docs/species/candidats/acer_rubrum.md.
+// Fields written without a comment keep the acer_platanoides.ron value (status: proxy / stylised,
+// not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
+// source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
+// (bark, leaf shape, colours) are calibrated by eye.
+// The genome is the wild species; the cultivars 'Scanlon' (columnar) and 'Schlesingeri' (early
+// autumn colour) of the Larousse are noted in data/taxonomy.ron, not simulated.
+// Phenology is calibrated relative to the Q. rubra genome of the game, on the offsets measured at
+// Harvard Forest on the same site and years [hf_offset_rubra]: no European date in day of year.
+// Known gaps of the engine: opposite branching (90 degree divergence); polygamo-dioecious species
+// (some trees entirely male, no seed) not simulated; root suckers and sprout clumps (one trunk);
+// second growth flush after drought [silvics_second_flush] not simulated; winged double samara
+// drawn with the generic Samara texture.
+(
+    species: "Acer rubrum",
+    common_name: "Red maple",
+    common_name_fr: "Érable rouge",
+    category: Broadleaf,
+    // Average mature trees 18-27 m and 46-76 cm, mature at 70-80 years [silvics_height,
+    // silvics_dbh]; 9-28 m [feis_height]; about 30 m [tso_height]; 28 m at maturity [wpsm_height];
+    // 15-20 (25) m in cultivation [vdb_height]. Rapid early growth that slows after the pole stage
+    // [silvics_growth_early]. Oval to rounded crown with ascending branches [ncsu_form], round to
+    // conical [vdb_form], rounded crown [larousse_port].
+    architecture: (
+        // estimated: excurrent youth (keeps a readable DBH, ADDING_A_SPECIES.md § 5).
+        apical_dominance_young: 0.74,
+        // calibrated by eye: oval then rounded crown [ncsu_form, vdb_form, larousse_port].
+        apical_dominance_mature: 0.5,
+        // estimated: growth slows after the pole stage [silvics_growth_early]; mature at 70-80
+        // years [silvics_maturity].
+        maturity_age_years: 30.0,
+        apical_dominance_branches: 0.52,
+        // estimated.
+        juvenile_phase_years: 10.0,
+        // estimated.
+        lateral_competition: 2.2,
+        // calibrated: 18-27 m at maturity [silvics_height].
+        vigour_per_light: 5.8,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.05,
+        // measured [silvics_seedling_growth]: seedlings up to 0.6 m a year (the engine grows a
+        // seedling; sprouts 0.9 m or more the first year [silvics_sprout_growth] are not simulated).
+        max_shoot_length_m: 0.6,
+        // estimated: opposite buds.
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // estimated: ascending branches [ncsu_form].
+        branching_angle_deg: 45.0,
+        // approximation of the opposite decussate arrangement (one bud per metamer in the engine),
+        // as the other maples of the game.
+        phyllotaxis_deg: 90.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: ascending limbs [ncsu_form].
+        limb_setpoint_low_deg: 58.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 60.0,
+        // calibrated: crown 10-14 m wide for 15-20 m [vdb_height, vdb_width], 30-50 ft wide for
+        // 40-70 ft [ncsu_height, ncsu_width], 35-45 ft for 40-60 ft [morton_height, morton_width]
+        // (garden sizes without age): 14.6 m wide and 21.2 m high at 90 years (bench).
+        crown_spread_ratio: 0.5,
+        phototropism: 0.12,
+        sinuosity_deg: 8.0,
+        // estimated.
+        leader_loss_probability: 0.08,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: shade tolerant [silvics_shade, nv_shade 3.44/5].
+        shedding_threshold: 0.07,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated.
+        clear_bole_fraction: 0.2,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // measured, in sense: released trees have a low susceptibility to epicormic sprouting
+        // [silvics_epicormic].
+        epicormic_rate: 0.01,
+        // calibrated: 18-27 m at maturity [silvics_height]; 28 m [wpsm_height]; records 38.1 m
+        // [silvics_record] and 27 m in the UK [tso_uk_tallest].
+        hydraulic_path_max_m: 26.0,
+        // calibrated: rapid juvenile growth [silvics_growth_early].
+        hydraulic_exponent: 1.5,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Broadly pentagonal, unlobed or 3-5 lobed, 5-18 x 2-10 cm, serrate to doubly serrate, pale or
+    // glaucous beneath, petiole 5-10 cm [tso_leaf]; 2-6 in long, somewhat broader than long
+    // [ncsu_leaf].
+    leaf: (
+        // measured [ncsu_leaf 5-15 cm, tso_leaf 5-18 cm] (middle of the usual range).
+        length_cm: 10.0,
+        // measured, in sense: somewhat broader than long [ncsu_leaf].
+        width_cm: 10.5,
+        // measured, in sense: 3 to 5 lobes [tso_leaf]; lower bound chosen for the drawing.
+        lobes: 3,
+        // calibrated by eye: serrate or doubly serrate [tso_leaf].
+        serration: 0.55,
+        deciduous: true,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // rendering.
+        leaves_per_shoot: 6.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering.
+        foliage_density: 4.0,
+        // rendering.
+        tip_bunching: 0.2,
+        // measured, in sense: petiole 5-10 cm on a 5-18 cm blade [tso_leaf].
+        petiole_ratio: 0.7,
+        // rendering.
+        leaf_droop: 0.5,
+        // rendering.
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Calibrated by eye: bright red in autumn [larousse_feuillage, rhs_autumn, silvics_autumn],
+    // sometimes yellow or orange [tso_autumn, ncsu_autumn, vdb_autumn]; northern trees the reddest
+    // [silvics_genetics].
+    pigments: (
+        chlorophyll: 1.05,
+        // calibrated by eye: yellow base, seen on some trees [tso_autumn].
+        carotenoids: 0.5,
+        // calibrated by eye: bright red, the dominant colour.
+        anthocyanins: 1.35,
+        // calibrated by eye.
+        tannins: 0.25,
+        // calibrated by eye.
+        anthocyanin_persistence: 0.7,
+        // calibrated by eye: scarlet.
+        anthocyanin_color: (0.80, 0.08, 0.06),
+    ),
+    // Flowers several weeks before the leaves [silvics_flowering, feis_flowering]; at Harvard Forest
+    // (same site and years as Q. rubra) flowers open 20 days before the oak's budburst, budburst
+    // 1 day before it, colouring 19 days and leaf fall 22 days before it [hf_offset_rubra]. The
+    // values below reproduce these offsets against data/species/quercus_rubra.ron in the Rennes
+    // climate.
+    phenology: (
+        // proxy Q. rubra (Cannell & Smith 1983 form).
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: budburst 1 day before Q. rubra [hf_offset_rubra] (bench: day 111.3, Q. rubra
+        // 112.2).
+        gdd_budburst: 300.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        // calibrated: 75 % leaf size 21 days after budburst at Harvard Forest [hf_leaf_expansion]
+        // (Q. rubra 22 days).
+        leaf_expansion_gdd: 190.0,
+        // calibrated: colouring 19 days and leaf fall 22 days before Q. rubra [hf_offset_rubra]
+        // (bench: end of colouring on day 288, Q. rubra 310).
+        senescence_photoperiod_h: 13.4,
+        senescence_temp_base_c: 17.0,
+        // calibrated with senescence_photoperiod_h (same target).
+        senescence_cdd: 88.0,
+        // calibrated: 50 % coloured to 50 % fallen in 10 days at Harvard Forest [hf_leaf_fall].
+        leaf_fall_days: 14.0,
+    ),
+    // Basic specific gravity 0.49, 0.54 at 12 % [woodhb_density]; 610 kg/m3 dried [wdb_density].
+    wood: (
+        // measured [woodhb_density] (basic density).
+        density_kg_m3: 490.0,
+        // measured [woodhb_moe_green] (green wood).
+        elasticity_gpa: 9.6,
+        // diffuse-porous wood [wdb_anatomy].
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering.
+        ring_contrast: 0.2,
+        // measured, in sense: non-durable to perishable [wdb_durability].
+        snag_years_per_m: 100.0,
+        // calibrated on [silvics_dbh 46-76 cm at maturity], [wdb_size 0.6-1.0 m]: 52 cm at 90 years
+        // (bench); dominant forest trees 5.7 mm/yr [silvics_dbh_increment_release].
+        growth_coefficient: 0.0004,
+        twig_radius_mm: 2.6,
+        max_ring_width_mm: 10.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.05,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering: shallow, spreading roots [silvics_roots].
+        root_flare: 0.6,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 4,
+    ),
+    // Smooth and grey when young, darker and furrowed in narrow ridges with age [feis_bark,
+    // tso_bark], sometimes ridges or plates [tso_bark].
+    bark: (
+        // calibrated by eye.
+        color: (0.36, 0.35, 0.34),
+        // calibrated by eye: smooth light grey.
+        young_color: (0.56, 0.56, 0.54),
+        // calibrated by eye.
+        old_darkening: (0.08, 0.08, 0.07),
+        // calibrated by eye.
+        lenticels: 0.08,
+        // calibrated by eye: narrow ridges in old age.
+        fissures: 0.5,
+        // calibrated by eye.
+        gloss: 0.05,
+    ),
+    // Roots mainly horizontal in the upper 25 cm; the taproot turns sideways at 2-5 cm; feeder roots
+    // in the upper 8 cm; woody roots up to 25 m long [silvics_roots]; shallow mat of surface roots
+    // [ncsu_roots]; "heavy main root" [vdb_roots] (divergent). Short taproots on wet sites, long on
+    // dry sites [silvics_root_plasticity].
+    roots: (
+        // measured, in sense: the taproot turns horizontal after 2-5 cm [silvics_roots].
+        taproot_dominance: 0.15,
+        // estimated.
+        taproot_decline_years: 3.0,
+        // estimated: no depth published; roots mostly in the upper 25 cm [silvics_roots].
+        max_depth_m: 1.5,
+        // estimated: woody roots up to 25 m long [silvics_roots], about 3 crown radii of a
+        // mature tree.
+        lateral_spread: 2.5,
+        lateral_count: 8,
+        // measured [silvics_roots]: upper 25 cm.
+        lateral_depth_m: 0.25,
+        // measured, in sense: roots primarily horizontal [silvics_roots].
+        sinker_tendency: 0.15,
+        branching_probability: 0.3,
+        max_order: 3,
+        // estimated.
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // measured [nv_waterlogging 3.08/5]; seedlings unharmed after 60 days of flooding
+        // [silvics_flooding].
+        waterlogging_tolerance: 0.62,
+        // measured, in sense: adventitious roots under flooding, quick recovery [silvics_flooding].
+        hypoxia_sensitivity: 0.5,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention).
+    tolerances: (
+        // estimated: no threshold found [absence_leaf_frost].
+        frost_c: -2.5,
+        // measured [nv_drought 1.84/5].
+        drought: 0.37,
+        // estimated: the rating (3.44/5 [nv_shade]) mixes ages; seedlings more shade tolerant than
+        // larger trees [silvics_shade]; split chosen by hand.
+        shade: 0.62,
+        // measured, in sense: seedlings shade tolerant, survive 3-5 years under moderate shade
+        // [silvics_shade, feis_seedlings].
+        shade_juvenile: Some(0.75),
+        // measured, in sense: 1- to 4-year-old seedlings under canopy [silvics_shade], 3-5 years
+        // [feis_seedlings].
+        shade_juvenile_years: 5.0,
+        // estimated.
+        shade_mature_years: 30.0,
+    ),
+    reproduction: (
+        // measured [silvics_first_seed, wpsm_first_seed]: 4-year-old trees have borne seed; 4-10
+        // years [tso_first_seed].
+        first_flowering_age_years: 4.0,
+        // small red flowers, conspicuous on the bare tree [larousse_fleurs, tso_flowers].
+        flower_display: 0.8,
+        // red samaras in spring [feis_samara].
+        fruit_display: 0.75,
+        // calibrated: flowers open 20 days before Q. rubra budburst [hf_offset_rubra] (bench: full
+        // bloom on day 91.6, Q. rubra budburst 112.2).
+        bloom_gdd: 158.0,
+        // estimated.
+        bloom_duration_gdd: 70.0,
+        // estimated.
+        min_wood_age_years: 1,
+        // measured, in sense: flowers on the well-lit upper crown [silvics_flowering].
+        min_light: 0.4,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // estimated: few-flowered fascicles [tso_flowers].
+        flower_cluster_cm: 3.0,
+        // rendering: pairs of samaras 1.2-3 cm [tso_samara], about 1.9 cm [feis_samara].
+        fruit_cluster_cm: 4.5,
+        // rendering: red, rarely yellowish [silvics_flowering].
+        flower_color: (0.76, 0.10, 0.12),
+        fruit_set: 0.3,
+        // estimated: no threshold found.
+        flower_frost_c: -2.5,
+        // calibrated: samaras ripe from April to June, before the leaves are complete
+        // [silvics_fruit, wpsm_ripening]; mid-May to early June in Massachusetts [feis_fruiting_ma]
+        // (bench: ripe on day 135).
+        fruit_ripening_days: 35.0,
+        // measured [silvics_dispersal]: seeds dispersed over 1 to 2 weeks.
+        fruit_persistence_days: 14.0,
+        // rendering: red, pink or yellow samaras [feis_samara].
+        fruit_color_unripe: (0.72, 0.22, 0.18),
+        // rendering: tan or brown when mature [ncsu_fruit].
+        fruit_color_ripe: (0.62, 0.48, 0.32),
+        // double samara.
+        fruit_kind: Samara,
+        // measured, as a mass per seed: 50 520 cleaned seeds per kg [wpsm_seeds_per_kg].
+        fruit_mass_g: 0.0198,
+        // measured [silvics_seed_crop, wpsm_seed_crop]: a crop almost every year, a good to bumper
+        // crop every other year.
+        crop_interval_years: 2.0,
+        // estimated: seed crop almost every year [silvics_seed_crop].
+        off_year_crop: 0.5,
+    ),
+    // Seldom lives longer than 150 years [silvics_longevity]; crossdated tree of 300 years in the
+    // Catskills [oldlist_max] (divergent record).
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
+        // value exists; tuned (seeds 1-5: deaths at 123, 127, 150, 219, 282 years, median 150) so
+        // that the trunk dies, emergently, within the published longevity, seldom more than 150
+        // years [silvics_longevity] (data/validation/acer_rubrum.ron). The response is not monotonic
+        // (0.0028 to 0.0037 all give a median of 150). While > 0 the decline_* values are ignored.
+        maintenance_per_m: 0.003,
+    ),
+    // Arbuscular mycorrhizal (Wang & Qiu 2006, as cited in ADDING_A_SPECIES.md, not read); planted
+    // trees infected with mycorrhizae grow better [silvics_mycorrhiza], type not given.
+    symbiosis: (
+        // estimated: Wang & Qiu 2006 (as cited in ADDING_A_SPECIES.md, not read).
+        mycorrhiza: Arbuscular,
+        // estimated.
+        carbon_cost: 0.08,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.1,
+    ),
+    // Prolific stump sprouter, buds at the stem base extend 2-6 weeks after cutting [silvics_sprouts,
+    // feis_sprouts]; sprouting mostly confined to the root collar [feis_sprouts]; very sensitive to
+    // wounding, decay advances faster than in sugar maple [silvics_wounds].
+    pruning: (
+        // estimated: dormant buds always present at the stem base [silvics_sprouts]; low epicormic
+        // response of released trees [silvics_epicormic].
+        epicormic_potential: 0.4,
+        // measured, in sense: sprouts 0.9 m or more the first year [silvics_seedling_growth].
+        sprout_vigour: 2.2,
+        // measured, in sense: stumps sprout vigorously [silvics_sprouts, feis_sprouts].
+        stump_sprouting: 0.95,
+        // estimated: "root suckers" cited [feis_sprouts] but sprouting mostly at the root collar.
+        root_suckering: 0.1,
+        compensatory_growth: 0.35,
+        // estimated: callus reasonably rapid once formed [silvics_wounds].
+        woundwood_ratio: 2.0,
+        // estimated: decay advances much faster than in sugar maple [silvics_wounds].
+        compartmentalization: 0.4,
+        // estimated: very susceptible to defect [silvics_wounds].
+        decay_infection_rate: 0.07,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        // estimated: maples bleed sap in late winter (red maple can be tapped [silvics_syrup]);
+        // not quantified.
+        sap_bleeding: 0.2,
+        // measured [silvics_longevity]: seldom longer than 150 years.
+        typical_lifespan_years: 150.0,
+    ),
+    mechanics: (
+        // proxy: basic density 490 [woodhb_density] times (1 + green moisture content) of silver
+        // maple (58 % heartwood, 97 % sapwood, mean 77.5 % [woodhb_moisture_silver]); red maple is
+        // absent from that table.
+        green_density_kg_m3: 870.0,
+        // measured [woodhb_mor_green].
+        green_mor_mpa: 53.0,
+        // measured [woodhb_moe_green].
+        green_moe_gpa: 9.6,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES (as the Q. robur pilot).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

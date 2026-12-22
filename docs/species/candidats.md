@@ -80,7 +80,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Ceiba speciosa* | faux kapokier (nom à sourcer ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66) |
 | *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide |
 | *Quercus ellipsoidalis* | chêne ellipsoïdal (« chêne ellipsoïdalis » dans le livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne ; **dans le jeu** (`quercus_ellipsoidalis`, 2026-12-22) |
-| *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles |
+| *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles ; **dans le jeu** (`acer_rubrum`, 2026-12-22) |
 | *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines ; **dans le jeu** (`quercus_coccinea`, 2026-12-22) |
 | *Cercidiphyllum japonicum* | arbre à caramel (nom à sourcer) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM |
 | *Spathodea campanulata* | tulipier du Gabon (nom à sourcer) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre |
@@ -113,6 +113,6 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Acer pseudoplatanus* f. *erythrocarpum* | `acer_pseudoplatanus` | vigoureux, port étalé ; ailes des jeunes fruits rouge vif en automne (p. 66-67) |
 | *Acer platanoides* ‘Palmatifidum’ | `acer_platanoides` | vigoureux, port étalé ; feuilles vert pâle très découpées en lobes étroits, jaunes ou orange en automne ; petites fleurs jaunes à mi-printemps (p. 66-67) |
 | *Prunus avium* (fiche du Larousse, p. 67) | `prunus_avium` | port étalé, écorce rayée de bandes rouges ; fleurs blanches au printemps, fruits rouge foncé, feuilles vert foncé qui rougissent en automne ; toxique, AGM |
-| *Acer rubrum* ‘Scanlon’ | `acer_rubrum` (candidate) | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
-| *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` (candidate) | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
+| *Acer rubrum* ‘Scanlon’ | `acer_rubrum` | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
+| *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
 | *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` (candidate) | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |
