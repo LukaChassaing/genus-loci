@@ -4,7 +4,7 @@ id: spathodea_campanulata
 nom_fr: tulipier du Gabon
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 18 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (376f031)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Tulipier du Gabon (*Spathodea campanulata*)
