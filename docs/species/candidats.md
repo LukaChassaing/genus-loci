@@ -81,7 +81,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide |
 | *Quercus ellipsoidalis* | chêne ellipsoïdalis (nom du livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne |
 | *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles |
-| *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines |
+| *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines ; **dans le jeu** (`quercus_coccinea`, 2026-12-22) |
 | *Cercidiphyllum japonicum* | arbre à caramel (nom à sourcer) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM |
 | *Spathodea campanulata* | tulipier du Gabon (nom à sourcer) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre |
 | *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM |
