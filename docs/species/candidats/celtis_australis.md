@@ -4,7 +4,7 @@ id: celtis_australis
 nom_fr: micocoulier de Provence
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 16 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (06e4240)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Micocoulier de Provence (*Celtis australis*)
