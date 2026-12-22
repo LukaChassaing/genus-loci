@@ -4,7 +4,7 @@ id: acer_rubrum
 nom_fr: érable rouge
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 15 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (f795c27)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Érable rouge (*Acer rubrum*)
