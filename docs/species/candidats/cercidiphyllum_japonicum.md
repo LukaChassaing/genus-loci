@@ -1,20 +1,20 @@
 ---
 espece: Cercidiphyllum japonicum
 id: cercidiphyllum_japonicum
-nom_fr: arbre à caramel
+nom_fr: arbre au caramel
 categorie: Feuillus
-recherche_avancee: à faire  # à faire | faite (date, nombre de sources)
+recherche_avancee: faite (2026-12-22, 18 sources)  # à faire | faite (date, nombre de sources)
 implementation: à faire  # à faire | faite (commit) | écartée (raison)
 ---
 
-# Arbre à caramel (*Cercidiphyllum japonicum*)
+# Arbre au caramel (*Cercidiphyllum japonicum*)
 
 ## Larousse des plantes & fleurs de jardin, rubrique « Arbres grande taille, intérêt automnal » (photos du propriétaire, 2026-12-22)
 
 Faits relevés avec nos mots, jamais le texte du livre. Pages 66-67.
 
 - Rubrique : arbres de grande taille (plus de 15 m, classes de la p. 59), intérêt automnal, couleurs rouge, orange et jaune (première fiche de cette couleur).
-- Le livre ne donne pas de nom français ; « arbre à caramel » ou « katsura » [à sourcer].
+- Le livre ne donne pas de nom français ; l'OEPP donne « arbre au caramel » [eppo] (voir plus bas).
 - Croissance rapide, port étalé.
 - Feuilles caduques bronze quand elles sortent, puis d'un vert soutenu ; en automne jaunes puis pourpres, surtout en sol acide.
 - Les feuilles tombées dégagent une odeur de sucre brûlé.
@@ -22,8 +22,117 @@ Faits relevés avec nos mots, jamais le texte du livre. Pages 66-67.
 
 ## Recherche avancée
 
-À faire.
+Faite le 2026-12-22 (toutes les pages consultées ce jour-là). Arbre caduc du Japon (Hokkaido, Honshu, Shikoku, Kyushu) et de Chine (du Gansu et du Shanxi au Zhejiang et au Yunnan), en forêt et lisière, souvent au bord des torrents, de 600 à 2 700 m en Chine [tso] ; au Japon, dans les forêts caducifoliées des vallons et des pentes humides [hro], [kubo]. Souvent à plusieurs troncs : une souche élargie par des rejets successifs, du pied et des racines [tso], [kubo], [hro]. Dioïque (fleurs mâles et femelles sur des arbres différents) [tso], [morton], [delta], [apweb]. Rameaux longs à feuilles opposées, rameaux courts (dards) portant chaque année une seule feuille ronde [hro], [delta]. Introduit en Amérique du Nord en 1865 (graines de Thomas Hogg), en Europe en 1880 (Berlin) et à Kew en 1881 [tso]. Les sources de pépinière et de ville (Van den Berk, NC State, Morton, RHS, Ville de Paris) décrivent un arbre planté isolé ; les sources japonaises décrivent des souches multicaules de forêt riveraine (Ooyamazawa, Saitama ; Hokkaido).
+
+**Nom français.** Le Larousse n'en donne pas. L'OEPP donne « arbre au caramel », « cercidiphylle du Japon » et « katsura » [eppo] ; la Ville de Paris dit aussi « arbre au caramel » [paris]. Le jeu prend « arbre au caramel » (et non « arbre à caramel », forme de la fiche de départ, non sourcée).
+
+**Famille.** Cercidiphyllacées (*Cercidiphyllaceae*, une famille d'un seul genre et de deux espèces) dans l'ordre des Saxifragales en APG IV : l'Angiosperm Phylogeny Website la place en groupe frère des Daphniphyllacées, dans le clade qui comprend aussi les Altingiacées (*Liquidambar*) et les Hamamélidacées [apweb] ; Saxifragales aussi pour l'OEPP [eppo]. Chez Cronquist, même famille, dans l'ordre des Hamamelidales (sous-classe des Hamamelidae) [delta] : pas d'ancienne famille différente.
+
+**Genre grammatical.** Neutre : *Cercidiphyllum* (du grec *phyllon*, la feuille) prend l'épithète *japonicum* et la forme *f. pendulum* [tso], [eppo].
+
+### Sources
+
+Lues directement :
+
+- **[tso]** Sutton J., Grimshaw J. M. 2021. *Cercidiphyllum japonicum*. Trees and Shrubs Online, International Dendrology Society. https://www.treesandshrubsonline.org/articles/cercidiphyllum/cercidiphyllum-japonicum/ (texte lu en entier, chiffres relus sur la page brute ; cite Fu & Endress 2001 (Flora of China) pour la description, Bean 1976, Sargent 1913, The Tree Register 2021, monumentaltrees.com, Kubo & Sakio 2020, Flanagan & Kirkham 2005, Takaishi et al. 1973 pour le maltol).
+- **[vdberk]** Van den Berk Nurseries (pépinière néerlandaise), fiche *Cercidiphyllum japonicum*. https://www.vdberk.co.uk/trees/cercidiphyllum-japonicum/ (chiffres relus sur la page brute).
+- **[morton]** The Morton Arboretum (Illinois), fiche *Katsura tree*. https://mortonarb.org/plant-and-protect/trees-and-plants/katsura-tree/ (lue par l'outil de lecture ; la page brute refuse le téléchargement direct).
+- **[ncsu]** NC State Extension, *North Carolina Extension Gardener Plant Toolbox*, *Cercidiphyllum japonicum*. https://plants.ces.ncsu.edu/plants/cercidiphyllum-japonicum/ (chiffres relus sur la page brute).
+- **[rhs]** Royal Horticultural Society, fiche *Cercidiphyllum japonicum* (katsura tree). https://www.rhs.org.uk/Plants/3415/Katsura-tree/Details
+- **[paris]** Ville de Paris, *Guide des essences de Paris*, fiche *Cercidiphyllum japonicum* « Arbre au caramel » (PDF de la plateforme de données ouvertes, année non indiquée). https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/fiches-essences-du-guide-des-essences-de-paris/files/8ce26455420c32e8b053b1647f1b82e2
+- **[hro]** 北海道立総合研究機構 林産試験場 (Institut de recherche des produits forestiers de Hokkaido) 2009. 連載「道産木材データベース」カツラ (« Base de données des bois de Hokkaido » : katsura). 林産試だより, mars 2009 : 8-9 (signé Ishikura). https://www.hro.or.jp/upload/49849/1090304.pdf (valeurs du bois reprises de *日本の木材*, Société japonaise des techniques du bois, 1989).
+- **[wood]** Richter H. G., Dallwitz M. J. (2000 et suivantes). *Commercial timbers: descriptions, illustrations, identification, and information retrieval*, fiche *Cercidiphyllum japonicum* (Katsura). https://www-archiv.fdm.uni-hamburg.de/b-online/wood/english/cercejap.htm (description fondée sur deux échantillons).
+- **[niinemets]** Niinemets Ü., Valladares F. 2006. Tolerance to shade, drought, and waterlogging of temperate Northern Hemisphere trees and shrubs. *Ecological Monographs* 76 : 521-547, annexe A. https://esapubs.org/archive/mono/M076/020/appendix-A.htm (ligne *Cercidiphyllum japonicum* lue dans le tableau brut).
+- **[wpsm]** Bonner F. T., Karrfalt R. P. (coord.) 2008. *The Woody Plant Seed Manual*, Agriculture Handbook 727, USDA Forest Service. Copie archivée des PDF « C genera 1 » et « C genera 2 » (https://web.archive.org/web/2020/https://www.fs.usda.gov/nsl/Wpsm%202008/C%20genera%201.pdf), parcourus en entier : **aucun chapitre *Cercidiphyllum*** (*Celtis* puis *Cephalanthus* puis *Cercis*).
+- **[kubo]** 久保満佐子 (Kubo M.) 2004. 渓畔域におけるカツラの生育立地と更新特性 (Habitat and regeneration traits of *Cercidiphyllum japonicum* in a riparian forest). 山梨県森林総合研究所研究報告 (Bulletin of the Yamanashi Forest Research Institute) 24 : 21-54 (thèse de doctorat, Université nationale de Yokohama). https://www.pref.yamanashi.jp/documents/67331/byfri_2005_24_21_54_kubo.pdf (résumé anglais et chapitres 6-8 lus dans la couche de texte d'un PDF numérisé, en partie brouillée).
+- **[kamata]** 鎌田直人 (Kamata N.) et al. 2019. 東京大学北海道演習林における1930～2010年の長期樹木フェノロジーデータ (Long-term phenology data on woody plants at The University of Tokyo Hokkaido Forest from 1930 to 2010). 演習林（東大） 61 : 45-63. Texte https://repository.dl.itc.u-tokyo.ac.jp/record/51365/files/esr061005.pdf et annexes https://repository.dl.itc.u-tokyo.ac.jp/record/51365/files/esr061005_append.pdf (lignes *Cercidiphyllum japonicum* et *Juglans mandshurica* var. *sachalinensis* lues dans les tableaux ; statistiques calculées par nous).
+- **[miyagi]** Préfecture de Miyagi (宮城県), fiche du monument naturel départemental « 久保のカツラ » (Kesennuma). https://www.pref.miyagi.jp/soshiki/bunkazai/30kubonokatura.html (chiffres de l'enquête de l'Agence de l'environnement de 1991).
+- **[osaka]** Préfecture d'Osaka (大阪府), fiche du monument naturel départemental « 出灰素盞鳴神社のカツラ » (Takatsuki). https://www.pref.osaka.lg.jp/o180150/bunkazaihogo/bunkazai/izurihasusanoojinja.html
+- **[eppo]** OEPP / EPPO Global Database, *Cercidiphyllum japonicum* (code CCPJA) : noms et taxonomie. https://gd.eppo.int/taxon/CCPJA
+- **[apweb]** Stevens P. F. (2001 et suivantes). *Angiosperm Phylogeny Website*, page des Saxifragales (Cercidiphyllacées). http://www.mobot.org/MOBOT/research/APweb/orders/saxifragalesweb.htm
+- **[delta]** Watson L., Dallwitz M. J. (1992 et suivantes). *The families of flowering plants*, Cercidiphyllaceae (classification de Cronquist). https://www.delta-intkey.com/angio/www/cercidip.htm
+- **[wdb]** The Wood Database (Meier E.) : recherche « katsura » sur le site, **aucune fiche** (« can't find what you're looking for ») ; https://www.wood-database.com/katsura/ répond 404.
+
+Vues seulement en extrait de moteur de recherche (marquées `read: "snippet"`) : Sakio H., Kubo M. 2022, *Journal of Forest Research* 27(1) : 45-52 (floraison et fructification de 59 arbres sur 8 ans à Ooyamazawa ; environ 100 ans pour atteindre 26 cm de DBH en forêt riveraine ; arbres reproducteurs tous au-dessus de 26 cm) ; Kubo M., Sakio H. 2020, chapitre 4 de *Long-Term Ecosystem Changes in Riparian Forests* (Springer) (débourrement plus précoce que le frêne *F. platypoda* et le ptérocaryer, dès le début de mai ; quatre arbres immatures du sous-étage de 16,9 à 22,0 cm et de 86 à 88 ans) ; Nagamitsu T., Nakanishi A. 2021, *Bulletin of the Forestry and Forest Products Research Institute* 20(4) : 353-361 (123 arbres d'une forêt jardinée de Hokkaido, l'exploitation favorise les rejets ; 40 % d'arbres multicaules dans une zone suivie) ; Sheffield's Seed Company (environ 1,1 million de graines par livre, catalogue commercial).
+
+Non lues : Flora of China (PDF de iplant.cn sans réponse), page *Cercidiphyllum* de la Wood Database (inexistante), fiche de l'IFAS (redirections en boucle), aucune étude de mycorhizes de *Cercidiphyllum* trouvée (la recherche ne renvoie que *Cryptomeria*).
+
+### Faits
+
+Taille et forme
+
+1. **Hauteur adulte** : grand arbre de 10-30 m [tso] ; 12-18 m (40-60 pieds) [morton], [ncsu], jusqu'à 18 m (60 pieds) en culture et 30 m (100 pieds) dans la nature [ncsu] ; 6-12 (15) m [vdberk] ; plus de 12 m en 20-50 ans [rhs] ; 12 m, « moyen développement » [paris] ; plus de 30 m [hro]. Pieds convertis par nous. Divergence gardée.
+2. **Plus grands arbres** : arbres de 40 m vus par Wilson en Chine, un arbre étêté de 16,7 m de circonférence [tso] ; « 30-40 m courants au Japon » [tso] ; plus de 30 m de haut et 2 m de diamètre [hro]. Monuments japonais (souches multicaules, circonférences de souche) : Kubo no Katsura (Kesennuma), 33 m, 13 m de circonférence, 25 m d'étalement, plus de 20 tiges, âge estimé à environ 800 ans [miyagi] ; Izurihasu (Takatsuki), 28,7 m, 3,5 m de circonférence, dix tiges [osaka]. En Europe [tso] : Graz, 28,8 m × 671 cm (2020, multicaule) ; Westonbirt, 25 m × 292 cm (2014, fourche à 1 m) ; Ashbourne House (Irlande), 22 m × 510 cm (2010, multicaule) ; Cannizaro Park (Londres), 18 m × 186 cm (2020) ; Wisley, 17,2 m × 314 cm (2019, formé sur un seul tronc) ; Wakehurst, 16,6 m, 3,3 m de circonférence à 0,3 m. Âges européens bornés par l'introduction (1865 en Amérique, 1880-1881 en Europe).
+3. **Port** : « souvent à plusieurs troncs » [tso], [vdberk], [paris] ; « en général un arbre multicaule » de forêt riveraine, qui rejette bien de souche ; souches de 5 m de large à Hokkaido [tso] ; « peut être formé sur un seul tronc » (Wisley) [tso] ; à un ou plusieurs troncs [ncsu]. Pyramidal et dense dans la jeunesse, plus variable ensuite, branches basses raides et arquées [ncsu] ; ovale, puis rond, dense, croissance capricieuse [vdberk] ; ovale, pyramidal ou rond [morton] ; ovoïde, en cépée qui s'étale [paris] ; branches qui fourchent en montant à angle aigu : houppier en balai [hro] ; silhouette comparée au tilleul commun [tso].
+4. **Largeur de couronne** : 6-9 m (20-30 pieds) [morton] ; 9-15 m (30-50 pieds) [ncsu] ; 6-9 m [vdberk] ; plus de 8 m [rhs] ; 10 m [paris] ; 25 m d'étalement pour Kubo no Katsura [miyagi].
+5. **Croissance** : rapide [larousse] ; rapide à modérée [morton] ; moyenne [ncsu], [vdberk] ; lente [paris] ; maturité en 20-50 ans [rhs]. Divergence gardée. En forêt riveraine, croissance lente sous couvert : environ 100 ans pour 26 cm de DBH [sakio, extrait] ; tige principale d'une souche : 70 cm de diamètre à 226 ans, une autre 50 cm à 186 ans (cernes comptés) [kubo].
+6. **Rejets et souches** : une souche d'Ooyamazawa portait des tiges de 7 à 92 ans autour de deux tiges principales de 186 et 226 ans ; 181 rejets dénombrés, venus surtout des racines exposées ; le nombre de rejets croît avec le diamètre de la tige ; les rejets compensent une régénération par semis rare [kubo]. Forte capacité de rejet, souches à plusieurs générations [hro] ; rejets favorisés par la coupe et par la lumière [nagamitsu, extrait].
+7. **Longévité** : « arbre de canopée très longévif » [tso] ; longévité « moyenne (100 à 200 ans) » [paris] ; souche de Kubo no Katsura estimée à environ 800 ans [miyagi] (âge d'une souche, pas d'une tige) ; tige vivante de 226 ans [kubo]. Aucun âge interdaté d'arbre mort trouvé.
+
+Feuilles, fleurs, fruits
+
+8. **Feuilles** : dimorphes [tso]. Rameaux longs : feuilles opposées (« en grande partie opposées-décussées » [hro]), limbe 3,2-4,5 × 1,9-3,2 cm, pétiole 1,5-2 cm [tso]. Rameaux courts : une feuille par an [hro], limbe 3,7-9 × 5-8,3 cm, ovale à réniforme, base en cœur, bord crénelé, pétiole 1,4-4,7 cm [tso] ; environ 5 cm de diamètre [hro]. 5-10 cm [vdberk] ; 5-10 cm (2-4 pouces) [morton] ; 7,5-15 × 2,5-7,5 cm (3-6 × 1-3 pouces) ou 5-10 cm selon le texte [ncsu]. Opposées à subopposées [ncsu], [delta] ; alternes sur les rameaux courts, opposées sur les longs [delta].
+9. **Couleurs** : jeunes feuilles bronze [rhs], [vdberk], [paris], rougeâtres [morton], rouge-bronze-pourpre [ncsu], roses à rouge-pourpre [hro] ; vert bleuté l'été [vdberk], [morton], [ncsu], [paris] ; automne jaune, orange, rose [rhs] ; jaune clair [morton] ; jaune à abricot, plus vif en sol acide [ncsu] ; jaune orangé à rouge orangé, plus intense en sol acide [paris] ; jaune vif [hro] ; jaune, orange [vdberk] ; couleur fiable, date et teinte variables [tso].
+10. **Odeur** : feuilles sénescentes à odeur de sucre brûlé ou de barbe à papa [tso], [rhs], de caramel [paris], [ncsu], de biscuits [vdberk] ; parfum émis par les glandes des dents [hro] ; maltol jusqu'à 2,3 % dans les feuilles (Takaishi et al. 1973 cités par [tso]). **Non modélisable.**
+11. **Débourrement** : précoce [tso], [vdberk] ; en forêt riveraine, plus tôt que le frêne et le ptérocaryer, dès le début de mai (Ooyamazawa, 1 000 m environ) [kubo-sakio, extrait]. Mesuré au Hokkaido (arboretum de la forêt universitaire de Tokyo, 1931-2010, 39 séries complètes de trois arbres sur 31 années) [kamata] : début (stade C sur 50 % du houppier, « 初 ») jours 113-136, médiane 126 ; en moyenne 11,6 jours avant le noyer du Japon (*Juglans mandshurica* var. *sachalinensis*, même site, 28 années communes, écart de 4 à 23 jours) (calculs de notre part).
+12. **Floraison** : avant les feuilles [tso], [ncsu], [paris] ; mars-avril au Royaume-Uni, avril en Chine [tso] ; mars-avril, une semaine environ [ncsu] ; avril [vdberk]. Hokkaido : début de floraison jours 111-133, médiane 121, environ 4 jours avant le début du débourrement du même arbre [kamata]. Fleurs sans périanthe ; étamines à anthères roses, stigmates rouges [tso], [apweb] ; fleurs mâles rouges, femelles vertes [ncsu] ; « monoïques » [vdberk] (contredit les autres sources, gardé comme divergence).
+13. **Gel des jeunes pousses** : feuillage précoce exposé aux gelées tardives [vdberk] ; en Europe du Nord-Ouest, pousses nouvelles gelées en avril-mai presque chaque année sur certains sites [tso] ; 5 % de dégâts de gel notés au Hokkaido en 1996 [kamata]. Aucun seuil de température publié.
+14. **Coloration et chute** : Hokkaido, coloration à 50 % jours 273-300 (médiane 285), chute à 50 % jours 280-304 (médiane 294), à 90 % jours 283-309 (médiane 299) [kamata] ; par rapport au noyer du Japon, coloration 7 jours et chute à 50 % 10 jours plus tard (calculs de notre part). Sécheresse d'été : défoliation, puis nouvelles feuilles après la pluie [tso].
+15. **Fruit** : follicule brun à noir, 10-18 × 2-3 mm, par 2-4 sur un court pédoncule ; graines plates de 4-5 mm à aile de 3-4 mm ; fruits mûrs en août en Chine [tso] ; follicules d'environ 1,5 cm, brun pourpre [vdberk] ; « gousses » de 2 cm (3/4 de pouce) [morton] ; capsule de « 1-3 pouces » [ncsu] (divergence) ; mûrs en automne, graines libérées de l'automne à l'hiver [ncsu]. Abondance de fleurs et de graines chaque année, à partir d'une taille élevée (arbres reproducteurs tous au-dessus de 26 cm de DBH, maturité tardive, peut-être vers 100 ans en forêt riveraine) [sakio, extrait]. Semis rares, emportés par les crues dans les grandes trouées ; germination sur sol nu [kubo].
+16. **Âge des premières fleurs** : en forêt riveraine, quatre arbres de 86-88 ans encore immatures [kubo-sakio, extrait]. **Âge d'un arbre isolé non trouvé.**
+17. **Graines par kg** : **non trouvé** dans le *Woody Plant Seed Manual* (pas de chapitre) [wpsm] ; environ 1,1 million de graines par livre dans un catalogue de semences [sheffield, extrait].
+
+Écologie et tolérances
+
+18. **Lumière** : soleil à mi-ombre [rhs], [morton], [paris] ; plein soleil abrité du soleil de l'après-midi [ncsu] ; ombre 2,34 ± 0,34 sur 5 [niinemets]. Semis : jeunes plants à 15-20 % de lumière relative, levée en sol nu et pleine lumière [kubo].
+19. **Sécheresse** : sensible [morton], non tolérant [ncsu], peu résistant [paris] ; brûlures des feuilles par la sécheresse et le vent [ncsu], [morton] ; défoliation en été sec [tso] ; sol « pas trop sec » [vdberk] ; 1,53 sur 5 [niinemets].
+20. **Engorgement** : supporte de courtes inondations [vdberk], [paris] ; sol frais et bien drainé [morton], [ncsu], [rhs] ; sol humide [larousse] ; 2,14 ± 0,37 sur 5 [niinemets].
+21. **Froid** : zone USDA 4-8, H5 [tso] ; zones 4a-8b [ncsu] ; zones 4-8 [morton] ; zone 5a, −28,8 à −26,1 °C [vdberk] ; H5, −15 à −10 °C [rhs] ; −10 à −14 °C [paris] ; −15 °C [larousse]. Ces seuils visent l'arbre en repos, pas les jeunes feuilles. Arbre rustique : pas de serre.
+22. **Sol** : argile, sable, matière organique, acide à neutre [ncsu] ; argile, sable ou limon, acide ou neutre [rhs] ; meuble, plutôt limoneux [vdberk] ; tolère l'alcalinité mais colore moins [tso], [ncsu].
+23. **Racines** : système racinaire superficiel et délicat [vdberk] ; système racinaire développé, ramifié et chevelu [paris] ; rejets nés des racines exposées [kubo]. **Aucune profondeur chiffrée trouvée.**
+24. **Mycorhizes** : **non trouvées** (aucune étude de *Cercidiphyllum*).
+25. **Maladies** : pas de problème sérieux [morton], [ncsu], [paris] ; armillaire possible [rhs] ; fentes d'écorce [ncsu].
+26. **Altitude** : 600-2 700 m en Chine [tso] ; Ooyamazawa vers 1 000 m [kubo] (l'altitude lue dans le texte brouillé est incertaine, non reprise en chiffre).
+
+Bois et écorce
+
+27. **Bois** : densité basale 0,42-0,48 ; bois à pores diffus, vaisseaux de 40-70 µm, 140-190 par mm², perforations scalariformes de 20-35 barres ; limites de cernes nettes [wood]. Densité à l'air (気乾比重) 0,50, module d'élasticité en flexion 85 tf/cm² (8,3 GPa), résistance en flexion 750 kgf/cm² (73,5 MPa), en compression 400 kgf/cm² (39,2 MPa), en cisaillement 85 kgf/cm² (8,3 MPa), retrait moyen de 0,28 % (tangentiel) et 0,17 % (radial) par point d'humidité ; bois léger et tendre, peu durable ; pores diffus, cœur brun, aubier gris-jaune [hro]. Conversions de notre part (1 kgf/cm² = 0,0981 MPa). Bois sec à l'air, pas bois vert.
+28. **Écorce** : gris-brun à brun-noir, fendue en long et un peu torse dès la jeunesse, en lanières qui s'écaillent avec l'âge [hro] ; fissurée en long même chez les jeunes arbres [tso] ; grise, sillonnée, s'écaillant chez l'adulte [vdberk] ; gris clair, s'écaillant à un peu hirsute [morton] ; hirsute et écailleuse sur les vieux troncs [ncsu] ; brune [paris]. Rameaux de l'année rouges [hro].
+
+### Photos libres
+
+Liens seulement, rien n'a été téléchargé. Licences, auteurs, dates et descriptions lus dans les métadonnées de Wikimedia Commons le 2026-12-22 ; les images n'ont pas été regardées, le contenu est déduit de la description (à vérifier à l'œil avant usage).
+
+- Port en été : [Cercidiphyllum japonicum 01 by Line1.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_01_by_Line1.jpg) et [02](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_02_by_Line1.jpg) (Jardin de l'île verte, mai 2007), Liné1, CC BY-SA 3.0 ; [Cercidiphyllum japonicum (arboretum Aubonne).JPG](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_(arboretum_Aubonne).JPG), Gzzz, 2016, CC BY-SA 4.0 ; série du Bayard Cutting Arboretum (New York, 19 juillet 2006), David J. Stang, CC BY-SA 4.0 : [Cercidiphyllum japonicum 1zz.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_1zz.jpg) et suivantes.
+- Arbre multicaule (trois troncs, Gdańsk-Oliwa, monument naturel) : [838. grujecznik gdansk oliwa.jpg](https://commons.wikimedia.org/wiki/File:838._grujecznik_gdansk_oliwa.jpg), Zbigniew Zieliński, 2014, CC BY-SA 3.0.
+- Arbre planté vers 1890, Morris Arboretum : [Cercidiphyllum japonicum in the Morris Arboretum 01.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_in_the_Morris_Arboretum_01.jpg), Katherine Wagner-Reiss, 2020, CC BY-SA 4.0.
+- Fleurs mâles et femelles au printemps (New Jersey, mars et avril 2023), Famartin, CC BY-SA 4.0 : [fleurs mâles](https://commons.wikimedia.org/wiki/File:2023-03-26_16_12_18_A_Japanese_Katsura_tree_with_male_flowers_starting_to_emerge_in_early_spring_along_Willis_Drive_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg), [fleurs femelles et jeunes feuilles](https://commons.wikimedia.org/wiki/File:2023-04-08_08_40_28_A_Japanese_Katsura_tree_with_female_flowers_and_leaves_starting_to_emerge_in_early_spring_along_Lochatong_Road_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg).
+- Débourrement (Kyushu, avril 2015 et 2016) : [Cercidiphyllum japonicum in Hakozaki Campus, Kyushu University.JPG](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_in_Hakozaki_Campus,_Kyushu_University.JPG), そらみみ, CC BY-SA 4.0.
+- Couleur d'automne : [Cercidiphyllum japonicum in autumn 20160923.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_in_autumn_20160923.jpg), そらみみ, 2016, CC BY-SA 4.0 ; [Cercidiphyllum japanicum.JPG](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japanicum.JPG) (« arbre au caramel », septembre 2012), Dinkum, CC0.
+- Fruits : [Cercidiphyllum japonicum immature fruits.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_immature_fruits.jpg) et [dehisced fruits](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_dehisced_fruits.jpg) (Arnold Arboretum), William (Ned) Friedman, CC BY-SA 4.0 ; graine : [Cercidiphyllum japonicum 01-02.19.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_01-02.19.jpg), Vojtěch Zavadil, 2019, CC BY-SA 4.0.
+- Bourgeons d'hiver : [Cercidiphyllum japonicum 03-02.19.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_03-02.19.jpg), Vojtěch Zavadil, CC BY-SA 4.0.
+- Écorce : [Cercidiphyllum japonicum bark.jpg](https://commons.wikimedia.org/wiki/File:Cercidiphyllum_japonicum_bark.jpg) (jardin botanique d'Ibaraki), 小石川人晃, 2022, CC BY-SA 4.0 ; [Bark of kacura tree, Alnarp.jpg](https://commons.wikimedia.org/wiki/File:Bark_of_kacura_tree,_Alnarp.jpg), Gmihail, CC BY-SA 3.0 rs.
+
+Catégorie complète : https://commons.wikimedia.org/wiki/Category:Cercidiphyllum_japonicum
+
+### Pour l'implémentation
+
+Paramètres que ces faits permettent de régler (`docs/species/ADDING_A_SPECIES.md`). Aucune Cercidiphyllacée dans `data/species/`. Le parent le plus proche du jeu est le copalme (`liquidambar_styraciflua.ron`, Altingiacées, même ordre des Saxifragales [apweb]), écarté : feuilles alternes, tige excurrente en cône, boule de capsules épineuse, débourrement tardif. Partir de l'érable rouge (`acer_rubrum.ron`) : feuilles opposées (phyllotaxie de 90° du moteur), fleurs rouges sur le bois nu avant les feuilles, débourrement précoce, bois à pores diffus, stations humides, mycorhize arbusculaire, rejets de souche.
+
+- **En-tête** : `species: "Cercidiphyllum japonicum"`, `common_name: "Katsura"`, `common_name_fr: "Arbre au caramel"` [eppo], `category: Broadleaf`.
+- **Hauteur** : 12-18 m en culture [morton], [ncsu], plus de 12 m en 20-50 ans [rhs], 10-30 m [tso] ; arbres européens de 17-29 m à 100-140 ans au plus [tso].
+- **Diamètre** : Wisley, 314 cm de circonférence sur un tronc (100 cm de diamètre) en 2019, arbre de 138 ans au plus ; Cannizaro 186 cm (59 cm) ; Westonbirt 292 cm (93 cm, fourche à 1 m) [tso] ; 2 m au plus au Japon [hro] ; en forêt riveraine, 70 cm à 226 ans [kubo], 26 cm vers 100 ans [sakio, extrait] (peuplements : non comparables).
+- **Forme** : multicaule non représentable (un seul tronc) ; garder une jeunesse excurrente (pyramidal dense [ncsu]) puis branches qui fourchent à angle aigu [hro] ; `crown_spread_ratio` pour 6-15 m de large ; rameaux courts : `spur_foliage` > 0.
+- **Feuille** : limbe des rameaux courts 6 × 6,5 cm, base en cœur, crénelée (`serration` faible, `lobes` 0), pétiole long (environ 0,5 du limbe) [tso].
+- **Phénologie** : débourrement environ 12 jours avant le noyer du Japon du jeu, floraison 4 jours avant le débourrement, coloration 7 jours et chute 10 jours après le noyer [kamata] ; garder `chill_forcing_gdd` ≥ 130.
+- **Reproduction** : dioïque (non représentable : chaque arbre simulé fructifie) ; fleurs rouges discrètes ; follicules de 1-1,8 cm par 2-4, mûrs en août-septembre ; `fruit_kind` générique.
+- **Bois** : `density_kg_m3` 450 [wood] ; pores diffus [wood], [hro] ; MOR et MOE secs [hro], bois vert à estimer ; bois peu durable [hro].
+- **Tolérances** : `shade` 0,47, `drought` 0,31, `waterlogging_tolerance` 0,43 [niinemets].
+- **Rejets** : `stump_sprouting` et `epicormic_potential` élevés [kubo], [tso], [hro].
+- **Longévité** : tiges d'au moins 226 ans [kubo] ; 100-200 ans [paris] ; souches multiséculaires [miyagi] (âge clonal, non modélisé).
+
+Ce qui manque : dates européennes de débourrement, de floraison et de chute ; seuil de gel des jeunes feuilles ; âge des premières fleurs d'un arbre isolé ; profondeur racinaire ; masse des graines (source primaire) ; mycorhizes ; propriétés du bois vert ; âge interdaté d'un arbre mort ; courbe hauteur-âge d'arbres isolés datés.
 
 ## Implémentation
 
-À faire.
+Faite le 2026-12-22 : `data/species/cercidiphyllum_japonicum.ron` (Feuillus, « Arbre au caramel » ; parti de l'érable rouge, `acer_rubrum.ron`, puis feuille ronde en cœur des rameaux courts et dards feuillés, charpentières qui fourchent à angle aigu, arbre moins haut et moins large, tolérances d'Asie de l'Est, phénologie calée sur les écarts au noyer du Japon mesurés au Hokkaido), `data/validation/cercidiphyllum_japonicum.ron` (198 entrées, dont 12 entrées d'absence), fiche `docs/species/cercidiphyllum_japonicum.md` ; famille des Cercidiphyllacées et genre *Cercidiphyllum* ajoutés à `data/taxonomy.ron` (même famille chez Cronquist, pas d'ancienne famille), genre grammatical neutre dans `godot/data/atelier/noms_latins.json`. Banc (5 graines) : 27 conformes, 8 limites, 7 hors plage, conformité pondérée 75 %. Les hors plage : hauteur et largeur de pépinière de Van den Berk (6-12 m, 6-9 m ; record de 15 m) et largeur de Morton (6-9 m) ; 30-40 m « courants au Japon » (forêt, souches multicaules) ; DBH de Cannizaro (59 cm) contre 65,6 cm au plus ; feuille des rameaux longs (3,2-4,5 cm, non dessinée). Arbre simulé : 12,6 m à 35 ans, 17,2 m, 56,5 cm et 12,2 m de houppier à 150 ans ; mort du tronc à 103-321 ans (médiane 220), la souche rejette ; débourrement au jour 110 à Rennes (noyer du jeu 122), floraison juste avant, fruits mûrs au jour 235, fin de chute au jour 300. Aucune capture Godot. Écarts : souches multicaules, dioécie, deux formes de feuilles, odeur de caramel et endurcissement hivernal non représentables ; bois vert, racines, mycorhize et âge des premières fleurs estimés (voir `docs/sources.md`, « Arbre au caramel »).
