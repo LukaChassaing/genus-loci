@@ -40,7 +40,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Alnus cordata* | aulne à feuilles en cœur | conique, croissance rapide, sol humide ; **dans le jeu** (`alnus_cordata`, 2026-12-20) |
 | *Alnus incana* | aulne blanc | régions froides et humides, sols pauvres ; **dans le jeu** (`alnus_incana`, 2026-12-20) |
 | *Quercus canariensis* | chêne zéen | feuilles semi-caduques gardées jusqu'à la fin de l'hiver ; **dans le jeu** (`quercus_canariensis`, 2026-12-20) |
-| *Quercus macranthera* | chêne macranthera | très branchu, feuilles profondément lobées |
+| *Quercus macranthera* | chêne macranthera | très branchu, feuilles profondément lobées ; **dans le jeu** (`quercus_macranthera`, 2026-12-22) |
 | *Populus nigra* | peuplier noir | cultivar ‘Italica’, le peuplier d'Italie en colonne ; **dans le jeu** (`populus_nigra`, espèce sauvage au houppier large, 2026-12-20) |
 | *Acer cappadocicum* | érable de Cappadoce | sous-espèce *lobelii*, silhouette étroite ; **dans le jeu** (`acer_cappadocicum`, type au houppier large, 2026-12-20) |
 

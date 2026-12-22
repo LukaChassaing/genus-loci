@@ -4,7 +4,7 @@ id: quercus_macranthera
 nom_fr: chêne macranthera
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 12 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (6ba37b5)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne macranthera (*Quercus macranthera*)
