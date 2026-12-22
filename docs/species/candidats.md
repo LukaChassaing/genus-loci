@@ -53,7 +53,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Quercus muehlenbergii* | chêne de Muhlenberg | cime arrondie, feuilles fortement dentées ; **dans le jeu** (`quercus_muehlenbergii`, 2026-12-22) |
 | *Celtis australis* | micocoulier de Provence | feuilles dentées, petits fruits noir-pourpre |
 | *Platanus* × *hispanica* | platane commun | hybride, écorce en plaques, fruits sphériques pendants ; toxique, AGM |
-| *Nothofagus alpina* | hêtre austral raulí | conique, croissance rapide, couleurs d'automne ; le « × » du livre est une erreur (espèce, pas hybride : RHS, POWO) |
+| *Nothofagus alpina* | hêtre austral raulí | conique, croissance rapide, couleurs d'automne ; le « × » du livre est une erreur (espèce, pas hybride : RHS, POWO) ; **dans le jeu** (`nothofagus_alpina`, 2026-12-22) |
 
 ## Arbres de grande taille, intérêt estival, *Larousse*, p. 64-65 (2026-12-21)
 
