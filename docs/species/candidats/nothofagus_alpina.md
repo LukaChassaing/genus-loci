@@ -5,7 +5,7 @@ nom_fr: hêtre austral raulí
 synonymes: Nothofagus nervosa, Nothofagus procera
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (aef2d20)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Hêtre austral raulí (*Nothofagus alpina*)
