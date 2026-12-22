@@ -48,7 +48,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 | Plante | Nom français | Ce qui la distingue |
 |---|---|---|
-| *Tilia oliveri* | tilleul d'Oliver | feuilles en cœur blanc argenté dessous, fleurs parfumées en été |
+| *Tilia oliveri* | tilleul d'Oliver | feuilles en cœur blanc argenté dessous, fleurs parfumées en été ; **dans le jeu** (`tilia_oliveri`, 2026-12-22) |
 | *Juglans nigra* | noyer noir | croissance rapide, nombreuses folioles, noix comestibles ; AGM ; **dans le jeu** (`juglans_nigra`, 2026-12-22) |
 | *Quercus muehlenbergii* | chêne de Muhlenberg | cime arrondie, feuilles fortement dentées ; **dans le jeu** (`quercus_muehlenbergii`, 2026-12-22) |
 | *Celtis australis* | micocoulier de Provence | feuilles dentées, petits fruits noir-pourpre |

@@ -117,4 +117,4 @@ Il manque, et il faudra reprendre *T. cordata* faute de mieux (à signaler dans 
 
 ## Implémentation
 
-À faire.
+Faite le 2026-12-22 : `data/species/tilia_oliveri.ron` (Feuillus ; parti du tilleul argenté, même genre et revers des feuilles feutré de blanc), `data/validation/tilia_oliveri.ron` (69 entrées, dont 8 entrées d'absence), fiche `docs/species/tilia_oliveri.md`. Banc (5 graines) : 10 conformes, 2 limites, 1 hors plage (15-20 m à maturité chez Hillier, à vérifier, contre 25,0 m à 120 ans), conformité pondérée 91 %. Arbre simulé : 15,7 m à 25 ans, 22,2 m à 50 ans, 23,3 m et 69 cm à 70 ans (25 m et 70 cm vers 71 ans à Westonbirt), 25,0 m et 100 cm à 120 ans, 27,0 m au plus ; morts du tronc entre 217 et 252 ans sur 4 graines ; débourrement au jour 122, floraison au jour 175, fruits mûrs au jour 245. Écarts : revers blanc des feuilles non dessiné, floraison avancée par la fenêtre des arbres (jour 170), endurcissement hivernal ; débourrement, longévité, âge des premières fleurs, racines, gel et bois estimés ou repris du tilleul argenté (voir `docs/sources.md`, « Écarts connus »).
