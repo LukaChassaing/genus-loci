@@ -549,7 +549,7 @@ func winter_skip_stops(b: Dictionary) -> bool:
 	if String(b.get("labo", "")) != "":
 		return true
 	for l: String in b.get("demandes", []):
-		if not l.begins_with("Billets"):
+		if not l.contains("Billets des serres ouvertes"):
 			return true
 	return not recit_due("*").is_empty()
 
@@ -575,7 +575,7 @@ func merge_weeks(weeks: Array) -> Dictionary:
 			if not l in lines:
 				lines.append(l)
 		for l: String in w["demandes"]:
-			if l.begins_with("Billets"):
+			if l.contains("Billets des serres ouvertes"):
 				billets += 1
 			else:
 				reqs.append(l)
@@ -1205,7 +1205,8 @@ func marked_goal_hint(g: Dictionary) -> String:
 					best = {"a": int(a["id"]), "b": int(b["id"]), "mid": mid, "mot": String(ax["plus"] if mid > 0.0 else ax["moins"]), "trait": String(ax["label"])}
 	if best.is_empty():
 		return head + " Étudie au labo des plantes qui portent ces traits : le carnet dira lesquelles croiser."
-	var pair: String = "Le meilleur couple parmi les plantes étudiées : %s et %s, %s au milieu à %s (trait « %s »)." % [plant_name(int(best["a"])), plant_name(int(best["b"])), String(best["mot"]), _num1(absf(float(best["mid"]))), String(best["trait"])]
+	# Arrondi vers le bas : « 1,5 » ne s'affiche que si le seuil est vraiment atteint.
+	var pair: String = "Le meilleur couple parmi les plantes étudiées : %s et %s, %s au milieu à %s (trait « %s »)." % [plant_name(int(best["a"])), plant_name(int(best["b"])), String(best["mot"]), _num1(floorf(absf(float(best["mid"])) * 10.0) / 10.0), String(best["trait"])]
 	if absf(float(best["mid"])) >= seuil:
 		return head + " " + pair + " Croise-les quand elles ont fleuri."
 	return head + " " + pair + " C'est encore trop peu : croise-les, sème la variété, étudie ses plantes et recroise les plus marquées."
@@ -1213,12 +1214,14 @@ func marked_goal_hint(g: Dictionary) -> String:
 
 func _goal_count(g: Dictionary) -> int:
 	var origine: String = String(g.get("origine", ""))
+	# « depuis_labo » : seul compte ce qui a été obtenu depuis l'ouverture du labo (l'acte III ne se coche pas d'avance).
+	var since: int = labo_debut if bool(g.get("depuis_labo", false)) else -(1 << 30)
 	match String(g.get("type", "")):
 		"etudes":
 			return etudes.size()
 		"varietes":
 			var esp: String = String(g.get("espece", ""))
-			return varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) == origine and not bool(v.get("curiosite", false)) and (esp == "" or String(v.get("espece", "")) == esp)).size()
+			return varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) == origine and not bool(v.get("curiosite", false)) and (esp == "" or String(v.get("espece", "")) == esp) and int(v.get("j", 0)) >= since).size()
 		"recoltes":
 			var n: int = 0
 			for p: Dictionary in plants:
@@ -1243,7 +1246,8 @@ func _goal_count(g: Dictionary) -> int:
 			return seen.size()
 		"jalon":
 			var id: String = String(g.get("id", ""))
-			return (genes.get("jalons", {}) as Dictionary).keys().filter(func(k: String) -> bool: return k == id or k.begins_with(id + ":")).size()
+			var jal: Dictionary = genes.get("jalons", {})
+			return jal.keys().filter(func(k: String) -> bool: return (k == id or k.begins_with(id + ":")) and int((jal[k] as Dictionary).get("j", 0) if jal[k] is Dictionary else 0) >= since).size()
 		"choix":
 			return 1 if recit_choice(String(g.get("id", ""))) != "" else 0
 		"demandes":
@@ -1268,7 +1272,7 @@ func _goal_count(g: Dictionary) -> int:
 			var seuil: float = float(g.get("seuil", 1.5))
 			return varietes.filter(func(v: Dictionary) -> bool:
 				# Des graines gardées ne sont pas une variété obtenue : elles ne comptent pas.
-				if (origine != "" and String(v.get("origine", "")) != origine) or bool(v.get("curiosite", false)) or String(v.get("origine", "")) == "graines":
+				if (origine != "" and String(v.get("origine", "")) != origine) or bool(v.get("curiosite", false)) or String(v.get("origine", "")) == "graines" or int(v.get("j", 0)) < since:
 					return false
 				var axes: Array = g.get("axes", [])
 				var z: Dictionary = v.get("z", {})
@@ -1303,7 +1307,21 @@ func lab_waiting_until() -> int:
 	if not lab_ready():
 		return -1
 	var d: int = lab_open_day(labo + 1)
-	return d if day < d else -1
+	return end_of_week_from(d) if day < d else -1
+
+
+## La première fin de semaine à partir du jour `d` (le labo s'ouvre à une fin de semaine, pas au jour près).
+func end_of_week_from(d: int) -> int:
+	var n: int = int(cfg.get("jours_semaine", 7))
+	return day + n * maxi(1, ceili(float(d - day) / float(n))) if d > day else day + n
+
+
+## Le nom du labo suivant pour le carnet : quand son ouverture pose le choix B, les deux labos possibles.
+func next_lab_label() -> String:
+	var l: Dictionary = lab(labo + 1)
+	if l.has("noms") and not voie_choisie and (l.get("noms") as Dictionary).size() > 1:
+		return " ou ".join((l["noms"] as Dictionary).values().map(func(x: Variant) -> String: return _lower_first(String(x)))) + " (selon la lettre que vous choisirez)"
+	return _lower_first(lab_name(labo + 1))
 
 
 ## En fin de semaine : si tout est fait (et que la saison du labo suivant est venue), on passe au labo suivant.
@@ -2122,8 +2140,8 @@ func envie_species(id: String) -> Array:
 			continue
 		if not String(e.get("partie", "")) in (c.get("parties", []) as Array):
 			continue
-		if bool(e.get("arbre", false)) and is_bed_species(sp):
-			continue  # « un arbre fruitier en fleur » : pas une planche de potager
+		if bool(e.get("arbre", false)) and (is_bed_species(sp) or not category(sp) in ["Fruitiers", "Feuillus"]):
+			continue  # « un arbre fruitier en fleur » : un arbre du verger, pas une planche ni un fraisier
 		out.append(sp)
 	out.sort()
 	return out
@@ -2134,7 +2152,7 @@ func envie_hint(id: String) -> Dictionary:
 	var all: Array = envie_species(id)
 	var seen: Array = discovered_species()
 	var known: Array = all.filter(func(sp: String) -> bool: return sp in seen)
-	return {"connues": known, "inconnues": all.size() - known.size()}
+	return {"connues": known, "inconnues": all.size() - known.size(), "a_decouvrir": all.filter(func(sp: String) -> bool: return not sp in seen)}
 
 
 ## Ali se présente : ses premières envies.
@@ -2155,11 +2173,23 @@ func _fill_envies() -> void:
 	while envies.size() < maxi_n and guard < 20:
 		guard += 1
 		var cur: Array = envies.map(func(x: Dictionary) -> String: return String(x["id"]))
-		var free: Array = defs.filter(func(e: Dictionary) -> bool: return not String(e["id"]) in cur and not envie_species(String(e["id"])).is_empty())
+		# Une envie ne se tire qu'en sa saison (« saison » : [premier, dernier jour de l'année]) : pas d'arbre en fleur
+		# demandé à l'automne.
+		var d0: int = doy()
+		var free: Array = defs.filter(func(e: Dictionary) -> bool:
+			var sa: Array = e.get("saison", [])
+			var in_season: bool = sa.size() < 2 or (d0 >= int(sa[0]) and d0 <= int(sa[1]))
+			return in_season and not String(e["id"]) in cur and not envie_species(String(e["id"])).is_empty())
 		if free.is_empty():
 			return
 		var e: Dictionary = free[absi(hash([weather, day, envies.size(), recettes.size()])) % free.size()]
 		envies.append({"id": String(e["id"]), "debut": day, "fin": day + int(auberge().get("fenetre", 16)) * int(cfg.get("jours_semaine", 7))})
+		# Aucune plante connue de l'atelier n'y répond : Ali donne un sachet d'une espèce qui convient.
+		var h: Dictionary = envie_hint(String(e["id"]))
+		if (h["connues"] as Array).is_empty() and not (h["a_decouvrir"] as Array).is_empty():
+			var sp: String = String((h["a_decouvrir"] as Array)[0])
+			stock[sp] = int(stock.get(sp, 0)) + 1
+			journal.append("%s : Ali Mentaire laisse un %s de %s à la grainothèque, pour %s." % [date_text(), "sachet" if is_bed_species(sp) else "plant", _lower_first(ContestEdition.common_name(sp)), String(e["texte"])])
 
 
 ## Une plante de l'atelier en fleur aujourd'hui : une planche en floraison, un arbre ou une vivace fleuri.
@@ -2195,7 +2225,6 @@ func _check_envies() -> Array:
 			recettes.append({"envie": String(x["id"]), "espece": sp, "nom": nom, "j": day})
 			var line: String = "Ali est passé prendre %s : %s (+%d crédits, +%d réputation). Nouvelle recette : %s." % [String(e["texte"]), plant_name(served), int(e.get("credits", 0)), int(e.get("reputation", 0)), nom]
 			out.append(line)
-			journal.append("%s : %s" % [date_text(), line])
 		elif day > int(x["fin"]):
 			out.append("Ali n'a pas eu %s à temps. Il a une autre envie." % String(e["texte"]))
 		else:
@@ -2604,7 +2633,11 @@ func encyclo_entries(light: bool = false) -> Array:
 			continue
 		out.append({"id": "savoir:" + String(e["id"]), "rubrique": "savoir", "titre": String(e["titre"]), "texte": String(e.get("texte", "")), "image": String(e.get("image", ""))})
 	var com: Dictionary = auberge().get("comestibles", {})
-	for sp: String in discovered_species():
+	# Une plante entre dans l'encyclopédie quand l'atelier l'a semée ou plantée, pas pour un sachet en réserve.
+	var grown: Dictionary = {}
+	for p: Dictionary in plants:
+		grown[String(p["espece"])] = true
+	for sp: String in discovered_species().filter(func(x: String) -> bool: return grown.has(x) or encyclo.has("plante:" + x)):
 		if light:
 			out.append({"id": "plante:" + sp, "rubrique": "plantes", "espece": sp, "titre": sp, "texte": "", "image": ""})
 			continue
@@ -2794,6 +2827,9 @@ func contest_entries() -> Array:
 	var y: int = year_of(day)
 	for ed0: Dictionary in editions():
 		if not edition_open(ed0):
+			continue
+		# La Grande Finale ne prend d'inscriptions qu'une fois ouverte (pas un an avant).
+		if bool(ed0.get("finale", false)) and not finale_open():
 			continue
 		# L'édition de l'année, tant que son jury est à venir ou jugé depuis moins de 60 jours ; sinon (ou si
 		# l'édition s'est ouverte après son jury, sans rien juger), celle de l'an prochain, si elle a lieu.
@@ -3226,7 +3262,7 @@ func _score(key: String, id: int) -> void:
 		scores_t.append("%s %d" % [String(eqs[k]["nom"]), roundi(float(notes[k + 1]))])
 	journal.append("%s : « %s », %s présente %s. %s : %s. +%d crédits, +%d réputation." % [
 		date_text(int(j["jour"])), String(cat.get("titre", "")), hero, plant_name(id), ", ".join(scores_t),
-		place_text(rang), int(rew.get("credits", 0)), int(rew.get("reputation", 0))])
+		place_text(rang) if ours > 0.0 else "aucun point", int(rew.get("credits", 0)), int(rew.get("reputation", 0))])
 	_note_rank(rank0)
 	_check_challenges(key)
 
@@ -3381,7 +3417,7 @@ func recit_resolve(sc: Dictionary) -> Dictionary:
 	if not sc.has("lignes"):
 		return sc
 	var out: Dictionary = sc.duplicate()
-	var tokens: Dictionary = {"{villes}": _nombre_fr(teams().size() + 1)}
+	var tokens: Dictionary = {"{villes}": _nombre_fr(teams().size() + 1), "{varietes_fideles}": _nombre_fr(varietes_fideles())}
 	var flags: Dictionary = {}
 	var r: Dictionary = finale_result()
 	if not r.is_empty():
@@ -3392,6 +3428,9 @@ func recit_resolve(sc: Dictionary) -> Dictionary:
 		var cl: Array = r.get("classement", [])
 		tokens["{vainqueur}"] = String((cl[0] as Dictionary)["nom"]) if not cl.is_empty() else "Haute-Culture"
 		tokens["{rang_clairseve}"] = ordinal_fr(int(r.get("rang", 0)))
+		var md: int = int(r.get("medailles", 0))
+		flags["finale_medaille"] = md > 0
+		tokens["{medailles_finale}"] = "%s médaille%s" % [_nombre_fr(md), "s" if md > 1 else ""]
 	var ev: Dictionary = recit_edition_result(sc)
 	if not ev.is_empty():
 		tokens["{ed_palmares}"] = String(ev["palmares"])
@@ -3507,13 +3546,21 @@ func edition_result(ed: Dictionary, y: int) -> Dictionary:
 			win = String(cfg.get("ville", "Clairsève"))
 			won.append("« %s »" % titre)
 		else:
+			# Le gagnant d'une catégorie ; à égalité en tête, toutes les villes ex aequo.
 			var best: float = 0.0
+			var tied: Array = []
 			var eqs: Array = jury_teams(j)
+			var nts: Array = j.get("notes", [])
 			for k: int in eqs.size():
-				var n: float = float((j.get("notes", []) as Array)[k + 1]) if (j.get("notes", []) as Array).size() > k + 1 else 0.0
-				if n > best:
+				var n: float = float(nts[k + 1]) if nts.size() > k + 1 else 0.0
+				if n > best + 1e-6:
 					best = n
-					win = String(eqs[k]["nom"])
+					tied = [String(eqs[k]["nom"])]
+				elif n > 0.0 and absf(n - best) <= 1e-6:
+					tied.append(String(eqs[k]["nom"]))
+			if nts.size() > 0 and float(nts[0]) > 0.0 and absf(float(nts[0]) - best) <= 1e-6:
+				tied.push_front(String(cfg.get("ville", "Clairsève")))
+			win = _join_fr(tied) + (" à égalité" if tied.size() > 1 else "")
 		parts.append("%s : %s." % [titre, win if win != "" else "personne"])
 	var tot: Array = edition_total(y, ed)
 	var rows: Array = [{"nom": String(cfg.get("ville", "Clairsève")), "total": float(tot[0])}]
@@ -3521,7 +3568,10 @@ func edition_result(ed: Dictionary, y: int) -> Dictionary:
 		rows.append({"nom": k, "total": float(tot[4][k])})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["total"]) > float(b["total"]) or (float(a["total"]) == float(b["total"]) and String(a["nom"]) == "Clairsève"))
 	var rang: int = rows.map(func(r: Dictionary) -> String: return String(r["nom"])).find(String(cfg.get("ville", "Clairsève"))) + 1
-	return {"palmares": " ".join(parts), "gagnees": won, "vainqueur": String(rows[0]["nom"]), "rang": rang,
+	# Au total, les villes à égalité en tête sont toutes nommées.
+	var heads: Array = rows.filter(func(r: Dictionary) -> bool: return absf(float(r["total"]) - float(rows[0]["total"])) <= 1e-6).map(func(r: Dictionary) -> String: return String(r["nom"]))
+	var vainqueur: String = _join_fr(heads) + (", à égalité," if heads.size() > 1 else "")
+	return {"palmares": " ".join(parts), "gagnees": won, "vainqueur": vainqueur, "rang": rang,
 		"prix_public": bool(ed.get("prix_public", false)) and public_prize(y, edy)}
 
 

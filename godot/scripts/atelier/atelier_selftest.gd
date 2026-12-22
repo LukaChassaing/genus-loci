@@ -870,7 +870,7 @@ static func _three_labs(check: Callable) -> void:
 	(t._contest_data()["engages"] as Dictionary)["100:ete:verger"] = true
 	# Le carnet rempli au printemps : le deuxième labo attend sa saison (l'automne de l'an 1).
 	t._check_lab()
-	check.call("labos: carnet rempli au printemps, le deuxième labo attend l'automne", t.labo == 0 and t.lab_waiting_until() == t.game_day(100, 244), str(t.lab_waiting_until()))
+	check.call("labos: carnet rempli au printemps, le deuxième labo attend l'automne", t.labo == 0 and (t.lab_waiting_until() >= t.game_day(100, 244) and t.lab_waiting_until() < t.game_day(100, 244) + 7 and (t.lab_waiting_until() - t.day) % 7 == 0), str(t.lab_waiting_until()))
 	t.day = t.game_day(100, 240)
 	var res: Dictionary = t.end_week()
 	check.call("labos: tout est fait, la fin de semaine ouvre le deuxième labo et pose le choix B", t.labo == 1 and t.choice_pending() and String(res["labo"]).contains("deux lettres") and (t.lab_choice()["options"] as Array).size() == 2, String(res.get("labo", "")))
@@ -942,7 +942,7 @@ static func _three_labs(check: Callable) -> void:
 	t.voie = "conservatoire"
 	check.call("labos: les objectifs du deuxième labo sont faits", t.lab_ready(), str(t.lab_goals()))
 	t._check_lab()
-	check.call("labos: le Jardin des Hespérides attend l'été de l'an 2", t.labo == 1 and t.lab_waiting_until() == t.game_day(101, 152))
+	check.call("labos: le Jardin des Hespérides attend l'été de l'an 2", t.labo == 1 and (t.lab_waiting_until() >= t.game_day(101, 152) and t.lab_waiting_until() < t.game_day(101, 152) + 7 and (t.lab_waiting_until() - t.day) % 7 == 0))
 	t.day = t.game_day(101, 152)
 	t._check_lab()
 	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().size() == 4 and not t.lab_ready() and not t.acte3_ready())
@@ -1432,6 +1432,7 @@ static func _contests_story(check: Callable) -> void:
 	check.call("récit: avant la Finale, pas de résultat", t.finale_result().is_empty())
 	t.day = t.game_day(y3, 100)
 	t.rebuild()
+	t.recit["finale"] = t.game_day(y3, 60)
 	var fe: Array = t.contest_entries().filter(func(e: Dictionary) -> bool: return String(e["edition"]["id"]) == "finale")
 	check.call("récit: la Finale s'ouvre l'an 3, à Haute-Culture", fe.size() == 10 and String(fe[0]["edition"]["planche"]) == "concours/haute_culture")
 	for sp: String in ["salvia_pratensis", "fragaria_ananassa"]:

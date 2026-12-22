@@ -29,7 +29,7 @@
 				{"qui": "pepe", "texte": "Une unité de temps. La seconde : croiser deux plantes de la même espèce qui ont fleuri cette année. Le pollen de l'une sur la fleur de l'autre, un sachet de papier par-dessus. Deux unités de temps."},
 				{"qui": "carl", "texte": "Et on récupère des graines ?"},
 				{"qui": "pepe", "texte": "Trois sachets d'une nouvelle variété, rangés à la grainothèque. Les graines ressemblent aux deux parents, en moyenne. Vous semez, vous regardez, et vous recroisez les meilleures."},
-				{"qui": "narration", "texte": "Pour revenir au labo, clique « Laboratoire » dans l'Atelier : Pépé te demande ce que tu veux faire. Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété obtenue, accomplir une demande."}
+				{"qui": "narration", "texte": "Pour revenir au labo, clique « Laboratoire » dans l'Atelier : Pépé te demande ce que tu veux faire. Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété obtenue, accomplir une demande, inscrire Clairsève à l'Édition d'été. Une variété d'arbre met des années à fleurir : pour aller vite, croise des sauges, des fraisiers ou des tomates."}
 			]},
 		{"id": "acte1_fete_semis", "acte": "Acte I", "titre": "La Fête des semis", "planche": "concours/pres_printemps", "statut": "jeu", "quand": "Début du printemps de l'an 1, avant le premier jury de l'Édition d'été : Ève explique les concours.", "declencheur": {"semaine": 5, "apres": "prologue_haute_tige"},
 			"lignes": [
@@ -71,9 +71,9 @@
 		{"id": "arrivee_conservatoire", "acte": "Acte II", "titre": "Le labo du Conservatoire", "planche": "atelier/labo_conservatoire", "statut": "jeu", "source": "arrivee:station:conservatoire", "voie": "Conservatoire", "quand": "Ouverture de l'acte II, voie du Conservatoire."},
 		{"id": "acte2_hiver", "acte": "Acte II", "titre": "L'hiver rude", "planche": "atelier/simulateur", "statut": "jeu", "quand": "Début de l'hiver de l'an 1 : le simulateur annonce un gel tardif possible.", "declencheur": {"labo": 1, "date": [0, 335]},
 			"lignes": [
-				{"qui": "narration", "texte": "Sur l'écran du simulateur, les huit météos possibles du printemps ne se ressemblent pas. Dans trois d'entre elles, il gèle fin avril."},
+				{"qui": "narration", "texte": "Sur l'écran du simulateur, les météos possibles du printemps ne se ressemblent pas. Dans certaines, il gèle fin avril."},
 				{"qui": "carl", "texte": "Si ça gèle quand les merisiers sont en fleur, on perd les fruits de l'année."},
-				{"qui": "line", "texte": "Trois météos sur huit. Ce n'est pas sûr."},
+				{"qui": "line", "texte": "Pas dans toutes. Ce n'est pas sûr."},
 				{"qui": "carl", "texte": "Non, mais on peut s'y préparer : une lignée plus tardive, ou une qui supporte mieux le gel. Au labo, ça se modifie."},
 				{"qui": "narration", "texte": "La résistance au froid et la précocité sont dans l'arbre des gènes. L'Édition de printemps se tient à Montcimes, en montagne."}
 			]},
@@ -81,7 +81,7 @@
 			"lignes": [
 				{"qui": "narration", "texte": "Paul Itique a étalé deux devis sur son bureau, au milieu des demandes des habitants."},
 				{"qui": "paul", "texte": "La ville peut payer une chose cette année, pas deux. Une nouvelle serre, chauffée, pour Line. Ou un verger communal sur le coteau, pour Carl."},
-				{"qui": "line", "texte": "Avec une serre chauffée, on sème en février. Les tomates seraient mûres pour le jury de juin."},
+				{"qui": "line", "texte": "Avec une serre chauffée, on sème en février. Les tomates seraient mûres bien avant le jury de septembre."},
 				{"qui": "carl", "texte": "Avec trois places de plus au verger, je plante de jeunes arbres maintenant. Ils fleuriront pour la Finale."},
 				{"qui": "paul", "texte": "Décidez entre vous. Moi, je signe."}
 			],
@@ -120,7 +120,7 @@
 				{"qui": "narration", "texte": "Ève Aluation tire un papier plié d'un bocal de verre, devant les {villes} villes de la vallée."},
 				{"qui": "eve", "texte": "Le thème de la Grande Finale sera : « {theme} ». {theme_consigne}"},
 				{"qui": "line", "texte": "{theme_reaction}"},
-				{"qui": "eve", "texte": "C'est le principe. Le jury notera aussi ce qui sort de l'ordinaire. Vous avez un an."},
+				{"qui": "eve", "texte": "C'est le principe. Le jury notera aussi ce qui sort de l'ordinaire, à l'Édition d'été et à la Grande Finale."},
 				{"qui": "narration", "texte": "Le thème change à chaque partie. Il devient une catégorie de plus de l'Édition d'été et de la Grande Finale."}
 			]},
 		{"id": "choix_d", "acte": "Acte III", "titre": "Fidèle ou audacieux", "planche": "atelier/labo_hesperides", "statut": "jeu", "quand": "Acte III, devant la vitrine des curiosités du Jardin.", "declencheur": [{"lieu": "laboratoire", "labo": 2, "apres": "acte3_theme"}, {"labo": 2, "apres": "acte3_theme", "delai": 28}],
@@ -151,7 +151,7 @@
 			]},
 		{"id": "fin_conservatoire", "acte": "Fins", "titre": "Le Conservatoire de la vallée", "planche": "atelier/grainotheque", "statut": "jeu", "voie": "voie du Conservatoire, choix D « fidèle », 8 variétés réelles dans l'herbier", "quand": "Fin du récit.", "declencheur": {"fin": "conservatoire"},
 			"lignes": [
-				{"qui": "germaine", "texte": "Huit variétés retrouvées, avec leurs graines. Certaines n'avaient pas été semées depuis cinquante ans."},
+				{"qui": "germaine", "texte": "Les variétés retrouvées avec leurs graines : {varietes_fideles}. Certaines n'avaient pas été semées depuis cinquante ans."},
 				{"qui": "eve", "texte": "La vallée confie sa réserve de semences à Clairsève."},
 				{"qui": "carl", "texte": "Alors la Grainothèque va manquer de place."},
 				{"qui": "narration", "texte": "Clairsève devient la gardienne des semences de la vallée. Les saisons libres commencent."}
@@ -161,7 +161,8 @@
 				{"qui": "eve", "texte": "{vainqueur} remporte la Grande Finale. Clairsève termine {rang_clairseve}."},
 				{"qui": "eve", "si": {"prix_public": true}, "texte": "Le prix du public revient à Clairsève."},
 				{"qui": "line", "si": {"prix_public": true}, "texte": "Les gens se sont arrêtés devant nos plantes. C'est déjà ça."},
-				{"qui": "line", "si": {"prix_public": false}, "texte": "Pas de médaille cette fois. Nos relevés de chaque saison serviront pour la prochaine."},
+				{"qui": "line", "si": {"prix_public": false, "finale_medaille": false}, "texte": "Pas de médaille cette fois. Nos relevés de chaque saison serviront pour la prochaine."},
+				{"qui": "line", "si": {"prix_public": false, "finale_medaille": true}, "texte": "Pas le titre, mais {medailles_finale} à la Finale. Nos relevés de chaque saison serviront pour la prochaine."},
 				{"qui": "paul", "texte": "L'an prochain. Je vous ai déjà réinscrits."},
 				{"qui": "narration", "texte": "Les saisons libres commencent : une édition par saison, un thème nouveau chaque année."}
 			]}

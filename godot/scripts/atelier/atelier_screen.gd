@@ -1979,7 +1979,7 @@ func _carnet_tip() -> String:
 		var lines: PackedStringArray = []
 		for g: Dictionary in state.lab_goals():
 			lines.append("%s %s%s" % ["✓" if bool(g["fait"]) else "○", String(g["texte"]), (" (%s)" % g["compte"]) if String(g["compte"]) != "" else ""])
-		tip += "\n\nPour ouvrir %s :\n%s\n\n%s" % [_lower_first(state.lab_name(state.labo + 1)), "\n".join(lines), String(state.lab(state.labo + 1).get("apporte", ""))]
+		tip += "\n\nPour ouvrir %s :\n%s\n\n%s" % [state.next_lab_label(), "\n".join(lines), String(state.lab(state.labo + 1).get("apporte", ""))]
 	return tip
 
 
@@ -2003,6 +2003,8 @@ func _refresh_carnet() -> void:
 	carnet_button.text = ("%s · %d/%d" % [chap, n_done, goals.size()]) if not goals.is_empty() else chap
 	carnet_button.tooltip_text = "Carnet d'objectifs · %s · %s\n\n%s\n\nClic : déplier le carnet." % [chap, state.lab_name(), _carnet_tip()]
 	_fill_carnet()
+	if carnet_detail.visible:
+		_fit_carnet_later()
 
 
 ## Le carnet se redessine tout de suite (une inscription, un rang).
@@ -2026,7 +2028,24 @@ func _toggle_carnet() -> void:
 		_fill_carnet()
 		var r: Rect2 = carnet_button.get_global_rect()
 		carnet_detail.position = Vector2(r.position.x, r.end.y + 14.0) - get_global_rect().position
-		carnet_detail.reset_size()
+		_fit_carnet()
+		_fit_carnet_later()
+
+
+func _fit_carnet_later() -> void:
+	await get_tree().process_frame
+	_fit_carnet()
+
+
+## Le carnet déplié s'arrête au-dessus de la barre du bas ; au-delà, il défile.
+func _fit_carnet() -> void:
+	var sc: ScrollContainer = carnet_detail.find_child("Carnet_Defile", false, false) as ScrollContainer
+	if sc == null or sc.get_child_count() == 0:
+		return
+	var content: Control = sc.get_child(0) as Control
+	var room: float = maxf(160.0, size.y - carnet_detail.position.y - 110.0)
+	sc.custom_minimum_size = Vector2(content.get_combined_minimum_size().x, minf(content.get_combined_minimum_size().y, room))
+	carnet_detail.reset_size()
 
 
 ## Le carnet déplié : le chapitre, le labo, une ligne par objectif (coché ou non), et ce qu'apporte la suite.
@@ -2034,10 +2053,14 @@ func _fill_carnet() -> void:
 	for c: Node in carnet_detail.get_children():
 		carnet_detail.remove_child(c)
 		c.queue_free()
+	var sc: ScrollContainer = ScrollContainer.new()
+	sc.name = "Carnet_Defile"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	carnet_detail.add_child(sc)
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	v.custom_minimum_size = Vector2(420, 0)
-	carnet_detail.add_child(v)
+	sc.add_child(v)
 	v.add_child(UiStyle.caps_label("Carnet d'objectifs · %s" % state.act_title(), 12, UiStyle.TEXT_DIM))
 	v.add_child(UiStyle.serif_label(state.lab_name(), 20, UiStyle.TITLE))
 	_carnet_contests(v)
@@ -2068,11 +2091,12 @@ func _fill_carnet() -> void:
 		return
 	var wait: int = state.lab_waiting_until()
 	if wait >= 0:
-		v.add_child(_carnet_text("Tout est coché. %s ouvre le %s, au début de l'%s : d'ici là, les concours et les demandes continuent. %s" % [state.lab_name(state.labo + 1), state.date_text(wait), _lower_first(state.act_title(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
+		var nm: String = state.next_lab_label()
+		v.add_child(_carnet_text("Tout est coché. %s ouvre le %s, au début de l'%s : d'ici là, les concours et les demandes continuent. %s" % [nm.substr(0, 1).to_upper() + nm.substr(1), state.date_text(wait), _lower_first(state.act_title(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
 	else:
 		var open_d: int = state.lab_open_day(state.labo + 1)
-		var when: String = (" (pas avant le %s)" % state.date_text(open_d)) if open_d > state.day else ""
-		v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine%s. %s" % [_lower_first(state.lab_name(state.labo + 1)), when, String(state.lab(state.labo + 1).get("apporte", ""))], true))
+		var when: String = (" (pas avant le %s)" % state.date_text(state.end_of_week_from(open_d))) if open_d > state.day else ""
+		v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine%s. %s" % [state.next_lab_label(), when, String(state.lab(state.labo + 1).get("apporte", ""))], true))
 
 
 ## Le carnet ne liste que les jurys inscrits les plus proches.
@@ -4082,11 +4106,16 @@ func _encyclo_toast(news: Array) -> void:
 	var p: PanelContainer = PanelContainer.new()
 	p.name = "Encyclo_Annonce"
 	p.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
-	# En haut à droite, sous la barre : à l'écart des titres, qui sont au centre.
-	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	# En haut, sous la barre, à l'écart des titres (au centre) : à droite, ou à gauche quand le panneau latéral
+	# (Parc, grainothèque, simulateur, Arène) occupe la droite.
+	if side != null and side.visible:
+		p.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		p.offset_left = 16
+	else:
+		p.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		p.offset_right = -16
 	p.offset_top = 104
-	p.offset_right = -16
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 16)
 	p.add_child(h)
@@ -4330,8 +4359,10 @@ func show_ending_recap() -> void:
 		for e: Dictionary in list:
 			_text("Choix %s · %s : %s." % [String(e["lettre"]), String(e["titre"]), _lower_first(String(e["reponse"]).trim_suffix("."))], 15)
 		modal_box.add_child(HSeparator.new())
-	var obtained: int = state.varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) in ["croisement", "edition"]).size()
-	_text("Dans l'herbier : %d variétés, dont %d obtenues au labo. Toutes les médailles de la partie : %d." % [state.herbier().size(), obtained, state.medals().size()], 15)
+	# Les graines gardées ne sont pas des variétés : l'herbier de l'écran de fin ne les compte pas.
+	var herb: Array = state.herbier().filter(func(h: Dictionary) -> bool: return String(h.get("origine", "")) != "graines")
+	var obtained: int = herb.filter(func(h: Dictionary) -> bool: return String(h.get("origine", "")) in ["croisement", "edition"]).size()
+	_text("Dans l'herbier : %d variétés, dont %d obtenues au labo. Toutes les médailles de la partie : %d." % [herb.size(), obtained, state.medals().size()], 15)
 	_text("Les saisons libres commencent : une édition par saison, un thème nouveau chaque année, et Haute-Culture plus forte d'année en année. La Nouvelle saison+ recommence le récit sur une autre météo, en gardant l'herbier et les médailles, contre une Haute-Culture plus forte dès le départ.", 15, UiStyle.TEXT_DIM, true)
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
@@ -4370,4 +4401,8 @@ func _journal_parcours(v: VBoxContainer) -> void:
 func _finale_goal_text() -> String:
 	if state.finale_open():
 		return "La Grande Finale est ouverte : toutes les catégories, à Haute-Culture."
-	return "Quand tout est coché, la Grande Finale s'ouvre au début de l'an 3, à Haute-Culture."
+	var d: int = state._finale_open_day()
+	var an: int = state.year_of(d) - int(state.cfg.get("annee_base", 100)) + 1
+	if state.acte3_ready():
+		return "Tout est coché : la Grande Finale s'ouvre le %s de l'an %d, à Haute-Culture." % [state.date_text(d), an]
+	return "Quand tout est coché, la Grande Finale s'ouvre le %s de l'an %d, à Haute-Culture. Sinon, elle est repoussée d'un an." % [state.date_text(d), an]
