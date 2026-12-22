@@ -4,7 +4,7 @@ id: quercus_phellos
 nom_fr: chêne saule
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 21 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (e306f26)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne saule (*Quercus phellos*)
