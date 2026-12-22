@@ -3304,17 +3304,42 @@ func next_rank() -> Dictionary:
 	return {"titre": String(list[i].get("titre", "")), "seuil": s, "reste": s - reputation}
 
 
-## Gagner de la réputation (une ligne de journal quand le rang monte).
+## Le seuil d'XP du niveau `k` (0 = le premier) : celui du rang, puis, au-delà du dernier rang, des paliers de plus en
+## plus espacés (partie.json, `niveaux_au_dela`).
+func level_threshold(k: int) -> int:
+	var list: Array = ranks()
+	if k < list.size():
+		return int((list[maxi(k, 0)] as Dictionary).get("seuil", 0))
+	var more: Dictionary = cfg.get("niveaux_au_dela", {"ecart": 320, "hausse": 70})
+	var t: int = int((list[list.size() - 1] as Dictionary).get("seuil", 0))
+	for j: int in k - list.size() + 1:
+		t += int(more.get("ecart", 320)) + int(more.get("hausse", 70)) * j
+	return t
+
+
+## Le niveau (0 = le premier) atteint avec `rep` XP (la réputation de la partie par défaut).
+func level_index(rep: int = -1) -> int:
+	var r: int = reputation if rep < 0 else rep
+	var k: int = 0
+	while r >= level_threshold(k + 1):
+		k += 1
+	return k
+
+
+## Gagner de la réputation (une ligne de journal quand le rang, ou au-delà du dernier rang le niveau, monte).
 func gain_reputation(n: int) -> void:
 	var k0: int = rank_index()
+	var l0: int = level_index()
 	reputation += n
-	_note_rank(k0)
+	_note_rank(k0, l0)
 
 
-func _note_rank(k0: int) -> void:
+func _note_rank(k0: int, l0: int = -1) -> void:
 	var k: int = rank_index()
 	if k > k0:
 		journal.append("%s : nouveau rang de jardinier, %s (%d de réputation)." % [date_text(), rank_title(k), reputation])
+	elif l0 >= 0 and level_index() > l0:
+		journal.append("%s : niveau %d, toujours %s (%d de réputation)." % [date_text(), level_index() + 1, rank_title(k), reputation])
 
 
 ## Le total d'une édition (année, édition) sur les catégories jugées : [Clairsève, Haute-Culture, jugées, total].

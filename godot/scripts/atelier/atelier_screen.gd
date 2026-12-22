@@ -40,6 +40,7 @@ const HUB_POIS: Array = [
 	{"id": "simulateur", "etiquette": "Simulateur", "zone": [[0.54, 0.36], [0.70, 0.36], [0.70, 0.74], [0.54, 0.74]]},
 	{"id": "carl", "etiquette": "Le domaine de Carl", "zone": [[0.71, 0.17], [0.99, 0.17], [0.99, 0.64], [0.71, 0.64]]},
 	{"id": "laboratoire", "etiquette": "Laboratoire", "zone": [[0.01, 0.68], [0.45, 0.68], [0.45, 0.88], [0.01, 0.88]]},
+	{"id": "genes", "etiquette": "Arbre des gènes", "zone": [[0.42, 0.51], [0.535, 0.51], [0.535, 0.63], [0.42, 0.63]]},
 ]
 const HERO_COLORS: Dictionary = {"Line": Color(0.62, 0.86, 0.52), "Carl": Color(0.98, 0.62, 0.58)}
 const HERO_ROLE: Dictionary = {"Line": "Le potager, la serre, les fleurs", "Carl": "Le verger, la forêt"}
@@ -107,8 +108,6 @@ var xp_bar: ProgressBar
 ## Le rang affiché la dernière fois (-1 : pas encore affiché).
 var _rank_seen: int = -1
 var back_button: Button
-## Les raccourcis de l'Atelier (labo, simulateur, grainothèque, gènes), au-dessus de la barre du bas, sur sa planche.
-var hub_links: Control
 var modal: Control
 var modal_box: VBoxContainer
 var modal_width: float = 900.0
@@ -305,7 +304,6 @@ func _build() -> void:
 	scroll.add_child(side_box)
 	add_child(_top_bar())
 	add_child(_bottom_bar())
-	add_child(_hub_links())
 	carnet_detail = PanelContainer.new()
 	carnet_detail.name = "Atelier_Carnet_Detail"
 	carnet_detail.add_theme_stylebox_override("panel", UiStyle.panel_box(0.97))
@@ -528,30 +526,6 @@ func _bottom_bar() -> Control:
 	return p
 
 
-## Sur la planche de l'Atelier : ce qu'on y trouve, en boutons (en plus des zones de la peinture).
-func _hub_links() -> Control:
-	var p: PanelContainer = _bar_panel()
-	p.name = "Atelier_Raccourcis"
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	p.offset_bottom = -84
-	var h: HBoxContainer = HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	p.add_child(h)
-	for e: Array in [["laboratoire", "Laboratoire", "fleur"], ["simulateur", "Simulateur", "temperature"], ["grainotheque", "Grainothèque", "semer"], ["genes", "Arbre des gènes", "vigueur"]]:
-		var b: Button = UiStyle.button(e[1], 14, HORIZONTAL_ALIGNMENT_CENTER)
-		b.name = "Atelier_Lien_" + String(e[0])
-		_tight(b)
-		if AtelierIcons.texture(String(e[2])) != null:
-			b.icon = AtelierIcons.texture(String(e[2]))
-			b.add_theme_constant_override("icon_max_width", 24)
-		b.pressed.connect(_on_poi.bind(String(e[0])))
-		h.add_child(b)
-	hub_links = p
-	return p
-
-
 ## Marges de bouton resserrées (la barre du bas tient dix boutons sur un écran de 1280 px).
 static func _tight(b: Button) -> void:
 	for n: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
@@ -637,23 +611,17 @@ func _refresh_credits() -> void:
 ## La réputation et le rang de jardinier, en haut : « Jardiniers · 120 » ; au survol, le rang suivant et comment y
 ## arriver. Un rang gagné se fête (petit motif, le chiffre qui pulse).
 func _refresh_rank() -> void:
-	var k: int = state.rank_index()
-	var nx: Dictionary = state.next_rank()
-	var floor_xp: int = int((state.ranks()[k] as Dictionary).get("seuil", 0))
+	var k: int = state.level_index()
+	var floor_xp: int = state.level_threshold(k)
+	var next_xp: int = state.level_threshold(k + 1)
 	rank_caption.text = "Niveau %d" % (k + 1)
-	if nx.is_empty():
-		rep_label.text = "%d XP" % state.reputation
-		xp_bar.max_value = 1.0
-		xp_bar.value = 1.0
-	else:
-		rep_label.text = "%d / %d XP" % [state.reputation, int(nx["seuil"])]
-		xp_bar.max_value = float(int(nx["seuil"]) - floor_xp)
-		xp_bar.value = float(state.reputation - floor_xp)
-	var tip: String = "Niveau %d, %s : %d XP (la réputation de Clairsève)." % [k + 1, state.rank_title(k), state.reputation]
-	if not nx.is_empty():
-		tip += "\nNiveau %d, %s, à %d XP (encore %d)." % [k + 2, String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]
-	else:
-		tip += "\nC'est le plus haut niveau."
+	rep_label.text = "%d / %d XP" % [state.reputation, next_xp]
+	xp_bar.max_value = float(maxi(1, next_xp - floor_xp))
+	xp_bar.value = float(state.reputation - floor_xp)
+	var tip: String = "Niveau %d, %s : %d XP (la réputation de Clairsève)." % [k + 1, state.rank_title(), state.reputation]
+	var nr: int = state.rank_index() + 1
+	var next_title: String = state.rank_title(nr) if nr < state.ranks().size() and state.level_threshold(nr) == next_xp else state.rank_title()
+	tip += "\nNiveau %d, %s, à %d XP (encore %d)." % [k + 2, next_title, next_xp, next_xp - state.reputation]
 	var rew: Dictionary = state.contest_cfg().get("recompenses", {})
 	tip += "\n\nLa réputation se gagne en accomplissant les demandes (+10) et surtout aux concours : +%d pour une première place, +%d pour une deuxième." % [int((rew.get("premier", {}) as Dictionary).get("reputation", 0)), int((rew.get("second", {}) as Dictionary).get("reputation", 0))]
 	rep_box.tooltip_text = tip
@@ -775,8 +743,7 @@ func go(where: String) -> void:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
 	back_button.disabled = where == "atelier"
-	if hub_links != null:
-		hub_links.visible = where == "atelier"
+	pois.names_shown = where == "atelier"
 	side.visible = where in ["grainotheque", "simulateur", "parc", "arene"]
 	_layout()
 	_refresh()

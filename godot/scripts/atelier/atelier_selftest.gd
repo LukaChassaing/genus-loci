@@ -752,11 +752,11 @@ static func run(host: Node, check: Callable) -> void:
 		if t != null:
 			icones_distinctes[t] = true
 	check.call("atelier: les cinq boutons du bas ont chacun leur icône, toutes différentes", icones_distinctes.size() == 5, str(icones_distinctes.size()))
-	check.call("atelier: la barre du bas, un seul bouton pour l'Atelier, sans grainothèque, simulateur ni gènes", scr.back_button.visible and not scr.back_button.disabled and not scr.hub_links.visible and scr.find_child("Barre_genes", true, false) == null and scr.find_child("Barre_simulateur", true, false) == null and scr.find_child("Barre_grainotheque", true, false) == null)
+	check.call("atelier: la barre du bas, un seul bouton pour l'Atelier, sans grainothèque, simulateur ni gènes", scr.back_button.visible and not scr.back_button.disabled and not scr.pois.names_shown and scr.find_child("Barre_genes", true, false) == null and scr.find_child("Barre_simulateur", true, false) == null and scr.find_child("Barre_grainotheque", true, false) == null)
 	check.call("atelier: l'écran courant est retenu dans la partie, et relu", String(s.ecran.get("place", "")) == "carte" and String(AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).ecran.get("place", "")) == "carte")
 	scr.go("atelier")
 	await tree_ref.process_frame
-	check.call("atelier: retour à l'atelier, ses raccourcis (labo, simulateur, grainothèque, gènes)", scr.place == "atelier" and not scr.side.visible and scr.back_button.disabled and scr.hub_links.visible and scr.find_child("Atelier_Lien_genes", true, false) != null)
+	check.call("atelier: retour à l'atelier, plus de barre de raccourcis ; les noms des zones (labo, simulateur, grainothèque, gènes) écrits sur la planche", scr.place == "atelier" and not scr.side.visible and scr.back_button.disabled and scr.find_child("Atelier_Raccourcis", true, false) == null and scr.pois.names_shown and ["laboratoire", "simulateur", "grainotheque", "genes"].all(func(z: String) -> bool: return scr.pois.pois.any(func(q: Dictionary) -> bool: return q["id"] == z)))
 	var clic_heros: InputEventMouseButton = InputEventMouseButton.new()
 	clic_heros.button_index = MOUSE_BUTTON_LEFT
 	clic_heros.pressed = true
@@ -764,11 +764,18 @@ static func run(host: Node, check: Callable) -> void:
 	await tree_ref.process_frame
 	check.call("atelier: un clic sur le portrait de Carl mène à son domaine ; plus de boutons Line et Carl en bas", scr.place == "carl" and scr.find_child("Barre_line", true, false) == null and scr.find_child("Barre_carl", true, false) == null, scr.place)
 	check.call("atelier: en haut, « Niveau N » et la jauge d'XP avec ses chiffres", scr.rank_caption.text.begins_with("Niveau ") and scr.rep_label.text.contains("XP") and scr.xp_bar != null)
+	var rep_avant: int = s.reputation
+	s.reputation = 1403
+	scr._refresh()
+	var seuil_suivant: int = s.level_threshold(s.level_index() + 1)
+	check.call("atelier: au-delà du dernier rang, les niveaux continuent : « 1403 / seuil XP », jauge en partie remplie", s.level_index() > s.ranks().size() - 1 and seuil_suivant > 1403 and scr.rep_label.text == "1403 / %d XP" % seuil_suivant and scr.xp_bar.value > 0.0 and scr.xp_bar.value < scr.xp_bar.max_value and s.rank_title() == String((s.ranks()[s.ranks().size() - 1] as Dictionary)["titre"]), scr.rank_caption.text + " · " + scr.rep_label.text)
+	s.reputation = rep_avant
+	scr._refresh()
 	scr.go("atelier")
 	await tree_ref.process_frame
-	(scr.find_child("Atelier_Lien_simulateur", true, false) as Button).pressed.emit()
+	scr.pois.poi_clicked.emit("simulateur")
 	await tree_ref.process_frame
-	check.call("atelier: le raccourci Simulateur y mène", scr.place == "simulateur", scr.place)
+	check.call("atelier: la zone Simulateur de la planche y mène", scr.place == "simulateur", scr.place)
 	scr.go("atelier")
 	await tree_ref.process_frame
 	scr._on_end_week()

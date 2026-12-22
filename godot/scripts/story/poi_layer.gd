@@ -15,6 +15,11 @@ var pois: Array = []
 var art_rect: Rect2 = Rect2()
 var hovered: String = ""
 var enabled: bool = true
+## Les noms des zones toujours écrits dessus, en léger (la planche de l'Atelier) : on voit où cliquer sans survoler.
+var names_shown: bool = false:
+	set(v):
+		names_shown = v
+		queue_redraw()
 var _label_font: Font
 
 
@@ -114,6 +119,8 @@ func _draw() -> void:
 			draw_polyline(closed, INK, 2.0, true)
 		else:
 			draw_polyline(closed, Color(INK.r, INK.g, INK.b, 0.22), 1.0, true)
+			if names_shown:
+				_draw_zone_name(p)
 	if hovered != "":
 		var lbl: String = ""
 		var sub: String = ""
@@ -134,6 +141,20 @@ func _draw() -> void:
 		draw_rect(r, Color(0.10, 0.08, 0.05, 0.82))
 		draw_rect(r, Color(INK.r, INK.g, INK.b, 0.8), false, 1.0)
 		draw_string(_label_font, r.position + Vector2(12, 23), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
+
+
+## Le nom d'une zone, posé en léger au milieu de la zone (fond sombre translucide) ; le survol le remplace par l'étiquette pleine.
+func _draw_zone_name(poi: Dictionary) -> void:
+	var lbl: String = String(poi.get("etiquette", ""))
+	if lbl == "":
+		return
+	var c: Vector2 = centre(String(poi["id"]))
+	var w: float = _label_font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var r: Rect2 = Rect2(c - Vector2(w * 0.5 + 10.0, 14.0), Vector2(w + 20.0, 27.0))
+	r.position.x = clampf(r.position.x, 4.0, maxf(4.0, size.x - r.size.x - 4.0))
+	draw_rect(r, Color(0.10, 0.08, 0.05, 0.42))
+	draw_rect(r, Color(INK.r, INK.g, INK.b, 0.30), false, 1.0)
+	draw_string(_label_font, r.position + Vector2(10.0, 19.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(INK.r, INK.g, INK.b, 0.92))
 
 
 ## Un médaillon de la carte : halo orangé (lieu à voir, ou survolé), disque sombre cerclé d'or, une étoile à quatre branches.
