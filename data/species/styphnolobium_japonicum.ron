@@ -1,0 +1,414 @@
+// Japanese pagoda tree (sophora du Japon, arbre des pagodes), Styphnolobium
+// japonicum (L.) Schott; Sophora japonica L. in older books, the Larousse
+// among them [tso_synonym, gbif_synonym, rhs_synonym]. Fabaceae,
+// Papilionoideae (APG IV; Fabaceae in Cronquist too [delta_cronquist]);
+// genus added to data/taxonomy.ron with this genome. No woody legume in the
+// game (no locust tree): starting point juglans_nigra.ron (black walnut,
+// Broadleaf: compound pinnate leaf drawn as one long blade, broad low crown
+// in the open, arbuscular mycorrhiza), moved towards a smaller street and
+// park tree with a broad rounded crown on low limbs, a sinuous short trunk,
+// a leaf of 15-25 cm, late leaf-out, summer flowers in large cream panicles
+// and beaded pods. Phenology anchored on firmiana_simplex.ron (same table of
+// first-leaf dates in eastern China [wang_fld_china, wang_offset_firmiana]).
+// References: data/validation/styphnolobium_japonicum.ron, trait sheet
+// docs/species/styphnolobium_japonicum.md, facts and sources
+// docs/species/candidats/styphnolobium_japonicum.md.
+//
+// WHAT IS SIMULATED: an own-rooted, open-grown tree of the default site
+// (Rennes climate). Native to China (not Japan) [tso_native, isely_native];
+// planted in streets and parks across Europe (more than 5 % of the trees of
+// Paris [paris_share]).
+//
+// Statuses used in comments: measured [reference id of
+// data/validation/styphnolobium_japonicum.ron], proxy (another species,
+// named), estimated (general knowledge, no source read), calibrated (tuned
+// so the simulated tree matches the references). Fields written without a
+// comment keep the juglans_nigra.ron value (proxy Juglans nigra, not
+// re-tuned).
+//
+// ENGINE GAPS (reported in docs/sources.md, « Écarts connus », no code
+// touched):
+//  - compound imparipinnate leaf, 7-17 leaflets [icraf_leaflet_count]: one
+//    long simple blade (lobes 0);
+//  - late-summer flowering, July in Paris to September in Britain and China
+//    [paris_flowering, tso_flowering_uk, icraf_flowering_china]: the trees'
+//    bloom window (default bloom_window_doy, kept for every tree, test
+//    flora::f1) forces the onset on day 170 at the latest, so bloom starts
+//    at the end of June;
+//  - beaded pods that stay on the tree all winter [ncsu_pod_persistence,
+//    vt_pod_winter]: the annual cycle clears every fruit on 31 December
+//    (fruit_overwinter is refused on a tree), and pods are drawn as small
+//    round fruit clusters;
+//  - no root nodules [foster_no_nodules] (nothing to model: the engine has
+//    no nitrogen fixation);
+//  - winter hardiness (-15 °C Larousse, H5, zones 4a-6a, -25 °C
+//    Agroforestree): no winter hardening and no death from winter cold.
+(
+    species: "Styphnolobium japonicum",
+    common_name: "Japanese pagoda tree",
+    common_name_fr: "Sophora du Japon",
+    category: Broadleaf,
+    architecture: (
+        // Rounded and low-branching in the open [tso_port, rhs_habit],
+        // sinuous short trunk, branching usually low [vdberk_trunk,
+        // icraf_port], hard to train on a leader [paris_pruning]: decurrent
+        // adult (calibrated: 0.42 gave a crown of 24.7 m at 150 years, 0.47
+        // with crown_spread_ratio 0.45 gives 20.7 m). The young stem is kept
+        // excurrent (a fork below 1.3 m would put the DBH on a thin sprout,
+        // ADDING_A_SPECIES.md § 5).
+        apical_dominance_young: 0.68,
+        apical_dominance_mature: 0.47,
+        maturity_age_years: 35.0,
+        juvenile_phase_years: 10.0,
+        apical_dominance_branches: 0.5,
+        lateral_competition: 1.8,
+        // proxy Juglans nigra (the height is set by hydraulic_path_max_m).
+        vigour_per_light: 6.8,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.05,
+        // estimated: no annual shoot length published; fast growth
+        // [larousse_croissance, vdberk_growth], medium for others
+        // [ncsu_growth, paris_growth]: a little below the black walnut.
+        max_shoot_length_m: 0.85,
+        lateral_buds_per_shoot: 5,
+        lateral_buds_per_metamer: 0.25,
+        bud_lifetime_years: 4,
+        branching_angle_deg: 50.0,
+        // Alternate compound leaves in a spiral [icraf_leaf_length]: measured
+        // (qualitative).
+        phyllotaxis_deg: 137.5,
+        max_order: 120,
+        gravitropism: 0.6,
+        lateral_gravitropism: 0.3,
+        // calibrated: broad rounded crown on spreading low limbs [vt_crown,
+        // uiuc_habit, icraf_port].
+        limb_setpoint_low_deg: 62.0,
+        limb_setpoint_high_deg: 40.0,
+        twig_setpoint_deg: 70.0,
+        // calibrated: crown about as wide as tall, 15-23 m [ncsu_width],
+        // 14-18 m [vdberk_width], 15 m [paris_crown]; 1.2 gave 28.8 m at 150
+        // years, 0.45 (with apical_dominance_mature 0.47) gives 20.7 m
+        // (bench, 5 seeds; width / height 0.58 at 20 years, 0.99 at 60, 1.16
+        // at 150).
+        crown_spread_ratio: 0.45,
+        phototropism: 0.12,
+        // estimated: sinuous, kinked trunk [vdberk_trunk].
+        sinuosity_deg: 11.0,
+        // estimated: no true terminal bud [vt_twig] (sympodial shoots), a
+        // kinked trunk [vdberk_trunk] and a leader hard to keep
+        // [paris_pruning]: more leader losses than the black walnut.
+        leader_loss_probability: 0.12,
+        leader_loss_angle_deg: 30.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 25.0,
+        sag_max_deg_per_year: 0.8,
+        sag_max_total_deg: 14.0,
+        sag_max_droop_deg: 15.0,
+        sag_min_inclination_deg: 45.0,
+        straightening_deg_per_year: 1.0,
+        straightening_keep_deg: 10.0,
+        straightening_min_radius_mm: 30.0,
+        // estimated: full sun [rhs_light, ncsu_light, larousse_lumiere],
+        // flowers in light shade [ncsu_light]; shade 3 / 5 [nv_shade]: a
+        // little more tolerant than the black walnut (0.10).
+        shedding_threshold: 0.08,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // Low-branching in the open [tso_port, vdberk_trunk]: short clear
+        // bole (estimated).
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 3.0,
+        clear_bole_limb_ratio: 0.5,
+        // estimated: the 1747 tree of the Jardin des Plantes is senescent,
+        // its crown reduced [mnhn_jdp_height]; the 1760 Kew tree is
+        // decrepit [tso_kew_1760]: dieback from about 200 years.
+        retrenchment_onset_years: 200.0,
+        retrenchment_rate: 0.10,
+        retrenchment_ramp_years: 80.0,
+        retrenchment_reach: 0.6,
+        epicormic_rate: 0.05,
+        // calibrated: 15-25 m for the adult [tso_height, vdberk_height,
+        // ncsu_height, paris_height], 18.3 m at 55 years
+        // [tso_anglesey_1984_height]: 16.7 m at 44 years, 17.5 m at 55,
+        // 20.7 m at 150 (bench adult age), 22.2 m at most (bench, 5 seeds;
+        // 26 gave 22.9 m at 150 years).
+        hydraulic_path_max_m: 21.5,
+        hydraulic_exponent: 1.6,
+        hydraulic_foliage_exponent: 1.0,
+    ),
+    leaf: (
+        // estimated (thin compound leaf, proxy Juglans nigra 55).
+        lma_g_m2: 55.0,
+        // COMPOUND leaf drawn as one blade of the size of the whole leaf:
+        // 15-25 cm [tso_leaf_length, icraf_leaf_length, ncsu_leaf_length],
+        // about 25 cm [vdberk_leaf_length]: measured 20 (middle). Width about
+        // two leaflet lengths (leaflets 2.5-5 cm [tso_leaflet_length]):
+        // estimated 8.
+        length_cm: 20.0,
+        width_cm: 8.0,
+        lobes: 0, // engine gap (compound leaf)
+        // Entire leaflets [ncsu_leaflet_count]: measured (qualitative).
+        serration: 0.0,
+        deciduous: true, // [larousse_feuillage]
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        // Rendering, calibrated by eye: light, fine foliage
+        // [paris_autumn] (medium density, small leaflets).
+        leaves_per_shoot: 6.0,
+        cluster_size_leaves: 2.0,
+        foliage_density: 2.2,
+        tip_bunching: 0.25,
+        petiole_ratio: 0.15,
+        leaf_droop: 0.55,
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.1,
+        colour_spread: 0.5,
+    ),
+    pigments: (
+        // Rich green leaves; short, pale yellow autumn colour [ncsu_fall_colour,
+        // paris_autumn] (calibrated by eye).
+        chlorophyll: 1.05,
+        carotenoids: 0.8,
+        anthocyanins: 0.0,
+        tannins: 0.35,
+        anthocyanin_persistence: 0.0,
+    ),
+    phenology: (
+        chilling_requirement_days: 70.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: first leaf on 19 April on average in eastern China, one
+        // day before Firmiana and nine days after the common walnut (means
+        // over different site sets) [wang_fld_china, wang_offset_firmiana,
+        // wang_offset_juglans]. Against the game's Firmiana at Rennes
+        // (examples/grow --pheno, mean of years 5-39, 0-based days):
+        // budburst at day 122.5 against 123.1 for the Firmiana, -0.6 day
+        // (measured -1); 380 gave 126.7. The game's common
+        // walnut (day 132.7, calibrated on Wallonia) cannot honour the
+        // walnut offset (+9 days) at the same time.
+        gdd_budburst: 345.0,
+        // proxy Juglans nigra (realism::warm_winter_delays_budburst needs a
+        // real chilling penalty).
+        chill_forcing_gdd: 250.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 220.0,
+        // estimated: leaves stay green late into autumn [ncsu_fall_colour],
+        // long-lasting foliage [paris_autumn]; no date published
+        // [absence_leaf_fall]: bare in mid-November, as late as the black
+        // walnut or later.
+        senescence_photoperiod_h: 11.5,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 110.0,
+        leaf_fall_days: 14.0,
+    ),
+    wood: (
+        // estimated: no density published [absence_wood_density]; hard,
+        // tough, durable wood [icraf_wood]: 560, a little above the walnuts.
+        density_kg_m3: 560.0,
+        // estimated (no value found, proxy Juglans nigra 11.6 lowered).
+        elasticity_gpa: 10.0,
+        // estimated: porosity not found [absence_ring_porosity]; ring-porous
+        // like most temperate woody Papilionoideae (general knowledge).
+        ring_porous: true,
+        earlywood_share: 0.35,
+        ring_contrast: 0.6,
+        // calibrated between two single trees: 56 cm at 44 years and 70 cm
+        // at 55 years at Anglesey Abbey [tso_anglesey_1973_dbh,
+        // tso_anglesey_1984_dbh], 112 cm at about 279 years for the pruned,
+        // senescent Paris tree [mnhn_jdp_dbh]: 40.7 cm at 44 years, 49.8 at
+        // 55, 146 at 279, 166 cm at most against the 170 cm St Albans record
+        // [tso_st_albans_dbh] (bench, 5 seeds; 0.0006 gave 45 cm at 55).
+        growth_coefficient: 0.00070,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 12.0,
+        pipe_exponent: 2.2,
+        limb_draw_boost: 1.3,
+        bark_irregularity: 0.07,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        collar_flare: 0.25,
+        root_flare: 0.3,
+        root_flare_height_radii: 1.5,
+        buttress_lobes: 0,
+        // estimated: durable wood [icraf_wood], but brittle dead wood
+        // [paris_pruning].
+        snag_years_per_m: 100.0,
+    ),
+    bark: (
+        // Dark greenish brown when young, grey and ridged like an ash when old
+        // [tso_bark]; grey-brown with long vertical ridges and red-brown
+        // furrows [vt_bark, ncsu_bark]; pale lenticels [icraf_bark,
+        // paris_bark]: colours by eye.
+        color: (0.40, 0.37, 0.33),
+        young_color: (0.36, 0.42, 0.30),
+        old_darkening: (0.10, 0.09, 0.07),
+        lenticels: 0.45,
+        fissures: 0.7,
+        gloss: 0.1,
+    ),
+    roots: (
+        // Shallow, spreading, powerful roots that can damage paving
+        // [paris_root]; no depth published [absence_root_depth]: weak
+        // taproot, 2 m at most (estimated).
+        taproot_dominance: 0.3,
+        taproot_decline_years: 20.0,
+        max_depth_m: 2.0,
+        // estimated: far-reaching surface roots [paris_root].
+        lateral_spread: 2.0,
+        lateral_count: 10,
+        lateral_depth_m: 0.3,
+        sinker_tendency: 0.2,
+        branching_probability: 0.35,
+        max_order: 3,
+        annual_extension_m: 0.8,
+        // estimated: street tree under paving [vdberk_soil].
+        max_penetration_mpa: 2.5,
+        // 1.53 / 5 [nv_waterlogging]; well-drained soil [rhs_soil,
+        // larousse_sol]: measured (note / 5).
+        waterlogging_tolerance: 0.31,
+        hypoxia_sensitivity: 0.75,
+        hypoxia_air_porosity: 0.12,
+        // estimated: very drought resistant [paris_drought].
+        drought_deepening: 0.3,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.5,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.0,
+    ),
+    tolerances: (
+        // estimated: no threshold for young leaves [absence_frost_leaves];
+        // late leaf-out keeps them out of most spring frosts.
+        frost_c: -2.5,
+        // 2.75 / 5 [nv_drought]: measured (note / 5); very drought and heat
+        // resistant in Paris [paris_drought].
+        drought: 0.55,
+        // 3 / 5 [nv_shade]: measured (note / 5).
+        shade: 0.60,
+    ),
+    reproduction: (
+        // estimated: no pod or seed mass found [absence_seed_mass]; beaded pod
+        // of 3-8 cm with 1-6 seeds of 8 mm [icraf_pod_length, icraf_seed_size].
+        fruit_mass_g: 3.0,
+        // First flowers after 10-15 years [vdberk_first_flowering], up to 10
+        // [ncsu_first_flowering]; the 1747 Paris tree first flowered 30 years
+        // later [jdp_first_flowering]; no flowers before 30-40 years in
+        // Britain [tso_first_flowering, rhs_first_flowering]: 20 chosen
+        // between the first flowers of nursery trees and the Paris tree
+        // (estimated).
+        first_flowering_age_years: 20.0,
+        // Large cream panicles held above the foliage [isely_flower,
+        // tso_panicle]: conspicuous bloom.
+        flower_display: 0.9,
+        // Pods grey, drawn as small clusters.
+        fruit_display: 0.6,
+        // calibrated: July in Paris [paris_flowering, vdberk_flowering],
+        // later elsewhere; the tree bloom window forces the onset on day 170
+        // at the latest (gap, docs/sources.md): bloom starts at the end of
+        // June.
+        bloom_gdd: 1000.0,
+        // estimated: panicles open over several weeks.
+        bloom_duration_gdd: 300.0,
+        // Terminal panicles on the current year's shoots [tso_panicle,
+        // icraf_panicle].
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.2,
+        // Panicles 15-30 cm [tso_panicle, ncsu_panicle, vdberk_panicle]:
+        // measured 20.
+        flower_cluster_cm: 20.0,
+        // Rendering: kept under 5 cm so that a Fleshy pod is not drawn as one
+        // big fruit (pods 2.5-12 cm [isely_pod, icraf_pod_length]).
+        fruit_cluster_cm: 4.5,
+        // Cream-white [tso_panicle, vdberk_panicle, paris_flowering].
+        flower_color: (0.94, 0.92, 0.78),
+        fruit_set: 0.3,
+        // estimated: no threshold [absence_flower_frost]; summer flowers.
+        flower_frost_c: -2.0,
+        // calibrated: pods September to December in Paris [paris_fruit],
+        // October-November in China [icraf_fruit_china].
+        fruit_ripening_days: 100.0,
+        // Pods stay all winter [ncsu_pod_persistence, vt_pod_winter]; the
+        // engine clears them on 31 December (gap): long persistence.
+        fruit_persistence_days: 90.0,
+        // Fleshy green valves, then black and woody [isely_pod_texture]; grey
+        // pods in autumn [vdberk_pods, paris_pods].
+        fruit_color_unripe: (0.50, 0.66, 0.32),
+        fruit_color_ripe: (0.42, 0.40, 0.33),
+        // Fleshy beaded pod [isely_pod_texture] (no pod drawing).
+        fruit_kind: Fleshy,
+        // estimated: more flowers and pods after a hot summer [vdberk_first_flowering,
+        // tso_first_flowering]; no crop cycle published.
+        crop_interval_years: 1.0,
+        off_year_crop: 0.5,
+    ),
+    longevity: (
+        decline_onset_years: 200.0,
+        decline_years: 80.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs).
+        // Calibrated (examples/ageing, seeds 1-5, 400 years): the 1747 tree
+        // of the Jardin des Plantes is alive and senescent at about 279 years
+        // [mnhn_jdp_alive], the 1760 Kew tree decrepit [tso_kew_1760],
+        // Beijing trees said to be over 400 years [gmw_mentougou_age]: trunk
+        // deaths at 145, 246, 349, 367 and 369 years (median 349). Bimodal,
+        // knife-edge response: 0.0021 gave 140, 145, 348, 364, 398; 0.00215
+        // a bench median of 145 years. The « < 100 years » class of the Paris
+        // guide [paris_longevity] is contradicted by the 1747 tree and not
+        // used. While > 0 the decline_* values above are ignored.
+        maintenance_per_m: 0.0019,
+    ),
+    symbiosis: (
+        // estimated: no study of the species found [absence_mycorrhiza];
+        // arbuscular, as Fabaceae in general.
+        mycorrhiza: Arbuscular,
+        carbon_cost: 0.10,
+        phosphorus_share: 0.7,
+        nitrogen_share: 0.2,
+        water_share: 0.03,
+        hyphal_reach_m: 0.12,
+    ),
+    pruning: (
+        epicormic_potential: 0.5,
+        sprout_vigour: 1.6,
+        // estimated: no stump sprouting published.
+        stump_sprouting: 0.5,
+        // Suckers [paris_suckers]: estimated strength.
+        root_suckering: 0.3,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 1.6,
+        // estimated: poor tolerance of pruning, sensitive to big cuts
+        // [paris_pruning].
+        compartmentalization: 0.4,
+        decay_infection_rate: 0.08,
+        decay_axial_m_per_year: 0.1,
+        decay_radial_mm_per_year: 6.0,
+        pathogen_dormant_risk: 0.25,
+        pathogen_summer_risk: 0.08,
+        pathogen_dieback_years: 3.0,
+        reserve_in_branches: 0.35,
+        root_balance_rate: 0.4,
+        // estimated: no bleeding reported (the walnuts' 0.9 is not kept).
+        sap_bleeding: 0.2,
+        // estimated: 1747 tree alive at about 279 years [mnhn_jdp_alive];
+        // 250 (bench run 350 years, adult age 150 years).
+        typical_lifespan_years: 250.0,
+    ),
+    mechanics: (
+        // estimated: no green wood data [absence_green_wood]; basic density
+        // 560 with ~80 % moisture.
+        green_density_kg_m3: 1000.0,
+        // estimated (proxy Juglans nigra green values, weak branches
+        // [ncsu_weak_wood, paris_pruning]).
+        green_mor_mpa: 55.0,
+        green_moe_gpa: 8.5,
+        crown_drag_coefficient: 0.2,
+        vogel_exponent: -1.0,
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

@@ -88,7 +88,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Zelkova serrata* | zelkova du Japon (OEPP) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) ; **dans le jeu** (`zelkova_serrata`, 2026-12-22) |
 | *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM ; **dans le jeu** (`nyssa_sylvatica`, 2026-12-22) |
 | *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne ; **dans le jeu** (`quercus_alba`, 2026-12-22) |
-| *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide |
+| *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide ; **dans le jeu** (`styphnolobium_japonicum`, 2026-12-22) |
 
 ## Variétés réelles d'espèces déjà dans le jeu
 
@@ -115,4 +115,4 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Prunus avium* (fiche du Larousse, p. 67) | `prunus_avium` | port étalé, écorce rayée de bandes rouges ; fleurs blanches au printemps, fruits rouge foncé, feuilles vert foncé qui rougissent en automne ; toxique, AGM |
 | *Acer rubrum* ‘Scanlon’ | `acer_rubrum` | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
 | *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
-| *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` (candidate) | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |
+| *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |

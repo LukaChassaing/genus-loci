@@ -97,6 +97,9 @@
         "Sassafras": (famille: "Lauraceae", fr: "sassafras"),
         "Solanum": (famille: "Solanaceae", fr: "tomates, aubergines et pommes de terre"),
         "Spinacia": (famille: "Amaranthaceae", fr: "épinards", ancienne_famille: "Chenopodiaceae"),
+        // Styphnolobium : ancien nom de genre Sophora (Sophora japonica L., nom du Larousse et de beaucoup de livres de jardin ;
+        // synonyme du nom accepté Styphnolobium japonicum (L.) Schott selon Trees and Shrubs Online, la RHS et le GBIF).
+        "Styphnolobium": (famille: "Fabaceae", fr: "sophoras (styphnolobiums)"),
         "Taxus": (famille: "Taxaceae", fr: "ifs"),
         "Tilia": (famille: "Malvaceae", fr: "tilleuls", ancienne_famille: "Tiliaceae"),
         "Vaccinium": (famille: "Ericaceae", fr: "myrtilles et airelles"),
@@ -143,5 +146,6 @@
         (espece: "Liquidambar styraciflua", rang: Forme, nom: "rotundiloba", note: "feuilles à 3 à 5 lobes courts et arrondis ; forme horticole (Rehder) ; vendue comme ‘Rotundiloba’, décrite en 1931, stérile, sans fruits (Trees and Shrubs Online)", source: "Coladonato 1992, Fire Effects Information System (USDA), Liquidambar styraciflua"),
         (espece: "Liquidambar styraciflua", rang: Forme, nom: "pendula", note: "branches pendantes, tête presque colonnaire ; forme horticole (Rehder) ; trouvée en 1935 en Arkansas, cassante (Trees and Shrubs Online)", trait: "pleureur", source: "Coladonato 1992, Fire Effects Information System (USDA), Liquidambar styraciflua"),
         (espece: "Tilia tomentosa", rang: Cultivar, nom: "Petiolaris", fr: "tilleul argenté pleureur", note: "port étalé, branches pendantes, pétioles longs ; feuilles en cœur argentées dessous, fleurs jaune crème très parfumées ; sans doute un seul clone, apparemment stérile (Trees and Shrubs Online)", trait: "pleureur", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
+        (espece: "Styphnolobium japonicum", rang: Cultivar, nom: "Violacea", note: "fiche du livre sous le nom Sophora japonica ‘Violacea’ ; croissance rapide, cime arrondie ; grandes panicules de fleurs de pois blanches lavées de lilas, de la fin de l'été au début de l'automne ; var. violacea Carrière, venue de Chine au Jardin des Plantes de Paris vers 1858, fleurit plus tard que le type, ailes et carène teintées de rose-violet (Trees and Shrubs Online)", source: "Larousse des plantes & fleurs de jardin, p. 66-67"),
     ],
 )
