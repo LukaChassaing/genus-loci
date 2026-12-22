@@ -5,7 +5,7 @@ nom_fr: platane commun
 synonymes: Platanus × acerifolia, Platanus hybrida
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 15 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (250cebb)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Platane commun (*Platanus* × *hispanica*)
