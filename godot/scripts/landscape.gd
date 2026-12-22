@@ -20,6 +20,7 @@ uniform float litter = 0.0;
 uniform float frost = 0.0;
 uniform float snow = 0.0;
 uniform float forest = 0.0;     // 0 = grass, 1 = forest floor
+uniform float paved = 0.0;      // 1 = the stone paving of the greenhouse
 uniform float hole_r = 1.0;     // the plug's own top is drawn by SoilBlock
 uniform vec2 to_cam = vec2(0.0, 1.0);
 uniform float fade_near = 18.0;
@@ -57,6 +58,14 @@ void fragment() {
 	col = mix(col, floor_c * (0.8 + 0.4 * blades), forest * 0.75);
 	col = mix(col, col * vec3(1.15, 0.78, 0.50), clamp(litter + forest * 0.3, 0.0, 1.0) * 0.45);
 	col = mix(col, vec3(0.86, 0.90, 0.94) * (0.9 + 0.1 * blades), max(frost * 0.72, snow * (0.75 + 0.25 * patch)));
+	// Greenhouse: light stone slabs (about 1.2 m x 0.8 m) with pale joints, no frost, no litter.
+	vec2 slab = p / vec2(1.2, 0.8);
+	slab.x += floor(slab.y) * 0.5;
+	vec2 sf = fract(slab);
+	float joint = 1.0 - smoothstep(0.0, 0.035, min(min(sf.x, 1.0 - sf.x) * 1.2, min(sf.y, 1.0 - sf.y) * 0.8));
+	vec3 stone = mix(vec3(0.80, 0.74, 0.64), vec3(0.88, 0.83, 0.74), h21(floor(slab))) * (0.92 + 0.08 * vn(p * 3.0));
+	stone = mix(stone, vec3(0.62, 0.56, 0.48), joint * 0.6);
+	col = mix(col, stone, paved);
 	// The cut edge reads as a thin dark line; far away the ground melts into the painting.
 	float d = -dot(p, to_cam);
 	col *= 0.55 + 0.45 * smoothstep(0.0, cut_soft * 4.0, d);
@@ -99,6 +108,11 @@ func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost
 
 func set_forest(v: float) -> void:
 	mat.set_shader_parameter("forest", v)
+
+
+## 1 : le dallage de la grande serre (mode libre, plante à l'abri).
+func set_paved(v: float) -> void:
+	mat.set_shader_parameter("paved", v)
 
 
 ## The plug's rim (the landscape starts there) and the view distance (where it fades into the painting).

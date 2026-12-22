@@ -243,6 +243,10 @@ impl Backend {
         self.sim.set_greenhouse(g);
     }
 
+    pub fn greenhouse(&self) -> Option<dendro_core::Greenhouse> {
+        self.sim.greenhouse()
+    }
+
     /// Another site's climate from today on (None: back home; `dendro_core::SiteShift`).
     pub fn set_site(&mut self, site: Option<dendro_core::SiteShift>) {
         self.sim.set_site(site);

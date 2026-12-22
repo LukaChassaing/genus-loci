@@ -291,6 +291,9 @@ pub enum Action {
     Storm(f32),
     /// An action of the gardener on a bed (`crate::crop`).
     Garden(crate::crop::GardenAction),
+    /// The plant put under a greenhouse from this day on, or back to open air
+    /// (`None`): logged so that a replay lives the same weather.
+    Greenhouse(Option<crate::climate::Greenhouse>),
 }
 
 /// A logged intervention, applied at the start of day `day` (days since
@@ -449,8 +452,13 @@ impl PruneState {
     }
 
     pub(crate) fn record_drought(&mut self, day: u64, on: bool) {
+        self.record(day, Action::Drought(on));
+    }
+
+    /// Logs an action taken today (later events, after a rewind, are dropped).
+    pub(crate) fn record(&mut self, day: u64, action: Action) {
         self.log.truncate(self.cursor);
-        self.log.push(LogEvent { day, action: Action::Drought(on) });
+        self.log.push(LogEvent { day, action });
         self.cursor = self.log.len();
     }
 
@@ -727,6 +735,7 @@ impl Simulation {
                 Action::Drought(on) => self.drought = on,
                 Action::Storm(gust) => self.apply_storm(gust),
                 Action::Garden(a) => self.apply_garden(a),
+                Action::Greenhouse(g) => self.greenhouse = g,
             }
         }
         if self.prune.light_dirty {

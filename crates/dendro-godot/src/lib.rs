@@ -87,12 +87,28 @@ impl TreeSim {
     /// ventilation set point (degC) and air humidity (0..1). No rain inside: water it.
     #[func]
     fn set_greenhouse(&mut self, heat_min_c: f64, vent_max_c: f64, rh: f64) {
-        self.backend.set_greenhouse(Some(dendro_core::Greenhouse { heat_min_c: heat_min_c as f32, vent_max_c: vent_max_c as f32, rh: rh as f32 }));
+        self.backend.set_greenhouse(Some(dendro_core::Greenhouse { heat_min_c: heat_min_c as f32, vent_max_c: vent_max_c as f32, rh: rh as f32, irrigation: 0.0 }));
+    }
+    /// The same, with automatic watering of a tree: each day the soil gets back
+    /// `irrigation` times the day's evaporative demand inside (free mode: 1).
+    #[func]
+    fn set_greenhouse_watered(&mut self, heat_min_c: f64, vent_max_c: f64, rh: f64, irrigation: f64) {
+        self.backend.set_greenhouse(Some(dendro_core::Greenhouse { heat_min_c: heat_min_c as f32, vent_max_c: vent_max_c as f32, rh: rh as f32, irrigation: irrigation as f32 }));
     }
     /// Back to open air.
     #[func]
     fn clear_greenhouse(&mut self) {
         self.backend.set_greenhouse(None);
+    }
+    /// The greenhouse the plant lives under today: [heating set point, ventilation set
+    /// point (degC), air humidity (0..1), automatic watering], or empty in open air (a reloaded save too).
+    #[func]
+    fn get_greenhouse(&self) -> PackedFloat32Array {
+        let v: Vec<f32> = match self.backend.greenhouse() {
+            Some(g) => vec![g.heat_min_c, g.vent_max_c, g.rh, g.irrigation],
+            None => Vec::new(),
+        };
+        PackedFloat32Array::from(v.as_slice())
     }
     /// Takes the plant to another site from today on: its latitude and, month by month
     /// (January first, 12 values each), what to add to the daily minimum and maximum

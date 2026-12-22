@@ -14,6 +14,8 @@ signal speed_changed(days_per_second: float)
 ## L'heure du jour (« · 14 h »), affichée quand la simulation va assez lentement pour voir le jour et la nuit.
 var hour_text: String = ""
 signal drought_toggled(active: bool)
+## L'espace de la grande serre choisi (GreenhouseSpaces.SPACES), ou -1 : plein air.
+signal shelter_selected(index: int)
 signal new_seed_requested
 signal soil_selected(index: int)
 signal species_selected(index: int)
@@ -147,6 +149,8 @@ var _root_spread: Label
 var play_button: Button
 var speed_slider: HSlider
 var drought_button: Button
+## Plein air ou un espace de la grande serre (mode libre seulement).
+var shelter_option: OptionButton
 var prune_button: Button
 var storm_button: Button
 var rings_button: Button
@@ -373,6 +377,17 @@ func _build_bottom_bar(root: Control) -> void:
 	var sp1: Control = Control.new()
 	sp1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(sp1)
+	shelter_option = _no_focus(OptionButton.new()) as OptionButton
+	shelter_option.name = "Hud_Serre"
+	shelter_option.theme_type_variation = "BarButton"
+	shelter_option.add_item("Plein air", 0)
+	for i: int in GreenhouseSpaces.SPACES.size():
+		shelter_option.add_item(String(GreenhouseSpaces.SPACES[i][1]), i + 1)
+		shelter_option.set_item_tooltip(i + 1, "%s : %s." % [GreenhouseSpaces.label(i), String(GreenhouseSpaces.SPACES[i][6])])
+	shelter_option.tooltip_text = "Où vit la plante : en plein air, ou dans un espace de la grande serre (la nuit n'y descend pas sous son chauffage ; pas de pluie, un arrosage automatique rend chaque jour l'eau évaporée). Pour les plantes qui ne passeraient pas l'hiver dehors."
+	shelter_option.item_selected.connect(func(i: int) -> void: shelter_selected.emit(i - 1))
+	h.add_child(shelter_option)
+	_site_nodes.append(shelter_option)
 	drought_button = _bar_button("Sécheresse", "Sécheresse forcée : ni pluie, évaporation accrue (ouvre le calque Eau du sol)")
 	drought_button.toggled.connect(func(on: bool) -> void:
 		if on:
@@ -1003,6 +1018,12 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------------------------- lecture et vitesse
+
+## L'espace de la grande serre affiché (-1 : plein air), sans signal (un arbre rechargé, une nouvelle graine).
+func show_shelter(index: int) -> void:
+	if shelter_option != null:
+		shelter_option.select(clampi(index + 1, 0, shelter_option.item_count - 1))
+
 
 func reset_drought_button() -> void:
 	if drought_button.button_pressed:

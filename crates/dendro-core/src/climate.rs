@@ -379,6 +379,12 @@ pub struct Greenhouse {
     pub vent_max_c: f32,
     /// Relative humidity held in the air (0..1).
     pub rh: f32,
+    /// Automatic watering of a tree (not of a garden bed, which has its
+    /// gardener): each day the soil gets back this share of the day's
+    /// evaporative demand inside (0 = none, the player waters; 1 = all of
+    /// it). A game rule, not a measured irrigation schedule.
+    #[serde(default)]
+    pub irrigation: f32,
 }
 
 impl Greenhouse {

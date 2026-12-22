@@ -182,6 +182,7 @@ func _ready() -> void:
 	hud.play_toggled.connect(func(on: bool) -> void: playing = on)
 	hud.speed_changed.connect(func(d: float) -> void: speed_dps = d)
 	hud.drought_toggled.connect(func(on: bool) -> void: sim.set_drought(on))
+	hud.shelter_selected.connect(_on_shelter_selected)
 	hud.new_seed_requested.connect(_new_seed)
 	hud.set_soil_names(sim.get_soil_names())
 	hud.select_soil(sim.get_soil())
@@ -278,6 +279,8 @@ func on_tree_loaded() -> void:
 	hud.force_ring_refresh()
 	hud.reset_history()
 	hud.drought_button.set_pressed_no_signal(sim.get_drought())
+	hud.show_shelter(GreenhouseSpaces.index_of(sim.get_greenhouse()))
+	_apply_landscape()
 	accumulator = 0.0
 	soil.reset()
 	cam.reset_view()
@@ -422,6 +425,8 @@ func _apply_seed(new_seed: int) -> void:
 	hud.force_ring_refresh()
 	hud.reset_history()
 	hud.reset_drought_button()
+	hud.show_shelter(GreenhouseSpaces.index_of(sim.get_greenhouse()))
+	_apply_landscape()
 	accumulator = 0.0
 	_last_water_q = -1
 	soil.reset()
@@ -523,15 +528,33 @@ func _build_tree_nodes() -> void:
 
 
 ## The painted horizon of the region, turned to the plant's third (gardens, orchards, forest), and the ground.
+## Under the big greenhouse (GreenhouseSpaces): its painting, turned to the space's third, on stone paving.
 func _apply_landscape() -> void:
 	if landscape == null or backdrop == null:
 		return
+	var space: int = GreenhouseSpaces.index_of(sim.get_greenhouse())
+	if space >= 0:
+		backdrop.set_landscape("serre", int(GreenhouseSpaces.SPACES[space][5]))
+		landscape.set_forest(0.0)
+		landscape.set_paved(1.0)
+		return
+	landscape.set_paved(0.0)
 	var cats: PackedStringArray = sim.get_species_categories()
 	var i: int = sim.get_species()
 	var cat: String = cats[i] if i >= 0 and i < cats.size() else ""
 	var sector: int = 2 if cat in ["Feuillus", "Résineux"] else (1 if cat == "Fruitiers" else 0)
 	backdrop.set_landscape(region, sector)
 	landscape.set_forest(1.0 if sector == 2 else 0.0)
+
+
+## Plein air (-1) ou un espace de la grande serre, à partir d'aujourd'hui (journalisé : une sauvegarde le rejoue).
+func _on_shelter_selected(index: int) -> void:
+	if index < 0 or index >= GreenhouseSpaces.SPACES.size():
+		sim.clear_greenhouse()
+	else:
+		var s: Array = GreenhouseSpaces.SPACES[index]
+		sim.set_greenhouse_watered(float(s[2]), float(s[3]), float(s[4]), GreenhouseSpaces.IRRIGATION)
+	_apply_landscape()
 
 
 ## Diorama plug (soil cylinder with a wedge cut away) and the scale references.
@@ -1206,6 +1229,7 @@ func _simulate() -> void:
 #   DENDRO_STORM="year:doy:speed;..."  storms asked for (gust m/s at 10 m) on those days (prune_tool.gd, merged with
 #                         DENDRO_PRUNE); the daily wind never breaks anything
 #   DENDRO_DROUGHT_YEARS=n  forced drought during the last n years before the shot
+#   DENDRO_SERRE=orangerie|palmarium|tropicale  the plant lives in that space of the big greenhouse from sowing
 #   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS, day DENDRO_DOY)
 #   DENDRO_CAMDIST=1.5    distance for the "leaves" preset
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
@@ -1279,6 +1303,12 @@ func _screenshot_and_quit(path: String) -> void:
 	var doy: float = float(doy_env) if doy_env != "" else 200.0
 	var dy_env: String = OS.get_environment("DENDRO_DROUGHT_YEARS")
 	var dry_years: float = minf(float(dy_env), years) if dy_env != "" else 0.0
+	# DENDRO_SERRE=orangerie|palmarium|tropicale : la plante vit dans cet espace de la grande serre dès le semis.
+	var serre_env: String = OS.get_environment("DENDRO_SERRE")
+	for i: int in GreenhouseSpaces.SPACES.size():
+		if String(GreenhouseSpaces.SPACES[i][0]) == serre_env:
+			hud.show_shelter(i)
+			_on_shelter_selected(i)
 	_advance_days_direct((years - dry_years) * 365.0)
 	if dry_years > 0.0:
 		sim.set_drought(true)
@@ -1681,6 +1711,22 @@ func _run_selftest() -> void:
 	_check("new seed: rings cleared", sim.get_ring_widths().size() == 0)
 	_check("new seed: seed changed", seed_value != old_seed)
 	_check("new seed: drought released", not hud.drought_button.button_pressed)
+	# 3 bis. The big greenhouse: a space of it puts the plant under its set points (logged), shows its painting
+	# and paving; open air takes it out; a new seed starts in open air.
+	hud.shelter_option.select(3)
+	hud.shelter_option.item_selected.emit(3)
+	var gh: PackedFloat32Array = sim.get_greenhouse()
+	_check("greenhouse: the tropical house puts the plant under 18 °C nights, watered", gh.size() == 4 and absf(gh[3] - GreenhouseSpaces.IRRIGATION) < 0.01 and absf(gh[0] - 18.0) < 0.01 and GreenhouseSpaces.index_of(gh) == 2, str(gh))
+	_check("greenhouse: its painting and paving", backdrop._pano == Game.load_art("paysages/serre") and float(landscape.mat.get_shader_parameter("paved")) == 1.0)
+	_run_days_ui(40.0)
+	_check("greenhouse: nights held above the heating set point", sim.get_temperature_c() >= 18.0 - 0.01, "%.2f °C" % sim.get_temperature_c())
+	hud.shelter_option.select(0)
+	hud.shelter_option.item_selected.emit(0)
+	_check("greenhouse: back to open air", sim.get_greenhouse().size() == 0 and float(landscape.mat.get_shader_parameter("paved")) == 0.0)
+	hud.shelter_option.item_selected.emit(1)
+	hud.seed_button.pressed.emit()
+	await get_tree().process_frame
+	_check("greenhouse: a new seed starts in open air", sim.get_greenhouse().size() == 0 and hud.shelter_option.selected == 0)
 	_check("new seed: soil body back to a seedling clod", soil.depth < 0.6 and soil.radius < 1.0, "r=%.2f d=%.2f" % [soil.radius, soil.depth])
 
 	# 4. Drought produces a narrower ring (same seed with / without forced drought in year 10).

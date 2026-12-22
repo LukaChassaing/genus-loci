@@ -124,7 +124,7 @@ static func run(host: Node, check: Callable) -> void:
 	var hidden_all: bool = true
 	for n: Control in hud._site_nodes:
 		hidden_all = hidden_all and not n.visible
-	check.call("vue d'une plante : espèce, terrain et graine cachés, « ◂ L'atelier » dans la barre du bas", hidden_all and hud._site_nodes.size() == 4 and hud.back_button.visible and hud.back_button.is_visible_in_tree())
+	check.call("vue d'une plante : espèce, terrain, graine et serre cachés, « ◂ L'atelier » dans la barre du bas", hidden_all and hud._site_nodes.size() == 5 and hud.back_button.visible and hud.back_button.is_visible_in_tree())
 	hud.back_button.visible = false
 	for n: Control in hud._site_nodes:
 		n.visible = true

@@ -221,6 +221,34 @@ fn storm_round_trips_through_a_save() {
     assert_eq!(back.state_hash(), live.state_hash(), "storm not replayed identically");
 }
 
+/// A plant put under a greenhouse, then back to open air: the log keeps both
+/// days, the save writes them (v4) and the replay lands on the same state.
+#[test]
+fn greenhouse_round_trips_through_a_save() {
+    let gh = dendro_core::Greenhouse { heat_min_c: 12.0, vent_max_c: 30.0, rh: 0.7, irrigation: 1.0 };
+    let mut live = Simulation::new(Genome::prunus_avium(), 17);
+    live.advance_days(YEAR + 100);
+    live.set_greenhouse(Some(gh));
+    live.set_greenhouse(Some(gh)); // unchanged: not logged twice
+    live.advance_days(YEAR);
+    live.set_greenhouse(None);
+    live.advance_days(150);
+    let logged: Vec<_> = live.prune_log().iter().filter(|e| matches!(e.action, dendro_core::Action::Greenhouse(_))).cloned().collect();
+    assert_eq!(logged.len(), 2, "{logged:?}");
+    let text = SaveFile::capture(&live, "Sous serre", 0).to_ron();
+    assert!(text.contains("Greenhouse") && text.contains("OpenAir"), "{text}");
+    let back = SaveFile::from_ron(&text).expect("parse").replay().expect("replay");
+    assert_eq!(back.greenhouse(), None);
+    assert_eq!(back.state_hash(), live.state_hash(), "greenhouse not replayed identically");
+    // The same plant left outside grows otherwise.
+    let mut open = Simulation::new(Genome::prunus_avium(), 17);
+    open.advance_days(3 * YEAR + 250);
+    assert_ne!(open.state_hash(), live.state_hash());
+    // A greenhouse in an older file is refused.
+    let v3 = text.replacen(&format!("version: {SAVE_VERSION}"), "version: 3", 1);
+    assert!(matches!(SaveFile::from_ron(&v3), Err(SaveError::Invalid(_))));
+}
+
 /// Version 1 files (before storms) are still read; a storm in a v1 file is
 /// refused.
 #[test]

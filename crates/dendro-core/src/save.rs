@@ -11,9 +11,10 @@
 //! when the engine's calibration changed between the two builds: the file
 //! is still valid, the tree is regrown under the new rules).
 //!
-//! Format: RON, versioned. Version 2 (this build) adds the player's storms
-//! to the log (`SavedAction::Storm`); version 1 files (no storms) are still
-//! read. Unknown versions and unknown species / soils are reported as
+//! Format: RON, versioned. Version 2 adds the player's storms to the log
+//! (`SavedAction::Storm`), version 3 the gardener's actions, version 4 (this
+//! build) the greenhouse (`SavedAction::Greenhouse`, `SavedAction::OpenAir`);
+//! older files are still read. Unknown versions and unknown species / soils are reported as
 //! [`SaveError`]s, never panics. A v1 file replayed by this build grows
 //! under the new rules (daily wind, breakage, acclimation): its saved hash
 //! will not match, as after any calibration change.
@@ -39,7 +40,7 @@ use std::fmt;
 use std::path::Path;
 
 /// Version of the save format written by this build.
-pub const SAVE_VERSION: u32 = 3;
+pub const SAVE_VERSION: u32 = 4;
 /// Oldest version this build still reads.
 pub const SAVE_VERSION_MIN: u32 = 1;
 
@@ -111,6 +112,17 @@ pub enum SavedAction {
     Mulch { cover: f32 },
     Stake(bool),
     AutoGardener(bool),
+    /// Under a greenhouse from this day on (v4): heating and ventilation set
+    /// points (degC), air humidity (0..1).
+    Greenhouse {
+        heat_min_c: f32,
+        vent_max_c: f32,
+        rh: f32,
+        #[serde(default)]
+        irrigation: f32,
+    },
+    /// Back to open air (v4).
+    OpenAir,
 }
 
 /// A logged intervention: applied at the start of day `day`.
@@ -138,6 +150,8 @@ impl From<&LogEvent> for SavedEvent {
                 GardenAction::Stake(b) => SavedAction::Stake(b),
                 GardenAction::Auto(b) => SavedAction::AutoGardener(b),
             },
+            Action::Greenhouse(Some(g)) => SavedAction::Greenhouse { heat_min_c: g.heat_min_c, vent_max_c: g.vent_max_c, rh: g.rh, irrigation: g.irrigation },
+            Action::Greenhouse(None) => SavedAction::OpenAir,
         };
         SavedEvent { day: e.day, action }
     }
@@ -158,6 +172,8 @@ impl From<&SavedEvent> for LogEvent {
             SavedAction::Mulch { cover } => Action::Garden(GardenAction::Mulch(cover)),
             SavedAction::Stake(b) => Action::Garden(GardenAction::Stake(b)),
             SavedAction::AutoGardener(b) => Action::Garden(GardenAction::Auto(b)),
+            SavedAction::Greenhouse { heat_min_c, vent_max_c, rh, irrigation } => Action::Greenhouse(Some(crate::climate::Greenhouse { heat_min_c, vent_max_c, rh, irrigation })),
+            SavedAction::OpenAir => Action::Greenhouse(None),
         };
         LogEvent { day: e.day, action }
     }
@@ -283,6 +299,14 @@ impl SaveFile {
                 }
                 if !(0.0..=crate::mechanics::MAX_SEARCH_SPEED_MS).contains(&gust_ms) {
                     return Err(SaveError::Invalid(format!("rafale de tempête {gust_ms} m/s")));
+                }
+            }
+            if matches!(e.action, SavedAction::Greenhouse { .. } | SavedAction::OpenAir) && self.version < 4 {
+                return Err(SaveError::Invalid(format!("serre dans un fichier v{}", self.version)));
+            }
+            if let SavedAction::Greenhouse { heat_min_c, vent_max_c, rh, irrigation } = e.action {
+                if !(heat_min_c.is_finite() && vent_max_c.is_finite() && (-30.0..=40.0).contains(&heat_min_c) && (0.0..=50.0).contains(&vent_max_c) && (0.0..=1.0).contains(&rh) && (0.0..=2.0).contains(&irrigation)) {
+                    return Err(SaveError::Invalid(format!("serre {heat_min_c} / {vent_max_c} °C, humidité {rh}")));
                 }
             }
             prev = e.day;

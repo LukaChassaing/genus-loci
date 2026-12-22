@@ -110,7 +110,7 @@ pub struct ShapeMetrics {
 pub struct Simulation {
     /// A simplified greenhouse around the plant (`climate::Greenhouse`), or
     /// open air (None, the default).
-    greenhouse: Option<Greenhouse>,
+    pub(crate) greenhouse: Option<Greenhouse>,
     /// Another site whose climate the plant lives from today on
     /// (`climate::SiteShift`), or home (None, the default).
     site: Option<SiteShift>,
@@ -328,7 +328,10 @@ impl Simulation {
 
         // Water balance of the layered soil.
         let leaf = self.phen.leaf_area(self.genome.leaf.retained_share());
-        let wd = self.soil.step(w.precip_mm, w.pet_mm, leaf, leaf > 0.3);
+        // Under a greenhouse with automatic watering, the soil gets back a
+        // share of the day's demand (`Greenhouse::irrigation`); no rain falls.
+        let irrigation = self.greenhouse.map_or(0.0, |g| g.irrigation.clamp(0.0, 2.0) * w.pet_mm);
+        let wd = self.soil.step(w.precip_mm + irrigation, w.pet_mm, leaf, leaf > 0.3);
         // REW of stomatal closure onset (same threshold as the soil's
         // transpiration, see `rew_critical`).
         let thr = self.soil.rew_critical;
@@ -679,7 +682,13 @@ impl Simulation {
     /// Puts the plant under a simplified greenhouse from today on (None: back
     /// to open air). The weather drawn outside is unchanged; the plant lives it
     /// through the greenhouse's controls (`climate::Greenhouse::apply`).
+    ///
+    /// Logged (like a forced drought) so that a replay — a saved tree, the
+    /// rewind timeline, the unpruned control tree — lives the same weather.
     pub fn set_greenhouse(&mut self, g: Option<Greenhouse>) {
+        if g != self.greenhouse {
+            self.prune.record(self.day, crate::pruning::Action::Greenhouse(g));
+        }
         self.greenhouse = g;
     }
 

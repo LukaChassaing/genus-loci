@@ -27,6 +27,9 @@ const REGIONS: Dictionary = {
 	"pres": {"horizon": 0.665, "montagne": false},
 	"coteaux": {"horizon": 0.69, "montagne": false},
 	"cimes": {"horizon": 0.71, "montagne": true},
+	# La grande serre du mode libre (trois espaces : orangerie, palmarium, serre tropicale) : à l'abri, sa
+	# peinture ne change pas avec les saisons.
+	"serre": {"horizon": 0.585, "montagne": false, "abri": true},
 }
 ## Share of a painting's width that cross-fades into its start (same value as SEAM in the shader), and the
 ## azimuth covered by one painting (radians): chosen so that 4 tiles of (1 - SEAM) close the full circle.
@@ -146,6 +149,8 @@ func set_landscape(region: String, sector: int) -> void:
 	_u0 = (float(clampi(sector, 0, 2)) + 0.5) / 3.0
 	_yaw0 = INF
 	_mountains = mountains
+	_sheltered = bool(info.get("abri", false))
+	set_season(_day)
 
 
 ## Snow on the ground (0..1): winter in the mountains.
@@ -164,11 +169,15 @@ func set_night(v: float) -> void:
 
 
 var _mountains: bool = false
+## Sous la verrière : la peinture garde sa lumière d'été toute l'année.
+var _sheltered: bool = false
+var _day: int = 172
 
 
 func set_season(day_of_year: int) -> void:
-	warmth = warmth_for_day(day_of_year)
-	var d: float = float(day_of_year)
+	_day = day_of_year
+	warmth = 1.0 if _sheltered else warmth_for_day(day_of_year)
+	var d: float = 172.0 if _sheltered else float(day_of_year)
 	# Seasons of the grade: spring Mar-May, autumn Sep-Nov, winter Dec-Feb, eased at the edges (no source:
 	# a colour grade, not a phenology).
 	_mat.set_shader_parameter("spring", smoothstep(60.0, 90.0, d) * (1.0 - smoothstep(130.0, 160.0, d)))
