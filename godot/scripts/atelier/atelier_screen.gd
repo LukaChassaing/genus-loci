@@ -44,7 +44,8 @@ const HUB_POIS: Array = [
 const HERO_COLORS: Dictionary = {"Line": Color(0.62, 0.86, 0.52), "Carl": Color(0.98, 0.62, 0.58)}
 const HERO_ROLE: Dictionary = {"Line": "Le potager, la serre, les fleurs", "Carl": "Le verger, la forêt"}
 ## Icône de chaque bouton de la barre du bas, et de chaque zone.
-const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur", "carte": "credits", "encyclo": "recolter"}
+## (La carte et l'encyclopédie n'ont pas encore d'icône peinte à elles : pas d'icône plutôt qu'une icône qui trompe.)
+const BAR_ICONS: Dictionary = {"line": "planter", "carl": "fleur", "grainotheque": "semer", "simulateur": "temperature", "demandes": "reputation", "journal": "semaine", "genes": "vigueur"}
 const ZONE_ICONS: Dictionary = {"potager": "recolter", "serre": "temperature", "fleurs": "fleur", "verger": "fruit", "foret": "vigueur"}
 ## Largeur du panneau latéral (part de l'écran).
 const SIDE_FRAC: float = 0.25
@@ -101,6 +102,8 @@ var _sale_details: bool = false
 ## Les crédits affichés en haut (ils montent jusqu'au nouveau total quand une vente arrive).
 var _credits_shown: int = -1
 var rank_caption: Label
+## La jauge d'XP du niveau, en haut.
+var xp_bar: ProgressBar
 ## Le rang affiché la dernière fois (-1 : pas encore affiché).
 var _rank_seen: int = -1
 var back_button: Button
@@ -397,43 +400,72 @@ func _top_bar() -> Control:
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(spacer)
+	# Line et Carl : portrait, prénom et temps de la semaine ; un clic mène à leurs jardins (la barre du bas n'a plus
+	# leurs boutons).
 	for hero: String in ["Line", "Carl"]:
 		var hv: HBoxContainer = HBoxContainer.new()
+		hv.name = "Atelier_Heros_" + hero
 		hv.add_theme_constant_override("separation", 6)
-		hv.add_child(_portrait(hero, 34))
-		var tv: Array = AtelierIcons.value("temps", "", 17, UiStyle.TEXT, 22)
+		hv.mouse_filter = Control.MOUSE_FILTER_STOP
+		hv.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var por: Control = _portrait(hero, 34)
+		por.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hv.add_child(por)
+		var nv: VBoxContainer = VBoxContainer.new()
+		nv.add_theme_constant_override("separation", -2)
+		nv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var nm: Label = UiStyle.serif_label(hero, 15, HERO_COLORS.get(hero, UiStyle.TEXT).darkened(0.45), 600)
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nv.add_child(nm)
+		var tv: Array = AtelierIcons.value("temps", "", 15, UiStyle.TEXT, 18)
 		time_labels[hero] = tv[1]
-		(tv[0] as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		hv.add_child(tv[0])
-		hv.tooltip_text = "Temps de %s cette semaine" % hero
+		(tv[0] as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nv.add_child(tv[0])
+		hv.add_child(nv)
+		hv.tooltip_text = "%s : %s. Temps de la semaine.\nClic : aller à %s." % [hero, String(HERO_ROLE.get(hero, "")).to_lower(), "ses jardins" if hero == "Line" else "son domaine"]
+		var where: String = hero.to_lower()
+		hv.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				go(where))
 		h.add_child(hv)
-	# Les crédits ; la réputation et, dessous, le rang.
+	# Les crédits, puis le niveau et sa jauge d'XP.
 	var cv: Array = AtelierIcons.value("credits", "", 17, UiStyle.ACCENT)
 	credit_label = cv[1]
 	credit_label.name = "Atelier_Credits"
 	(cv[0] as Control).tooltip_text = "Crédits. À la fin de chaque semaine, Line et Carl vendent au Marché ce qui est mûr ; le bilan de la semaine dit ce que la vente a rapporté."
 	h.add_child(cv[0])
-	# Les sachets de graines de la grainothèque, en tout.
-	var sv: Array = AtelierIcons.value("semer", "", 17, UiStyle.TEXT)
-	seed_label = sv[1]
-	seed_label.name = "Atelier_Sachets"
-	(sv[0] as Control).tooltip_text = "Sachets de graines et plants dans la grainothèque, en tout. Une modification de génome au labo en prend un."
-	h.add_child(sv[0])
-	var rv: Array = AtelierIcons.value("reputation", "", 17, UiStyle.ACCENT)
-	rep_label = rv[1]
-	rep_label.name = "Atelier_Reputation"
+	# Le niveau (le rang de jardinier) et une jauge d'XP (la réputation) jusqu'au niveau suivant, les chiffres dedans.
 	var rb: VBoxContainer = VBoxContainer.new()
-	rb.add_theme_constant_override("separation", 0)
+	rb.add_theme_constant_override("separation", 2)
 	rb.mouse_filter = Control.MOUSE_FILTER_PASS
-	rb.add_child(rv[0])
-	rank_caption = UiStyle.caps_label("", 10, UiStyle.ACCENT)
+	rank_caption = UiStyle.caps_label("", 11, UiStyle.ACCENT)
 	rank_caption.name = "Atelier_Rang"
 	rank_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Un rang long (« Jardiniers confirmés ») passe sur deux lignes au lieu d'élargir la barre et de pousser « Menu » hors
-	# de l'écran.
-	rank_caption.autowrap_mode = TextServer.AUTOWRAP_WORD
-	rank_caption.custom_minimum_size = Vector2(104, 0)
 	rb.add_child(rank_caption)
+	xp_bar = ProgressBar.new()
+	xp_bar.name = "Atelier_XP"
+	xp_bar.show_percentage = false
+	xp_bar.custom_minimum_size = Vector2(130, 20)
+	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg_sb: StyleBoxFlat = StyleBoxFlat.new()
+	bg_sb.bg_color = Color(0.36, 0.29, 0.18, 0.25)
+	bg_sb.border_color = Color(0.55, 0.42, 0.22, 0.8)
+	bg_sb.set_border_width_all(1)
+	bg_sb.set_corner_radius_all(5)
+	var fill_sb: StyleBoxFlat = StyleBoxFlat.new()
+	fill_sb.bg_color = Color(0.74, 0.55, 0.22, 0.85)
+	fill_sb.set_corner_radius_all(5)
+	xp_bar.add_theme_stylebox_override("background", bg_sb)
+	xp_bar.add_theme_stylebox_override("fill", fill_sb)
+	rep_label = UiStyle.serif_label("", 13, UiStyle.TITLE, 600)
+	rep_label.name = "Atelier_Reputation"
+	rep_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rep_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rep_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rep_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_bar.add_child(rep_label)
+	rb.add_child(xp_bar)
 	rep_box = rb
 	h.add_child(rb)
 	for c: Control in [cv[0], rb]:
@@ -469,14 +501,13 @@ func _bottom_bar() -> Control:
 	back_button.name = "Barre_atelier"
 	back_button.tooltip_text = "L'Atelier des serres : le laboratoire, le simulateur, la grainothèque et l'arbre des gènes."
 	_tight(back_button)
-	if AtelierIcons.texture("semaine") != null:
-		back_button.icon = AtelierIcons.texture("semaine")
+	if AtelierIcons.texture("arroser") != null:
+		back_button.icon = AtelierIcons.texture("arroser")
 		back_button.add_theme_constant_override("icon_max_width", 24)
 	back_button.pressed.connect(func() -> void: go("atelier"))
 	h.add_child(back_button)
 	# [id, libellé, actif] : les entrées « à venir » restent visibles mais inactives (comme le menu principal).
-	for e: Array in [["line", "Line", true], ["carl", "Carl", true], ["demandes", "Demandes", true], ["journal", "Journal", true],
-			["carte", "Carte", true], ["encyclo", "Encyclopédie", true]]:
+	for e: Array in [["demandes", "Demandes", true], ["journal", "Journal", true], ["carte", "Carte", true], ["encyclo", "Encyclopédie", true]]:
 		var b: Button = UiStyle.button(e[1], 14, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Barre_" + String(e[0])
 		_tight(b)
@@ -508,7 +539,7 @@ func _hub_links() -> Control:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	p.add_child(h)
-	for e: Array in [["laboratoire", "Laboratoire", "vigueur"], ["simulateur", "Simulateur", "temperature"], ["grainotheque", "Grainothèque", "semer"], ["genes", "Arbre des gènes", "vigueur"]]:
+	for e: Array in [["laboratoire", "Laboratoire", "fleur"], ["simulateur", "Simulateur", "temperature"], ["grainotheque", "Grainothèque", "semer"], ["genes", "Arbre des gènes", "vigueur"]]:
 		var b: Button = UiStyle.button(e[1], 14, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Atelier_Lien_" + String(e[0])
 		_tight(b)
@@ -607,14 +638,22 @@ func _refresh_credits() -> void:
 ## arriver. Un rang gagné se fête (petit motif, le chiffre qui pulse).
 func _refresh_rank() -> void:
 	var k: int = state.rank_index()
-	rep_label.text = str(state.reputation)
-	rank_caption.text = state.rank_title(k)
 	var nx: Dictionary = state.next_rank()
-	var tip: String = "Rang de jardinier : %s (%d de réputation)." % [state.rank_title(k), state.reputation]
-	if not nx.is_empty():
-		tip += "\nRang suivant : %s, à %d (encore %d)." % [String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]
+	var floor_xp: int = int((state.ranks()[k] as Dictionary).get("seuil", 0))
+	rank_caption.text = "Niveau %d" % (k + 1)
+	if nx.is_empty():
+		rep_label.text = "%d XP" % state.reputation
+		xp_bar.max_value = 1.0
+		xp_bar.value = 1.0
 	else:
-		tip += "\nC'est le plus haut rang."
+		rep_label.text = "%d / %d XP" % [state.reputation, int(nx["seuil"])]
+		xp_bar.max_value = float(int(nx["seuil"]) - floor_xp)
+		xp_bar.value = float(state.reputation - floor_xp)
+	var tip: String = "Niveau %d, %s : %d XP (la réputation de Clairsève)." % [k + 1, state.rank_title(k), state.reputation]
+	if not nx.is_empty():
+		tip += "\nNiveau %d, %s, à %d XP (encore %d)." % [k + 2, String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]
+	else:
+		tip += "\nC'est le plus haut niveau."
 	var rew: Dictionary = state.contest_cfg().get("recompenses", {})
 	tip += "\n\nLa réputation se gagne en accomplissant les demandes (+10) et surtout aux concours : +%d pour une première place, +%d pour une deuxième." % [int((rew.get("premier", {}) as Dictionary).get("reputation", 0)), int((rew.get("second", {}) as Dictionary).get("reputation", 0))]
 	rep_box.tooltip_text = tip

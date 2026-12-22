@@ -704,10 +704,10 @@ static func run(host: Node, check: Callable) -> void:
 	scr.go("bilan")
 	await tree_ref.process_frame
 	var cmo3: Button = scr.find_child("Bilan_Achat_modifier", true, false) as Button
-	check.call("achats: sans aucun sachet, la carte du bon est désactivée, sans message", cmo3.disabled and cmo3.find_child("Manque", true, false) == null and (scr.find_child("Atelier_Sachets", true, false) as Label).text == "0")
+	check.call("achats: sans aucun sachet, la carte du bon est désactivée, sans message", cmo3.disabled and cmo3.find_child("Manque", true, false) == null)
 	s.stock = keep_stock
 	scr._refresh()
-	check.call("achats: en haut, le nombre de sachets en tout", (scr.find_child("Atelier_Sachets", true, false) as Label).text == str(s.seed_total()))
+	check.call("achats: plus de compteur de sachets en haut", scr.find_child("Atelier_Sachets", true, false) == null)
 	s.credits = 12
 	scr.go("grainotheque")
 	scr.stock_group = "acheter"
@@ -747,6 +747,15 @@ static func run(host: Node, check: Callable) -> void:
 	scr.go("atelier")
 	await tree_ref.process_frame
 	check.call("atelier: retour à l'atelier, ses raccourcis (labo, simulateur, grainothèque, gènes)", scr.place == "atelier" and not scr.side.visible and scr.back_button.disabled and scr.hub_links.visible and scr.find_child("Atelier_Lien_genes", true, false) != null)
+	var clic_heros: InputEventMouseButton = InputEventMouseButton.new()
+	clic_heros.button_index = MOUSE_BUTTON_LEFT
+	clic_heros.pressed = true
+	(scr.find_child("Atelier_Heros_Carl", true, false) as Control).gui_input.emit(clic_heros)
+	await tree_ref.process_frame
+	check.call("atelier: un clic sur le portrait de Carl mène à son domaine ; plus de boutons Line et Carl en bas", scr.place == "carl" and scr.find_child("Barre_line", true, false) == null and scr.find_child("Barre_carl", true, false) == null, scr.place)
+	check.call("atelier: en haut, « Niveau N » et la jauge d'XP avec ses chiffres", scr.rank_caption.text.begins_with("Niveau ") and scr.rep_label.text.contains("XP") and scr.xp_bar != null)
+	scr.go("atelier")
+	await tree_ref.process_frame
 	(scr.find_child("Atelier_Lien_simulateur", true, false) as Button).pressed.emit()
 	await tree_ref.process_frame
 	check.call("atelier: le raccourci Simulateur y mène", scr.place == "simulateur", scr.place)
