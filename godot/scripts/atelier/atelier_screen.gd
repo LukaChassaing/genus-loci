@@ -104,6 +104,8 @@ var rank_caption: Label
 ## Le rang affiché la dernière fois (-1 : pas encore affiché).
 var _rank_seen: int = -1
 var back_button: Button
+## Les raccourcis de l'Atelier (labo, simulateur, grainothèque, gènes), au-dessus de la barre du bas, sur sa planche.
+var hub_links: Control
 var modal: Control
 var modal_box: VBoxContainer
 var modal_width: float = 900.0
@@ -185,6 +187,10 @@ func _ready() -> void:
 	_prologue_waiting = not state.choice_pending() and not state.prologue_next().is_empty() and (OS.get_environment("DENDRO_ATELIER_SHOT") == "" or OS.get_environment("DENDRO_ATELIER_PROLOGUE") == "1")
 	go("atelier")
 	if OS.get_environment("DENDRO_ATELIER_SHOT") == "":
+		# Au retour de la vue 3D, la planche d'où on l'a ouverte ; sinon, à la reprise d'une partie, l'écran où l'on
+		# l'avait quittée (pas pendant le prologue ni le choix B, qui se jouent depuis l'Atelier).
+		if Game.atelier_view.is_empty() and not _prologue_waiting and not state.choice_pending():
+			Game.atelier_view = state.ecran.duplicate()
 		_restore_view()
 	if state.choice_pending():
 		# Une partie fermée avant de répondre au choix B le retrouve en rouvrant l'atelier.
@@ -205,6 +211,27 @@ func _open_3d(copy: TreeSim) -> void:
 	state.save()
 	Game.atelier_view = {"place": place, "zone": zone_open, "sim_pick": sim_pick, "lab_tab": lab_tab, "lab_step": lab_step, "lab_pick": lab_pick, "arena_ed": arena_ed}
 	Game.open_plant_view(copy, "res://atelier.tscn", String(state.cfg.get("region", "pres")))
+
+
+## Les planches où l'on revient à la reprise d'une partie (le bilan ramène à la planche d'avant la semaine).
+const RESUMABLE: Array = ["atelier", "line", "carl", "grainotheque", "simulateur", "laboratoire", "demandes", "journal", "carte", "parc", "arene", "auberge"]
+
+
+## Retient l'écran courant dans la partie (sauvegardé avec elle) : on y revient en rouvrant le jeu.
+func _note_screen() -> void:
+	var where: String = place
+	if where == "bilan":
+		where = _before_week if _before_week in RESUMABLE else "atelier"
+	if not where in RESUMABLE:
+		return
+	state.ecran = {"place": where, "zone": zone_open, "sim_pick": sim_pick, "lab_tab": lab_tab, "lab_step": lab_step, "lab_pick": lab_pick, "arena_ed": arena_ed}
+
+
+## Fermer la fenêtre du jeu sauvegarde la partie et l'écran où l'on est.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and state != null and OS.get_environment("DENDRO_ATELIER_SHOT") == "" and OS.get_environment("DENDRO_SELFTEST") == "":
+		_note_screen()
+		state.save()
 
 
 ## Au retour de la vue 3D : la planche (et la fenêtre de zone) d'où on l'avait ouverte.
@@ -275,6 +302,7 @@ func _build() -> void:
 	scroll.add_child(side_box)
 	add_child(_top_bar())
 	add_child(_bottom_bar())
+	add_child(_hub_links())
 	carnet_detail = PanelContainer.new()
 	carnet_detail.name = "Atelier_Carnet_Detail"
 	carnet_detail.add_theme_stylebox_override("panel", UiStyle.panel_box(0.97))
@@ -401,7 +429,7 @@ func _top_bar() -> Control:
 	rank_caption = UiStyle.caps_label("", 10, UiStyle.ACCENT)
 	rank_caption.name = "Atelier_Rang"
 	rank_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Un rang long (« Arbre remarquable ») passe sur deux lignes au lieu d'élargir la barre et de pousser « Menu » hors
+	# Un rang long (« Jardiniers confirmés ») passe sur deux lignes au lieu d'élargir la barre et de pousser « Menu » hors
 	# de l'écran.
 	rank_caption.autowrap_mode = TextServer.AUTOWRAP_WORD
 	rank_caption.custom_minimum_size = Vector2(104, 0)
@@ -418,6 +446,7 @@ func _top_bar() -> Control:
 	var menu: Button = UiStyle.button("Menu", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	menu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	menu.pressed.connect(func() -> void:
+		_note_screen()
 		state.save()
 		Game.go_title())
 	h.add_child(menu)
@@ -434,14 +463,20 @@ func _bottom_bar() -> Control:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	p.add_child(h)
-	back_button = UiStyle.button("◂ L'atelier", 14, HORIZONTAL_ALIGNMENT_CENTER)
+	# Un seul bouton pour l'Atelier : le labo, le simulateur, la grainothèque et l'arbre des gènes s'ouvrent depuis
+	# l'Atelier (sa planche et ses raccourcis), pas depuis la barre.
+	back_button = UiStyle.button("L'atelier", 14, HORIZONTAL_ALIGNMENT_CENTER)
 	back_button.name = "Barre_atelier"
+	back_button.tooltip_text = "L'Atelier des serres : le laboratoire, le simulateur, la grainothèque et l'arbre des gènes."
 	_tight(back_button)
+	if AtelierIcons.texture("semaine") != null:
+		back_button.icon = AtelierIcons.texture("semaine")
+		back_button.add_theme_constant_override("icon_max_width", 24)
 	back_button.pressed.connect(func() -> void: go("atelier"))
 	h.add_child(back_button)
 	# [id, libellé, actif] : les entrées « à venir » restent visibles mais inactives (comme le menu principal).
-	for e: Array in [["line", "Line", true], ["carl", "Carl", true], ["grainotheque", "Grainothèque", true], ["simulateur", "Simulateur", true],
-			["demandes", "Demandes", true], ["journal", "Journal", true], ["genes", "Gènes", true], ["carte", "Carte", true], ["encyclo", "Encyclopédie", true]]:
+	for e: Array in [["line", "Line", true], ["carl", "Carl", true], ["demandes", "Demandes", true], ["journal", "Journal", true],
+			["carte", "Carte", true], ["encyclo", "Encyclopédie", true]]:
 		var b: Button = UiStyle.button(e[1], 14, HORIZONTAL_ALIGNMENT_CENTER)
 		b.name = "Barre_" + String(e[0])
 		_tight(b)
@@ -459,6 +494,30 @@ func _bottom_bar() -> Control:
 			b.disabled = true
 			b.tooltip_text = "À venir"
 		h.add_child(b)
+	return p
+
+
+## Sur la planche de l'Atelier : ce qu'on y trouve, en boutons (en plus des zones de la peinture).
+func _hub_links() -> Control:
+	var p: PanelContainer = _bar_panel()
+	p.name = "Atelier_Raccourcis"
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.offset_bottom = -84
+	var h: HBoxContainer = HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	p.add_child(h)
+	for e: Array in [["laboratoire", "Laboratoire", "vigueur"], ["simulateur", "Simulateur", "temperature"], ["grainotheque", "Grainothèque", "semer"], ["genes", "Arbre des gènes", "vigueur"]]:
+		var b: Button = UiStyle.button(e[1], 14, HORIZONTAL_ALIGNMENT_CENTER)
+		b.name = "Atelier_Lien_" + String(e[0])
+		_tight(b)
+		if AtelierIcons.texture(String(e[2])) != null:
+			b.icon = AtelierIcons.texture(String(e[2]))
+			b.add_theme_constant_override("icon_max_width", 24)
+		b.pressed.connect(_on_poi.bind(String(e[0])))
+		h.add_child(b)
+	hub_links = p
 	return p
 
 
@@ -544,7 +603,7 @@ func _refresh_credits() -> void:
 	tf.chain().tween_callback(f.queue_free)
 
 
-## La réputation et le rang de jardinier, en haut : « Greffon · 120 » ; au survol, le rang suivant et comment y
+## La réputation et le rang de jardinier, en haut : « Jardiniers · 120 » ; au survol, le rang suivant et comment y
 ## arriver. Un rang gagné se fête (petit motif, le chiffre qui pulse).
 func _refresh_rank() -> void:
 	var k: int = state.rank_index()
@@ -620,6 +679,7 @@ func go(where: String) -> void:
 	_arrived = true
 	place = where
 	state.visit(where)
+	_note_screen()
 	modal.visible = false
 	carnet_detail.visible = false
 	pois.enabled = true
@@ -675,7 +735,9 @@ func go(where: String) -> void:
 	if bg_under.visible and bg_under.texture == null:
 		bg_under.texture = Game.load_art(ART_HUB)
 	pois.set_pois(list)
-	back_button.visible = where != "atelier"
+	back_button.disabled = where == "atelier"
+	if hub_links != null:
+		hub_links.visible = where == "atelier"
 	side.visible = where in ["grainotheque", "simulateur", "parc", "arene"]
 	_layout()
 	_refresh()
@@ -2327,6 +2389,7 @@ func open_zone(z: String) -> void:
 	if zone_open != z:
 		zone_pick = -1
 	zone_open = z
+	_note_screen()
 	var lp: Array = state.live_plants(z)
 	if zone_pick < 0 or state.plant(zone_pick).is_empty() or bool(state.plant(zone_pick).get("retiree", false)) or String(state.plant(zone_pick)["lieu"]) != z:
 		zone_pick = int(lp[0]["id"]) if not lp.is_empty() else -1

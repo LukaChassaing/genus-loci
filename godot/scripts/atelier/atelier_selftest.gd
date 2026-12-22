@@ -740,9 +740,18 @@ static func run(host: Node, check: Callable) -> void:
 	scr._close()
 	await tree_ref.process_frame
 	check.call("atelier: fermer le journal ramène à la planche d'où on l'a ouvert", scr.place == jfrom and scr.place != "journal", jfrom)
+	scr.go("carte")
+	await tree_ref.process_frame
+	check.call("atelier: la barre du bas, un seul bouton pour l'Atelier, sans grainothèque, simulateur ni gènes", scr.back_button.visible and not scr.back_button.disabled and not scr.hub_links.visible and scr.find_child("Barre_genes", true, false) == null and scr.find_child("Barre_simulateur", true, false) == null and scr.find_child("Barre_grainotheque", true, false) == null)
+	check.call("atelier: l'écran courant est retenu dans la partie, et relu", String(s.ecran.get("place", "")) == "carte" and String(AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).ecran.get("place", "")) == "carte")
 	scr.go("atelier")
 	await tree_ref.process_frame
-	check.call("atelier: retour à l'atelier", scr.place == "atelier" and not scr.side.visible and not scr.back_button.visible)
+	check.call("atelier: retour à l'atelier, ses raccourcis (labo, simulateur, grainothèque, gènes)", scr.place == "atelier" and not scr.side.visible and scr.back_button.disabled and scr.hub_links.visible and scr.find_child("Atelier_Lien_genes", true, false) != null)
+	(scr.find_child("Atelier_Lien_simulateur", true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
+	check.call("atelier: le raccourci Simulateur y mène", scr.place == "simulateur", scr.place)
+	scr.go("atelier")
+	await tree_ref.process_frame
 	scr._on_end_week()
 	await tree_ref.process_frame
 	var confirm: Button = scr.find_child("Confirmer_FinSemaine", true, false) as Button

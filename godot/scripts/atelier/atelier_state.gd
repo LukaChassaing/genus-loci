@@ -2485,6 +2485,8 @@ func _request(id: String) -> Dictionary:
 
 ## Scènes du récit déjà jouées : « prologue:<id> » -> true.
 var vues: Dictionary = {}
+## L'écran où l'on était en quittant (planche, plante du simulateur, édition de l'arène…), pour y revenir à la reprise.
+var ecran: Dictionary = {}
 
 
 ## La prochaine scène du prologue à jouer ({id, acte, titre, planche, lignes}), {} s'il n'y en a plus.
@@ -2658,7 +2660,7 @@ func encyclo_unread() -> int:
 # -------------------------------------------- sauvegarde -----------------------------------------
 
 func to_dict() -> Dictionary:
-	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue, "encyclo": encyclo, "visites": visites, "vues": vues}
+	var d: Dictionary = {"version": 1, "weather": weather, "day": day, "credits": credits, "reputation": reputation, "used": used, "stock": stock, "plants": plants, "next_id": next_id, "done": done, "journal": journal, "serre_log": serre_log, "varietes": varietes, "etudes": etudes, "genes": genes, "labo": labo, "voie": voie, "voie_choisie": voie_choisie, "labo_debut": labo_debut, "modifs": modifs, "parc": parc, "bons": bons, "envies": envies, "recettes": recettes, "auberge_vue": auberge_vue, "encyclo": encyclo, "visites": visites, "vues": vues, "ecran": ecran}
 	d["ventes"] = ventes
 	d["concours"] = concours
 	d["recit"] = recit
@@ -2678,6 +2680,7 @@ static func from_dict(d: Dictionary) -> AtelierState:
 	s.encyclo = d.get("encyclo", {})
 	s.visites = d.get("visites", {})
 	s.vues = d.get("vues", {})
+	s.ecran = d.get("ecran", {})
 	s.recit = d.get("recit", {})
 	if not d.has("vues") and s.day > 0:
 		# Une partie commencée avant le prologue ne le rejoue pas.
@@ -3236,7 +3239,7 @@ static func place_text(rang: int) -> String:
 # La réputation (demandes, concours) fait monter de rang (partie.json, `rangs` : seuil et nom).
 
 func ranks() -> Array:
-	return cfg.get("rangs", [{"seuil": 0, "titre": "Semis"}])
+	return cfg.get("rangs", [{"seuil": 0, "titre": "Apprentis jardiniers"}])
 
 
 ## L'indice du rang atteint avec `rep` de réputation (la réputation de la partie par défaut).
