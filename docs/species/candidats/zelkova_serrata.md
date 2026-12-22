@@ -4,7 +4,7 @@ id: zelkova_serrata
 nom_fr: zelkova du Japon
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 21 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (5eaf833)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Zelkova du Japon (*Zelkova serrata*)
