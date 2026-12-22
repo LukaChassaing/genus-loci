@@ -5,7 +5,7 @@ nom_fr: faux kapokier
 synonymes: Chorisia speciosa
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 19 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (016425a)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Faux kapokier (*Ceiba speciosa*)
