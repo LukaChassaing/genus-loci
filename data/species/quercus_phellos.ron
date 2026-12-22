@@ -1,0 +1,413 @@
+// Willow oak (chêne saule), Quercus phellos L.
+// Started from quercus_palustris.ron (same section Lobatae, same alluvial
+// bottomland habitat, pyramidal young crown becoming oval, drooping lower
+// limbs, poor natural pruning; itself started from quercus_rubra.ron), with
+// the entire, narrow leaf of quercus_laurifolia.ron and a much longer life
+// (lower maintenance cost, as quercus_rubra.ron).
+// Every value carries its status: measured [entry id of
+// data/validation/quercus_phellos.ron], proxy (Q. palustris unless stated),
+// estimated (no source read) or calibrated (tuned on the bench references).
+// Facts and sources: docs/species/candidats/quercus_phellos.md ; trait
+// sheet: docs/species/quercus_phellos.md ; values: docs/sources.md.
+// Comments inherited from Q. palustris / Q. rubra describe the proxy's sources.
+(
+    species: "Quercus phellos",
+    common_name: "Willow oak",
+    common_name_fr: "Chêne saule",
+    // Menu group (no effect on growth).
+    category: Broadleaf,
+    architecture: (
+        // Borchert-Honda lambda of the stem (Borchert & Honda 1984, Bot Gaz
+        // 145:184-195; values calibrated by eye, not measured). Q. phellos:
+        // pyramidal young, rounded in middle and old age [edis_crown_shape,
+        // tpd_crown, ebben_crown_shape], straight, tall, slender trunk
+        // [silvics_trunk]; double leaders to be pruned early
+        // [edis_crown_shape]. proxy Q. palustris (same habit).
+        apical_dominance_young: 0.80,
+        apical_dominance_mature: 0.52,
+        maturity_age_years: 50.0,
+        // proxy Q. palustris.
+        apical_dominance_branches: 0.52,
+        // estimated: conic young, rounding out after 50 years [wpen_shoot]:
+        // excurrent youth kept to ~25 years as Q. palustris.
+        juvenile_phase_years: 25.0,
+        // proxy Q. palustris (stylised, calibrated by eye).
+        lateral_competition: 3.0,
+        // Metamers per unit light. calibrated (5 seeds, bench): see
+        // hydraulic_path_max_m.
+        vigour_per_light: 6.4,
+        bud_break_threshold: 1.0,
+        // estimated: slender twigs [ootw_bark], 1-2 mm (Trees and Shrubs Online), Q.
+        // palustris value.
+        internode_length_m: 0.05,
+        // calibrated: height growth up to 60 cm a year [wpen_shoot], but
+        // 14 m at 17 y in a plantation [silvics_plantation_17y_height]
+        // (0.82 m/yr on average, our calculation): see docs/sources.md.
+        max_shoot_length_m: 0.75,
+        // proxy Q. palustris.
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // calibrated (crown width, see crown_spread_ratio): narrower than
+        // Q. palustris (60); 44 (with a 35 deg high set-point) gave the
+        // same crown and a thinner trunk.
+        branching_angle_deg: 48.0,
+        // Quercus has 2/5 phyllotaxis (144 deg).
+        phyllotaxis_deg: 144.0,
+        max_order: 120,
+        // proxy Q. palustris.
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // Gravitropic set-points (Digby & Firn 1995, Plant Cell Environ
+        // 18:1434-1440). proxy Q. palustris (calibrated by eye): drooping
+        // lower branches [tso_crown], lower branches drooping toward the
+        // ground [edis_crown_shape]: low set-point below the horizontal,
+        // high set-point ascending.
+        limb_setpoint_low_deg: 102.0,
+        limb_setpoint_high_deg: 40.0,
+        twig_setpoint_deg: 92.0,
+        // calibrated: 12-15 m wide [edis_crown] for 18-23 m tall
+        // [edis_height], 10-12 m in European cultivation [vdb_crown,
+        // ebben_crown]: see docs/sources.md (Q. phellos). 1.2 (Q. palustris)
+        // gave 23.7 m at 120 y, 0.5 with 48 deg limbs gives 18.7 m (wider
+        // than these sheets; 29.5 m at ~146 y [nztr_estella_crown]).
+        crown_spread_ratio: 0.5,
+        // proxy Q. palustris.
+        phototropism: 0.12,
+        sinuosity_deg: 6.0,
+        // estimated: double leaders to remove early in street trees
+        // [edis_crown_shape], straight trunk [silvics_trunk]: a little more
+        // than Q. palustris (0.08).
+        leader_loss_probability: 0.10,
+        leader_loss_angle_deg: 20.0,
+        // Sag of the lower limbs (stylised): proxy Q. palustris (itself
+        // picea_abies.ron caps), drooping lower limbs [tso_crown,
+        // edis_crown_shape]. calibrated by eye on Q. palustris.
+        sag_coefficient: 3.5,
+        sag_min_radius_mm: 30.0,
+        sag_max_deg_per_year: 0.6,
+        sag_max_total_deg: 15.0,
+        sag_max_droop_deg: 25.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: classed shade-intolerant [silvics_shade, niinemets_shade];
+        // dense crown with most foliage on the outside [edis_crown_shape]:
+        // Q. palustris threshold and survival.
+        shedding_threshold: 0.09,
+        shade_survival_years: 2,
+        shedding_mean_threshold: 0.0,
+        // estimated: slow natural pruning [silvics_pruning], lower branches
+        // do not self-prune readily [vt_pruning]: Q. palustris stylised
+        // clear bole (low).
+        clear_bole_fraction: 0.03,
+        clear_bole_max_m: 1.0,
+        clear_bole_limb_ratio: 0.5,
+        // Crown retrenchment of old trees (stylised rates, Q. robur).
+        // estimated: long life [silvics_long_life], trees alive at 116-157 y
+        // [tso_kew_alive, nztr_estella_alive, wpen_jamestown_age]: onset
+        // later than Q. palustris (80 y), as Q. rubra.
+        retrenchment_onset_years: 140.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 60.0,
+        retrenchment_reach: 0.72,
+        // measured (qualitative): epicormic branches after crown breakage,
+        // wounding, drought, flooding or release [silvics_epicormic]: Q.
+        // palustris value (0.06).
+        epicormic_rate: 0.06,
+        // Collar-to-bud distance (m) where extension stops. calibrated
+        // (5 seeds, bench): see docs/sources.md (Q. phellos section):
+        // 15-23 m in cultivation [vdb_height, ebben_height, edis_height,
+        // ncsu_height, rhs_height], 26 m at ~116 y at Kew [tso_kew_height],
+        // 24-37 m in bottomland forest [silvics_mature_height].
+        hydraulic_path_max_m: 25.0,
+        // calibrated: fast early height growth, as Q. palustris.
+        hydraulic_exponent: 1.5,
+        // proxy Q. palustris.
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    leaf: (
+        // measured: 5-12 x 1-2.5 cm [tso_leaf_length, tso_leaf_width],
+        // 5-15 x 1-1.5 cm [vdb_leaf_length], 5-13 cm [ootw_leaf_length],
+        // up to 12 cm [rhs_leaf_length], 10-13 x 2.5 cm [ncsu_leaf_length]:
+        // 9 x 1.6.
+        length_cm: 9.0,
+        width_cm: 1.6,
+        // measured: margin entire, never lobed [tso_leaf_lobes,
+        // feis_leaf_shape].
+        lobes: 0,
+        serration: 0.0,
+        deciduous: true,
+        // estimated: no marcescence reported; semi-evergreen in warm
+        // climates [vdb_leaf_habit, ebben_leaf_habit] is not representable
+        // (the engine sheds every deciduous leaf by 31 December).
+        marcescence: 0.0,
+        marcescence_max_age_years: 1.0,
+        // proxy Q. laurifolia (rendering).
+        leaves_per_shoot: 7.0,
+        cluster_size_leaves: 3.0,
+        // calibrated by eye: dense crown [tso_crown, edis_crown_shape,
+        // vdb_crown_shape], denser than Q. palustris (4.5).
+        foliage_density: 5.0,
+        tip_bunching: 0.7,
+        // measured: petiole 2-6 mm [tso_petiole], 2-5 mm [ootw_petiole] on a
+        // 9 cm blade: 0.04.
+        petiole_ratio: 0.04,
+        leaf_droop: 0.2,
+        // proxy Q. palustris.
+        spur_foliage: 4.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        // measured (qualitative): the leaves do not all turn at the same time
+        // (mottled green and yellow) [tso_autumn]: wider spread than Q.
+        // palustris (0.5), value estimated.
+        colour_spread: 0.8,
+    ),
+    // calibrated (by eye): light green to glossy dark green leaves
+    // [tso_leaf_surface, rhs_autumn, larousse_feuillage], autumn yellow to
+    // bronze-orange then brown [tso_autumn, edis_autumn, rhs_autumn,
+    // larousse_feuillage], red only in some selections, little red
+    // [ncsu_autumn]: strong carotenoids, weak anthocyanins.
+    pigments: (
+        chlorophyll: 1.0,
+        carotenoids: 0.9,
+        anthocyanins: 0.15,
+        tannins: 0.6,
+        anthocyanin_persistence: 0.2,
+        anthocyanin_color: (0.62, 0.30, 0.08),
+    ),
+    phenology: (
+        // proxy Q. palustris (itself Q. robur, Cannell & Smith 1983 form,
+        // values calibrated on Q. robur in the Rennes climate): no mean
+        // budburst date found [absence_budburst_date].
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        gdd_budburst: 308.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        leaf_expansion_gdd: 190.0,
+        // Senescence after Delpierre et al. 2009 (photoperiod gate + cold
+        // sum). calibrated: no dated leaf fall [absence_leaf_fall_date];
+        // late autumn colour seen in late November, a few green leaves kept
+        // into January [commons_winter_leaves]: later than Q. palustris
+        // (12.3 h / 180), earlier than the near-evergreen Q. laurifolia
+        // (10.0 h / 450).
+        senescence_photoperiod_h: 11.5,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 230.0,
+        leaf_fall_days: 30.0,
+    ),
+    wood: (
+        // measured: basic density 0.56 [woodhb_density].
+        density_kg_m3: 560.0,
+        // measured: green MOE 8.9 GPa [woodhb_green_moe].
+        elasticity_gpa: 8.9,
+        // proxy Q. palustris: red oak group, ring-porous.
+        ring_porous: true,
+        earlywood_share: 0.35,
+        ring_contrast: 1.0,
+        // proxy Q. palustris: branches slow to self-prune [silvics_pruning,
+        // vt_pruning].
+        snag_years_per_m: 450.0,
+        // Wood volume per unit of light-weighted foliage (growth.rs).
+        // calibrated (5 seeds, bench): see docs/sources.md (Q. phellos).
+        growth_coefficient: 0.00046,
+        twig_radius_mm: 2.0,
+        // proxy Q. palustris.
+        max_ring_width_mm: 10.0,
+        // proxy Q. palustris (mesh-only stylisation).
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        bark_irregularity: 0.05,
+        // proxy Q. robur (Evans et al. 2008 set-point).
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.6,
+        root_flare_height_radii: 2.5,
+        buttress_lobes: 5,
+    ),
+    // Bark (renderer only): steel-grey to reddish-brown, thin and barely
+    // fissured young, then dark, nearly black, irregularly fissured
+    // [tso_bark, ootw_bark, vt_bark, ncsu_bark]. Colours estimated by eye.
+    bark: (
+        color: (0.30, 0.28, 0.27),
+        young_color: (0.46, 0.40, 0.36),
+        old_darkening: (0.12, 0.11, 0.10),
+        lenticels: 0.1,
+        fissures: 0.35,
+        gloss: 0.05,
+    ),
+    roots: (
+        // measured (qualitative): feeder roots in the aerated layer above the
+        // water table, never in free water [silvics_roots]; fibrous root
+        // system, transplants well [ncsu_roots, edis_roots]; shallow
+        // [tpd_roots]. estimated: weaker taproot than Q. palustris (0.6).
+        taproot_dominance: 0.5,
+        taproot_decline_years: 5.0,
+        // estimated: no maximum depth read [absence_root_depth]; ideal
+        // water table at 0.6-1.8 m [silvics_water_table].
+        max_depth_m: 2.0,
+        // proxy Q. palustris; extensive, finely branched [ebben_roots].
+        lateral_spread: 1.4,
+        lateral_count: 8,
+        // estimated: shallow laterals [tpd_roots, silvics_roots].
+        lateral_depth_m: 0.25,
+        sinker_tendency: 0.15,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // measured: 2.89/5 [niinemets_waterlogging] (convention of
+        // alnus_incana.ron); dormant-season submersion tolerated,
+        // growing-season saturation only for weeks [silvics_flooding,
+        // feis_flooding] (seasonal response not modelled, docs/sources.md).
+        waterlogging_tolerance: 0.58,
+        // proxy Q. palustris (Colin-Belgrand, Dreyer & Biron 1991, Ann Sci
+        // For 48:193-204, Q. robur, Q. rubra and Q. palustris seedlings).
+        hypoxia_sensitivity: 0.0,
+        // proxy Q. palustris.
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    tolerances: (
+        // proxy Q. robur: no frost threshold of the young leaves found
+        // [absence_frost_threshold] (late frosts kill the flowers and
+        // defoliate [silvics_late_frost]; winter hardiness, RHS H6 and
+        // -15 degC [rhs_hardiness, larousse_rusticite], is not modelled).
+        frost_c: -3.0,
+        // measured: 1/5 [niinemets_drought]; divergence kept with the
+        // street-tree sheets ("high" [edis_drought, tpd_drought]).
+        drought: 0.20,
+        // measured: 2/5 [niinemets_shade]; classed intolerant
+        // [silvics_shade].
+        shade: 0.40,
+        // estimated: seedlings of medium tolerance persist up to 30 years
+        // under a forest canopy [silvics_shade, feis_shade], young plants
+        // tolerate side shade [tpd_shade].
+        shade_juvenile: Some(0.55),
+        shade_juvenile_years: 20.0,
+        shade_mature_years: 40.0,
+    ),
+    reproduction: (
+        // measured: about 20 years [silvics_first_fruit, wpsm_first_fruit],
+        // 15-20 [ncsu_first_fruit], ~15 [wpen_first_fruit].
+        first_flowering_age_years: 20.0,
+        // Wind-pollinated catkins; acorns not drawn (as the other oaks).
+        flower_display: 0.0,
+        fruit_display: 0.0,
+        // calibrated: flowers about a week BEFORE the leaf buds open
+        // [silvics_flowering_order, feis_flowering_order]: below
+        // gdd_budburst (unlike the other oaks of the game, which flower with
+        // the leaves).
+        bloom_gdd: 230.0,
+        bloom_duration_gdd: 120.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        flower_cluster_cm: 6.0,
+        // measured: acorn 10-15 mm [silvics_acorn], 8-12 mm [tso_acorn],
+        // 1-1.5 cm [vdb_acorn], ~1 cm [ootw_acorn]: 1.2.
+        fruit_cluster_cm: 1.2,
+        flower_color: (0.65, 0.62, 0.30),
+        fruit_set: 0.3,
+        // proxy Q. robur (no flower frost threshold found).
+        flower_frost_c: -2.5,
+        // calibrated: ripe at the end of the SECOND season, August to October
+        // [silvics_acorn_ripe], seen September to November
+        // [ncsu_acorn_season]. The engine's fruit cycle is annual (cleared
+        // on 31 December): the acorn ripens in the autumn of its flowering
+        // year (gap, docs/sources.md).
+        fruit_ripening_days: 170.0,
+        fruit_persistence_days: 40.0,
+        fruit_color_unripe: (0.45, 0.50, 0.20),
+        // yellow-green turning tan, brown [vt_acorn, ootw_acorn].
+        fruit_color_ripe: (0.45, 0.33, 0.18),
+        fruit_kind: Nut,
+        // measured: 835 cleaned seeds per kg on average [wpsm_acorn_mass]
+        // (1.2 g), 462 per lb [nrcs_acorn_mass] (0.98 g).
+        fruit_mass_g: 1.2,
+        // measured: one year between large crops [wpsm_mast], good crops
+        // nearly every year [silvics_mast, feis_mast].
+        crop_interval_years: 1.0,
+        // estimated (unused with a one-year interval: every year is a crop
+        // year).
+        off_year_crop: 0.5,
+    ),
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (vitality.rs). calibrated (5 seeds,
+        // example ageing and bench): see docs/sources.md (Q. phellos); long
+        // life [silvics_long_life, feis_long_lived], trees alive at 116,
+        // 146 and 157 y [tso_kew_alive, nztr_estella_alive,
+        // wpen_jamestown_age], no maximum age read.
+        maintenance_per_m: 0.0037,
+    ),
+    // measured: abundant ectomycorrhizae on the feeder roots
+    // [silvics_mycorrhiza]. Carbon cost and shares: Q. robur calibrations.
+    symbiosis: (
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.35,
+    ),
+    // Response to pruning (pruning.rs). proxy Q. palustris except: sprouts
+    // readily from the stumps of small trees only [silvics_sprouts,
+    // nrcs_sprouts] (estimated a little lower); pruning wounds slow to close,
+    // up to 4 years for 96 % [silvics_wound_closure] (estimated: lower
+    // woundwood ratio); rot spreading 0.4 m per decade in fire scars
+    // [feis_fire] (measured: 0.04 m/yr).
+    pruning: (
+        epicormic_potential: 0.9,
+        sprout_vigour: 2.2,
+        stump_sprouting: 0.75,
+        root_suckering: 0.0,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 1.8,
+        compartmentalization: 0.55,
+        decay_infection_rate: 0.08,
+        decay_axial_m_per_year: 0.04,
+        decay_radial_mm_per_year: 7.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // estimated: long life [silvics_long_life], living trees of 116 to
+        // 157 y, no maximum age read: 200 (the bench's adult age is then
+        // 120 y, next to the Kew tree [tso_kew_height]).
+        typical_lifespan_years: 200.0,
+    ),
+    // Static mechanics (read-only). measured: Wood Handbook green values for
+    // willow oak [woodhb_green_mor, woodhb_green_moe]; green density from
+    // the basic density and the mean green moisture content (82 % heart,
+    // 74 % sapwood) [woodhb_green_density].
+    mechanics: (
+        green_density_kg_m3: 997.0,
+        green_mor_mpa: 51.0,
+        green_moe_gpa: 8.9,
+        crown_drag_coefficient: 0.2,
+        vogel_exponent: -1.0,
+        anchorage_nm_per_kg: 178.1,
+    ),
+    // Soil pH: optimum 4.5-5.5 for stand quality [silvics_ph], chlorosis on
+    // high-pH soils without a published threshold [edis_chlorosis,
+    // tso_soil, tpd_soil]: no pH response (None) rather than an invented
+    // threshold.
+    soil_ph: None,
+)
