@@ -895,7 +895,8 @@ func _fill_sim_side() -> void:
 		return
 	for p: Dictionary in live:
 		var id: int = int(p["id"])
-		var b: Button = UiStyle.button(state.plant_name(id), 15, HORIZONTAL_ALIGNMENT_LEFT)
+		var empty_bed: bool = state.bed_harvested_on(id) >= 0
+		var b: Button = UiStyle.button(state.plant_name(id) + (" (récoltée)" if empty_bed else ""), 15, HORIZONTAL_ALIGNMENT_LEFT)
 		b.name = "Sim_Plante_%d" % id
 		b.icon = AtelierIcons.texture(String(ZONE_ICONS.get(String(p["lieu"]), "planter")))
 		b.add_theme_constant_override("icon_max_width", 20)
@@ -908,6 +909,9 @@ func _fill_sim_side() -> void:
 			_render_sim_screen())
 		side_box.add_child(b)
 	side_box.add_child(UiStyle.rule())
+	var harvested: int = state.bed_harvested_on(sim_pick)
+	if harvested >= 0:
+		_side_text("Cette planche a été récoltée le %s : elle est vide jusqu'au prochain semis." % state.date_text(harvested), 14, UiStyle.TEXT_DIM, true)
 	var sl: HSlider = HSlider.new()
 	sl.name = "Sim_Jours"
 	sl.min_value = 7
@@ -1047,7 +1051,18 @@ func _scene_sim() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene_layer.add_child(row)
 	var glow: Color = Color(0.12, 0.30, 0.16)
-	for e: Array in [[sim_tex_now, "Aujourd'hui, %s" % state.date_text()], [sim_tex_future, ("Le %s (avenir typique)" % String(sim_result.get("date", ""))) if not sim_result.is_empty() else ""]]:
+	var harvested: int = state.bed_harvested_on(sim_pick)
+	if harvested >= 0:
+		# Une planche récoltée en entier est vide : l'écran le dit au lieu de rester blanc.
+		var msg: Label = UiStyle.serif_label("Planche vide : récoltée le %s.\nRien à projeter avant le prochain semis." % state.date_text(harvested), 20, glow, 600)
+		msg.name = "Sim_Vide"
+		msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		msg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(msg)
+		return
+	for e: Array in [[sim_tex_now, "Aujourd'hui, %s" % state.date_text()], [sim_tex_future, ("Le %s (avenir typique)" % String(sim_result.get("date", ""))) if sim_result.has("median") else ""]]:
 		var v: VBoxContainer = VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4053,7 +4068,8 @@ var _recit_i: int = 0
 
 func _recit_busy() -> bool:
 	return _prologue_waiting or modal.visible or (lab_scene != null and is_instance_valid(lab_scene)) \
-		or (prologue_panel != null and is_instance_valid(prologue_panel)) or (recit_panel != null and is_instance_valid(recit_panel))
+		or (prologue_panel != null and is_instance_valid(prologue_panel)) or (recit_panel != null and is_instance_valid(recit_panel)) \
+		or (jury_panel != null and is_instance_valid(jury_panel))
 
 
 ## Deux fois par seconde : la scène due à la planche où l'on est, s'il y en a une et que rien d'autre n'est ouvert.

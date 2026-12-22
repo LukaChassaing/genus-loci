@@ -1657,6 +1657,9 @@ func forecast(id: int, target: int, n: int = 8, entry: Dictionary = {}) -> Dicti
 	var sim: TreeSim = sims.get(id)
 	if sim == null or target <= day:
 		return {"texte": "", "mesures": []}
+	var harvested: int = bed_harvested_on(id)
+	if harvested >= 0:
+		return {"texte": "Planche récoltée le %s : il n'y pousse plus rien. Semez-la de nouveau pour projeter." % date_text(harvested), "mesures": []}
 	var kind: String = ContestJury.KIND_GARDEN if bool(p["lit"]) else ContestJury.KIND_BLOOM
 	var cat: Dictionary = entry.get("categorie", {})
 	var themed: bool = cat.has("critere")
@@ -1674,8 +1677,22 @@ func forecast(id: int, target: int, n: int = 8, entry: Dictionary = {}) -> Dicti
 	if themed:
 		txt = "Sur %d années simulées, le %s (%s) : au pire %s, au milieu %s, au mieux %s." % [n, date_text(target), String(cat["critere"]["titre"]).to_lower(), String(ms[order[0]]["resume"]), String(ms[order[n / 2]]["resume"]), String(ms[order[n - 1]]["resume"])]
 	else:
-		txt = ContestEdition.forecast_text(kind, ms).replace("le jour du jury", "le " + date_text(target))
+		var organ: String = String(sim.get_produce_traits().get("organ", "fruit")) if bool(p["lit"]) else "fruit"
+		txt = ContestEdition.forecast_text(kind, ms, organ).replace("le jour du jury", "le " + date_text(target))
 	return {"texte": txt, "mesures": ms, "median": forks[order[n / 2]] if n > 0 else null}
+
+
+## Le jour où une planche a été récoltée en entier (légume-feuille, haricot), s'il n'y pousse plus rien ; -1 sinon.
+func bed_harvested_on(id: int) -> int:
+	var p: Dictionary = plant(id)
+	var sim: TreeSim = sims.get(id)
+	if sim == null or not bool(p.get("lit", false)) or sim.get_height_m() > 0.0 or sim.get_bed_produce().size() > 0:
+		return -1
+	var last: int = -1
+	for a: Dictionary in p.get("actions", []):
+		if String(a.get("a", "")) == "recolter":
+			last = int(a.get("j", -1))
+	return last
 
 
 ## Une copie de la plante pour la vue 3D : même passé, même avenir que la partie, mais rien ne revient dans la partie.
@@ -3140,8 +3157,41 @@ func recit_due(lieu: String = "") -> Dictionary:
 		if not sc.has("declencheur") or not sc.has("lignes") or recit_seen(String(sc["id"])):
 			continue
 		if recit_ready(sc, lieu):
-			return sc
+			return recit_resolve(sc)
 	return {}
+
+
+## Une scène de fin dite d'après le vrai classement de la Grande Finale : {vainqueur} (la ville première),
+## {rang_clairseve} (« deuxième »…) ; une ligne à « si »: {"prix_public": vrai ou faux} n'est dite que si Clairsève a
+## (ou n'a pas) le prix du public ; « titre_sans_prix_public » remplace le titre quand elle ne l'a pas.
+func recit_resolve(sc: Dictionary) -> Dictionary:
+	var r: Dictionary = finale_result()
+	if r.is_empty() or not sc.has("lignes"):
+		return sc
+	var out: Dictionary = sc.duplicate()
+	var pp: bool = bool(r.get("prix_public", false))
+	if not pp and sc.has("titre_sans_prix_public"):
+		out["titre"] = sc["titre_sans_prix_public"]
+	var cl: Array = r.get("classement", [])
+	var ordinals: Array = ["première", "deuxième", "troisième", "quatrième", "cinquième"]
+	var rang: int = int(r.get("rang", 0))
+	var tokens: Dictionary = {
+		"{vainqueur}": String((cl[0] as Dictionary)["nom"]) if not cl.is_empty() else "Haute-Culture",
+		"{rang_clairseve}": String(ordinals[rang - 1]) if rang >= 1 and rang <= ordinals.size() else "%de" % rang,
+	}
+	var lines: Array = []
+	for l: Dictionary in sc["lignes"]:
+		var si: Dictionary = l.get("si", {})
+		if si.has("prix_public") and bool(si["prix_public"]) != pp:
+			continue
+		var l2: Dictionary = l.duplicate()
+		var t: String = String(l.get("texte", ""))
+		for k: String in tokens.keys():
+			t = t.replace(k, String(tokens[k]))
+		l2["texte"] = t
+		lines.append(l2)
+	out["lignes"] = lines
+	return out
 
 
 ## Le déclencheur d'une scène est-il rempli (un objet, ou une liste d'alternatives) ? `lieu` = "*" : n'importe où.
@@ -3344,6 +3394,11 @@ func _recit_week() -> Array:
 	if not recit.has("finale") and _finale_reached():
 		recit["finale"] = day
 		out.append("%s : %s" % [date_text(), String((recit_cfg().get("finale", {}) as Dictionary).get("journal", "La Grande Finale s'ouvre."))])
+	elif not recit.has("finale") and day >= _finale_open_day():
+		# Les objectifs de l'acte III ne sont pas remplis le jour prévu : la Finale attend un an de plus, et
+		# les éditions de saison reviennent cette année.
+		recit["report"] = finale_delay() + 1
+		out.append("%s : les objectifs de l'acte III ne sont pas remplis. La Grande Finale est repoussée à l'an %d ; cette année, les éditions de saison reviennent." % [date_text(), story_year(finale_year())])
 	return out
 
 
@@ -3358,8 +3413,13 @@ func acte3_ready() -> bool:
 
 
 func _finale_reached() -> bool:
-	var fc: Dictionary = recit_cfg().get("finale", {})
-	return acte3_ready() and day >= _recit_date(fc.get("ouvre", [2, 60]))
+	return acte3_ready() and day >= _finale_open_day()
+
+
+## Le jour où la Grande Finale s'ouvre si les objectifs de l'acte III sont remplis (repoussé d'un an par report).
+func _finale_open_day() -> int:
+	var dt: Array = (recit_cfg().get("finale", {}) as Dictionary).get("ouvre", [2, 60])
+	return _recit_date([int(dt[0]) + finale_delay(), int(dt[1])])
 
 
 ## La Grande Finale est-elle ouverte (objectifs de l'acte III remplis et an 3 commencé) ? Une fois ouverte, elle le reste.
@@ -3425,9 +3485,26 @@ func story_year(y: int) -> int:
 	return y - int(cfg.get("annee_base", 100)) + 1
 
 
+## Les années dont la Grande Finale a été repoussée : objectifs de l'acte III pas remplis le jour où elle devait
+## s'ouvrir (voir `_recit_week`).
+func finale_delay() -> int:
+	return int(recit.get("report", 0))
+
+
+## L'année du calendrier des concours : l'année du récit, sauf quand la Grande Finale est repoussée. L'année qu'elle
+## devait occuper rejoue alors le calendrier de l'année d'avant (les éditions de saison), et la Finale, puis les
+## saisons libres, viennent d'autant plus tard.
+func contest_year(y: int) -> int:
+	var a: int = story_year(y)
+	var fa: int = int((finale_edition().get("an", [3]) as Array)[0])
+	if finale_delay() == 0 or a < fa:
+		return a
+	return maxi(fa - 1, a - finale_delay())
+
+
 ## L'édition a-t-elle lieu l'année `y` ?
 func edition_held(ed: Dictionary, y: int) -> bool:
-	var a: int = story_year(y)
+	var a: int = contest_year(y)
 	if ed.has("an") and not a in (ed["an"] as Array).map(func(x: Variant) -> int: return int(x)):
 		return false
 	if a < int(ed.get("an_min", 1)) or a > int(ed.get("an_max", 1000000)):
@@ -3441,7 +3518,7 @@ func free_cfg() -> Dictionary:
 
 ## Les saisons libres ont-elles commencé l'année `y` (après la Grande Finale) ?
 func is_free_year(y: int) -> bool:
-	return story_year(y) >= int(free_cfg().get("des_l_an", 4))
+	return contest_year(y) >= int(free_cfg().get("des_l_an", 4))
 
 
 ## Le terrain d'une édition de saison pendant les saisons libres : les Prés, Sablerive, Montcimes, l'un après l'autre
@@ -3453,7 +3530,7 @@ func edition_terrain(ed: Dictionary, y: int) -> Dictionary:
 	if sa == "" or ts.is_empty() or not is_free_year(y):
 		return {}
 	var k: int = maxi(0, (free_cfg().get("saisons", []) as Array).find(sa))
-	return ts[(story_year(y) + k) % ts.size()]
+	return ts[(contest_year(y) + k) % ts.size()]
 
 
 ## L'édition telle qu'elle se tient l'année `y` : son titre de l'année (« titres »), et pendant les saisons libres
@@ -3518,7 +3595,7 @@ func team_strengths(equipe: Dictionary, y: int) -> Dictionary:
 	var at: Dictionary = (equipe.get("atouts", {}) as Dictionary).duplicate()
 	if String(equipe.get("id", "haute_culture")) != "haute_culture":
 		return at
-	var years: int = maxi(0, story_year(y) - int(free_cfg().get("des_l_an", 4)) + 1)
+	var years: int = maxi(0, contest_year(y) - int(free_cfg().get("des_l_an", 4)) + 1)
 	for k: String in (free_cfg().get("progression", {}) as Dictionary).keys():
 		at[k] = float(at.get(k, 0.0)) + float(free_cfg()["progression"][k]) * years
 	var lv: int = ng_plus_level()
@@ -3660,7 +3737,7 @@ func finale_edition() -> Dictionary:
 func finale_year() -> int:
 	var ed: Dictionary = finale_edition()
 	var an: Array = ed.get("an", [3])
-	return int(cfg.get("annee_base", 100)) + int(an[0]) - 1
+	return int(cfg.get("annee_base", 100)) + int(an[0]) - 1 + finale_delay()
 
 
 ## Le résultat de la Grande Finale, que le récit lit pour choisir sa fin : {} tant que toutes ses catégories ne sont pas

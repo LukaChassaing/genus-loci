@@ -1599,6 +1599,16 @@ static func _recit(host: Node, check: Callable) -> void:
 	# Les objectifs de l'acte III, puis la Grande Finale.
 	var g3: Array = t.lab_goals()
 	check.call("récit: acte III, quatre objectifs, le choix D est fait, pas encore la Finale", g3.size() == 4 and bool(g3[0]["fait"]) and not t.acte3_ready() and not t.finale_open())
+	# Objectifs de l'acte III pas remplis à l'an 3 : la Grande Finale est repoussée d'un an, l'an 3 rejoue les éditions
+	# de saison, et ni la Finale ni les saisons libres n'ont lieu (partie de la Coopérative jouée par un agent, 2026-12-22).
+	var rp: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())))
+	rp.day = rp.game_day(102, 53)
+	var brp: Dictionary = rp.end_week()
+	check.call("récit: objectifs de l'acte III manqués à l'an 3, la Grande Finale est repoussée à l'an 4 (journal)", rp.finale_delay() == 1 and not rp.finale_open() and rp.finale_year() == 103 and (brp["demandes"] as Array).any(func(l: String) -> bool: return l.contains("repoussée")), str(brp["demandes"]))
+	check.call("récit: Finale repoussée, l'an 3 rejoue les éditions de saison sans la Finale, l'an 4 a la Finale, pas de saisons libres", rp.edition_held(rp.edition_by_id("ete"), 102) and not rp.edition_held(rp.finale_edition(), 102) and rp.edition_held(rp.finale_edition(), 103) and not rp.edition_held(rp.edition_by_id("ete"), 103) and not rp.is_free_year(103) and rp.is_free_year(104))
+	rp.day = rp.game_day(103, 53)
+	rp.end_week()
+	check.call("récit: toujours pas d'objectifs à l'an 4, la Finale passe à l'an 5", rp.finale_delay() == 2 and rp.finale_year() == 104 and rp.edition_held(rp.edition_by_id("ete"), 103))
 	for k: int in 3:
 		t.varietes.append({"id": t.varietes.size() + 1, "espece": "solanum_lycopersicum", "nom": "x", "z": {"fruits": 2.2}, "parents": [], "j": t.day, "origine": "edition"})
 	(t.genes["jalons"] as Dictionary)["medaille:test"] = {"j": t.day}
@@ -1623,6 +1633,8 @@ static func _recit(host: Node, check: Callable) -> void:
 	var r: Dictionary = t.finale_result()
 	check.call("récit: finale_result, Clairsève 160, Haute-Culture 170, deuxième", bool(r.get("jouee", false)) and is_equal_approx(float(r["clairseve"]), 160.0) and is_equal_approx(float(r["haute_culture"]), 170.0) and int(r["rang"]) == 2, str(r))
 	check.call("récit: fin par défaut, le Prix du public", t.recit_ending() == "prix_public" and due.call("atelier") == "fin_prix_public")
+	var fl: Array = t.recit_due("atelier").get("lignes", [])
+	check.call("récit: la fin dit le vrai vainqueur, la place de Clairsève, et le prix du public seulement s'il est gagné", not fl.is_empty() and String(fl[0]["texte"]) == "Haute-Culture remporte la Grande Finale. Clairsève termine deuxième." and fl.all(func(l: Dictionary) -> bool: return not String(l["texte"]).contains("{") and (bool(r["prix_public"]) or not String(l["texte"]).contains("prix du public"))), str(fl))
 	t.voie = "conservatoire"
 	while t.varietes_fideles() < 8:
 		t.varietes.append({"id": t.varietes.size() + 1, "espece": "salvia_officinalis", "nom": "x", "z": {}, "parents": [], "j": t.day, "origine": "croisement"})

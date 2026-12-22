@@ -71,7 +71,17 @@ func forecast(ep: Dictionary, entry: Dictionary, n: int = -1) -> Dictionary:
 	return {"mesures": out, "texte": forecast_text(kind, out)}
 
 
-static func forecast_text(kind: String, ms: Array) -> String:
+## Ce qu'on compte sur une planche, selon l'organe récolté (« organ » de get_produce_traits) : [aucun, un, plusieurs].
+static func produce_words(organ: String) -> Array:
+	match organ:
+		"fruit", "":
+			return ["aucun fruit mûr", "fruit mûr", "fruits mûrs"]
+		"pod":
+			return ["aucune gousse mûre", "gousse mûre", "gousses mûres"]
+	return ["aucun pied prêt à récolter", "pied prêt à récolter", "pieds prêts à récolter"]
+
+
+static func forecast_text(kind: String, ms: Array, organ: String = "fruit") -> String:
 	var n: int = ms.size()
 	if n == 0:
 		return ""
@@ -92,9 +102,10 @@ static func forecast_text(kind: String, ms: Array) -> String:
 			for m: Dictionary in ms:
 				ripe.append(int((m["mesures"] as Dictionary).get("murs", 0)))
 			ripe.sort()
+			var w: Array = produce_words(organ)
 			if ripe[n - 1] == 0:
-				return head + "aucune tomate mûre le jour du jury."
-			return head + "de %d à %d fruits mûrs le jour du jury (médiane %d)." % [ripe[0], ripe[n - 1], ripe[n / 2]]
+				return head + "%s le jour du jury." % String(w[0])
+			return head + "de %d à %d %s le jour du jury (médiane %d)." % [ripe[0], ripe[n - 1], String(w[2]), ripe[n / 2]]
 	return head + String((ms[0] as Dictionary)["resume"])
 
 

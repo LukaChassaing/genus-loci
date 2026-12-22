@@ -144,10 +144,12 @@
 				{"qui": "carl", "texte": "Alors la Grainothèque va manquer de place."},
 				{"qui": "narration", "texte": "Clairsève devient la gardienne des semences de la vallée. Les saisons libres commencent."}
 			]},
-		{"id": "fin_prix_public", "acte": "Fins", "titre": "Le Prix du public", "planche": "concours/arene_pres", "statut": "jeu", "voie": "perdre au total, gagner le prix du public", "quand": "Fin du récit.", "declencheur": {"fin": "prix_public"},
+		{"id": "fin_prix_public", "acte": "Fins", "titre": "Le Prix du public", "titre_sans_prix_public": "L'an prochain", "planche": "concours/arene_pres", "statut": "jeu", "voie": "perdre au total (fin par défaut) ; les lignes du prix du public seulement si Clairsève l'a", "quand": "Fin du récit.", "declencheur": {"fin": "prix_public"},
 			"lignes": [
-				{"qui": "eve", "texte": "Haute-Culture remporte la Grande Finale. Le prix du public revient à Clairsève."},
-				{"qui": "line", "texte": "Les gens se sont arrêtés devant nos plantes. C'est déjà ça."},
+				{"qui": "eve", "texte": "{vainqueur} remporte la Grande Finale. Clairsève termine {rang_clairseve}."},
+				{"qui": "eve", "si": {"prix_public": true}, "texte": "Le prix du public revient à Clairsève."},
+				{"qui": "line", "si": {"prix_public": true}, "texte": "Les gens se sont arrêtés devant nos plantes. C'est déjà ça."},
+				{"qui": "line", "si": {"prix_public": false}, "texte": "Pas de médaille cette fois. Nos relevés de chaque saison serviront pour la prochaine."},
 				{"qui": "paul", "texte": "L'an prochain. Je vous ai déjà réinscrits."},
 				{"qui": "narration", "texte": "Les saisons libres commencent : une édition par saison, un thème nouveau chaque année."}
 			]}
