@@ -4,7 +4,7 @@ id: juglans_nigra
 nom_fr: noyer noir
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 8 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (edc1784)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Noyer noir (*Juglans nigra*)
