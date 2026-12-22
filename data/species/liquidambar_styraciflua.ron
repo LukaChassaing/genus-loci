@@ -1,0 +1,437 @@
+// Sweetgum, Liquidambar styraciflua L. (Altingiaceae; Hamamelidaceae in Cronquist)
+// Starting point: liriodendron_tulipifera.ron (same bottomlands of the eastern United States, the
+// two share the forest cover type « Sweetgum-Yellow-Poplar » [silvics_soils]; strongly excurrent
+// conical youth that turns rounded with age, shade-intolerant pioneer, alternate leaves, diffuse-porous
+// wood, arbuscular mycorrhiza, life of 200-300 years). Fruit drawn as the plane's (platanus_hispanica.ron):
+// a spiny ball of capsules, as a round fruit (fruit_kind Nut). References:
+// data/validation/liquidambar_styraciflua.ron, trait sheet docs/species/liquidambar_styraciflua.md,
+// facts and sources docs/species/candidats/liquidambar_styraciflua.md.
+// Fields written without a comment keep the liriodendron_tulipifera.ron value (status: proxy /
+// stylised, not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/liquidambar_styraciflua.ron], proxy (another species, named), estimated (general
+// knowledge, no source read), calibrated (tuned so the simulated tree matches the references).
+// Rendering fields (bark, leaf shape, colours) are calibrated by eye.
+// Known gaps of the engine: (1) corky wings of the twigs [larousse_rameaux, tso_corky] are not
+// drawn; (2) the pendent spiny ball on a long stalk is drawn as a generic round fruit; (3) root
+// suckers make clumps of stems in the wild [silvics_root_sprouts]: one trunk is simulated;
+// (4) no budburst, bloom or leaf-fall date in day of the year was found in Europe or at Harvard
+// Forest [absence_european_phenology]: phenology is calibrated on qualitative statements only
+// (late budburst [vdb_budburst], late colouring [tso_autumn, tso_leaf_late]); (5) the empty heads
+// kept over winter [silvics_fruit_winter] are cleared on 31 December (fruit_overwinter is reserved
+// to the shrubs of the « fleurs » arc).
+(
+    species: "Liquidambar styraciflua",
+    common_name: "Sweetgum",
+    common_name_fr: "Copalme d'Amérique",
+    category: Broadleaf,
+    // Young trees strongly excurrent with long conical crowns, then decurrent, rounded and wide
+    // spreading at maturity; tops of overmature trees broken [silvics_form]; conical then wider
+    // [larousse_port]; narrow pyramidal young, broad ovoid with age, stem almost straight to the top
+    // [vdb_form]. 15-45 m at maturity [feis_height, atlas_height]; 25-30 m in cultivation [vdb_height].
+    architecture: (
+        // measured, in sense: strong excurrent habit of young trees [silvics_form].
+        apical_dominance_young: 0.82,
+        // calibrated by eye: rounded, wide-spreading crown at maturity [silvics_form, feis_crown].
+        apical_dominance_mature: 0.5,
+        // estimated: becomes decurrent "at a definite stage in development" [silvics_form], no age given.
+        maturity_age_years: 40.0,
+        apical_dominance_branches: 0.52,
+        // estimated: the excurrent habit is kept longer on moist fertile sites [silvics_excurrent_site].
+        juvenile_phase_years: 15.0,
+        // estimated.
+        lateral_competition: 2.0,
+        // calibrated (first lever of height): 3.8-6.2 m at 7 years [silvics_height_7y], 2.6 m at
+        // 5 years [feis_seedling_5y]; 25-30 m in cultivation [vdb_height] (bench: 4.5 m at 7 years,
+        // 3.1 m at 5, 28.5 m at 120 years).
+        vigour_per_light: 6.5,
+        bud_break_threshold: 1.0,
+        // estimated.
+        internode_length_m: 0.05,
+        // calibrated: seedlings 0.6 m a year on favourable sites [silvics_seedling_growth,
+        // feis_seedling_1y]; 3.8-6.2 m at 7 years [silvics_height_7y] needs faster shoots later
+        // (0.9 gave 3.6 m at 5 years, against 1.1-2.6 m published).
+        max_shoot_length_m: 0.75,
+        // estimated: alternate leaves [rhs_autumn], one bud per node.
+        lateral_buds_per_shoot: 5,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // measured, in sense: branch angle from acute to almost 90 degrees in young trees
+        // [silvics_form]; middle chosen.
+        branching_angle_deg: 55.0,
+        // measured, in sense: alternate leaves [rhs_autumn] (spiral).
+        phyllotaxis_deg: 137.5,
+        max_order: 120,
+        gravitropism: 0.45,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: lower limbs spreading.
+        limb_setpoint_low_deg: 68.0,
+        // calibrated by eye.
+        limb_setpoint_high_deg: 38.0,
+        // calibrated by eye.
+        twig_setpoint_deg: 65.0,
+        // calibrated: 15-20 m wide for 25-30 m [vdb_width, vdb_height], 12-15 m for 18-30 m
+        // [ncsu_width, ncsu_height] (garden sizes without age): 19.6 m wide at 120 years (bench;
+        // 0.62 gave 21.3 m). W/H 0.33 at 20 years, 0.58 at 60, 0.72 at 120 (species_probe).
+        crown_spread_ratio: 0.42,
+        // estimated.
+        phototropism: 0.08,
+        sinuosity_deg: 6.0,
+        // estimated: tops of overmature trees broken [silvics_form]; brittle wood, early breakage
+        // in Europe [tso_brittle].
+        leader_loss_probability: 0.06,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: shade-intolerant [silvics_shade, nv_shade 1.59/5]; conical crowns that prune
+        // themselves readily in forests [silvics_form] (a stand trait).
+        shedding_threshold: 0.09,
+        // estimated.
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated.
+        clear_bole_fraction: 0.15,
+        // estimated.
+        clear_bole_max_m: 5.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // measured, in sense: epicormic branches after heavy thinning, at all vigour levels
+        // [silvics_epicormic].
+        epicormic_rate: 0.02,
+        // calibrated: height plateau; 25-30 m in cultivation [vdb_height], 15-45 m at maturity
+        // [feis_height, atlas_height]; 28.5 m UK champion [tso_syon] (30.9 m at most simulated).
+        hydraulic_path_max_m: 32.0,
+        // calibrated.
+        hydraulic_exponent: 1.3,
+        // calibrated.
+        hydraulic_foliage_exponent: 1.0,
+    ),
+    // Star-shaped, 7-20 x 5-16 cm, (3-)5(-7) minutely serrate lobes, petiole 4.5-15 cm [tso_leaf,
+    // tso_leaf_width]; 8-16 cm long and 10-20 cm wide, 5 lobes (sometimes 7) [vdb_leaf,
+    // vdb_leaf_width]; glossy dark green [larousse_feuillage].
+    leaf: (
+        // measured, between [tso_leaf 7-20] and [vdb_leaf 8-16].
+        length_cm: 13.0,
+        // measured: as wide as or wider than long [vdb_leaf_width 10-20, tso_leaf_width 5-16].
+        width_cm: 14.0,
+        // measured: usually 5 lobes [tso_leaf, vdb_leaf].
+        lobes: 5,
+        // measured, in sense: minutely serrate lobes [tso_leaf].
+        serration: 0.35,
+        deciduous: true,
+        // estimated: none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // proxy liriodendron_tulipifera (no LMA found [absence_lma]).
+        lma_g_m2: 85.0,
+        // estimated: default of the engine.
+        crown_lai: 4.0,
+        // rendering.
+        leaves_per_shoot: 6.0,
+        // rendering.
+        cluster_size_leaves: 2.5,
+        // rendering: dense conical crown when young.
+        foliage_density: 4.0,
+        // rendering.
+        tip_bunching: 0.3,
+        // measured: petiole 4.5-15 cm for a 7-20 cm blade [tso_leaf] (ratio ~0.7).
+        petiole_ratio: 0.7,
+        // rendering: long-stalked leaves.
+        leaf_droop: 0.5,
+        // rendering: no spur shoots.
+        spur_foliage: 0.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        // calibrated by eye: varied colours, sometimes on one tree [tso_autumn].
+        colour_spread: 0.65,
+    ),
+    // Calibrated by eye: purple, red or bright orange in autumn [larousse_feuillage]; purple,
+    // crimson, orange, lemon yellow and scarlet [tso_autumn]; orange, crimson and purple [rhs_autumn];
+    // more violet on humid sites [vdb_autumn].
+    pigments: (
+        // calibrated by eye: glossy dark green [larousse_feuillage].
+        chlorophyll: 1.05,
+        // calibrated by eye: orange and yellow tones.
+        carotenoids: 0.6,
+        // calibrated by eye: purple and crimson dominate.
+        anthocyanins: 1.2,
+        // calibrated by eye.
+        tannins: 0.15,
+        // calibrated by eye: long autumn display [tso_autumn, ncsu_autumn].
+        anthocyanin_persistence: 0.75,
+        // calibrated by eye: crimson-purple.
+        anthocyanin_color: (0.58, 0.07, 0.20),
+    ),
+    // No date in day of the year was found in Europe [absence_european_phenology]. Late budburst in
+    // the Netherlands [vdb_budburst]; chilling does not advance budburst [rice_chilling]; flowers
+    // with the young leaves, April-May [vdb_flowers, ncsu_flowering]; late colouring and leaves kept
+    // long [tso_autumn, tso_leaf_late, ncsu_autumn].
+    phenology: (
+        // measured, in sense: chilling does not shorten the warmth needed to burst (26.3, 29.8 and
+        // 24.7 days after 0, 3 and 6 weeks of chilling [rice_chilling]); low requirement chosen.
+        chilling_requirement_days: 30.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated on a qualitative statement: late budburst [vdb_budburst], placed among the late
+        // broadleaves of the game at Rennes (mean day 111.3, years 5-39: plane 100.8, Q. robur 111.5,
+        // ash 116.8), after the plane as with 6 weeks of chilling [rice_chilling].
+        gdd_budburst: 315.0,
+        // proxy liriodendron_tulipifera: Rice & Ross found no chilling effect on cut twigs
+        // [rice_chilling], but the generic test realism::warm_winter_delays_budburst requires every
+        // genome to need > 60 degree-days more after a warm winter (40 failed: 22 degree-days).
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        // estimated.
+        leaf_expansion_gdd: 220.0,
+        // calibrated on a qualitative statement: colouring starts late, leaves kept long after
+        // colouring [tso_autumn, tso_leaf_late, ncsu_autumn]: end of leaf fall on day 347.7, the
+        // latest of the broadleaves compared (plane 340.1, Q. robur 334.2, tulip tree 332.8).
+        senescence_photoperiod_h: 11.0,
+        senescence_temp_base_c: 17.0,
+        // calibrated with senescence_photoperiod_h (same target).
+        senescence_cdd: 200.0,
+        // estimated: long autumn display [tso_autumn].
+        leaf_fall_days: 26.0,
+    ),
+    // Basic specific gravity 0.46, 0.52 at 12 % [woodhb_density, woodhb_density_12]; diffuse-porous
+    // [wdb_anatomy]; heartwood moderately durable to non-durable, sapwood perishable [wdb_durability].
+    wood: (
+        // measured [woodhb_density] (basic density).
+        density_kg_m3: 460.0,
+        // measured [woodhb_moe_green] (green wood).
+        elasticity_gpa: 8.3,
+        // measured: diffuse-porous [wdb_anatomy].
+        ring_porous: false,
+        // estimated.
+        earlywood_share: 0.5,
+        // rendering: growth rings indistinct [wdb_anatomy].
+        ring_contrast: 0.2,
+        // measured, in sense: non-durable to perishable [wdb_durability].
+        snag_years_per_m: 70.0,
+        // calibrated: 0.6-1 m [wdb_size]; 1.2 m at maturity [wpsm_dbh]; immature trees 8.9 mm/yr
+        // in stands [silvics_dbh_increment] (bench: 82.5 cm at 120 years, 115 cm at most; 0.0006
+        // gave 141 cm at most).
+        growth_coefficient: 0.00045,
+        twig_radius_mm: 2.8,
+        // estimated.
+        max_ring_width_mm: 10.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.05,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.7,
+        root_flare_height_radii: 2.5,
+        buttress_lobes: 5,
+    ),
+    // Greyish brown, soon ruggedly cracked into vertical ridges [tso_corky]; brown, deeply furrowed
+    // into narrow scaly plates or ridges [feis_bark]; grey trunk with deep grooves [vdb_bark].
+    bark: (
+        // calibrated by eye: grey-brown.
+        color: (0.44, 0.40, 0.36),
+        // calibrated by eye: young twigs yellowish green turning reddish brown [vdb_bark].
+        young_color: (0.50, 0.44, 0.32),
+        // calibrated by eye.
+        old_darkening: (0.07, 0.07, 0.07),
+        // calibrated by eye.
+        lenticels: 0.06,
+        // calibrated by eye: deep vertical ridges.
+        fissures: 0.7,
+        // calibrated by eye.
+        gloss: 0.03,
+    ),
+    // Deep taproot with many laterals on well-drained bottomlands; shallow and wide-spreading, with
+    // little taproot, on wet poorly drained sites; particularly strong taproot on gravelly ridges and
+    // uplands, very windfirm there [silvics_roots, feis_roots, silvics_wind]; shallow root system
+    // [ncsu_roots]. No depth found [absence_root_depth].
+    roots: (
+        // estimated from [silvics_roots]: taproot on drained sites, little on wet ones (middle value).
+        taproot_dominance: 0.45,
+        // estimated.
+        taproot_decline_years: 12.0,
+        // estimated: no depth found [absence_root_depth].
+        max_depth_m: 2.2,
+        // estimated: wide-spreading on wet sites [silvics_roots].
+        lateral_spread: 1.4,
+        lateral_count: 8,
+        lateral_depth_m: 0.5,
+        // estimated.
+        sinker_tendency: 0.3,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // measured [nv_waterlogging 2.69/5]; tolerates wet soil and short and long floods
+        // [vdb_flooding].
+        waterlogging_tolerance: 0.54,
+        // estimated: shallow roots on wet sites [silvics_roots], tolerant of floods [vdb_flooding].
+        hypoxia_sensitivity: 0.45,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention).
+    tolerances: (
+        // estimated: no threshold for the young leaves [absence_leaf_frost].
+        frost_c: -2.0,
+        // measured [nv_drought 2.92/5]; not resistant to long dry spells [vdb_drought], blight after
+        // drought [silvics_blight].
+        drought: 0.58,
+        // measured [nv_shade 1.59/5]: intolerant [silvics_shade, feis_shade, atlas_shade].
+        shade: 0.32,
+        // measured, in sense: young trees endure some crowding in pure bottomland stands, less with
+        // age [silvics_shade].
+        shade_juvenile: Some(0.42),
+        // estimated.
+        shade_juvenile_years: 10.0,
+        // estimated.
+        shade_mature_years: 30.0,
+    ),
+    // Monoecious, small greenish flowers in heads [silvics_flowering]; multiple heads 2.5-3.8 cm of
+    // two-celled capsules, ripe September-November, empty heads often kept over winter [silvics_fruit,
+    // silvics_fruit_winter]; fair crops every year, bumper crops about every 3 years [silvics_seed_crop].
+    reproduction: (
+        // measured, lower bound: seed from 20-30 years [silvics_first_seed, feis_first_seed], seeding
+        // begins at 20 [atlas_seeding]; plantations flowering 4-5 years after planting
+        // [wpsm_first_seed_planted] (divergent).
+        first_flowering_age_years: 20.0,
+        // measured, in sense: inconspicuous green flowers [rhs_flowers, vdb_flowers].
+        flower_display: 0.12,
+        // spiny balls, conspicuous on the bare tree [vdb_fruit_winter].
+        fruit_display: 0.7,
+        // calibrated: April-May [vdb_flowers, ncsu_flowering], with the young leaves (bench: full
+        // bloom on day 125).
+        bloom_gdd: 375.0,
+        // estimated.
+        bloom_duration_gdd: 100.0,
+        // estimated: heads borne on the new shoots, as the plane.
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        // rendering.
+        flower_density: 1.0,
+        // measured, in sense: female balls about 12 mm, male balls on spikes 3-6 cm [tso_flowering].
+        flower_cluster_cm: 2.0,
+        // measured: heads 2.5-3.8 cm [silvics_fruit_head], 22-35 mm [wpsm_fruit_head], 2.5-4 cm
+        // [tso_fruit].
+        fruit_cluster_cm: 3.0,
+        // rendering: yellowish green [vdb_flowers].
+        flower_color: (0.66, 0.70, 0.34),
+        // estimated.
+        fruit_set: 0.45,
+        // estimated: flowers quite sensitive to cold, often damaged by frost [silvics_flower_frost,
+        // wpsm_flower_frost, atlas_flower_frost]; no threshold published (frozen flowers in 0.5 % of
+        // the flowering years at Rennes: late flowering, end of April).
+        flower_frost_c: -1.5,
+        // calibrated: ripe September to November [silvics_fruit, feis_fruit, wpsm_ripening] (bench:
+        // day 289).
+        fruit_ripening_days: 160.0,
+        // measured, in sense: heads kept over winter [silvics_fruit_winter, vdb_fruit_winter], drop
+        // from December to April [ncsu_fruit_fall] (the yearly cycle clears them on 31 December).
+        fruit_persistence_days: 150.0,
+        // rendering: lustrous green heads [silvics_fruit].
+        fruit_color_unripe: (0.36, 0.52, 0.22),
+        // rendering: brown when ripe [ncsu_fruit_fall].
+        fruit_color_ripe: (0.40, 0.29, 0.17),
+        // spiny ball of capsules, drawn as a round fruit (as the plane).
+        fruit_kind: Nut,
+        // measured, as a mass per seed: 180 000 cleaned seeds per kg [wpsm_seeds_per_kg]; the mass
+        // of a head is not given [absence_fruit_head_mass].
+        fruit_mass_g: 0.00556,
+        // measured: bumper crops about every 3 years [silvics_seed_crop, wpsm_seed_crop, atlas_mast].
+        crop_interval_years: 3.0,
+        // measured, in sense: fair crops every year [silvics_seed_crop]; value chosen by hand.
+        off_year_crop: 0.5,
+    ),
+    // Typical lifespan 200 years, maximum 300 [atlas_longevity]; seed until at least 150 years
+    // [silvics_seed_years]; no crossdated age [absence_oldlist].
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
+        // value exists; tuned (example ageing, seeds 1-5: trunk deaths at 207, 209, 212, 218 and
+        // 233 years, median 212) so that the trunk dies, emergently, within the published
+        // longevity, 200 typical and 300 at most [atlas_longevity]. The liriodendron value was kept.
+        // While > 0 the decline_* values are ignored.
+        maintenance_per_m: 0.0020,
+    ),
+    // Vesicular-arbuscular mycorrhiza (Glomus mosseae) improves nursery seedlings
+    // [silvics_mycorrhiza].
+    symbiosis: (
+        // measured [silvics_mycorrhiza].
+        mycorrhiza: Arbuscular,
+        // estimated.
+        carbon_cost: 0.08,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        // estimated.
+        hyphal_reach_m: 0.1,
+    ),
+    // Regenerates mostly from root suckers born of suppressed root buds: more than 70 % of the trees
+    // of pure stands of sprout origin, 40 stems or more on one root system [silvics_root_sprouts];
+    // sprouts from stump and root crown after fire, until about 50 years [feis_sprouting,
+    // feis_sprouts]; basal wounds covered by a protective gum [silvics_fire].
+    pruning: (
+        // measured, in sense: epicormic branches after heavy thinning [silvics_epicormic].
+        epicormic_potential: 0.5,
+        // measured, in sense: sprouts 1.4 m in one season [feis_sprouts].
+        sprout_vigour: 2.2,
+        // measured, in sense: sprouts quickly and persistently [feis_sprouting], until about 50 years.
+        stump_sprouting: 0.8,
+        // measured, in sense: root suckers are the main way of regeneration [silvics_root_sprouts].
+        root_suckering: 0.8,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 2.2,
+        // estimated: gum exudation protects basal wounds while the sapwood lives [silvics_fire];
+        // decay after repeated fires [silvics_decay_fire].
+        compartmentalization: 0.55,
+        decay_infection_rate: 0.05,
+        decay_axial_m_per_year: 0.08,
+        decay_radial_mm_per_year: 6.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        // estimated: resin exudes from wounds [ncsu_problems], not sap bleeding.
+        sap_bleeding: 0.05,
+        // measured [atlas_longevity]: typical lifespan 200 years; the bench takes the simulated
+        // duration and the adult age from it.
+        typical_lifespan_years: 200.0,
+    ),
+    mechanics: (
+        // measured (calculation): basic density 460 [woodhb_density] times (1 + green moisture
+        // content), mean of heartwood 79 % and sapwood 137 % [woodhb_moisture, woodhb_green_density].
+        green_density_kg_m3: 957.0,
+        // measured [woodhb_mor_green].
+        green_mor_mpa: 49.0,
+        // measured [woodhb_moe_green].
+        green_moe_gpa: 8.3,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES used as in the Q. robur pilot.
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

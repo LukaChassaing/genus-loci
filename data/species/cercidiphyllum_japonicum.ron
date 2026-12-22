@@ -1,0 +1,443 @@
+// Katsura (arbre au caramel), Cercidiphyllum japonicum Siebold & Zucc.
+// Cercidiphyllaceae, order Saxifragales (APG IV [apweb_family, eppo_taxonomy]); same family in the
+// Hamamelidales of Cronquist [delta_cronquist]; genus and family added to data/taxonomy.ron with
+// this genome. The closest relative in the game is the sweetgum (liquidambar_styraciflua.ron,
+// Altingiaceae, same clade of the Saxifragales [apweb_family]), not used: alternate leaves,
+// excurrent cone, spiny ball of capsules, late budburst. Starting point: acer_rubrum.ron (red
+// maple: opposite leaves drawn with the 90 degree divergence of the engine [hro_leaves,
+// delta_leaves], red flowers on bare wood before the leaves [tso_flowers_before_leaves,
+// paris_flowers], early budburst, diffuse-porous wood [wood_porosity], moist sites, vigorous
+// stump sprouts). References: data/validation/cercidiphyllum_japonicum.ron, trait sheet
+// docs/species/cercidiphyllum_japonicum.md, facts and sources docs/species/candidats/
+// cercidiphyllum_japonicum.md.
+// Fields written without a comment keep the acer_rubrum.ron value (status: proxy / stylised, not
+// re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/cercidiphyllum_japonicum.ron], proxy (another species, named), estimated
+// (general knowledge, no source read), calibrated (tuned so the simulated tree matches the
+// references). Rendering fields (bark, leaf shape, colours) are calibrated by eye.
+// Phenology is calibrated relative to the Japanese walnut of the game (juglans_ailantifolia.ron),
+// on the offsets measured on the same Hokkaido site and years [kamata_offset_walnut]: no European
+// date in day of year [absence_european_phenology].
+// Known gaps of the engine: (1) the katsura is usually a multi-stemmed clump renewed by sprouts
+// from the stool and the roots [tso_multistem, kubo_sprouts, hro_sprouting]: one trunk is
+// simulated (the single-trunk tree of Wisley [tso_wisley_dbh] is the nearest reference); (2)
+// dioecious [tso_dioecious, delta_dioecious]: every simulated tree flowers and fruits; (3) the
+// follicles in groups of 2-4 [tso_follicle] are drawn as small round fruits; seeds released over
+// the winter [ncsu_fruit] are cleared on 31 December (fruit_overwinter is reserved to the shrubs);
+// (4) the long-shoot leaves (small, opposite) and the short-shoot leaves (round, cordate, one a
+// year) are drawn with one leaf shape [tso_leaf_long, tso_leaf_short]; (5) the burnt-sugar scent of
+// the fallen leaves (maltol [tso_scent]) is not modelled; (6) frost of the young leaves almost every
+// spring in north-western Europe [tso_late_frost] is drawn by the generic frost of the engine, no
+// threshold is published [absence_frost_leaves].
+(
+    species: "Cercidiphyllum japonicum",
+    common_name: "Katsura",
+    common_name_fr: "Arbre au caramel",
+    category: Broadleaf,
+    // 10-30 m [tso_height]; 12-18 m in cultivation [morton_height, ncsu_height], up to 30 m in the
+    // wild [ncsu_height_wild]; > 12 m in 20-50 years [rhs_height]; 6-12 (15) m [vdberk_height];
+    // European records 17-29 m on trees planted after 1880 [tso_wisley, tso_westonbirt, tso_graz].
+    // Pyramidal and dense when young, more variable with age, low stiff arching limbs [ncsu_form];
+    // ovate, later round [vdberk_crown]; branches that fork upwards at acute angles, broom-shaped
+    // crown [hro_crown]; spreading [larousse_port].
+    architecture: (
+        // estimated: pyramidal dense youth [ncsu_form]; excurrent youth keeps a readable DBH
+        // (ADDING_A_SPECIES.md § 5) although wild trees are multi-stemmed [tso_multistem].
+        apical_dominance_young: 0.72,
+        // calibrated by eye: forking ascending limbs, broom-shaped then round crown [hro_crown,
+        // vdberk_crown].
+        apical_dominance_mature: 0.46,
+        // estimated: more variable with age [ncsu_form]; adult size in 20-50 years [rhs_time].
+        maturity_age_years: 35.0,
+        apical_dominance_branches: 0.52,
+        // estimated.
+        juvenile_phase_years: 12.0,
+        lateral_competition: 2.2,
+        // calibrated: > 12 m in 20-50 years [rhs_height] (bench: 12.6 m at 35 years), 12-18 m
+        // [morton_height, ncsu_height].
+        vigour_per_light: 5.8,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.05,
+        // estimated: no annual shoot length published.
+        max_shoot_length_m: 0.6,
+        // estimated: opposite buds on the long shoots [hro_leaves].
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        // measured, in sense: branches that fork upwards at acute angles [hro_crown].
+        branching_angle_deg: 38.0,
+        // approximation of the opposite decussate arrangement of the long shoots [hro_leaves,
+        // ncsu_phyllotaxis] (one bud per metamer in the engine), as the maples of the game.
+        phyllotaxis_deg: 90.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // calibrated by eye: low stiff arching limbs [ncsu_form], ascending forks [hro_crown].
+        limb_setpoint_low_deg: 55.0,
+        // calibrated by eye: broom-shaped upper crown [hro_crown].
+        limb_setpoint_high_deg: 25.0,
+        twig_setpoint_deg: 60.0,
+        // calibrated: 6-9 m [morton_width, vdberk_width], 9-15 m [ncsu_width], > 8 m [rhs_width],
+        // 10 m [paris_width] (garden sizes without age): 12.2 m at 150 years (bench; 0.5 gave 18.2 m,
+        // 0.36 gave 14.3 m). W/H 0.39 at 20 years, 0.70 at 60, 0.95 at 150.
+        crown_spread_ratio: 0.28,
+        phototropism: 0.12,
+        sinuosity_deg: 8.0,
+        // estimated: frequent forks [tso_westonbirt, hro_crown], young shoots often frosted
+        // [tso_late_frost].
+        leader_loss_probability: 0.1,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // estimated: mid shade tolerance [niinemets_shade 2.34/5]; dense crown [paris_form].
+        shedding_threshold: 0.08,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // estimated: limbs start low [ncsu_form].
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 3.0,
+        clear_bole_limb_ratio: 0.5,
+        // not modelled.
+        retrenchment_onset_years: 0.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // measured, in sense: sprouts born at the base of old stems, more on large stems
+        // [kubo_sprout_size, hro_sprouting]; sprouts on uncut trees follow the light
+        // [nagamitsu_sprouting].
+        epicormic_rate: 0.03,
+        // calibrated: height plateau; 12-18 m [morton_height, ncsu_height], 10-30 m [tso_height];
+        // 17-29 m in European records [tso_wisley, tso_graz] on trees of 140 years at most; single
+        // trunk of Wisley 17.2 m [tso_wisley] (bench: 17.2 m at 150 years, 17.6 m at most; 24 gave
+        // 22.1 m and 23.7 m).
+        hydraulic_path_max_m: 18.0,
+        // calibrated.
+        hydraulic_exponent: 1.5,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Leaves dimorphic [tso_dimorphic]: long shoots 3.2-4.5 x 1.9-3.2 cm, petiole 1.5-2 cm
+    // [tso_leaf_long]; short shoots 3.7-9 x 5-8.3 cm, ovate to reniform, cordate, crenate, petiole
+    // 1.4-4.7 cm [tso_leaf_short, tso_leaf_short_width, tso_petiole_short]; about 5 cm across
+    // [hro_leaf_size]; 5-10 cm [vdberk_leaf, morton_leaf]. The drawn leaf is the short-shoot one.
+    leaf: (
+        // measured: middle of 3.7-9 cm [tso_leaf_short].
+        length_cm: 6.0,
+        // measured: middle of 5-8.3 cm, broader than long [tso_leaf_short_width].
+        width_cm: 6.5,
+        // measured: unlobed [tso_leaf_short].
+        lobes: 0,
+        // measured, in sense: crenate, with blunt teeth [tso_leaf_short, hro_leaf_size].
+        serration: 0.15,
+        deciduous: true,
+        // none.
+        marcescence: 0.0,
+        marcescence_max_age_years: 30.0,
+        // proxy acer_rubrum (no LMA found [absence_lma]).
+        lma_g_m2: 75.0,
+        // estimated: default of the engine; dense crown [paris_form].
+        crown_lai: 4.0,
+        // rendering.
+        leaves_per_shoot: 6.0,
+        // rendering.
+        cluster_size_leaves: 3.0,
+        // rendering: dense crown [paris_form, vdberk_crown].
+        foliage_density: 4.0,
+        // rendering.
+        tip_bunching: 0.2,
+        // measured: petiole 1.4-4.7 cm on a 3.7-9 cm blade [tso_leaf_short] (ratio about 0.5).
+        petiole_ratio: 0.5,
+        // rendering: long-stalked leaves.
+        leaf_droop: 0.5,
+        // measured, in sense: one leaf a year at the tip of each short shoot on the older wood
+        // [hro_leaves, tso_dimorphic]; value proxy malus_domestica (6), lowered: one leaf per spur.
+        spur_foliage: 3.0,
+        spur_max_radius_mm: 40.0,
+        // proxy malus_domestica.
+        spur_min_light: 0.1,
+        // calibrated by eye: colour reliable, date and hue variable [tso_autumn].
+        colour_spread: 0.6,
+    ),
+    // Calibrated by eye: bronze then bluish green [rhs_colour, vdberk_colour, paris_colour]; yellow,
+    // orange and pink in autumn [rhs_colour], clear yellow [morton_autumn], yellow to apricot
+    // [ncsu_autumn], yellow-orange to red-orange [paris_colour], yellow then purple [larousse_feuillage].
+    pigments: (
+        // calibrated by eye: bluish green.
+        chlorophyll: 1.0,
+        // calibrated by eye: yellow dominates [morton_autumn, hro_colour].
+        carotenoids: 0.95,
+        // calibrated by eye: orange, pink, purple on acid soils [rhs_colour, larousse_feuillage].
+        anthocyanins: 0.55,
+        // calibrated by eye.
+        tannins: 0.2,
+        // calibrated by eye.
+        anthocyanin_persistence: 0.5,
+        // calibrated by eye: apricot-pink.
+        anthocyanin_color: (0.86, 0.36, 0.24),
+    ),
+    // Hokkaido, 1931-2010 [kamata_offset_walnut]: start of budburst 11.6 days before the Japanese
+    // walnut, colouring 7 days and 50 % leaf fall 10 days after it, flowering about 4 days before the
+    // katsura's own budburst [kamata_bloom_vs_leaf]. Early budburst [vdberk_early,
+    // kubosakio_leafout]; flowers before the leaves [tso_flowers_before_leaves, paris_flowers]. The
+    // values below reproduce these offsets against data/species/juglans_ailantifolia.ron in the
+    // Rennes climate.
+    phenology: (
+        // proxy acer_rubrum.
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: budburst 11.6 days before the Japanese walnut [kamata_offset_walnut] (example
+        // grow --pheno, years 5-39 at Rennes: day 110.3, walnut 121.9).
+        gdd_budburst: 300.0,
+        // proxy acer_rubrum; the generic test realism::warm_winter_delays_budburst needs >= 130.
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        // proxy acer_rubrum.
+        leaf_expansion_gdd: 190.0,
+        // calibrated: colouring 7 days and leaf fall 7-10 days after the Japanese walnut
+        // [kamata_offset_walnut] (end of leaf fall on day 300.0, walnut 292.7; 11.5 h and 150 gave
+        // 323.6).
+        senescence_photoperiod_h: 13.6,
+        senescence_temp_base_c: 17.0,
+        // calibrated with senescence_photoperiod_h (same target).
+        senescence_cdd: 85.0,
+        // measured, in sense: 50 % to 90 % fallen in about 5 days, 50 % coloured to 50 % fallen in
+        // about 9 days at Hokkaido [kamata_colouring, kamata_leaf_fall].
+        leaf_fall_days: 14.0,
+    ),
+    // Basic specific gravity 0.42-0.48 [wood_density]; air-dry 0.50, MOE 8.3 GPa, MOR 73.5 MPa
+    // (air-dry wood) [hro_density, hro_moe, hro_mor]; diffuse-porous [wood_porosity, hro_anatomy];
+    // light, soft, low durability [hro_durability].
+    wood: (
+        // measured: middle of 420-480 [wood_density] (basic density).
+        density_kg_m3: 450.0,
+        // estimated: green wood not found [absence_green_wood]; air-dry MOE 8.3 GPa [hro_moe]
+        // times 0.8.
+        elasticity_gpa: 6.6,
+        // measured: diffuse-porous [wood_porosity, hro_anatomy, delta_wood].
+        ring_porous: false,
+        // estimated (rendering).
+        earlywood_share: 0.5,
+        // rendering: ring limits distinct [wood_porosity], « fairly distinct » [hro_anatomy].
+        ring_contrast: 0.3,
+        // measured, in sense: low durability [hro_durability].
+        snag_years_per_m: 70.0,
+        // calibrated: single trunk 100 cm at 138 years at most (Wisley [tso_wisley_dbh]), 59 cm
+        // (Cannizaro [tso_cannizaro_dbh]) (bench: 65.6 cm at most, median of the seeds, trunks dying
+        // from 103 to 321 years; 0.0003 gave 54 cm).
+        growth_coefficient: 0.00038,
+        twig_radius_mm: 2.6,
+        max_ring_width_mm: 10.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        // rendering.
+        bark_irregularity: 0.06,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        // rendering: shallow roots [vdberk_roots].
+        root_flare: 0.6,
+        root_flare_height_radii: 2.5,
+        // rendering.
+        buttress_lobes: 4,
+    ),
+    // Grey-brown to blackish brown, split lengthwise and a little twisted from youth, deeper with
+    // age, thin strips falling [hro_bark]; fissured lengthwise even when young [tso_bark]; grey,
+    // grooved, flaking [vdberk_bark]; light grey, flaky to shaggy [morton_bark]; twigs of the year red
+    // [hro_colour].
+    bark: (
+        // calibrated by eye: grey-brown.
+        color: (0.40, 0.36, 0.33),
+        // calibrated by eye: light brown to grey [ncsu_bark], red twigs [hro_colour].
+        young_color: (0.55, 0.40, 0.34),
+        // calibrated by eye.
+        old_darkening: (0.08, 0.08, 0.07),
+        // calibrated by eye.
+        lenticels: 0.04,
+        // calibrated by eye: longitudinal fissures from youth [tso_bark, hro_bark].
+        fissures: 0.6,
+        // calibrated by eye.
+        gloss: 0.03,
+    ),
+    // Shallow, delicate root system [vdberk_roots]; developed, branched, with many fine roots
+    // [paris_roots]; sprouts from exposed roots [kubo_sprouts]. No depth found [absence_root_depth].
+    roots: (
+        // estimated: shallow roots [vdberk_roots].
+        taproot_dominance: 0.15,
+        taproot_decline_years: 3.0,
+        // estimated: no depth found [absence_root_depth].
+        max_depth_m: 1.5,
+        // estimated.
+        lateral_spread: 2.0,
+        lateral_count: 8,
+        // estimated: shallow [vdberk_roots].
+        lateral_depth_m: 0.3,
+        sinker_tendency: 0.15,
+        branching_probability: 0.3,
+        max_order: 3,
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // measured [niinemets_waterlogging 2.14/5]; withstands short floods [vdberk_flood,
+        // paris_flood].
+        waterlogging_tolerance: 0.43,
+        // estimated: riparian woodland [tso_moisture, hro_habitat], short floods only.
+        hypoxia_sensitivity: 0.5,
+        drought_deepening: 0.4,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention).
+    tolerances: (
+        // estimated: young growth frosted in April-May almost every year in north-western Europe
+        // [tso_late_frost], early budburst sensitive to night frost [vdberk_early]; no threshold
+        // [absence_frost_leaves].
+        frost_c: -2.0,
+        // measured [niinemets_drought 1.53/5]; drought-sensitive [morton_drought, ncsu_drought,
+        // paris_drought, tso_drought].
+        drought: 0.31,
+        // measured [niinemets_shade 2.34/5]; sun to part shade [rhs_light, morton_light].
+        shade: 0.47,
+        // estimated: seedlings need bare soil and light [kubo_seedlings]; no juvenile tolerance.
+        shade_juvenile: None,
+        shade_juvenile_years: 5.0,
+        shade_mature_years: 30.0,
+    ),
+    // Dioecious [tso_dioecious, morton_dioecious] (« monoecious » [vdberk_flowers], divergent);
+    // flowers without perianth, pink anthers, red stigmas [tso_flowering, apweb_characters],
+    // before the leaves, colouring the crown reddish [tso_flowers_before_leaves]; follicles 10-18 x
+    // 2-3 mm in groups of 2-4 [tso_follicle], about 1.5 cm [vdberk_fruit]; ripe in August (China)
+    // [tso_fruiting] or in autumn, seeds shed from autumn into winter [ncsu_fruit_timing].
+    reproduction: (
+        // estimated: no age for an open-grown tree [absence_first_flowering_open]; forest trees
+        // still immature at 86-88 years under canopy [kubosakio_immature, sakio_maturity].
+        first_flowering_age_years: 20.0,
+        // measured, in sense: flowers colour the bare crown reddish [tso_flowers_before_leaves];
+        // inconspicuous [morton_dioecious, ncsu_flowers].
+        flower_display: 0.45,
+        // measured, in sense: small brown pods [tso_follicle, morton_fruit].
+        fruit_display: 0.3,
+        // calibrated: flowering about 4 days before the katsura's budburst [kamata_bloom_vs_leaf]
+        // (start of bloom on day 104.8, budburst 110.3; 250 gave 98.3).
+        bloom_gdd: 285.0,
+        // measured, in sense: about a week [ncsu_flowering].
+        bloom_duration_gdd: 60.0,
+        // estimated: flowers on the short shoots of older wood.
+        min_wood_age_years: 1,
+        min_light: 0.35,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // estimated: tufts of stamens about 9 mm [tso_flowering].
+        flower_cluster_cm: 1.5,
+        // measured: follicles 1-1.8 cm in groups of 2-4 [tso_follicle].
+        fruit_cluster_cm: 2.0,
+        // rendering: pink anthers, red stigmas [tso_flowering], red male flowers [ncsu_flowers].
+        flower_color: (0.70, 0.16, 0.22),
+        // estimated.
+        fruit_set: 0.4,
+        // estimated: no threshold found.
+        flower_frost_c: -2.0,
+        // calibrated: ripe in August (China) [tso_fruiting], in autumn [ncsu_fruit_timing] (bench:
+        // day 235; 140 gave 255).
+        fruit_ripening_days: 120.0,
+        // measured, in sense: seeds released from autumn into winter [ncsu_fruit].
+        fruit_persistence_days: 90.0,
+        // rendering: green pods [ncsu_fruit_timing].
+        fruit_color_unripe: (0.40, 0.50, 0.25),
+        // rendering: brown to black [tso_follicle], purple-brown [vdberk_fruit].
+        fruit_color_ripe: (0.32, 0.20, 0.16),
+        // follicles drawn as small round fruits.
+        fruit_kind: Nut,
+        // estimated: order of magnitude of a mass per seed from a seed catalogue seen only as a
+        // snippet, about 2.5 million seeds per kg [sheffield_seeds]; no primary source [absence_wpsm].
+        fruit_mass_g: 0.0004,
+        // measured, in sense: abundant flowers, fruits and seeds every year [sakio_annual_crop].
+        crop_interval_years: 1.0,
+        off_year_crop: 0.8,
+    ),
+    // « Very long-lived canopy tree » [tso_longevity]; living stems of 186 and 226 years in a
+    // riparian stand [kubo_stem_age]; « medium (100 to 200 years) » for city trees [paris_longevity];
+    // stools estimated at about 800 years [miyagi_clonal_age] (age of a clump, not of a stem).
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs): calibrated, no measured
+        // value exists; tuned (example ageing, seeds 1-5: trunk deaths at 103, 206, 220, 229 and 321
+        // years, median 220; with an earlier growth_coefficient of 0.0003, 0.0036 gave 229 and 0.0034
+        // left one trunk alive at 350; with the final 0.00038, the bench at 0.0036 gave a median of
+        // 266 [179-350]: the response is not monotonic) between the 100-200 years of city trees [paris_longevity] and the living stems
+        // of 226 years [kubo_stem_age]. Every dead trunk resprouts from the stump (example ageing).
+        // While > 0 the decline_* values are ignored.
+        maintenance_per_m: 0.004,
+    ),
+    // No study of the mycorrhizae of Cercidiphyllum found [absence_mycorrhiza].
+    symbiosis: (
+        // estimated: arbuscular, as most broadleaves of the Saxifragales of the game (sweetgum,
+        // liquidambar_styraciflua.ron) [absence_mycorrhiza].
+        mycorrhiza: Arbuscular,
+        carbon_cost: 0.08,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.1,
+    ),
+    // Strong sprouting: stools of several generations [hro_sprouting]; 181 sprouts around two main
+    // stems, mostly from the roots [kubo_sprouts]; coppices well, stools 5 m across [tso_coppice];
+    // logging promotes sprouting [nagamitsu_sprouting]; tolerates clipping, hedges [hro_sprouting].
+    pruning: (
+        // measured, in sense: sprouts at the base of stems, more on large stems [kubo_sprout_size].
+        epicormic_potential: 0.6,
+        // estimated: a sucker of the felled Morioka tree reached 22 m [tso_morioka_sucker].
+        sprout_vigour: 2.2,
+        // measured, in sense: coppices well [tso_coppice, hro_sprouting].
+        stump_sprouting: 0.95,
+        // measured, in sense: sprouts born mostly from the roots of the stool [kubo_sprouts].
+        root_suckering: 0.4,
+        compensatory_growth: 0.35,
+        // estimated.
+        woundwood_ratio: 2.0,
+        // estimated: old stems of the stool rot in the centre [osaka_stems, kubo_sprout_size];
+        // low durability [hro_durability].
+        compartmentalization: 0.45,
+        decay_infection_rate: 0.06,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        // estimated: no sap bleeding reported.
+        sap_bleeding: 0.05,
+        // estimated: between 100-200 years [paris_longevity] and stems of 226 years and more
+        // [kubo_stem_age]; the bench takes the simulated duration and the adult age from it.
+        typical_lifespan_years: 250.0,
+    ),
+    mechanics: (
+        // estimated: basic density 450 [wood_density] times 1.8 (no green moisture content found
+        // [absence_green_wood]).
+        green_density_kg_m3: 810.0,
+        // estimated: air-dry MOR 73.5 MPa [hro_mor] times 0.58.
+        green_mor_mpa: 43.0,
+        // estimated: air-dry MOE 8.3 GPa [hro_moe] times 0.8.
+        green_moe_gpa: 6.6,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES (as the Q. robur pilot).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)

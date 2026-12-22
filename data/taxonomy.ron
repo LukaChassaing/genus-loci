@@ -12,13 +12,16 @@
 // les livres de jardin.
 (
     familles: {
+        "Altingiaceae": (fr: "Altingiacées"),
         "Amaranthaceae": (fr: "Amaranthacées"),
         "Amaryllidaceae": (fr: "Amaryllidacées"),
         "Apiaceae": (fr: "Apiacées", autres_noms: ["Umbelliferae"]),
         "Asteraceae": (fr: "Astéracées", autres_noms: ["Compositae"]),
         "Betulaceae": (fr: "Bétulacées"),
+        "Bignoniaceae": (fr: "Bignoniacées"),
         "Brassicaceae": (fr: "Brassicacées", autres_noms: ["Cruciferae"]),
         "Cannabaceae": (fr: "Cannabacées"),
+        "Cercidiphyllaceae": (fr: "Cercidiphyllacées"),
         "Cucurbitaceae": (fr: "Cucurbitacées"),
         "Ericaceae": (fr: "Éricacées"),
         "Fabaceae": (fr: "Fabacées", autres_noms: ["Leguminosae"]),
@@ -30,6 +33,7 @@
         "Magnoliaceae": (fr: "Magnoliacées"),
         "Malvaceae": (fr: "Malvacées"),
         "Nothofagaceae": (fr: "Nothofagacées"),
+        "Nyssaceae": (fr: "Nyssacées"),
         "Oleaceae": (fr: "Oléacées"),
         "Pinaceae": (fr: "Pinacées"),
         "Platanaceae": (fr: "Platanacées"),
@@ -38,6 +42,7 @@
         "Sapindaceae": (fr: "Sapindacées"),
         "Solanaceae": (fr: "Solanacées"),
         "Taxaceae": (fr: "Taxacées"),
+        "Ulmaceae": (fr: "Ulmacées"),
         "Vitaceae": (fr: "Vitacées"),
     },
     genres: {
@@ -53,7 +58,12 @@
         "Carpinus": (famille: "Betulaceae", fr: "charmes"),
         "Carya": (famille: "Juglandaceae", fr: "caryers"),
         "Castanea": (famille: "Fagaceae", fr: "châtaigniers"),
+        // Ceiba : ancien nom de genre Chorisia (Chorisia speciosa A.St.-Hil., nom du Larousse ; basionyme de Ceiba speciosa
+        // (A.St.-Hil.) Ravenna, Onira 3 : 46, 1998, selon Gibbs & Semir 2003, Anales del Jardín Botánico de Madrid 60(2) : 271).
+        // Bombacaceae chez Cronquist : Carvalho 2003, Espécies arbóreas brasileiras, vol. 1, p. 692 ; UF/IFAS ST164.
+        "Ceiba": (famille: "Malvaceae", fr: "kapokiers (ceibas)", ancienne_famille: "Bombacaceae"),
         "Celtis": (famille: "Cannabaceae", fr: "micocouliers", ancienne_famille: "Ulmaceae"),
+        "Cercidiphyllum": (famille: "Cercidiphyllaceae", fr: "cercidiphylles (katsuras)"),
         "Corylus": (famille: "Betulaceae", fr: "noisetiers"),
         "Cucumis": (famille: "Cucurbitaceae", fr: "concombres et melons"),
         "Cucurbita": (famille: "Cucurbitaceae", fr: "courges"),
@@ -66,9 +76,11 @@
         "Lactuca": (famille: "Asteraceae", fr: "laitues"),
         "Larix": (famille: "Pinaceae", fr: "mélèzes"),
         "Lathyrus": (famille: "Fabaceae", fr: "gesses et pois"),
+        "Liquidambar": (famille: "Altingiaceae", fr: "copalmes (liquidambars)", ancienne_famille: "Hamamelidaceae"),
         "Liriodendron": (famille: "Magnoliaceae", fr: "tulipiers"),
         "Malus": (famille: "Rosaceae", fr: "pommiers"),
         "Nothofagus": (famille: "Nothofagaceae", fr: "hêtres austraux", ancienne_famille: "Fagaceae"),
+        "Nyssa": (famille: "Nyssaceae", fr: "tupélos"),
         "Ocimum": (famille: "Lamiaceae", fr: "basilics"),
         "Pastinaca": (famille: "Apiaceae", fr: "panais"),
         "Petroselinum": (famille: "Apiaceae", fr: "persils"),
@@ -89,12 +101,20 @@
         "Salvia": (famille: "Lamiaceae", fr: "sauges"),
         "Sassafras": (famille: "Lauraceae", fr: "sassafras"),
         "Solanum": (famille: "Solanaceae", fr: "tomates, aubergines et pommes de terre"),
+        // Spathodea : genre monospécifique (Wikipédia en anglais) ; Bignoniaceae en APG IV (ordre des Lamiales, EPPO Global
+        // Database, fiche SPOCA ; UF/IFAS ENH-758) et déjà chez Cronquist (ordre des Scrophulariales, Global Invasive Species
+        // Database) : pas d'ancienne famille.
+        "Spathodea": (famille: "Bignoniaceae", fr: "tulipiers du Gabon"),
         "Spinacia": (famille: "Amaranthaceae", fr: "épinards", ancienne_famille: "Chenopodiaceae"),
+        // Styphnolobium : ancien nom de genre Sophora (Sophora japonica L., nom du Larousse et de beaucoup de livres de jardin ;
+        // synonyme du nom accepté Styphnolobium japonicum (L.) Schott selon Trees and Shrubs Online, la RHS et le GBIF).
+        "Styphnolobium": (famille: "Fabaceae", fr: "sophoras (styphnolobiums)"),
         "Taxus": (famille: "Taxaceae", fr: "ifs"),
         "Tilia": (famille: "Malvaceae", fr: "tilleuls", ancienne_famille: "Tiliaceae"),
         "Vaccinium": (famille: "Ericaceae", fr: "myrtilles et airelles"),
         "Vicia": (famille: "Fabaceae", fr: "vesces, fèves et lentilles"),
         "Vitis": (famille: "Vitaceae", fr: "vignes"),
+        "Zelkova": (famille: "Ulmaceae", fr: "zelkovas"),
     },
     // Hybrides (signe ×) : leurs deux parents. Un parent absent du jeu reste affiché, grisé.
     hybrides: {
@@ -120,10 +140,21 @@
         (espece: "Populus nigra", rang: Cultivar, nom: "Italica", fr: "peuplier d'Italie", note: "colonne étroite aux branches dressées, clone mâle", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
         (espece: "Acer cappadocicum", rang: SousEspece, nom: "lobelii", fr: "érable de Lobel", note: "silhouette étroite, dressée ; arbres cultivés en général fastigiés", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, arbres de grande taille, intérêt estival"),
         (espece: "Quercus macranthera", rang: SousEspece, nom: "syspirensis", note: "Turquie : petit arbre de 7-10 m aux feuilles de 5-10 cm ; les arbres plantés en Europe de l'Ouest sont de la sous-espèce type, plus grande", source: "Grimshaw & Bayton 2009, New Trees (Kew Publishing), repris par Trees and Shrubs Online"),
+        (espece: "Quercus alba", rang: Variete, nom: "repanda", note: "variété nommée par Michaux ; donnée comme synonyme de l'espèce par la RHS", source: "Rogers 1990, Silvics of North America vol. 2 (USDA Agriculture Handbook 654), Quercus alba"),
+        (espece: "Quercus alba", rang: Variete, nom: "latiloba", note: "variété nommée par Sargent", source: "Rogers 1990, Silvics of North America vol. 2 (USDA Agriculture Handbook 654), Quercus alba"),
         (espece: "Quercus petraea", rang: Cultivar, nom: "Columna", note: "port dressé et étroit ; feuilles lobées, coriaces, d'abord bronze puis vert sombre", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
         (espece: "Populus alba", rang: Cultivar, nom: "Raket", note: "port dressé et étroit ; feuilles souvent lobées, blanches dessous, jaunes en automne", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
         (espece: "Liriodendron tulipifera", rang: Cultivar, nom: "Aureomarginatum", note: "feuilles vert foncé bordées de jaune", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
         (espece: "Juglans ailantifolia", rang: Variete, nom: "cordiformis", fr: "heartnut (noyer à noix en cœur)", note: "noix aplatie en cœur, à coque mince qui s'ouvre sur la suture ; forme de culture connue seulement du Japon (Trees and Shrubs Online) ; port étalé, longs chatons vert-jaune", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
+        (espece: "Acer pseudoplatanus", rang: Forme, nom: "erythrocarpum", note: "vigoureux, port étalé ; ailes des jeunes fruits rouge vif en automne", source: "Larousse des plantes & fleurs de jardin, p. 66-67"),
+        (espece: "Acer platanoides", rang: Cultivar, nom: "Palmatifidum", note: "vigoureux, port étalé ; feuilles vert pâle découpées en lobes étroits, jaunes ou orange en automne ; petites fleurs jaunes à mi-printemps", source: "Larousse des plantes & fleurs de jardin, p. 66-67"),
+        (espece: "Acer rubrum", rang: Cultivar, nom: "Scanlon", note: "port dressé, silhouette étroite ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps ; mutation de branche du clone colonnaire ‘Bowhall’, houppier dense en large colonne, clone fructifère (Trees and Shrubs Online)", trait: "colonnaire", source: "Larousse des plantes & fleurs de jardin, p. 66-67"),
+        (espece: "Acer rubrum", rang: Cultivar, nom: "Schlesingeri", note: "cime arrondie ; feuilles rouge foncé dès le début de l'automne, premières teintes en août (Dosmann 2009, cité par Trees and Shrubs Online) ; réputé la plus ancienne sélection de l'espèce, à l'Arnold Arboretum dès 1888", source: "Larousse des plantes & fleurs de jardin, p. 66-67"),
+        (espece: "Acer rubrum", rang: Variete, nom: "drummondii", fr: "érable de Drummond", note: "samares jusqu'à 5 cm ; variété reconnue par FEIS et par Trees and Shrubs Online", source: "Tirmenstein 1991, Fire Effects Information System (USDA), Acer rubrum"),
+        (espece: "Acer rubrum", rang: Variete, nom: "trilobum", fr: "érable de Caroline", note: "feuilles entières ou à trois lobes, plus petites ; variété reconnue par FEIS, non retenue par Trees and Shrubs Online (caractères intermédiaires en culture)", source: "Tirmenstein 1991, Fire Effects Information System (USDA), Acer rubrum"),
+        (espece: "Liquidambar styraciflua", rang: Forme, nom: "rotundiloba", note: "feuilles à 3 à 5 lobes courts et arrondis ; forme horticole (Rehder) ; vendue comme ‘Rotundiloba’, décrite en 1931, stérile, sans fruits (Trees and Shrubs Online)", source: "Coladonato 1992, Fire Effects Information System (USDA), Liquidambar styraciflua"),
+        (espece: "Liquidambar styraciflua", rang: Forme, nom: "pendula", note: "branches pendantes, tête presque colonnaire ; forme horticole (Rehder) ; trouvée en 1935 en Arkansas, cassante (Trees and Shrubs Online)", trait: "pleureur", source: "Coladonato 1992, Fire Effects Information System (USDA), Liquidambar styraciflua"),
         (espece: "Tilia tomentosa", rang: Cultivar, nom: "Petiolaris", fr: "tilleul argenté pleureur", note: "port étalé, branches pendantes, pétioles longs ; feuilles en cœur argentées dessous, fleurs jaune crème très parfumées ; sans doute un seul clone, apparemment stérile (Trees and Shrubs Online)", trait: "pleureur", source: "Larousse des plantes & fleurs de jardin, p. 64-65"),
+        (espece: "Styphnolobium japonicum", rang: Cultivar, nom: "Violacea", note: "fiche du livre sous le nom Sophora japonica ‘Violacea’ ; croissance rapide, cime arrondie ; grandes panicules de fleurs de pois blanches lavées de lilas, de la fin de l'été au début de l'automne ; var. violacea Carrière, venue de Chine au Jardin des Plantes de Paris vers 1858, fleurit plus tard que le type, ailes et carène teintées de rose-violet (Trees and Shrubs Online)", source: "Larousse des plantes & fleurs de jardin, p. 66-67"),
     ],
 )

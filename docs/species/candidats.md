@@ -77,18 +77,18 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 | Plante | Nom français | Ce qui la distingue |
 |---|---|---|
-| *Ceiba speciosa* | faux kapokier (nom à sourcer ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66) |
-| *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide |
-| *Quercus ellipsoidalis* | chêne ellipsoïdalis (nom du livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne |
-| *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles |
-| *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines |
-| *Cercidiphyllum japonicum* | arbre à caramel (nom à sourcer) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM |
-| *Spathodea campanulata* | tulipier du Gabon (nom à sourcer) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre |
-| *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM |
-| *Zelkova serrata* | zelkova du Japon (nom à sourcer) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) |
-| *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM |
-| *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne |
-| *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide |
+| *Ceiba speciosa* | faux kapokier (Promesse de fleurs ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66), environ −5 °C pour un adulte selon les autres sources (serre chauffée) ; **dans le jeu** (`ceiba_speciosa`, 2026-12-22) |
+| *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide ; **dans le jeu** (`liquidambar_styraciflua`, 2026-12-22) |
+| *Quercus ellipsoidalis* | chêne ellipsoïdal (« chêne ellipsoïdalis » dans le livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne ; **dans le jeu** (`quercus_ellipsoidalis`, 2026-12-22) |
+| *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles ; **dans le jeu** (`acer_rubrum`, 2026-12-22) |
+| *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines ; **dans le jeu** (`quercus_coccinea`, 2026-12-22) |
+| *Cercidiphyllum japonicum* | arbre au caramel (OEPP) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM ; **dans le jeu** (`cercidiphyllum_japonicum`, 2026-12-22) |
+| *Spathodea campanulata* | tulipier du Gabon (EPPO, GISD, PIER) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre, jamais de gel selon les autres sources (serre chauffée) ; **dans le jeu** (`spathodea_campanulata`, 2026-12-22) |
+| *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM ; **dans le jeu** (`quercus_phellos`, 2026-12-22) |
+| *Zelkova serrata* | zelkova du Japon (OEPP) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) ; **dans le jeu** (`zelkova_serrata`, 2026-12-22) |
+| *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM ; **dans le jeu** (`nyssa_sylvatica`, 2026-12-22) |
+| *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne ; **dans le jeu** (`quercus_alba`, 2026-12-22) |
+| *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide ; **dans le jeu** (`styphnolobium_japonicum`, 2026-12-22) |
 
 ## Arbres de grande taille, intérêt hivernal / toute l'année, *Larousse*, p. 68-69 [page à vérifier] (2026-12-22)
 
@@ -135,9 +135,9 @@ Elles serviront de repères aux variétés que le joueur ou la joueuse obtient (
 | *Acer pseudoplatanus* f. *erythrocarpum* | `acer_pseudoplatanus` | vigoureux, port étalé ; ailes des jeunes fruits rouge vif en automne (p. 66-67) |
 | *Acer platanoides* ‘Palmatifidum’ | `acer_platanoides` | vigoureux, port étalé ; feuilles vert pâle très découpées en lobes étroits, jaunes ou orange en automne ; petites fleurs jaunes à mi-printemps (p. 66-67) |
 | *Prunus avium* (fiche du Larousse, p. 67) | `prunus_avium` | port étalé, écorce rayée de bandes rouges ; fleurs blanches au printemps, fruits rouge foncé, feuilles vert foncé qui rougissent en automne ; toxique, AGM |
-| *Acer rubrum* ‘Scanlon’ | `acer_rubrum` (candidate) | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
-| *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` (candidate) | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
-| *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` (candidate) | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |
+| *Acer rubrum* ‘Scanlon’ | `acer_rubrum` | port dressé, étroit ; rouge éclatant en automne, surtout en sol acide ou neutre ; fleurs rouges en bouquets sur bois nu au printemps (p. 66-67) |
+| *Acer rubrum* ‘Schlesingeri’ | `acer_rubrum` | cime arrondie ; rouge foncé dès le début de l'automne (p. 66-67) |
+| *Styphnolobium japonicum* ‘Violacea’ (« *Sophora japonica* ‘Violacea’ » dans le livre) | `styphnolobium_japonicum` | fleurs blanches lavées de lilas, de la fin de l'été au début de l'automne (p. 66-67) |
 | *Betula pendula* ‘Tristis’ (« bouleau lacinié pleureur » dans le livre) | `betula_pendula` | port pleureur (trait « port pleureur » du jeu) : arbre frêle, branchettes pendantes, écorce blanche ; feuilles ovales crantées (pas laciniées sur la fiche malgré le nom), dorées en automne ; AGM (p. 69 [page à vérifier]) |
 | *Ficus elastica* ‘Doescheri’ (« caoutchouc ‘Doescheri’ » dans le livre) | `ficus_elastica` (candidate) | feuilles vert foncé panachées de vert-gris, de jaune et de blanc ; minimum 10 °C (p. 68 [page à vérifier]) |
 | *Quercus* × *hispanica* ‘Lucombeana’ (« chêne ‘Lucombeana’ » dans le livre) | `quercus_hispanica` (candidate) | semi-persistant, port étalé, feuilles dentées brillantes, vert sombre dessus et grises dessous ; AGM (p. 69 [page à vérifier]) |

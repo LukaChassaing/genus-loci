@@ -1,0 +1,379 @@
+// White oak, Quercus alba L. (white oak group, section Quercus; eastern North America).
+// Starting point: quercus_robur.ron, the pilot oak of the game: same section (acorn ripe in one
+// season, ring-porous wood with tyloses), same long life (crossdated ages of 407-464 years
+// [oldlist_buena_vista, oldlist_iowa], up to 600 years [silvics_longevity_record]) and the same
+// open-grown habit, a short stocky bole and a very wide rugged crown [silvics_form_open]. The two
+// species even hybridise (Q. x bimundorum [silvics_hybrids]).
+// References: data/validation/quercus_alba.ron; trait sheet docs/species/quercus_alba.md; facts
+// and sources: docs/species/candidats/quercus_alba.md.
+// Fields written without a comment keep the quercus_robur.ron value (status: proxy / stylised,
+// not re-tuned for this species). Statuses used in comments: measured [reference id of
+// data/validation/quercus_alba.ron], proxy (another species, named), estimated (general
+// knowledge, no source read), calibrated (tuned so the simulated tree matches the references).
+// Rendering fields (bark, leaf shape, colours) are calibrated by eye.
+// Growth is calibrated on the 24-30 m and 91-122 cm "often" reached by the species in its range
+// [silvics_height_typical, silvics_dbh_typical] and on the Virginia tree of 69 years, 21 m and
+// 63.5 cm [silvics_virginia_height, silvics_virginia_dbh]; the planted trees of Kew, Westonbirt and
+// Cambridge grew much less (cool British summers, "a failure" [tso_failure_britain]): kept as a
+// recorded divergence. Longevity is beyond the 400 years of the bench (censored runs only).
+// Known gaps of the engine: acorns are not drawn (as for the other oaks); winter hardening (-15 to
+// -46 degC) is not modelled; oak wilt and the acorn weevils are not modelled; the size-dependent
+// stump sprouting (80 % of small stumps, none above 42 cm [silvics_sprout_*]) is a single value.
+(
+    species: "Quercus alba",
+    common_name: "White oak",
+    // measured: "chêne blanc d'Amérique" [eppo_french_name, larousse_feuillage].
+    common_name_fr: "Chêne blanc d'Amérique",
+    category: Broadleaf,
+    // Open-grown: short stocky bole and a wide-spreading rugged crown; in the forest a tall straight
+    // trunk and a compact crown [silvics_form_open]; pyramidal young, then rounded and broad
+    // [ncsu_form, rhs_form]; broad, irregular, wide horizontal limbs [morton_form]; "port étalé"
+    // [larousse_port]. Architecture of the Q. robur pilot (proxy), crown width calibrated.
+    architecture: (
+        apical_dominance_young: 0.75,
+        apical_dominance_mature: 0.42,
+        maturity_age_years: 50.0,
+        apical_dominance_branches: 0.52,
+        juvenile_phase_years: 15.0,
+        lateral_competition: 3.0,
+        // calibrated (height, with hydraulic_path_max_m): Q. robur 5.7.
+        vigour_per_light: 5.7,
+        bud_break_threshold: 1.0,
+        internode_length_m: 0.045,
+        // measured: seedlings grow 0.6 m or more a year under ideal conditions [silvics_seedling_shoot];
+        // stump sprouts 0.7 m a year [silvics_sprout_shoot]. Q. robur 0.5.
+        max_shoot_length_m: 0.6,
+        lateral_buds_per_shoot: 4,
+        lateral_buds_per_metamer: 0.4,
+        bud_lifetime_years: 3,
+        branching_angle_deg: 52.0,
+        phyllotaxis_deg: 144.0,
+        max_order: 120,
+        gravitropism: 0.35,
+        lateral_gravitropism: 0.3,
+        // proxy: Q. robur (wide horizontal limbs [morton_form]).
+        limb_setpoint_low_deg: 60.0,
+        limb_setpoint_high_deg: 30.0,
+        twig_setpoint_deg: 65.0,
+        // calibrated: crown 20-30 m wide [vdb_crown], about 30 m [morton_spread], 15-24 m
+        // [ncsu_width]; 36 m on the Wye Oak at ~460 years [wye_crown], 38 m at Basking Ridge
+        // [wp_basking_ridge_crown]; 13.6 m on the Virginia tree of 69 years [silvics_virginia_crown].
+        // Simulated: 29.7 m at 240 years (adult age of the bench), 15.9 m at 69 years. Q. robur 1.15
+        // gave 38.7 m, 1.0 gave 32.5 m.
+        crown_spread_ratio: 0.9,
+        phototropism: 0.12,
+        sinuosity_deg: 8.0,
+        leader_loss_probability: 0.25,
+        leader_loss_angle_deg: 22.0,
+        sag_coefficient: 3.0,
+        sag_min_radius_mm: 40.0,
+        sag_max_deg_per_year: 0.4,
+        sag_max_total_deg: 8.0,
+        sag_max_droop_deg: 10.0,
+        sag_min_inclination_deg: 50.0,
+        straightening_deg_per_year: 1.5,
+        straightening_keep_deg: 12.0,
+        straightening_min_radius_mm: 40.0,
+        // proxy: Q. robur; branches exposed to the sun persist on the trunk, natural pruning good only
+        // in stands [silvics_natural_pruning].
+        shedding_threshold: 0.09,
+        shade_survival_years: 3,
+        shedding_mean_threshold: 0.0,
+        // proxy: Q. robur; short bole when open-grown [silvics_form_open].
+        clear_bole_fraction: 0.15,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5,
+        retrenchment_onset_years: 200.0,
+        retrenchment_rate: 0.08,
+        retrenchment_ramp_years: 100.0,
+        retrenchment_reach: 0.72,
+        // proxy: Q. robur; heavy epicormic sprouting after sudden release [silvics_epicormic].
+        epicormic_rate: 0.04,
+        // calibrated (5 seeds, bench): 24-30 m [silvics_height_typical, wp_height], 24.4-30.5 m
+        // [ncsu_height], 20-30 m [vdb_height], 18-24 m [feis_height_typical]; 21 m at 69 years
+        // [silvics_virginia_height]. Q. robur 37 (33.9 m at 240 years). Simulated: 20.6 m at
+        // 69 years, 28.4 m at 240 years, 29.2 m at most (median of 5 seeds).
+        hydraulic_path_max_m: 30.0,
+        hydraulic_exponent: 1.8,
+        hydraulic_foliage_exponent: 1.2,
+    ),
+    // Obovate, 5-9 rounded lobes, sinuses sometimes nearly to the midrib [tso_leaf_lobes,
+    // ncsu_leaf]; dark glossy green above, pale or glaucous beneath [tso_leaf_colour]; "lobes
+    // profonds, brillantes" [larousse_feuillage].
+    leaf: (
+        // measured: 12.7-22.9 cm [tso_leaf_length], 12.5-21.5 cm [wp_leaf], 10-20 cm [vdb_leaf],
+        // 10.2-22.9 cm [ncsu_leaf].
+        length_cm: 17.0,
+        // measured: 7-11.5 cm [wp_leaf_width], 5.1-10.2 cm [ncsu_leaf_width], "scarcely half as wide"
+        // [tso_leaf_length].
+        width_cm: 8.5,
+        // measured: 5-9 lobes in all [tso_leaf_lobes], usually seven [wp_leaf]; Q. robur 10.
+        lobes: 7,
+        serration: 0.0,
+        deciduous: true,
+        // proxy: Q. robur; leaves commonly persist into winter [feis_marcescence], all winter on young
+        // trees [wp_marcescence, ncsu_marcescence].
+        marcescence: 0.5,
+        marcescence_max_age_years: 30.0,
+        leaves_per_shoot: 7.0,
+        cluster_size_leaves: 3.0,
+        foliage_density: 5.0,
+        tip_bunching: 0.75,
+        // measured: petiole 1.3-2.5 cm [tso_petiole] on a 17 cm blade (Q. robur 0.06, very short).
+        petiole_ratio: 0.11,
+        leaf_droop: 0.15,
+        spur_foliage: 4.0,
+        spur_max_radius_mm: 40.0,
+        spur_min_light: 0.05,
+        colour_spread: 0.55,
+    ),
+    // Young leaves pink [rhs_colours, morton_colours, wp_spring_leaves]; autumn purplish-red to
+    // violet-purple [silvics_autumn], wine red [morton_colours, vdb_leaf_colour], purplish-brown to
+    // reddish-brown [ncsu_autumn], "pourpre rougeâtre" [larousse_feuillage]: by eye, more
+    // anthocyanins than Q. robur (0.12), a purplish hue, brown tannins kept.
+    pigments: (
+        chlorophyll: 1.0,
+        carotenoids: 0.35,
+        anthocyanins: 0.9,
+        tannins: 0.6,
+        anthocyanin_persistence: 0.5,
+        anthocyanin_color: (0.48, 0.10, 0.16),
+    ),
+    // Harvard Forest (Massachusetts, 34 years): 50 % budburst 6 days after Q. rubra of the same
+    // site, 50 % colouring 9 days and 50 % leaf fall 10 days before it [hf_offset_rubra,
+    // hf_budburst, hf_colouring, hf_leaf_fall]. The Rennes climate of the engine is milder: the
+    // dates are calibrated relative to quercus_rubra.ron (gdd_budburst 308), not on the raw days.
+    phenology: (
+        chilling_requirement_days: 45.0,
+        chill_temp_min_c: -100.0,
+        chill_temp_max_c: 5.0,
+        gdd_base_c: 5.0,
+        // calibrated: budburst ~6 days after Q. rubra in the engine's climate [hf_offset_rubra]:
+        // mean day 117.6 against 111.5 for Q. rubra (0-based, `grow --pheno`, years 5-39).
+        gdd_budburst: 352.0,
+        chill_forcing_gdd: 130.0,
+        forcing_start_doy: 31,
+        chill_start_doy: 304,
+        // proxy: Q. robur; at Harvard Forest 75 % leaf size ~20 days after budburst for both oaks
+        // [hf_leaf_expansion].
+        leaf_expansion_gdd: 190.0,
+        // calibrated: colouring and fall ~9-10 days before Q. rubra [hf_offset_rubra] (Q. rubra
+        // 12.3 h, 17 degC, 180): end of leaf fall on day 321.7 against 330.9 for Q. rubra (0-based).
+        senescence_photoperiod_h: 12.3,
+        senescence_temp_base_c: 17.0,
+        senescence_cdd: 125.0,
+        leaf_fall_days: 21.0,
+    ),
+    wood: (
+        // measured: basic density 0.60 (oven-dry mass / green volume) [woodhb_basic_density].
+        density_kg_m3: 600.0,
+        // measured: green MOE 8.6 GPa [woodhb_moe_green] (Q. robur 9.0).
+        elasticity_gpa: 8.6,
+        // measured: ring-porous, large earlywood vessels plugged by tyloses [wdb_tyloses].
+        ring_porous: true,
+        earlywood_share: 0.35,
+        ring_contrast: 1.0,
+        // proxy: Q. robur; heartwood of good decay resistance [woodhb_durability], "very durable"
+        // [wdb_tyloses].
+        snag_years_per_m: 500.0,
+        // calibrated (5 seeds, bench): 91-122 cm "often" [silvics_dbh_typical], 63.5 cm at 69 years
+        // [silvics_virginia_dbh]. Q. robur 0.00038, kept: 50.7 cm at 69 years, 122.8 cm at 240 years,
+        // 166 cm at most in 400 years (records 244 cm [silvics_dbh_record], ~309 cm on the Wye Oak
+        // [wye_girth]); the British planted trees are much thinner (34-51 cm at 63-106 years [tso_*]).
+        growth_coefficient: 0.00038,
+        twig_radius_mm: 2.5,
+        max_ring_width_mm: 9.0,
+        collar_flare: 0.25,
+        pipe_exponent: 2.3,
+        limb_draw_boost: 1.6,
+        bark_irregularity: 0.07,
+        adaptive_stress_mpa: 11.1,
+        adaptive_min_diameter_cm: 5.0,
+        adaptive_max_budget_share: 0.3,
+        root_flare: 0.7,
+        root_flare_height_radii: 2.5,
+        buttress_lobes: 5,
+    ),
+    // Light ash grey, whitish, scaly, in flat narrow plates [ncsu_bark]; light grey-brown flaking
+    // plates, more deeply grooved with age [vdb_bark]; narrow flat ridges, shaggy [tso_bark]; grey,
+    // silver or white stems [rhs_stems]: by eye, paler and less fissured than Q. robur.
+    bark: (
+        color: (0.62, 0.60, 0.56),
+        young_color: (0.56, 0.55, 0.50),
+        old_darkening: (0.06, 0.06, 0.05),
+        lenticels: 0.0,
+        fissures: 0.55,
+        gloss: 0.0,
+    ),
+    // Deep-rooted from youth to maturity; the seedling taproot gradually gives way to a fibrous
+    // system with tapered laterals; deepest point observed near 1.2 m (Black Rock Forest), most main
+    // roots within 53 cm of the surface [silvics_root_habit, silvics_root_depth]; root grafts common.
+    roots: (
+        // measured (qualitative): conspicuous taproot of the seedlings, over 30 cm long after the first
+        // season [silvics_seedling_taproot]; difficult to transplant [ncsu_taproot, morton_taproot].
+        taproot_dominance: 0.9,
+        // estimated: the taproot "gradually disappears with age" [silvics_root_habit]; Q. robur 12.
+        taproot_decline_years: 20.0,
+        // estimated: "deep rooted" but the one depth measured is ~1.2 m [silvics_root_depth];
+        // below Q. robur (4.5).
+        max_depth_m: 2.5,
+        // measured: root system area 3.4-5.8 x the crown area [silvics_root_spread]: sqrt(4.6) = 2.1
+        // crown radii (our calculation). Q. robur 1.4.
+        lateral_spread: 2.1,
+        lateral_count: 8,
+        // measured: most main roots within 53 cm of the surface [silvics_root_depth].
+        lateral_depth_m: 0.5,
+        sinker_tendency: 0.25,
+        branching_probability: 0.3,
+        max_order: 3,
+        // proxy: Q. robur (released trees: 0.24 m/yr [silvics_root_elongation], not the open-grown
+        // tree's extension).
+        annual_extension_m: 0.9,
+        max_penetration_mpa: 3.2,
+        // measured: 1.43 / 5 = 0.29 [niinemets_waterlogging]; sensitive to flooding [silvics_flooding,
+        // feis_damage], avoid wet sites [ncsu_wet, morton_wet]. Below the 0.3 threshold of the
+        // bench's gley-clay rule.
+        waterlogging_tolerance: 0.29,
+        // calibrated (rule not reached): sensitive to flooding [silvics_flooding], as Castanea sativa
+        // and Fagus sylvatica (1.0); Q. robur 0.0 is the flood-tolerant pilot.
+        hypoxia_sensitivity: 1.0,
+        // calibrated (rule not reached): sensitive roots react from wetter soil (default 0.10;
+        // Firmiana simplex 0.15).
+        // With 0.4 / 0.10 the DBH at 30 years on gley clay was 0.81 of the reference soil, with
+        // 1.0 / 0.15 it is 0.73, 0.72 with 0.18: still above the bench's 0.7 (recorded gap).
+        hypoxia_air_porosity: 0.15,
+        drought_deepening: 0.6,
+        hydrotropism: 0.4,
+        root_shoot_ratio: 0.25,
+        root_shoot_stress_gain: 0.8,
+        fine_root_per_m: 1000.0,
+        rapid_taper: 1.2,
+    ),
+    // Scale 0-1 = Niinemets & Valladares rating / 5 (bench convention).
+    tolerances: (
+        // proxy: Q. robur; no frost threshold of the young leaves found [absence_frost_threshold]
+        // (winter hardiness, -15 degC [larousse_rusticite], H7 [rhs_hardiness], -46 degC in the
+        // range [silvics_climate_low], is not modelled).
+        frost_c: -3.0,
+        // measured: 3.56 / 5 = 0.71 [niinemets_drought]; fairly drought tolerant once established
+        // [ncsu_drought, morton_drought].
+        drought: 0.71,
+        // measured: 2.85 / 5 = 0.57 [niinemets_shade]; intermediate [silvics_shade].
+        shade: 0.57,
+        // estimated: most tolerant in youth, persisting more than 90 years under a canopy
+        // [silvics_shade, feis_seedling_sprouts].
+        shade_juvenile: Some(0.65),
+        shade_juvenile_years: 20.0,
+        shade_mature_years: 60.0,
+    ),
+    // Monoecious, wind-pollinated; yellowish male catkins 5-8 cm, reddish female flowers 5-10 days
+    // later [silvics_flowering, silvics_catkins]; acorn ripe in one season [wpsm_seed_bearing].
+    reproduction: (
+        // measured: open-grown trees bear seed from 20 years [silvics_first_seed_open,
+        // feis_first_seed_open, wpsm_first_seed, wp_first_seed] (50-200 years in the forest
+        // [silvics_seed_age_forest]).
+        first_flowering_age_years: 20.0,
+        flower_display: 0.0,
+        fruit_display: 0.0,
+        // calibrated: flowers when the new leaves are elongating [feis_flowering_pa,
+        // silvics_flowering], about a third grown [wp_flowering]: a few days after budburst.
+        bloom_gdd: 382.0,
+        bloom_duration_gdd: 120.0,
+        min_wood_age_years: 0,
+        min_light: 0.3,
+        max_wood_radius_mm: 30.0,
+        flower_density: 1.0,
+        // measured: male catkins 5-8 cm [silvics_catkins], 5-10 cm [vdb_flowering].
+        flower_cluster_cm: 6.5,
+        // measured: acorns 1.5-2.5 cm [wp_acorn], ~1.9 cm [tso_acorn], 1.9-2.5 cm [ncsu_acorn].
+        fruit_cluster_cm: 2.0,
+        flower_color: (0.65, 0.62, 0.30),
+        fruit_set: 0.3,
+        // proxy: Q. robur (freezing weather harms flowering [silvics_mast_weather], no threshold).
+        flower_frost_c: -2.5,
+        // measured: acorns mature ~120 days after pollination [silvics_acorn_maturity].
+        fruit_ripening_days: 120.0,
+        // measured: acorn drop 25 days after maturity, complete within a month
+        // [silvics_acorn_maturity].
+        fruit_persistence_days: 25.0,
+        fruit_color_unripe: (0.35, 0.45, 0.15),
+        // measured (qualitative): green to light brown when ripe [ncsu_fruit_time], tan to brown
+        // [feis_acorn_cup].
+        fruit_color_ripe: (0.52, 0.38, 0.20),
+        // acorn (drawn as a round fruit; display is 0 as for the other oaks).
+        fruit_kind: Nut,
+        // measured: 215 cleaned acorns per kg on average, 155-465 [wpsm_acorn_mass].
+        fruit_mass_g: 4.65,
+        // estimated within the published intervals: good crops every 4-10 years [silvics_mast,
+        // wpsm_mast], 3-5 years [feis_mast], every 3 years in Missouri [wpsm_mast_missouri].
+        crop_interval_years: 4.0,
+        // estimated: sometimes several years without a crop [silvics_mast]; default 0.15.
+        off_year_crop: 0.1,
+    ),
+    longevity: (
+        decline_onset_years: 0.0,
+        decline_years: 50.0,
+        decline_min_vigour: 0.3,
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs). calibrated (no measured value
+        // exists): crossdated trees of 407-464 years [oldlist_*], records of 600 years
+        // [silvics_longevity_record, feis_longevity], over the 400 years of the bench: set low enough
+        // that the cost stays below ~75 % of production within 400 years (censored runs only).
+        // Example `ageing`, seeds 1-5, 400 years: rho at most 0.58; four trunks alive at 400 years,
+        // one dead at 272 years (cause "decline", rho 0.46 that year). The Q. robur value.
+        maintenance_per_m: 0.0014,
+    ),
+    // estimated: Fagaceae, ectomycorrhizal as the other oaks; the type is not stated in the sources
+    // read [absence_mycorrhiza]. Q. robur values.
+    symbiosis: (
+        mycorrhiza: Ecto,
+        carbon_cost: 0.15,
+        phosphorus_share: 0.6,
+        nitrogen_share: 0.4,
+        water_share: 0.05,
+        hyphal_reach_m: 0.35,
+    ),
+    // Small trees sprout prolifically when cut or burned [silvics_sprout_small, feis_sprout_age];
+    // heavy epicormic sprouting after release [silvics_epicormic]; live branches up to 4 cm pruned
+    // without rot [silvics_pruning]; heart rot from fire scars [silvics_fire_decay].
+    pruning: (
+        // proxy: Q. robur (heavy epicormic sprouting [silvics_epicormic]).
+        epicormic_potential: 0.9,
+        sprout_vigour: 2.2,
+        // estimated from the stump table: 80 % of stumps of 5-14 cm, 50 % of 14-29 cm, 15 % of 29-42 cm,
+        // none above 42 cm [silvics_sprout_*]. One value serves coppicing (small stems) and the
+        // death of the old trunk (large): 0.5, the 14-29 cm class. Q. robur 0.85.
+        stump_sprouting: 0.5,
+        root_suckering: 0.0,
+        compensatory_growth: 0.35,
+        woundwood_ratio: 2.2,
+        compartmentalization: 0.7,
+        decay_infection_rate: 0.04,
+        decay_axial_m_per_year: 0.06,
+        decay_radial_mm_per_year: 5.0,
+        pathogen_dormant_risk: 0.03,
+        pathogen_summer_risk: 0.02,
+        pathogen_dieback_years: 4.0,
+        reserve_in_branches: 0.3,
+        root_balance_rate: 0.3,
+        sap_bleeding: 0.05,
+        // estimated: between the 200-300 years "usual" of Wikipedia [wp_lifespan_typical] and the
+        // crossdated 407-464 years [oldlist_iowa, oldlist_buena_vista]. The bench simulates 400 years
+        // (cap) and reads the adult age at 240 years.
+        typical_lifespan_years: 400.0,
+    ),
+    mechanics: (
+        // measured: 0.60 x (1 + 0.64 to 0.78) = 984-1068 kg/m3, mean 1026 [woodhb_green_density]
+        // (the Q. robur pilot already used these white oak values as a proxy).
+        green_density_kg_m3: 1026.0,
+        // measured: green wood, MOR 57 MPa, MOE 8.6 GPa [woodhb_mor_green, woodhb_moe_green].
+        green_mor_mpa: 57.0,
+        green_moe_gpa: 8.6,
+        // estimated, as the Q. robur pilot.
+        crown_drag_coefficient: 0.2,
+        // estimated, as the Q. robur pilot.
+        vogel_exponent: -1.0,
+        // estimated: Sitka spruce Creg of ForestGALES, as the other oaks (docs/sources.md, Ecarts
+        // connus).
+        anchorage_nm_per_kg: 178.1,
+    ),
+)
