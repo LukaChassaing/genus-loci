@@ -4,7 +4,7 @@ id: liquidambar_styraciflua
 nom_fr: copalme d'Amérique
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 17 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (4a385ce)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Copalme d'Amérique (*Liquidambar styraciflua*)
