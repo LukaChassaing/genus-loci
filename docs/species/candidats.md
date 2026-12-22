@@ -79,7 +79,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 |---|---|---|
 | *Ceiba speciosa* | faux kapokier (nom à sourcer ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66) |
 | *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide |
-| *Quercus ellipsoidalis* | chêne ellipsoïdalis (nom du livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne |
+| *Quercus ellipsoidalis* | chêne ellipsoïdal (« chêne ellipsoïdalis » dans le livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne ; **dans le jeu** (`quercus_ellipsoidalis`, 2026-12-22) |
 | *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles |
 | *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines ; **dans le jeu** (`quercus_coccinea`, 2026-12-22) |
 | *Cercidiphyllum japonicum* | arbre à caramel (nom à sourcer) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM |
