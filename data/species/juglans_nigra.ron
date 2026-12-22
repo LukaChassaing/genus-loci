@@ -1,0 +1,353 @@
+// Black walnut (noyer noir), Juglans nigra L. Broadleaf of the registry,
+// started from juglans_ailantifolia.ron (same genus: compound leaf drawn as
+// one long blade, nut, juglone, arbuscular mycorrhiza; tolerances on the
+// Niinemets & Valladares note / 5 like the Japanese walnut) and adapted to
+// a fast-growing, straighter forest walnut of deep alluvial soils in eastern
+// North America, planted in Europe for its timber since the 17th century.
+//
+// WHAT IS SIMULATED: an own-rooted seedling tree (plein vent). Plantation
+// and forest-stand heights and diameters of the Silvics [silvics_*] are
+// stand values (not targets for a free-standing tree).
+//
+// ENGINE GAPS handled by approximation (reported, no code touched):
+//  - compound leaf, 20-60 cm with 15-19 leaflets [tso_leaf]: one long simple
+//    blade (lobes 0);
+//  - male catkins and terminal female spikes: one flower type;
+//  - juglone (allelopathy) [silvics_juglone] [fee_understorey], wind damage
+//    in the growing season [cnpf_wind] [fee_wind], winter hardiness and
+//    dormancy lifted by late-winter thaws [silvics_thaw]: not modelled.
+//
+// Every value carries its status: measured [entry id of
+// data/validation/juglans_nigra.ron], proxy (species named), estimated (no
+// source read) or calibrated (tuned on the bench references).
+// Facts and sources: docs/species/candidats/juglans_nigra.md ; trait sheet:
+// docs/species/juglans_nigra.md ; values: docs/sources.md.
+(
+    species: "Juglans nigra",
+    common_name: "Black walnut",
+    common_name_fr: "Noyer noir",
+    // Menu group (no effect on growth).
+    category: Broadleaf,
+    architecture: (
+        // Straight-boled forest tree [silvics_form], "more forest-like" than
+        // the common walnut; open-grown crown broader than high
+        // [champion_kalamazoo_crown] [larousse_port]. Excurrent youth kept
+        // longer than the other walnuts (DBH read on the leader at 1.3 m),
+        // decurrent adult: calibrated (no Halle-Oldeman model found).
+        apical_dominance_young: 0.72,
+        apical_dominance_mature: 0.44,
+        maturity_age_years: 40.0,
+        juvenile_phase_years: 12.0,
+        apical_dominance_branches: 0.5, // proxy Juglans regia
+        lateral_competition: 1.8, // proxy Juglans regia
+        // Calibrated: 30-37 m on good sites [silvics_height_good_site],
+        // 35-40 m in Europe [fee_height] [tso_height], champion 31 m in the
+        // open [champion_kalamazoo_height]; fast growth [larousse_croissance].
+        vigour_per_light: 6.8,
+        bud_break_threshold: 1.0, // proxy Juglans regia
+        internode_length_m: 0.05, // proxy Juglans regia
+        // Young trees grow 0.91-1.22 m a year on the best sites
+        // [silvics_shoot]: measured (middle of the range).
+        max_shoot_length_m: 1.1,
+        lateral_buds_per_shoot: 5, // proxy Juglans regia
+        lateral_buds_per_metamer: 0.25, // proxy Juglans regia
+        bud_lifetime_years: 4, // proxy Juglans regia
+        branching_angle_deg: 50.0, // proxy Juglans regia
+        // Alternate compound leaves in a spiral (proxy Juglans regia).
+        phyllotaxis_deg: 137.5,
+        max_order: 120, // proxy Juglans regia
+        gravitropism: 0.6, // proxy Juglans regia
+        lateral_gravitropism: 0.3, // proxy Juglans regia
+        // Low limbs kept and spreading in full light [silvics_low_limbs]
+        // (estimated angles).
+        limb_setpoint_low_deg: 72.0,
+        limb_setpoint_high_deg: 50.0, // proxy Juglans regia
+        twig_setpoint_deg: 70.0, // proxy Juglans regia
+        // Open-grown champion: crown 38 m for 31 m high, ratio ~1.2
+        // [champion_kalamazoo_crown]: calibrated.
+        crown_spread_ratio: 1.2,
+        phototropism: 0.12, // proxy Juglans regia
+        sinuosity_deg: 9.0, // proxy Juglans regia
+        // Forks after late frosts on the early-flushing leader
+        // [cnpf_late_frost_forks]: a little more than the common walnut,
+        // estimated.
+        leader_loss_probability: 0.08,
+        leader_loss_angle_deg: 30.0, // proxy Juglans regia
+        sag_coefficient: 3.0, // proxy Juglans regia
+        sag_min_radius_mm: 25.0, // proxy Juglans regia
+        sag_max_deg_per_year: 0.8, // proxy Juglans regia
+        sag_max_total_deg: 14.0, // proxy Juglans regia
+        sag_max_droop_deg: 15.0, // proxy Juglans regia
+        sag_min_inclination_deg: 45.0, // proxy Juglans regia
+        straightening_deg_per_year: 1.0, // proxy Juglans regia
+        straightening_keep_deg: 10.0, // proxy Juglans regia
+        straightening_min_radius_mm: 30.0, // proxy Juglans regia
+        // Shade intolerant, must stay dominant or codominant
+        // [silvics_shade]; 1.93 / 5 [niinemets_shade] (common walnut 2.27):
+        // estimated, a little above the common walnut.
+        shedding_threshold: 0.10,
+        shade_survival_years: 2, // proxy Juglans regia
+        shedding_mean_threshold: 0.0, // proxy Juglans regia
+        // Low limbs persist in the open [silvics_low_limbs]: short clear bole
+        // (estimated, proxy Juglans regia).
+        clear_bole_fraction: 0.2,
+        clear_bole_max_m: 4.0,
+        clear_bole_limb_ratio: 0.5, // proxy Juglans regia
+        // Lifespan 200-300 y [fee_longevity]: dieback onset estimated.
+        retrenchment_onset_years: 170.0,
+        retrenchment_rate: 0.10, // proxy Juglans regia
+        retrenchment_ramp_years: 60.0,
+        retrenchment_reach: 0.6, // proxy Juglans regia
+        // Epicormic sprouts on half to two thirds of the trees after release
+        // [silvics_epicormic]: estimated, above the common walnut.
+        epicormic_rate: 0.05,
+        // Height ceiling, calibrated: 31.1 m at 140 y (bench adult age),
+        // 34.2 m at most (5 seeds) against the open-grown champion 31.2 m
+        // [champion_kalamazoo_height]; 40 gave 34.8 m at most (+12 %).
+        hydraulic_path_max_m: 38.0,
+        hydraulic_exponent: 1.6, // proxy Juglans regia
+        hydraulic_foliage_exponent: 1.0, // proxy Juglans regia
+    ),
+    leaf: (
+        // Estimated (large thin compound leaf, proxy Juglans regia).
+        lma_g_m2: 55.0,
+        // COMPOUND leaf drawn as one blade of the size of the whole leaf:
+        // 20-60 cm [tso_leaf]: measured 40 (middle). Width ~2 leaflet lengths
+        // (leaflets 6-15 cm [tso_leaf]): estimated 18.
+        length_cm: 40.0,
+        width_cm: 18.0,
+        lobes: 0, // engine gap (compound leaf)
+        // Leaflets pointed and serrate (estimated).
+        serration: 0.1,
+        deciduous: true, // [larousse_feuillage]
+        marcescence: 0.0, // proxy Juglans regia
+        marcescence_max_age_years: 1.0, // proxy Juglans regia
+        // Rendering, calibrated by eye (between the two other walnuts).
+        leaves_per_shoot: 5.0,
+        cluster_size_leaves: 2.0,
+        foliage_density: 2.5,
+        tip_bunching: 0.3,
+        petiole_ratio: 0.15, // proxy Juglans regia
+        leaf_droop: 0.6, // proxy Juglans regia
+        spur_foliage: 0.0, // proxy Juglans regia
+        spur_max_radius_mm: 40.0, // proxy Juglans regia
+        spur_min_light: 0.1, // proxy Juglans regia
+        colour_spread: 0.5, // proxy Juglans regia
+    ),
+    pigments: (
+        // Glossy, dark green leaflets [larousse_feuillage]; yellow autumn
+        // colour (calibrated by eye, autumn colour not found).
+        chlorophyll: 1.15,
+        carotenoids: 0.9,
+        anthocyanins: 0.05,
+        tannins: 0.5,
+        anthocyanin_persistence: 0.0, // proxy Juglans regia
+    ),
+    phenology: (
+        chilling_requirement_days: 70.0, // proxy Juglans regia
+        chill_temp_min_c: -100.0, // proxy Juglans regia
+        chill_temp_max_c: 5.0, // proxy Juglans regia
+        gdd_base_c: 5.0, // proxy Juglans regia
+        // Calibrated: leaf-on from mid-April in Wallonia [fee_leaf_on_start];
+        // flushes very early, earlier than the common walnut [cnpf_budburst]
+        // [fee_budburst] (common walnut 430): budburst at doy 109, full bloom
+        // at doy 125, nuts ripe at doy 274 (bench, 5 seeds).
+        gdd_budburst: 250.0,
+        chill_forcing_gdd: 250.0, // proxy Juglans regia
+        forcing_start_doy: 31, // proxy Juglans regia
+        chill_start_doy: 304, // proxy Juglans regia
+        leaf_expansion_gdd: 220.0, // proxy Juglans regia
+        // Calibrated: leaf-on until the end of October in Wallonia
+        // [fee_leaf_on_end]: colouring at doy 296, bare at doy 310 (sheds
+        // earlier than other trees in its native range [silvics_leaf_fall],
+        // divergence kept).
+        senescence_photoperiod_h: 12.0,
+        senescence_temp_base_c: 17.0, // proxy Juglans regia
+        senescence_cdd: 90.0,
+        leaf_fall_days: 14.0, // proxy Juglans regia
+    ),
+    wood: (
+        // Basic specific gravity 0.51 [wooddb_density]: measured.
+        density_kg_m3: 510.0,
+        // MOE 11.59 GPa at 12 % moisture [wooddb_moe]: not a green value.
+        elasticity_gpa: 11.6,
+        // Semi-ring-porous like the common walnut (not read in these
+        // sources): estimated.
+        ring_porous: false,
+        earlywood_share: 0.5,
+        ring_contrast: 0.4,
+        // Calibrated: DBH 20 cm at 20 y (15-25 cm in plantation [silvics_20y_dbh]),
+        // 116 cm at 140 y, 170 cm at most (5 seeds) against 183-244 cm records
+        // [silvics_dbh_indiana] [silvics_dbh_wisconsin] [champion_kalamazoo_dbh].
+        growth_coefficient: 0.00060,
+        twig_radius_mm: 3.0, // stout shoots, estimated (Japanese walnut)
+        max_ring_width_mm: 12.0, // proxy Juglans regia
+        pipe_exponent: 2.2, // proxy Juglans regia
+        limb_draw_boost: 1.3, // proxy Juglans regia
+        bark_irregularity: 0.06, // proxy Juglans regia
+        adaptive_stress_mpa: 11.1, // proxy Juglans regia
+        adaptive_min_diameter_cm: 5.0, // proxy Juglans regia
+        adaptive_max_budget_share: 0.3, // proxy Juglans regia
+        collar_flare: 0.25, // proxy Juglans regia
+        root_flare: 0.3, // proxy Juglans regia
+        root_flare_height_radii: 1.5, // proxy Juglans regia
+        buttress_lobes: 0, // proxy Juglans regia
+        // Moderately durable heartwood (class 3) [fee_wood]: estimated.
+        snag_years_per_m: 120.0,
+    ),
+    bark: (
+        // Medium to dark grey or brownish, with deep narrow ridges [tso_bark]:
+        // colours by eye.
+        color: (0.30, 0.27, 0.24),
+        young_color: (0.50, 0.47, 0.43),
+        old_darkening: (0.12, 0.10, 0.08), // proxy Juglans regia
+        lenticels: 0.3, // proxy Juglans regia
+        fissures: 0.85,
+        gloss: 0.12,
+    ),
+    roots: (
+        // Deep, spreading roots with a true taproot at least when young;
+        // taproot 2.3 m at 9 y [silvics_root]; adult depth not found
+        // [absence_root_depth]: estimated 3.5 m.
+        taproot_dominance: 0.9,
+        taproot_decline_years: 30.0,
+        max_depth_m: 3.5,
+        lateral_spread: 1.5, // proxy Juglans regia
+        lateral_count: 9, // proxy Juglans regia
+        lateral_depth_m: 0.4, // proxy Juglans regia
+        sinker_tendency: 0.3, // proxy Juglans regia
+        branching_probability: 0.35, // proxy Juglans regia
+        max_order: 3, // proxy Juglans regia
+        // Taproot 0.64-1.2 m and more in the first year [silvics_root_first_year]
+        // [fee_root]: measured (upper part).
+        annual_extension_m: 1.2,
+        // Very sensitive to soil compaction [fee_compaction]: estimated.
+        max_penetration_mpa: 1.8,
+        // 1.83 / 5 [niinemets_waterlogging]; adults survive 90 days of
+        // flooding [silvics_flooding], 10-15 days [fee_flooding]: measured
+        // (note / 5).
+        waterlogging_tolerance: 0.37,
+        hypoxia_sensitivity: 0.75, // estimated (between the two walnuts)
+        hypoxia_air_porosity: 0.12, // proxy Juglans regia
+        drought_deepening: 0.3, // proxy Juglans regia
+        hydrotropism: 0.4, // proxy Juglans regia
+        root_shoot_ratio: 0.25, // proxy Juglans regia
+        root_shoot_stress_gain: 0.5, // proxy Juglans regia
+        fine_root_per_m: 1000.0, // proxy Juglans regia
+        rapid_taper: 1.0, // proxy Juglans regia
+    ),
+    tolerances: (
+        // Very sensitive to late frosts, the most sensitive of the three
+        // walnuts [fee_late_frost] [cnpf_late_frost_forks]; no threshold found
+        // [absence_frost_threshold]: proxy Juglans regia.
+        frost_c: -2.0,
+        // 2.38 / 5 [niinemets_drought] (common walnut 2.98); poor tolerance of
+        // summer drought, >= 900 mm [cnpf_rain] [fee_rain]: measured (note / 5).
+        drought: 0.48,
+        // 1.93 / 5 [niinemets_shade]; intolerant [silvics_shade]: measured
+        // (note / 5).
+        shade: 0.39,
+    ),
+    reproduction: (
+        // 25-220 cleaned nuts per kg, mean 88 [wpsm_nut_mass]: ~11 g per nut
+        // without husk (our calculation): measured.
+        fruit_mass_g: 11.0,
+        // Minimum seed-bearing age 12 y [wpsm_first_seed]; 4-6 y in the open,
+        // big crops from 20-30 y [silvics_first_seed]; 15-20 y [fee_maturity]:
+        // measured (Woody Plant Seed Manual).
+        first_flowering_age_years: 12.0,
+        // Thin male catkins, inconspicuous female spikes (stylised).
+        flower_display: 0.6,
+        fruit_display: 1.0, // proxy Juglans regia
+        // Flowers with the leaves [silvics_flowering]: calibrated so that
+        // bloom follows budburst, in April-May [tso_flowering].
+        bloom_gdd: 320.0,
+        bloom_duration_gdd: 150.0, // proxy Juglans regia
+        min_wood_age_years: 1, // proxy Juglans regia
+        min_light: 0.25, // proxy Juglans regia
+        max_wood_radius_mm: 30.0, // proxy Juglans regia
+        flower_density: 1.5, // proxy Juglans regia
+        // Catkins 5-10 cm [tso_catkins]: measured.
+        flower_cluster_cm: 7.0,
+        // Fruit 3.5-8 cm, 1-2 per cluster [tso_fruit]: measured 6.
+        fruit_cluster_cm: 6.0,
+        flower_color: (0.62, 0.68, 0.30), // proxy Juglans regia
+        fruit_set: 0.3, // proxy Juglans regia
+        // Flowers exposed to late frosts [silvics_flowering]; no threshold
+        // [absence_frost_threshold]: proxy Juglans regia.
+        flower_frost_c: -2.0,
+        // Calibrated: nuts ripe in September-October [silvics_fruit]
+        // [wpsm_phenology].
+        fruit_ripening_days: 140.0,
+        // Nuts fall soon after the leaves [silvics_fruit]: estimated.
+        fruit_persistence_days: 30.0,
+        // Husk light green, yellowish green when ripe [wpsm_husk_colour].
+        fruit_color_unripe: (0.48, 0.62, 0.28),
+        fruit_color_ripe: (0.60, 0.62, 0.28),
+        fruit_kind: Nut,
+        // Good crops irregular, perhaps twice in 5 years [silvics_crops];
+        // 2-3 y between big crops [wpsm_crops] [fee_crops]: measured.
+        crop_interval_years: 2.5,
+        off_year_crop: 0.3, // estimated
+    ),
+    longevity: (
+        decline_onset_years: 170.0,
+        decline_years: 80.0,
+        decline_min_vigour: 0.3, // proxy Juglans regia
+        // Carbon balance of ageing (crates/dendro-core/src/vitality.rs).
+        // Calibrated: lifespan 200-300 y [fee_longevity]; bench (5 seeds,
+        // 300 y): trunk deaths from 168 y, median 228 y, two seeds alive at
+        // 300 y. Knife-edge response: 0.00234 gives a censored median
+        // (> 300 y), 0.0024 a median of 192 y. While > 0 the decline_* values
+        // above are ignored.
+        maintenance_per_m: 0.00236,
+    ),
+    symbiosis: (
+        // Arbuscular endomycorrhizae, several Glomus [silvics_mycorrhiza].
+        mycorrhiza: Arbuscular,
+        carbon_cost: 0.10, // proxy Juglans regia
+        phosphorus_share: 0.7, // proxy Juglans regia
+        nitrogen_share: 0.2, // proxy Juglans regia
+        water_share: 0.03, // proxy Juglans regia
+        hyphal_reach_m: 0.12, // proxy Juglans regia
+    ),
+    pruning: (
+        // Epicormic sprouts after release [silvics_epicormic]: estimated.
+        epicormic_potential: 0.5,
+        sprout_vigour: 1.6, // proxy Juglans regia
+        // Young trees sprout from the stump, more vigorously when young
+        // [silvics_sprouts] [fee_sprouts]: estimated.
+        stump_sprouting: 0.6,
+        root_suckering: 0.0, // proxy Juglans regia
+        compensatory_growth: 0.35, // proxy Juglans regia
+        woundwood_ratio: 1.6, // proxy Juglans regia
+        compartmentalization: 0.5, // proxy Juglans regia
+        // Heart rot from broken branches [fee_exploitability]: estimated.
+        decay_infection_rate: 0.08, // proxy Juglans regia
+        decay_axial_m_per_year: 0.1, // proxy Juglans regia
+        decay_radial_mm_per_year: 6.0, // proxy Juglans regia
+        pathogen_dormant_risk: 0.25, // proxy Juglans regia
+        pathogen_summer_risk: 0.08, // proxy Juglans regia
+        pathogen_dieback_years: 3.0, // proxy Juglans regia
+        reserve_in_branches: 0.35, // proxy Juglans regia
+        root_balance_rate: 0.4, // proxy Juglans regia
+        // Prune limbs before they pass 5 cm [silvics_low_limbs]; bleeding
+        // like the common walnut (proxy Juglans regia).
+        sap_bleeding: 0.9,
+        // Lifespan 200-300 y [fee_longevity]: estimated 230 (bench run 300 y,
+        // adult age 140 y).
+        typical_lifespan_years: 230.0,
+    ),
+    mechanics: (
+        // Not found: estimated from the basic density 510 with ~80 % moisture.
+        green_density_kg_m3: 920.0,
+        // MOR 100.7 MPa and MOE 11.59 GPa are 12 % moisture values
+        // [wooddb_mor] [wooddb_moe]: green estimated at ~0.6 x MOR and
+        // ~0.85 x MOE.
+        green_mor_mpa: 60.0,
+        green_moe_gpa: 9.9,
+        crown_drag_coefficient: 0.2, // proxy Juglans regia
+        vogel_exponent: -1.0, // proxy Juglans regia
+        anchorage_nm_per_kg: 178.1, // proxy Juglans regia
+    ),
+)
