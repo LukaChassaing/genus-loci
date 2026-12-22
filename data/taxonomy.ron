@@ -57,6 +57,10 @@
         "Carpinus": (famille: "Betulaceae", fr: "charmes"),
         "Carya": (famille: "Juglandaceae", fr: "caryers"),
         "Castanea": (famille: "Fagaceae", fr: "châtaigniers"),
+        // Ceiba : ancien nom de genre Chorisia (Chorisia speciosa A.St.-Hil., nom du Larousse ; basionyme de Ceiba speciosa
+        // (A.St.-Hil.) Ravenna, Onira 3 : 46, 1998, selon Gibbs & Semir 2003, Anales del Jardín Botánico de Madrid 60(2) : 271).
+        // Bombacaceae chez Cronquist : Carvalho 2003, Espécies arbóreas brasileiras, vol. 1, p. 692 ; UF/IFAS ST164.
+        "Ceiba": (famille: "Malvaceae", fr: "kapokiers (ceibas)", ancienne_famille: "Bombacaceae"),
         "Celtis": (famille: "Cannabaceae", fr: "micocouliers", ancienne_famille: "Ulmaceae"),
         "Cercidiphyllum": (famille: "Cercidiphyllaceae", fr: "cercidiphylles (katsuras)"),
         "Corylus": (famille: "Betulaceae", fr: "noisetiers"),

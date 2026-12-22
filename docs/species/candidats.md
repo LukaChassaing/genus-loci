@@ -77,7 +77,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 
 | Plante | Nom français | Ce qui la distingue |
 |---|---|---|
-| *Ceiba speciosa* | faux kapokier (nom à sourcer ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66) |
+| *Ceiba speciosa* | faux kapokier (Promesse de fleurs ; « *Chorisia speciosa* » dans le livre) | tronc et branches hérissés d'épines coniques, fleurs roses à rouge bourgogne à la chute des feuilles ; minimum 15 °C selon le livre (p. 66), environ −5 °C pour un adulte selon les autres sources (serre chauffée) ; **dans le jeu** (`ceiba_speciosa`, 2026-12-22) |
 | *Liquidambar styraciflua* | copalme d'Amérique | rameaux à crêtes de liège, feuilles lobées pourpres, rouges ou orange vif en automne ; sol humide ; **dans le jeu** (`liquidambar_styraciflua`, 2026-12-22) |
 | *Quercus ellipsoidalis* | chêne ellipsoïdal (« chêne ellipsoïdalis » dans le livre) | feuilles brillantes profondément lobées, rouge pourpre sombre en automne ; **dans le jeu** (`quercus_ellipsoidalis`, 2026-12-22) |
 | *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles ; **dans le jeu** (`acer_rubrum`, 2026-12-22) |
