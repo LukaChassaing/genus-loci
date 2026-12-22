@@ -16,8 +16,9 @@
 // to -4 C for young plants (foliage hurt from -1 C [pdf_hardiness], 27 F [brigham_young_frost], 25 F [asu_hardiness]); the
 // Larousse asks for a 15 C minimum [larousse_rusticite]. The game's heated greenhouse (dendro_core::Greenhouse, heat_min_c)
 // is the way to grow it in Clairseve; outdoors in Rennes it should suffer or die in winter.
-// Known gaps of the engine: (1) winter hardiness and frost damage to the wood are not simulated: outdoors in Rennes the tree
-// grows as if it were hardy (only tolerances.frost_c of the young leaves and reproduction.flower_frost_c act);
+// Winter hardiness: tolerances.cold_min_c -5 C (the established adult, crate::hardiness, game rule for the dieback below it).
+// Known gaps of the engine: (1) no hardening and no difference between young plants (-1 to -4 C) and adults: the adult's
+// threshold is used at every age;
 // (2) flowering in September-November on a nearly bare tree [sdzoo_flowering, ifas_flowering, brigham_flowering]: the trees'
 // bloom window (default bloom_window_doy, fixed for every tree by the test flora::f1) forces the onset on day 170 at the
 // latest, so the flowers open in late June among the leaves; (3) capsules hanging through winter and opening in spring
@@ -256,8 +257,12 @@
     ),
     tolerances: (
         // measured, approximate: foliage affected from -1 C [pdf_hardiness] (a nursery's statement for the plant, not a
-        // threshold measured on young leaves); winter hardiness of the wood (-4 to -6 C for adults) is not modelled.
+        // threshold measured on young leaves).
         frost_c: -1.0,
+        // measured, approximate: an established adult stands about -5 C for a short time (-4 to -6 C [monaco_hardiness],
+        // -5 C [pdf_hardiness], low 20s F [brigham_old_frost], -6 C [rds_hardiness]); young plants are hurt higher (-1 to
+        // -4 C), not represented. Winter hardiness of the wood (crate::hardiness).
+        cold_min_c: Some(-5.0),
         // estimated: high drought tolerance [ifas_drought], long dry spells once planted [carvalho_drought].
         drought: 0.75,
         // estimated: light-demanding adult [carvalho_light], full sun [ifas_light].

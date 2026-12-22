@@ -323,7 +323,7 @@ fn main() {
 fn determinism_check(g: &Genome) -> String {
     let years = 40;
     let probed = measure::run_tree(g, 3, years);
-    let mut plain = Simulation::new(g.clone(), 3);
+    let mut plain = Simulation::new(measure::frost_free(g), 3);
     plain.advance_years(years);
     let p = probed.years.last().unwrap();
     let rings_plain: Vec<f32> = plain.rings().iter().map(|r| r.width_mm).collect();

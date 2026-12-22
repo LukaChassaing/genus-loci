@@ -234,8 +234,21 @@ pub fn crop_sown_on(genome: &Genome, seed: u64, sow_day: u32, transplant: bool) 
     None
 }
 
+/// The genome the bench grows: its winter hardiness (`tolerances.cold_min_c`)
+/// is lifted. A tender plant (faux kapokier, tulipier du Gabon) dies outdoors
+/// in Rennes within a few winters, which is right for the game but leaves the
+/// published heights and girths of frost-free climates nothing to compare
+/// with: the bench measures the growth without frost (as under the free
+/// mode's greenhouse), the hardiness itself is the parameter read by the
+/// `frost_hardiness_c` entries and is tested by `dendro-core/tests/hardiness.rs`.
+pub fn frost_free(genome: &Genome) -> Genome {
+    let mut g = genome.clone();
+    g.tolerances.cold_min_c = None;
+    g
+}
+
 pub fn run_tree_on(genome: &Genome, seed: u64, years: u32, soil: SoilProfile, detailed: bool) -> TreeRun {
-    let mut sim = Simulation::with_site(genome.clone(), seed, ClimateParams::default(), soil);
+    let mut sim = Simulation::with_site(frost_free(genome), seed, ClimateParams::default(), soil);
     crate::vent::configure(&mut sim);
     let ages = if detailed { sample_ages(years) } else { Vec::new() };
     let mut run = TreeRun { seed, ..Default::default() };

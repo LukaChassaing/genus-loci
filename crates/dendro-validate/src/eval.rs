@@ -68,6 +68,29 @@ impl Ctx {
     }
 }
 
+/// Winter hardiness of the wood: the parameter `tolerances.cold_min_c`
+/// (lowest daily minimum without damage; below it the dieback of
+/// `crate::hardiness` is a game rule). Not modelled when the genome has none.
+/// Two kinds of entries do not give that threshold and are not compared: a
+/// book's growing minimum for a tender plant (« Min. 15 °C », a cultivation
+/// advice well above any damage), and the temperature that kills the aerial
+/// parts (the game's dieback reaches it a few degrees below the threshold).
+fn hardiness(e: &Entry, g: &Genome) -> Measured {
+    let Some(c) = g.tolerances.cold_min_c else {
+        return Measured::not_modeled("rusticité du bois non renseignée (tolerances.cold_min_c) : la plante passe tous les hivers");
+    };
+    let m = Measured::one(c as f64, "paramètre tolerances.cold_min_c (rusticité du bois ; dégâts en dessous : règle de jeu, crate::hardiness)", Nature::Param);
+    let txt = conditions_text(e);
+    let warm = e.value.or(e.max).or(e.min).is_some_and(|v| v > 0.0);
+    if warm && txt.contains("minimum de") {
+        m.nc("minimum de culture conseillé pour une plante non rustique, pas un seuil de dégâts du bois")
+    } else if ["tuée", "tués", "tuées", "meurt", "meurent", "killed", "dies"].iter().any(|k| txt.contains(k)) {
+        m.nc("température de mort des parties aériennes, pas le seuil sans dégâts (la règle de jeu les tue quelques degrés sous tolerances.cold_min_c)")
+    } else {
+        m
+    }
+}
+
 /// Lower-case text of an entry (conditions, quote, note): qualitative
 /// entries carry their claim there.
 fn entry_text(e: &Entry) -> String {
@@ -639,7 +662,7 @@ fn species_entry_raw(sp: &SpeciesCtx, cx: &Ctx, e: &Entry) -> Measured {
             if ["blossom", "flower", "fleur", "bloom", "floraison"].iter().any(|k| txt.contains(k)) {
                 Measured::one(g.reproduction.flower_frost_c as f64, "paramètre reproduction.flower_frost_c (gel des fleurs ouvertes)", Nature::Param)
             } else {
-                Measured::not_modeled("endurcissement au froid du bois en hiver non modélisé")
+                hardiness(e, g)
             }
         }
         "frost_tolerance" => {
@@ -750,7 +773,8 @@ fn species_entry_raw(sp: &SpeciesCtx, cx: &Ctx, e: &Entry) -> Measured {
         "cone_length_cm" | "fruit_diameter_cm" | "nut_size_cm" | "catkin_length_cm" | "flower_diameter_cm" | "flowers_per_cluster" => {
             Measured::not_modeled("taille des organes reproducteurs non simulée (seule une carte d'affichage, reproduction.*_cluster_cm)")
         }
-        "frost_kill_10pct_c" | "frost_kill_90pct_c" | "frost_hardiness_c" => Measured::not_modeled("endurcissement au froid hivernal non modélisé (seul le gel des jeunes feuilles et des fleurs l'est)"),
+        "frost_hardiness_c" => hardiness(e, g),
+        "frost_kill_10pct_c" | "frost_kill_90pct_c" => Measured::not_modeled("pas de part de rameaux tués à une température donnée : la courbe de gel du bois sous la rusticité est une règle de jeu (crate::hardiness)"),
         "cone_cycle_years" | "aril_maturity_years" => Measured::not_modeled("cycle de fructification sur une seule saison : pas de cône de deux ans"),
         "fruit_yield_t_per_tree" | "biennial_bearing_ratio" | "yield_comparison" | "fruiting_peak_age_years" | "productive_lifespan_years" | "fruit_set" => {
             Measured::not_modeled("pas de rendement en fruits (affichage seulement, sans coût carboné)")

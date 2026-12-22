@@ -19,8 +19,9 @@
 // [ifas_hardiness]; frost sensitive [ttsm_climate]; found in Tahiti up to where the cool-season minimum was 9.2 C
 // [larrue_cool_minimum]; the Larousse asks for 16-18 C [larousse_rusticite]. The game's heated greenhouse
 // (dendro_core::Greenhouse, heat_min_c) is the way to grow it in Clairseve; outdoors in Rennes it should die back every winter.
-// Known gaps of the engine: (1) winter hardiness and frost damage to the wood are not simulated: outdoors in Rennes the tree
-// grows as if it were hardy (only tolerances.frost_c of the young leaves and reproduction.flower_frost_c act);
+// Winter hardiness: tolerances.cold_min_c 0 C (crate::hardiness, game rule for the dieback below it).
+// Known gaps of the engine: (1) no hardening; the dieback curve below the threshold is a game rule, so the aerial parts
+// die a few degrees lower than the -1 to -2 C of the source;
 // (2) evergreen in wet climates [ifas_leaf_habit, gisd_summary, larrue_species], deciduous and bare for months where the dry
 // season is long [icraf_ken_description, icraf_zam_description, icraf_description, abelleira_leaf_fall]: drawn as an evergreen
 // with leaves living about a year and a half (estimated, no leaf lifespan found [absence_leaf_lifespan]); the drought-driven
@@ -270,8 +271,12 @@
     ),
     tolerances: (
         // measured, approximate: does not stand temperatures around 0 C [monaco_hardiness] (a statement for the plant, not a
-        // threshold measured on young leaves); the aerial parts die at -1 to -2 C (winter hardiness of the wood, not modelled).
+        // threshold measured on young leaves).
         frost_c: 0.0,
+        // measured, approximate: does not stand temperatures around 0 C, the aerial parts die at -1 to -2 C and often regrow
+        // from the base [monaco_hardiness]; frost-free areas only [ifas_hardiness]. Winter hardiness of the wood
+        // (crate::hardiness).
+        cold_min_c: Some(0.0),
         // estimated: moderate drought tolerance [ifas_drought]; dry seasons up to 6 months [lucid_habitat], 1-3 months
         // [larrue_dry_season]; drought resistant once established [icraf_ken_ecology].
         drought: 0.5,

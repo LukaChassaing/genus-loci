@@ -56,10 +56,21 @@ fn every_species_file_parses_with_unique_names() {
     assert!(reg.windows(2).all(|w| w[0].category <= w[1].category), "registry not grouped by category");
 }
 
+/// The genome without its winter hardiness (`tolerances.cold_min_c`): a
+/// tender plant (faux kapokier, tulipier du Gabon) freezes outdoors in
+/// Rennes within a few winters, as it should; these tests check that every
+/// genome grows and builds its meshes, the cold itself is tested in
+/// `tests/hardiness.rs` (outdoors and under the greenhouse).
+fn frost_free(mut g: Genome) -> Genome {
+    g.tolerances.cold_min_c = None;
+    g
+}
+
 #[test]
 fn every_species_grows_for_a_few_years() {
     let hs: Vec<_> = Genome::builtin()
         .into_iter()
+        .map(frost_free)
         .map(|g| {
             std::thread::spawn(move || {
                 let id = g.id.clone();
@@ -106,6 +117,7 @@ fn every_species_grows_for_a_few_years() {
 fn every_species_builds_leaf_and_wood_meshes() {
     let hs: Vec<_> = Genome::builtin()
         .into_iter()
+        .map(frost_free)
         .map(|g| {
             std::thread::spawn(move || {
                 let id = g.id.clone();
