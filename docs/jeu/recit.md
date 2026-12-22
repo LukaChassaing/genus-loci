@@ -297,13 +297,13 @@ Chaque scène de `recit.json` porte un **déclencheur** (champ `declencheur`, à
 | Clairsève, sur les toits | à la première ouverture de la carte, après le prologue |
 | Les petits nouveaux | à partir de la semaine 4 |
 | Le labo de l'Atelier | à la première visite au labo, après le prologue |
-| La Fête des semis | à partir du 1er juin de l'an 1 |
-| Le verdict de l'été | après le jury de l'Édition d'été de l'an 1 |
-| Choix A · Les serres ouvertes | une semaine après le verdict ; sans jury d'été, à partir du 5 juillet de l'an 1 |
+| La Fête des semis | à partir de la semaine 5, avant le premier jury de l'Édition d'été (Ève explique les concours) |
+| Choix A · Les serres ouvertes | après le premier jury de l'Édition d'été de l'an 1 ; sans jury d'été, à partir du 5 juillet de l'an 1 |
+| Le verdict de l'été | quand toutes les catégories de l'Édition d'été de l'an 1 sont jugées : le palmarès et le classement réels |
 | L'hiver rude | au deuxième labo, à partir du 1er décembre de l'an 1 |
 | Choix C · Le budget de Paul | à l'Hôtel de ville, après l'hiver rude et à partir du 15 janvier de l'an 2 ; sans visite, à partir du 15 février |
-| Sablerive, en pleine sécheresse | après un jury de l'Édition d'automne |
-| Le gel de Montcimes | après un jury de l'édition de Montcimes |
+| Sablerive, en pleine sécheresse | quand toutes les catégories de l'Édition d'automne sont jugées : le palmarès réel |
+| Le gel de Montcimes | quand toutes les catégories de l'édition de Montcimes sont jugées : le palmarès réel |
 | Le thème de l'année | à l'arrivée au Jardin des Hespérides |
 | Choix D · Fidèle ou audacieux | à la visite suivante au labo du Jardin ; sans visite, quatre semaines après le thème |
 | La Grande Finale à Haute-Culture | quand la Grande Finale s'ouvre (ci-dessous) |
@@ -311,9 +311,11 @@ Chaque scène de `recit.json` porte un **déclencheur** (champ `declencheur`, à
 
 Une partie commencée avant le 2026-12-20 ne rejoue pas les scènes déjà dépassées ; les choix qui restent possibles se posent encore.
 
+Les verdicts ne sont plus écrits d'avance (2026-12-22, retours de la partie solo) : Ève lit le palmarès de chaque catégorie et le classement au total, et les répliques qui suivent dépendent de ce que Clairsève a gagné. Un labo ne s'ouvre pas avant la saison de son acte : l'acte II le 1er septembre de l'an 1, l'acte III le 2 juin de l'an 2 (`pas_avant`).
+
 **Les effets des choix** sont des données (`partie.json`, `recit.choix`) ; tout chiffre est un réglage de jeu :
 - **A, ouvrir** : +3 de réputation tout de suite, 6 crédits de billets à chaque fin de semaine (au bilan), une place de moins au potager et une à la serre. Une place retirée mais occupée garde sa plante jusqu'à ce qu'elle parte.
-- **A, garder fermé** : 2 plants de rosier gallique, 2 sachets de sauge sclarée, le trait Fleur double ouvert.
+- **A, garder fermé** : 2 plants de rosier de France (rosier gallique), 2 plants de sauge sclarée, le trait Fleur double ouvert.
 - **C, la nouvelle serre** : deux places de plus à la serre, 3 sachets de tomate et 3 de courgette, le trait Taille des fleurs. Le moteur n'a ni aubergine ni poivron : la scène le disait, elle dit maintenant tomate et courgette.
 - **C, le verger communal** : trois places de plus au verger, 2 plants de prunier et 1 de cerisier, le trait Étalement.
 - **D, fidèle** : la justesse pèse 1,5 et l'originalité 0,5 dans la note du jury ; les variétés anciennes du vieux poirier et du vieux pommier du Parc (2 sachets chacune) ; le trait Couleur des fruits.

@@ -107,6 +107,8 @@ var back_button: Button
 var modal: Control
 var modal_box: VBoxContainer
 var modal_width: float = 900.0
+## Le saut jusqu'au printemps est en cours (un seul à la fois).
+var _skipping: bool = false
 var message: Label
 ## Couche des contenus posés sur la peinture (écran du simulateur, notes du tableau, bilan).
 var scene_layer: Control
@@ -351,7 +353,7 @@ func _top_bar() -> Control:
 	p.offset_right = -24
 	p.offset_top = 16
 	var h: HBoxContainer = HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
+	h.add_theme_constant_override("separation", 9)
 	p.add_child(h)
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_child(UiStyle.caps_label("L'atelier des serres · %s" % state.cfg.get("ville", "Clairsève"), 12))
@@ -399,6 +401,10 @@ func _top_bar() -> Control:
 	rank_caption = UiStyle.caps_label("", 10, UiStyle.ACCENT)
 	rank_caption.name = "Atelier_Rang"
 	rank_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Un rang long (« Arbre remarquable ») passe sur deux lignes au lieu d'élargir la barre et de pousser « Menu » hors
+	# de l'écran.
+	rank_caption.autowrap_mode = TextServer.AUTOWRAP_WORD
+	rank_caption.custom_minimum_size = Vector2(104, 0)
 	rb.add_child(rank_caption)
 	rep_box = rb
 	h.add_child(rb)
@@ -517,7 +523,8 @@ func _refresh_credits() -> void:
 	var tw: Tween = create_tween()
 	tw.tween_method(func(x: float) -> void: credit_label.text = str(roundi(x)), float(from), float(c), 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func() -> void: credit_label.text = str(state.credits))
-	if modal != null and modal.visible:
+	# Pas de « +N » volant par-dessus une fenêtre, une scène ou un jury : le chiffre du haut suffit.
+	if _recit_busy():
 		return
 	var old: Node = get_node_or_null("Atelier_Gain")
 	if old != null:
@@ -1124,10 +1131,19 @@ func _scene_week() -> void:
 	var card: PanelContainer = PanelContainer.new()
 	card.add_theme_stylebox_override("panel", UiStyle.panel_box(0.92))
 	card.name = "Bilan_Carte"
+	# Le contenu défile quand il ne tient pas entre les deux barres ; « Continuer » reste toujours visible dessous.
+	var outer: VBoxContainer = VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	card.add_child(outer)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "Bilan_Defile"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
 	var v: VBoxContainer = VBoxContainer.new()
+	v.name = "Bilan_Contenu"
 	v.add_theme_constant_override("separation", 8)
 	v.custom_minimum_size = Vector2(minf(620.0, size.x - 120.0), 0)
-	card.add_child(v)
+	scroll.add_child(v)
 	v.add_child(UiStyle.caps_label("Fin de la semaine", 13))
 	v.add_child(UiStyle.serif_label(String(b["titre"]), 28, UiStyle.TITLE))
 	v.add_child(UiStyle.rule())
@@ -1144,20 +1160,48 @@ func _scene_week() -> void:
 		(row[1] as Label).custom_minimum_size = Vector2(v.custom_minimum_size.x - 40, 0)
 		v.add_child(row[0])
 	_week_shop(v, int(b.get("credits_avant", state.credits)))
+	if b.has("saut"):
+		v.add_child(_carnet_text("%d semaines d'hiver passées d'un coup. Ventes au Marché pendant ce temps : %d crédits." % [int(b["saut"]["semaines"]), int(b["saut"]["ventes"])], true))
 	var c: Button = UiStyle.button("Continuer", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	c.name = "Bilan_Continuer"
 	c.pressed.connect(func() -> void: go(_before_week if _before_week != "bilan" else "atelier"))
-	v.add_child(c)
+	if state.winter_skip_available():
+		# En hiver, enchaîner les semaines jusqu'au 1er mars (on s'arrête avant si quelque chose arrive).
+		var hb: HBoxContainer = HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 12)
+		var sk: Button = UiStyle.button("Passer jusqu'au printemps", 16, HORIZONTAL_ALIGNMENT_CENTER)
+		sk.name = "Bilan_Printemps"
+		sk.tooltip_text = "Finir les semaines d'hiver une à une jusqu'au 1er mars. On s'arrête avant si un jury attend, si une scène, un labo ou une demande arrive. Le temps de Line et Carl n'est pas employé."
+		sk.pressed.connect(_skip_winter)
+		hb.add_child(c)
+		hb.add_child(sk)
+		outer.add_child(hb)
+	else:
+		outer.add_child(c)
 	scene_layer.add_child(card)
-	card.reset_size()
 	_center_week_card(card)
+	_center_week_card_later(card)
 
 
-## Le bilan, centré entre la barre du haut et celle du bas (au centre de l'écran s'il ne tient pas entre elles).
+func _center_week_card_later(card: Control) -> void:
+	# La hauteur des textes repliés n'est connue qu'à l'image suivante.
+	await get_tree().process_frame
+	if is_instance_valid(card):
+		_center_week_card(card)
+
+
+## Le bilan, entre la barre du haut et celle du bas : sa partie haute défile si elle ne tient pas.
 func _center_week_card(card: Control) -> void:
 	var top: float = 96.0
 	var room: float = size.y - top - 84.0
-	card.position = Vector2((size.x - card.size.x) * 0.5, top + (room - card.size.y) * 0.5 if card.size.y <= room else (size.y - card.size.y) * 0.5)
+	var scroll: ScrollContainer = card.find_child("Bilan_Defile", true, false) as ScrollContainer
+	var cont: Control = card.find_child("Bilan_Contenu", true, false) as Control
+	var cont_btn: Control = card.find_child("Bilan_Continuer", true, false) as Control
+	if scroll != null and cont != null:
+		var fixed: float = (cont_btn.get_combined_minimum_size().y if cont_btn != null else 40.0) + 8.0 + 40.0
+		scroll.custom_minimum_size = Vector2(cont.custom_minimum_size.x, minf(cont.get_combined_minimum_size().y, maxf(160.0, room - fixed)))
+	card.reset_size()
+	card.position = Vector2((size.x - card.size.x) * 0.5, top + maxf(0.0, (room - card.size.y) * 0.5))
 
 
 ## La vente de la semaine, dans le bilan : une ligne par espèce (combien de planches ou de pieds, ce qui a été
@@ -1886,14 +1930,14 @@ func _refresh_carnet() -> void:
 		return
 	var goals: Array = state.lab_goals()
 	var n_done: int = goals.filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size()
-	var sig: String = "%d|%s|%s|%d|%s" % [state.labo, state.voie, ",".join(goals.map(func(g: Dictionary) -> String: return "%s:%s" % [g["fait"], g["compte"]])), state.reputation, ",".join(state.contests_signed().map(func(e: Dictionary) -> String: return String(e["cle"])))]
+	var sig: String = "%s|%d|%s|%s|%d|%s" % [state.act_title(), state.labo, state.voie, ",".join(goals.map(func(g: Dictionary) -> String: return "%s:%s" % [g["fait"], g["compte"]])), state.reputation, ",".join(state.contests_signed().map(func(e: Dictionary) -> String: return String(e["cle"])))]
 	if sig == _carnet_sig:
 		return
 	_carnet_sig = sig
 	if _carnet_seen.x == state.labo and n_done > _carnet_seen.y:
 		Sfx.play_one_of(self, Sfx.PLUME, Sfx.PLUME_DB)
 	_carnet_seen = Vector2i(state.labo, n_done)
-	var chap: String = "Chapitre %d" % (state.labo + 1)
+	var chap: String = state.act_title()
 	carnet_button.text = ("%s · %d/%d" % [chap, n_done, goals.size()]) if not goals.is_empty() else chap
 	carnet_button.tooltip_text = "Carnet d'objectifs · %s · %s\n\n%s\n\nClic : déplier le carnet." % [chap, state.lab_name(), _carnet_tip()]
 	_fill_carnet()
@@ -1932,7 +1976,7 @@ func _fill_carnet() -> void:
 	v.add_theme_constant_override("separation", 6)
 	v.custom_minimum_size = Vector2(420, 0)
 	carnet_detail.add_child(v)
-	v.add_child(UiStyle.caps_label("Carnet d'objectifs · Chapitre %d" % (state.labo + 1), 12, UiStyle.TEXT_DIM))
+	v.add_child(UiStyle.caps_label("Carnet d'objectifs · %s" % state.act_title(), 12, UiStyle.TEXT_DIM))
 	v.add_child(UiStyle.serif_label(state.lab_name(), 20, UiStyle.TITLE))
 	_carnet_contests(v)
 	if state.is_last_lab() and state.lab_goals().is_empty():
@@ -1952,17 +1996,31 @@ func _fill_carnet() -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
 		v.add_child(row)
+		if String(g.get("aide", "")) != "":
+			var aide: Label = _carnet_text(String(g["aide"]), true)
+			aide.name = "Carnet_Aide_%d" % gi
+			v.add_child(aide)
 	v.add_child(HSeparator.new())
 	if state.is_last_lab():
 		v.add_child(_carnet_text(_finale_goal_text(), true))
 		return
-	v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine. %s" % [_lower_first(state.lab_name(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
+	var wait: int = state.lab_waiting_until()
+	if wait >= 0:
+		v.add_child(_carnet_text("Tout est coché. %s ouvre le %s, au début de l'%s : d'ici là, les concours et les demandes continuent. %s" % [state.lab_name(state.labo + 1), state.date_text(wait), _lower_first(state.act_title(state.labo + 1)), String(state.lab(state.labo + 1).get("apporte", ""))], true))
+	else:
+		var open_d: int = state.lab_open_day(state.labo + 1)
+		var when: String = (" (pas avant le %s)" % state.date_text(open_d)) if open_d > state.day else ""
+		v.add_child(_carnet_text("Quand tout est coché, %s ouvre à la fin de la semaine%s. %s" % [_lower_first(state.lab_name(state.labo + 1)), when, String(state.lab(state.labo + 1).get("apporte", ""))], true))
+
+
+## Le carnet ne liste que les jurys inscrits les plus proches.
+const CARNET_CONTESTS: int = 3
 
 
 ## Dans le carnet : le rang de jardinier visé, puis les concours où Clairsève est inscrite (jury, plantes admises).
 func _carnet_contests(v: VBoxContainer) -> void:
 	var nx: Dictionary = state.next_rank()
-	var rk: Label = _carnet_text(("Rang de jardinier : %s. Prochain rang, %s, à %d de réputation (encore %d)." % [state.rank_title(), String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]) if not nx.is_empty() else ("Rang de jardinier : %s, le plus haut." % state.rank_title()))
+	var rk: Label = _carnet_text((("Rang de jardinier : %s. Prochain rang, %s, à %d de réputation (encore %d)." % [state.rank_title(), String(nx["titre"]), int(nx["seuil"]), int(nx["reste"])]) if not nx.is_empty() else ("Rang de jardinier : %s, le plus haut." % state.rank_title())) + " La réputation vient des demandes et des concours ; le rang la dit en un mot, il ne change rien d'autre.")
 	rk.name = "Carnet_Rang"
 	v.add_child(rk)
 	var list: Array = state.contests_signed()
@@ -1970,7 +2028,9 @@ func _carnet_contests(v: VBoxContainer) -> void:
 		v.add_child(HSeparator.new())
 		return
 	v.add_child(UiStyle.caps_label("Concours inscrits", 12, UiStyle.TEXT_DIM))
-	for i: int in list.size():
+	# Les trois jurys les plus proches ; les autres en une ligne, pour que le carnet tienne à l'écran.
+	var more: int = maxi(0, list.size() - CARNET_CONTESTS)
+	for i: int in mini(list.size(), CARNET_CONTESTS):
 		var e: Dictionary = list[i]
 		var key: String = String(e["cle"])
 		var n_el: int = state.contest_eligible(e["categorie"]).size()
@@ -1986,6 +2046,10 @@ func _carnet_contests(v: VBoxContainer) -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
 		v.add_child(row)
+	if more > 0:
+		var rest: Label = _carnet_text("Et %d autre%s jury%s plus tard : la liste entière est à l'Arène." % [more, "s" if more > 1 else "", "s" if more > 1 else ""], true)
+		rest.name = "Carnet_Concours_Autres"
+		v.add_child(rest)
 	v.add_child(HSeparator.new())
 
 
@@ -2069,8 +2133,8 @@ func _show_scene_line() -> void:
 ## Le titre de la scène : le chapitre et le labo, ou les deux lettres tant que le choix B attend.
 func _scene_title() -> String:
 	if _scene_labo == state.labo and state.choice_pending():
-		return "Chapitre %d · Deux lettres" % (_scene_labo + 1)
-	return "Chapitre %d · %s" % [_scene_labo + 1, state.lab_name(_scene_labo)]
+		return "%s · Deux lettres" % state.act_title(_scene_labo)
+	return "%s · %s" % [state.act_title(_scene_labo), state.lab_name(_scene_labo)]
 
 
 func _next_scene_line() -> void:
@@ -2870,11 +2934,11 @@ func _fill_parc_side() -> void:
 		parc_pick = String(trees[0]["id"])
 	for a: Dictionary in trees:
 		var id: String = String(a["id"])
-		var tag: String = " · étudié" if state.old_tree_studied(id) else ""
+		var tag: String = " ✓" if state.old_tree_studied(id) else ""
 		var b: Button = UiStyle.button(String(a["nom"]) + tag, 15, HORIZONTAL_ALIGNMENT_LEFT)
 		b.name = "Parc_Arbre_" + id
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# Le nom entier, sur deux lignes s'il le faut (« Le chêne de la Fontaine ✓ »).
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.tooltip_text = "%s, %d ans%s" % [ContestEdition.common_name(String(a["espece"])), state.old_tree_age(id), " : étudié" if tag != "" else ""]
 		b.icon = AtelierIcons.texture("vigueur")
 		b.add_theme_constant_override("icon_max_width", 20)
@@ -3017,6 +3081,33 @@ func _do_end_week() -> void:
 		Sfx.cue(self, "objectif")
 	if place != "bilan":
 		_before_week = place
+	go("bilan")
+	if String(last_week.get("labo", "")) != "":
+		_play_lab_scene(state.labo)
+	_show_next_jury()
+
+
+## « Passer jusqu'au printemps » : les semaines d'hiver une à une (une image entre chaque, l'écran le dit), jusqu'au
+## 1er mars ou à la première chose qui arrive ; puis un seul bilan pour toutes.
+func _skip_winter() -> void:
+	if _skipping:
+		return
+	_skipping = true
+	var weeks: Array = []
+	var note: Label = scene_layer.find_child("Bilan_Contenu", true, false).get_child(0) as Label if scene_layer.find_child("Bilan_Contenu", true, false) != null else null
+	while true:
+		if note != null and is_instance_valid(note):
+			note.text = "L'hiver passe… %s" % state.date_text()
+		await get_tree().process_frame
+		var w: Dictionary = state.end_week()
+		weeks.append(w)
+		if state.winter_skip_stops(w) or weeks.size() >= 20:
+			break
+	_skipping = false
+	last_week = state.merge_weeks(weeks)
+	_quick_bought.clear()
+	state.save()
+	Sfx.cue(self, "semaine")
 	go("bilan")
 	if String(last_week.get("labo", "")) != "":
 		_play_lab_scene(state.labo)
@@ -3844,7 +3935,11 @@ func _show_jury(key: String) -> void:
 	jury_panel.name = "Jury_Scene"
 	add_child(jury_panel)
 	jury_panel.setup(String(d["edition"].get("titre", "")), "Jour du jury : %s" % String(cat.get("titre", "")), jury_art, state.cfg.get("personnages", {}))
-	var th: String = (" Le thème du jury : %s." % String(j["theme"])) if String(j.get("theme", "")) != "" else ""
+	var th: String = ""
+	if cat.has("theme_annee") and String(cat.get("consigne", "")) != "":
+		th = " Le jury mesure : %s" % AtelierState._lower_first(String(cat["consigne"]))
+	elif String(j.get("theme", "")) != "" and String(j["theme"]) != String(cat.get("titre", "")):
+		th = " Le thème du jury : %s." % String(j["theme"])
 	jury_panel.say("narration", "%s, %s. Les plantes inscrites sont alignées sur les tables du jury." % [String(d["edition"].get("terrain", d["edition"].get("titre", ""))), state.date_text(int(j.get("jour", state.day)))])
 	if String(d["edition"].get("hote", "")) != "" and String(d["edition"].get("accueil_jury", "")) != "":
 		# La ville qui reçoit l'édition accueille les concurrents, puis Ève Aluation ouvre le jury.
@@ -3917,12 +4012,18 @@ func _check_encyclo() -> void:
 func _encyclo_toast(news: Array) -> void:
 	if encyclo_toast != null and is_instance_valid(encyclo_toast):
 		encyclo_toast.queue_free()
+	# Pas d'annonce par-dessus une fenêtre (le bilan, le carnet…), une scène ou un jury : le point sur le bouton
+	# « Encyclopédie » suffit à dire qu'il y a du nouveau.
+	if _recit_busy() or (carnet_detail != null and carnet_detail.visible):
+		return
 	var p: PanelContainer = PanelContainer.new()
 	p.name = "Encyclo_Annonce"
 	p.add_theme_stylebox_override("panel", UiStyle.panel_box(0.96))
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# En haut à droite, sous la barre : à l'écart des titres, qui sont au centre.
+	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	p.offset_top = 104
+	p.offset_right = -16
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 16)
 	p.add_child(h)
@@ -3938,6 +4039,8 @@ func _encyclo_toast(news: Array) -> void:
 		txt += " et %d autre%s" % [news.size() - 3, "s" if news.size() > 4 else ""]
 	var l: Label = UiStyle.serif_label(txt, 17, UiStyle.TITLE)
 	l.name = "Encyclo_Annonce_Texte"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(340, 0)
 	v.add_child(l)
 	var first: String = String(news[0]["id"])
 	var b: Button = UiStyle.button("Lire", 15, HORIZONTAL_ALIGNMENT_CENTER)
@@ -4124,6 +4227,7 @@ func _on_recit_chosen(k: int) -> void:
 
 func _end_recit() -> void:
 	state.save()
+	var ending: bool = String(_recit_sc.get("acte", "")) == "Fins"
 	_recit_sc = {}
 	if recit_panel != null and is_instance_valid(recit_panel):
 		recit_panel.queue_free()
@@ -4131,6 +4235,58 @@ func _end_recit() -> void:
 	_refresh()
 	if place in ["line", "carl"]:
 		go(place)
+	if ending:
+		show_ending_recap()
+
+
+## L'écran de fin du récit, après la scène de fin : le classement de la Grande Finale, ce que Clairsève y a gagné, le
+## parcours (choix A à D), l'herbier ; puis continuer en saisons libres, ou recommencer en Nouvelle saison+.
+func show_ending_recap() -> void:
+	var r: Dictionary = state.finale_result()
+	modal_width = 760.0
+	_open("Fin du récit")
+	if not r.is_empty():
+		modal_box.add_child(UiStyle.caps_label("La Grande Finale", 12, UiStyle.TEXT_DIM))
+		var cl: Array = r.get("classement", [])
+		for i: int in cl.size():
+			var row: Dictionary = cl[i]
+			var me: bool = String(row["nom"]) == String(state.cfg.get("ville", "Clairsève"))
+			var l: Label = _text("%d. %s, %d points" % [i + 1, String(row["nom"]), roundi(float(row["total"]))], 17, UiStyle.ACCENT if me else UiStyle.TEXT)
+			l.name = "Fin_Rang_%d" % (i + 1)
+		var won: Array = []
+		won.append("%d médaille%s" % [int(r.get("medailles", 0)), "s" if int(r.get("medailles", 0)) > 1 else ""])
+		if bool(r.get("prix_public", false)):
+			won.append("le prix du public")
+		if bool(r.get("theme_gagne", false)):
+			won.append("le prix du thème")
+		_text("Clairsève à la Grande Finale : %s." % AtelierState._join_fr(won), 16, UiStyle.TEXT_DIM, true)
+		modal_box.add_child(HSeparator.new())
+	var list: Array = state.parcours()
+	if not list.is_empty():
+		modal_box.add_child(UiStyle.caps_label("Le parcours", 12, UiStyle.TEXT_DIM))
+		for e: Dictionary in list:
+			_text("Choix %s · %s : %s." % [String(e["lettre"]), String(e["titre"]), _lower_first(String(e["reponse"]).trim_suffix("."))], 15)
+		modal_box.add_child(HSeparator.new())
+	var obtained: int = state.varietes.filter(func(v: Dictionary) -> bool: return String(v.get("origine", "")) in ["croisement", "edition"]).size()
+	_text("Dans l'herbier : %d variétés, dont %d obtenues au labo. Toutes les médailles de la partie : %d." % [state.herbier().size(), obtained, state.medals().size()], 15)
+	_text("Les saisons libres commencent : une édition par saison, un thème nouveau chaque année, et Haute-Culture plus forte d'année en année. La Nouvelle saison+ recommence le récit sur une autre météo, en gardant l'herbier et les médailles, contre une Haute-Culture plus forte dès le départ.", 15, UiStyle.TEXT_DIM, true)
+	var h: HBoxContainer = HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	var keep: Button = UiStyle.button("Continuer en saisons libres", 16, HORIZONTAL_ALIGNMENT_CENTER)
+	keep.name = "Fin_Continuer"
+	keep.pressed.connect(_close)
+	h.add_child(keep)
+	var ng: Button = UiStyle.button("Nouvelle saison+", 16, HORIZONTAL_ALIGNMENT_CENTER)
+	ng.name = "Fin_NouvelleSaison"
+	ng.tooltip_text = "Une partie neuve : le récit recommence. Cette partie-ci est remplacée."
+	ng.pressed.connect(func() -> void:
+		var nxt: AtelierState = state.new_game_plus()
+		nxt.save()
+		Game.atelier = nxt
+		Game.go_atelier())
+	h.add_child(ng)
+	modal_box.add_child(h)
+	_fit_modal_later()
 
 
 ## En haut du journal : le parcours, un choix par ligne (A à D).

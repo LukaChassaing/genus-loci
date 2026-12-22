@@ -51,7 +51,7 @@
             cv_a: 0.085,
             source: "Cornelius 1994 (hauteur, résumé non vérifié) ; proxy pour les planches [à sourcer]",
             fields: [("architecture.max_shoot_length_m", 1.0), ("crop.harvest.rue_equiv_g_m2_day", 1.0)],
-            rameau: "Silhouette", ouvert: true, plus_fr: "plus vigoureuse", moins_fr: "plus compacte",
+            rameau: "Silhouette", ouvert: true, plus_fr: "plus vigoureuse", moins_fr: "moins vigoureuse",
         ),
         (
             id: "fruits",

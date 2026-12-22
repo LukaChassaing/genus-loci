@@ -581,7 +581,7 @@ Le propriétaire voulait un mélange de deux références : un graphe de nœuds 
 
 Relue avec la joueuse occasionnelle en tête (captures des quatre onglets et de l'arbre). Corrigé :
 - **Croiser** : le bouton sortait de l'écran sous la barre du bas, poussé par la prévision. Le geste est maintenant au-dessus, toujours visible, et la prévision défile. Seuls les traits qui s'écartent de la moyenne sont listés. Un test le vérifie dans l'auto-test.
-- **Étudier** : une phrase « Ce qui la distingue : nettement plus compacte, un peu plus étalé… » en tête. Les traits ouverts d'abord, chacun avec l'icône de sa famille. Les traits pas encore ouverts viennent ensuite, grisés.
+- **Étudier** : une phrase « Ce qui la distingue : nettement moins vigoureuse, un peu plus étalé… » en tête. Les traits ouverts d'abord, chacun avec l'icône de sa famille. Les traits pas encore ouverts viennent ensuite, grisés.
 - **Variétés** : la grille ne garde que les traits marqués, pour voir plusieurs variétés à la fois. Une curiosité de laboratoire montre la phrase « Ce qui la distingue ».
 - **Modifier** :
   - « Valeur génétique » devient « Intensité du trait ».

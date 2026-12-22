@@ -8,15 +8,15 @@
 				{"qui": "narration", "texte": "Carl déplie la carte de la ville sur l'établi et pose un doigt sur l'Atelier."},
 				{"qui": "carl", "texte": "Ici, le simulateur et le labo. En bas, sur la pente, mon verger et la forêt."},
 				{"qui": "line", "texte": "Et sur les toits, mes jardins : le potager, la serre, les fleurs. La Grainothèque est juste à côté, on y prend nos graines."},
-				{"qui": "carl", "texte": "Les autres lieux s'ouvriront plus tard : l'Hôtel de ville, le Parc des Vieux Arbres, l'Arène."},
+				{"qui": "carl", "texte": "Plus haut, l'Hôtel de ville : Paul y affiche les demandes des habitants. Et le Parc des Vieux Arbres, l'Arène des concours, l'Auberge d'Ali Mentaire."},
 				{"qui": "narration", "texte": "Clique un lieu de la carte pour y aller. « L'atelier », en bas à gauche, te ramène ici."}
 			]},
 		{"id": "prologue_haute_tige", "acte": "Prologue", "titre": "Les petits nouveaux", "planche": "atelier/serres", "statut": "jeu", "quand": "Fin du prologue, quatrième semaine.", "declencheur": {"semaine": 4, "apres": "prologue_annonce"},
 			"lignes": [
 				{"qui": "narration", "texte": "Deux silhouettes en manteau clair s'arrêtent devant la serre. Les jumeaux Haute-Tige, de Haute-Culture."},
 				{"qui": "narcisse", "texte": "Alors c'est vous, l'équipe de Clairsève. On voulait voir les petits nouveaux."},
-				{"qui": "rose", "texte": "Narcisse, sois poli. Bonjour ! Vos tomates sont bien parties. Trop serrées, mais bien parties."},
-				{"qui": "line", "texte": "Elles sont serrées parce que la serre est petite. On fait avec."},
+				{"qui": "rose", "texte": "Narcisse, sois poli. Bonjour ! C'est donc ça, la serre de Pépé Nière. Elle est toute petite."},
+				{"qui": "line", "texte": "Six places au potager, quatre dans la serre. On fait avec."},
 				{"qui": "narcisse", "texte": "Chez nous, Simon Métrie taille les poiriers au cordeau depuis vingt ans. Vous verrez à l'Édition d'été."},
 				{"qui": "carl", "texte": "On verra. Bonne route à vous deux."},
 				{"qui": "narration", "texte": "Haute-Culture inscrit ses plantes dans toutes les catégories. Le prix se gagne au total : il faudra des plantes de Line et des plantes de Carl."}
@@ -31,27 +31,32 @@
 				{"qui": "pepe", "texte": "Trois sachets d'une nouvelle variété, rangés à la grainothèque. Les graines ressemblent aux deux parents, en moyenne. Vous semez, vous regardez, et vous recroisez les meilleures."},
 				{"qui": "narration", "texte": "Pour revenir au labo, clique « Laboratoire » dans l'Atelier : Pépé te demande ce que tu veux faire. Le carnet en haut de l'écran liste les objectifs de l'acte : étudier deux plantes, réussir un croisement, faire fleurir une variété obtenue, accomplir une demande."}
 			]},
-		{"id": "acte1_fete_semis", "acte": "Acte I", "titre": "La Fête des semis", "planche": "concours/pres_printemps", "statut": "jeu", "quand": "Fin du printemps de l'an 1 : un petit concours local, sans Haute-Culture.", "declencheur": {"date": [0, 152], "apres": "prologue_haute_tige"},
+		{"id": "acte1_fete_semis", "acte": "Acte I", "titre": "La Fête des semis", "planche": "concours/pres_printemps", "statut": "jeu", "quand": "Début du printemps de l'an 1, avant le premier jury de l'Édition d'été : Ève explique les concours.", "declencheur": {"semaine": 5, "apres": "prologue_haute_tige"},
 			"lignes": [
-				{"qui": "narration", "texte": "Aux Prés de la Fête, des tables à tréteaux, des pots alignés, et Ève Aluation avec son carnet de jury."},
-				{"qui": "eve", "texte": "La Fête des semis n'est qu'un échauffement. Un concours se joue en quatre temps : vous inscrivez vos plantes, vous les préparez, vous les cultivez, et le jour du jury vous en présentez une par catégorie."},
-				{"qui": "line", "texte": "Une seule ? On en a inscrit trois."},
+				{"qui": "narration", "texte": "Aux Prés de la Fête, on monte déjà les tables à tréteaux. Ève Aluation passe avec son carnet de jury."},
+				{"qui": "eve", "texte": "La Fête des semis, début juin, n'est qu'un échauffement entre voisins. L'Édition d'été commence plus tôt : la floraison du verger se juge fin avril."},
+				{"qui": "eve", "texte": "Un concours se joue en quatre temps : vous inscrivez vos plantes, vous les préparez, vous les cultivez, et le jour du jury vous en présentez une par catégorie."},
+				{"qui": "line", "texte": "Une seule ? Et si elle n'est pas en fleur ce jour-là ?"},
 				{"qui": "eve", "texte": "Inscrivez-en plusieurs : le jour venu, vous choisirez celle qui est au mieux. Le jury mesure ce qu'il voit ce jour-là, pas ce qu'elle promettait."},
-				{"qui": "carl", "texte": "C'est là que le simulateur sert : il nous dit laquelle sera en fleur à la bonne date."}
+				{"qui": "carl", "texte": "C'est là que le simulateur sert : il nous dit laquelle sera en fleur à la bonne date."},
+				{"qui": "narration", "texte": "Les inscriptions se font dans l'Arène, sur la carte. Pendant les quatre semaines avant son jury, une plante inscrite n'est plus cueillie ni vendue au Marché : elle est gardée pour le jury."}
 			]},
-		{"id": "acte1_verdict_ete", "acte": "Acte I", "titre": "Le verdict de l'été", "planche": "concours/arene_pres", "statut": "jeu", "quand": "Jour du jury de l'Édition d'été de l'an 1 (perdue au total la première fois).", "declencheur": {"jury": ["ete"], "an": 0},
+		{"id": "acte1_verdict_ete", "acte": "Acte I", "titre": "Le verdict de l'été", "planche": "concours/arene_pres", "statut": "jeu", "quand": "Quand la dernière catégorie de l'Édition d'été de l'an 1 est jugée : le palmarès réel.", "declencheur": {"edition": ["ete"], "an": 0},
 			"lignes": [
 				{"qui": "narration", "texte": "Les gradins de l'Arène des Prés sont pleins. Paul Itique serre la main de tout le monde."},
-				{"qui": "eve", "texte": "Au total de l'Édition d'été : Haute-Culture, première. Clairsève, deuxième."},
-				{"qui": "paul", "texte": "Deuxièmes ! À notre premier concours !"},
-				{"qui": "eve", "texte": "Et le prix du public revient à Clairsève, pour sa sauge. Les gens se sont arrêtés devant."},
-				{"qui": "simon", "texte": "Votre merisier a fleuri trois jours trop tôt. Le reste était juste."},
-				{"qui": "carl", "texte": "Trois jours. On regardera la précocité au labo."}
+				{"qui": "eve", "texte": "Le palmarès de l'Édition d'été. {ed_palmares}"},
+				{"qui": "eve", "si": {"ed_gagnee": true}, "texte": "Au total : Clairsève, première."},
+				{"qui": "eve", "si": {"ed_gagnee": false}, "texte": "Au total : {ed_vainqueur}, première. Clairsève termine {ed_rang_clairseve}."},
+				{"qui": "paul", "si": {"ed_gagnee": true}, "texte": "Premiers ! À notre premier concours !"},
+				{"qui": "paul", "si": {"ed_gagnee": false, "ed_categorie": true}, "texte": "On gagne {ed_categories_clairseve} à notre premier concours !"},
+				{"qui": "paul", "si": {"ed_categorie": false}, "texte": "Rien cette fois. Mais toute la vallée connaît le nom de Clairsève, maintenant."},
+				{"qui": "eve", "si": {"ed_prix_public": true}, "texte": "Et le prix du public revient à Clairsève. Les gens se sont arrêtés devant vos plantes."},
+				{"qui": "carl", "texte": "L'an prochain, on passe chaque plante au simulateur avant son jury : on saura laquelle sera au mieux ce jour-là."}
 			]},
-		{"id": "choix_a", "acte": "Acte I", "titre": "Les serres ouvertes", "planche": "atelier/atelier_serres", "statut": "jeu", "quand": "La semaine qui suit le verdict de l'été.", "declencheur": [{"apres": "acte1_verdict_ete", "delai": 7}, {"date": [0, 186]}],
+		{"id": "choix_a", "acte": "Acte I", "titre": "Les serres ouvertes", "planche": "atelier/atelier_serres", "statut": "jeu", "quand": "La semaine qui suit le premier jury de l'Édition d'été.", "declencheur": [{"jury": ["ete"], "an": 0, "apres": "acte1_fete_semis"}, {"date": [0, 186]}],
 			"lignes": [
-				{"qui": "narration", "texte": "Le lundi qui suit l'Édition d'été, une file de visiteurs attend devant l'Atelier. Paul Itique se fraie un passage jusqu'aux serres."},
-				{"qui": "paul", "texte": "Vous avez vu la file ? Depuis le jury, toute la vallée veut voir où poussent les plantes de Clairsève."},
+				{"qui": "narration", "texte": "Depuis le premier jury de l'Édition d'été, une file de visiteurs attend devant l'Atelier. Paul Itique se fraie un passage jusqu'aux serres."},
+				{"qui": "paul", "texte": "Vous avez vu la file ? Depuis le jury de l'Arène, toute la vallée veut voir où poussent les plantes de Clairsève."},
 				{"qui": "paul", "texte": "J'ai une idée. On ouvre les serres au public : un billet à l'entrée, une allée entre les bacs. La ville partage la recette avec vous."},
 				{"qui": "pepe", "texte": "Une allée, ça prend de la place. Il faudra enlever des bacs. Et il y aura des mains partout sur mes semis."},
 				{"qui": "line", "texte": "Un bac de moins au potager et un dans la serre, ça fait deux plantes de moins pour le concours."},
@@ -59,7 +64,7 @@
 			],
 			"choix": {"question": "Ouvrez-vous les serres au public ?", "options": [
 				{"texte": "Ouvrir les serres.", "gain": "Chaque semaine, 6 crédits de billets, et 3 points de réputation tout de suite. Le potager et la serre perdent chacun une place.", "effet": "Un revenu régulier pour la grainothèque et le plant surprise, contre deux places de culture de Line jusqu'à la fin de la partie. Les visiteurs reviennent dans les scènes suivantes."},
-				{"texte": "Garder les serres fermées.", "gain": "Toutes les places restent. Pépé, soulagé, vous confie ses vieilles boutures : 2 plants de rosier gallique, 2 sachets de sauge sclarée, et le trait Fleur double.", "effet": "Aucun revenu en plus ; les places et les boutures de Pépé servent les concours de fleurs."}
+				{"texte": "Garder les serres fermées.", "gain": "Toutes les places restent. Pépé, soulagé, vous confie ses vieilles boutures : 2 plants de rosier de France, 2 plants de sauge sclarée, et le trait Fleur double.", "effet": "Aucun revenu en plus ; les places et les boutures de Pépé servent les concours de fleurs."}
 			]}},
 		{"id": "choix_b", "acte": "Acte I", "titre": "Deux lettres", "planche": "atelier/atelier_serres", "statut": "jeu", "source": "choix_b", "quand": "Fin de l'acte I, quand les objectifs du carnet sont faits."},
 		{"id": "arrivee_cooperative", "acte": "Acte II", "titre": "Le labo de la Coopérative", "planche": "atelier/labo_cooperative", "statut": "jeu", "source": "arrivee:station:cooperative", "voie": "Coopérative", "quand": "Ouverture de l'acte II, voie de la Coopérative."},
@@ -84,32 +89,39 @@
 				{"texte": "La nouvelle serre de Line.", "gain": "Deux places de plus dans la serre chauffée, 3 sachets de tomate et 3 de courgette, et le trait Taille des fleurs.", "effet": "Deux places de plus dans la serre chauffée de Line."},
 				{"texte": "Le verger communal de Carl.", "gain": "Trois places de plus au verger, 2 plants de prunier et 1 de cerisier, et le trait Étalement.", "effet": "Trois places de plus au verger de Carl, avec de jeunes arbres."}
 			]}},
-		{"id": "acte2_sablerive", "acte": "Acte II", "titre": "Sablerive, en pleine sécheresse", "planche": "concours/sablerive", "statut": "jeu", "quand": "Jour du jury de l'Édition d'automne, à Sablerive.", "declencheur": {"jury": ["automne"]},
+		{"id": "acte2_sablerive", "acte": "Acte II", "titre": "Sablerive, en pleine sécheresse", "planche": "concours/sablerive", "statut": "jeu", "quand": "Quand la dernière catégorie de l'Édition d'automne est jugée, à Sablerive : le palmarès réel.", "declencheur": {"edition": ["automne"]},
 			"lignes": [
 				{"qui": "narration", "texte": "Il n'a pas plu à Sablerive depuis sept semaines. Sous les voiles tendues au-dessus des gradins, toute la vallée est venue."},
 				{"qui": "ariane", "texte": "Bienvenue à Sablerive. Chez nous, une plante qui a besoin d'arrosage deux fois par jour n'a rien à faire en finale. Haute-Culture arrose ses courges matin et soir, d'ailleurs."},
-				{"qui": "eve", "texte": "Grosse courge : Haute-Culture. Fruits d'automne : Clairsève. Graines gardées : Clairsève."},
-				{"qui": "narcisse", "texte": "Deux catégories sur trois ? Vous avez de la chance avec la pluie."},
-				{"qui": "line", "texte": "Il n'a pas plu. Nos poiriers ont des racines plus profondes, c'est tout."},
-				{"qui": "rose", "texte": "Narcisse, ils ont gagné. Dis bravo."}
+				{"qui": "eve", "texte": "Le palmarès de l'Édition d'automne. {ed_palmares}"},
+				{"qui": "eve", "si": {"ed_gagnee": true}, "texte": "Au total : Clairsève, première."},
+				{"qui": "eve", "si": {"ed_gagnee": false}, "texte": "Au total : {ed_vainqueur}, première. Clairsève termine {ed_rang_clairseve}."},
+				{"qui": "narcisse", "si": {"ed_categorie": true}, "texte": "{ed_categories_clairseve} pour Clairsève ? Vous avez eu de la chance avec la pluie."},
+				{"qui": "line", "si": {"ed_categorie": true}, "texte": "Il n'a pas plu. Nos plantes ont tenu sans arrosage, c'est tout."},
+				{"qui": "rose", "si": {"ed_categorie": true}, "texte": "Narcisse, ils ont gagné. Dis bravo."},
+				{"qui": "narcisse", "si": {"ed_categorie": false}, "texte": "Rien pour Clairsève. Sept semaines sans pluie, ça ne pardonne pas."},
+				{"qui": "line", "si": {"ed_categorie": false}, "texte": "L'an prochain, on passera au simulateur ce qui tient la sécheresse."}
 			]},
-		{"id": "acte2_montcimes", "acte": "Acte II", "titre": "Le gel de Montcimes", "planche": "concours/montcimes", "statut": "jeu", "quand": "Jour du jury de l'Édition de printemps, à Montcimes, après le gel tardif.", "declencheur": {"jury": ["hiver", "printemps"]},
+		{"id": "acte2_montcimes", "acte": "Acte II", "titre": "Le gel de Montcimes", "planche": "concours/montcimes", "statut": "jeu", "quand": "Quand la dernière catégorie de l'Édition de printemps est jugée, à Montcimes : le palmarès réel.", "declencheur": {"edition": ["hiver"]},
 			"lignes": [
-				{"qui": "narration", "texte": "Il a gelé à Montcimes dans la nuit du 24 avril. Sur les tables du jury, beaucoup de fleurs ont bruni."},
-				{"qui": "gilles", "texte": "Bienvenue à Montcimes ! Nos poiriers ont fleuri trois jours après le gel. Le vôtre aussi, j'ai vu. Vous avez du flair, ou un bon simulateur."},
-				{"qui": "eve", "texte": "Floraison : Clairsève. Meilleure greffe : Clairsève. Jeunes plants : Haute-Culture."},
-				{"qui": "simon", "texte": "Vos merisiers ont fleuri après le gel. C'était voulu ?"},
-				{"qui": "carl", "texte": "Le simulateur avait vu le gel dans trois météos sur huit. On a semé une lignée plus tardive."},
-				{"qui": "simon", "texte": "Bien joué."}
+				{"qui": "narration", "texte": "À Montcimes, en montagne, les nuits de fin avril gèlent encore. Sur les tables du jury, on regarde d'abord les fleurs."},
+				{"qui": "gilles", "texte": "Ici, une fleur ouverte avant le dernier gel ne passe pas la nuit. Celles qui attendent gagnent."},
+				{"qui": "eve", "texte": "Le palmarès de l'Édition de printemps. {ed_palmares}"},
+				{"qui": "eve", "si": {"ed_gagnee": true}, "texte": "Au total : Clairsève, première."},
+				{"qui": "eve", "si": {"ed_gagnee": false}, "texte": "Au total : {ed_vainqueur}, première. Clairsève termine {ed_rang_clairseve}."},
+				{"qui": "simon", "si": {"ed_categorie": true}, "texte": "{ed_categories_clairseve} pour Clairsève. Vous aviez regardé le gel au simulateur ?"},
+				{"qui": "carl", "si": {"ed_categorie": true}, "texte": "Huit météos possibles, et la date du jury. On a présenté ce qui serait en fleur après le gel."},
+				{"qui": "simon", "si": {"ed_categorie": false}, "texte": "Rien pour Clairsève cette fois. La montagne ne fait pas de cadeau."},
+				{"qui": "carl", "si": {"ed_categorie": false}, "texte": "La précocité est dans l'arbre des gènes. Au labo, on peut décaler la floraison d'un sachet."}
 			]},
 		{"id": "arrivee_hesperides", "acte": "Acte III", "titre": "Le Jardin des Hespérides", "planche": "atelier/labo_hesperides", "statut": "jeu", "source": "arrivee:hesperides", "quand": "Ouverture de l'acte III, quand le carnet du deuxième labo est rempli."},
 		{"id": "acte3_theme", "acte": "Acte III", "titre": "Le thème de l'année", "planche": "concours/arene_pres", "statut": "jeu", "quand": "Début de l'acte III, été de l'an 2.", "declencheur": {"labo": 2},
 			"lignes": [
-				{"qui": "narration", "texte": "Ève Aluation tire un papier plié d'un bocal de verre, devant les deux villes."},
-				{"qui": "eve", "texte": "Le thème de la Grande Finale sera : « le bleu »."},
-				{"qui": "line", "texte": "Le bleu ? Il n'y a presque pas de fleurs bleues dans nos jardins."},
+				{"qui": "narration", "texte": "Ève Aluation tire un papier plié d'un bocal de verre, devant les {villes} villes de la vallée."},
+				{"qui": "eve", "texte": "Le thème de la Grande Finale sera : « {theme} ». {theme_consigne}"},
+				{"qui": "line", "texte": "{theme_reaction}"},
 				{"qui": "eve", "texte": "C'est le principe. Le jury notera aussi ce qui sort de l'ordinaire. Vous avez un an."},
-				{"qui": "narration", "texte": "Le thème change à chaque partie. Il compte pour un prix à part, en plus des catégories."}
+				{"qui": "narration", "texte": "Le thème change à chaque partie. Il devient une catégorie de plus de l'Édition d'été et de la Grande Finale."}
 			]},
 		{"id": "choix_d", "acte": "Acte III", "titre": "Fidèle ou audacieux", "planche": "atelier/labo_hesperides", "statut": "jeu", "quand": "Acte III, devant la vitrine des curiosités du Jardin.", "declencheur": [{"lieu": "laboratoire", "labo": 2, "apres": "acte3_theme"}, {"labo": 2, "apres": "acte3_theme", "delai": 28}],
 			"lignes": [
@@ -124,7 +136,7 @@
 			]}},
 		{"id": "finale_ouverture", "acte": "Grande Finale", "titre": "La Grande Finale à Haute-Culture", "planche": "atelier/haute_culture", "statut": "jeu", "quand": "Été de l'an 3 : la dernière saison du récit.", "declencheur": {"finale": true},
 			"lignes": [
-				{"qui": "narration", "texte": "À Haute-Culture, les allées sont ratissées et les buis taillés en sphères parfaites. Les deux villes ont inscrit toutes leurs plantes."},
+				{"qui": "narration", "texte": "À Haute-Culture, les allées sont ratissées et les buis taillés en sphères parfaites. Les {villes} villes ont inscrit toutes leurs plantes."},
 				{"qui": "simon", "texte": "Vingt ans que je prépare ce jour. Pour la première fois, je ne sais pas qui va gagner."},
 				{"qui": "paul", "texte": "Moi, je sais. Enfin, j'espère."},
 				{"qui": "narration", "texte": "Toutes les catégories, sur une saison entière. Le jour du jury, présente une plante par catégorie : celle que le simulateur donne au mieux ce jour-là."}

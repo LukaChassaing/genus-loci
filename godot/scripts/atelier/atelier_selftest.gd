@@ -28,6 +28,7 @@ static func run(host: Node, check: Callable) -> void:
 	_contests(check)
 	await _recit(host, check)
 	_contests_story(check)
+	_retours_partie_solo(check)
 
 	# La suite essaie tous les gestes : le labo du Jardin des Hespérides, qui permet tout.
 	s.labo = s.labs().size() - 1
@@ -328,7 +329,7 @@ static func run(host: Node, check: Callable) -> void:
 	# Le carnet d'objectifs : le cartouche du haut (chapitre, objectifs cochés), déplié au clic, une ligne par objectif.
 	scr._refresh()
 	var n_goals: int = s.lab_goals().size()
-	check.call("atelier: carnet, le cartouche dit le chapitre et les objectifs", scr.carnet_button.text.begins_with("Chapitre 1 · ") and scr.carnet_button.text.ends_with("/%d" % n_goals) and scr.carnet_button.tooltip_text.contains("Pour ouvrir le labo de la Coopérative"))
+	check.call("atelier: carnet, le cartouche dit l'acte et les objectifs", scr.carnet_button.text.begins_with("Acte I · ") and scr.carnet_button.text.ends_with("/%d" % n_goals) and scr.carnet_button.tooltip_text.contains("Pour ouvrir le labo de la Coopérative"))
 	scr.carnet_button.pressed.emit()
 	await tree_ref.process_frame
 	check.call("atelier: carnet déplié, une ligne par objectif", scr.carnet_detail.visible and scr.carnet_detail.find_children("Carnet_Objectif_*", "", true, false).size() == n_goals)
@@ -342,7 +343,7 @@ static func run(host: Node, check: Callable) -> void:
 	scr._play_lab_scene(1)
 	await tree_ref.process_frame
 	var dlg: StoryPanel = scr.find_child("Atelier_Scene_Labo", true, false) as StoryPanel
-	check.call("atelier: scène du deuxième labo, d'abord les deux lettres", dlg != null and dlg.current_text() == String(avant[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Deux lettres")
+	check.call("atelier: scène du deuxième labo, d'abord les deux lettres", dlg != null and dlg.current_text() == String(avant[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Acte II · Deux lettres")
 	for k: int in avant.size():
 		scr._next_scene_line()
 	check.call("atelier: scène, le choix B, deux réponses", dlg.choice_buttons().size() == 2 and scr.lab_scene != null)
@@ -351,7 +352,7 @@ static func run(host: Node, check: Callable) -> void:
 	dlg.choice_buttons()[0].pressed.emit()
 	check.call("choix: la Coopérative donne ses sachets et plants, et ouvre ses traits d'office", int(s.stock.get("solanum_lycopersicum", 0)) == tom0 + 3 and int(s.stock.get("fragaria_ananassa", 0)) >= 2 and s.is_open("recolte") and s.is_open("secheresse") and not s.is_open("couleur_fleurs"))
 	var lines: Array = s.lab_scene(1)
-	check.call("atelier: scène, réponse la Coopérative, la scène d'Abel suit", s.voie == "cooperative" and s.voie_choisie and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Chapitre 2 · Le labo de la Coopérative")
+	check.call("atelier: scène, réponse la Coopérative, la scène d'Abel suit", s.voie == "cooperative" and s.voie_choisie and dlg.current_text() == String(lines[0]["texte"]) and (scr.find_child("Scene_Titre", true, false) as Label).text == "Acte II · Le labo de la Coopérative")
 	scr._next_scene_line()
 	check.call("atelier: scène, Abel parle avec son nom", dlg.current_text() == String(lines[1]["texte"]) and String(lines[1]["qui"]) == "abel" and s.speaker("abel")["nom"] == "Abel Yeille")
 	for k: int in lines.size() - 1:
@@ -435,9 +436,14 @@ static func run(host: Node, check: Callable) -> void:
 		await tree_ref.process_frame
 	check.call("parc: étudier depuis le panneau, ses traits rares s'affichent", s.old_tree_studied(p_id) and scr.find_child("Parc_Rares", true, false) != null and scr.find_child("Parc_Graines", true, false) != null)
 	var p_vars: int = s.varietes.size()
+	var p_day: int = s.day
+	s.day = s.game_day(s.year_of(s.day), 320)
+	(scr.find_child("Parc_Arbre_" + p_id, true, false) as Button).pressed.emit()
+	await tree_ref.process_frame
 	(scr.find_child("Parc_Graines", true, false) as Button).pressed.emit()
 	await tree_ref.process_frame
 	check.call("parc: récolter des graines depuis le panneau, la variété ancienne et son bouton Aller semer", s.varietes.size() == p_vars + 1 and not s.old_variety(p_id).is_empty() and scr.find_child("Parc_Semer", true, false) != null and (scr.find_child("Parc_Graines", true, false) as Button).disabled)
+	s.day = p_day
 	s.voie = "cooperative"
 	scr.go("laboratoire")
 	s.labo = s.labs().size() - 1
@@ -661,9 +667,9 @@ static func run(host: Node, check: Callable) -> void:
 	var cmo: Button = scr.find_child("Bilan_Achat_modifier", true, false) as Button
 	var price_of: Callable = func(bt: Button) -> String: return ((bt.find_child("Prix", true, false) as Node).get_child(1) as Label).text
 	check.call("achats: « Achat spécial » au-dessus des cartes", (scr.find_child("Bilan_Achats", true, false).get_child(1).get_child(0) as Label).text.begins_with("ACHAT SP"))
-	check.call("achats: le prix inscrit sur la carte, avec le symbole des crédits (le bon : « 15 + 1 » sachet)", price_of.call(cg) == "3" and price_of.call(cmo) == "15" and (cmo.find_child("Sachets", true, false) as Label).text == "+ 1" and price_of.call(csu) == "40")
+	check.call("achats: le prix inscrit sur la carte, avec le symbole des crédits (le bon : « 15 + 1 » sachet)", price_of.call(cg) == "3" and price_of.call(cmo) == "15" and (cmo.find_child("Sachets", true, false) as Label).text == "+ 1" and price_of.call(csu) == "30")
 	check.call("achats: « Nouveau » sur ce que la semaine rend abordable", cg.find_child("Nouveau", true, false) != null and csu.find_child("Nouveau", true, false) == null)
-	check.call("achats: trop cher, la carte dit combien il manque", csu.disabled and (csu.find_child("Manque", true, false) as Label).text == "il manque 30")
+	check.call("achats: trop cher, la carte dit combien il manque", csu.disabled and (csu.find_child("Manque", true, false) as Label).text == "il manque 20")
 	check.call("achats: un visuel peint sur chaque carte", [cg, cmo, csu].all(func(bt: Button) -> bool: return bt.find_child("Visuel", true, false) != null))
 	var card2: Control = scr.find_child("Bilan_Carte", true, false) as Control
 	check.call("achats: le bilan avec ses cartes tient dans l'écran", card2.get_global_rect().end.y <= scr.get_viewport_rect().size.y and card2.position.y >= 0.0, str(card2.get_global_rect()))
@@ -673,7 +679,7 @@ static func run(host: Node, check: Callable) -> void:
 	await tree_ref.process_frame
 	var cg2: Button = scr.find_child("Bilan_Achat_saison", true, false) as Button
 	check.call("achats: un clic achète les graines de saison, le bilan reste ouvert", scr.place == "bilan" and s.credits == 7 and int(s.stock[sse]) == nz0 + 1 and cg2 != null and (cg2.find_child("Phrase", true, false) as Label).text == "acheté ! %d en stock" % (nz0 + 1), "%d %d" % [s.credits, int(s.stock[sse])])
-	s.credits = 40
+	s.credits = 30
 	var pool0: int = s.surprise_pool().size()
 	scr._place_scene()
 	(scr.find_child("Bilan_Achat_surprise", true, false) as Button).pressed.emit()
@@ -793,7 +799,16 @@ static func _parc(check: Callable) -> void:
 	check.call("parc: l'étude fait trouver son trait rare, trouvé au Parc", t.is_found(k0) and String(t.genes["trouves"][k0].get("lieu", "")) == "parc" and String(t.genes["trouves"][k0].get("arbre", "")) == id0 and t.parc_releves().has(k0), str(t.genes["trouves"].get(k0, {})))
 	check.call("parc: une étude compte pour le carnet et la première étude", t.etudes.size() == 1 and (t.genes["jalons"] as Dictionary).has("premiere_etude"))
 	check.call("parc: un vieil arbre ne s'étudie qu'une fois", t.study_old(id0) != "")
-	# Récolter des graines anciennes : une variété ancienne en sachets, la moitié des valeurs de l'arbre, une fois par an.
+	# Récolter des graines anciennes : seulement quand elles sont mûres (les glands à l'automne).
+	check.call("parc: au printemps, les glands du chêne ne sont pas mûrs", not t.old_tree_seeds_ripe(id0) and t.harvest_old(id0).contains("pas mûres"), t.harvest_old_problem(id0))
+	t.day = t.game_day(t.year_of(t.day), 280)
+	t.used.clear()
+	check.call("parc: début octobre, les glands sont mûrs", t.old_tree_seeds_ripe(id0) and t.harvest_old_problem(id0) == "", t.harvest_old_problem(id0))
+	t.day = t.game_day(t.year_of(t.day), 10)
+	var pin_ok: bool = t.old_tree_seeds_ripe("pin")
+	t.day = t.game_day(t.year_of(t.day), 280)
+	check.call("parc: la saison du pin passe le 1er janvier (mûr en janvier, pas en octobre)", pin_ok and not t.old_tree_seeds_ripe("pin"))
+	# Une variété ancienne en sachets, la moitié des valeurs de l'arbre, une fois par an.
 	var hv: String = t.harvest_old(id0)
 	var v: Dictionary = t.old_variety(id0)
 	var key: String = "%s@%d" % [String(v.get("espece", "")), int(v.get("id", 0))]
@@ -836,12 +851,18 @@ static func _three_labs(check: Callable) -> void:
 	t.genes["points"] = 99
 	check.call("labos: les traits trouvés ne s'ouvrent pas au labo de l'Atelier", t.open_trait("froid").contains("labo suivant") and not t.is_open("froid"))
 	# Les objectifs du premier labo, remplis un à un.
-	check.call("labos: quatre objectifs pour ouvrir le labo suivant, aucun fait", t.lab_goals().size() == 4 and not t.lab_ready() and t.lab_goals().all(func(g: Dictionary) -> bool: return not bool(g["fait"])))
+	check.call("labos: cinq objectifs pour ouvrir le labo suivant, aucun fait", t.lab_goals().size() == 5 and not t.lab_ready() and t.lab_goals().all(func(g: Dictionary) -> bool: return not bool(g["fait"])))
 	t.etudes[str(int(t.live_plants("verger")[1]["id"]))] = 0
 	t.varietes.append({"id": 1, "espece": "prunus_avium", "nom": "Merisier Clairsève n°1", "z": {"precocite": 0.4}, "parents": [1, 2], "j": 0, "origine": "croisement"})
 	(t.genes["jalons"] as Dictionary)["variete_en_fleur:Carl"] = {"j": 0}
-	check.call("labos: trois objectifs sur quatre, pas encore", t.lab_goals().filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size() == 3 and not t.lab_ready() and String(t.lab_goals()[0]["compte"]) == "2 / 2")
+	check.call("labos: trois objectifs sur cinq, pas encore", t.lab_goals().filter(func(g: Dictionary) -> bool: return bool(g["fait"])).size() == 3 and not t.lab_ready() and String(t.lab_goals()[0]["compte"]) == "2 / 2")
 	t.done["sauge_juin"] = 0
+	check.call("labos: sans inscription à l'Édition d'été, pas encore", not t.lab_ready())
+	(t._contest_data()["engages"] as Dictionary)["100:ete:verger"] = true
+	# Le carnet rempli au printemps : le deuxième labo attend sa saison (l'automne de l'an 1).
+	t._check_lab()
+	check.call("labos: carnet rempli au printemps, le deuxième labo attend l'automne", t.labo == 0 and t.lab_waiting_until() == t.game_day(100, 244), str(t.lab_waiting_until()))
+	t.day = t.game_day(100, 240)
 	var res: Dictionary = t.end_week()
 	check.call("labos: tout est fait, la fin de semaine ouvre le deuxième labo et pose le choix B", t.labo == 1 and t.choice_pending() and String(res["labo"]).contains("deux lettres") and (t.lab_choice()["options"] as Array).size() == 2, String(res.get("labo", "")))
 	check.call("labos: choix B, une voie inconnue est refusée", t.choose_voie("ailleurs") != "" and t.choice_pending())
@@ -889,6 +910,7 @@ static func _three_labs(check: Callable) -> void:
 	check.call("labos: carnet du Conservatoire, deux vieux arbres étudiés relèvent deux traits, même déjà trouvés", so == "" and bool(t.lab_goals()[1]["fait"]), so + str(t.lab_goals()[1]))
 	check.call("labos: carnet du Conservatoire, pas encore de variété ancienne semée", not bool(t.lab_goals()[2]["fait"]))
 	t.used.clear()
+	t.day = t.game_day(t.year_of(t.day) + (1 if t.doy() > 280 else 0), 280)
 	var hv: String = t.harvest_old(String(trees[0]["id"]))
 	var anc: Dictionary = t.old_variety(String(trees[0]["id"]))
 	var anc_key: String = "%s@%d" % [String(anc.get("espece", "")), int(anc.get("id", 0))]
@@ -910,6 +932,9 @@ static func _three_labs(check: Callable) -> void:
 	check.call("labos: carnet de la Coopérative rempli", t.lab_ready(), str(t.lab_goals()))
 	t.voie = "conservatoire"
 	check.call("labos: les objectifs du deuxième labo sont faits", t.lab_ready(), str(t.lab_goals()))
+	t._check_lab()
+	check.call("labos: le Jardin des Hespérides attend l'été de l'an 2", t.labo == 1 and t.lab_waiting_until() == t.game_day(101, 152))
+	t.day = t.game_day(101, 152)
 	t._check_lab()
 	check.call("labos: le labo du Jardin des Hespérides, le dernier", t.labo == 2 and t.is_last_lab() and t.lab_goals().size() == 4 and not t.lab_ready() and not t.acte3_ready())
 	t.used.clear()
@@ -1080,8 +1105,8 @@ static func _shop(check: Callable) -> void:
 	check.call("boutique: passée de peu, la date reste de saison", String(a.season_seed().get("espece", "")) == "lactuca_sativa", str(a.season_seed()))
 	a.day -= 7 * 7
 	check.call("boutique: pas de plant surprise sans les crédits", a.buy_special("surprise").has("erreur") and a.credits == 13)
-	check.call("boutique: le plant surprise coûte 40 crédits ; la modification 20 au labo, 15 en bon", a.surprise_price() == 40 and int(a.cfg.get("prix_modification", 0)) == 20 and a.special_price("modifier") == 15)
-	a.credits = 40
+	check.call("boutique: le plant surprise coûte 30 crédits ; la modification 20 au labo, 15 en bon", a.surprise_price() == 30 and int(a.cfg.get("prix_modification", 0)) == 20 and a.special_price("modifier") == 15)
+	a.credits = 30
 	var r: Dictionary = a.buy_special("surprise")
 	var es: String = String(r.get("espece", ""))
 	check.call("boutique: le plant surprise donne une espèce jamais eue, qui rejoint la grainothèque", es in pool and a.credits == 0 and int(a.stock.get(es, 0)) == 1 and es in a.discovered_species() and a.surprise_pool().size() == pool.size() - 1, es)
@@ -1467,8 +1492,9 @@ static func _encyclo(check: Callable) -> void:
 	s.labo = 1
 	s.voie_choisie = true
 	s.voie = "conservatoire"
+	s.visit("laboratoire")
 	var ids2: Array = s.encyclo_news().map(func(e: Dictionary) -> String: return String(e["id"]))
-	check.call("encyclopédie: la voie du Conservatoire ajoute Germaine, son lieu, les deux lettres et l'Édition d'automne, pas Abel", "perso:germaine" in ids2 and "lieu:conservatoire" in ids2 and "evt:voie" in ids2 and "edition:automne" in ids2 and not "perso:abel" in ids2, str(ids2))
+	check.call("encyclopédie: la voie du Conservatoire ajoute Germaine, son lieu (une fois visité), les deux lettres et l'Édition d'automne, pas Abel", "perso:germaine" in ids2 and "lieu:conservatoire" in ids2 and "evt:voie" in ids2 and "edition:automne" in ids2 and not "perso:abel" in ids2, str(ids2))
 	var tom: Array = s.encyclo_entries().filter(func(e: Dictionary) -> bool: return String(e["id"]) == "plante:solanum_lycopersicum")
 	check.call("encyclopédie: la fiche de la tomate dit son nom latin et où elle pousse", tom.size() == 1 and String(tom[0]["latin"]) == "Solanum lycopersicum" and String(tom[0]["texte"]).contains("potager"), str(tom))
 	# Savoir-faire : le porte-greffe dès le début, la taille après la première taille de Carl ; la fiche d'un fruitier dit ses formes et ses porte-greffes.
@@ -1486,6 +1512,56 @@ static func _encyclo(check: Callable) -> void:
 	s.encyclo_read("perso:line")
 	var back: AtelierState = AtelierState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	check.call("encyclopédie: les entrées annoncées et lues sont sauvegardées", back.encyclo_news().is_empty() and int(back.encyclo["perso:line"]) == 1 and back.encyclo_unread() == s.encyclo_unread())
+
+
+## Les corrections des retours de la partie solo (docs/jeu/retours_partie_solo_2026-12-22.md) : demandes des années 2
+## et 3, demande manquée annoncée, plante inscrite gardée seulement avant son jury, nom d'une plante de variété, nom de
+## l'acte, aide de l'objectif « nettement marquée ».
+static func _retours_partie_solo(check: Callable) -> void:
+	var t: AtelierState = AtelierState.new_game(4260)
+	t.save_path = SAVE
+	var ids: Callable = func() -> Array: return t.requests().map(func(q: Dictionary) -> String: return String(q["id"]))
+	check.call("retours: an 1, seules les trois demandes de l'an 1", ids.call().size() == 3 and not "fleurs_ecole_an2" in ids.call(), str(ids.call()))
+	t.day = t.game_day(101, 40)
+	check.call("retours: février de l'an 2, les demandes de l'an 2 s'affichent, celles de l'an 1 sont parties", "fleurs_ecole_an2" in ids.call() and "verger_journal_an2" in ids.call() and not "tomate_aout" in ids.call() and not "tomate_epicerie_an2" in ids.call(), str(ids.call()))
+	t.day = t.game_day(101, 128)
+	var miss: Array = t._check_requests()
+	check.call("retours: une demande manquée le dit une fois", miss.any(func(m: String) -> bool: return m.begins_with("Demande manquée") and m.contains("30 avril")) and not t._check_requests().any(func(m: String) -> bool: return m.contains("30 avril")), str(miss))
+	check.call("retours: le nom de l'acte", t.act_title() == "Acte I" and t.act_title(1) == "Acte II" and t.act_title(2) == "Acte III")
+	# Une plante d'une variété du labo : le numéro de la variété et celui du pied ne se suivent pas.
+	t.varietes.append({"id": 8, "espece": "fragaria_ananassa", "nom": "Fraisier Clairsève n°8", "z": {}, "parents": [], "j": 0, "origine": "croisement"})
+	var p: Dictionary = t._add_plant("fleurs", "fragaria_ananassa", 1, 1, -1, {}, "fragaria_ananassa@8")
+	check.call("retours: une plante de variété, « Fraisier Clairsève n°8 (pied n°X) »", t.plant_name(int(p["id"])) == "Fraisier Clairsève n°8 (pied n°%d)" % int(p["id"]), t.plant_name(int(p["id"])))
+	# L'aide de l'objectif « nettement marquée » : le seuil, puis le meilleur couple de plantes étudiées.
+	var g: Dictionary = {"type": "trait_marque", "origine": "croisement", "seuil": 1.5, "axes": ["pleureur"]}
+	check.call("retours: aide de l'objectif marqué, sans plante étudiée, dire d'étudier", t.marked_goal_hint(g).contains("1,5 cran") and t.marked_goal_hint(g).contains("Étudie au labo"), t.marked_goal_hint(g))
+	var a1: Dictionary = t._add_plant("verger", "prunus_avium", 11, 5, -1, {"pleureur": 1.9})
+	var a2: Dictionary = t._add_plant("verger", "prunus_avium", 12, 5, -1, {"pleureur": 1.7})
+	t.etudes[str(int(a1["id"]))] = t.day
+	t.etudes[str(int(a2["id"]))] = t.day
+	var h: String = t.marked_goal_hint(g)
+	check.call("retours: aide de l'objectif marqué, le meilleur couple étudié et son milieu", h.contains(t.plant_name(int(a1["id"]))) and h.contains(t.plant_name(int(a2["id"]))) and h.contains("à 1,8") and h.contains("Croise-les"), h)
+	# Une plante inscrite n'est gardée (pas vendue) que dans les quatre semaines avant son jury.
+	var kd: int = t.keep_days()
+	check.call("retours: une plante inscrite est gardée au plus quatre semaines avant son jury", kd == 28)
+	# Passer jusqu'au printemps : de novembre à février ; on s'arrête au printemps ou quand quelque chose arrive.
+	var w: AtelierState = AtelierState.new_game(4261)
+	for sc: Dictionary in (w.cfg["prologue"] as Dictionary)["scenes"]:
+		w.prologue_seen(String(sc["id"]))
+	w.day = w.game_day(100, 200)
+	check.call("retours: pas de saut d'hiver en juillet", not w.winter_skip_available())
+	w.day = w.game_day(100, 320)
+	w._recit_mark_past()
+	w.choose_recit("choix_a", 1)
+	check.call("retours: saut d'hiver possible mi-novembre", w.winter_skip_available())
+	var calm: Dictionary = {"labo": "", "demandes": ["Billets des serres ouvertes, +6 crédits."]}
+	check.call("retours: une semaine calme ne l'arrête pas, une demande ou un labo l'arrête", not w.winter_skip_stops(calm) and w.winter_skip_stops({"labo": "x", "demandes": []}) and w.winter_skip_stops({"labo": "", "demandes": ["Demande manquée : y"]}), String(w.recit_due("*").get("id", "")))
+	w.day = w.game_day(101, 59)
+	check.call("retours: le 1er mars, le saut s'arrête", w.winter_skip_stops(calm))
+	var wk1: Dictionary = {"semaine": 38, "titre": "Semaine 38 (17 novembre → 24 novembre)", "tmin": 1.0, "tmax": 8.0, "lignes": ["a"], "demandes": ["Billets des serres ouvertes, +6 crédits."], "vente": {"credits": 4}, "genes": [], "labo": "", "credits_avant": 10}
+	var wk2: Dictionary = {"semaine": 39, "titre": "Semaine 39 (24 novembre → 1er décembre)", "tmin": -2.0, "tmax": 6.0, "lignes": ["a", "b"], "demandes": ["Billets des serres ouvertes, +6 crédits."], "vente": {"credits": 3}, "genes": [], "labo": "", "credits_avant": 20}
+	var mg: Dictionary = w.merge_weeks([wk1, wk2])
+	check.call("retours: deux semaines en un bilan, lignes réunies, ventes additionnées", String(mg["titre"]).begins_with("Semaines 38 à 39 (17 novembre →") and mg["lignes"] == ["a", "b"] and int(mg["saut"]["ventes"]) == 7 and int(mg["credits_avant"]) == 10 and float(mg["tmin"]) == -2.0 and String(mg["demandes"][0]).begins_with("2 semaines de billets"), str(mg))
 
 
 ## Le récit joué (docs/jeu/recit.md §5, §7, §9) : chaque scène de recit.json se déclenche à son moment, chaque choix
@@ -1509,20 +1585,27 @@ static func _recit(host: Node, check: Callable) -> void:
 	t.day = 3 * 7
 	check.call("récit: déclencheur prologue_haute_tige, la quatrième semaine", t.week() == 4 and due.call("atelier") == "prologue_haute_tige")
 	t.recit_play_done("prologue_haute_tige")
-	t.day = t.game_day(100, 151)
-	check.call("récit: pas de Fête des semis avant la fin du printemps", due.call("atelier") == "")
-	t.day = t.game_day(100, 152)
-	check.call("récit: déclencheur acte1_fete_semis, la fin du printemps de l'an 1", due.call("atelier") == "acte1_fete_semis")
+	check.call("récit: pas de Fête des semis avant la cinquième semaine", due.call("atelier") == "")
+	t.day = 4 * 7
+	check.call("récit: déclencheur acte1_fete_semis, la cinquième semaine, avant le premier jury de l'été", t.week() == 5 and due.call("atelier") == "acte1_fete_semis" and t.day < t.game_day(100, 115))
 	t.recit_play_done("acte1_fete_semis")
 	t.day = t.game_day(100, 172)
-	check.call("récit: pas de verdict sans jury", due.call("atelier") == "")
-	(t._contest_data()["jury"] as Dictionary)["100:ete:concours"] = {"choix": -1, "jour": t.day}
-	check.call("récit: déclencheur acte1_verdict_ete, le jury de l'Édition d'été de l'an 1", due.call("atelier") == "acte1_verdict_ete")
+	check.call("récit: ni verdict ni choix A sans jury", due.call("atelier") == "", due.call("atelier"))
+	# Une édition jugée en entier : chaque catégorie a ses notes (Clairsève absente, Haute-Culture devant).
+	var finish: Callable = func(ed_id: String, y: int, won: Array) -> void:
+		var ed: Dictionary = t.edition_by_id(ed_id)
+		for cat: Dictionary in t.edition_categories(ed, y):
+			var w: bool = String(cat["id"]) in won
+			(t._contest_data()["jury"] as Dictionary)[t.contest_key(y, t.edition_for(ed, y), cat)] = {"choix": 1 if w else -2, "jour": t.day, "mesures": {"1": {"raw": 1.0, "resume": "", "public": 0.0}},
+				"notes": [100.0, 50.0] if w else [0.0, 100.0], "rang": 1 if w else 2, "equipes": [{"id": "haute_culture", "nom": "Haute-Culture", "raw": 1.0, "resume": "", "public": 0.0}]}
+	(t._contest_data()["jury"] as Dictionary)["100:ete:verger"] = {"choix": -1, "jour": t.day}
+	check.call("récit: déclencheur choix_a, le premier jury de l'Édition d'été ; pas de verdict avant la fin de l'édition", due.call("atelier") == "choix_a")
+	finish.call("ete", 100, ["sauges"])
+	check.call("récit: déclencheur acte1_verdict_ete, l'Édition d'été de l'an 1 jugée en entier", due.call("atelier") == "acte1_verdict_ete")
+	var verdict: String = "\n".join((t.recit_due("atelier")["lignes"] as Array).map(func(l: Dictionary) -> String: return String(l["texte"])))
+	check.call("récit: le verdict de l'été dit le palmarès réel (sauges à Clairsève, le reste et le total à Haute-Culture)", verdict.contains("Beauté florale : les sauges : Clairsève.") and verdict.contains("Floraison du verger : Haute-Culture.") and verdict.contains("Au total : Haute-Culture, première. Clairsève termine deuxième.") and verdict.contains("On gagne « Beauté florale : les sauges » à notre premier concours !") and not verdict.contains("{") and not verdict.contains("Premiers !"), verdict)
 	t.recit_play_done("acte1_verdict_ete")
-	t.day += 6
-	check.call("récit: le choix A attend la semaine qui suit le verdict", due.call("atelier") == "")
-	t.day += 1
-	check.call("récit: déclencheur choix_a, la semaine après le verdict", due.call("atelier") == "choix_a")
+	check.call("récit: après le verdict, le choix A", due.call("atelier") == "choix_a")
 	var u: AtelierState = AtelierState.new_game(4251)
 	for sc: Dictionary in (u.cfg["prologue"] as Dictionary)["scenes"]:
 		u.prologue_seen(String(sc["id"]))
@@ -1537,7 +1620,7 @@ static func _recit(host: Node, check: Callable) -> void:
 	var ros0: int = int(shut.stock.get("rosa_gallica", 0))
 	var scl0: int = int(shut.stock.get("salvia_sclarea", 0))
 	check.call("récit: choix A, une réponse inconnue est refusée", shut.choose_recit("choix_a", 5) != "" and shut.recit_choice("a") == "")
-	check.call("récit: effet choix A fermé, 2 rosiers galliques, 2 sauges sclarées, le trait Fleur double, toutes les places", shut.choose_recit("choix_a", 1) == "" and shut.recit_choice("a") == "fermer" and int(shut.stock["rosa_gallica"]) == ros0 + 2 and int(shut.stock["salvia_sclarea"]) == scl0 + 2 and shut.is_open("fleur_double") and shut.slots("potager") == 6 and shut.slots("serre") == 4 and shut.recit_seen("choix_a"))
+	check.call("récit: effet choix A fermé, 2 plants de rosier de France, 2 de sauge sclarée, le trait Fleur double, toutes les places", shut.choose_recit("choix_a", 1) == "" and shut.recit_choice("a") == "fermer" and int(shut.stock["rosa_gallica"]) == ros0 + 2 and int(shut.stock["salvia_sclarea"]) == scl0 + 2 and shut.is_open("fleur_double") and shut.slots("potager") == 6 and shut.slots("serre") == 4 and shut.recit_seen("choix_a"))
 	check.call("récit: choix A, une seule réponse", shut.choose_recit("choix_a", 0) != "" and shut.recit_choice("a") == "fermer")
 	# Choix A, « Ouvrir » : un potager plein garde sa sixième plante jusqu'à son départ.
 	t.stock["lactuca_sativa"] = 10
@@ -1561,7 +1644,7 @@ static func _recit(host: Node, check: Callable) -> void:
 	t.voie = "conservatoire"
 	t.voie_choisie = true
 	t.day = t.game_day(100, 334)
-	check.call("récit: pas d'hiver avant décembre", due.call("atelier") == "")
+	check.call("récit: pas d'hiver avant décembre", due.call("atelier") == "", due.call("atelier"))
 	t.day = t.game_day(100, 335)
 	check.call("récit: déclencheur acte2_hiver, le début de l'hiver de l'an 1, au deuxième labo", due.call("atelier") == "acte2_hiver")
 	t.recit_play_done("acte2_hiver")
@@ -1575,12 +1658,18 @@ static func _recit(host: Node, check: Callable) -> void:
 	check.call("récit: effet choix C serre, deux places de plus dans la serre, tomates, courgettes, le trait Taille des fleurs", t.choose_recit("choix_c", 0) == "" and t.recit_choice("c") == "serre" and t.slots("serre") == 5 and t.slots("verger") == 5 and int(t.stock["solanum_lycopersicum"]) == tom0 + 3 and int(t.stock["cucurbita_pepo"]) == cou0 + 3 and t.is_open("taille_fleur"))
 	var pru0: int = int(vg.stock.get("prunus_domestica", 0))
 	check.call("récit: effet choix C verger, trois places de plus au verger, de jeunes arbres, le trait Étalement", vg.choose_recit("choix_c", 1) == "" and vg.recit_choice("c") == "verger" and vg.slots("verger") == 8 and vg.slots("serre") == 3 and int(vg.stock["prunus_domestica"]) == pru0 + 2 and int(vg.stock.get("prunus_avium", 0)) >= 1 and vg.is_open("etalement"))
-	check.call("récit: déclencheur acte2_sablerive, le jury de l'Édition d'automne", due.call("atelier") == "")
+	check.call("récit: pas de Sablerive avant le jury de l'Édition d'automne", due.call("atelier") == "", due.call("atelier"))
 	(t._contest_data()["jury"] as Dictionary)["100:automne:concours"] = {"choix": -1, "jour": t.day}
-	check.call("récit: déclencheur acte2_sablerive, après le jury de Sablerive", due.call("atelier") == "acte2_sablerive")
+	check.call("récit: pas de Sablerive après un seul jury de l'Édition d'automne", due.call("atelier") == "")
+	finish.call("automne", 100, [])
+	check.call("récit: déclencheur acte2_sablerive, l'Édition d'automne jugée en entier", due.call("atelier") == "acte2_sablerive")
+	var sab: String = "\n".join((t.recit_due("atelier")["lignes"] as Array).map(func(l: Dictionary) -> String: return String(l["texte"])))
+	check.call("récit: Sablerive, sans catégorie gagnée, Narcisse ne parle pas de chance", sab.contains("Rien pour Clairsève") and not sab.contains("de la chance") and not sab.contains("{"), sab)
 	t.recit_play_done("acte2_sablerive")
-	(t._contest_data()["jury"] as Dictionary)["101:hiver:concours"] = {"choix": -1, "jour": t.day}
-	check.call("récit: déclencheur acte2_montcimes, après le jury de Montcimes", due.call("atelier") == "acte2_montcimes")
+	finish.call("hiver", 101, ["couronne"])
+	check.call("récit: déclencheur acte2_montcimes, l'Édition de printemps jugée en entier", due.call("atelier") == "acte2_montcimes")
+	var mon: String = "\n".join((t.recit_due("atelier")["lignes"] as Array).map(func(l: Dictionary) -> String: return String(l["texte"])))
+	check.call("récit: Montcimes nomme la vraie catégorie gagnée, pas de « meilleure greffe »", mon.contains("La plus belle couronne : Clairsève.") and not mon.contains("greffe"), mon)
 	t.recit_play_done("acte2_montcimes")
 	# L'acte III.
 	t.labo = 2

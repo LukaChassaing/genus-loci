@@ -99,6 +99,8 @@ func _draw() -> void:
 	for p: Dictionary in pois:
 		if p.has("point"):
 			_draw_medal(to_px(p["point"]), p["id"] == hovered, bool(p.get("halo", false)))
+			if p["id"] != hovered:
+				_draw_medal_name(to_px(p["point"]), String(p.get("etiquette", "")))
 			continue
 		var poly: PackedVector2Array = polygon(p)
 		if poly.size() < 3:
@@ -151,6 +153,17 @@ func _draw_medal(c: Vector2, hot: bool, halo: bool) -> void:
 		var d: float = r * (0.62 if k % 2 == 0 else 0.20)
 		star.append(c + Vector2(cos(a), sin(a)) * d)
 	draw_colored_polygon(star, Color(0.93, 0.84, 0.62) if not hot else Color(1.0, 0.92, 0.70))
+
+
+## Le nom d'un médaillon, toujours lisible sous lui : on sait où mène un lieu sans le survoler.
+func _draw_medal_name(c: Vector2, lbl: String) -> void:
+	if lbl == "":
+		return
+	var w: float = _label_font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var r: Rect2 = Rect2(c + Vector2(-w * 0.5 - 8.0, MEDAL_R + 6.0), Vector2(w + 16.0, 22.0))
+	r.position.x = clampf(r.position.x, 4.0, maxf(4.0, size.x - r.size.x - 4.0))
+	draw_rect(r, Color(0.10, 0.08, 0.05, 0.72))
+	draw_string(_label_font, r.position + Vector2(8.0, 16.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.96, 0.90, 0.74))
 
 
 ## L'info-bulle d'un médaillon, au-dessus de lui : le nom en petites capitales, puis une phrase.
