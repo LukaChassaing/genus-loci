@@ -18,6 +18,7 @@
         "Apiaceae": (fr: "Apiacées", autres_noms: ["Umbelliferae"]),
         "Asteraceae": (fr: "Astéracées", autres_noms: ["Compositae"]),
         "Betulaceae": (fr: "Bétulacées"),
+        "Bignoniaceae": (fr: "Bignoniacées"),
         "Brassicaceae": (fr: "Brassicacées", autres_noms: ["Cruciferae"]),
         "Cannabaceae": (fr: "Cannabacées"),
         "Cercidiphyllaceae": (fr: "Cercidiphyllacées"),
@@ -100,6 +101,10 @@
         "Salvia": (famille: "Lamiaceae", fr: "sauges"),
         "Sassafras": (famille: "Lauraceae", fr: "sassafras"),
         "Solanum": (famille: "Solanaceae", fr: "tomates, aubergines et pommes de terre"),
+        // Spathodea : genre monospécifique (Wikipédia en anglais) ; Bignoniaceae en APG IV (ordre des Lamiales, EPPO Global
+        // Database, fiche SPOCA ; UF/IFAS ENH-758) et déjà chez Cronquist (ordre des Scrophulariales, Global Invasive Species
+        // Database) : pas d'ancienne famille.
+        "Spathodea": (famille: "Bignoniaceae", fr: "tulipiers du Gabon"),
         "Spinacia": (famille: "Amaranthaceae", fr: "épinards", ancienne_famille: "Chenopodiaceae"),
         // Styphnolobium : ancien nom de genre Sophora (Sophora japonica L., nom du Larousse et de beaucoup de livres de jardin ;
         // synonyme du nom accepté Styphnolobium japonicum (L.) Schott selon Trees and Shrubs Online, la RHS et le GBIF).

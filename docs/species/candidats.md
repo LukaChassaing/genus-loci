@@ -83,7 +83,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Acer rubrum* | érable rouge (« plaine rouge » dans le livre) | rouge vif en automne, plus beau en sol acide ou neutre ; minuscules fleurs rouges sur bois nu au printemps ; cultivars ‘Scanlon’ et ‘Schlesingeri’ dans les variétés réelles ; **dans le jeu** (`acer_rubrum`, 2026-12-22) |
 | *Quercus coccinea* | chêne écarlate | lobes très découpés en pointes fines, rouge vif en automne pendant plusieurs semaines ; **dans le jeu** (`quercus_coccinea`, 2026-12-22) |
 | *Cercidiphyllum japonicum* | arbre au caramel (OEPP) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM ; **dans le jeu** (`cercidiphyllum_japonicum`, 2026-12-22) |
-| *Spathodea campanulata* | tulipier du Gabon (nom à sourcer) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre |
+| *Spathodea campanulata* | tulipier du Gabon (EPPO, GISD, PIER) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre, jamais de gel selon les autres sources (serre chauffée) ; **dans le jeu** (`spathodea_campanulata`, 2026-12-22) |
 | *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM ; **dans le jeu** (`quercus_phellos`, 2026-12-22) |
 | *Zelkova serrata* | zelkova du Japon (OEPP) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) ; **dans le jeu** (`zelkova_serrata`, 2026-12-22) |
 | *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM ; **dans le jeu** (`nyssa_sylvatica`, 2026-12-22) |
