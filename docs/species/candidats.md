@@ -85,7 +85,7 @@ Les faits du livre et leur page sont aussi dans `docs/sources.md`.
 | *Cercidiphyllum japonicum* | arbre à caramel (nom à sourcer) | feuilles bronze, puis vertes, jaunes puis pourpres en automne ; feuilles tombées à odeur de sucre brûlé ; sol humide, AGM |
 | *Spathodea campanulata* | tulipier du Gabon (nom à sourcer) | persistant, 9 à 19 folioles, fleurs en tulipe écarlates ou rouge orangé par vagues ; minimum 16-18 °C selon le livre |
 | *Quercus phellos* | chêne saule | feuilles étroites comme celles des saules, jaunes puis brunes en automne ; AGM ; **dans le jeu** (`quercus_phellos`, 2026-12-22) |
-| *Zelkova serrata* | zelkova du Japon (nom à sourcer) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) |
+| *Zelkova serrata* | zelkova du Japon (OEPP) | feuilles fortement dentées à pointe fine, jaunes ou orange en automne ; AGM (p. 67) ; **dans le jeu** (`zelkova_serrata`, 2026-12-22) |
 | *Nyssa sylvatica* | tupélo | port en cône large, jaune, orange et rouge vifs en automne ; sol humide, AGM ; **dans le jeu** (`nyssa_sylvatica`, 2026-12-22) |
 | *Quercus alba* | chêne blanc d'Amérique | feuilles profondément lobées, pourpre rougeâtre en automne ; **dans le jeu** (`quercus_alba`, 2026-12-22) |
 | *Styphnolobium japonicum* | sophora du Japon, arbre des pagodes (« *Sophora japonica* » dans le livre) | fiche du cultivar ‘Violacea’ : panicules de fleurs blanches lavées de lilas en fin d'été ; croissance rapide |
