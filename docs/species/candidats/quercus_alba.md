@@ -4,7 +4,7 @@ id: quercus_alba
 nom_fr: chêne blanc d'Amérique
 categorie: Feuillus
 recherche_avancee: faite (2026-12-22, 17 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (677863d)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne blanc d'Amérique (*Quercus alba*)
