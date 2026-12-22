@@ -808,6 +808,56 @@ impl ShootSystem {
         killed
     }
 
+    /// Winter frost dieback (`crate::hardiness`): every live shoot thinner
+    /// than `r_kill` (m) dies with all it carries and becomes standing dead
+    /// wood; a live node that loses a child releases latent buds, which
+    /// break next spring below the frozen part (reiteration), fed from the
+    /// reserves with the vigour `boost` as the latent buds of a cut host.
+    /// The collar node is left to the caller (whole-stem death). Returns
+    /// the number of nodes killed.
+    pub fn frost_dieback(&mut self, r_kill: f32, boost: f32, year: u32) -> usize {
+        let n = self.nodes.len();
+        let mut kill = vec![false; n];
+        let mut killed = 0usize;
+        for i in 1..n {
+            let p = self.nodes[i].parent as usize;
+            let nd = &self.nodes[i];
+            if nd.is_snag() {
+                continue;
+            }
+            if kill[p] || nd.radius() < r_kill {
+                kill[i] = true;
+                killed += 1;
+            }
+        }
+        if killed == 0 {
+            return 0;
+        }
+        let mut release = vec![false; n];
+        for i in 1..n {
+            let p = self.nodes[i].parent as usize;
+            if kill[i] && !kill[p] && !self.nodes[p].is_snag() {
+                release[p] = true;
+            }
+        }
+        for (i, nd) in self.nodes.iter_mut().enumerate() {
+            if kill[i] {
+                nd.snag_since = year;
+                nd.leafy = false;
+                nd.old_leaf = 0.0;
+                nd.term_bud = false;
+                nd.lat_buds = 0;
+                nd.sprout = 0.0;
+            } else if release[i] {
+                nd.lat_buds = nd.lat_buds.max(2);
+                nd.bud_year = year;
+                nd.sprout = nd.sprout.max(boost);
+                nd.wounded = true;
+            }
+        }
+        killed
+    }
+
     /// The whole shoot system dies (trunk death, see `crate::vitality`):
     /// every live node becomes standing dead wood this year, leaves and buds
     /// are lost. With `keep_stump`, the collar node stays alive (it carries

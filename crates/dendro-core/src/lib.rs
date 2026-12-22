@@ -33,6 +33,7 @@ pub mod form;
 pub mod genome;
 pub mod heredity;
 mod growth;
+pub mod hardiness;
 mod math;
 pub mod mechanics;
 pub mod mesh;

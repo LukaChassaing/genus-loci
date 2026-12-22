@@ -65,7 +65,8 @@ Unités et sens. « Pilotes » donne les valeurs des quatre génomes existants (
 | `length_cm`, `width_cm`, `lobes`, `serration` | cm ; nombre ; 0-1 | forme dessinée (texture) ; pour une aiguille, `length_cm` = longueur de l'aiguille |
 | `leaf_type` | `Broad` (défaut) / `Needle` / `Scale` | texture : limbes ou rameaux d'aiguilles (`Scale` est dessiné comme des aiguilles très courtes) |
 | `deciduous` | booléen | `false` = persistant : exige `leaf_longevity_years` > 1 |
-| `leaf_longevity_years` | ans (défaut 1) | **persistants** : durée de vie moyenne d'une cohorte d'aiguilles. Chaque pousse annuelle garde son feuillage ~L ans, la plus vieille cohorte tombe en automne. Agit sur la lumière, le bois (Pressler), le poids et la traînée, le rendu ; en hiver il reste (L-1)/L du feuillage (photosynthèse hivernale quand T > 4 °C). Épicéa 4-7, sapin ~8-10, pins 2-4, if 4-8 (à sourcer pour chaque espèce) |
+| `leaf_longevity_years` | ans (défaut 1) | **persistants** : durée de vie moyenne d'une cohorte d'aiguilles. Chaque pousse annuelle garde son feuillage ~L ans, la plus vieille cohorte tombe en automne. Agit sur la lumière, le bois (Pressler), le poids et la traînée, le rendu ; en hiver il reste (L-1)/L du feuillage (photosynthèse hivernale quand T > 4 °C). Vaut aussi pour un feuillu en arbre (`tests/evergreen_broadleaf.rs`). Épicéa 4-7, sapin ~8-10, pins 2-4, if 4-8 (à sourcer pour chaque espèce) |
+| `semi_evergreen` | booléen (défaut `false`) | **semi-persistants** (avec `deciduous: false` et `leaf_longevity_years: 1`) : les feuilles de l'année restent vertes tout l'hiver, sans coloration d'automne, et tombent au débourrement quand les nouvelles sortent (chênes × *turneri* et × *hispanica*, Larousse p. 68-69). Limite : la vue des flux ne compte pas de résorption des nutriments pour eux |
 | `lma_g_m2`, `crown_lai` | g/m² ; m²/m² (défauts 75 et 4) | masse surfacique et indice foliaire du houppier : masse des feuilles (mécanique), carbone (vue des flux). **Même base de surface pour les deux** (projetée ou demi-surface totale : une aiguille a 2,2 à 4 fois plus de surface totale que projetée) |
 | `marcescence`, `marcescence_max_age_years` | 0-1 ; ans | feuilles mortes gardées l'hiver par les jeunes arbres (chêne, hêtre, charme) |
 | `leaves_per_shoot`, `cluster_size_leaves`, `foliage_density`, `tip_bunching`, `petiole_ratio`, `leaf_droop` | rendu | carte = `cluster_size_leaves` longueurs de feuille ; densité des cartes. Pour les aiguilles : `tip_bunching` ≥ 0,5 = aiguilles en touffes au bout des pousses (pins, mélèze), `leaf_droop` = angle des aiguilles (0 vers l'avant, 1 à angle droit) |
@@ -105,7 +106,7 @@ Unités et sens. « Pilotes » donne les valeurs des quatre génomes existants (
 
 ### `tolerances`
 
-`frost_c` (°C qui tue les jeunes feuilles ; **pas** l'endurcissement hivernal du bois, non modélisé), `drought` (0-1), `shade` (0-1 adulte), `shade_juvenile` (`Some(x)` si le jeune est plus tolérant), `shade_juvenile_years`, `shade_mature_years`.
+`frost_c` (°C qui tue les jeunes feuilles au débourrement), `cold_min_c` (facultatif : minimum journalier que le bois supporte sans dégât, `hardiness.rs` ; absent = plante rustique dans tous les climats du jeu. Sous ce seuil, les pousses les plus fines gèlent d'abord, puis le bois plus épais à mesure que le froid descend, puis toute la partie aérienne quand le gel atteint le collet ; les bourgeons latents sous la partie gelée repartent, la souche rejette selon `stump_sprouting`. La courbe est une règle de jeu, seul le seuil vient de la fiche. Prendre la **rusticité** (« jusqu'à −5 °C », zone de rusticité), **jamais** le minimum de culture d'une plante de serre (« Min. 10 °C » est un conseil de culture, le seuil de dégâts est plus bas et demande sa propre source ; sinon [à sourcer]). Une plante non rustique vit dans la grande serre du mode libre), `drought` (0-1), `shade` (0-1 adulte), `shade_juvenile` (`Some(x)` si le jeune est plus tolérant), `shade_juvenile_years`, `shade_mature_years`.
 
 ### `reproduction`
 
@@ -165,7 +166,7 @@ Unités et sens. « Pilotes » donne les valeurs des quatre génomes existants (
 - Cônes sur deux saisons (*Pinus*), cônes persistants (sérotinie), cônes dressés qui se désarticulent sur l'arbre (*Abies* : seul le dessin dressé existe), arille rouge de l'if et noix/glands dessinés spécifiquement (dessinés comme des fruits ronds).
 - Feuilles composées (*Fraxinus*, *Juglans* : une texture de folioles serait nécessaire ; en attendant `lobes: 0` et une feuille longue), rameaux courts de mélèze et de cèdre en rosettes (approximés par `tip_bunching`).
 - Pousses polycycliques (pousse de la Saint-Jean du chêne), pousses intercalaires entre verticilles, bourgeons proventifs.
-- Endurcissement au froid hivernal, dégâts de gel du bois, sècheresse hivernale des persistants (gel du sol).
+- Endurcissement progressif au froid (le seuil `cold_min_c` est le même tout l'hiver), sècheresse hivernale des persistants (gel du sol). Les dégâts de gel du bois sous la rusticité existent (`tolerances.cold_min_c`).
 - Port arbustif multicaule (noisetier en cépée : un seul tronc est simulé ; le recépage par la taille fonctionne).
 - Résine, scolytes, maladies autres que les pathogènes de plaie génériques.
 - Planches d'herbier des nouvelles espèces.

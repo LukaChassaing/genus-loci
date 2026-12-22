@@ -167,6 +167,8 @@ pub struct Simulation {
     /// start of the next simulated day. Always false otherwise; not in the
     /// state hash.
     pub(crate) test_death_due: bool,
+    /// Deepest cold deficit of the season (`crate::hardiness`).
+    pub(crate) cold_worst: f32,
     /// Multi-stemmed genet (`crate::stems`): `None` for a tree; hashed only
     /// when present.
     pub(crate) stool: Option<crate::stems::StoolState>,
@@ -250,6 +252,7 @@ impl Simulation {
             wind_cache: crate::wind::WindCache::default(),
             pending_collar: 0.0,
             test_death_due: false,
+            cold_worst: 0.0,
             stool: if genome.habit.stems_active() { Some(crate::stems::StoolState::default()) } else { None },
             peren: if Simulation::perennation_wanted(&genome) { Some(crate::perennation::PerennationState::default()) } else { None },
             bed,
@@ -349,6 +352,9 @@ impl Simulation {
             self.hyp_sum += wd.hypoxic;
             self.hyp_days += 1.0;
         }
+
+        // Winter cold below the species' hardiness (`crate::hardiness`).
+        self.cold_day(w.tmin_c, year, doy);
 
         // Phenology and structural events.
         match self.phen.step(&w, doy, &self.genome) {
@@ -1412,6 +1418,11 @@ impl Simulation {
         };
         // Share of a unit's foliage cast this autumn (oldest cohort).
         let cast_share = |n: &crate::growth::Node| -> f32 {
+            // Semi-evergreen: nothing is cast in autumn (the leaves fall at
+            // the next flush, when the growth step clears them).
+            if lt.semi_evergreen {
+                return 0.0;
+            }
             let w = n.leaf_w();
             if w <= 0.0 {
                 return 0.0;

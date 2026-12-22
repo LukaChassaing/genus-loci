@@ -154,6 +154,14 @@ impl Phenology {
                 _ => self.expansion * (1.0 - self.fallen) * (1.0 - self.frost_damage),
             };
         }
+        // Semi-evergreen (`retained` = 1): last year's leaves fall as the
+        // flush begins, the new ones expand; no autumn fall.
+        if retained >= 1.0 {
+            return match self.phase {
+                Phase::BudBurst | Phase::LeafExpansion => self.expansion * (1.0 - self.frost_damage),
+                _ => 1.0 - self.frost_damage,
+            };
+        }
         match self.phase {
             Phase::Dormant => retained,
             _ => (retained + (1.0 - retained) * (self.expansion * (1.0 - self.frost_damage) - self.fallen)).clamp(0.0, 1.0),

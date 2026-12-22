@@ -158,6 +158,9 @@ pub enum DeathCause {
     /// A monocarpic plant (or an annual) died after fruiting, as its life
     /// cycle says (`crate::perennation`).
     Monocarpic,
+    /// Winter cold below the species' hardiness reached the collar
+    /// (`crate::hardiness`); the stump may resprout.
+    Frost,
 }
 
 impl DeathCause {
@@ -172,6 +175,7 @@ impl DeathCause {
             DeathCause::Uprooted => "déracinement",
             DeathCause::BarkBeetle => "scolytes (attaque d'un arbre affaibli)",
             DeathCause::Monocarpic => "fin du cycle de vie (après la fructification)",
+            DeathCause::Frost => "gel (froid sous la rusticité de l'espèce)",
         }
     }
 }
@@ -423,7 +427,7 @@ impl Simulation {
     }
 
     /// The stem dies: it becomes a standing snag; the stump may resprout.
-    fn trunk_dies(&mut self, year: u32, cause: DeathCause) {
+    pub(crate) fn trunk_dies(&mut self, year: u32, cause: DeathCause) {
         let first = self.vit.death_year == NONE;
         let tr = &self.genome.pruning;
         let ability = tr.stump_sprouting.max(tr.root_suckering).clamp(0.0, 1.0);

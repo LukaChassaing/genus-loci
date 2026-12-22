@@ -507,6 +507,13 @@ pub struct LeafTraits {
     /// Pinus 2-4, Taxus 4-8 (see the species files for sources).
     #[serde(default = "one_f32")]
     pub leaf_longevity_years: f32,
+    /// Semi-evergreen (with `deciduous: false`, `leaf_longevity_years` 1):
+    /// the leaves of the year stay green on the tree through the winter
+    /// and fall when the new leaves come out, instead of colouring and
+    /// falling in autumn (Quercus x turneri, Q. x hispanica: « garde ses
+    /// feuilles jusqu'à l'apparition des nouvelles », Larousse p. 68-69).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub semi_evergreen: bool,
     /// Leaf mass per area (g dry mass per m2 of one-sided / projected leaf
     /// area), used for the leaf mass of the mechanics, the carbon of the
     /// flux view and the litter. Default 75 = the former code constant
@@ -544,7 +551,7 @@ fn lai_default() -> f32 {
 impl LeafTraits {
     /// Evergreen foliage: the leaves of an annual shoot live several years.
     pub fn evergreen(&self) -> bool {
-        !self.deciduous && self.leaf_longevity_years > 1.0
+        !self.deciduous && (self.leaf_longevity_years > 1.0 || self.semi_evergreen)
     }
 
     /// Share (0..1) of a cohort of age `age_years` (0 = this year's shoot)
@@ -555,7 +562,7 @@ impl LeafTraits {
     /// survival curves are not linear, but cohort retention data are
     /// usually summarised by the mean retention only.
     pub fn cohort_survival(&self, age_years: f32) -> f32 {
-        if !self.evergreen() {
+        if !self.evergreen() || self.semi_evergreen {
             return if age_years <= 0.0 { 1.0 } else { 0.0 };
         }
         let l = self.leaf_longevity_years;
@@ -570,6 +577,10 @@ impl LeafTraits {
     pub fn retained_share(&self) -> f32 {
         if !self.evergreen() {
             return 0.0;
+        }
+        // Semi-evergreen: the whole foliage of the year stays over winter.
+        if self.semi_evergreen {
+            return 1.0;
         }
         let mut sum = 1.0;
         let mut a = 1.0;
@@ -1192,6 +1203,16 @@ pub struct Tolerances {
     pub shade_juvenile_years: f32,
     #[serde(default)]
     pub shade_mature_years: f32,
+    /// Lowest daily minimum (degC) the plant's wood stands without damage
+    /// (`crate::hardiness`): its hardiness (a book's « jusqu'à −5 °C », a
+    /// hardiness zone). Not the minimum growing temperature of a tender
+    /// plant (« Min. 10 °C »), which is a cultivation advice: the damage
+    /// threshold lies lower and needs its own source. Below it the thinnest shoots die first, thicker ones as the cold
+    /// deepens, and the whole aerial part when the frost reaches the
+    /// collar. None (the default) = not modelled: the plant stands every
+    /// winter of the game's climates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cold_min_c: Option<f32>,
 }
 
 impl Tolerances {
