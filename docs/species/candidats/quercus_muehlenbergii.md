@@ -5,7 +5,7 @@ nom_fr: chêne de Muhlenberg
 synonymes: Quercus muhlenbergii
 categorie: Feuillus
 recherche_avancee: faite (2026-12-20, 11 sources)  # à faire | faite (date, nombre de sources)
-implementation: à faire  # à faire | faite (commit) | écartée (raison)
+implementation: faite (500ef40)  # à faire | faite (commit) | écartée (raison)
 ---
 
 # Chêne de Muhlenberg (*Quercus muehlenbergii*)
