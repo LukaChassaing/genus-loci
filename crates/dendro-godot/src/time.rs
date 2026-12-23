@@ -20,6 +20,8 @@ pub struct TimeState {
     pub abandoned: Option<Abandoned>,
     /// Height (m) and trunk diameter (cm) at the furthest day reached (for the abandoned branch's save).
     horizon_stats: (f32, f32),
+    /// The same, for the abandoned branch.
+    abandoned_stats: (f32, f32),
     /// Duration of the last jump (ms).
     pub last_seek_ms: f64,
 }
@@ -61,6 +63,7 @@ impl Backend {
         let Some(h) = self.time.history.as_mut() else { return };
         if let Some(a) = h.observe(&self.sim) {
             self.time.abandoned = Some(a);
+            self.time.abandoned_stats = self.time.horizon_stats;
         }
         if self.sim.days_elapsed() >= h.horizon() {
             self.time.horizon_stats = (self.sim.height_m(), self.sim.dbh_cm());
@@ -93,7 +96,15 @@ impl Backend {
         }
         self.time_observe();
         let t = std::time::Instant::now();
-        let sim = self.time.history.as_ref().expect("history").seek(&self.sim, day);
+        let now = self.sim.days_elapsed();
+        let h = self.time.history.as_ref().expect("history");
+        if day >= now && h.state_before(day).days_elapsed() <= now {
+            // Forward with no copy ahead: grow on (the yearly copies are taken on the way).
+            self.time_advance((day - now) as u32);
+            self.time.last_seek_ms = t.elapsed().as_secs_f64() * 1e3;
+            return true;
+        }
+        let sim = h.seek(&self.sim, day);
         self.time.last_seek_ms = t.elapsed().as_secs_f64() * 1e3;
         self.adopt(sim);
         true
@@ -120,8 +131,8 @@ impl Backend {
         file.day = a.horizon;
         file.meta.age_years = a.horizon as f32 / DAYS_PER_YEAR as f32;
         file.meta.cuts = a.log.iter().filter(|e| matches!(e.action, Action::Cut(_))).count() as u32;
-        file.meta.height_m = self.time.horizon_stats.0;
-        file.meta.dbh_cm = self.time.horizon_stats.1;
+        file.meta.height_m = self.time.abandoned_stats.0;
+        file.meta.dbh_cm = self.time.abandoned_stats.1;
         file.meta.state_hash = String::new(); // not computed (the old branch is no longer in memory)
         file.write(path)
     }

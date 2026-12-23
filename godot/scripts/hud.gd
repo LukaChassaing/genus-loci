@@ -355,6 +355,25 @@ func _build_top_bar(root: Control) -> void:
 
 # ------------------------------------------------------------------------------------------------- barre basse
 
+## Un bandeau à part, juste au-dessus de la barre du bas (qui reste fine) : le curseur du temps du mode libre
+## (TimeBar). Le cadrage de l'arbre (free_rect) et les clics (covers) en tiennent compte.
+var _time_panel: PanelContainer
+
+
+func add_time_row(c: Control) -> void:
+	if _time_panel == null:
+		_time_panel = PanelContainer.new()
+		_time_panel.name = "TimePanel"
+		_time_panel.theme_type_variation = "BarPanel"
+		_time_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_time_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_time_panel.offset_left = EDGE
+		_time_panel.offset_right = -EDGE
+		_time_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		_bottom_panel.get_parent().add_child(_time_panel)
+	_time_panel.add_child(c)
+
+
 func _build_bottom_bar(root: Control) -> void:
 	var p: PanelContainer = PanelContainer.new()
 	p.theme_type_variation = "BarPanel"
@@ -993,7 +1012,7 @@ func toggle_help() -> void:
 
 ## Le point d'écran est-il sur l'interface (barres, panneau, colonne, menus) ? Sert à l'outil de taille et au survol.
 func covers(p: Vector2) -> bool:
-	for c: Control in [_info_panel, _bottom_panel, _views_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast, botany]:
+	for c: Control in [_info_panel, _bottom_panel, _time_panel, _views_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast, botany]:
 		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
 			return true
 	return false
@@ -1016,7 +1035,8 @@ var _free_time: int = -1000000
 
 func free_rect_cached(view: Vector2) -> Rect2:
 	var key: Array = [view, get_window().content_scale_factor, slot.current, slot.visible, _expert_col.visible,
-		overlay_legend.visible, _legend.visible, _info_panel.size, _bottom_panel.size]
+		overlay_legend.visible, _legend.visible, _info_panel.size, _bottom_panel.size,
+		_time_panel.get_combined_minimum_size() if _time_panel != null else Vector2.ZERO]
 	var now: int = Time.get_ticks_msec()
 	if key != _free_key or now - _free_time >= FREE_RECT_REFRESH_MS:
 		_free_key = key
@@ -1030,6 +1050,10 @@ func free_rect_cached(view: Vector2) -> Rect2:
 func free_rect(view: Vector2) -> Rect2:
 	var top: float = _info_panel.position.y + _info_panel.size.y + GAP
 	var bar_y: float = view.y - EDGE - _bottom_panel.get_combined_minimum_size().y
+	if _time_panel != null and _time_panel.visible:
+		_time_panel.offset_bottom = bar_y - view.y - GAP
+		_time_panel.offset_top = _time_panel.offset_bottom - _time_panel.get_combined_minimum_size().y
+		bar_y += _time_panel.offset_top - _time_panel.offset_bottom - GAP
 	var left: float = EDGE
 	if _expert_col.visible:
 		left = EDGE + EXPERT_W + GAP

@@ -46,7 +46,8 @@ mesures() {
     step "mesures de temps (machine au repos de préférence)"
     cargo test --release -q --workspace -- --ignored --exact --nocapture --test-threads=1 \
         performance_200_years performance_cherry_130_years performance_mechanics_old_oak \
-        performance_garden_10_years load_time_200_year_pruned_oak
+        performance_garden_10_years load_time_200_year_pruned_oak \
+        performance_history_oak
 }
 
 case "$mode" in

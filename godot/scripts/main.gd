@@ -48,6 +48,7 @@ var root_mat: ShaderMaterial
 var flux_panel: FluxPanel        # per-kind flux toggles, legend and live values (shown with Flux)
 var prune_tool: PruneTool         # pruning tool « Taille » (T), wounds, control ghost
 var save_flow: SaveFlow           # save / load: F5 / F9, autosave, loading card (save_flow.gd)
+var time_bar: TimeBar             # mode libre : curseur du temps, vue côte à côte (time_bar.gd)
 var flux: RootFlux               # root material + water / nutrient flux (dashes, motes)
 var mech_panel: MechPanel         # static mechanics « Mécanique » (M): wind slider, safety, critical speeds
 var design_panel: DesignPanel     # « Conception » (D) : caractères héréditaires réglables, curiosités comprises
@@ -168,6 +169,8 @@ func _ready() -> void:
 	# Mode libre : les curiosités du panneau « Conception » poussent telles qu'on les règle ; une plante de
 	# l'atelier ou du récit reste bornée à son espèce.
 	sim.set_free_curiosities(not cfg.has("plante") and not cfg.has("story"))
+	# Mode libre : copies annuelles de l'arbre pour le curseur du temps (TimeBar) ; gardées à travers reset et chargement.
+	sim.time_enable(not cfg.has("plante") and not cfg.has("story") and insert_cfg.is_empty())
 	if not cfg.has("plante"):
 		sim.reset(seed_value)
 	# A save: reset to its species / soil / seed now, regrow it by replay in the background (SaveFlow).
@@ -222,6 +225,9 @@ func _ready() -> void:
 	save_flow.name = "SaveFlow"
 	add_child(save_flow)
 	save_flow.setup(self, load_path, load_error)
+	if not cfg.has("plante") and not cfg.has("story"):
+		time_bar = TimeBar.new()
+		time_bar.setup(self)  # curseur du temps et vue côte à côte (time_bar.gd, time_compare.gd)
 	hud.save_requested.connect(save_flow.quick_save)
 	hud.load_requested.connect(save_flow.quick_load)
 	mech_panel = MechPanel.new(sim)
@@ -2538,6 +2544,7 @@ func _run_selftest() -> void:
 	_press_key(KEY_M)
 	await get_tree().process_frame
 
+	await TimeSelftest.run(self, _check)  # free mode: curseur du temps, suite abandonnée, côte à côte
 	await DesignSelftest.run(self, _check)  # free mode: Conception, Comparer, Savoir panels
 	await UiSelftest.run(self, _check)  # shell screens: title, setup, plates, options, pause, settings, HUD fit
 
