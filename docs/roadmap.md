@@ -209,7 +209,8 @@ Ensuite : **M1, physique du milieu**, en commençant par la mécanique statique 
 | Vue libre, saison figée | ≥ 60 FPS | 60 FPS en vsync (166 sans), chêne 200 ans ; script 2,3 ms par image (avant 7,8), GPU 5,6 ms (inchangé) |
 | Croissance 200 ans sans rendu (`performance_200_years`) | ≤ 2 s | 1,91 s |
 | Rejeu au chargement | ≤ 3 s par siècle | 0,7 s (chêne de 100 ans) |
-| Parcelle de 5 arbres (M5) | ≥ 30 FPS | — |
+| Parcelle de 5 arbres (M5) | ≥ 30 FPS | Vue fixe (banc `DENDRO_PLOT=5`, 5 chênes de 100 ans, 2026-12-23, carte HD 7950, 1600×900, MSAA 2×, sans vsync) : 34,7 FPS en feuillage HD, 37,2 avec les anciennes cartes. Pas encore en accéléré ni avec la compétition |
+| Feuillage HD, chêne 100 ans seul, vue fixe | ≥ 60 FPS | 82 FPS (GPU 11,8 ms) ; 125 avec les anciennes cartes (GPU 7,7 ms). Les rameaux ne projettent pas d'ombre : les cartes plates la donnent |
 Les tests `#[ignore]` deviennent des tests de CI en release ; une régression de plus de 20 % bloque la fusion.
 
 ### 5.3 Direction artistique

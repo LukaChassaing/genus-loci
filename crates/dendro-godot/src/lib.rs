@@ -14,6 +14,7 @@ mod crop_api;
 mod time_api;
 /// Godot surfaces encoded in Rust; mesh worker thread.
 mod surface;
+mod atlas;
 
 use backend::{mesh_data_to_array_mesh_godot, mesh_data_to_array_mesh_named, prof, Backend};
 use surface::MeshWorker;
@@ -647,6 +648,25 @@ impl TreeSim {
     fn build_wood_mesh(&self) -> Gd<ArrayMesh> {
         mesh_data_to_array_mesh_named(&prof::time("wood.build", || self.backend.build_wood_mesh()), "wood")
     }
+    /// Normal map (RGB8 bytes) of a painted leaf atlas (RGBA8 bytes, `w` x `h`): domed blades, raised veins
+    /// (atlas.rs). Used by foliage_hd.gd for the 3-D sprigs.
+    #[func]
+    fn leaf_normal_map(rgba: PackedByteArray, w: i64, h: i64, relief: f64) -> PackedByteArray {
+        PackedByteArray::from(atlas::leaf_normal_map(rgba.as_slice(), w.max(0) as usize, h.max(0) as usize, relief as f32).as_slice())
+    }
+    /// Whether background builds (`mesh_request`) also lay out the leaf sprigs (`mesh_take` slot 7); off by default.
+    #[func]
+    fn set_leaf_sprigs(&mut self, on: bool) {
+        self.meshes.sprigs = on;
+    }
+    /// The leaves as instances of a 3-D sprig, card for card the crown of `build_leaf_mesh`: `[cards, twigs]`,
+    /// two `PackedFloat32Array` in `MultiMesh.buffer` layout (20 floats per instance: transform, colour, custom;
+    /// conventions: `dendro_core::SprigInstances`). Drawn by foliage_hd.gd.
+    #[func]
+    fn build_leaf_sprigs(&self) -> VarArray {
+        surface::sprigs_to_array(&prof::time("leaf.sprigs", || self.backend.live().leaf_sprigs()))
+    }
+    /// The leaf mesh (crossed cards).
     #[func]
     fn build_leaf_mesh(&self) -> Gd<ArrayMesh> {
         mesh_data_to_array_mesh_named(&prof::time("leaf.build", || self.backend.build_leaf_mesh()), "leaf")
@@ -922,6 +942,11 @@ impl TreeSim {
             } else {
                 a.push(&Variant::nil());
             }
+        }
+        // Slot 7 (appended): the leaf sprigs of the same build, `[cards, twigs]` (see `build_leaf_sprigs`).
+        match b.sprigs.as_ref() {
+            Some(sp) => a.push(&surface::sprigs_to_array(sp).to_variant()),
+            None => a.push(&Variant::nil()),
         }
         prof::add("async.install", t0);
         a
