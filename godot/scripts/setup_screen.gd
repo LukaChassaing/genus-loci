@@ -1,6 +1,7 @@
 class_name ArboretumSetup
 extends VBoxContainer
-## Arboretum setup form: species, soil, seed, starting age. Emits `launched` with the choice.
+## Formulaire du mode libre : espèce, sol, graine, âge de départ. Émet `launched` avec le choix.
+## Sans autre choix, « Planter » ouvre la vitrine : le chêne pédonculé (espèce par défaut du moteur) à 40 ans.
 
 signal launched(species: int, soil: int, seed_value: int, years: int)
 signal back_requested
@@ -10,6 +11,8 @@ signal gallery_requested
 const SOIL_LABELS: Array[String] = ["Limon profond", "Mince sur calcaire", "Argile engorgée", "Sable sec"]
 const AGES: Array[int] = [0, 10, 40, 100]
 const AGE_LABELS: Array[String] = ["Graine", "10 ans", "40 ans", "100 ans"]
+## Âge de départ proposé : 40 ans (la vitrine), la graine reste un choix.
+const DEFAULT_AGE: int = 2
 
 var species: int = 0
 var species_menu: OptionButton   # grouped by category; item id = species index
@@ -36,7 +39,7 @@ func _ready() -> void:
 	for i: int in soil_names.size():
 		soils.append(SOIL_LABELS[i] if i < SOIL_LABELS.size() else soil_names[i])
 
-	add_child(UiStyle.caps_label("Arboretum", 13))
+	add_child(UiStyle.caps_label("Mode libre", 13))
 	add_child(UiStyle.rule())
 	# 22 species do not fit a button grid: a drop-down grouped by category (« Feuillus », « Fruitiers »,
 	# « Résineux »), each item's id being the species index.
@@ -88,7 +91,7 @@ func _ready() -> void:
 	dice.pressed.connect(func() -> void: seed_edit.text = str(randi() % 1000000))
 	seed_row.add_child(dice)
 	_add_titled("Graine (nombre)", seed_row)
-	age_seg = _section("Âge de départ", Segmented.new().setup(AGE_LABELS, 0, 4, 15))
+	age_seg = _section("Âge de départ", Segmented.new().setup(AGE_LABELS, DEFAULT_AGE, 4, 15))
 
 	var sp: Control = Control.new()
 	sp.custom_minimum_size = Vector2(0, 14)

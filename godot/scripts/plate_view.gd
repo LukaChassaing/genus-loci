@@ -82,7 +82,7 @@ static func species_data(i: int) -> Dictionary:
 			"ordinal": "", "height": "—", "longevity": "—", "flowering": "—", "fruit": "—", "soil": "—",
 			"caption": "",
 			# L'accroche de la galerie (deux phrases sourcées, data/galerie/accroches.json), sinon le nom et la catégorie.
-			"blurb": SpeciesGallery.accroche(ids[k]) if SpeciesGallery.accroche(ids[k]) != "" else "%s (%s)." % [names[k], cats[k].to_lower()],
+			"blurb": SpeciesGallery.accroche(ids[k]) if SpeciesGallery.accroche(ids[k]) != "" else "%s (%s). Planter pour la voir pousser : sa planche botanique se tire de l'arbre lui-même, en jeu (« Planche de mon arbre »)." % [names[k], cats[k].to_lower()],
 		}
 	if plate == 1:
 		return {

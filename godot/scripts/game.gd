@@ -137,8 +137,11 @@ func apply_aa(vp: Viewport) -> void:
 # ------------------------------------------- routing -------------------------------------------
 
 ## Launches the simulation with an arboretum choice: species, soil, seed (-1 = random), start age in years.
-func start_simulation(species: int, soil: int, seed_value: int, years: int) -> void:
+## `vitrine` : départ du mode libre (main.gd) : un arbre déjà poussé s'ouvre en mai, le temps à 1 an en 10 s.
+func start_simulation(species: int, soil: int, seed_value: int, years: int, vitrine: bool = false) -> void:
 	pending = {"species": species, "soil": soil, "seed": seed_value, "years": years}
+	if vitrine:
+		pending["vitrine"] = true
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

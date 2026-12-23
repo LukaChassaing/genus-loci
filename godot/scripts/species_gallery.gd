@@ -143,7 +143,7 @@ func _ready() -> void:
 	count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(count_label)
-	var hint: Label = UiStyle.serif_label("Choisir une fiche plante cette espèce dans l'arboretum.", 14, UiStyle.TEXT_DIM, 400, true)
+	var hint: Label = UiStyle.serif_label("Choisir une fiche plante cette espèce dans le mode libre.", 14, UiStyle.TEXT_DIM, 400, true)
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(hint)
 

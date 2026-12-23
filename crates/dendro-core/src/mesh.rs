@@ -17,7 +17,15 @@
 //!   (square texels for a tiling bark texture). Vertex colour = bark tint;
 //!   dead wood (retrenchment) is tinted silver-grey. Roots: alpha = 1.0 on
 //!   structural roots (`root_mesh`), 0.5 on fine-root tufts
-//!   (`fine_root_mesh`), so one material can style both.
+//!   (`fine_root_mesh`), so one material can style both. Wood
+//!   (`wood_mesh`): alpha = the light the shoot receives (`Node.light`,
+//!   0..1, from the simulation's light pass), so a renderer can darken
+//!   the inside of the crown (ambient occlusion).
+//!   Tubes carry tangents (`MeshData::tangents`): xyz = the direction of
+//!   increasing `u` (around the circumference), w = -1, i.e. the
+//!   bitangent `cross(normal, tangent) * w` points towards decreasing `v`
+//!   (Godot's convention for its OpenGL-style normal maps), so a bark
+//!   normal map is lit from the right side.
 //! * Leaves: single-sided quads ("cards"); render with back-face culling
 //!   disabled and alpha-scissor on a leaf texture atlas of two tiles side
 //!   by side: u in 0..0.5 = one leafy shoot (the current year's long shoot),
@@ -28,6 +36,8 @@
 //!   (linear, as a summer green albedo); A = the card's autumn senescence
 //!   0..1 (0 in spring, summer and on winter's dead leaves), so a renderer
 //!   can treat autumn hues (picked as display colours) differently.
+//!   `uv2.x` = the light the card's shoot receives (`Node.light`, 0..1),
+//!   for ambient occlusion; `uv2.y` = 0.
 
 use crate::fmath::DMath;
 use crate::math::Vec3;
@@ -48,6 +58,10 @@ pub struct MeshData {
     /// proxy for the sap flow it carries, pipe model): key = floor(y),
     /// radius = fract(y).
     pub uv2: Vec<[f32; 2]>,
+    /// Optional tangents: empty, or one per vertex (xyz = unit tangent
+    /// along `u`, w = bitangent sign, see the module docs). Empty = the
+    /// renderer derives a placeholder from the normal.
+    pub tangents: Vec<[f32; 4]>,
     pub indices: Vec<u32>,
 }
 
@@ -89,6 +103,7 @@ impl MeshData {
         self.uvs.extend_from_slice(&other.uvs);
         self.colors.extend_from_slice(&other.colors);
         self.uv2.extend_from_slice(&other.uv2);
+        self.tangents.extend_from_slice(&other.tangents);
         self.indices.extend(other.indices.iter().map(|i| i + base));
     }
 
@@ -479,6 +494,9 @@ fn emit_rings(mesh: &mut MeshData, rings: &[Ring], radial: usize, flare: TubeSty
                 r *= 1.0 + irregular * k * (0.6 * (2.0 * th + phase).dsin() + 0.4 * (3.0 * th + 1.7 * phase).dsin());
             }
             mesh.vert(ring.center + dirv * r, dirv, [j as f32 / radial as f32, v], ring.color);
+            // d(position)/du of a round tube: around the circumference.
+            let t = binormal * c - normal * s;
+            mesh.tangents.push([t.x, t.y, t.z, -1.0]);
         }
         if let Some((p0, key)) = path0 {
             let e = [p0 + arclen, key + ring.radius.min(0.99)];
@@ -520,6 +538,8 @@ pub(crate) struct LeafCluster {
     /// Horizontal texture range `[u0, u1]` of the cards (texture atlas
     /// tile); a random half of the cards is mirrored.
     pub tile: [f32; 2],
+    /// Light the cluster's shoot receives (0..1), written to `uv2.x`.
+    pub light: f32,
 }
 
 /// Crossed cards per (full) leaf cluster.
@@ -537,6 +557,7 @@ pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshD
     let keep = if total_cards > max_cards { max_cards as f32 / total_cards as f32 } else { 1.0 };
     let cap = total_cards.min(max_cards + max_cards / 8);
     mesh.reserve(cap * 4, cap * 6);
+    mesh.uv2.reserve(cap * 4);
     let scale = 1.0 / keep.sqrt();
     let mut center = Vec3::ZERO;
     for c in clusters {
@@ -595,6 +616,7 @@ pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshD
             let (u0, u1) = if h & (1 << 40) != 0 { (c.tile[1], c.tile[0]) } else { (c.tile[0], c.tile[1]) };
             mesh.uvs.extend_from_slice(&[[u0, 1.0], [u0, 0.0], [u1, 0.0], [u1, 1.0]]);
             mesh.colors.extend_from_slice(&[c.color; 4]);
+            mesh.uv2.extend_from_slice(&[[c.light, 0.0]; 4]);
             // q0,q1,q2 is CCW around a x b. Emit CW around the chosen face normal.
             if flipped {
                 mesh.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
