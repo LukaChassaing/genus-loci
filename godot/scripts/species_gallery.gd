@@ -11,7 +11,7 @@ signal closed
 
 const ACCROCHES_PATH: String = "res://data/galerie/accroches.json"
 const THUMB_DIR: String = "res://art/galerie"
-const CARD_W: float = 292.0
+const CARD_W: float = 262.0
 const CARD_BG: Color = Color(0.955, 0.945, 0.895)       # papier clair des fiches
 const CARD_INK: Color = Color(0.20, 0.15, 0.08)
 const CARD_INK_DIM: Color = Color(0.38, 0.32, 0.22)
@@ -143,22 +143,21 @@ func _ready() -> void:
 	count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(count_label)
-	var hint: Label = UiStyle.serif_label("Choisir une fiche plante cette espèce dans le mode libre.", 14, UiStyle.TEXT_DIM, 400, true)
-	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_child(hint)
 
 	# Filtres : catégorie (boutons), famille (menu).
 	var filters: HBoxContainer = HBoxContainer.new()
 	filters.add_theme_constant_override("separation", 14)
 	v.add_child(filters)
-	cat_seg = Segmented.new().setup([ALL] + _cat_names, 0, 1 + _cat_names.size(), 14)
+	cat_seg = Segmented.new().setup([ALL] + _cat_names, 0, 1 + _cat_names.size(), 13)
 	cat_seg.name = "Galerie_Categories"
 	cat_seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cat_seg.picked.connect(func(_i: int) -> void: apply_filters())
 	filters.add_child(cat_seg)
 	family_menu = OptionButton.new()
 	family_menu.name = "Galerie_Familles"
-	family_menu.custom_minimum_size = Vector2(250, 34)
+	family_menu.custom_minimum_size = Vector2(210, 34)
+	family_menu.clip_text = true
+	family_menu.fit_to_longest_item = false
 	family_menu.add_theme_font_override("font", UiStyle.font())
 	family_menu.add_theme_font_size_override("font_size", 15)
 	UiStyle.apply_button(func(n: String, sb: StyleBox) -> void: family_menu.add_theme_stylebox_override(n, sb),
@@ -268,7 +267,7 @@ func apply_filters() -> int:
 		var ok: bool = (cat == "" or _cats[i] == cat) and (fam == "" or _families[i] == fam)
 		cards[i].visible = ok
 		n += 1 if ok else 0
-	count_label.text = "%d plante%s" % [n, "" if n == 1 else "s"]
+	count_label.text = "%d plante%s · choisir une fiche la plante dans le mode libre" % [n, "" if n == 1 else "s"]
 	if _scroll != null:
 		_scroll.scroll_vertical = 0
 	return n
@@ -281,11 +280,16 @@ func set_filters(name: String, family: String) -> int:
 	return apply_filters()
 
 
+## Donne le focus à la première fiche visible et ramène la liste en haut (une fois la grille placée).
 func focus_first() -> void:
 	for c: Control in cards:
 		if c.visible:
 			UiStyle.focus_later(c)
-			return
+			break
+	for i: int in 3:
+		await get_tree().process_frame
+	if is_instance_valid(_scroll):
+		_scroll.scroll_vertical = 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
