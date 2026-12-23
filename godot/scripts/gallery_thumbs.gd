@@ -5,7 +5,8 @@ extends Node
 ## sans écran, rien n'est dessiné).
 ##
 ## Chaque plante pousse comme l'exemplaire de l'écran Botanique (BotanyPlates : graine 7, sol par défaut, jusqu'au
-## 19 juillet de sa 20e année ; une plante de planche de potager, de sa première année). PlantVignette la dessine sur
+## 19 juillet de sa 20e année) ; une planche de potager est semée par le jardinier du moteur et montrée au jour
+## où ses plantes sont les plus hautes ; une plante dont le tronc meurt dehors repousse sous la serre tropicale. PlantVignette la dessine sur
 ## fond transparent ; l'image est recadrée sur la plante, passée au même fondu peint que le port des planches
 ## (PlantPlate.PAINT_SHADER, refait ici pixel par pixel), réduite et posée pied en bas dans un cadre 4:3 transparent,
 ## avec une ombre douce au pied. Rien n'est propre à une espèce. Même graine, même moteur : mêmes images.
@@ -50,24 +51,67 @@ func _run() -> void:
 		if idx < 0:
 			printerr("[galerie] espèce inconnue : %s" % id)
 			continue
-		var t: TreeSim = TreeSim.new()
-		t.set_soil(reg.get_soil())
-		t.set_species(idx)
-		t.reset(BotanyPlates.SEED)
-		var years: int = 0 if t.is_bed() else BotanyPlates.YEARS
-		var days: int = years * 365 + BotanyPlates.DOY
-		while days > 0:
-			var step: int = mini(days, 365)
-			t.advance_days(float(step))
-			days -= step
-			await get_tree().process_frame
+		var t: TreeSim = await _grow(reg, idx, false)
+		var shelter: String = ""
+		if not t.is_bed() and not bool(t.get_vitality().get("trunk_alive", true)):
+			# Le tronc n'a pas passé les hivers dehors (plante non rustique) : elle pousse sous la serre tropicale.
+			t = await _grow(reg, idx, true)
+			shelter = ", sous la serre"
 		var img: Image = await make_image(_vig, t)
 		var path: String = out.path_join(id + ".webp")
 		var err: int = img.save_webp(path, true, quality)
 		n += 1
-		print("[galerie] %3d/%d %s (%.1f m) -> %s (%d)" % [n, ids.size(), id, t.get_height_m(), path, err])
+		print("[galerie] %3d/%d %s (%.1f m%s) -> %s (%d)" % [n, ids.size(), id, t.get_height_m(), shelter, path, err])
 	print("[galerie] %d images en %.0f s" % [n, (Time.get_ticks_msec() - t0) / 1000.0])
 	get_tree().quit()
+
+
+## Fait pousser l'exemplaire de `idx` (graine BotanyPlates.SEED, sol par défaut) ; `warm` : sous la serre tropicale
+## du mode libre (GreenhouseSpaces, la plus chaude).
+func _grow(reg: TreeSim, idx: int, warm: bool) -> TreeSim:
+	var t: TreeSim = TreeSim.new()
+	t.set_soil(reg.get_soil())
+	t.set_species(idx)
+	t.reset(BotanyPlates.SEED)
+	if warm:
+		var sp: Array = GreenhouseSpaces.SPACES[GreenhouseSpaces.SPACES.size() - 1]
+		t.set_greenhouse_watered(float(sp[2]), float(sp[3]), float(sp[4]), GreenhouseSpaces.IRRIGATION)
+	var days: int = BotanyPlates.YEARS * 365 + BotanyPlates.DOY
+	if t.is_bed():
+		# Planche de potager (semée et récoltée à ses dates par le jardinier du moteur) : montrée au jour où ses
+		# plantes sont les plus hautes avant la récolte.
+		days = bed_peak_day(reg, idx)
+	while days > 0:
+		var step: int = mini(days, 365)
+		t.advance_days(float(step))
+		days -= step
+		await get_tree().process_frame
+	return t
+
+
+## Jour (depuis le 1er janvier de la première année) où les plantes de la planche de l'espèce `idx` sont les plus
+## hautes, cherché jour par jour sur deux ans (graine BotanyPlates.SEED, sol par défaut).
+static func bed_peak_day(reg: TreeSim, idx: int) -> int:
+	var t: TreeSim = TreeSim.new()
+	t.set_soil(reg.get_soil())
+	t.set_species(idx)
+	t.reset(BotanyPlates.SEED)
+	var best: float = 0.0
+	var best_day: int = BotanyPlates.DOY
+	for d: int in range(1, 730):
+		t.advance_days(1.0)
+		var bp: PackedFloat32Array = t.get_bed_plants()
+		var h: float = 0.0
+		var i: int = 0
+		while i + 10 < bp.size():
+			h = maxf(h, bp[i + 2])
+			i += 11
+		if h > best + 0.001:
+			best = h
+			best_day = d
+		elif best > 0.0 and bp.is_empty():
+			break  # récoltée : le maximum est passé
+	return best_day
 
 
 ## L'image de la galerie d'une plante déjà poussée : OUT_PX, fond transparent.
