@@ -81,7 +81,8 @@ static func species_data(i: int) -> Dictionary:
 			"id": ids[k], "common": names[k], "title": names[k], "latin": latin[k], "auth": "", "family": cats[k],
 			"ordinal": "", "height": "—", "longevity": "—", "flowering": "—", "fruit": "—", "soil": "—",
 			"caption": "",
-			"blurb": "%s (%s). Planter pour la voir pousser : sa planche botanique se tire de l'arbre lui-même, en jeu (« Planche de mon arbre »)." % [names[k], cats[k].to_lower()],
+			# L'accroche de la galerie (deux phrases sourcées, data/galerie/accroches.json), sinon le nom et la catégorie.
+			"blurb": SpeciesGallery.accroche(ids[k]) if SpeciesGallery.accroche(ids[k]) != "" else "%s (%s). Planter pour la voir pousser : sa planche botanique se tire de l'arbre lui-même, en jeu (« Planche de mon arbre »)." % [names[k], cats[k].to_lower()],
 		}
 	if plate == 1:
 		return {
@@ -1192,7 +1193,7 @@ func _draw_facts(d: Dictionary, box: Rect2) -> void:
 
 
 ## Illustration de fiche (2:3) sur le papier de la planche, à gauche ; à droite, le nom, le nom latin, la catégorie
-## et une phrase qui renvoie aux sources (le panneau Savoir). Rien d'autre n'est affirmé (pas de fait non sourcé).
+## et l'accroche de la plante (deux phrases sourcées de data/galerie/accroches.json).
 func _draw_illustration() -> void:
 	_paper()
 	_frame()
@@ -1208,10 +1209,17 @@ func _draw_illustration() -> void:
 	_txt(String(d["title"]), Vector2(x, 210), 44, SEPIA, pf(600))
 	_txt(String(d["latin"]), Vector2(x, 262), 30, SEPIA_MID, pf(400, true))
 	_txt(String(d["family"]), Vector2(x, 306), 20, SEPIA_MID, pf(400, false, 1))
-	var lines: PackedStringArray = PackedStringArray([
-		"Illustration de fiche (peinture), à côté du modèle simulé.",
-		"Ce que les sources disent de cette plante :",
-		"le panneau Savoir, en jeu (Concevoir ▸ Savoir).",
-	])
+	# L'accroche de la plante (galerie des espèces), coupée en lignes à la largeur de la colonne.
+	var lines: PackedStringArray = PackedStringArray()
+	var cur: String = ""
+	for w: String in String(d["blurb"]).split(" ", false):
+		var t: String = w if cur == "" else cur + " " + w
+		if cur != "" and _text_w(t, 20, pf(400)) > 720.0:
+			lines.append(cur)
+			cur = w
+		else:
+			cur = t
+	if cur != "":
+		lines.append(cur)
 	for i: int in lines.size():
 		_txt(lines[i], Vector2(x, 380 + 34 * i), 20, SEPIA, pf(400))

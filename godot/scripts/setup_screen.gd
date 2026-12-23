@@ -6,6 +6,7 @@ extends VBoxContainer
 signal launched(species: int, soil: int, seed_value: int, years: int)
 signal back_requested
 signal species_changed(index: int)
+signal gallery_requested
 
 const SOIL_LABELS: Array[String] = ["Limon profond", "Mince sur calcaire", "Argile engorgée", "Sable sec"]
 const AGES: Array[int] = [0, 10, 40, 100]
@@ -60,6 +61,11 @@ func _ready() -> void:
 		species = species_menu.get_item_id(k)
 		species_changed.emit(species))
 	_add_titled("Espèce", species_menu)
+	var gal: Button = UiStyle.button("Voir la galerie des espèces", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	gal.name = "Setup_Galerie"
+	gal.custom_minimum_size = Vector2(0, 34)
+	gal.pressed.connect(func() -> void: gallery_requested.emit())
+	add_child(gal)
 	soil_seg = _section("Sol", Segmented.new().setup(soils, 0, 2, 15))
 	# seed row
 	var seed_row: HBoxContainer = HBoxContainer.new()

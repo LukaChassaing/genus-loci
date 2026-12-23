@@ -244,6 +244,7 @@ static func run(host: Node, check: Callable) -> void:
 		await tree.process_frame
 
 	await HudSelftest.run(host, check)  # interface refondue : panneaux, Expert, calques, contrastes, polices
+	await GallerySelftest.run(host, check)  # galerie des espèces : miniatures, accroches, filtres
 	await FloraSelftest.run(host, check)  # arc « fleurs » : FlowerView, catégories, planches illustrées
 	await GardenSelftest.run(host, check)  # arc « potager » : planches, fruits, coupe du sol, petits fruits, illustrations
 	await ContestSelftest.run(host, check)  # concours : jury, édition, simulateur, écran
