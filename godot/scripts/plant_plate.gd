@@ -19,7 +19,7 @@ extends Control
 ##
 ## Usage : `var pp := PlantPlate.new().setup(sim, {"nom": "Chêne pédonculé n°3", "latin": "Quercus robur", "age": 14,
 ##   "parents": "n°1 × n°2", "ecarts": {"pleureur": 1.6}, "labels": {"pleureur": "Port pleureur"}})` puis add_child(pp).
-## `closable` : bandeau « Retour » en haut et Échap, signal `closed`. `info.distingue` remplace la ligne « ce qui la
+## `closable` : bandeau « Retour » en haut (avec « Enregistrer en PNG », save_png) et Échap, signal `closed`. `info.distingue` remplace la ligne « ce qui la
 ## distingue de l'espèce » (planches de référence de l'écran Botanique).
 
 signal closed
@@ -104,6 +104,9 @@ var _o: Vector2 = Vector2.ZERO
 var _top: float = 0.0
 var _leaf: Dictionary = {}
 var _items: Array = []
+## « Enregistrer en PNG » et la ligne qui dit où l'image est partie (bandeau des planches `closable`).
+var png_button: Button
+var png_status: Label
 
 
 func setup(plant: TreeSim, plant_info: Dictionary = {}) -> PlantPlate:
@@ -139,6 +142,18 @@ func _ready() -> void:
 		back.pressed.connect(func() -> void: closed.emit())
 		h.add_child(back)
 		h.add_child(UiStyle.caps_label("Planche de la plante", 12))
+		png_button = UiStyle.button("Enregistrer en PNG", 15, HORIZONTAL_ALIGNMENT_CENTER)
+		png_button.name = "PlantPlate_PNG"
+		png_button.custom_minimum_size = Vector2(190, 32)
+		png_button.tooltip_text = "Enregistrer la planche en image, dans le dossier Images (sous-dossier Bloomery)"
+		png_button.pressed.connect(func() -> void: save_png())
+		h.add_child(png_button)
+		png_status = UiStyle.serif_label("", 13, UiStyle.TEXT_DIM, 400, true)
+		png_status.name = "PlantPlate_PNGStatut"
+		png_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		png_status.clip_text = true
+		png_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		h.add_child(png_status)
 	_port_rect = TextureRect.new()
 	_port_rect.name = "PlantPlate_Port"
 	_port_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -171,6 +186,63 @@ func _unhandled_input(event: InputEvent) -> void:
 	if closable and visible and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
 		closed.emit()
 		get_viewport().set_input_as_handled()
+
+
+## Dossier des planches enregistrées : Images/Bloomery (ou user://planches si le système n'a pas de dossier Images).
+static func png_dir() -> String:
+	var pics: String = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	if pics == "" or not DirAccess.dir_exists_absolute(pics):
+		return ProjectSettings.globalize_path("user://planches")
+	return pics.path_join("Bloomery")
+
+
+## Nom de fichier de la planche : espèce, âge, date du jour (« chene_pedoncule_40_ans_2026-12-23_14h05.png »).
+func png_name() -> String:
+	var nm: String = ""
+	if sim != null:
+		var names: PackedStringArray = sim.get_species_common_names()
+		var i: int = sim.get_species()
+		nm = names[i] if i >= 0 and i < names.size() else ""
+	var clean: String = ""
+	for ch: String in nm.to_lower().replace("é", "e").replace("è", "e").replace("ê", "e").replace("à", "a").replace("ç", "c").replace("ô", "o").replace("î", "i").replace("ï", "i").replace("û", "u").replace("ù", "u").replace("â", "a"):
+		clean += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	var age: int = int(sim.get_age_years()) if sim != null else 0
+	var t: Dictionary = Time.get_datetime_dict_from_system()
+	return "%s_%d_ans_%04d-%02d-%02d_%02dh%02d.png" % [clean if clean != "" else "plante", age, t["year"], t["month"], t["day"], t["hour"], t["minute"]]
+
+
+## Enregistre la planche telle qu'elle est affichée (sans le bandeau) en PNG ; `path` vide : png_dir()/png_name().
+## Renvoie le chemin écrit, ou "" (sans rendu, en headless, rien n'est écrit) ; png_status dit le résultat.
+func save_png(path: String = "") -> String:
+	if path == "":
+		path = png_dir().path_join(png_name())
+	var img: Image = null
+	if DisplayServer.get_name() != "headless":  # sans rendu, frame_post_draw n'arrive jamais
+		await RenderingServer.frame_post_draw
+		img = get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		_png_said("Pas d'image à enregistrer (aucun rendu à l'écran).")
+		return ""
+	var k: Vector2 = Vector2(img.get_size()) / get_viewport().get_visible_rect().size
+	var x: Transform2D = get_global_transform_with_canvas()
+	var r: Rect2 = Rect2(x * _o, x.basis_xform(Vector2(PLATE_W, PLATE_H) * _s))
+	var px: Rect2i = Rect2i(Vector2i((r.position * k).round()), Vector2i((r.size * k).round())).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if px.size.x < 8 or px.size.y < 8:
+		_png_said("Pas d'image à enregistrer (planche hors de l'écran).")
+		return ""
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var err: int = img.get_region(px).save_png(path)
+	if err != OK:
+		_png_said("Échec de l'enregistrement (%s)." % error_string(err))
+		return ""
+	_png_said("Enregistrée : %s" % path)
+	return path
+
+
+func _png_said(t: String) -> void:
+	if png_status != null:
+		png_status.text = t
+		png_status.tooltip_text = t
 
 
 ## Le port se dessine nu (charpente lisible) quand la plante perd ses feuilles et a déjà du bois à montrer.

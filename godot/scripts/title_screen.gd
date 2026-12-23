@@ -8,9 +8,11 @@ extends Control
 ## Debug hook: DENDRO_SCREEN=title|setup|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
-## Le menu principal : le mode Récit (la campagne de l'atelier), le mode Curiosités (ce qui se joue à part),
-## les options. Moins d'entrées, moins de distraction (décision du propriétaire, 2026-12-09).
+## Le menu principal : le mode libre en premier (la vitrine : un chêne de 40 ans en mai, sans autre choix), le mode
+## Récit (la campagne de l'atelier), le mode Curiosités (ce qui se joue à part), les options. Moins d'entrées, moins
+## de distraction (décision du propriétaire, 2026-12-09).
 const MENU_ENTRIES: Array = [
+	["Mode libre", "libre", true],
 	["Récit", "recit", true],
 	["Curiosités", "curiosites", true],
 	["Options", "options", true],
@@ -18,8 +20,7 @@ const MENU_ENTRIES: Array = [
 ]
 ## Le mode Curiosités : les éléments de jeu indépendants du récit. [libellé, id, phrase]
 const CURIO_ENTRIES: Array = [
-	["Arboretum", "arboretum", "Choisir une espèce et un sol, et la regarder pousser des années."],
-	["Charger un arbre", "charger", "Reprendre un arbre sauvegardé de l'arboretum."],
+	["Charger un arbre", "charger", "Reprendre un arbre sauvegardé du mode libre."],
 	["Le concours d'essai", "concours", "Une édition d'été seule : trois épreuves, un jury, Haute-Culture."],
 	["La Mémoire du bois", "memoire", "Le premier récit : un chêne couché par la tempête, et l'année de son semis."],
 	["Planches", "planches", "Les planches des espèces."],
@@ -219,7 +220,7 @@ func _on_menu(which: String) -> void:
 			Game.go_contest()
 		"memoire":
 			show_recit()
-		"arboretum":
+		"libre", "arboretum":
 			show_setup()
 		"charger":
 			show_load()
@@ -356,8 +357,8 @@ func show_setup() -> void:
 	_title_block.visible = true
 	setup = ArboretumSetup.new()
 	setup.launched.connect(func(sp: int, soil: int, seed_value: int, years: int) -> void:
-		Game.start_simulation(sp, soil, seed_value, years))
-	setup.back_requested.connect(show_curios)
+		Game.start_simulation(sp, soil, seed_value, years, true))
+	setup.back_requested.connect(show_menu)
 	setup.species_changed.connect(_update_species_info)
 	_col_content.add_child(setup)
 	_update_species_info(setup.species)
@@ -457,7 +458,7 @@ func _set_plates(on: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
-		if page in ["setup", "load", "plates", "recit"]:
+		if page in ["load", "plates", "recit"]:
 			show_curios()
 			get_viewport().set_input_as_handled()
 		elif page != "menu":

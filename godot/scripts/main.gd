@@ -4,6 +4,8 @@ extends Node3D
 const REBUILD_INTERVAL: float = 0.1       # max ~10 mesh rebuilds per second
 const FRAME_BUDGET_MS: float = 8.0        # max time spent simulating per frame
 const MAX_BACKLOG_SECONDS: float = 1.0    # drop simulated time beyond this (UI never freezes)
+## Départ de la vitrine du mode libre (Game.start_simulation, vitrine) : le 11 mai (jour 130 de l'année, 0 = 1er janvier).
+const VITRINE_DAY: float = 130.0
 
 var sim: TreeSim = TreeSim.new()
 var hud: Hud
@@ -151,7 +153,8 @@ func _ready() -> void:
 		if species_env == "":
 			sim.set_species(int(cfg["species"]))
 		if int(cfg["years"]) > 0:
-			start_days = float(cfg["years"]) * 365.0 + 100.0  # start in spring of that year
+			# Le printemps de cette année-là ; la vitrine du mode libre s'ouvre en mai, feuilles faites.
+			start_days = float(cfg["years"]) * 365.0 + (VITRINE_DAY if cfg.get("vitrine", false) else 100.0)
 	# Mode libre : les curiosités du panneau « Conception » poussent telles qu'on les règle ; une plante de
 	# l'atelier ou du récit reste bornée à son espèce.
 	sim.set_free_curiosities(not cfg.has("plante") and not cfg.has("story"))
@@ -202,6 +205,9 @@ func _ready() -> void:
 	prune_tool = PruneTool.new()
 	add_child(prune_tool)
 	prune_tool.setup(self)
+	hud.jump_requested.connect(func(y: int) -> void: prune_tool.jump_years(y))
+	hud.view_requested.connect(func(id: String) -> void: cam.show_view(id))
+	hud.plate_requested.connect(open_plant_plate)
 	save_flow = SaveFlow.new()
 	save_flow.name = "SaveFlow"
 	add_child(save_flow)
@@ -232,6 +238,8 @@ func _ready() -> void:
 	cam.wedge_dir = soil.wedge_dir
 	cam.soil = soil
 	hud.set_seed_text(seed_value)
+	if cfg.get("vitrine", false):
+		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)  # une saison se voit passer en quelques secondes
 	if cfg.has("story"):
 		passage = PassageController.new()
 		passage.name = "PassageController"
@@ -1022,6 +1030,7 @@ func _frame_camera(delta: float) -> void:
 	t0 = Time.get_ticks_usec()
 	cam.fit_to(fh, fc, soil.radius, soil.depth, soil.wedge_width, soil.keel_depth)
 	Prof.add("gd.cam.fit_to", t0)
+	hud.set_view_active(cam.current_view())  # les boutons de vue suivent les touches R, E et la nouvelle graine
 
 
 ## Snaps plug, season look and camera to the current tree (start-up, screenshots, tests).
@@ -1248,6 +1257,8 @@ func _simulate() -> void:
 #   DENDRO_SAVE=/abs.ron, DENDRO_LOAD=/abs.ron   save / load-by-replay checks (see save_flow.gd)
 #   DENDRO_SCREEN=pause_save|pause_load|loading  save / load screens for DENDRO_SHOT
 #   DENDRO_UISCALE=1.3    interface scale (screenshots)
+#   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s »), as after « Planter »
+#                         (with DENDRO_YEARS=40 DENDRO_DOY=131 : the start of the showcase)
 # ---------------------------------------------------------------------------------------------
 
 func _apply_window_overrides() -> void:
@@ -1271,6 +1282,14 @@ func _apply_window_overrides() -> void:
 
 
 ## Pause overlay (Esc). `freeze` pauses the scene tree; the DENDRO_SCREEN=pause screenshot shows it unfrozen.
+## « Planche de mon arbre » (barre du bas) : la planche de la plante, par le menu pause ; la refermer rend la main au jeu.
+func open_plant_plate() -> void:
+	_open_pause_menu(true)
+	var pm: PauseMenu = get_node_or_null("PauseMenu") as PauseMenu
+	if pm != null:
+		pm.open_plant_plate_direct()
+
+
 func _open_pause_menu(freeze: bool) -> void:
 	if get_tree().paused or get_node_or_null("PauseMenu") != null:
 		return
@@ -1297,6 +1316,8 @@ func _screenshot_and_quit(path: String) -> void:
 	playing = false
 	hud.set_playing(false)
 	hud.set_rings_visible(OS.get_environment("DENDRO_RINGS") == "1")
+	if OS.get_environment("DENDRO_VITRINE") == "1":
+		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)
 	var years_env: String = OS.get_environment("DENDRO_YEARS")
 	var years: float = float(years_env) if years_env != "" else 40.0
 	var doy_env: String = OS.get_environment("DENDRO_DOY")
