@@ -7,7 +7,7 @@
 //! replay from germination).
 
 use super::Backend;
-use dendro_core::{Genome, Replay, ReplayResult, SaveError, SaveFile};
+use dendro_core::{Genome, History, Replay, ReplayResult, SaveError, SaveFile, DAYS_PER_YEAR};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -20,7 +20,7 @@ const LOAD_CHECKPOINTS: usize = 8;
 const SLICE_DAYS: u32 = 60;
 
 struct Loader {
-    handle: JoinHandle<Option<(ReplayResult, u64)>>,
+    handle: JoinHandle<Option<(ReplayResult, u64, Option<History>)>>,
     cancel: Arc<AtomicBool>,
     day: Arc<AtomicU64>,
     target: u64,
@@ -92,15 +92,29 @@ impl Backend {
         let species = dendro_core::Genome::index_of(&file.species.name).ok_or_else(|| SaveError::UnknownSpecies(file.species.name.clone()))?;
         let soil = file.soil_index().ok_or_else(|| SaveError::UnknownSoil(file.soil.clone()))?;
         let curiosities = self.curiosities;
+        let time_on = self.time.on;
         *self = Backend::with_site(file.seed, soil, species);
         self.breeding = file.breeding.clone();
         self.curiosities = curiosities;
+        self.time_enable(time_on);
         let cancel = Arc::new(AtomicBool::new(false));
         let day = Arc::new(AtomicU64::new(0));
         let (flag, progress) = (cancel.clone(), day.clone());
         let handle = std::thread::spawn(move || {
             let mut r = replay;
-            while !r.step(SLICE_DAYS) {
+            // Free mode: the yearly copies of the history (`time.rs`), slices stopping at each year start.
+            let mut hist = time_on.then(|| History::new(r.sim(), dendro_core::history::DEFAULT_BUDGET_BYTES));
+            let y = DAYS_PER_YEAR as u64;
+            loop {
+                let d = r.day();
+                let n = if hist.is_some() { (SLICE_DAYS as u64).min((d / y + 1) * y - d) as u32 } else { SLICE_DAYS };
+                let done = r.step(n);
+                if let Some(h) = hist.as_mut() {
+                    h.observe(r.sim());
+                }
+                if done {
+                    break;
+                }
                 progress.store(r.day(), Ordering::Relaxed);
                 if flag.load(Ordering::Relaxed) {
                     return None;
@@ -110,7 +124,7 @@ impl Backend {
             let res = r.finish();
             // Hashing a 200-year oak takes ~0.2 s: here, not on the frame.
             let hash = res.sim.state_hash();
-            Some((res, hash))
+            Some((res, hash, hist))
         });
         self.load.loader = Some(Loader {
             handle,
@@ -140,7 +154,7 @@ impl Backend {
         }
         let l = self.load.loader.take().expect("loader");
         match l.handle.join() {
-            Ok(Some((res, hash))) => {
+            Ok(Some((res, hash, hist))) => {
                 let millis = l.started.elapsed().as_millis() as u64;
                 let day = res.sim.days_elapsed();
                 self.sim = res.sim;
@@ -148,6 +162,9 @@ impl Backend {
                 self.mechanics_stale();
                 self.carry_days = 0.0;
                 self.drought = self.sim.drought();
+                if let Some(h) = hist {
+                    self.time_install(h);
+                }
                 self.timeline_install(res.base, res.checkpoints);
                 self.load.info = Some(LoadInfo { name: l.name, saved_hash: l.saved_hash, hash, millis, day });
                 1.0

@@ -16,6 +16,9 @@ mod prune;
 /// Save / load (recipe files, replay on a worker thread).
 #[path = "save_load.rs"]
 pub(crate) mod save_load;
+/// Moving through the tree's past (free mode): yearly checkpoints, jumps, side-by-side copies.
+#[path = "time.rs"]
+pub(crate) mod time;
 
 /// Frame-cost profiler of the binding (read by the bench, `DENDRO_PROFILE=1`): accumulated time and
 /// call count per key, taken and cleared by `TreeSim.prof_take()`. Costs one `Instant::now()` per
@@ -155,6 +158,8 @@ pub struct Backend {
     /// Free mode: genetic values expressed up to the bound of a genome edit (curiosities grow as set);
     /// false elsewhere (the workshop, the story), where they stop at the bound of the species.
     pub(crate) curiosities: bool,
+    /// Yearly checkpoints of the free mode (see `time.rs`); off elsewhere.
+    pub(crate) time: time::TimeState,
 }
 
 /// The mechanics model and critical speeds of one state of the tree (they do not depend on the wind
@@ -222,13 +227,15 @@ impl Backend {
         let genome = h.express_within(&genomes[species], breeding, if curiosities { h.edit_max_sigma } else { h.max_sigma });
         let mut sim = Simulation::with_site(genome, seed, ClimateParams::default(), profile);
         sim.set_record_wind_debris(true);
-        let mut b = Self { sim, carry_days: 0.0, drought: false, soil, species, timeline: prune::Timeline::default(), load: save_load::LoadState::default(), mech: None, sway: Sway::default(), breeding: breeding.clone(), curiosities };
+        let mut b = Self { sim, carry_days: 0.0, drought: false, soil, species, timeline: prune::Timeline::default(), load: save_load::LoadState::default(), mech: None, sway: Sway::default(), breeding: breeding.clone(), curiosities, time: time::TimeState::default() };
         b.timeline_reset();
         b
     }
 
     pub fn reset(&mut self, seed: u64) {
+        let time_on = self.time.on;
         *self = Self::with_site_bred_free(seed, self.soil, self.species, &self.breeding, self.curiosities);
+        self.time_enable(time_on);
     }
 
     /// Separate weather seed (see `Simulation::reseed_weather`); day 0 only. The rewind
@@ -387,7 +394,7 @@ impl Backend {
         if whole < 1.0 {
             return false;
         }
-        self.sim.advance_days(whole as u32)
+        self.time_advance(whole as u32)
     }
 
     /// Fraction 0..1 of the day carried over by `advance_days` (the time of day: 0 = midnight).

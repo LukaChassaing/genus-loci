@@ -454,6 +454,11 @@ impl Replay {
         }
     }
 
+    /// The tree being rebuilt (e.g. for yearly checkpoints, `crate::history`).
+    pub fn sim(&self) -> &Simulation {
+        &self.sim
+    }
+
     /// Days simulated so far.
     pub fn day(&self) -> u64 {
         self.sim.days_elapsed()
