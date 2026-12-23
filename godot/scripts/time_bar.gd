@@ -145,6 +145,9 @@ func refresh() -> void:
 
 ## Une intervention dans le passé a ouvert une nouvelle suite : l'ancienne est écrite dans les sauvegardes.
 func _keep_abandoned(info: Dictionary) -> void:
+	if OS.get_environment("DENDRO_SHOT") != "":
+		sim.time_drop_abandoned()  # une capture (DENDRO_PRUNE rejoue ses coupes dans le passé) n'écrit pas de sauvegarde
+		return
 	var from_y: int = int(info["branch_day"]) / Y
 	var to_y: int = int(info["abandoned_horizon"]) / Y
 	var stamp: int = int(Time.get_unix_time_from_system())
@@ -159,3 +162,25 @@ func _keep_abandoned(info: Dictionary) -> void:
 	else:
 		sim.time_drop_abandoned()
 		hud.show_urgent("Nouvelle suite depuis l'an %d : l'ancienne (jusqu'à l'an %d) n'a pas pu être gardée (%s)." % [from_y, to_y, err], 8.0)
+
+
+## Accroches de capture (jamais en jeu) : DENDRO_TIME_BACK=n remet l'arbre n ans en arrière ; DENDRO_COMPARE=
+## age|unpruned|species[:id d'espèce] ouvre la vue côte à côte et attend le second arbre.
+func prepare_shot() -> void:
+	var back: String = OS.get_environment("DENDRO_TIME_BACK")
+	if back != "":
+		seek_day(sim.get_days_elapsed() - int(back) * Y)
+	var cmp: String = OS.get_environment("DENDRO_COMPARE")
+	if cmp != "":
+		var parts: PackedStringArray = cmp.split(":")
+		_compare_b.button_pressed = true
+		if parts.size() > 1:
+			compare.set_species(maxi(sim.find_species(parts[1]), 0))
+		compare.set_mode(parts[0])
+		var k: int = 0
+		while not compare.ready_to_show and k < 600:
+			await get_tree().process_frame
+			k += 1
+	for i: int in 3:
+		await get_tree().process_frame
+	(host.get("cam") as OrbitCamera).snap()

@@ -148,7 +148,10 @@ func refresh() -> void:
 
 
 func _process(_dt: float) -> void:
-	if not _open or other == null or ready_to_show:
+	if not _open or other == null:
+		return
+	if ready_to_show:
+		_frame()
 		return
 	var left: int = target_day - other.get_days_elapsed()
 	if left > 0:
@@ -194,15 +197,38 @@ func _show() -> void:
 	_tag_live.text = "%s\n%s" % [_title(sim, true), _numbers(sim)]
 	_tag_live.position = Vector3(0.0, h_live + 0.25 + 0.04 * maxf(h_live, h_other), 0.0)
 	_tag_other.text = "%s\n%s" % [_title(other, false), _numbers(other)]
-	_tag_other.position = _offset + Vector3(0.0, h_other + 0.25 + 0.04 * maxf(h_live, h_other), 0.0)
+	# Deux arbres de même hauteur : l'étiquette du second monte d'un cran, les deux ne se chevauchent pas.
+	var lift: float = 0.14 * maxf(h_live, h_other) if absf(h_live - h_other) < 0.14 * maxf(h_live, h_other) else 0.0
+	_tag_other.position = _offset + Vector3(0.0, maxf(h_other, h_live) + lift + 0.25 + 0.04 * maxf(h_live, h_other), 0.0)
+	if lift > 0.0:
+		_tag_other.position.y = h_other + lift + 0.25 + 0.04 * maxf(h_live, h_other)
 	var dh: float = other.get_height_m() - sim.get_height_m()
 	_info.text = "%s : %s. %s : %s (%s%s m)." % [_title(sim, true), _numbers(sim), _title(other, false), _numbers(other), "+" if dh >= 0.0 else "", UiStyle.num(dh, 1)]
-	# Cadrer les deux arbres : le milieu, à la distance qui tient la largeur et la hauteur.
-	var hmax: float = maxf(h_live, h_other) + 0.6
+	_frame()
+
+
+## Cadre les deux arbres et leurs étiquettes dans la partie de la vue que l'interface laisse libre (refait à
+## chaque image : le bandeau du temps change de hauteur avec son texte).
+func _frame() -> void:
+	var cam: OrbitCamera = host.get("cam") as OrbitCamera
+	var h_live: float = sim.get_height_m()
+	var h_other: float = other.get_height_m()
+	var r_live: float = sim.get_crown_radius_m()
+	var r_other: float = other.get_crown_radius_m()
+	var gap: float = _offset.length()
+	var top: float = maxf(h_live, h_other) * 1.25 + 0.9
 	var half_w: float = 0.5 * gap + maxf(r_live, r_other) + 0.4
 	var vp: Vector2 = host.get_viewport().get_visible_rect().size
-	var aspect: float = vp.x / maxf(vp.y, 1.0)
+	var hud: Hud = host.get("hud") as Hud
+	var free: Rect2 = hud.free_rect(vp) if hud != null else Rect2(Vector2.ZERO, vp)
 	var t: float = tan(deg_to_rad(OrbitCamera.FOV_DEG * 0.5))
-	cam.override_point = Vector3(_offset.x * 0.5, hmax * 0.45, _offset.z * 0.5)
-	cam.override_dist = 1.15 * maxf(half_w / (t * aspect), 0.5 * hmax / t) + half_w * 0.2
+	var frac_h: float = free.size.y / maxf(vp.y, 1.0)
+	var frac_w: float = free.size.x / maxf(vp.x, 1.0)
+	var aspect: float = vp.x / maxf(vp.y, 1.0)
+	var dist: float = 1.08 * maxf(half_w / (t * aspect * frac_w), 0.5 * (top + 0.3) / (t * frac_h)) + half_w * 0.3
+	# Le centre de la zone libre n'est pas celui de la vue : la cible descend d'autant.
+	var dy: float = (free.get_center().y - vp.y * 0.5) / vp.y * 2.0 * t * dist
+	var mid: Vector3 = _offset * 0.5
+	cam.override_point = Vector3(mid.x, 0.5 * (top - 0.3) + dy, mid.z)
+	cam.override_dist = dist
 	cam.use_override = true

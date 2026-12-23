@@ -1384,6 +1384,8 @@ func _simulate() -> void:
 #   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS, day DENDRO_DOY)
 #   DENDRO_CAMDIST=1.5    distance for the "leaves" preset
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
+#   DENDRO_TIME_BACK=40   curseur du temps : l'arbre remis 40 ans en arrière (TimeBar) ;
+#   DENDRO_COMPARE=age|unpruned|species[:id]   vue côte à côte ouverte (TimeCompare)
 #   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois)
 #   DENDRO_OVERLAY=eau|flux|none   calque actif (Flux par défaut) ; DENDRO_EXPERT=1 mode Expert (lu par le Hud)
 #   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_HOVER=tronc|racines étiquette de survol
@@ -1492,6 +1494,8 @@ func _screenshot_and_quit(path: String) -> void:
 	_settle_view()
 	cam.snap()
 	await prune_tool.prepare_shot()  # DENDRO_GHOST / DENDRO_PRUNE_HOVER
+	if time_bar != null:
+		await time_bar.prepare_shot()  # DENDRO_TIME_BACK / DENDRO_COMPARE
 	_frame_camera(0.0)  # the ghost's size is known only now
 	if not cam.use_override:
 		cam.snap()
