@@ -1,0 +1,1706 @@
+{
+ "_lisez_moi": "Accroches de la galerie des espèces (scripts/species_gallery.gd) et du texte des planches (plate_view.gd) : deux phrases par plante, tirées des fiches du dépôt (docs/species/<id>.md, docs/species/candidats/, docs/validation/, docs/potager/especes.md, docs/sources.md). Chaque phrase garde sa source ; « [à sourcer] » marque une phrase sans source trouvée.",
+ "abies_alba": {
+  "nom": "sapin pectiné",
+  "phrases": [
+   {
+    "texte": "Le sapin pectiné peut survivre plus de 200 ans sous le couvert des grands arbres, puis repartir dès qu'une trouée lui rend la lumière.",
+    "source": "Utschig 2004 (docs/species/abies_alba.md)"
+   },
+   {
+    "texte": "Son pivot profond, de 1,50 m en Allemagne à près de 3 m dans le sud de l'Autriche, le tient bien face aux tempêtes.",
+    "source": "Wikipédia de ; Utschig 2004 (docs/species/abies_alba.md)"
+   }
+  ]
+ },
+ "acer_cappadocicum": {
+  "nom": "érable de Cappadoce",
+  "phrases": [
+   {
+    "texte": "L'érable de Cappadoce, venu de Turquie, du Caucase et de l'Himalaya, est arrivé dans les jardins d'Europe en 1838.",
+    "source": "Trees and Shrubs Online (docs/species/acer_cappadocicum.md)"
+   },
+   {
+    "texte": "Il drageonne souvent, ce qui est rare chez un érable : de jeunes tiges sortent de ses racines autour du tronc.",
+    "source": "Mitchell cité par Wikipédia ; Trees and Shrubs Online ; NC State (docs/species/acer_cappadocicum.md)"
+   }
+  ]
+ },
+ "acer_macrophyllum": {
+  "nom": "érable macrophylle",
+  "phrases": [
+   {
+    "texte": "L'érable macrophylle porte les plus grandes feuilles des érables, avec un limbe de 14 à 30 cm sur un pétiole aussi long.",
+    "source": "Trees and Shrubs Online ; KPU ; Silvics (docs/species/acer_macrophyllum.md)"
+   },
+   {
+    "texte": "Dans les forêts humides de la côte Pacifique, son écorce se charge souvent de mousses et de fougères.",
+    "source": "Silvics ; KPU (docs/species/acer_macrophyllum.md)"
+   }
+  ]
+ },
+ "acer_platanoides": {
+  "nom": "érable plane",
+  "phrases": [
+   {
+    "texte": "L'érable plane pousse d'environ 1 m par an dans sa jeunesse et atteint les deux tiers de sa hauteur finale vers 25 ans.",
+    "source": "atlas européen ; FVA ; NW-FVA (docs/species/acer_platanoides.md)"
+   },
+   {
+    "texte": "En automne, ses feuilles à lobes pointus jaunissent d'abord en haut de l'arbre, puis la couleur descend vers le bas.",
+    "source": "atlas européen ; SDW ; Trees and Shrubs Online (docs/species/acer_platanoides.md)"
+   }
+  ]
+ },
+ "acer_pseudoplatanus": {
+  "nom": "érable sycomore",
+  "phrases": [
+   {
+    "texte": "L'érable sycomore forme un houppier si large et arrondi que son diamètre peut dépasser la hauteur de l'arbre.",
+    "source": "Atlas européen (docs/species/acer_pseudoplatanus.md)"
+   },
+   {
+    "texte": "Il peut vivre plusieurs siècles, de 350 à 400 ans selon l'atlas européen et jusqu'à 500 ans selon EUFORGEN.",
+    "source": "Atlas européen ; EUFORGEN (docs/species/acer_pseudoplatanus.md)"
+   }
+  ]
+ },
+ "acer_rubrum": {
+  "nom": "érable rouge",
+  "phrases": [
+   {
+    "texte": "L'érable rouge fleurit plusieurs semaines avant ses feuilles, dès janvier au Texas et jusqu'en mai en Nouvelle-Écosse.",
+    "source": "Silvics ; FEIS (docs/species/acer_rubrum.md)"
+   },
+   {
+    "texte": "Ses samares mûrissent à la fin du printemps, avant que les feuilles aient fini de pousser, et tombent en une à deux semaines.",
+    "source": "Silvics ; FEIS ; Woody Plant Seed Manual (docs/species/acer_rubrum.md)"
+   }
+  ]
+ },
+ "aesculus_carnea": {
+  "nom": "marronnier à fleurs rouges",
+  "phrases": [
+   {
+    "texte": "Le marronnier à fleurs rouges porte en mai des panicules dressées de 15 à 20 cm, aux fleurs roses à rouges à gorge jaune.",
+    "source": "Trees and Shrubs Online ; NCSU ; Larousse ; Morton (docs/species/aesculus_carnea.md)"
+   },
+   {
+    "texte": "Il résiste à la mineuse du marronnier : environ 95 % des larves y meurent jeunes et moins de 5 % de la feuille est minée.",
+    "source": "Kukuła-Młynarczyk et al. 2006 (docs/species/aesculus_carnea.md)"
+   }
+  ]
+ },
+ "aesculus_chinensis": {
+  "nom": "marronnier de Chine",
+  "phrases": [
+   {
+    "texte": "Le marronnier de Chine fleurit au milieu de l'été, en panicules blanches étroites et dressées, longues de 20 à 36 cm.",
+    "source": "Larousse ; RHS ; KPU ; Trees and Shrubs Online (docs/species/aesculus_chinensis.md)"
+   },
+   {
+    "texte": "Son fruit est une capsule lisse de 2,5 à 5 cm, sans aucune épine, qui mûrit en septembre-octobre.",
+    "source": "Trees and Shrubs Online ; KPU ; RHS (docs/species/aesculus_chinensis.md)"
+   }
+  ]
+ },
+ "aesculus_hippocastanum": {
+  "nom": "marronnier d'Inde",
+  "phrases": [
+   {
+    "texte": "Le marronnier d'Inde ouvre au printemps de gros bourgeons collants brun-rouge, d'où sortent des feuilles à 5 à 7 folioles.",
+    "source": "BFBI ; Trees and Shrubs Online ; Larousse (docs/species/aesculus_hippocastanum.md)"
+   },
+   {
+    "texte": "Sa capsule épineuse de 5 à 8 cm mûrit en août et libère dès la mi-septembre une graine de 13 à 20 g.",
+    "source": "BFBI (docs/species/aesculus_hippocastanum.md)"
+   }
+  ]
+ },
+ "allium_ampeloprasum": {
+  "nom": "poireau",
+  "phrases": [
+   {
+    "texte": "Le poireau est une plante bisannuelle de 60 à 80 cm, sans doute domestiquée en Europe ou au Moyen-Orient.",
+    "source": "Wikipédia de ; Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Planté de mai à juillet, il se récolte cinq à sept mois plus tard, d'août jusqu'en février.",
+    "source": "Wikipédia fr ; CIVAM 2017 (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "allium_cepa": {
+  "nom": "oignon",
+  "phrases": [
+   {
+    "texte": "L'oignon des jardins européens est un oignon « de jours longs » : son bulbe ne se forme qu'avec 14 heures de jour ou plus.",
+    "source": "Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses graines germent dès 1,7 °C dans le sol, et il se sème de mars à début avril.",
+    "source": "Harrington ; Wikipédia de (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "allium_sativum": {
+  "nom": "ail",
+  "phrases": [
+   {
+    "texte": "L'ail, venu d'Asie centrale, forme un bulbe de 10 à 20 caïeux qui servent chacun à replanter un pied.",
+    "source": "Wikipédia fr ; Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses caïeux se plantent en octobre-novembre, et les têtes se récoltent d'avril à juin de l'année suivante.",
+    "source": "CIVAM 2017 (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "alnus_cordata": {
+  "nom": "aulne à feuilles en cœur",
+  "phrases": [
+   {
+    "texte": "L'aulne à feuilles en cœur garde ses feuilles vertes jusqu'en décembre, puis les perd presque sans changer de couleur.",
+    "source": "atlas européen ; EUFORGEN ; Bobinac et al. 2020 (docs/species/alnus_cordata.md)"
+   },
+   {
+    "texte": "Ses cônes ligneux de 1,5 à 4 cm sont les plus gros du genre et restent parfois un an sur les rameaux.",
+    "source": "atlas européen ; Trees and Shrubs Online ; EUFORGEN (docs/species/alnus_cordata.md)"
+   }
+  ]
+ },
+ "alnus_incana": {
+  "nom": "aulne blanc",
+  "phrases": [
+   {
+    "texte": "L'aulne blanc pousse jusqu'à la limite nord de la forêt, en Scandinavie et en Russie, et vit rarement plus de 60 à 100 ans.",
+    "source": "atlas européen ; Wikipédia en et fr (docs/species/alnus_incana.md)"
+   },
+   {
+    "texte": "Ses racines portent des nodosités où vit une bactérie, Frankia alni, qui fixe l'azote de l'air.",
+    "source": "Wikipédia en ; atlas européen (docs/species/alnus_incana.md)"
+   }
+  ]
+ },
+ "beta_vulgaris": {
+  "nom": "betterave potagère",
+  "phrases": [
+   {
+    "texte": "La betterave potagère appartient à une espèce sauvage des Açores, de l'Europe de l'Ouest, de la Méditerranée et jusqu'à l'Inde.",
+    "source": "Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Au jardin, on la sème de mars à août et on récolte ses racines de mai à décembre.",
+    "source": "CIVAM 2017 (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "betula_pendula": {
+  "nom": "bouleau verruqueux",
+  "phrases": [
+   {
+    "texte": "Le bouleau verruqueux se reconnaît à son écorce blanche marquée de lenticelles horizontales et à ses rameaux pendants.",
+    "source": "Atlas européen (docs/species/betula_pendula.md)"
+   },
+   {
+    "texte": "Arbre pionnier qui demande la lumière, il vit en général 90 à 100 ans, rarement jusqu'à 150 ans.",
+    "source": "Atlas européen ; EUFORGEN (docs/species/betula_pendula.md)"
+   }
+  ]
+ },
+ "brassica_oleracea": {
+  "nom": "chou cabus",
+  "phrases": [
+   {
+    "texte": "Le chou cabus est une plante bisannuelle en rosette de 30 à 60 cm, domestiquée en Europe avant 1000 av. J.-C.",
+    "source": "Wikipédia fr ; Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Il pousse le mieux entre 4 et 24 °C, et trop longtemps hors de cette plage il monte en graines avant de pommer.",
+    "source": "Wikipédia en (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "brassica_rapa": {
+  "nom": "navet",
+  "phrases": [
+   {
+    "texte": "Le navet a probablement été domestiqué deux fois, de façon indépendante, en Chine et en Europe de l'Est.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses graines lèvent en 2 jours à 20 °C, et sa racine se récolte 50 à 100 jours après le semis.",
+    "source": "Harrington ; Wikipédia de (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "capsicum_annuum": {
+  "nom": "poivron",
+  "phrases": [
+   {
+    "texte": "Le poivron, originaire d'une aire qui va de la Colombie au sud des États-Unis, ne germe pas dans un sol sous 15,6 °C.",
+    "source": "Wikipédia fr ; Harrington (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses fruits nouent entre 16 et 32 °C, mais ses fleurs tombent quand les nuits dépassent 24 °C.",
+    "source": "Wikipédia de (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "carpinus_betulus": {
+  "nom": "charme commun",
+  "phrases": [
+   {
+    "texte": "Le charme commun se reconnaît à son tronc cannelé et souvent tordu, aux reliefs qui rappellent des muscles.",
+    "source": "Forest Research (docs/species/carpinus_betulus.md)"
+   },
+   {
+    "texte": "Il garde ses feuilles sèches tout l'hiver et ne les perd qu'au moment où les nouvelles sortent au printemps.",
+    "source": "Atlas européen (docs/species/carpinus_betulus.md)"
+   }
+  ]
+ },
+ "carya_ovata": {
+  "nom": "caryer ovale",
+  "phrases": [
+   {
+    "texte": "Le caryer ovale se reconnaît à son écorce grise qui, vers 30 ou 40 ans, se décolle en longues lanières recourbées.",
+    "source": "Québec ; Virginia Tech ; Trees and Shrubs Online ; UConn (docs/species/carya_ovata.md)"
+   },
+   {
+    "texte": "Ses noix de 3 à 6 cm, dans un brou épais à quatre valves, ne sont produites en quantité qu'à partir de 40 ans.",
+    "source": "Silvics ; Trees and Shrubs Online (docs/species/carya_ovata.md)"
+   }
+  ]
+ },
+ "castanea_sativa": {
+  "nom": "châtaignier",
+  "phrases": [
+   {
+    "texte": "Le châtaignier forme un tronc épais à l'écorce creusée de fissures en spirale, qui peut atteindre 12 m de tour.",
+    "source": "Atlas européen (docs/species/castanea_sativa.md)"
+   },
+   {
+    "texte": "Coupé, il rejette très vigoureusement de la souche, et ses taillis se recèpent tous les 15 à 30 ans.",
+    "source": "Atlas européen ; Wikipédia de (docs/species/castanea_sativa.md)"
+   }
+  ]
+ },
+ "ceiba_speciosa": {
+  "nom": "faux kapokier",
+  "phrases": [
+   {
+    "texte": "Le faux kapokier, arbre d'Amérique du Sud, a un tronc souvent renflé en bouteille et hérissé d'aiguillons coniques.",
+    "source": "Gibbs & Semir 2003 (docs/species/ceiba_speciosa.md)"
+   },
+   {
+    "texte": "Il perd ses feuilles à la fin de l'été, puis se couvre de grandes fleurs roses à cinq pétales de 7 à 10 cm.",
+    "source": "Brigham 2004 ; San Diego Zoo ; Gibbs & Semir 2003 (docs/species/ceiba_speciosa.md)"
+   }
+  ]
+ },
+ "celtis_australis": {
+  "nom": "micocoulier de Provence",
+  "phrases": [
+   {
+    "texte": "Le micocoulier de Provence, très planté en alignement dans le Midi, forme un dôme large aux longues branches arquées.",
+    "source": "atlas européen ; Van den Berk ; Nîmes (docs/species/celtis_australis.md)"
+   },
+   {
+    "texte": "Ses petites drupes à longue queue passent du vert au noir-pourpre en septembre et restent sur l'arbre jusqu'en hiver.",
+    "source": "atlas européen ; Larousse ; Van den Berk ; Nîmes (docs/species/celtis_australis.md)"
+   }
+  ]
+ },
+ "cercidiphyllum_japonicum": {
+  "nom": "arbre au caramel",
+  "phrases": [
+   {
+    "texte": "L'arbre au caramel doit son nom à ses feuilles d'automne, qui sentent le sucre brûlé une fois tombées.",
+    "source": "Larousse ; Trees and Shrubs Online ; RHS ; Ville de Paris (docs/species/cercidiphyllum_japonicum.md)"
+   },
+   {
+    "texte": "Au Japon, une même souche peut porter plus de 20 troncs et se renouveler par ses rejets pendant environ 800 ans.",
+    "source": "préfecture de Miyagi ; Kubo 2004 (docs/species/cercidiphyllum_japonicum.md)"
+   }
+  ]
+ },
+ "corylus_avellana": {
+  "nom": "noisetier",
+  "phrases": [
+   {
+    "texte": "Le noisetier pousse en touffe de 10 à 12 tiges hautes de 2 à 5 m, recépée par tradition tous les 5 à 7 ans.",
+    "source": "Wikipédia fr ; RHS (docs/species/corylus_avellana.md)"
+   },
+   {
+    "texte": "Ses chatons mâles, formés dès l'automne, passent l'hiver nus et libèrent leur pollen en février-mars, avant les feuilles.",
+    "source": "Wikipédia de ; atlas européen (docs/species/corylus_avellana.md)"
+   }
+  ]
+ },
+ "cucumis_melo": {
+  "nom": "melon",
+  "phrases": [
+   {
+    "texte": "Le melon vient d'Afrique tropicale et ne germe pas dans un sol à moins de 15,6 °C.",
+    "source": "Wikipédia fr ; Harrington (docs/potager/especes.md)"
+   },
+   {
+    "texte": "En France, où il pousse surtout dans le Sud-Ouest et le Sud-Est, il rend environ 22,8 t de fruits par hectare.",
+    "source": "Wikipédia fr, chiffre de 2024 (docs/potager/especes.md) ; docs/species/cucumis_melo.md"
+   }
+  ]
+ },
+ "cucumis_sativus": {
+  "nom": "concombre",
+  "phrases": [
+   {
+    "texte": "Le concombre vient des contreforts de l'Himalaya et est cultivé en Inde depuis au moins 3000 ans.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Cultivé surtout sous serre en France, il y a donné 228 tonnes par hectare en 2017.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "cucurbita_maxima": {
+  "nom": "potiron",
+  "phrases": [
+   {
+    "texte": "Le potiron est une courge coureuse originaire du sud de l'Amérique du Sud, entre l'Argentine et l'Uruguay.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Selon les variétés, son fruit pèse de moins d'un kilo à plus de 200 kg ; le record autrichien atteint 621 kg.",
+    "source": "Wikipédia fr ; Wikipédia de (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "cucurbita_pepo": {
+  "nom": "courgette",
+  "phrases": [
+   {
+    "texte": "La courgette est une courge des Amériques, devenue la courgette que l'on connaît par une sélection italienne du XVIIIe siècle.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses graines ne germent pas sous 15,6 °C : on la sème en godet en avril, au chaud vers 20 °C.",
+    "source": "Harrington ; Wikipédia fr (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "daucus_carota": {
+  "nom": "carotte",
+  "phrases": [
+   {
+    "texte": "Les premières carottes domestiquées, en Asie centrale et en Asie Mineure, avaient une racine violette ou jaune.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "La carotte est bisannuelle, mais un froid de 1 à 10 °C après sa jeunesse peut la faire monter en graine dès la première année.",
+    "source": "Wikipédia de (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "fagus_sylvatica": {
+  "nom": "hêtre commun",
+  "phrases": [
+   {
+    "texte": "Le hêtre commun est le plus tolérant à l'ombre de nos feuillus, mais il ne supporte pas un sol gorgé d'eau.",
+    "source": "Niinemets (docs/species/fagus_sylvatica.md)"
+   },
+   {
+    "texte": "Les jeunes hêtres gardent tout l'hiver leurs feuilles mortes et sèches, surtout dans le bas de la couronne.",
+    "source": "Wikipédia fr (docs/species/fagus_sylvatica.md)"
+   }
+  ]
+ },
+ "firmiana_simplex": {
+  "nom": "parasol chinois",
+  "phrases": [
+   {
+    "texte": "Le parasol chinois porte de grandes feuilles palmées de 15 à 30 cm, sur un pétiole presque aussi long que le limbe.",
+    "source": "USDA SRS-119 ; Bean ; NC State (docs/species/firmiana_simplex.md)"
+   },
+   {
+    "texte": "Ses fruits s'ouvrent en follicules en forme de feuille, longs de 6 à 8 cm, qui portent les graines sur leurs bords.",
+    "source": "USDA SRS-119 ; Bean (docs/species/firmiana_simplex.md)"
+   }
+  ]
+ },
+ "fragaria_ananassa": {
+  "nom": "fraisier",
+  "phrases": [
+   {
+    "texte": "Le fraisier cultivé est né en Bretagne vers 1750, d'un croisement entre un fraisier d'Amérique du Nord et un fraisier du Chili.",
+    "source": "Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Il s'étend par ses stolons : chaque plante fille qui s'enracine au bout d'un stolon est un clone de la mère.",
+    "source": "BBCH, Meier 2001 (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "fraxinus_excelsior": {
+  "nom": "frêne commun",
+  "phrases": [
+   {
+    "texte": "Le frêne commun se reconnaît à ses gros bourgeons noirs et à ses feuilles composées opposées de 20 à 35 cm.",
+    "source": "Atlas (docs/species/fraxinus_excelsior.md)"
+   },
+   {
+    "texte": "Depuis l'arrivée de la chalarose, une maladie due à un champignon, plus de 90 % des frênes sont morts dans plusieurs pays.",
+    "source": "Atlas (docs/species/fraxinus_excelsior.md)"
+   }
+  ]
+ },
+ "juglans_ailantifolia": {
+  "nom": "noyer du Japon",
+  "phrases": [
+   {
+    "texte": "Le noyer du Japon porte d'immenses feuilles composées de 50 à 90 cm, faites de 11 à 17 folioles.",
+    "source": "Wikipédia ; Hokkaido (docs/species/juglans_ailantifolia.md)"
+   },
+   {
+    "texte": "Au printemps pendent ses chatons mâles vert-jaune de 15 à 30 cm, près de fleurs femelles rouges groupées en épi dressé.",
+    "source": "Trees and Shrubs Online ; Wikipédia ; Oregon State ; Hokkaido (docs/species/juglans_ailantifolia.md)"
+   }
+  ]
+ },
+ "juglans_nigra": {
+  "nom": "noyer noir",
+  "phrases": [
+   {
+    "texte": "Le noyer noir vient de l'est de l'Amérique du Nord ; en France, on le plante pour son bois, sur moins de 1 000 ha.",
+    "source": "CNPF (docs/species/juglans_nigra.md)"
+   },
+   {
+    "texte": "Le plus grand noyer noir isolé connu, à Kalamazoo dans le Michigan, mesure 31 m de haut pour une couronne de 38 m.",
+    "source": "National Champion Tree Program (docs/species/juglans_nigra.md)"
+   }
+  ]
+ },
+ "juglans_regia": {
+  "nom": "noyer commun",
+  "phrases": [
+   {
+    "texte": "Le noyer commun a un tronc court et un houppier plus large, par rapport au tronc, que celui de tout autre feuillu.",
+    "source": "Atlas (docs/species/juglans_regia.md)"
+   },
+   {
+    "texte": "Taillé, il perd beaucoup de sève par ses plaies : on ne coupe que le bois mort, en fin d'automne.",
+    "source": "Wikipédia fr (docs/species/juglans_regia.md)"
+   }
+  ]
+ },
+ "lactuca_sativa": {
+  "nom": "laitue",
+  "phrases": [
+   {
+    "texte": "La laitue descend d'une plante à huile que cultivaient déjà les anciens Égyptiens, proche de la laitue sauvage.",
+    "source": "Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "En été, elle monte en graine : sa rosette s'allonge en une hampe florale de 30 cm à 1 m.",
+    "source": "Wikipédia de (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "larix_decidua": {
+  "nom": "mélèze d'Europe",
+  "phrases": [
+   {
+    "texte": "Le mélèze d'Europe est un conifère qui perd ses aiguilles : elles jaunissent à l'automne puis tombent.",
+    "source": "Atlas (docs/species/larix_decidua.md)"
+   },
+   {
+    "texte": "Ses aiguilles tendres, de 1,5 à 4 cm, poussent en touffes de 20 à 40 sur de courts rameaux qui durent plusieurs années.",
+    "source": "Atlas (docs/species/larix_decidua.md)"
+   }
+  ]
+ },
+ "lathyrus_oleraceus": {
+  "nom": "pois",
+  "phrases": [
+   {
+    "texte": "Le pois est une plante annuelle grimpante qui s'accroche à ses supports par des vrilles et germe dès 5 °C.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses nodosités captent l'azote de l'air et couvrent environ 70 % de ses besoins, de l'ordre de 250 kg par hectare.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "liquidambar_styraciflua": {
+  "nom": "copalme d'Amérique",
+  "phrases": [
+   {
+    "texte": "Le copalme d'Amérique a des feuilles en étoile à cinq lobes, qui virent au pourpre, au rouge ou à l'orange en automne.",
+    "source": "Trees and Shrubs Online ; Larousse ; Van den Berk (docs/species/liquidambar_styraciflua.md)"
+   },
+   {
+    "texte": "Ses fruits sont des boules épineuses de 2 à 4 cm, qui restent accrochées vides sur les branches pendant l'hiver.",
+    "source": "Silvics ; Woody Plant Seed Manual ; Trees and Shrubs Online (docs/species/liquidambar_styraciflua.md)"
+   }
+  ]
+ },
+ "liriodendron_tulipifera": {
+  "nom": "tulipier de Virginie",
+  "phrases": [
+   {
+    "texte": "Le tulipier de Virginie a une feuille comme coupée au sommet, avec une paire de lobes de chaque côté.",
+    "source": "Trees and Shrubs Online ; KPU (docs/species/liriodendron_tulipifera.md)"
+   },
+   {
+    "texte": "Ses fleurs s'ouvrent de la fin mai à juillet, après les feuilles ; un arbre isolé fleurit pour la première fois vers 12 ou 13 ans.",
+    "source": "KPU ; NW-FVA ; Larousse (docs/species/liriodendron_tulipifera.md)"
+   }
+  ]
+ },
+ "malus_domestica": {
+  "nom": "pommier",
+  "phrases": [
+   {
+    "texte": "Le pommier de plein vent greffé sur semis donne ses premières pommes vers 8 à 10 ans et vit de 80 à 100 ans.",
+    "source": "Wikipédia de ; Arche Noah (docs/species/malus_domestica.md)"
+   },
+   {
+    "texte": "En pleine floraison, une gelée de −2,2 °C tue déjà une fleur sur dix, contre −9,4 °C au stade du bourgeon à pointe argentée.",
+    "source": "Penn State, d'après WSU EB0419 (docs/species/malus_domestica.md)"
+   }
+  ]
+ },
+ "nothofagus_alpina": {
+  "nom": "hêtre austral raulí",
+  "phrases": [
+   {
+    "texte": "Le hêtre austral raulí vient des Andes du centre-sud du Chili et d'Argentine ; il est cultivé en Grande-Bretagne depuis 1910.",
+    "source": "Trees and Shrubs Online (docs/species/nothofagus_alpina.md)"
+   },
+   {
+    "texte": "Son fût droit pousse vite : un arbre de Weston Park, en Angleterre, mesurait 35 m vers 70 ans et grandissait encore.",
+    "source": "Trees and Shrubs Online (docs/species/nothofagus_alpina.md)"
+   }
+  ]
+ },
+ "nothofagus_obliqua": {
+  "nom": "hêtre austral roble",
+  "phrases": [
+   {
+    "texte": "Le hêtre austral roble vient du centre-sud du Chili et de l'ouest de l'Argentine, où il peut vivre jusqu'à 450 ans.",
+    "source": "Trees and Shrubs Online (docs/species/nothofagus_obliqua.md)"
+   },
+   {
+    "texte": "Dans un essai au pays de Galles, il atteignait 29,9 m à 67 ans, contre 10,7 m pour le hêtre commun planté à côté.",
+    "source": "Offler & Reynolds 2026, essai de Brechfa (docs/species/nothofagus_obliqua.md)"
+   }
+  ]
+ },
+ "nyssa_sylvatica": {
+  "nom": "tupélo",
+  "phrases": [
+   {
+    "texte": "Le tupélo est l'un des premiers arbres à prendre ses couleurs d'automne, écarlate, orange ou jaune.",
+    "source": "An American Wood ; Trees and Shrubs Online ; Larousse (docs/species/nyssa_sylvatica.md)"
+   },
+   {
+    "texte": "Il peut vivre très vieux : un tupélo du New Hampshire a été daté de 679 ans par ses cernes.",
+    "source": "Eastern OLDLIST (Sperduto et al. 2000) (docs/species/nyssa_sylvatica.md)"
+   }
+  ]
+ },
+ "ocimum_basilicum": {
+  "nom": "basilic",
+  "phrases": [
+   {
+    "texte": "Le basilic, venu d'Asie tropicale et subtropicale, est une plante annuelle de 12 à 70 cm de haut.",
+    "source": "Wikipédia en ; Wikipédia de (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Il ne pousse plus sous 12 °C : au jardin, on ne le repique que vers la fin du mois de mai.",
+    "source": "Wikipédia de ; Wikipédia fr (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "pastinaca_sativa": {
+  "nom": "panais",
+  "phrases": [
+   {
+    "texte": "Le panais est une racine bisannuelle d'Europe, qui monte à 0,5 ou 1 m de haut l'année où elle fleurit.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses graines lèvent lentement : 14 jours à 20 °C, et jusqu'à 27 jours quand le sol n'est qu'à 10 °C.",
+    "source": "Harrington (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "petroselinum_crispum": {
+  "nom": "persil",
+  "phrases": [
+   {
+    "texte": "Le persil, originaire de Grèce, des Balkans, d'Algérie et du Maroc, fait une rosette la première année et fleurit la seconde.",
+    "source": "Wikipédia en (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses graines lèvent lentement : 14 jours à 20 °C, et 29 jours quand le sol n'est qu'à 10 °C.",
+    "source": "Harrington (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "phaseolus_vulgaris": {
+  "nom": "haricot",
+  "phrases": [
+   {
+    "texte": "Le haricot craint le froid : son feuillage gèle dès −1 °C, et on le sème vers la mi-mai, quand l'air atteint 15 °C.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   },
+   {
+    "texte": "On cueille le haricot vert dès 40 jours après le semis, et le grain sec vers 75 à 90 jours.",
+    "source": "Wikipédia fr (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "picea_abies": {
+  "nom": "épicéa commun",
+  "phrases": [
+   {
+    "texte": "L'épicéa commun fait un étage de branches par an : l'écart entre deux verticilles du tronc montre sa pousse de l'année.",
+    "source": "Atlas ; Wikipédia fr (docs/species/picea_abies.md)"
+   },
+   {
+    "texte": "Ses branches basses peuvent s'enraciner et former un clone : celui d'Old Tjikko aurait environ 9 500 ans.",
+    "source": "Atlas ; Wikipédia de (docs/species/picea_abies.md)"
+   }
+  ]
+ },
+ "pinus_pinaster": {
+  "nom": "pin maritime",
+  "phrases": [
+   {
+    "texte": "Le pin maritime a les plus longues aiguilles des pins d'Europe, de 10 à 25 cm, groupées par deux.",
+    "source": "Atlas (docs/species/pinus_pinaster.md)"
+   },
+   {
+    "texte": "Dans les zones d'incendie, ses cônes peuvent rester fermés jusqu'à 10 ans avant de libérer leurs graines.",
+    "source": "Atlas (docs/species/pinus_pinaster.md)"
+   }
+  ]
+ },
+ "pinus_sylvestris": {
+  "nom": "pin sylvestre",
+  "phrases": [
+   {
+    "texte": "Le pin sylvestre se reconnaît à son écorce rouge orangé en haut du tronc, écailleuse et fissurée vers le bas.",
+    "source": "Atlas européen des essences forestières (Houston Durrant et al. 2016) (docs/species/pinus_sylvestris.md)"
+   },
+   {
+    "texte": "Ses cônes mettent deux ans à mûrir : les graines ne sortent qu'au printemps, 22 à 24 mois après la pollinisation.",
+    "source": "Wikipédia en et de (docs/species/pinus_sylvestris.md)"
+   }
+  ]
+ },
+ "platanus_hispanica": {
+  "nom": "platane commun",
+  "phrases": [
+   {
+    "texte": "Le platane commun est un hybride né en culture des platanes d'Amérique et d'Orient : il n'existe pas à l'état sauvage.",
+    "source": "Trees and Shrubs Online (docs/species/platanus_hispanica.md)"
+   },
+   {
+    "texte": "Son écorce se détache en grandes plaques et laisse sur le tronc une mosaïque crème, vert olive et grise.",
+    "source": "Berlin ; NC State ; Utah State ; Van den Berk (docs/species/candidats/platanus_hispanica.md)"
+   }
+  ]
+ },
+ "populus_alba": {
+  "nom": "peuplier blanc",
+  "phrases": [
+   {
+    "texte": "Les feuilles du peuplier blanc sont vert foncé dessus, blanches et feutrées dessous, et jaunissent en automne.",
+    "source": "atlas JRC ; NYMF ; VicFlora ; Larousse (docs/species/populus_alba.md)"
+   },
+   {
+    "texte": "Il drageonne jusqu'à 30 à 50 m de l'arbre : un seul pied peut couvrir un quart d'hectare.",
+    "source": "atlas JRC (Caudullo & de Rigo 2016) ; EUFORGEN (docs/species/populus_alba.md)"
+   }
+  ]
+ },
+ "populus_canadensis": {
+  "nom": "peuplier du Canada",
+  "phrases": [
+   {
+    "texte": "Le peuplier du Canada est un hybride des peupliers deltoïde et noir, apparu en Europe au XVIIIe siècle.",
+    "source": "Trees and Shrubs Online (Bean) (docs/species/candidats/populus_canadensis.md)"
+   },
+   {
+    "texte": "Le clone ‘Robusta’ a atteint 32 m de haut en 28 ans à Kingscliff, en Angleterre.",
+    "source": "Bean (Trees and Shrubs Online) (docs/species/populus_canadensis.md)"
+   }
+  ]
+ },
+ "populus_canescens": {
+  "nom": "peuplier grisard",
+  "phrases": [
+   {
+    "texte": "Le peuplier grisard est un hybride naturel du peuplier blanc et du tremble, des forêts alluviales d'Europe centrale.",
+    "source": "Pladias ; Pokorná et al. 2024 (docs/species/candidats/populus_canescens.md)"
+   },
+   {
+    "texte": "Son jeune tronc gris-vert clair, presque blanc, porte des marques horizontales, puis se creuse de sillons avec l'âge.",
+    "source": "Bean ; Van den Berk (docs/species/populus_canescens.md)"
+   }
+  ]
+ },
+ "populus_maximowiczii": {
+  "nom": "peuplier de Maximowicz",
+  "phrases": [
+   {
+    "texte": "Le peuplier de Maximowicz est un peuplier baumier d'Asie du Nord-Est, aux bourgeons coniques visqueux et résineux.",
+    "source": "Hokkaido (docs/species/populus_maximowiczii.md)"
+   },
+   {
+    "texte": "Dans les plaines alluviales du Japon, il vit environ 50 ans, emporté par les crues avant de vieillir.",
+    "source": "Nakamura et al. 2007 (docs/species/populus_maximowiczii.md)"
+   }
+  ]
+ },
+ "populus_nigra": {
+  "nom": "peuplier noir",
+  "phrases": [
+   {
+    "texte": "Le peuplier noir pousse vite sur les bancs de sédiments nus laissés par les crues, où ses graines germent.",
+    "source": "EUFORGEN ; atlas JRC (docs/species/populus_nigra.md)"
+   },
+   {
+    "texte": "Le peuplier d'Italie, à la silhouette en colonne étroite, est un clone mâle de cette espèce.",
+    "source": "Larousse (docs/species/populus_nigra.md)"
+   }
+  ]
+ },
+ "prunus_avium": {
+  "nom": "merisier",
+  "phrases": [
+   {
+    "texte": "Le merisier fleurit en avril et début mai, juste avant la sortie des feuilles, environ une semaine par arbre.",
+    "source": "Aas 2010 ; Atlas européen (Welk et al. 2016) (docs/validation/prunus_avium.md)"
+   },
+   {
+    "texte": "Il drageonne : de nouvelles pousses sortent de ses racines jusqu'à 10 à 15 m du pied.",
+    "source": "Pryor 1988 ; Albrecht 2010 (docs/validation/prunus_avium.md)"
+   }
+  ]
+ },
+ "prunus_domestica": {
+  "nom": "prunier",
+  "phrases": [
+   {
+    "texte": "Le prunier franc de pied, issu de semis ou de drageon, mesure 3 à 8 m et vit 30 à 50 ans.",
+    "source": "Wikipédia fr (docs/species/prunus_domestica.md)"
+   },
+   {
+    "texte": "Il fleurit en mars-avril, avant ses feuilles et environ une semaine avant le pommier.",
+    "source": "Wikipédia fr ; [maine_bloom_vs_apple] (docs/species/prunus_domestica.md)"
+   }
+  ]
+ },
+ "prunus_serotina": {
+  "nom": "cerisier noir",
+  "phrases": [
+   {
+    "texte": "Le cerisier noir, venu de l'est de l'Amérique du Nord, est devenu invasif dans les forêts sur sable du nord de la France.",
+    "source": "Engel et al. 2024 (docs/species/prunus_serotina.md)"
+   },
+   {
+    "texte": "Il fleurit après la sortie des feuilles, en grappes blanches de 10 à 15 cm, qui donnent des drupes rouges puis noires.",
+    "source": "Marquis 1990 ; Info Flora ; Bean (docs/species/prunus_serotina.md)"
+   }
+  ]
+ },
+ "pseudotsuga_menziesii": {
+  "nom": "douglas",
+  "phrases": [
+   {
+    "texte": "Le douglas, venu d'Amérique du Nord, dépasse 100 m dans son aire d'origine et peut y vivre jusqu'à 1300 ans.",
+    "source": "Atlas européen ; Wikipédia en (docs/species/pseudotsuga_menziesii.md)"
+   },
+   {
+    "texte": "Le plus haut arbre de France est un douglas de la Loire, mesuré à 68,9 m en 2025.",
+    "source": "Wikipédia fr (docs/species/pseudotsuga_menziesii.md)"
+   }
+  ]
+ },
+ "pterocarya_rehderiana": {
+  "nom": "ptérocaryer de Rehder",
+  "phrases": [
+   {
+    "texte": "Le ptérocaryer de Rehder est un hybride né à l'Arnold Arboretum de Boston, de graines reçues de Segrez en 1879 et 1880.",
+    "source": "Rubinstein & Dosmann 2020 ; Bean (docs/species/pterocarya_rehderiana.md)"
+   },
+   {
+    "texte": "Il drageonne si vigoureusement qu'un seul pied finit par former un bosquet autour de lui.",
+    "source": "Trees and Shrubs Online ; Bean (docs/species/pterocarya_rehderiana.md)"
+   }
+  ]
+ },
+ "pyrus_communis": {
+  "nom": "poirier",
+  "phrases": [
+   {
+    "texte": "Le poirier sauvage peut atteindre 22 m de haut et vivre 80 à 150 ans, parfois jusqu'à 250 ans.",
+    "source": "EUFORGEN (P. pyraster) (docs/species/pyrus_communis.md)"
+   },
+   {
+    "texte": "Il fleurit en avril-mai, avant le pommier, et ses formes sauvages portent des épines.",
+    "source": "Wikipédia fr et de ; Bernwode (docs/species/pyrus_communis.md)"
+   }
+  ]
+ },
+ "quercus_alba": {
+  "nom": "chêne blanc d'Amérique",
+  "phrases": [
+   {
+    "texte": "Le chêne blanc d'Amérique est le chêne le plus répandu de l'est de l'Amérique du Nord, du sud du Québec à la Floride.",
+    "source": "Silvics of North America (docs/species/quercus_alba.md)"
+   },
+   {
+    "texte": "Ses jeunes feuilles sortent roses au printemps et virent au rouge pourpré à l'automne.",
+    "source": "Silvics ; Morton ; Van den Berk (docs/species/quercus_alba.md)"
+   }
+  ]
+ },
+ "quercus_canariensis": {
+  "nom": "chêne zéen",
+  "phrases": [
+   {
+    "texte": "Le chêne zéen pousse dans le sud de l'Espagne et les montagnes du Maghreb, dans les ravins et au bord des cours d'eau.",
+    "source": "MITECO ; International Oak Society (docs/species/quercus_canariensis.md)"
+   },
+   {
+    "texte": "Semi-persistant, il garde ses feuilles jusque vers Noël, et parfois un ou deux mois de plus.",
+    "source": "Trees and Shrubs Online ; RHS (docs/species/quercus_canariensis.md)"
+   }
+  ]
+ },
+ "quercus_castaneifolia": {
+  "nom": "chêne à feuilles de châtaignier",
+  "phrases": [
+   {
+    "texte": "Le chêne à feuilles de châtaignier a des feuilles sans lobes, bordées de 8 à 12 grandes dents de chaque côté.",
+    "source": "Trees and Shrubs Online ; International Oak Society (docs/species/quercus_castaneifolia.md)"
+   },
+   {
+    "texte": "Dans les forêts du nord de l'Iran, il forme des géants de 50 à 63 m, âgés pour certains de 450 à 600 ans.",
+    "source": "International Oak Society (docs/species/quercus_castaneifolia.md)"
+   }
+  ]
+ },
+ "quercus_coccinea": {
+  "nom": "chêne écarlate",
+  "phrases": [
+   {
+    "texte": "Le chêne écarlate prend à l'automne un rouge vif, plus tardif que chez les autres chênes, qui dure six à huit semaines.",
+    "source": "RHS ; Trees and Shrubs Online (docs/species/quercus_coccinea.md)"
+   },
+   {
+    "texte": "Dans l'est des États-Unis, il pousse sur les crêtes et les pentes sèches, aux sols sableux, acides et pauvres.",
+    "source": "Silvics (Johnson 1990) ; FEIS (docs/species/quercus_coccinea.md)"
+   }
+  ]
+ },
+ "quercus_ellipsoidalis": {
+  "nom": "chêne ellipsoïdal",
+  "phrases": [
+   {
+    "texte": "Le chêne ellipsoïdal, des landes et savanes sur sable des Grands Lacs, est le chêne rouge qui supporte le mieux la sécheresse.",
+    "source": "FEIS (d'après Abrams 1988 et 1990) (docs/species/quercus_ellipsoidalis.md)"
+   },
+   {
+    "texte": "Ses glands de 1 à 2 cm, de forme ellipsoïde, mettent deux saisons à mûrir et tombent d'août à décembre.",
+    "source": "Trees and Shrubs Online ; Oaks of the World ; FEIS (docs/species/quercus_ellipsoidalis.md)"
+   }
+  ]
+ },
+ "quercus_frainetto": {
+  "nom": "chêne de Hongrie",
+  "phrases": [
+   {
+    "texte": "Le chêne de Hongrie vient des Balkans et du sud de l'Italie, et n'est sans doute pas indigène en Hongrie malgré son nom.",
+    "source": "atlas JRC ; EUFORGEN (docs/species/quercus_frainetto.md)"
+   },
+   {
+    "texte": "Ses feuilles de 10 à 20 cm, groupées au bout des rameaux, ont les lobes les plus profonds de tous les chênes.",
+    "source": "EUFORGEN ; atlas JRC ; Trees and Shrubs Online (docs/species/quercus_frainetto.md)"
+   }
+  ]
+ },
+ "quercus_laurifolia": {
+  "nom": "chêne laurier",
+  "phrases": [
+   {
+    "texte": "Le chêne laurier a des feuilles étroites à bord entier, qui restent vertes jusqu'au printemps en climat doux.",
+    "source": "Trees and Shrubs Online ; RHS ; NC State (docs/species/quercus_laurifolia.md)"
+   },
+   {
+    "texte": "Il pousse dans les plaines alluviales du sud-est des États-Unis, vite, et arrive à maturité vers 50 ans.",
+    "source": "Silvics ; NC State ; Virginia Tech (docs/species/quercus_laurifolia.md)"
+   }
+  ]
+ },
+ "quercus_macranthera": {
+  "nom": "chêne du Caucase",
+  "phrases": [
+   {
+    "texte": "Le chêne du Caucase forme la limite supérieure de la forêt dans le nord de l'Iran, jusqu'à 2400 m d'altitude.",
+    "source": "Noroozi (docs/species/candidats/quercus_macranthera.md)"
+   },
+   {
+    "texte": "Ses grandes feuilles coriaces portent 7 à 11 lobes arrondis par côté et sont grises et feutrées dessous.",
+    "source": "Bean ; Van den Berk ; RHS (docs/species/quercus_macranthera.md)"
+   }
+  ]
+ },
+ "quercus_muehlenbergii": {
+  "nom": "chêne de Muhlenberg",
+  "phrases": [
+   {
+    "texte": "Le chêne de Muhlenberg pousse dans l'est de l'Amérique du Nord, sur les sols calcaires secs et les affleurements de calcaire.",
+    "source": "Silvics (Sander 1990) (docs/species/quercus_muehlenbergii.md)"
+   },
+   {
+    "texte": "Sa feuille sans lobes, longue de 10 à 20 cm, porte de chaque côté 8 à 13 grosses dents.",
+    "source": "Virginia Tech ; Missouri ; Morton (docs/species/quercus_muehlenbergii.md)"
+   }
+  ]
+ },
+ "quercus_nigra": {
+  "nom": "chêne d'eau",
+  "phrases": [
+   {
+    "texte": "Le chêne d'eau, très planté dans les villes du sud des États-Unis, pousse vite mais son tronc pourrit souvent vers 50 ans.",
+    "source": "Silvics ; NC State ; Clemson (docs/species/quercus_nigra.md)"
+   },
+   {
+    "texte": "Sa feuille de 5 à 10 cm, plus large près du bout, est entière ou porte 2 ou 3 lobes peu marqués.",
+    "source": "Trees and Shrubs Online ; Oaks of the World (docs/species/quercus_nigra.md)"
+   }
+  ]
+ },
+ "quercus_palustris": {
+  "nom": "chêne des marais",
+  "phrases": [
+   {
+    "texte": "Le chêne des marais pousse dans les bas-fonds plats et argileux de l'est des États-Unis, inondés en hiver.",
+    "source": "Silvics (McQuilkin 1990) ; atlas JRC (docs/species/quercus_palustris.md)"
+   },
+   {
+    "texte": "Ses branches hautes se redressent, celles du milieu restent horizontales et les basses retombent, d'où sa silhouette pyramidale.",
+    "source": "Silvics ; Trees and Shrubs Online (docs/species/quercus_palustris.md)"
+   }
+  ]
+ },
+ "quercus_petraea": {
+  "nom": "chêne sessile",
+  "phrases": [
+   {
+    "texte": "Le chêne sessile garde un tronc principal droit jusque dans la cime, plus serrée que celle du chêne pédonculé.",
+    "source": "Atlas européen des essences forestières (docs/species/quercus_petraea.md)"
+   },
+   {
+    "texte": "Son pivot descend plus profond que celui du pédonculé, mais il supporte moins bien les sols gorgés d'eau.",
+    "source": "Atlas européen ; Niinemets & Valladares (docs/species/quercus_petraea.md)"
+   }
+  ]
+ },
+ "quercus_phellos": {
+  "nom": "chêne saule",
+  "phrases": [
+   {
+    "texte": "Le chêne saule a des feuilles entières et étroites, de 5 à 12 cm de long sur 1 à 2,5 cm, comme celles d'un saule.",
+    "source": "Trees and Shrubs Online ; Van den Berk (docs/species/quercus_phellos.md)"
+   },
+   {
+    "texte": "Il pousse sur les terrasses des rivières du sud-est des États-Unis et donne une bonne glandée presque chaque année.",
+    "source": "Silvics ; FEIS (docs/species/quercus_phellos.md)"
+   }
+  ]
+ },
+ "quercus_robur": {
+  "nom": "chêne pédonculé",
+  "phrases": [
+   {
+    "texte": "Le chêne pédonculé supporte mieux les sols gorgés d'eau que le chêne sessile, selon les notes de tolérance publiées.",
+    "source": "Niinemets & Valladares 2006 (data/validation/quercus_robur.ron)"
+   },
+   {
+    "texte": "Le chêne d'Ivenack, en Allemagne, mesure 11 m de tour, soit environ 3,5 m de diamètre.",
+    "source": "Wikipédia (de), Stieleiche (data/validation/quercus_robur.ron)"
+   }
+  ]
+ },
+ "quercus_rubra": {
+  "nom": "chêne rouge d'Amérique",
+  "phrases": [
+   {
+    "texte": "Le chêne rouge d'Amérique, introduit en Europe en 1691, est le feuillu étranger le plus répandu des forêts allemandes.",
+    "source": "Aas ; Nagel (docs/species/candidats/quercus_rubra.md)"
+   },
+   {
+    "texte": "Ses grandes feuilles à 7 à 11 lobes pointus virent à l'orange vif ou à l'écarlate en automne.",
+    "source": "Trees and Shrubs Online ; Aas ; University of Kentucky (docs/species/quercus_rubra.md)"
+   }
+  ]
+ },
+ "raphanus_sativus": {
+  "nom": "radis",
+  "phrases": [
+   {
+    "texte": "Le radis a le cycle le plus court du potager : 35 jours du semis à la récolte, avec une levée en 4 jours à 20 °C.",
+    "source": "FAO-56 ; Harrington (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Il se sème de février à avril puis d'août à octobre, et fait ses meilleures racines entre 10 et 18 °C.",
+    "source": "CIVAM ; Wikipédia (en) (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "ribes_nigrum": {
+  "nom": "cassissier",
+  "phrases": [
+   {
+    "texte": "Le cassissier vient des régions tempérées d'Europe centrale et du Nord et d'Asie du Nord, sur des sols humides et fertiles.",
+    "source": "Wikipédia (en) (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs, ouvertes ou encore en bouton, gèlent dès que le thermomètre descend sous -2 °C au printemps.",
+    "source": "Wikipédia (en, fr) (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "ribes_rubrum": {
+  "nom": "groseillier rouge",
+  "phrases": [
+   {
+    "texte": "Le groseillier rouge est un arbuste à plusieurs tiges, originaire d'Europe occidentale.",
+    "source": "Wikipédia (en) ; FAO-56 (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Les variétés à gros fruits ont été obtenues au XVIIe siècle en Belgique et dans le nord de la France.",
+    "source": "Wikipédia (en) (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "ribes_uva_crispa": {
+  "nom": "groseillier à maquereau",
+  "phrases": [
+   {
+    "texte": "Le groseillier à maquereau est un arbuste épineux qui forme une touffe de plusieurs tiges partant du pied.",
+    "source": "FAO-56 (docs/potager/especes.md ; docs/species/ribes_uva_crispa.md)"
+   },
+   {
+    "texte": "On le cultive depuis si longtemps qu'on distingue mal les buissons sauvages des pieds échappés des jardins.",
+    "source": "Wikipédia (en) (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "rosa_agrestis": {
+  "nom": "rosier des haies",
+  "phrases": [
+   {
+    "texte": "Le rosier des haies pousse dans les buissons et les lisières sur sol calcaire, et dépasse souvent 2 m.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs blanc rosé de 2 à 4 cm laissent place à des cynorrhodons rouges de 10 à 15 mm.",
+    "source": "Info Flora ; Wikipédia (fr, es) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_arvensis": {
+  "nom": "rosier des champs",
+  "phrases": [
+   {
+    "texte": "Le rosier des champs dépasse rarement 1 m de haut : ses rameaux courent au sol sur plusieurs mètres et s'y enracinent.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs blanches portent des styles soudés en une petite colonne au centre, en juin et juillet.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_canina": {
+  "nom": "églantier",
+  "phrases": [
+   {
+    "texte": "L'églantier lance dès sa première année des pousses de plus de 2 m depuis la base, qui s'arquent ensuite.",
+    "source": "Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses cynorrhodons ovales, mûrs en septembre, restent souvent sur l'arbuste jusqu'au printemps.",
+    "source": "Wikipédia (en, de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_corymbifera": {
+  "nom": "rosier des buissons",
+  "phrases": [
+   {
+    "texte": "Le rosier des buissons ressemble à l'églantier, mais ses folioles sont couvertes de poils fins au revers.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Cet arbuste de 2 à 3 m fleurit en juin et donne des cynorrhodons orange-rouge de 1,5 à 2 cm.",
+    "source": "Wikipédia (de) ; Info Flora (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_gallica": {
+  "nom": "rosier de France",
+  "phrases": [
+   {
+    "texte": "Le rosier de France, ou rose de Provins, ne dépasse guère 1 m mais s'étend en colonies par des tiges souterraines.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses grandes fleurs solitaires roses ou pourpres, de 5 à 7 cm, en font l'ancêtre des roses anciennes de jardin.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_glauca": {
+  "nom": "rosier glauque",
+  "phrases": [
+   {
+    "texte": "Le rosier glauque se reconnaît à son feuillage gris bleuté lavé de pourpre et à ses rameaux pourpres.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs rose vif, souvent groupées par trois, s'ouvrent en juin dans les buissons de montagne.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_majalis": {
+  "nom": "rosier de mai",
+  "phrases": [
+   {
+    "texte": "Le rosier de mai, ou rosier cannelle, a une écorce brun cannelle et forme des colonies serrées par ses stolons.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Il fleurit dès mai, et ses fleurs rose vif n'offrent aux insectes que du pollen, sans nectar.",
+    "source": "Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_micrantha": {
+  "nom": "rosier à petites fleurs",
+  "phrases": [
+   {
+    "texte": "Le rosier à petites fleurs porte des fleurs roses de 3 cm au plus, groupées par deux à quatre.",
+    "source": "Wikipédia (es) ; Pladias (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "On le trouve dans les pinèdes et les rocailles, où il donne en automne des cynorrhodons écarlates de 1 à 2 cm.",
+    "source": "Info Flora ; Wikipédia (es) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_pendulina": {
+  "nom": "rosier des Alpes",
+  "phrases": [
+   {
+    "texte": "Le rosier des Alpes monte jusqu'à l'étage alpin et porte très peu d'aiguillons sur le haut de ses tiges.",
+    "source": "Info Flora ; Wikipédia (en) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs rouge carmin donnent des cynorrhodons ovoïdes qui pendent, longs de 2,5 cm au plus.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_rubiginosa": {
+  "nom": "rosier rouillé",
+  "phrases": [
+   {
+    "texte": "Le rosier rouillé, aussi appelé églantier odorant, forme un buisson dense de 1 à 3 m sur les prés secs ensoleillés.",
+    "source": "Wikipédia (de) ; Info Flora ; Pladias (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses cynorrhodons de 1,5 à 2 cm passent du vert au jaune, puis à l'écarlate en mûrissant.",
+    "source": "Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_sempervirens": {
+  "nom": "rosier toujours vert",
+  "phrases": [
+   {
+    "texte": "Le rosier toujours vert, de Méditerranée, garde ses feuilles une grande partie de l'hiver.",
+    "source": "Wikipédia (en) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Il grimpe jusqu'à 3,5 m sur un support et porte des fleurs blanches de 3 à 5 cm, seules ou par deux à neuf.",
+    "source": "Wikipédia (en, fr, es) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_spinosissima": {
+  "nom": "rosier pimprenelle",
+  "phrases": [
+   {
+    "texte": "Le rosier pimprenelle reste bas mais colonise les dunes et les rocailles par des stolons longs de plusieurs mètres.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs blanches s'ouvrent dès mai et donnent des cynorrhodons ronds presque noirs.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_tomentosa": {
+  "nom": "rosier tomenteux",
+  "phrases": [
+   {
+    "texte": "Le rosier tomenteux pousse dans les buissons et les bois sur sol sec, jusqu'à 1400 m d'altitude.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs de 4 cm, rose clair à blanches, peuvent former des graines même sans pollinisation.",
+    "source": "Wikipédia (fr, de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rosa_villosa": {
+  "nom": "rosier velu",
+  "phrases": [
+   {
+    "texte": "Le rosier velu, ou rosier pomme, s'accroche aux pentes rocheuses et aux fentes de rochers en montagne.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses gros cynorrhodons, jusqu'à 2,5 cm, sont comestibles et suivent des fleurs pouvant atteindre 5 cm.",
+    "source": "Wikipédia (de, fr) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "rubus_fruticosus": {
+  "nom": "ronce",
+  "phrases": [
+   {
+    "texte": "La ronce pousse des tiges de 3 à 4 m, parfois 10 m, qui se dressent puis s'arquent et vivent deux ans.",
+    "source": "Wikipédia (fr) (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Le bout de ses tiges arquées s'enracine au contact du sol, et ses stolons courent jusqu'à 6 m.",
+    "source": "Wikipédia (de) (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "rubus_idaeus": {
+  "nom": "framboisier",
+  "phrases": [
+   {
+    "texte": "Le framboisier non remontant porte ses fruits sur les tiges de deuxième année, qui meurent ensuite.",
+    "source": "Wikipédia (en) (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Les variétés remontantes donnent une récolte d'automne sur les tiges poussées dans l'année.",
+    "source": "Wikipédia (en) (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "salvia_aethiopis": {
+  "nom": "sauge d'Éthiopie",
+  "phrases": [
+   {
+    "texte": "La sauge d'Éthiopie forme une grande rosette laineuse aux feuilles de 10 à 25 cm, en plein soleil.",
+    "source": "Wikipédia (de) ; Pladias (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "En mai et juin, elle dresse une inflorescence en candélabre jusqu'à 45 cm, couverte de fleurs blanches.",
+    "source": "Pladias ; Wikipédia (de, it) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_argentea": {
+  "nom": "sauge argentée",
+  "phrases": [
+   {
+    "texte": "La sauge argentée étale la première année une rosette de feuilles argentées qui atteint environ 1 m de large.",
+    "source": "Wikipédia (en, fr) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Elle fleurit la deuxième année, en juin et juillet, avec des fleurs blanches teintées de jaune ou de rose.",
+    "source": "Wikipédia (fr, de, en) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_austriaca": {
+  "nom": "sauge d'Autriche",
+  "phrases": [
+   {
+    "texte": "La sauge d'Autriche, plante des steppes, garde une rosette plaquée au sol en plein soleil et sur sol très sec.",
+    "source": "Pladias ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "De mai à juin, elle dresse une hampe de 60 à 80 cm aux fleurs blanc jaunâtre de 15 à 20 mm.",
+    "source": "Pladias ; Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_fruticosa": {
+  "nom": "sauge de Grèce",
+  "phrases": [
+   {
+    "texte": "La sauge de Grèce est un arbrisseau persistant de Méditerranée orientale, qui gèle lors des hivers froids.",
+    "source": "Wikipédia (en, fr, de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Elle porte des galles laineuses d'environ 2,5 cm, appelées « pommes de sauge ».",
+    "source": "Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_glutinosa": {
+  "nom": "sauge glutineuse",
+  "phrases": [
+   {
+    "texte": "La sauge glutineuse est une plante collante des sous-bois, qui fleurit à l'ombre de juillet à septembre.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses grandes fleurs jaunes de 3 à 4,5 cm, ponctuées de brun rouge, sont pollinisées par les bourdons.",
+    "source": "Info Flora ; Wikipédia (de) (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_lavandulifolia": {
+  "nom": "sauge d'Espagne",
+  "phrases": [
+   {
+    "texte": "La sauge d'Espagne est un petit sous-arbrisseau aromatique aux feuilles persistantes d'un gris blanchâtre.",
+    "source": "Wikipédia en espagnol et en anglais (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Elle pousse dans les rocailles de montagne du centre et de l'est de l'Espagne et du sud de la France.",
+    "source": "Wikipédia en allemand (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_nemorosa": {
+  "nom": "sauge des bois",
+  "phrases": [
+   {
+    "texte": "La sauge des bois porte des épis dressés de petites fleurs lilas-bleu de 10 à 15 mm, de juin à juillet.",
+    "source": "Pladias ; Wikipédia en allemand (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Si l'on coupe ses hampes fanées, elle refleurit dans la même saison.",
+    "source": "Wikipédia en français (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_officinalis": {
+  "nom": "sauge officinale",
+  "phrases": [
+   {
+    "texte": "La sauge officinale est un sous-arbrisseau à feuillage persistant dont la tige devient ligneuse à la base.",
+    "source": "Info Flora ; Wikipédia en anglais (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Venue d'Europe du Sud, elle vit dans les prés secs et les rocailles, jusqu'à 2000 m d'altitude près de Grenade.",
+    "source": "Info Flora ; Wikipédia en allemand (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_pratensis": {
+  "nom": "sauge des prés",
+  "phrases": [
+   {
+    "texte": "La sauge des prés fleurit en bleu violacé de mai à août dans les prairies sèches et les talus calcaires.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Quand un bourdon entre dans la fleur, il actionne un levier qui rabat l'anthère sur son dos.",
+    "source": "Wikipédia en allemand (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_rosmarinus": {
+  "nom": "romarin",
+  "phrases": [
+   {
+    "texte": "Le romarin est un arbrisseau persistant des garrigues aux feuilles étroites et enroulées par les bords.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Il fleurit surtout en mars et avril, et un pied peut vivre 35 ans.",
+    "source": "Wikipédia en allemand et en anglais (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_sclarea": {
+  "nom": "sauge sclarée",
+  "phrases": [
+   {
+    "texte": "La sauge sclarée forme d'abord une rosette de grandes feuilles, fleurit l'année suivante puis meurt.",
+    "source": "Info Flora ; Wikipédia en allemand (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "Ses fleurs lilas et jaune pâle s'ouvrent en juin et juillet entre de grandes bractées lavées de rose violacé.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_verbenaca": {
+  "nom": "sauge fausse-verveine",
+  "phrases": [
+   {
+    "texte": "La sauge fausse-verveine porte de petites fleurs lilas de 6 à 10 mm au-dessus d'une rosette de feuilles.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "À l'automne, elle produit des fleurs encore plus petites qui se fécondent sans s'ouvrir.",
+    "source": "Wikipédia en allemand (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "salvia_verticillata": {
+  "nom": "sauge verticillée",
+  "phrases": [
+   {
+    "texte": "La sauge verticillée groupe ses fleurs violet clair en étages très fournis de 15 à 30 fleurs.",
+    "source": "Info Flora (docs/fleurs/especes.md)"
+   },
+   {
+    "texte": "On la trouve sur les prés secs, les talus et le ballast des voies ferrées, jusqu'à 2380 m au Caucase.",
+    "source": "Info Flora ; Wikipédia en allemand (docs/fleurs/especes.md)"
+   }
+  ]
+ },
+ "sassafras_albidum": {
+  "nom": "sassafras",
+  "phrases": [
+   {
+    "texte": "Le sassafras porte sur un même rameau trois formes de feuilles : entière, en moufle et à trois lobes.",
+    "source": "Trees and Shrubs Online ; Virginia Tech ; NC State (docs/species/sassafras_albidum.md)"
+   },
+   {
+    "texte": "Il drageonne beaucoup et forme des fourrés clonaux, mais jaunit de chlorose en sol calcaire.",
+    "source": "Griggs ; UConn ; Cornell (docs/species/sassafras_albidum.md)"
+   }
+  ]
+ },
+ "solanum_lycopersicum": {
+  "nom": "tomate",
+  "phrases": [
+   {
+    "texte": "La tomate vient du Mexique, et ses espèces sauvages proches vivent surtout dans les Andes.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Elle aime 15 °C la nuit et 25 °C le jour, et souffre dès que le thermomètre descend sous 2 °C.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "solanum_melongena": {
+  "nom": "aubergine",
+  "phrases": [
+   {
+    "texte": "L'aubergine, originaire d'Asie, est cultivée depuis la préhistoire.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "On la repique au jardin seulement quand les nuits ne descendent plus sous 10 °C.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "solanum_tuberosum": {
+  "nom": "pomme de terre",
+  "phrases": [
+   {
+    "texte": "La pomme de terre a été domestiquée il y a environ 8000 ans entre le sud du Pérou et le nord-ouest de la Bolivie.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses tubercules se forment mieux quand les nuits restent sous 15 °C.",
+    "source": "Wikipédia en allemand (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "spathodea_campanulata": {
+  "nom": "tulipier du Gabon",
+  "phrases": [
+   {
+    "texte": "Le tulipier du Gabon, arbre d'Afrique tropicale, ouvre de grandes fleurs écarlates en tulipe de 10 à 12 cm.",
+    "source": "PIER (Fosberg) ; UF/IFAS ; Monaco (docs/species/spathodea_campanulata.md)"
+   },
+   {
+    "texte": "Ses parties aériennes meurent vers -1 ou -2 °C : sous nos climats, il ne vit qu'en serre chauffée.",
+    "source": "Monaco Nature Encyclopedia ; Larousse (docs/species/spathodea_campanulata.md)"
+   }
+  ]
+ },
+ "spinacia_oleracea": {
+  "nom": "épinard",
+  "phrases": [
+   {
+    "texte": "L'épinard a probablement été domestiqué en Asie centrale, dans l'actuel Afghanistan ou au Tadjikistan.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Il se sème en fin d'hiver ou à la fin de l'été, et ses graines germent dès 2 °C de sol.",
+    "source": "CIVAM ; Harrington (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "styphnolobium_japonicum": {
+  "nom": "sophora du Japon",
+  "phrases": [
+   {
+    "texte": "Le sophora du Japon vient de Chine, et le pied semé en 1747 au Jardin des Plantes de Paris vit toujours.",
+    "source": "Trees and Shrubs Online ; MNHN (docs/species/styphnolobium_japonicum.md)"
+   },
+   {
+    "texte": "Il fleurit en blanc crème en plein été, puis garde l'hiver ses gousses en chapelet.",
+    "source": "Ville de Paris ; Van den Berk ; Isely (docs/species/styphnolobium_japonicum.md)"
+   }
+  ]
+ },
+ "taxus_baccata": {
+  "nom": "if commun",
+  "phrases": [
+   {
+    "texte": "L'if commun est l'arbre d'Europe qui supporte le plus d'ombre ; il pousse très lentement et vit plus de mille ans.",
+    "source": "European Atlas of Forest Tree Species ; Wikipédia (docs/species/taxus_baccata.md)"
+   },
+   {
+    "texte": "Toute la plante est toxique, sauf l'arille rouge et charnu qui entoure la graine.",
+    "source": "European Atlas of Forest Tree Species (docs/species/taxus_baccata.md)"
+   }
+  ]
+ },
+ "tilia_cordata": {
+  "nom": "tilleul à petites feuilles",
+  "phrases": [
+   {
+    "texte": "Le tilleul à petites feuilles peut vivre plus de mille ans, même recépé en taillis.",
+    "source": "European Atlas of Forest Tree Species ; Radoglou et al. 2009 (docs/species/tilia_cordata.md)"
+   },
+   {
+    "texte": "Ses vieilles souches rejettent sans faiblir et finissent par former des cercles de 16 m de diamètre.",
+    "source": "European Atlas of Forest Tree Species ; Radoglou et al. 2009 (docs/species/tilia_cordata.md)"
+   }
+  ]
+ },
+ "tilia_oliveri": {
+  "nom": "tilleul d'Oliver",
+  "phrases": [
+   {
+    "texte": "Le tilleul d'Oliver vient des forêts de montagne de Chine centrale, entre 1300 et 2300 m d'altitude.",
+    "source": "Flora of China (docs/species/tilia_oliveri.md)"
+   },
+   {
+    "texte": "Ses feuilles sont vert moyen dessus et blanches dessous, et ses fleurs jaune pâle embaument en été.",
+    "source": "RHS ; Trees and Shrubs Online (docs/species/tilia_oliveri.md)"
+   }
+  ]
+ },
+ "tilia_tomentosa": {
+  "nom": "tilleul argenté",
+  "phrases": [
+   {
+    "texte": "Le tilleul argenté, venu des Balkans, porte des feuilles vert sombre dessus et feutrées d'argent dessous.",
+    "source": "Trees and Shrubs Online ; RHS ; NC State (docs/species/tilia_tomentosa.md)"
+   },
+   {
+    "texte": "C'est le dernier tilleul à fleurir, de mi-juillet à début août, avec des fleurs blanc crème à odeur de miel.",
+    "source": "Koch & Stevenson ; Trees and Shrubs Online ; RHS (docs/species/tilia_tomentosa.md)"
+   }
+  ]
+ },
+ "vaccinium_corymbosum": {
+  "nom": "myrtille arbustive",
+  "phrases": [
+   {
+    "texte": "La myrtille arbustive vient de l'est de l'Amérique du Nord et supporte des hivers à -30 °C.",
+    "source": "Wikipédia en anglais et en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Elle demande un sol très acide, de pH 4,5 à 5,5, et meurt en terre calcaire.",
+    "source": "Wikipédia en anglais (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "vaccinium_myrtillus": {
+  "nom": "myrtille",
+  "phrases": [
+   {
+    "texte": "La myrtille est un sous-arbrisseau de 10 à 60 cm qui s'étend par rhizomes sur des milliers de m².",
+    "source": "Wikipédia en allemand (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Elle ne pousse qu'en sol très acide et donne ses baies de juillet à septembre, jusqu'à 2350 m d'altitude.",
+    "source": "Wikipédia en allemand (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "vicia_faba": {
+  "nom": "fève",
+  "phrases": [
+   {
+    "texte": "La fève germe dès 2 à 3 °C de sol et résiste bien au gel ; en Italie, on la sème le 2 novembre.",
+    "source": "Wikipédia en allemand et en anglais (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Après la récolte, elle laisse dans le sol jusqu'à 125 kg d'azote par hectare pour la culture suivante.",
+    "source": "Wikipédia en allemand (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "vicia_lens": {
+  "nom": "lentille",
+  "phrases": [
+   {
+    "texte": "La lentille était déjà domestiquée en Iran entre 9500 et 8000 ans avant notre ère.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Elle aime les sols légers de pH 6 à 8 et met environ 150 jours entre le semis d'avril et la récolte.",
+    "source": "Wikipédia en français ; FAO-56 (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "vitis_vinifera": {
+  "nom": "vigne",
+  "phrases": [
+   {
+    "texte": "La vigne est une liane à vrilles, domestiquée au Proche-Orient il y a 6000 à 8000 ans.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   },
+   {
+    "texte": "Ses racines descendent de 2 à 5 m, et l'on en a suivi jusqu'à 12 ou 15 m de profondeur.",
+    "source": "Wikipédia en français (docs/potager/especes.md)"
+   }
+  ]
+ },
+ "zelkova_serrata": {
+  "nom": "zelkova du Japon",
+  "phrases": [
+   {
+    "texte": "Le zelkova du Japon, ou keyaki, est un arbre de sanctuaire au Japon et y donne le bois le plus estimé.",
+    "source": "Trees and Shrubs Online ; préfecture d'Osaka (docs/species/zelkova_serrata.md)"
+   },
+   {
+    "texte": "Son écorce grise et lisse s'écaille avec l'âge en plaques qui montrent une écorce orange-brun.",
+    "source": "Van den Berk ; NC State ; Trees and Shrubs Online (docs/species/zelkova_serrata.md)"
+   }
+  ]
+ }
+}

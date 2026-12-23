@@ -375,17 +375,33 @@ uniform float tl_on = 0.0;
 uniform float tl_keep = 1.0;
 uniform vec3 tl_tint = vec3(1.0);
 uniform float tl_sen = 0.0;
+// Crown occlusion: UV2.x is the light the card's shoot receives (mesh.rs, Node.light). Inner cards get less sky
+// (ambient) and a little less sun; ao_strength 0 = off.
+uniform float ao_strength = 1.0;
+uniform float ao_min = 0.5;
+uniform float ao_light = 0.15;
+// Sheen of the leaf cuticle.
+uniform float leaf_specular = 0.3;
+uniform float leaf_roughness = 0.6;
+// Flutter of each card (on top of the tree's sway): the distal end (v = 0) swings along the card normal, the base
+// stays on its twig; amplitude (m) at a moderate wind, grows with the wind (wind_b.z), phase per card.
+uniform float flutter_amp = 0.035;
 """ + WindSway.GLSL + """
 void vertex() {
 	VERTEX = wind_sway(VERTEX);
+	uint h = uint(VERTEX_ID) / 4u;  // 4 vertices per card (mesh.rs build_leaves)
+	h ^= h >> 16u;
+	h *= 0x7feb352du;
+	h ^= h >> 15u;
+	h *= 0x846ca68bu;
+	h ^= h >> 16u;
+	float card = float(h & 0xFFFFu) / 65535.0;
+	float card2 = float(h >> 16u) / 65535.0;
+	float gust = clamp(wind_b.z / 0.0075, 0.0, 3.0);  // 1 at 5 m/s (wind_sway.gd: flutter = 0.0015 U)
+	float f = (1.0 - UV.y) * flutter_amp * gust * (0.6 + 0.8 * card2);
+	VERTEX += NORMAL * f * sin(4.0 * wind_b.w + TAU * card) + vec3(0.0, 0.3 * f * sin(5.3 * wind_b.w + TAU * card2), 0.0);
 	if (tl_on > 0.5) {
-		uint h = uint(VERTEX_ID) / 4u;  // 4 vertices per card (mesh.rs build_leaves)
-		h ^= h >> 16u;
-		h *= 0x7feb352du;
-		h ^= h >> 15u;
-		h *= 0x846ca68bu;
-		h ^= h >> 16u;
-		if (float(h & 0xFFFFu) / 65535.0 >= tl_keep) {
+		if (card >= tl_keep) {
 			VERTEX = vec3(0.0);  // zero-area card: not drawn, casts no shadow
 		}
 	}
@@ -402,8 +418,10 @@ void fragment() {
 	c = mix(c * summer_gain, pow(c, vec3(autumn_gamma)) * autumn_gain, sen);
 	ALBEDO = t.rgb * c;
 	BACKLIGHT = mix(summer_backlight, c * autumn_backlight, sen);
-	ROUGHNESS = 0.9;
-	SPECULAR = 0.0;
+	ROUGHNESS = leaf_roughness;
+	SPECULAR = leaf_specular;
+	AO = mix(1.0, mix(ao_min, 1.0, smoothstep(0.05, 0.75, UV2.x)), ao_strength);
+	AO_LIGHT_AFFECT = ao_light * ao_strength;
 	vec2 dx = dFdx(UV * tsize);
 	vec2 dy = dFdy(UV * tsize);
 	float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));

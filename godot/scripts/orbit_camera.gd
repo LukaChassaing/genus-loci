@@ -26,6 +26,9 @@ var manual: bool = false           # the user zoomed/panned: auto-follow is off 
 var root_view: bool = false
 ## Ensemble preset: frames the whole block (crown, full rim, keel) instead of the tree.
 var ensemble: bool = false
+## Vue nommée cadrée sur une partie de l'arbre (boutons « Couronne », « Tronc » du Hud) : "couronne", "tronc" ou ""
+## (l'arbre entier). Le cadrage suit la croissance comme celui de l'arbre entier.
+var focus: String = ""
 ## Set by main: lets the camera keep out of the solid soil (never start or end up inside the ground).
 var soil: SoilBlock
 ## Azimuth of the removed wedge (the root view looks along it).
@@ -210,6 +213,9 @@ func fit_to(height_m: float, crown_r: float, plug_r: float, plug_d: float, wedge
 		return
 	if manual:
 		return
+	if focus != "" and not root_view and not ensemble:
+		_fit_focus()
+		return
 	if root_view:
 		_fit_pitch = root_pitch()  # follows the soil body's flatness
 		goal_pitch = _fit_pitch
@@ -239,6 +245,7 @@ func reset_view() -> void:
 	root_view = false
 	use_override = false
 	ensemble = false
+	focus = ""
 	_set_preset_angles(DEFAULT_YAW, DEFAULT_PITCH)
 
 
@@ -250,6 +257,10 @@ func reframe() -> void:
 		_set_preset_angles(wedge_dir, root_pitch())
 	elif ensemble:
 		_set_preset_angles(DEFAULT_YAW, ENSEMBLE_PITCH)
+	elif focus == "couronne":
+		_set_preset_angles(DEFAULT_YAW, CROWN_PITCH)
+	elif focus == "tronc":
+		_set_preset_angles(DEFAULT_YAW, TRUNK_PITCH)
 	else:
 		_set_preset_angles(DEFAULT_YAW, DEFAULT_PITCH)
 
@@ -272,7 +283,50 @@ func frame_from(yw: float, pt: float) -> void:
 func toggle_ensemble() -> void:
 	ensemble = not ensemble
 	root_view = false
+	focus = ""
 	reframe()
+
+
+## Vues nommées des boutons du Hud : "sous_terre", "couronne", "tronc", "ensemble", ou "" (l'arbre entier). Les touches
+## R et E y mènent aussi (toggle_root_view, toggle_ensemble).
+const VIEWS: Array[String] = ["sous_terre", "couronne", "tronc", "ensemble"]
+const CROWN_PITCH: float = 0.22   # la couronne vue d'un peu plus haut que l'arbre entier
+const TRUNK_PITCH: float = 0.04
+
+
+func show_view(id: String) -> void:
+	root_view = id == "sous_terre"
+	ensemble = id == "ensemble"
+	focus = id if id == "couronne" or id == "tronc" else ""
+	reframe()
+
+
+## La vue nommée en cours ("" : l'arbre entier ou une vue libre).
+func current_view() -> String:
+	if root_view:
+		return "sous_terre"
+	if ensemble:
+		return "ensemble"
+	return focus
+
+
+## Couronne ou tronc : une sphère de rayon `r` autour du point visé tient dans la zone libre (hauteur et largeur).
+func _fit_focus() -> void:
+	var c: Vector3
+	var r: float
+	if focus == "couronne":
+		r = maxf(maxf(_crown_r, 0.3 * _h) * 1.1, 0.4 * _h) + 0.2
+		c = Vector3(0.0, maxf(0.68 * _h, 0.5), 0.0)
+	else:
+		# Le pied du tronc et son empattement, un peu de sol : quelques mètres de haut, plus pour un gros tronc.
+		r = maxf(trunk_radius() * 4.0, 1.5)
+		c = Vector3(0.0, r * 0.75, 0.0)
+	var tan_v: float = tan(deg_to_rad(FOV_DEG) * 0.5)
+	var fh: float = maxf(_free_rect.size.y, 100.0) / maxf(_view_size.y, 1.0)
+	var fw: float = maxf(_free_rect.size.x, 100.0) / maxf(_view_size.y, 1.0)
+	var dist: float = maxf(r / (tan_v * fh), r / (tan_v * fw)) / FILL
+	goal_target = c
+	goal_distance = clampf(dist, 1.0, MAX_DIST)
 
 ## Root-view pitch: the soil body follows the root system, a flat lens under an old tree (much wider than
 ## deep) is looked at from higher up so its roots spread out instead of collapsing into a thin band.
@@ -285,6 +339,7 @@ func root_pitch() -> float:
 func toggle_root_view() -> void:
 	root_view = not root_view
 	ensemble = false
+	focus = ""
 	reframe()
 
 

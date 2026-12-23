@@ -56,7 +56,7 @@ func _process(_delta: float) -> void:
 	cards_mmi.set_instance_shader_parameter(&"tree_origin", o)
 	twigs_mmi.set_instance_shader_parameter(&"tree_origin", o)
 	if source_mat != null:
-		for p: StringName in [&"tl_on", &"tl_keep", &"tl_tint", &"tl_sen"]:
+		for p: StringName in [&"tl_on", &"tl_keep", &"tl_tint", &"tl_sen", &"ao_strength", &"leaf_specular", &"flutter_amp"]:
 			var v: Variant = source_mat.get_shader_parameter(p)
 			if v != null:
 				mat.set_shader_parameter(p, v)
@@ -259,12 +259,23 @@ uniform float tl_on = 0.0;
 uniform float tl_keep = 1.0;
 uniform vec3 tl_tint = vec3(1.0);
 uniform float tl_sen = 0.0;
+// Occlusion du houppier, reflet et frémissement : mêmes réglages que les cartes plates (make_leaf_material).
+uniform float ao_strength = 1.0;
+uniform float ao_min = 0.5;
+uniform float ao_light = 0.15;
+uniform float leaf_specular = 0.3;
+uniform float leaf_roughness = 0.6;
+uniform float flutter_amp = 0.035;
 instance uniform vec3 tree_origin = vec3(0.0);
+varying float shoot_light;
 """ + WindSway.GLSL + """
 void vertex() {
 	vec4 cu = INSTANCE_CUSTOM;
-	bool mir = cu.w > 1.5;
-	float u0 = cu.w - (mir ? 2.0 : 0.0);
+	float lit = floor(cu.w / 4.0);
+	shoot_light = lit / 100.0;
+	float w = cu.w - 4.0 * lit;
+	bool mir = w > 1.5;
+	float u0 = w - (mir ? 2.0 : 0.0);
 	UV = vec2(u0 + %.3f * (mir ? 1.0 - UV.x : UV.x), UV.y);
 	if (mir) {
 		TANGENT = -TANGENT;
@@ -272,16 +283,19 @@ void vertex() {
 	vec3 crown = normalize(mat3(MODEL_MATRIX) * cu.xyz);
 	NORMAL = normalize(mix(NORMAL, crown, crown_bend));
 	VERTEX = tree_origin + wind_sway(VERTEX - tree_origin);
-	if (tl_on > 0.5) {
-		uint h = uint(INSTANCE_ID);
-		h ^= h >> 16u;
-		h *= 0x7feb352du;
-		h ^= h >> 15u;
-		h *= 0x846ca68bu;
-		h ^= h >> 16u;
-		if (float(h & 0xFFFFu) / 65535.0 >= tl_keep) {
-			VERTEX = tree_origin;
-		}
+	uint h = uint(INSTANCE_ID);
+	h ^= h >> 16u;
+	h *= 0x7feb352du;
+	h ^= h >> 15u;
+	h *= 0x846ca68bu;
+	h ^= h >> 16u;
+	float card = float(h & 0xFFFFu) / 65535.0;
+	float card2 = float(h >> 16u) / 65535.0;
+	float gust = clamp(wind_b.z / 0.0075, 0.0, 3.0);
+	float f = (1.0 - UV.y) * flutter_amp * gust * (0.6 + 0.8 * card2);
+	VERTEX += NORMAL * f * sin(4.0 * wind_b.w + TAU * card) + vec3(0.0, 0.3 * f * sin(5.3 * wind_b.w + TAU * card2), 0.0);
+	if (tl_on > 0.5 && card >= tl_keep) {
+		VERTEX = tree_origin;
 	}
 }
 void fragment() {
@@ -298,8 +312,10 @@ void fragment() {
 	BACKLIGHT = mix(summer_backlight, c * autumn_backlight, sen);
 	NORMAL_MAP = texture(leaf_nrm, UV).xyz;
 	NORMAL_MAP_DEPTH = normal_depth;
-	ROUGHNESS = 0.62;
-	SPECULAR = 0.22 * (1.0 - sen);
+	ROUGHNESS = leaf_roughness;
+	SPECULAR = leaf_specular;
+	AO = mix(1.0, mix(ao_min, 1.0, smoothstep(0.05, 0.75, shoot_light)), ao_strength);
+	AO_LIGHT_AFFECT = ao_light * ao_strength;
 	vec2 dx = dFdx(UV * tsize);
 	vec2 dy = dFdy(UV * tsize);
 	float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
@@ -330,6 +346,7 @@ void vertex() {
 	along = UV.y;
 	VERTEX = tree_origin + wind_sway(VERTEX - tree_origin);
 	if (tl_on > 0.5) {
+		// Même tirage que le rameau de la grappe n'est pas possible (une ramille par grappe) : un tirage à part.
 		uint h = uint(INSTANCE_ID) * 0x9E3779B9u;
 		h ^= h >> 15u;
 		h *= 0x846ca68bu;

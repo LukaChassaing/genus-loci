@@ -1,12 +1,13 @@
 class_name Hud
 extends CanvasLayer
 ## Interface en jeu, direction hybride de docs/ui-recherche.md (décisions du 2026-11-21) :
-## * squelette D1 : l'arbre occupe l'écran, une barre fine en haut (identité, panneaux, calques, Expert, aide, ≡)
-##   et une en bas (lecture et vitesse, actions Sécheresse / Taille / Tempête, jauge d'eau du sol) ;
+## * squelette D1 : l'arbre occupe l'écran, une barre fine en haut (identité, panneaux, Voir, Chiffres, planche de
+##   l'arbre, aide, ≡), une en bas (lecture, vitesse et sauts dans le temps, actions Sécheresse / Taille / Tempête,
+##   jauge d'eau du sol) et la colonne « Vue » en haut à gauche (Sous terre, Couronne, Tronc, Ensemble) ;
 ## * niveau 2 à la demande : un seul panneau latéral ouvert à la fois (PanelSlot : Cernes, Flux, Sol, Mécanique,
 ##   Taille) ;
 ## * calques D3 (Eau, Flux), un seul à la fois, avec leur légende forme + couleur au-dessus de la barre du bas ;
-## * mode Expert : colonne permanente de cartes D2 (valeur, sparkline sur l'historique de la partie, bullet graph).
+## * Chiffres (mode Expert dans le code) : colonne permanente de cartes D2 (valeur, sparkline sur l'historique de la partie, bullet graph).
 ## Tout le texte visible est en français. Le Hud ne pilote pas la simulation : il émet des signaux (main.gd).
 
 signal play_toggled(playing: bool)
@@ -36,6 +37,12 @@ signal pause_requested
 signal back_requested
 ## Un panneau s'ouvre dans l'emplacement unique ("" : fermé) ; objectifs d'observation du récit.
 signal panel_opened(id: String)
+## « +10 ans » : simuler d'un coup ce nombre d'années (main.gd passe par l'outil de taille, PruneTool.jump_years).
+signal jump_requested(years: int)
+## Vue nommée (OrbitCamera.VIEWS) ou "" : l'arbre entier.
+signal view_requested(id: String)
+## « Planche de mon arbre » : la planche botanique de la plante (menu pause), enregistrable en PNG.
+signal plate_requested
 
 const MONTHS: Array[String] = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 	"août", "septembre", "octobre", "novembre", "décembre"]
@@ -49,6 +56,15 @@ const PHASES_EVERGREEN: Array[String] = ["Repos hivernal — feuillage persistan
 const SEASONS_SHORT: Array[String] = ["Hiver", "Débourrement", "Feuillaison", "Été", "Automne", "Chute des feuilles"]
 const SEASONS_SHORT_EVERGREEN: Array[String] = ["Hiver", "Débourrement", "Pousses", "Été", "Automne", "Chute d'aiguilles"]
 const MAX_SPEED_DAYS: float = 3650.0 # 10 ans / s
+## « 1 an en 10 s » : 36,5 jours par seconde, une saison passe en 2 à 3 s.
+const SPEED_YEAR_IN_10S: float = 36.5
+## Vues nommées de la barre du bas : identifiant (OrbitCamera.VIEWS), libellé, info-bulle.
+const VIEW_BUTTONS: Array = [
+	["sous_terre", "Sous terre", "Les racines, vues par l'entaille du sol (R)"],
+	["couronne", "Couronne", "La couronne en grand : branches, feuilles, fleurs et fruits"],
+	["tronc", "Tronc", "Le pied de l'arbre : tronc, empattement, collet"],
+	["ensemble", "Ensemble", "Tout le bloc : la couronne, le sol et ses racines (E)"],
+]
 const SOIL_LABELS: Array[String] = ["Limon profond", "Mince sur calcaire", "Argile engorgée", "Sable sec"]
 
 const EDGE: float = 8.0         # marge des barres au bord de l'écran
@@ -57,7 +73,7 @@ const EXPERT_W: float = 236.0   # largeur de la colonne Expert
 ## Panneaux de niveau 2 : identifiant, titre, touche (texte), info-bulle.
 const PANELS: Array = [
 	["cernes", "Cernes", "C", "Coupe du tronc à 1,30 m : cernes annuels et courbe de leurs largeurs"],
-	["flux", "Flux", "L", "Bilan des flux du jour (eau, sels, sucres, gaz, mycorhizes) ; active le calque Flux"],
+	["flux", "Flux", "L", "Bilan des flux du jour (eau, sels, sucres, gaz, mycorhizes) ; montre les flux sur l'arbre"],
 	["sol", "Sol", "S", "Horizons, eau de chaque couche, nappe, roche ; opacité du sol"],
 	["meca", "Mécanique", "M", "Tenue au vent et au poids propre, vitesses critiques, tempêtes"],
 	["conception", "Conception", "D", "Régler les caractères héréditaires de la plante, curiosités comprises, puis la replanter"],
@@ -69,7 +85,7 @@ const PANELS: Array = [
 const DESIGN_PANELS: Array[String] = ["conception", "comparer", "savoir", "botanique"]
 ## Calques : identifiant, nom, touche, info-bulle.
 const OVERLAYS: Array = [
-	["", "Aucun", "0", "Pas de calque : l'arbre seul"],
+	["", "Rien", "0", "L'arbre seul, sans rien peint dessus"],
 	["eau", "Eau du sol", "1", "Le sol coloré selon son eau (sec hachuré, humide plein, saturé à pois) et l'eau puisée par les racines"],
 	["flux", "Flux", "2", "Tous les flux sur leur trajet réel : sève brute, sels, sève élaborée, gaz, mycorhizes"],
 ]
@@ -81,7 +97,7 @@ const SHORTCUTS: Array = [
 		["E", "Vue d'ensemble"], ["X", "Sol transparent / opaque"], ["G", "Repères d'échelle"]]],
 	["Panneaux (un seul à la fois)", [["C", "Cernes"], ["L", "Flux"], ["S", "Sol"], ["M", "Mécanique"], ["T", "Taille (outil)"]]],
 	["Concevoir (mode libre)", [["D", "Conception"], ["K", "Comparer"], ["B", "Savoir"], ["N", "Botanique (plein écran)"]]],
-	["Calques et affichage", [["1", "Calque Eau du sol"], ["2", "Calque Flux"], ["0", "Aucun calque"], ["I", "Mode Expert"],
+	["Voir et affichage", [["1", "Voir l'eau du sol"], ["2", "Voir les flux"], ["0", "Ne rien voir de plus"], ["I", "Chiffres (colonne des valeurs)"],
 		["F1 · ? · H", "Cette aide"]]],
 	["Taille (outil actif)", [["Clic", "Couper la branche survolée"], ["Maj + clic", "Coupe rase"], ["Ctrl+Z", "Annuler la coupe"]]],
 ]
@@ -132,6 +148,13 @@ var _site_nodes: Array[Control] = []
 var back_button: Button
 var _play: Button
 var _speed_slider: HSlider
+## Boutons des vues nommées (id -> Button), un seul enfoncé ; aucun : l'arbre entier.
+var view_buttons: Dictionary = {}
+var _views_panel: PanelContainer   # colonne « Vue »
+var year10s_button: Button     # « 1 an en 10 s »
+var fast_button: Button        # « 10 ans/s »
+var jump_button: Button        # « +10 ans »
+var plate_button: Button       # « Planche de mon arbre »
 # Cartes du mode Expert
 var _card_h: ValueCard
 var _card_d: ValueCard
@@ -198,6 +221,7 @@ func _ready() -> void:
 	soil_slider.value_changed.connect(func(v: float) -> void: soil_opacity_changed.emit(v))
 	_build_top_bar(_root)
 	_build_bottom_bar(_root)
+	_build_views(_root)
 	_build_menus(_root)
 	_build_toast(_root)
 	hover = OrganHover.new()
@@ -311,12 +335,16 @@ func _build_top_bar(root: Control) -> void:
 	design_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_design_menu, design_button, on))
 	h.add_child(design_button)
 	h.add_child(VSeparator.new())
-	overlay_button = _bar_button("Calque", "Calques (1 : Eau du sol, 2 : Flux, 0 : aucun) : un thème à la fois, peint sur l'arbre et le sol")
+	overlay_button = _bar_button("Voir", "Voir (1 : l'eau du sol, 2 : les flux, 0 : rien) : un thème à la fois, peint sur l'arbre et le sol")
 	overlay_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_overlay_menu, overlay_button, on))
 	h.add_child(overlay_button)
-	expert_button = _bar_button("Expert", "Mode Expert (I) : colonne permanente des valeurs, avec leur évolution depuis le début de la partie")
+	expert_button = _bar_button("Chiffres", "Chiffres (I) : colonne permanente des valeurs, avec leur évolution depuis le début de la partie")
 	expert_button.toggled.connect(func(on: bool) -> void: set_expert(on))
 	h.add_child(expert_button)
+	plate_button = _bar_button("Planche de mon arbre", "La planche botanique de cet arbre : son port, sa feuille, ses fleurs et fruits, ses cernes ; enregistrable en image PNG", false)
+	plate_button.name = "Hud_Planche"
+	plate_button.pressed.connect(func() -> void: plate_requested.emit())
+	h.add_child(plate_button)
 	help_button = _bar_button("?", "Aide : raccourcis clavier et souris (F1, ?, H)", false)
 	help_button.pressed.connect(toggle_help)
 	h.add_child(help_button)
@@ -326,6 +354,25 @@ func _build_top_bar(root: Control) -> void:
 
 
 # ------------------------------------------------------------------------------------------------- barre basse
+
+## Un bandeau à part, juste au-dessus de la barre du bas (qui reste fine) : le curseur du temps du mode libre
+## (TimeBar). Le cadrage de l'arbre (free_rect) et les clics (covers) en tiennent compte.
+var _time_panel: PanelContainer
+
+
+func add_time_row(c: Control) -> void:
+	if _time_panel == null:
+		_time_panel = PanelContainer.new()
+		_time_panel.name = "TimePanel"
+		_time_panel.theme_type_variation = "BarPanel"
+		_time_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_time_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_time_panel.offset_left = EDGE
+		_time_panel.offset_right = -EDGE
+		_time_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		_bottom_panel.get_parent().add_child(_time_panel)
+	_time_panel.add_child(c)
+
 
 func _build_bottom_bar(root: Control) -> void:
 	var p: PanelContainer = PanelContainer.new()
@@ -355,7 +402,6 @@ func _build_bottom_bar(root: Control) -> void:
 	play_button = _play
 	h.add_child(_play)
 	_on_play_toggled(true)
-	h.add_child(UiStyle.label("Vitesse", "DimLabel"))
 	_speed_slider = _no_focus(HSlider.new()) as HSlider
 	# De 1 heure à 10 ans par seconde ; 1 jour par seconde au départ. Sous 1 jour par seconde, le jour et la
 	# nuit se suivent (main.gd : soleil, nuit, échanges des feuilles au rythme de la lumière).
@@ -364,15 +410,32 @@ func _build_bottom_bar(root: Control) -> void:
 	_speed_slider.max_value = 1.0
 	_speed_slider.step = 0.001
 	_speed_slider.value = 0.0
-	_speed_slider.custom_minimum_size = Vector2(150, 0)
+	_speed_slider.custom_minimum_size = Vector2(120, 0)
 	_speed_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_speed_slider.tooltip_text = "Vitesse de la simulation : de 1 heure à 10 ans par seconde. Sous 1 jour par seconde, le jour et la nuit se suivent."
 	_speed_slider.value_changed.connect(_on_speed_changed)
 	speed_slider = _speed_slider
 	h.add_child(_speed_slider)
 	_speed_label = UiStyle.label("", "")
-	_speed_label.custom_minimum_size = Vector2(84, 0)
+	_speed_label.custom_minimum_size = Vector2(72, 0)
 	h.add_child(_speed_label)
+	# Sauts de vitesse et de temps : les trois gestes de la démonstration, sans chercher le curseur.
+	year10s_button = _bar_button("1 an en 10 s", "Vitesse : une année en 10 secondes, les saisons se suivent sous les yeux", false)
+	year10s_button.name = "Hud_1an10s"
+	year10s_button.pressed.connect(func() -> void:
+		set_speed_days(SPEED_YEAR_IN_10S)
+		set_playing(true))
+	h.add_child(year10s_button)
+	fast_button = _bar_button("10 ans/s", "Vitesse maximale : dix années par seconde", false)
+	fast_button.name = "Hud_10ansS"
+	fast_button.pressed.connect(func() -> void:
+		set_speed_days(MAX_SPEED_DAYS)
+		set_playing(true))
+	h.add_child(fast_button)
+	jump_button = _bar_button("+10 ans", "Simuler dix années d'un coup (même effet que le panneau Taille)", false)
+	jump_button.name = "Hud_Plus10ans"
+	jump_button.pressed.connect(func() -> void: jump_requested.emit(10))
+	h.add_child(jump_button)
 
 	var sp1: Control = Control.new()
 	sp1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -380,6 +443,9 @@ func _build_bottom_bar(root: Control) -> void:
 	shelter_option = _no_focus(OptionButton.new()) as OptionButton
 	shelter_option.name = "Hud_Serre"
 	shelter_option.theme_type_variation = "BarButton"
+	shelter_option.fit_to_longest_item = false  # la barre du bas tient à 1280 px : le nom long se coupe
+	shelter_option.clip_text = true
+	shelter_option.custom_minimum_size = Vector2(110, 0)
 	shelter_option.add_item("Plein air", 0)
 	for i: int in GreenhouseSpaces.SPACES.size():
 		shelter_option.add_item(String(GreenhouseSpaces.SPACES[i][1]), i + 1)
@@ -388,7 +454,7 @@ func _build_bottom_bar(root: Control) -> void:
 	shelter_option.item_selected.connect(func(i: int) -> void: shelter_selected.emit(i - 1))
 	h.add_child(shelter_option)
 	_site_nodes.append(shelter_option)
-	drought_button = _bar_button("Sécheresse", "Sécheresse forcée : ni pluie, évaporation accrue (ouvre le calque Eau du sol)")
+	drought_button = _bar_button("Sécheresse", "Sécheresse forcée : ni pluie, évaporation accrue (montre l'eau du sol)")
 	drought_button.toggled.connect(func(on: bool) -> void:
 		if on:
 			set_overlay("eau")
@@ -409,7 +475,7 @@ func _build_bottom_bar(root: Control) -> void:
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(sp2)
 
-	var wl: Button = _bar_button("Eau du sol", "Eau disponible dans la zone racinaire ; trait : seuil de sécheresse. Clic : calque Eau du sol (1)", false)
+	var wl: Button = _bar_button("Eau du sol", "Eau disponible dans la zone racinaire ; trait : seuil de sécheresse. Clic : voir l'eau du sol (1)", false)
 	wl.theme_type_variation = "FlatButton"
 	wl.pressed.connect(func() -> void: set_overlay("" if overlay == "eau" else "eau"))
 	h.add_child(wl)
@@ -425,6 +491,35 @@ func _build_bottom_bar(root: Control) -> void:
 	_water_pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(_water_pct)
 	_on_speed_changed(_speed_slider.value)
+
+
+# ---------------------------------------------------------------------------------------- vues nommées
+
+## Colonne « Vue » en haut à gauche de la zone 3D (à droite des Chiffres quand ils sont ouverts) : posée sur la vue,
+## sans réduire le cadrage (l'arbre est centré, la colonne ne couvre que le bord).
+func _build_views(root: Control) -> void:
+	var p: PanelContainer = PanelContainer.new()
+	p.name = "Hud_Vues"
+	p.theme_type_variation = "BarPanel"
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	_views_panel = p
+	root.add_child(p)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
+	v.add_child(UiStyle.label("VUE", "CardTitle"))
+	for e: Array in VIEW_BUTTONS:
+		var vid: String = e[0]
+		var vb: Button = _bar_button(e[1], e[2])
+		vb.name = "Hud_Vue_" + vid
+		vb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		vb.toggled.connect(func(on: bool) -> void:
+			if on:
+				view_requested.emit(vid)
+			elif view_id() == "":
+				view_requested.emit(""))  # le bouton de la vue en cours relâché : retour à l'arbre entier
+		view_buttons[vid] = vb
+		v.add_child(vb)
 
 
 # -------------------------------------------------------------------------------------- menus déroulants
@@ -464,7 +559,7 @@ func _build_menus(root: Control) -> void:
 	var ov: VBoxContainer = VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 4)
 	_overlay_menu.add_child(ov)
-	ov.add_child(UiStyle.label("CALQUE (UN SEUL À LA FOIS)", "CardTitle"))
+	ov.add_child(UiStyle.label("VOIR (UN SEUL À LA FOIS)", "CardTitle"))
 	for e: Array in OVERLAYS:
 		var id: String = e[0]
 		var b: Button = _no_focus(Button.new()) as Button
@@ -542,7 +637,7 @@ func _build_menus(root: Control) -> void:
 	guides_button.toggled.connect(func(on: bool) -> void: guides_toggled.emit(on))
 	m.add_child(guides_button)
 	expert_menu_check = _no_focus(CheckBox.new()) as CheckBox
-	expert_menu_check.text = "Mode Expert (I)"
+	expert_menu_check.text = "Chiffres (I)"
 	expert_menu_check.tooltip_text = "Colonne permanente des valeurs (réglage mémorisé, aussi dans Options)"
 	expert_menu_check.toggled.connect(func(on: bool) -> void: set_expert(on))
 	m.add_child(expert_menu_check)
@@ -740,17 +835,17 @@ func _sync_overlay_buttons() -> void:
 		var b: Button = pair[0]
 		if b.button_pressed != (overlay == pair[1]):
 			b.set_pressed_no_signal(overlay == pair[1])
-	var name: String = "aucun"
+	var name: String = "rien"
 	for e: Array in OVERLAYS:
 		if e[0] == overlay:
 			name = e[1]
-	overlay_button.text = "Calque : %s ▾" % name
+	overlay_button.text = "Voir : %s ▾" % name
 
 
 func _apply_overlay_legend() -> void:
 	match overlay:
 		"eau":
-			overlay_legend.set_items("Calque Eau du sol", [
+			overlay_legend.set_items("Eau du sol", [
 				["hatch", SoilBlock.WATER_DRY, "sec", "Sol sec : moins de 25 % de l'eau disponible (hachures)"],
 				["solid", SoilBlock.WATER_MOIST, "humide", "Sol humide (aplat)"],
 				["grid", SoilBlock.WATER_WET, "saturé", "Sol proche de la saturation : plus de 75 % (pois)"],
@@ -762,7 +857,7 @@ func _apply_overlay_legend() -> void:
 			var items: Array = []
 			for r: Array in FluxPanel.ROWS:
 				items.append([TreeFluxView.SHAPES[r[0]], TreeFluxView.COLORS[r[0]], r[3], r[2]])
-			overlay_legend.set_items("Calque Flux", items)
+			overlay_legend.set_items("Flux", items)
 			overlay_legend.visible = true
 		_:
 			overlay_legend.visible = false
@@ -917,7 +1012,7 @@ func toggle_help() -> void:
 
 ## Le point d'écran est-il sur l'interface (barres, panneau, colonne, menus) ? Sert à l'outil de taille et au survol.
 func covers(p: Vector2) -> bool:
-	for c: Control in [_info_panel, _bottom_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast, botany]:
+	for c: Control in [_info_panel, _bottom_panel, _time_panel, _views_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast, botany]:
 		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
 			return true
 	return false
@@ -940,7 +1035,8 @@ var _free_time: int = -1000000
 
 func free_rect_cached(view: Vector2) -> Rect2:
 	var key: Array = [view, get_window().content_scale_factor, slot.current, slot.visible, _expert_col.visible,
-		overlay_legend.visible, _legend.visible, _info_panel.size, _bottom_panel.size]
+		overlay_legend.visible, _legend.visible, _info_panel.size, _bottom_panel.size,
+		_time_panel.get_combined_minimum_size() if _time_panel != null else Vector2.ZERO]
 	var now: int = Time.get_ticks_msec()
 	if key != _free_key or now - _free_time >= FREE_RECT_REFRESH_MS:
 		_free_key = key
@@ -954,9 +1050,15 @@ func free_rect_cached(view: Vector2) -> Rect2:
 func free_rect(view: Vector2) -> Rect2:
 	var top: float = _info_panel.position.y + _info_panel.size.y + GAP
 	var bar_y: float = view.y - EDGE - _bottom_panel.get_combined_minimum_size().y
+	if _time_panel != null and _time_panel.visible:
+		_time_panel.offset_bottom = bar_y - view.y - GAP
+		_time_panel.offset_top = _time_panel.offset_bottom - _time_panel.get_combined_minimum_size().y
+		bar_y += _time_panel.offset_top - _time_panel.offset_bottom - GAP
 	var left: float = EDGE
 	if _expert_col.visible:
 		left = EDGE + EXPERT_W + GAP
+	_views_panel.size = _views_panel.get_combined_minimum_size()
+	_views_panel.position = Vector2(left, top)
 	var right: float = layout_side_panels(view, top, bar_y - GAP)
 	var bottom: float = _layout_legends(left, right, bar_y) - GAP
 	return Rect2(left, top, maxf(right - left, 200.0), maxf(bottom - top, 200.0))
@@ -1061,6 +1163,28 @@ func apply_story_locks(locks: Dictionary) -> void:
 
 func set_playing(on: bool) -> void:
 	_play.button_pressed = on
+
+
+## Vitesse en jours simulés par seconde (curseur logarithmique, de 1 heure à 10 ans par seconde).
+func set_speed_days(dps: float) -> void:
+	var v: float = log(clampf(dps, 1.0 / 24.0, MAX_SPEED_DAYS)) / log(MAX_SPEED_DAYS)
+	_speed_slider.value = clampf(v, _speed_slider.min_value, _speed_slider.max_value)
+
+
+## Vue nommée enfoncée ("" : aucune, l'arbre entier).
+func view_id() -> String:
+	for k: String in view_buttons:
+		if (view_buttons[k] as Button).button_pressed:
+			return k
+	return ""
+
+
+## Les boutons de vue suivent la caméra (touches R, E, nouvelle graine) sans réémettre.
+func set_view_active(id: String) -> void:
+	for k: String in view_buttons:
+		var b: Button = view_buttons[k]
+		if b.button_pressed != (k == id):
+			b.set_pressed_no_signal(k == id)
 
 
 func is_playing() -> bool:

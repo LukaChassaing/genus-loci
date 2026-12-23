@@ -10,6 +10,8 @@ mod wind_api;
 mod flora_api;
 /// Arc « potager » functions of `TreeSim` (garden bed instances, state, gardener's actions).
 mod crop_api;
+/// Moving through the tree's past (free mode): yearly copies, jumps, side-by-side copies.
+mod time_api;
 /// Godot surfaces encoded in Rust; mesh worker thread.
 mod surface;
 mod atlas;

@@ -4,12 +4,24 @@ extends Node3D
 const REBUILD_INTERVAL: float = 0.1       # max ~10 mesh rebuilds per second
 const FRAME_BUDGET_MS: float = 8.0        # max time spent simulating per frame
 const MAX_BACKLOG_SECONDS: float = 1.0    # drop simulated time beyond this (UI never freezes)
+## Départ de la vitrine du mode libre (Game.start_simulation, vitrine) : le 11 mai (jour 130 de l'année, 0 = 1er janvier).
+const VITRINE_DAY: float = 130.0
 
 var sim: TreeSim = TreeSim.new()
 var hud: Hud
 var cam: OrbitCamera
 var sun: DirectionalLight3D
 var env: Environment
+## Ambient light from a sky used for lighting only (the background stays the painted canvas): brighter from
+## above than from below, so the underside of the crown is darker and warmer (see _apply_ambient).
+var sky_mat: ShaderMaterial
+var _sky_c: Color = Color(-1, -1, -1)
+## Contact shadow on the ground at the foot of the trunk: a disc just above the soil surface that darkens what is
+## under it (multiply), sized by the trunk. (A Decal would not do: the ground materials are drawn as transparent.)
+var foot_shadow: MeshInstance3D
+var foot_mat: ShaderMaterial
+## DENDRO_FX_OFF=ao,hemi,soft,spec,flutter,foot : rendering effects turned off (A/B frame-time measures).
+var _fx_off: PackedStringArray = PackedStringArray()
 
 var wood_mi: MeshInstance3D
 var leaf_mi: MeshInstance3D
@@ -36,6 +48,7 @@ var root_mat: ShaderMaterial
 var flux_panel: FluxPanel        # per-kind flux toggles, legend and live values (shown with Flux)
 var prune_tool: PruneTool         # pruning tool « Taille » (T), wounds, control ghost
 var save_flow: SaveFlow           # save / load: F5 / F9, autosave, loading card (save_flow.gd)
+var time_bar: TimeBar             # mode libre : curseur du temps, vue côte à côte (time_bar.gd)
 var flux: RootFlux               # root material + water / nutrient flux (dashes, motes)
 var mech_panel: MechPanel         # static mechanics « Mécanique » (M): wind slider, safety, critical speeds
 var design_panel: DesignPanel     # « Conception » (D) : caractères héréditaires réglables, curiosités comprises
@@ -151,10 +164,13 @@ func _ready() -> void:
 		if species_env == "":
 			sim.set_species(int(cfg["species"]))
 		if int(cfg["years"]) > 0:
-			start_days = float(cfg["years"]) * 365.0 + 100.0  # start in spring of that year
+			# Le printemps de cette année-là ; la vitrine du mode libre s'ouvre en mai, feuilles faites.
+			start_days = float(cfg["years"]) * 365.0 + (VITRINE_DAY if cfg.get("vitrine", false) else 100.0)
 	# Mode libre : les curiosités du panneau « Conception » poussent telles qu'on les règle ; une plante de
 	# l'atelier ou du récit reste bornée à son espèce.
 	sim.set_free_curiosities(not cfg.has("plante") and not cfg.has("story"))
+	# Mode libre : copies annuelles de l'arbre pour le curseur du temps (TimeBar) ; gardées à travers reset et chargement.
+	sim.time_enable(not cfg.has("plante") and not cfg.has("story") and insert_cfg.is_empty())
 	if not cfg.has("plante"):
 		sim.reset(seed_value)
 	# A save: reset to its species / soil / seed now, regrow it by replay in the background (SaveFlow).
@@ -202,10 +218,16 @@ func _ready() -> void:
 	prune_tool = PruneTool.new()
 	add_child(prune_tool)
 	prune_tool.setup(self)
+	hud.jump_requested.connect(func(y: int) -> void: prune_tool.jump_years(y))
+	hud.view_requested.connect(func(id: String) -> void: cam.show_view(id))
+	hud.plate_requested.connect(open_plant_plate)
 	save_flow = SaveFlow.new()
 	save_flow.name = "SaveFlow"
 	add_child(save_flow)
 	save_flow.setup(self, load_path, load_error)
+	if not cfg.has("plante") and not cfg.has("story"):
+		time_bar = TimeBar.new()
+		time_bar.setup(self)  # curseur du temps et vue côte à côte (time_bar.gd, time_compare.gd)
 	hud.save_requested.connect(save_flow.quick_save)
 	hud.load_requested.connect(save_flow.quick_load)
 	mech_panel = MechPanel.new(sim)
@@ -232,6 +254,8 @@ func _ready() -> void:
 	cam.wedge_dir = soil.wedge_dir
 	cam.soil = soil
 	hud.set_seed_text(seed_value)
+	if cfg.get("vitrine", false):
+		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)  # une saison se voit passer en quelques secondes
 	if cfg.has("story"):
 		passage = PassageController.new()
 		passage.name = "PassageController"
@@ -448,9 +472,31 @@ func _build_environment() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_CANVAS
 	env.background_canvas_max_layer = -5
+	_fx_off = OS.get_environment("DENDRO_FX_OFF").split(",", false)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.64, 0.64, 0.64)  # neutral-ish; tinted by season in _update_view_state
 	env.ambient_light_energy = 0.68
+	if not _fx_off.has("hemi"):
+		var sh: Shader = Shader.new()
+		sh.code = """
+shader_type sky;
+uniform vec3 top = vec3(0.7);
+uniform vec3 horizon = vec3(0.64);
+uniform vec3 bottom = vec3(0.3);
+void sky() {
+	float y = EYEDIR.y;
+	COLOR = y >= 0.0 ? mix(horizon, top, smoothstep(0.0, 0.7, y)) : mix(horizon, bottom, smoothstep(0.0, 0.35, -y));
+}
+"""
+		sky_mat = ShaderMaterial.new()
+		sky_mat.shader = sh
+		var sky: Sky = Sky.new()
+		sky.sky_material = sky_mat
+		sky.radiance_size = Sky.RADIANCE_SIZE_32
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		env.sky = sky
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_sky_contribution = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = false
@@ -464,11 +510,93 @@ func _build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 120.0
+	sun.directional_shadow_max_distance = 120.0  # fitted to the tree and the camera in _update_view_state
 	sun.shadow_normal_bias = 1.5
 	sun.light_energy = 1.2
 	sun.rotation_degrees = Vector3(-50.0, 62.0, 0.0)
+	if not _fx_off.has("soft"):
+		# Soft shadows: penumbra widening away from the occluder (the leaves' shadows on the ground blur),
+		# lower biases so the shadows of the leaf cards stay attached to them.
+		# 0.4° (the sun's disc is 0.53°): at 1.2° the leaves' shadows on the ground fade away. Cost (100-year
+		# oak, 1600x900): ~1.2 ms of GPU per frame; with 0 (plain PCF) ~0.1 ms, but hard-edged.
+		sun.light_angular_distance = 0.4
+		sun.shadow_bias = 0.04
+		sun.shadow_normal_bias = 1.0
 	add_child(sun)
+
+	foot_shadow = MeshInstance3D.new()
+	foot_shadow.name = "FootShadow"
+	var disc: PlaneMesh = PlaneMesh.new()
+	disc.size = Vector2(2.0, 2.0)
+	foot_shadow.mesh = disc
+	foot_shadow.position.y = 0.02
+	foot_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sh2: Shader = Shader.new()
+	sh2.code = """
+shader_type spatial;
+render_mode blend_mix, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float strength = 0.5;
+uniform float clip_radius = 1000.0;  // the soil plug: nothing beyond its rim
+uniform float wedge_dir = 0.0;       // nor over the wedge cut out of it (SoilBlock.solid_at)
+uniform float wedge_half = 0.0;
+varying vec3 wpos;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float d = length(UV * 2.0 - 1.0);
+	float r = length(wpos.xz);
+	float off = abs(mod(atan(wpos.x, wpos.z) - wedge_dir + PI, TAU) - PI);
+	if (d >= 1.0 || r > clip_radius || (r > 0.3 && off < wedge_half)) discard;
+	ALBEDO = vec3(0.0);
+	ALPHA = strength * pow(1.0 - d, 1.6);
+}
+"""
+	foot_mat = ShaderMaterial.new()
+	foot_mat.shader = sh2
+	foot_shadow.material_override = foot_mat
+	foot_shadow.visible = not _fx_off.has("foot")
+	add_child(foot_shadow)
+
+
+## Self-test: the wood mesh's tangents (mesh.rs emit_rings) agree with the ones Godot computes itself from the
+## positions, normals and UVs (MikkTSpace, as for an imported model): same direction along u, same bitangent
+## sign, so the bark normal map is lit from the right side.
+func _check_bark_tangents() -> void:
+	if wood_mi.mesh == null or wood_mi.mesh.get_surface_count() == 0:
+		_check("bark tangents agree with Godot's MikkTSpace", false, "no wood mesh")
+		return
+	var arr: Array = wood_mi.mesh.surface_get_arrays(0)
+	var ours: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+	var st: SurfaceTool = SurfaceTool.new()
+	st.create_from_arrays(arr)
+	st.generate_tangents()
+	var ref: PackedFloat32Array = st.commit_to_arrays()[Mesh.ARRAY_TANGENT]
+	var n: int = mini(ours.size(), ref.size()) / 4
+	var agree: int = 0
+	for i: int in n:
+		var a: Vector3 = Vector3(ours[4 * i], ours[4 * i + 1], ours[4 * i + 2])
+		var b: Vector3 = Vector3(ref[4 * i], ref[4 * i + 1], ref[4 * i + 2])
+		if a.dot(b) > 0.8 * a.length() * b.length() and signf(ours[4 * i + 3]) == signf(ref[4 * i + 3]):
+			agree += 1
+	_check("bark tangents agree with Godot's MikkTSpace", n > 100 and agree >= int(0.9 * n),
+		"%d / %d vertices" % [agree, n])
+
+
+## Ambient light: the sky gradient follows env.ambient_light_color (season, night), set only when it changes
+## (the sky's radiance is recomputed then).
+func _apply_ambient() -> void:
+	if sky_mat == null:
+		return
+	var c: Color = env.ambient_light_color
+	if absf(c.r - _sky_c.r) + absf(c.g - _sky_c.g) + absf(c.b - _sky_c.b) < 0.01:
+		return
+	_sky_c = c
+	# From above as the flat ambient it replaces, a little cooler; from below (the ground, the crown's own
+	# shade) darker and warm.
+	sky_mat.set_shader_parameter("top", Vector3(c.r * 0.98, c.g * 1.02, c.b * 1.10))
+	sky_mat.set_shader_parameter("horizon", Vector3(c.r * 0.95, c.g * 0.95, c.b * 0.95))
+	sky_mat.set_shader_parameter("bottom", Vector3(c.r * 0.68, c.g * 0.58, c.b * 0.44))
 
 
 func _mat(c: Color, rough: float = 0.9) -> StandardMaterial3D:
@@ -1022,6 +1150,7 @@ func _frame_camera(delta: float) -> void:
 	t0 = Time.get_ticks_usec()
 	cam.fit_to(fh, fc, soil.radius, soil.depth, soil.wedge_width, soil.keel_depth)
 	Prof.add("gd.cam.fit_to", t0)
+	hud.set_view_active(cam.current_view())  # les boutons de vue suivent les touches R, E et la nouvelle graine
 
 
 ## Snaps plug, season look and camera to the current tree (start-up, screenshots, tests).
@@ -1073,6 +1202,27 @@ func _update_daylight(doy: int) -> void:
 	_night = smoothstep(2.0, -6.0, elev)
 	sun.light_energy *= 1.0 - 0.95 * _night
 	env.ambient_light_color = env.ambient_light_color.lerp(Color(0.16, 0.20, 0.32), _night)
+	_apply_ambient()
+
+
+## Crown occlusion, leaf sheen and flutter, the shadow at the foot, shadow range (DENDRO_FX_OFF turns them off).
+func _update_crown_light() -> void:
+	var leafy: bool = leaf_mi.mesh != null and leaf_mi.mesh.get_surface_count() > 0
+	var ao: float = 0.0 if _fx_off.has("ao") else 1.0
+	# A bare crown lets the sky in: the light of the shoots was computed with their leaves.
+	bark_shader.set_shader_parameter("ao_strength", ao * (1.0 if leafy else 0.4))
+	leaf_mat.set_shader_parameter("ao_strength", ao)
+	leaf_mat.set_shader_parameter("leaf_specular", 0.0 if _fx_off.has("spec") else 0.3)
+	leaf_mat.set_shader_parameter("leaf_roughness", 0.9 if _fx_off.has("spec") else 0.6)
+	leaf_mat.set_shader_parameter("flutter_amp", 0.0 if _fx_off.has("flutter") else 0.035)
+	var r: float = clampf(sim.get_trunk_diameter_cm() * 0.025 + 0.3, 0.3, 3.0)
+	foot_shadow.scale = Vector3(r, 1.0, r)
+	foot_mat.set_shader_parameter("clip_radius", soil.radius)
+	foot_mat.set_shader_parameter("wedge_dir", soil.wedge_dir)
+	foot_mat.set_shader_parameter("wedge_half", soil.wedge_width * 0.5)
+	foot_shadow.visible = not _fx_off.has("foot") and soil.opacity > 0.99 and not _fallen
+	# Shadow range fitted to the tree and the camera: the shadow map's texels go to the tree, not 120 m of meadow.
+	sun.directional_shadow_max_distance = clampf(cam.distance + 1.5 * tree_h + 10.0, 25.0, 120.0)
 
 
 ## Everything that follows the simulation state but is not geometry: backdrop, light, bark age, root
@@ -1100,6 +1250,7 @@ func _update_view_state(delta: float) -> void:
 	bark_mat.albedo_color = Color(1.0, 1.0, 1.0).lerp(Color(0.68, 0.64, 0.60), age_t * rough_k)
 	bark_mat.normal_scale = lerpf(0.35, 1.0, rough_k) * (1.0 + 1.0 * age_t * rough_k)
 	WindSway.sync_bark(bark_shader, bark_mat)
+	_update_crown_light()
 
 	# Blossom / fruit visibility (per-card hash thresholds in the shader).
 	var bloom: float = sim.get_bloom_progress()
@@ -1233,6 +1384,8 @@ func _simulate() -> void:
 #   DENDRO_STATIC=1       with DENDRO_BENCH: no time-lapse, the camera orbits (tree at DENDRO_YEARS, day DENDRO_DOY)
 #   DENDRO_CAMDIST=1.5    distance for the "leaves" preset
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
+#   DENDRO_TIME_BACK=40   curseur du temps : l'arbre remis 40 ans en arrière (TimeBar) ;
+#   DENDRO_COMPARE=age|unpruned|species[:id]   vue côte à côte ouverte (TimeCompare)
 #   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois)
 #   DENDRO_OVERLAY=eau|flux|none   calque actif (Flux par défaut) ; DENDRO_EXPERT=1 mode Expert (lu par le Hud)
 #   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_HOVER=tronc|racines étiquette de survol
@@ -1248,6 +1401,10 @@ func _simulate() -> void:
 #   DENDRO_SAVE=/abs.ron, DENDRO_LOAD=/abs.ron   save / load-by-replay checks (see save_flow.gd)
 #   DENDRO_SCREEN=pause_save|pause_load|loading  save / load screens for DENDRO_SHOT
 #   DENDRO_UISCALE=1.3    interface scale (screenshots)
+#   DENDRO_FX_OFF=ao,hemi,soft,spec,flutter,foot   rendering effects turned off (A/B frame-time measures): crown
+#                         occlusion, sky ambient, soft shadows, leaf sheen, leaf flutter, shadow at the foot
+#   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s »), as after « Planter »
+#                         (with DENDRO_YEARS=40 DENDRO_DOY=131 : the start of the showcase)
 # ---------------------------------------------------------------------------------------------
 
 func _apply_window_overrides() -> void:
@@ -1271,6 +1428,14 @@ func _apply_window_overrides() -> void:
 
 
 ## Pause overlay (Esc). `freeze` pauses the scene tree; the DENDRO_SCREEN=pause screenshot shows it unfrozen.
+## « Planche de mon arbre » (barre du bas) : la planche de la plante, par le menu pause ; la refermer rend la main au jeu.
+func open_plant_plate() -> void:
+	_open_pause_menu(true)
+	var pm: PauseMenu = get_node_or_null("PauseMenu") as PauseMenu
+	if pm != null:
+		pm.open_plant_plate_direct()
+
+
 func _open_pause_menu(freeze: bool) -> void:
 	if get_tree().paused or get_node_or_null("PauseMenu") != null:
 		return
@@ -1307,6 +1472,8 @@ func _screenshot_and_quit(path: String) -> void:
 	playing = false
 	hud.set_playing(false)
 	hud.set_rings_visible(OS.get_environment("DENDRO_RINGS") == "1")
+	if OS.get_environment("DENDRO_VITRINE") == "1":
+		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)
 	var years_env: String = OS.get_environment("DENDRO_YEARS")
 	var years: float = float(years_env) if years_env != "" else 40.0
 	var doy_env: String = OS.get_environment("DENDRO_DOY")
@@ -1338,6 +1505,8 @@ func _screenshot_and_quit(path: String) -> void:
 	_settle_view()
 	cam.snap()
 	await prune_tool.prepare_shot()  # DENDRO_GHOST / DENDRO_PRUNE_HOVER
+	if time_bar != null:
+		await time_bar.prepare_shot()  # DENDRO_TIME_BACK / DENDRO_COMPARE
 	_frame_camera(0.0)  # the ghost's size is known only now
 	if not cam.use_override:
 		cam.snap()
@@ -1849,6 +2018,7 @@ func _run_selftest() -> void:
 	hud.speed_slider.value = 0.5
 	var cmp: String = sim.debug_compare_surfaces()
 	_check("Rust surface encoding identical to Godot's add_surface_from_arrays", cmp == "" or cmp == "skipped", cmp)
+	_check_bark_tangents()
 
 	# 7. Framing at default angles: crown + plug inside the free area, tree fills >= 55 % of its height.
 	hud.rings_button.button_pressed = false  # default layout (the ring panel narrows the free area)
@@ -2390,6 +2560,7 @@ func _run_selftest() -> void:
 	_press_key(KEY_M)
 	await get_tree().process_frame
 
+	await TimeSelftest.run(self, _check)  # free mode: curseur du temps, suite abandonnée, côte à côte
 	await DesignSelftest.run(self, _check)  # free mode: Conception, Comparer, Savoir panels
 	await UiSelftest.run(self, _check)  # shell screens: title, setup, plates, options, pause, settings, HUD fit
 

@@ -182,7 +182,7 @@ func _build_ui() -> void:
 		_hover_key = "")
 	undo_button = _btn(r1, "Annuler", "Annuler la dernière coupe (Ctrl+Z) : re-simule depuis sa date")
 	undo_button.pressed.connect(undo)
-	_ghost_btn = _btn(r1, "Témoin", "Silhouette de l'arbre jamais taillé (même graine)")
+	_ghost_btn = _btn(r1, "Sans taille", "Silhouette du même arbre jamais taillé (même graine)")
 	_ghost_btn.toggle_mode = true
 	_ghost_btn.toggled.connect(set_ghost)
 	var r2: HFlowContainer = HFlowContainer.new()  # passe à la ligne dans le panneau de 340 px
@@ -643,9 +643,9 @@ func _refresh_panel() -> void:
 	var has_c: bool = not c.is_empty() and sim.get_prune_cut_count() > 0
 	var computing: bool = sim.get_prune_cut_count() > 0 and (c.is_empty() or int(c["day"]) != int(m["day"]))
 	var lines: Array[String] = []
-	lines.append("[b]Comparaison avec le témoin non taillé[/b]%s" % (" [color=#cfc7a0](calcul…)[/color]" if computing else ""))
+	lines.append("[b]Comparaison avec le même arbre sans taille[/b]%s" % (" [color=#cfc7a0](calcul…)[/color]" if computing else ""))
 	var cv: Callable = func(k: String) -> float: return float(c.get(k, 0.0))
-	var rows: Array[String] = ["[cell][color=#cfc7a0] [/color][/cell][cell][color=#cfc7a0]taillé  [/color][/cell][cell][color=#cfc7a0]témoin  [/color][/cell][cell][/cell]"]
+	var rows: Array[String] = ["[cell][color=#cfc7a0] [/color][/cell][cell][color=#cfc7a0]taillé  [/color][/cell][cell][color=#cfc7a0]sans taille  [/color][/cell][cell][/cell]"]
 	rows.append(_row("Hauteur", m["height_m"], cv.call("height_m"), 1, " m", has_c))
 	rows.append(_row("Rayon couronne", m["crown_radius_m"], cv.call("crown_radius_m"), 1, " m", has_c))
 	rows.append(_row("Diamètre 1,3 m", m["dbh_cm"], cv.call("dbh_cm"), 1, " cm", has_c))
@@ -904,7 +904,7 @@ func selftest(check: Callable) -> void:
 		and poll_ms < 5.0 and absf(float(cm["leaf_area_m2"]) - float(lm["leaf_area_m2"])) > 0.01,
 		"%d frames, first poll %.2f ms, leaf %.1f vs control %.1f" % [frames, poll_ms, lm["leaf_area_m2"], cm["leaf_area_m2"]])
 	_refresh_panel()
-	check.call("prune: journal lists the cut", _journal.text.contains("Journal") and _compare.text.contains("témoin"))
+	check.call("prune: journal lists the cut", _journal.text.contains("Journal") and _compare.text.contains("sans taille"))
 	# The side panel narrows the free view.
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	await tree.process_frame

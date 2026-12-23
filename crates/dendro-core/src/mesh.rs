@@ -17,7 +17,15 @@
 //!   (square texels for a tiling bark texture). Vertex colour = bark tint;
 //!   dead wood (retrenchment) is tinted silver-grey. Roots: alpha = 1.0 on
 //!   structural roots (`root_mesh`), 0.5 on fine-root tufts
-//!   (`fine_root_mesh`), so one material can style both.
+//!   (`fine_root_mesh`), so one material can style both. Wood
+//!   (`wood_mesh`): alpha = the light the shoot receives (`Node.light`,
+//!   0..1, from the simulation's light pass), so a renderer can darken
+//!   the inside of the crown (ambient occlusion).
+//!   Tubes carry tangents (`MeshData::tangents`): xyz = the direction of
+//!   increasing `u` (around the circumference), w = -1, i.e. the
+//!   bitangent `cross(normal, tangent) * w` points towards decreasing `v`
+//!   (Godot's convention for its OpenGL-style normal maps), so a bark
+//!   normal map is lit from the right side.
 //! * Leaves: single-sided quads ("cards"); render with back-face culling
 //!   disabled and alpha-scissor on a leaf texture atlas of two tiles side
 //!   by side: u in 0..0.5 = one leafy shoot (the current year's long shoot),
@@ -28,6 +36,8 @@
 //!   (linear, as a summer green albedo); A = the card's autumn senescence
 //!   0..1 (0 in spring, summer and on winter's dead leaves), so a renderer
 //!   can treat autumn hues (picked as display colours) differently.
+//!   `uv2.x` = the light the card's shoot receives (`Node.light`, 0..1),
+//!   for ambient occlusion; `uv2.y` = 0.
 
 use crate::fmath::DMath;
 use crate::math::Vec3;
@@ -48,6 +58,10 @@ pub struct MeshData {
     /// proxy for the sap flow it carries, pipe model): key = floor(y),
     /// radius = fract(y).
     pub uv2: Vec<[f32; 2]>,
+    /// Optional tangents: empty, or one per vertex (xyz = unit tangent
+    /// along `u`, w = bitangent sign, see the module docs). Empty = the
+    /// renderer derives a placeholder from the normal.
+    pub tangents: Vec<[f32; 4]>,
     pub indices: Vec<u32>,
 }
 
@@ -89,6 +103,7 @@ impl MeshData {
         self.uvs.extend_from_slice(&other.uvs);
         self.colors.extend_from_slice(&other.colors);
         self.uv2.extend_from_slice(&other.uv2);
+        self.tangents.extend_from_slice(&other.tangents);
         self.indices.extend(other.indices.iter().map(|i| i + base));
     }
 
@@ -479,6 +494,9 @@ fn emit_rings(mesh: &mut MeshData, rings: &[Ring], radial: usize, flare: TubeSty
                 r *= 1.0 + irregular * k * (0.6 * (2.0 * th + phase).dsin() + 0.4 * (3.0 * th + 1.7 * phase).dsin());
             }
             mesh.vert(ring.center + dirv * r, dirv, [j as f32 / radial as f32, v], ring.color);
+            // d(position)/du of a round tube: around the circumference.
+            let t = binormal * c - normal * s;
+            mesh.tangents.push([t.x, t.y, t.z, -1.0]);
         }
         if let Some((p0, key)) = path0 {
             let e = [p0 + arclen, key + ring.radius.min(0.99)];
@@ -524,6 +542,8 @@ pub(crate) struct LeafCluster {
     /// [`build_sprigs`], runs from here to the base of the cards). Not used
     /// by [`build_leaves`].
     pub base: Vec3,
+    /// Light the cluster's shoot receives (0..1), written to `uv2.x`.
+    pub light: f32,
 }
 
 /// Crossed cards per (full) leaf cluster.
@@ -621,6 +641,7 @@ pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshD
     for_each_card(clusters, tri_budget, |c, _, d, cap| {
             if out.positions.capacity() == 0 {
                 out.reserve(cap * 4, cap * 6);
+                out.uv2.reserve(cap * 4);
             }
             let ha = d.a * (d.s * 0.5);
             let hb = d.b * (d.s * 0.5);
@@ -631,6 +652,7 @@ pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshD
             let (u0, u1) = d.u;
             out.uvs.extend_from_slice(&[[u0, 1.0], [u0, 0.0], [u1, 0.0], [u1, 1.0]]);
             out.colors.extend_from_slice(&[c.color; 4]);
+            out.uv2.extend_from_slice(&[[c.light, 0.0]; 4]);
             // q0,q1,q2 is CCW around a x b. Emit CW around the chosen face normal.
             if d.flipped {
                 out.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
@@ -656,13 +678,14 @@ pub const SPRIG_STRIDE: usize = 20;
 ///   the outside of the crown; the transform scales all three by the card
 ///   side. Colour = the card's vertex colour (RGB leaf colour, A
 ///   senescence). Custom: xyz = the bent shading normal of the card, in
-///   the instance's local frame (unit); w = the atlas tile's u0 + 2 when the
-///   tile is mirrored (u from u1 at x = -0.5 to u0 at x = 0.5).
+///   the instance's local frame (unit); w = the atlas tile's u0, + 2 when the
+///   tile is mirrored (u from u1 at x = -0.5 to u0 at x = 0.5), + 4 x the
+///   cluster's light in hundredths (0..100, the card mesh's `uv2.x`).
 /// * `twigs`: one instance per cluster: the twig from the wood (`base`) to
 ///   the base of its first card. Local frame: y from the base (0) to the
 ///   card (1), x and z across, scaled to the twig radius at the base.
 ///   Colour = the cluster's leaf colour; custom x = tip / base radius,
-///   y = card side (m), z, w = 0.
+///   y = card side (m), z = the cluster's light (0..1), w = 0.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SprigInstances {
     pub cards: Vec<f32>,
@@ -703,7 +726,8 @@ pub(crate) fn build_sprigs(clusters: &[LeafCluster], tri_budget: usize) -> Sprig
             let mirrored = (d.u.0 > d.u.1) != d.flipped;
             let u0 = d.u.0.min(d.u.1);
             let n = [d.nrm.dot(x), d.nrm.dot(y), d.nrm.dot(z)];
-            push_instance(&mut out.cards, x * d.s, y * d.s, z * d.s, base, c.color, [n[0], n[1], n[2], u0 + if mirrored { 2.0 } else { 0.0 }]);
+            let light = (c.light.clamp(0.0, 1.0) * 100.0).round();
+            push_instance(&mut out.cards, x * d.s, y * d.s, z * d.s, base, c.color, [n[0], n[1], n[2], u0 + if mirrored { 2.0 } else { 0.0 } + 4.0 * light]);
             if k == 0 {
                 // The twig: from the wood to the base of the first card, a
                 // little into the painted stalk so the two overlap.
@@ -717,7 +741,7 @@ pub(crate) fn build_sprigs(clusters: &[LeafCluster], tri_budget: usize) -> Sprig
                     // Radius: the painted stalk's width (about 1/90 of the
                     // card side), never thinner than 1.5 mm.
                     let r0 = (d.s * 0.012).max(0.0015);
-                    push_instance(&mut out.twigs, ax * r0, axis, az * r0, c.base, c.color, [0.55, d.s, 0.0, 0.0]);
+                    push_instance(&mut out.twigs, ax * r0, axis, az * r0, c.base, c.color, [0.55, d.s, c.light, 0.0]);
                 }
             }
     });

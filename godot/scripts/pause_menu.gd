@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## In-game pause overlay (Esc): Reprendre, Sauvegarder, Charger, Planche de l'espèce, Planche de cette plante, Options, Retour au menu
+## In-game pause overlay (Esc): Reprendre, Sauvegarder, Charger, Planche de l'espèce, Planche de mon arbre, Options, Retour au menu
 ## (autosaves first), Quitter.
 ## Dims and blurs the frozen game view, or shows godot/art/pause_backdrop.* when that image exists.
 
@@ -23,6 +23,8 @@ var buttons: Array[Button] = []
 var _panel: PanelContainer
 var _menu_box: VBoxContainer
 var _sub: Control = null
+## Ouvert par « Planche de mon arbre » : refermer la planche referme la pause (pas de retour au menu).
+var _direct: bool = false
 
 
 func _ready() -> void:
@@ -85,7 +87,7 @@ func _show_menu() -> void:
 	var sp: Control = Control.new()
 	sp.custom_minimum_size = Vector2(0, 6)
 	_menu_box.add_child(sp)
-	var entries: Array = [["Reprendre", "resume"], ["Sauvegarder", "save"], ["Charger", "load"], ["Planche de l'espèce", "plate"], ["Planche de cette plante", "plant_plate"], ["Options", "options"], ["Retour au menu", "title"], ["Quitter", "quit"]]
+	var entries: Array = [["Reprendre", "resume"], ["Sauvegarder", "save"], ["Charger", "load"], ["Planche de l'espèce", "plate"], ["Planche de mon arbre", "plant_plate"], ["Options", "options"], ["Retour au menu", "title"], ["Quitter", "quit"]]
 	for e: Array in entries:
 		var b: Button = UiStyle.button(e[0], 19)
 		b.custom_minimum_size = Vector2(0, 44)
@@ -182,7 +184,18 @@ func _open_sub(c: Control) -> void:
 	_panel.visible = c is not PlateView and c is not PlantPlate
 
 
+## La planche de la plante tout de suite, sans passer par le menu (barre du bas, main.open_plant_plate).
+func open_plant_plate_direct() -> void:
+	if _scene_sim() == null:
+		return
+	_direct = true
+	_open_sub(_make_plant_plate())
+
+
 func _show_menu_again() -> void:
+	if _direct:
+		close()
+		return
 	_panel.visible = true
 	_show_menu()
 

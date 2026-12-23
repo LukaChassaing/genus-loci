@@ -1208,6 +1208,9 @@ impl Simulation {
                     let c = |k: usize| (bark.young_color[k] + (bark.color[k] - bark.young_color[k]) * t - bark.old_darkening[k] * dark).clamp(0.0, 1.0);
                     [c(0), c(1), c(2), 1.0]
                 };
+                // Alpha = the light this shoot receives (crown occlusion, see `crate::mesh`);
+                // a tint keeps its own alpha.
+                let col = if tint.is_some() { col } else { [col[0], col[1], col[2], n.light.clamp(0.0, 1.0)] };
                 TubeSeg {
                     parent: n.parent,
                     start: n.start,
@@ -1665,7 +1668,7 @@ impl Simulation {
                 left = left.saturating_sub(cards);
                 k += 1;
                 let Some(color) = cluster_colour(li, lit, ck, pos, if k == 1 { 1.0 } else { 0.33 }) else { continue };
-                clusters.push(LeafCluster { pos, dir, size: s, color, key: ck, center: lc, cards: cards as u8, anchor, tile, base });
+                clusters.push(LeafCluster { pos, dir, size: s, color, key: ck, center: lc, cards: cards as u8, anchor, tile, base, light: lit });
             }
         }
         let spur_scale = (1.0 / keep_s.max(1e-3)).sqrt().min(1.4);
@@ -1700,7 +1703,7 @@ impl Simulation {
                 let pos = along + off;
                 let size = s_pref * (0.8 + 0.3 * u(12)) * spur_scale * size_factor;
                 let Some(color) = cluster_colour(si, lit, ck, pos, 0.33) else { continue };
-                clusters.push(LeafCluster { pos, dir, size, color, key: ck, center: lc, cards: cards as u8, anchor: 0.2, tile: SPRAY_TILE, base: along });
+                clusters.push(LeafCluster { pos, dir, size, color, key: ck, center: lc, cards: cards as u8, anchor: 0.2, tile: SPRAY_TILE, base: along, light: lit });
             }
         }
         clusters
@@ -1853,7 +1856,7 @@ impl Simulation {
                             inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });
                         }
                     } else {
-                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos });
+                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos, light: n.light });
                     }
                 }
                 // Fruits: the clusters that set fruit, hanging on pedicels.
@@ -1875,7 +1878,7 @@ impl Simulation {
                             inst.push(FlowerInstance { kind: FlowerKind::Fruit, pos: (pos + off).to_array(), facing: hang.to_array(), axis: n.dir.to_array(), stage: swell.clamp(0.0, 1.0) + ripe, size_m: fruit_m * (0.9 + 0.2 * w(5)), color: c, color2: calyx });
                         }
                     } else {
-                        clusters.push(LeafCluster { pos, dir, size: s, color: col, key: ck ^ 0xF4E1, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos });
+                        clusters.push(LeafCluster { pos, dir, size: s, color: col, key: ck ^ 0xF4E1, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos, light: n.light });
                     }
                 }
             }

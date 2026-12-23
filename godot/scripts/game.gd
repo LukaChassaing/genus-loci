@@ -8,7 +8,7 @@ const TITLE_SCENE: String = "res://title.tscn"
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const UI_SCALES: Array[float] = [0.85, 1.0, 1.15, 1.3]
 const AUTOMATION_VARS: Array[String] = ["DENDRO_SHOT", "DENDRO_SELFTEST", "DENDRO_BENCH", "DENDRO_YEARS", "DENDRO_SAVE", "DENDRO_LOAD"]
-const SHELL_SCREENS: Array[String] = ["title", "story", "curios", "setup", "plate0", "plate1", "options", "load", "load_confirm"]
+const SHELL_SCREENS: Array[String] = ["title", "story", "curios", "setup", "galerie", "plate0", "plate1", "options", "load", "load_confirm"]
 
 ## Émis quand un réglage change (panneau Options) : le Hud suit le mode Expert.
 signal settings_changed
@@ -137,8 +137,11 @@ func apply_aa(vp: Viewport) -> void:
 # ------------------------------------------- routing -------------------------------------------
 
 ## Launches the simulation with an arboretum choice: species, soil, seed (-1 = random), start age in years.
-func start_simulation(species: int, soil: int, seed_value: int, years: int) -> void:
+## `vitrine` : départ du mode libre (main.gd) : un arbre déjà poussé s'ouvre en mai, le temps à 1 an en 10 s.
+func start_simulation(species: int, soil: int, seed_value: int, years: int, vitrine: bool = false) -> void:
 	pending = {"species": species, "soil": soil, "seed": seed_value, "years": years}
+	if vitrine:
+		pending["vitrine"] = true
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

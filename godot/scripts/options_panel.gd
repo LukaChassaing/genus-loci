@@ -51,7 +51,7 @@ func _ready() -> void:
 	var vol_labels: Array = ["Muet", "25 %", "50 %", "75 %", "100 %"]
 	_row("Musique", Segmented.new().setup(vol_labels, _vol_index(float(s.get("vol_musique", 1.0))), 5), "vol_musique")
 	_row("Bruitages", Segmented.new().setup(vol_labels, _vol_index(float(s.get("vol_bruitages", 1.0))), 5), "vol_bruitages")
-	_expert = _row("Mode Expert", Segmented.new().setup(["Non", "Oui"], 1 if bool(s.get("expert", false)) else 0, 2), "expert")
+	_expert = _row("Chiffres en jeu", Segmented.new().setup(["Non", "Oui"], 1 if bool(s.get("expert", false)) else 0, 2), "expert")
 	var sp: Control = Control.new()
 	sp.custom_minimum_size = Vector2(0, 8)
 	add_child(sp)
