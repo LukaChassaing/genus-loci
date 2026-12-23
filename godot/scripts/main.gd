@@ -276,6 +276,21 @@ func _ready() -> void:
 		_run_bench(float(OS.get_environment("DENDRO_BENCH")), shot)
 	elif shot != "":
 		_screenshot_and_quit(shot)
+	elif OS.get_environment("DENDRO_ARRIVEE_SHOT") != "":
+		_arrival_shot(OS.get_environment("DENDRO_ARRIVEE_SHOT"))
+
+
+## DENDRO_ARRIVEE_SHOT=<png absolu> : l'arrivée en 3D telle que le joueur ou la joueuse la voit (parcours réel depuis
+## l'écran titre, ni pause forcée ni avance) ; enregistre la vue après ~1,5 s, écrit lecture et vitesse, quitte.
+func _arrival_shot(path: String) -> void:
+	for i: int in 90:
+		await get_tree().process_frame
+	print("[dendro] arrivée : lecture=%s vitesse=%.1f j/s âge=%.2f ans" % [str(playing), speed_dps, sim.get_age_years()])
+	if DisplayServer.get_name() != "headless":
+		var img: Image = get_viewport().get_texture().get_image()
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		print("[dendro] arrivée enregistrée (%d) -> %s" % [img.save_png(path), path])
+	get_tree().quit()
 
 
 ## DENDRO_SPECIES: a registry id or latin name (`picea_abies`, « Picea abies »), or an index (indices shift when
@@ -1419,6 +1434,8 @@ func _simulate() -> void:
 #                         occlusion, sky ambient, soft shadows, leaf sheen, leaf flutter, shadow at the foot
 #   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s »), as after « Planter »
 #                         (with DENDRO_YEARS=40 DENDRO_DOY=131 : the start of the showcase)
+#   DENDRO_ARRIVEE_SHOT=/abs.png   the real arrival in 3D (title_screen: DENDRO_SCREEN=galerie DENDRO_GALERIE_CHOIX=<id>),
+#                         saved after ~1.5 s without forcing pause or advancing time
 # ---------------------------------------------------------------------------------------------
 
 func _apply_window_overrides() -> void:

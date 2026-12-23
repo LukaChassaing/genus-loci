@@ -529,6 +529,11 @@ func _run_screen_hook(scr: String) -> void:
 			if gf != "":
 				var gp: PackedStringArray = gf.split("|")
 				gallery.set_filters(gp[0], gp[1] if gp.size() > 1 else "")
+			var choix: String = OS.get_environment("DENDRO_GALERIE_CHOIX")  # le parcours réel : cette fiche est choisie
+			if choix != "":
+				await get_tree().process_frame
+				gallery.picked.emit(TreeSim.new().find_species(choix))
+				return
 		"options":
 			show_options()
 		"load":
