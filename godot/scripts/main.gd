@@ -25,6 +25,8 @@ var _fx_off: PackedStringArray = PackedStringArray()
 
 var wood_mi: MeshInstance3D
 var leaf_mi: MeshInstance3D
+## Feuillage HD (foliage_hd.gd) : les rameaux en 3D de la couronne de leaf_mi ; null avec DENDRO_FOLIAGE=cartes.
+var foliage: FoliageHd = null
 var flower_mi: MeshInstance3D
 var flower_mat: ShaderMaterial
 var leaf_mat: ShaderMaterial
@@ -402,6 +404,8 @@ func _apply_species_look() -> void:
 		print("[dendro] species textures generated in %d ms" % (Time.get_ticks_msec() - t0))
 	var entry: Dictionary = _tex_cache[key]
 	leaf_mat.set_shader_parameter("leaf_tex", entry["leaf"])
+	if foliage != null:
+		leaf_mat.set_shader_parameter("leaf_tex", foliage.setup_species(sim))  # atlas HD, aussi pour les cartes plates
 	_apply_fruit_look(fruit_kind)
 	var bt: Array[ImageTexture] = entry["bark"]
 	bark_mat.albedo_texture = bt[0]
@@ -625,6 +629,11 @@ func _build_tree_nodes() -> void:
 	leaf_mat = ProcTextures.make_leaf_material(leaf_tex)
 	leaf_mi.material_override = leaf_mat
 	add_child(leaf_mi)
+	if FoliageHd.enabled():
+		foliage = FoliageHd.new()
+		foliage.source_mat = leaf_mat
+		add_child(foliage)
+		foliage.set_far(leaf_mi, 0.0)  # l'arbre du mode libre : toujours les rameaux (les voisins d'une parcelle : plot_bench.gd)
 	flower_mi = MeshInstance3D.new()
 	flower_mat = ProcTextures.make_flower_material(ProcTextures.make_flower_texture(), ProcTextures.make_fruit_texture())
 	flower_mi.material_override = flower_mat
@@ -751,6 +760,8 @@ func _rebuild_meshes(force: bool = false) -> void:
 				flux.mark_geometry_dirty()
 			1:
 				leaf_mi.mesh = sim.build_leaf_mesh()
+				if foliage != null:
+					foliage.set_buffers(sim.build_leaf_sprigs())
 				_leaf_ver = vers[1]
 				_leaf_tl = false
 			2:
@@ -790,6 +801,7 @@ func _update_meshes_async() -> void:
 	if tl and sim.get_phase() != 3:
 		return  # time-lapse: snapshots in full summer leaf only (phase 3, mature)
 	var mask: int = _stale_mask()
+	sim.set_leaf_sprigs(foliage != null)
 	if mask != 0 and sim.mesh_request(mask):
 		since_rebuild = 0.0
 		_req_tl = tl
@@ -858,6 +870,8 @@ func _install_meshes(r: Array) -> void:
 		rebuild_counts[0] += 1
 	if kinds & 2:
 		leaf_mi.mesh = r[3]
+		if foliage != null and r.size() > 7:
+			foliage.set_buffers(r[7])
 		_leaf_ver = vers[1]
 		if _req_tl and not _leaf_tl:
 			_tl_keep = clampf(sim.get_leaf_density(), 0.0, 1.0)  # start the smoothed season from today
@@ -1466,6 +1480,8 @@ func _spawn_plot_env() -> void:
 		return
 	var crown: float = 2.0 * sim.get_crown_radius_m()
 	plot_mounts = PlotBench.spawn(self, sim, int(pv), seed_value, sim.get_age_years() * 365.0, crown)
+	if foliage != null:
+		foliage.set_far(leaf_mi, PlotBench.lod_distance(sim.get_height_m()))  # dans une parcelle, le même niveau de détail
 
 
 func _screenshot_and_quit(path: String) -> void:

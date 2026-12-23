@@ -6,6 +6,16 @@ extends RefCounted
 ## Sert à mesurer le coût du feuillage de plusieurs arbres (niveaux de détail) ; aucune compétition entre eux.
 
 
+## Niveau de détail des voisins : rameaux en 3D jusqu'à LOD_PER_HEIGHT fois leur hauteur de la caméra (au moins
+## LOD_MIN_M), cartes plates au-delà.
+const LOD_PER_HEIGHT: float = 1.6
+const LOD_MIN_M: float = 25.0
+
+
+static func lod_distance(height_m: float) -> float:
+	return maxf(LOD_MIN_M, LOD_PER_HEIGHT * height_m)
+
+
 ## Monte les voisins sous `host` et renvoie les montures. `crown` : largeur de la couronne de l'arbre principal (m),
 ## qui fixe l'espacement.
 static func spawn(host: Node3D, sim: TreeSim, n: int, seed0: int, days: float, crown: float) -> Array[PlantMount]:
@@ -27,6 +37,14 @@ static func spawn(host: Node3D, sim: TreeSim, n: int, seed0: int, days: float, c
 		m.name = "Voisin%d" % (i + 1)
 		host.add_child(m)
 		m.mount(t)
+		if FoliageHd.enabled():
+			# Feuillage HD : rameaux en deçà de LOD_PER_HEIGHT hauteurs de l'arbre, cartes plates au-delà.
+			var fh: FoliageHd = FoliageHd.new()
+			fh.source_mat = m.leaf_mat
+			m.add_child(fh)
+			m.leaf_mat.set_shader_parameter("leaf_tex", fh.setup_species(t))
+			fh.set_buffers(t.build_leaf_sprigs())
+			fh.set_far(m.leaf_mi, lod_distance(t.get_height_m()))
 		# Première couronne à 1 espacement (6 places), la suivante à 2 (12 places)…
 		var ring: int = 1 if i < 6 else 2
 		var slots: int = 6 * ring

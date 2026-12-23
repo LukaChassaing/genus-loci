@@ -738,9 +738,9 @@ pub(crate) fn build_sprigs(clusters: &[LeafCluster], tri_budget: usize) -> Sprig
                     let ay = axis * (1.0 / len);
                     let ax = ay.any_perpendicular();
                     let az = ax.cross(ay);
-                    // Radius: the painted stalk's width (about 1/90 of the
-                    // card side), never thinner than 1.5 mm.
-                    let r0 = (d.s * 0.012).max(0.0015);
+                    // Radius: the painted stalk's width (about 1/70 of the
+                    // card side), never thinner than 2 mm.
+                    let r0 = (d.s * 0.014).max(0.002);
                     push_instance(&mut out.twigs, ax * r0, axis, az * r0, c.base, c.color, [0.55, d.s, c.light, 0.0]);
                 }
             }

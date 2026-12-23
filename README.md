@@ -96,6 +96,8 @@ Elles court-circuitent l'écran titre (le jeu démarre directement sur la simula
 | `DENDRO_MSAA`, `DENDRO_FXAA`, `DENDRO_NOA2C` | Réglages d'anticrénelage |
 | `DENDRO_FX_OFF=ao,hemi,soft,spec,flutter,foot` | Effets de rendu coupés (mesure de leur coût) : occlusion du houppier, ambiance du ciel, ombres douces, reflet des feuilles, frémissement, ombre au pied |
 | `DENDRO_BENCH=8`, `DENDRO_STATIC=1` | Banc : n secondes à 10 ans/s, temps d'image moyen et pire ; `STATIC` : la caméra tourne autour d'un arbre fixe |
+| `DENDRO_FOLIAGE=cartes` | Ancien feuillage (cartes plates, atlas 256 px) au lieu du feuillage HD (rameaux en 3D instanciés, atlas 512 px avec normales : `godot/scripts/foliage_hd.gd`) |
+| `DENDRO_PLOT=5` | Banc « parcelle » : l'arbre et 4 voisins de même âge, avec niveaux de détail (`godot/scripts/plot_bench.gd`) |
 | `DENDRO_SELFTEST=1` | Auto-test de l'interface, sans affichage |
 
 Exemple :

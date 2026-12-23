@@ -1,7 +1,7 @@
 class_name FoliageHd
 extends Node3D
 ## Feuillage HD (vitrine du mode libre) : chaque carte de feuilles du moteur est dessinée par un petit rameau en 3D,
-## instancié (MultiMesh) : une carte bombée de 16 triangles, pliée le long de sa tige peinte et arquée vers sa pointe,
+## instancié (MultiMesh) : une carte bombée de 8 triangles, pliée le long de sa tige peinte et arquée vers sa pointe,
 ## avec un atlas peint en 512 px par tuile et sa carte de normales (limbes bombés, nervures en relief) ; plus, pour
 ## chaque grappe, la ramille en 3D qui la relie au bois (le passage branche-feuille). Même couronne, carte pour carte,
 ## que le maillage de cartes plates (TreeSim.build_leaf_sprigs, conventions : dendro_core::SprigInstances).
@@ -28,6 +28,9 @@ var twig_mat: ShaderMaterial
 ## Matériau des cartes plates dont on recopie la saison de l'accéléré (tl_*), ou null.
 var source_mat: ShaderMaterial = null
 var _droop_key: int = -1
+## Cartes plates suivies (niveau de détail) et leur copie d'ombre.
+var _card_mi: MeshInstance3D = null
+var _shadow_mi: MeshInstance3D = null
 
 
 static func enabled() -> bool:
@@ -43,6 +46,8 @@ func _init() -> void:
 	cards_mmi = MultiMeshInstance3D.new()
 	cards_mmi.name = "Rameaux"
 	cards_mmi.material_override = mat
+	# Les ombres viennent des cartes plates (2 triangles par carte au lieu de 8 : voir set_far).
+	cards_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cards_mmi)
 	twigs_mmi = MultiMeshInstance3D.new()
 	twigs_mmi.name = "Ramilles"
@@ -112,8 +117,9 @@ func setup_species(sim: TreeSim) -> ImageTexture:
 		_twig_mesh = _make_twig_mesh()
 	_set_mesh(twigs_mmi, _twig_mesh)
 	var bc: Color = sim.get_bark_color()
-	# Ramille de l'année : plus claire et plus chaude que l'écorce du tronc.
-	twig_mat.set_shader_parameter("twig_color", Vector3(bc.r, bc.g, bc.b).lerp(Vector3(0.42, 0.36, 0.26), 0.5))
+	# Ramille : du bois de l'année, brun (l'écorce du tronc, blanche chez un bouleau, n'en donne qu'une nuance), assez
+	# sombre pour ne pas briller contre le ciel.
+	twig_mat.set_shader_parameter("twig_color", Vector3(bc.r, bc.g, bc.b).lerp(Vector3(0.26, 0.20, 0.14), 0.8) * 0.8)
 	return pair[0]
 
 
@@ -134,6 +140,8 @@ func set_buffers(bufs: Variant) -> void:
 	var twigs: PackedFloat32Array = a[1] if a.size() > 1 else PackedFloat32Array()
 	_fill(cards_mmi, cards)
 	_fill(twigs_mmi, twigs)
+	if _shadow_mi != null and _card_mi != null:
+		_shadow_mi.mesh = _card_mi.mesh  # appelé après le remplacement du maillage de cartes
 
 
 func _fill(mmi: MultiMeshInstance3D, buf: PackedFloat32Array) -> void:
@@ -151,23 +159,42 @@ func instance_count() -> int:
 
 
 ## Niveau de détail : les rameaux jusqu'à `dist` m de la caméra, les cartes plates de `card_mi` au-delà (marge de 10 %
-## pour ne pas battre à la limite). `dist` <= 0 : toujours les rameaux.
+## pour ne pas battre à la limite). `dist` <= 0 : toujours les rameaux. Dans les deux cas l'ombre portée reste celle
+## des cartes plates, quatre fois moins de triangles dans chaque passe d'ombre (sur la carte graphique de référence,
+## les rameaux projetant leur ombre coûtaient la moitié du temps d'image).
 func set_far(card_mi: GeometryInstance3D, dist: float) -> void:
-	var d: float = dist if dist > 0.0 else 1.0e7
+	if dist <= 0.0:
+		for g: GeometryInstance3D in [cards_mmi, twigs_mmi]:
+			g.visibility_range_end = 0.0
+		if card_mi != null:
+			card_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		return
 	for g: GeometryInstance3D in [cards_mmi, twigs_mmi]:
-		g.visibility_range_end = d
-		g.visibility_range_end_margin = 0.1 * d
+		g.visibility_range_end = dist
+		g.visibility_range_end_margin = 0.1 * dist
 	if card_mi != null:
-		card_mi.visibility_range_begin = d
-		card_mi.visibility_range_begin_margin = 0.1 * d
+		card_mi.visibility_range_begin = dist
+		card_mi.visibility_range_begin_margin = 0.1 * dist
+		card_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# L'ombre, de près comme de loin : une copie des cartes qui ne dessine que l'ombre (même maillage).
+		var mi: MeshInstance3D = card_mi as MeshInstance3D
+		if mi != null and _shadow_mi == null:
+			_card_mi = mi
+			var sh: MeshInstance3D = MeshInstance3D.new()
+			sh.name = "OmbreFeuilles"
+			sh.mesh = mi.mesh
+			sh.material_override = mi.material_override
+			sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			mi.add_child(sh)
+			_shadow_mi = sh
 
 
-## La carte bombée : 3 x 5 sommets, x de -0,5 à 0,5 (u de la tuile), y de la base (0) à la pointe (1, v = 0), z hors
+## La carte bombée : 3 x 3 sommets (8 triangles), x de -0,5 à 0,5 (u de la tuile), y de la base (0) à la pointe (1, v = 0), z hors
 ## de la face (vers l'extérieur de la couronne). Les bords retombent de `fold` (pli le long de la tige peinte), la
 ## pointe s'arque de `arch` ; normales lisses, tangente le long de u.
 static func _make_card_mesh(fold: float, arch: float) -> ArrayMesh:
 	var xs: Array[float] = [-0.5, 0.0, 0.5]
-	var rows: int = 5
+	var rows: int = 3
 	var verts: PackedVector3Array = PackedVector3Array()
 	var nrms: PackedVector3Array = PackedVector3Array()
 	var tans: PackedFloat32Array = PackedFloat32Array()
@@ -198,13 +225,13 @@ static func _make_card_mesh(fold: float, arch: float) -> ArrayMesh:
 	return _array_mesh(verts, nrms, uvs, idx, tans)
 
 
-## La ramille : un prisme à 4 pans, de rayon 1 à la base (y = 0) et 0,55 au bout (y = 1) ; les instances l'étirent du
+## La ramille : un prisme à 3 pans, de rayon 1 à la base (y = 0) et 0,55 au bout (y = 1) ; les instances l'étirent du
 ## bois à la base de la carte.
 static func _make_twig_mesh() -> ArrayMesh:
 	var verts: PackedVector3Array = PackedVector3Array()
 	var nrms: PackedVector3Array = PackedVector3Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
-	var sides: int = 4
+	var sides: int = 3
 	for ring: int in 2:
 		var rad: float = 1.0 if ring == 0 else 0.55
 		for k: int in sides:
@@ -357,9 +384,9 @@ void vertex() {
 	}
 }
 void fragment() {
-	ALBEDO = twig_color * mix(0.75, 1.1, along);
-	ROUGHNESS = 0.85;
-	SPECULAR = 0.15;
+	ALBEDO = twig_color * mix(0.7, 1.0, along);
+	ROUGHNESS = 0.95;
+	SPECULAR = 0.04;
 }
 """
 	return sh
