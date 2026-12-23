@@ -94,6 +94,7 @@ Elles court-circuitent l'écran titre (le jeu démarre directement sur la simula
 | `DENDRO_SCREEN=title\|setup\|plate0\|plate1\|options\|pause` | Capture d'un écran de menu |
 | `DENDRO_UISCALE` | Échelle d'interface pour une capture |
 | `DENDRO_MSAA`, `DENDRO_FXAA`, `DENDRO_NOA2C` | Réglages d'anticrénelage |
+| `DENDRO_FX_OFF=ao,hemi,soft,spec,flutter,foot` | Effets de rendu coupés (mesure de leur coût) : occlusion du houppier, ambiance du ciel, ombres douces, reflet des feuilles, frémissement, ombre au pied |
 | `DENDRO_BENCH=8`, `DENDRO_STATIC=1` | Banc : n secondes à 10 ans/s, temps d'image moyen et pire ; `STATIC` : la caméra tourne autour d'un arbre fixe |
 | `DENDRO_SELFTEST=1` | Auto-test de l'interface, sans affichage |
 

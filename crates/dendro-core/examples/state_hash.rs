@@ -47,6 +47,9 @@ impl Fnv {
         for u in &m.uv2 {
             u.iter().for_each(|&v| self.f32(v));
         }
+        for t in &m.tangents {
+            t.iter().for_each(|&v| self.f32(v));
+        }
         m.indices.iter().for_each(|&i| self.u32(i));
     }
 }
