@@ -435,6 +435,9 @@ func _run_screen_hook(scr: String) -> void:
 			var choix: String = OS.get_environment("DENDRO_GALERIE_CHOIX")  # le parcours réel : cette fiche est choisie
 			if choix != "":
 				await get_tree().process_frame
+				var age_env: String = OS.get_environment("DENDRO_GALERIE_AGE")  # index de l'âge de départ (0 : graine)
+				if age_env != "":
+					gallery.age_seg.buttons[int(age_env)].pressed.emit()
 				gallery.picked.emit(TreeSim.new().find_species(choix))
 				return
 		"options":
