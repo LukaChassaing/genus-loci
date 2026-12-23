@@ -74,6 +74,7 @@ impl Fnv {
         m.uvs.iter().flatten().for_each(|&v| self.f32(v));
         m.colors.iter().flatten().for_each(|&v| self.f32(v));
         m.uv2.iter().flatten().for_each(|&v| self.f32(v));
+        m.tangents.iter().flatten().for_each(|&v| self.f32(v));
         m.indices.iter().for_each(|&i| self.u32(i));
     }
 }

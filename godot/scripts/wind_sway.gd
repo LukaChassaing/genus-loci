@@ -82,6 +82,11 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float roughness = 0.95;
 uniform float specular = 0.15;
 uniform float normal_scale = 1.0;
+// Crown occlusion: COLOR.a is the light the shoot receives (mesh.rs, Node.light); the inside of the crown gets
+// less sky (ambient) and a little less sun. ao_strength 0 = off (main.gd: lower when the crown is bare).
+uniform float ao_strength = 1.0;
+uniform float ao_min = 0.35;
+uniform float ao_light = 0.25;
 """ + GLSL + """
 void vertex() {
 	VERTEX = wind_sway(VERTEX);
@@ -92,6 +97,8 @@ void fragment() {
 	SPECULAR = specular;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_scale;
+	AO = mix(1.0, mix(ao_min, 1.0, smoothstep(0.0, 0.7, COLOR.a)), ao_strength);
+	AO_LIGHT_AFFECT = ao_light * ao_strength;
 }
 """
 	var m: ShaderMaterial = ShaderMaterial.new()
