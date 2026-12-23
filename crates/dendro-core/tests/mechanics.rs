@@ -338,9 +338,20 @@ fn tree(id: &str) -> &'static Vec<Vec<Simulation>> {
 /// claims below are about. Decided with the user (2026-11-18) when the
 /// 150-year hazel's limb safety rose from 2.25 to 2.54 at 10 m/s (the wind
 /// moment partly cancelling a limb's self-weight moment).
-fn living_trees() -> impl Iterator<Item = (&'static str, usize, &'static Vec<Simulation>)> {
+/// Only the seeds whose trunk still lives are kept (an age with none is
+/// skipped): a typical lifespan is a median, not a guarantee, and a trunk
+/// that died of decline leaves a stump with no crown to load. The black
+/// poplar (lifespan 150 years, calibrated median death age 145) dies at
+/// 133-135 years on two seeds of three; its stump gave a safety of 999 in
+/// still air and at 50 m/s.
+fn living_trees() -> impl Iterator<Item = (&'static str, usize, Vec<&'static Simulation>)> {
     trees().iter().flat_map(|(id, life, by_age)| {
-        by_age.iter().enumerate().filter(move |(a, _)| AGES[*a] as f32 <= *life).map(move |(a, sims)| (id.as_str(), a, sims))
+        by_age
+            .iter()
+            .enumerate()
+            .filter(move |(a, _)| AGES[*a] as f32 <= *life)
+            .map(move |(a, sims)| (id.as_str(), a, sims.iter().filter(|s| s.trunk_alive()).collect::<Vec<_>>()))
+            .filter(|(_, _, sims)| !sims.is_empty())
     })
 }
 
