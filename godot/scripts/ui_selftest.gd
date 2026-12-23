@@ -22,14 +22,19 @@ static func run(host: Node, check: Callable) -> void:
 		off += 0 if bool(e[2]) else 1
 	check.call("title: one button per menu entry", title.menu_buttons.size() == TitleScreen.MENU_ENTRIES.size(), str(title.menu_buttons.size()))
 	check.call("title: entries à venir disabled", disabled == off, "%d of %d" % [disabled, off])
-	check.call("title: deux modes, Récit puis Curiosités, puis Options et Quitter", title.menu_buttons.size() == 4 and title.menu_buttons[0].text == "Récit" and title.menu_buttons[1].text == "Curiosités" and title.menu_buttons[2].text == "Options" and title.menu_buttons[3].text == "Quitter" and disabled == 0)
+	check.call("title: Mode libre en premier, puis Récit, Curiosités, Options et Quitter", title.menu_buttons.size() == 5 and title.menu_buttons[0].text == "Mode libre" and title.menu_buttons[1].text == "Récit" and title.menu_buttons[2].text == "Curiosités" and title.menu_buttons[3].text == "Options" and title.menu_buttons[4].text == "Quitter" and disabled == 0)
+	title.menu_buttons[0].pressed.emit()
+	await tree.process_frame
+	check.call("title: Mode libre ouvre le formulaire de départ", title.page == "setup" and title.setup != null)
+	title.show_menu()
+	await tree.process_frame
 	title.show_story()
 	await tree.process_frame
 	check.call("title: le mode Récit propose une nouvelle partie", title.page == "story" and title.find_child("Recit_nouvelle", true, false) != null)
 	title.show_curios()
 	await tree.process_frame
 	var cur: Array = title.menu_buttons.map(func(b: Button) -> String: return b.text)
-	check.call("title: le mode Curiosités rassemble l'arboretum, les arbres sauvegardés, le concours d'essai, la Mémoire du bois, les planches", title.page == "curiosites" and cur.size() == TitleScreen.CURIO_ENTRIES.size() and "Arboretum" in cur and "Charger un arbre" in cur and "La Mémoire du bois" in cur, str(cur))
+	check.call("title: le mode Curiosités rassemble les arbres sauvegardés, le concours d'essai, la Mémoire du bois, les planches (le mode libre est au menu)", title.page == "curiosites" and cur.size() == TitleScreen.CURIO_ENTRIES.size() and not ("Arboretum" in cur) and "Charger un arbre" in cur and "La Mémoire du bois" in cur, str(cur))
 	title.show_recit()
 	await tree.process_frame
 	check.call("title: récit page opens", title.page == "recit" and title.menu_buttons.size() >= 1)
@@ -70,6 +75,12 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("setup: lists 4 soils", setup.soil_seg.buttons.size() == 4, str(setup.soil_seg.buttons.size()))
 	check.call("setup: 4 start ages", setup.age_seg.buttons.size() == 4)
 	check.call("setup: empty seed = random (-1)", setup.chosen_seed() == -1)
+	var dflt: Array = []
+	var on_dflt: Callable = func(sp: int, so: int, sd: int, yr: int) -> void: dflt.append([sp, so, sd, yr])
+	setup.launched.connect(on_dflt)
+	setup.plant_button.pressed.emit()
+	setup.launched.disconnect(on_dflt)
+	check.call("setup: sans autre choix, la vitrine (chêne pédonculé de 40 ans)", dflt.size() == 1 and dflt[0][0] == reg.find_species("quercus_robur") and dflt[0][3] == 40, str(dflt))
 	var got: Array = []
 	setup.launched.connect(func(sp: int, so: int, sd: int, yr: int) -> void: got.append([sp, so, sd, yr]))
 	setup.species_menu.select(ci)
@@ -132,7 +143,7 @@ static func run(host: Node, check: Callable) -> void:
 		pm._on_entry("plant_plate")
 		await tree.process_frame
 		var ppl: PlantPlate = pm.find_child("PlantPlate", true, false) as PlantPlate
-		check.call("pause: Planche de cette plante opens the plate of the 3D plant", ppl != null and ppl.sim == host.get("sim") and not ppl.layout().is_empty())
+		check.call("pause: Planche de mon arbre opens the plate of the 3D plant", ppl != null and ppl.sim == host.get("sim") and not ppl.layout().is_empty())
 		pm._show_menu_again()
 		await tree.process_frame
 		pm._on_entry("save")
@@ -159,7 +170,11 @@ static func run(host: Node, check: Callable) -> void:
 	# HUD bottom bar still fits at 1280 px.
 	var hud_node: Hud = host.get("hud") as Hud
 	var need: float = hud_node._bottom_panel.get_combined_minimum_size().x
-	check.call("hud: bottom bar fits at 1280 px", need <= 1280.0 - 28.0, "needs %.0f px" % need)
+	var parts: String = ""
+	for c: Node in hud_node._bottom_panel.get_child(0).get_children():
+		if (c as Control).visible:
+			parts += "%s %.0f, " % [String(c.get("text")) if c.get("text") != null else c.get_class(), (c as Control).get_combined_minimum_size().x]
+	check.call("hud: bottom bar fits at 1280 px", need <= 1280.0 - 28.0, "needs %.0f px (%s)" % [need, parts])
 	# Flux panel: fits beside the ring panel at 1280 x 720, readable number format.
 	var fp: FluxPanel = host.get("flux_panel") as FluxPanel
 	if fp != null:

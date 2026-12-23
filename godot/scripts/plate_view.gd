@@ -81,7 +81,7 @@ static func species_data(i: int) -> Dictionary:
 			"id": ids[k], "common": names[k], "title": names[k], "latin": latin[k], "auth": "", "family": cats[k],
 			"ordinal": "", "height": "—", "longevity": "—", "flowering": "—", "fruit": "—", "soil": "—",
 			"caption": "",
-			"blurb": "%s (%s). La planche illustrée de cette espèce n'est pas encore dessinée ; ses traits et leurs sources sont dans docs/species/%s.md." % [names[k], cats[k].to_lower(), ids[k]],
+			"blurb": "%s (%s). Planter pour la voir pousser : sa planche botanique se tire de l'arbre lui-même, en jeu (« Planche de mon arbre »)." % [names[k], cats[k].to_lower()],
 		}
 	if plate == 1:
 		return {
@@ -1192,7 +1192,7 @@ func _draw_facts(d: Dictionary, box: Rect2) -> void:
 
 
 ## Illustration de fiche (2:3) sur le papier de la planche, à gauche ; à droite, le nom, le nom latin, la catégorie
-## et une phrase qui renvoie aux sources. Rien d'autre n'est affirmé (pas de fait non sourcé).
+## et une phrase qui renvoie aux sources (le panneau Savoir). Rien d'autre n'est affirmé (pas de fait non sourcé).
 func _draw_illustration() -> void:
 	_paper()
 	_frame()
@@ -1210,8 +1210,8 @@ func _draw_illustration() -> void:
 	_txt(String(d["family"]), Vector2(x, 306), 20, SEPIA_MID, pf(400, false, 1))
 	var lines: PackedStringArray = PackedStringArray([
 		"Illustration de fiche (peinture), à côté du modèle simulé.",
-		"Les traits du génome et leurs sources :",
-		"docs/species/%s.md, data/validation/%s.ron." % [String(d["id"]), String(d["id"])],
+		"Ce que les sources disent de cette plante :",
+		"le panneau Savoir, en jeu (Concevoir ▸ Savoir).",
 	])
 	for i: int in lines.size():
 		_txt(lines[i], Vector2(x, 380 + 34 * i), 20, SEPIA, pf(400))

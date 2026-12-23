@@ -54,6 +54,71 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("barres fines (au plus 48 px de haut)", hud._info_panel.size.y <= 48.0 and hud._bottom_panel.size.y <= 48.0,
 		"%.0f / %.0f" % [hud._info_panel.size.y, hud._bottom_panel.size.y])
 
+	# --- Mots en clair : « Voir » (calques), « Chiffres » (mode Expert).
+	check.call("mots en clair : Voir et Chiffres", hud.overlay_button.text.begins_with("Voir") and hud.expert_button.text == "Chiffres"
+		and hud.expert_menu_check.text.begins_with("Chiffres"), "%s / %s" % [hud.overlay_button.text, hud.expert_button.text])
+
+	# --- Barre du bas : vitesses d'un clic, saut de dix ans, vues nommées, planche de l'arbre.
+	hud.year10s_button.pressed.emit()
+	await tree.process_frame
+	check.call("« 1 an en 10 s » : 36,5 jours par seconde, en lecture", absf(float(host.get("speed_dps")) - Hud.SPEED_YEAR_IN_10S) < 0.5 and hud.is_playing(), "%.2f j/s" % float(host.get("speed_dps")))
+	hud.fast_button.pressed.emit()
+	await tree.process_frame
+	check.call("« 10 ans/s » : la vitesse maximale", absf(float(host.get("speed_dps")) - Hud.MAX_SPEED_DAYS) < 1.0, "%.1f j/s" % float(host.get("speed_dps")))
+	hud.set_playing(false)
+	hud.set_speed_days(1.0)
+	await tree.process_frame
+	var vsim: TreeSim = host.get("sim") as TreeSim
+	var age_j: float = vsim.get_age_years()
+	hud.jump_button.pressed.emit()
+	await tree.process_frame
+	check.call("« +10 ans » : dix années simulées d'un coup", absf(vsim.get_age_years() - age_j - 10.0) < 0.02, "%.2f -> %.2f" % [age_j, vsim.get_age_years()])
+	var ocam: OrbitCamera = host.get("cam") as OrbitCamera
+	var views_ok: bool = true
+	var views_s: String = ""
+	var goal_y: Dictionary = {}
+	for vid: String in OrbitCamera.VIEWS:
+		(hud.view_buttons[vid] as Button).button_pressed = true
+		await tree.process_frame
+		await tree.process_frame
+		goal_y[vid] = ocam.goal_target.y
+		var only: bool = true
+		for k: String in hud.view_buttons:
+			only = only and (hud.view_buttons[k] as Button).button_pressed == (k == vid)
+		views_ok = views_ok and ocam.current_view() == vid and only
+		views_s += "%s->%s " % [vid, ocam.current_view()]
+	check.call("vues nommées : chaque bouton mène à sa vue, un seul enfoncé", views_ok, views_s)
+	check.call("vues nommées : la couronne visée plus haut que le tronc", float(goal_y["couronne"]) > float(goal_y["tronc"]), str(goal_y))
+	(hud.view_buttons["ensemble"] as Button).button_pressed = false
+	await tree.process_frame
+	check.call("vues nommées : relâcher la vue en cours revient à l'arbre entier", ocam.current_view() == "" and hud.view_id() == "")
+	_key(KEY_R)
+	await tree.process_frame
+	await tree.process_frame
+	check.call("vues nommées : la touche R enfonce « Sous terre »", ocam.current_view() == "sous_terre" and hud.view_id() == "sous_terre")
+	_key(KEY_R)
+	await tree.process_frame
+	await tree.process_frame
+	hud.plate_button.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	var ppm: PauseMenu = host.get_node_or_null("PauseMenu") as PauseMenu
+	var bar_plate: PlantPlate = ppm.find_child("PlantPlate", true, false) as PlantPlate if ppm != null else null
+	check.call("« Planche de mon arbre » : la planche de la plante, avec « Enregistrer en PNG »", bar_plate != null and bar_plate.sim == vsim
+		and bar_plate.png_button != null and bar_plate.png_button.is_visible_in_tree())
+	if bar_plate != null:
+		var written: String = await bar_plate.save_png(ProjectSettings.globalize_path("user://planche_selftest.png"))
+		if DisplayServer.get_name() == "headless":
+			check.call("planche en PNG : sans rendu, rien d'écrit et le bandeau le dit", written == "" and bar_plate.png_status.text != "")
+		else:
+			check.call("planche en PNG : le fichier est écrit", written != "" and FileAccess.file_exists(written), written)
+			DirAccess.remove_absolute(written)
+		check.call("planche en PNG : nom de fichier lisible", bar_plate.png_name().ends_with(".png") and bar_plate.png_name().contains("_ans_"), bar_plate.png_name())
+		ppm._show_menu_again()  # ouverte depuis la barre : refermer la planche rend la main au jeu
+		await tree.process_frame
+		await tree.process_frame
+		check.call("« Planche de mon arbre » : Retour referme la pause", host.get_node_or_null("PauseMenu") == null and not tree.paused)
+
 	# --- Un seul panneau à la fois, par tous les chemins (boutons, touches, outil de taille, accroche).
 	hud.open_panel("")
 	await tree.process_frame
