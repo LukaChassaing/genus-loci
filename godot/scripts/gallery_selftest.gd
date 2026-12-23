@@ -54,8 +54,25 @@ static func run(host: Node, check: Callable) -> void:
 	ev.pressed = true
 	g.cards[k].gui_input.emit(ev)
 	check.call("galerie: cliquer une fiche choisit cette plante", got == [k], str(got))
-	var txt: Label = g.cards[k].find_child("Accroche", true, false) as Label
-	check.call("galerie: la fiche montre l'accroche", txt != null and txt.text == SpeciesGallery.accroche("salvia_pratensis"))
+	g.cards[k].mouse_entered.emit()
+	check.call("galerie: survoler une fiche montre son accroche au bas de l'écran", g.info_text.text == SpeciesGallery.accroche("salvia_pratensis") and g.info_text.text != "")
+	var sb: StyleBoxFlat = g.cards[k].get_theme_stylebox("panel") as StyleBoxFlat
+	check.call("galerie: la fiche est un aplat de la couleur de sa famille", sb != null and sb.bg_color.is_equal_approx(g.card_color(k).lightened(0.12)), str(sb.bg_color if sb != null else null))
+	var rose_i: int = reg.find_species("rosa_canina")
+	var cherry_i: int = reg.find_species("prunus_avium")
+	check.call("galerie: deux plantes d'une même famille ont la même couleur", g.card_color(rose_i) == g.card_color(cherry_i))
+	var green: Array = []
+	for c: Color in SpeciesGallery.PALETTE:
+		if c.g > c.r and c.g > c.b:
+			green.append(c.to_html(false))
+	check.call("galerie: aucun aplat vert (le feuillage y disparaîtrait)", green.is_empty(), str(green))
+	g.age_seg.buttons[0].pressed.emit()
+	g.soil_option.select(2)
+	g.soil_option.item_selected.emit(2)
+	check.call("galerie: départ réglable (sol, âge : graine)", g.start_years() == 0 and g.start_soil() == 2)
+	g.age_seg.buttons[SpeciesGallery.DEFAULT_AGE].pressed.emit()
+	g.soil_option.select(0)
+	g.soil_option.item_selected.emit(0)
 	g.queue_free()
 
 	var d: Dictionary = PlateView.species_data(reg.find_species("populus_nigra"))

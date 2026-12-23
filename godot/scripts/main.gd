@@ -4,7 +4,7 @@ extends Node3D
 const REBUILD_INTERVAL: float = 0.1       # max ~10 mesh rebuilds per second
 const FRAME_BUDGET_MS: float = 8.0        # max time spent simulating per frame
 const MAX_BACKLOG_SECONDS: float = 1.0    # drop simulated time beyond this (UI never freezes)
-## Départ de la vitrine du mode libre (Game.start_simulation, vitrine) : le 11 mai (jour 130 de l'année, 0 = 1er janvier).
+## Départ de la vitrine du mode libre (Game.start_simulation, vitrine), en pause : le 11 mai (jour 130 de l'année, 0 = 1er janvier).
 const VITRINE_DAY: float = 130.0
 
 var sim: TreeSim = TreeSim.new()
@@ -257,7 +257,9 @@ func _ready() -> void:
 	cam.soil = soil
 	hud.set_seed_text(seed_value)
 	if cfg.get("vitrine", false):
-		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)  # une saison se voit passer en quelques secondes
+		# Le temps attend le joueur ou la joueuse : arrivée en pause, Lecture (ou Espace) part à 1 an en 10 s.
+		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)
+		hud.set_playing(false)
 	if cfg.has("story"):
 		passage = PassageController.new()
 		passage.name = "PassageController"
@@ -1432,7 +1434,7 @@ func _simulate() -> void:
 #   DENDRO_UISCALE=1.3    interface scale (screenshots)
 #   DENDRO_FX_OFF=ao,hemi,soft,spec,flutter,foot   rendering effects turned off (A/B frame-time measures): crown
 #                         occlusion, sky ambient, soft shadows, leaf sheen, leaf flutter, shadow at the foot
-#   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s »), as after « Planter »
+#   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s », paused), as after a gallery card
 #                         (with DENDRO_YEARS=40 DENDRO_DOY=131 : the start of the showcase)
 #   DENDRO_ARRIVEE_SHOT=/abs.png   the real arrival in 3D (title_screen: DENDRO_SCREEN=galerie DENDRO_GALERIE_CHOIX=<id>),
 #                         saved after ~1.5 s without forcing pause or advancing time

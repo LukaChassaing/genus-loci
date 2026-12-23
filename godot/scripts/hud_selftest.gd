@@ -361,7 +361,7 @@ static func run(host: Node, check: Callable) -> void:
 	title.embedded = true
 	host.add_child(title)
 	await tree.process_frame
-	for page: String in ["menu", "setup", "options", "load"]:
+	for page: String in ["menu", "gallery", "options", "load"]:
 		title.call("show_" + page)
 		await tree.process_frame
 		_font_floor(title, small)
