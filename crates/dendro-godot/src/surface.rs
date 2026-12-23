@@ -13,7 +13,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
-use dendro_core::{MeshData, Simulation};
+use dendro_core::{MeshData, Simulation, SprigInstances};
 use godot::classes::ArrayMesh;
 use godot::prelude::*;
 
@@ -231,14 +231,22 @@ pub const KINDS: usize = 4;
 
 /// Builds the meshes of `kinds` (bit mask) from `sim` and encodes them: one surface per kind, plus the
 /// fine roots (index `KINDS`).
-fn build_all(sim: &Simulation, kinds: u32) -> Vec<Option<RawSurface>> {
+fn build_all(sim: &Simulation, kinds: u32, with_sprigs: bool) -> (Vec<Option<RawSurface>>, Option<SprigInstances>) {
     let enc = |m: MeshData| if m.is_empty() { None } else { Some(encode(&m)) };
     let mut out: Vec<Option<RawSurface>> = (0..=KINDS).map(|_| None).collect();
+    let mut sprigs = None;
     if kinds & (1 << WOOD) != 0 {
         out[WOOD] = enc(sim.wood_mesh());
     }
     if kinds & (1 << LEAF) != 0 {
-        out[LEAF] = enc(sim.leaf_mesh());
+        if with_sprigs {
+            // The 3-D sprigs (feuillage HD) of the same crown, from the same cluster layout.
+            let (m, sp) = sim.leaf_mesh_and_sprigs();
+            out[LEAF] = enc(m);
+            sprigs = Some(sp);
+        } else {
+            out[LEAF] = enc(sim.leaf_mesh());
+        }
     }
     if kinds & (1 << ROOT) != 0 {
         out[ROOT] = enc(sim.root_mesh());
@@ -247,12 +255,13 @@ fn build_all(sim: &Simulation, kinds: u32) -> Vec<Option<RawSurface>> {
     if kinds & (1 << FLOWER) != 0 {
         out[FLOWER] = enc(sim.flower_mesh());
     }
-    out
+    (out, sprigs)
 }
 
 struct Job {
     generation: u64,
     kinds: u32,
+    sprigs: bool,
     versions: [i64; KINDS],
     sim: Box<Simulation>,
 }
@@ -263,6 +272,8 @@ pub struct Built {
     pub kinds: u32,
     pub versions: [i64; KINDS],
     pub surfaces: Vec<Option<RawSurface>>,
+    /// Sprig instances of the leaves (built with the leaf mesh).
+    pub sprigs: Option<SprigInstances>,
     /// Milliseconds the worker spent (build + encode).
     pub millis: f64,
 }
@@ -281,6 +292,8 @@ pub struct MeshWorker {
     /// a job started before is discarded when it lands.
     generation: u64,
     ready: Option<Built>,
+    /// Build the leaf sprigs with the leaf mesh (`TreeSim.set_leaf_sprigs`).
+    pub sprigs: bool,
 }
 
 impl MeshWorker {
@@ -293,12 +306,13 @@ impl MeshWorker {
                 // Ends when the TreeSim (and so the job sender) is dropped.
                 while let Ok(job) = job_rx.recv() {
                     let t0 = std::time::Instant::now();
-                    let surfaces = build_all(&job.sim, job.kinds);
+                    let (surfaces, sprigs) = build_all(&job.sim, job.kinds, job.sprigs);
                     let built = Built {
                         generation: job.generation,
                         kinds: job.kinds,
                         versions: job.versions,
                         surfaces,
+                        sprigs,
                         millis: t0.elapsed().as_secs_f64() * 1000.0,
                     };
                     if res_tx.send(built).is_err() {
@@ -321,7 +335,7 @@ impl MeshWorker {
         if self.tx.is_none() {
             self.start();
         }
-        let job = Job { generation: self.generation, kinds, versions, sim: Box::new(sim.clone()) };
+        let job = Job { generation: self.generation, kinds, sprigs: self.sprigs, versions, sim: Box::new(sim.clone()) };
         if self.tx.as_ref().is_some_and(|tx| tx.send(job).is_ok()) {
             self.busy = true;
             true
@@ -374,6 +388,7 @@ impl MeshWorker {
             kinds: mask,
             versions: b.versions,
             surfaces: (0..=KINDS).map(|_| None).collect(),
+            sprigs: None,
             millis: std::mem::take(&mut b.millis),
         };
         for k in 0..KINDS {
@@ -381,6 +396,9 @@ impl MeshWorker {
                 part.surfaces[k] = b.surfaces[k].take();
                 if k == ROOT {
                     part.surfaces[KINDS] = b.surfaces[KINDS].take();
+                }
+                if k == LEAF {
+                    part.sprigs = b.sprigs.take();
                 }
             }
         }
@@ -406,4 +424,13 @@ impl Drop for MeshWorker {
             let _ = t.join();
         }
     }
+}
+
+/// The sprig buffers as Godot takes them: `[cards, twigs]`, two `PackedFloat32Array` in `MultiMesh.buffer`
+/// layout (`dendro_core::SprigInstances`).
+pub fn sprigs_to_array(s: &SprigInstances) -> VarArray {
+    let mut a = VarArray::new();
+    a.push(&PackedFloat32Array::from(s.cards.as_slice()).to_variant());
+    a.push(&PackedFloat32Array::from(s.twigs.as_slice()).to_variant());
+    a
 }

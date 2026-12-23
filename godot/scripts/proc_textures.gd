@@ -18,8 +18,8 @@ const BARK_SIZE: int = 256
 ## by `serration` (wild cherry). `length_m` / `width_m` set the blade aspect ratio.
 static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, length_m: float = 0.10,
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
-		droop: float = 0.15, palmate: bool = false) -> ImageTexture:
-	var n: int = LEAF_SIZE
+		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE) -> ImageTexture:
+	var n: int = tile_px
 	var cfg: Dictionary = {"lobed": lobes > 0, "serr": serration, "half_w": 0.34, "bend": 0.0, "veins": 5.0,
 		"pet": clampf(petiole, 0.02, 0.6), "palmate": palmate and lobes > 0, "nlobes": maxi(lobes, 3)}
 	if palmate and lobes > 0:
@@ -98,8 +98,8 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 ## `tufted` 0..1 (genome `tip_bunching`): 0 = needles all along the shoot, both sides, a bottle brush seen
 ## from the side (Picea, Abies, Taxus); 1 = long needles in tufts crowded at the shoot tips (Pinus, Larix
 ## short shoots). `spread` 0..1 (genome `leaf_droop`): needle angle from the shoot, forward (0) to square (1).
-static func make_needle_cluster_texture(needle_len: float = 0.12, tufted: float = 0.0, spread: float = 0.5) -> ImageTexture:
-	var n: int = LEAF_SIZE
+static func make_needle_cluster_texture(needle_len: float = 0.12, tufted: float = 0.0, spread: float = 0.5, tile_px: int = LEAF_SIZE) -> ImageTexture:
+	var n: int = tile_px
 	var atlas: Image = Image.create_empty(2 * n, n, false, Image.FORMAT_RGBA8)
 	var nl: float = clampf(needle_len, 0.04, 0.45)
 	for tile: int in 2:

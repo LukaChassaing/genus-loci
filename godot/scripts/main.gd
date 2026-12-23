@@ -1293,6 +1293,16 @@ func _advance_days_direct(days: float) -> void:
 	_sway = {}  # years may have passed: the sway is read again from the grown tree
 
 
+## DENDRO_PLOT=n (banc et capture) : n - 1 voisins autour de l'arbre (plot_bench.gd), pour mesurer une parcelle.
+var plot_mounts: Array[PlantMount] = []
+func _spawn_plot_env() -> void:
+	var pv: String = OS.get_environment("DENDRO_PLOT")
+	if pv == "" or int(pv) < 2 or not plot_mounts.is_empty():
+		return
+	var crown: float = 2.0 * sim.get_crown_radius_m()
+	plot_mounts = PlotBench.spawn(self, sim, int(pv), seed_value, sim.get_age_years() * 365.0, crown)
+
+
 func _screenshot_and_quit(path: String) -> void:
 	playing = false
 	hud.set_playing(false)
@@ -1321,6 +1331,7 @@ func _screenshot_and_quit(path: String) -> void:
 		sim.advance_days(float(hour_env) / 24.0)
 	_apply_view_env()
 	_rebuild_meshes(true)
+	_spawn_plot_env()
 	for i: int in 4:
 		await get_tree().process_frame
 	_apply_camera_preset()
@@ -1510,6 +1521,7 @@ func _run_bench(seconds: float, shot: String) -> void:
 		_apply_view_env()
 		_rebuild_meshes(true)
 		hud.set_playing(false)
+		_spawn_plot_env()
 		_settle_view()
 	else:
 		# Time-lapse from DENDRO_YEARS (default: from seed) at DENDRO_SPEED years/s (default 10, the maximum).

@@ -1378,8 +1378,26 @@ impl Simulation {
     /// per cluster (`colour_spread`): sunlit clusters first, whole boughs
     /// varying together, and the first to turn are the first to fall.
     pub fn leaf_mesh(&self) -> MeshData {
+        mesh::build_leaves(&self.leaf_clusters(), LEAF_TRI_BUDGET)
+    }
+
+    /// The leaf cards of [`Self::leaf_mesh`] as instances of a 3-D sprig
+    /// (card for card the same crown; see [`crate::mesh::SprigInstances`]).
+    pub fn leaf_sprigs(&self) -> mesh::SprigInstances {
+        mesh::build_sprigs(&self.leaf_clusters(), LEAF_TRI_BUDGET)
+    }
+
+    /// Both [`Self::leaf_mesh`] and [`Self::leaf_sprigs`], laying out the
+    /// clusters once.
+    pub fn leaf_mesh_and_sprigs(&self) -> (MeshData, mesh::SprigInstances) {
+        let c = self.leaf_clusters();
+        (mesh::build_leaves(&c, LEAF_TRI_BUDGET), mesh::build_sprigs(&c, LEAF_TRI_BUDGET))
+    }
+
+    /// The leaf clusters of [`Self::leaf_mesh`] (empty when there is no foliage to show).
+    fn leaf_clusters(&self) -> Vec<mesh::LeafCluster> {
         if self.bed.is_some() {
-            return MeshData::default();
+            return Vec::new();
         }
         use crate::math::Vec3;
         let phase = self.phen.phase;
@@ -1390,7 +1408,7 @@ impl Simulation {
         // oldest cohort yellows and falls in autumn.
         let evergreen = lt.evergreen();
         if dormant && self.marcescent <= 0.0 && !evergreen {
-            return MeshData::default();
+            return Vec::new();
         }
         let year = self.year();
         let ext = self.shoots.ext;
@@ -1451,7 +1469,7 @@ impl Simulation {
             }
         }
         if leafy.is_empty() {
-            return MeshData::default();
+            return Vec::new();
         }
         let mut center = Vec3::ZERO;
         for &i in &leafy {
@@ -1629,12 +1647,12 @@ impl Simulation {
                 let ck = rng::hash(self.seed, S_LEAF, n.id as u64, 1 + k);
                 let u = |s: u64| rng::unit(rng::mix(ck ^ s));
                 let rv = Vec3::new(u(9) - 0.5, u(10) - 0.5, u(11) - 0.5);
-                let (pos, dir, cards, anchor, tile, s) = if k == 0 {
+                let (pos, dir, cards, anchor, tile, s, base) = if k == 0 {
                     // The shoot itself: card base on the shoot, tip beyond it.
                     let dir = (n.dir + outward * 0.25 + rv * 0.3).normalize_or(n.dir);
                     let s = size.min(s_max);
                     let pos = end - dir * len.min(0.55 * s);
-                    (pos, dir, if dormant { 3 } else { left.clamp(2, 3) }, 0.08, SHOOT_TILE, s)
+                    (pos, dir, if dormant { 3 } else { left.clamp(2, 3) }, 0.08, SHOOT_TILE, s, n.start)
                 } else {
                     // Lumped twigs: sprays over the unit's voxel, towards
                     // the tip and outward.
@@ -1642,12 +1660,12 @@ impl Simulation {
                     let rv2 = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
                     let off = (rv2 + outward * 0.7).normalize_or(outward) * (spread * u(5).sqrt());
                     let dir = (n.dir + outward * 0.6 + rv).normalize_or(n.dir);
-                    (along + off, dir, left.min(3), 0.3, SPRAY_TILE, size * (0.8 + 0.4 * u(12)))
+                    (along + off, dir, left.min(3), 0.3, SPRAY_TILE, size * (0.8 + 0.4 * u(12)), along)
                 };
                 left = left.saturating_sub(cards);
                 k += 1;
                 let Some(color) = cluster_colour(li, lit, ck, pos, if k == 1 { 1.0 } else { 0.33 }) else { continue };
-                clusters.push(LeafCluster { pos, dir, size: s, color, key: ck, center: lc, cards: cards as u8, anchor, tile });
+                clusters.push(LeafCluster { pos, dir, size: s, color, key: ck, center: lc, cards: cards as u8, anchor, tile, base });
             }
         }
         let spur_scale = (1.0 / keep_s.max(1e-3)).sqrt().min(1.4);
@@ -1682,10 +1700,10 @@ impl Simulation {
                 let pos = along + off;
                 let size = s_pref * (0.8 + 0.3 * u(12)) * spur_scale * size_factor;
                 let Some(color) = cluster_colour(si, lit, ck, pos, 0.33) else { continue };
-                clusters.push(LeafCluster { pos, dir, size, color, key: ck, center: lc, cards: cards as u8, anchor: 0.2, tile: SPRAY_TILE });
+                clusters.push(LeafCluster { pos, dir, size, color, key: ck, center: lc, cards: cards as u8, anchor: 0.2, tile: SPRAY_TILE, base: along });
             }
         }
-        mesh::build_leaves(&clusters, LEAF_TRI_BUDGET)
+        clusters
     }
 
     /// Flowers (bloom) and fruits, drawn as crossed cards like the leaves
@@ -1835,7 +1853,7 @@ impl Simulation {
                             inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });
                         }
                     } else {
-                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0] });
+                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos });
                     }
                 }
                 // Fruits: the clusters that set fruit, hanging on pedicels.
@@ -1857,7 +1875,7 @@ impl Simulation {
                             inst.push(FlowerInstance { kind: FlowerKind::Fruit, pos: (pos + off).to_array(), facing: hang.to_array(), axis: n.dir.to_array(), stage: swell.clamp(0.0, 1.0) + ripe, size_m: fruit_m * (0.9 + 0.2 * w(5)), color: c, color2: calyx });
                         }
                     } else {
-                        clusters.push(LeafCluster { pos, dir, size: s, color: col, key: ck ^ 0xF4E1, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0] });
+                        clusters.push(LeafCluster { pos, dir, size: s, color: col, key: ck ^ 0xF4E1, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos });
                     }
                 }
             }

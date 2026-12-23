@@ -520,23 +520,44 @@ pub(crate) struct LeafCluster {
     /// Horizontal texture range `[u0, u1]` of the cards (texture atlas
     /// tile); a random half of the cards is mirrored.
     pub tile: [f32; 2],
+    /// Point on the wood the cluster hangs from (the twig of the 3-D sprigs,
+    /// [`build_sprigs`], runs from here to the base of the cards). Not used
+    /// by [`build_leaves`].
+    pub base: Vec3,
 }
 
 /// Crossed cards per (full) leaf cluster.
 pub(crate) const CARDS_PER_CLUSTER: usize = 3;
 
-/// Build leaf cards; at most `tri_budget` triangles (clusters are thinned
-/// deterministically and enlarged to compensate).
-pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshData {
-    let mut mesh = MeshData::default();
+/// One card of a cluster as laid out by [`for_each_card`]: `a` length axis
+/// (unit, towards the distal end), `b` width axis (unit), `mid` card centre,
+/// `s` card side, `face` unit normal turned towards `outward`, `flipped`
+/// whether it was turned, `nrm` the bent shading normal, `u` the texture
+/// range (mirrored for half the cards).
+struct Card {
+    a: Vec3,
+    b: Vec3,
+    mid: Vec3,
+    s: f32,
+    face: Vec3,
+    flipped: bool,
+    nrm: Vec3,
+    u: (f32, f32),
+}
+
+/// Lays out the cards of `clusters` within `tri_budget` triangles (clusters
+/// are thinned deterministically and enlarged to compensate) and calls `f`
+/// with each cluster, its card index, the card and the expected card count
+/// (for reserving). Shared by the card mesh
+/// and the sprig instances, so both show the same crown.
+fn for_each_card(clusters: &[LeafCluster], tri_budget: usize, mut f: impl FnMut(&LeafCluster, usize, &Card, usize)) {
     if clusters.is_empty() {
-        return mesh;
+        return;
     }
     let total_cards: usize = clusters.iter().map(|c| c.cards.max(1) as usize).sum();
     let max_cards = tri_budget / 2;
     let keep = if total_cards > max_cards { max_cards as f32 / total_cards as f32 } else { 1.0 };
     let cap = total_cards.min(max_cards + max_cards / 8);
-    mesh.reserve(cap * 4, cap * 6);
     let scale = 1.0 / keep.sqrt();
     let mut center = Vec3::ZERO;
     for c in clusters {
@@ -585,26 +606,122 @@ pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshD
             if flipped {
                 face = -face;
             }
-            let nrm = (face * 0.35 + outward * 0.65).normalize_or(face).to_array();
-            let ha = a * (s * 0.5);
-            let hb = b * (s * 0.5);
-            let base = mesh.positions.len() as u32;
-            let q = [mid - ha - hb, mid + ha - hb, mid + ha + hb, mid - ha + hb];
-            mesh.positions.extend_from_slice(&q.map(|p| p.to_array()));
-            mesh.normals.extend_from_slice(&[nrm; 4]);
-            let (u0, u1) = if h & (1 << 40) != 0 { (c.tile[1], c.tile[0]) } else { (c.tile[0], c.tile[1]) };
-            mesh.uvs.extend_from_slice(&[[u0, 1.0], [u0, 0.0], [u1, 0.0], [u1, 1.0]]);
-            mesh.colors.extend_from_slice(&[c.color; 4]);
-            // q0,q1,q2 is CCW around a x b. Emit CW around the chosen face normal.
-            if flipped {
-                mesh.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
-            } else {
-                mesh.indices.extend_from_slice(&[base, base + 2, base + 1, base, base + 3, base + 2]);
-            }
+            let nrm = (face * 0.35 + outward * 0.65).normalize_or(face);
+            let u = if h & (1 << 40) != 0 { (c.tile[1], c.tile[0]) } else { (c.tile[0], c.tile[1]) };
+            f(c, k, &Card { a, b, mid, s, face, flipped, nrm, u }, cap);
             tris += 2;
         }
     }
-    mesh
+}
+
+/// Build leaf cards; at most `tri_budget` triangles (clusters are thinned
+/// deterministically and enlarged to compensate).
+pub(crate) fn build_leaves(clusters: &[LeafCluster], tri_budget: usize) -> MeshData {
+    let mut out = MeshData::default();
+    for_each_card(clusters, tri_budget, |c, _, d, cap| {
+            if out.positions.capacity() == 0 {
+                out.reserve(cap * 4, cap * 6);
+            }
+            let ha = d.a * (d.s * 0.5);
+            let hb = d.b * (d.s * 0.5);
+            let base = out.positions.len() as u32;
+            let q = [d.mid - ha - hb, d.mid + ha - hb, d.mid + ha + hb, d.mid - ha + hb];
+            out.positions.extend_from_slice(&q.map(|p| p.to_array()));
+            out.normals.extend_from_slice(&[d.nrm.to_array(); 4]);
+            let (u0, u1) = d.u;
+            out.uvs.extend_from_slice(&[[u0, 1.0], [u0, 0.0], [u1, 0.0], [u1, 1.0]]);
+            out.colors.extend_from_slice(&[c.color; 4]);
+            // q0,q1,q2 is CCW around a x b. Emit CW around the chosen face normal.
+            if d.flipped {
+                out.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+            } else {
+                out.indices.extend_from_slice(&[base, base + 2, base + 1, base, base + 3, base + 2]);
+            }
+    });
+    out
+}
+
+/// Floats per instance in the sprig buffers: Godot's `MultiMesh.buffer`
+/// layout for 3-D transforms with colour and custom data (a 3 x 4
+/// row-major transform, colour RGBA, custom RGBA).
+pub const SPRIG_STRIDE: usize = 20;
+
+/// Instances of the 3-D foliage ("sprigs"): the same crown as
+/// [`build_leaves`], card for card, for a renderer that draws each card as a
+/// small curved mesh and adds the twig that joins it to the wood.
+///
+/// * `cards`: one instance per card. Local frame of the instanced mesh:
+///   x across the card (-0.5..0.5, u of the atlas tile), y along it from the
+///   base (0) to the distal end (1, v = 0), z out of the face, turned towards
+///   the outside of the crown; the transform scales all three by the card
+///   side. Colour = the card's vertex colour (RGB leaf colour, A
+///   senescence). Custom: xyz = the bent shading normal of the card, in
+///   the instance's local frame (unit); w = the atlas tile's u0 + 2 when the
+///   tile is mirrored (u from u1 at x = -0.5 to u0 at x = 0.5).
+/// * `twigs`: one instance per cluster: the twig from the wood (`base`) to
+///   the base of its first card. Local frame: y from the base (0) to the
+///   card (1), x and z across, scaled to the twig radius at the base.
+///   Colour = the cluster's leaf colour; custom x = tip / base radius,
+///   y = card side (m), z, w = 0.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SprigInstances {
+    pub cards: Vec<f32>,
+    pub twigs: Vec<f32>,
+}
+
+impl SprigInstances {
+    pub fn card_count(&self) -> usize {
+        self.cards.len() / SPRIG_STRIDE
+    }
+    pub fn twig_count(&self) -> usize {
+        self.twigs.len() / SPRIG_STRIDE
+    }
+    pub fn is_empty(&self) -> bool {
+        self.cards.is_empty()
+    }
+}
+
+fn push_instance(out: &mut Vec<f32>, x: Vec3, y: Vec3, z: Vec3, o: Vec3, color: [f32; 4], custom: [f32; 4]) {
+    out.extend_from_slice(&[x.x, y.x, z.x, o.x, x.y, y.y, z.y, o.y, x.z, y.z, z.z, o.z]);
+    out.extend_from_slice(&color);
+    out.extend_from_slice(&custom);
+}
+
+/// The sprig instances of `clusters` (see [`SprigInstances`]), laid out
+/// exactly as [`build_leaves`] lays out its cards.
+pub(crate) fn build_sprigs(clusters: &[LeafCluster], tri_budget: usize) -> SprigInstances {
+    let mut out = SprigInstances::default();
+    for_each_card(clusters, tri_budget, |c, k, d, cap| {
+            if out.cards.capacity() == 0 {
+                out.cards.reserve(cap * SPRIG_STRIDE);
+                out.twigs.reserve(cap / 2 * SPRIG_STRIDE);
+            }
+            // Right-handed frame with z towards the outside: x = b or -b.
+            let x = if d.flipped { -d.b } else { d.b };
+            let (y, z) = (d.a, d.face);
+            let base = d.mid - d.a * (d.s * 0.5);
+            let mirrored = (d.u.0 > d.u.1) != d.flipped;
+            let u0 = d.u.0.min(d.u.1);
+            let n = [d.nrm.dot(x), d.nrm.dot(y), d.nrm.dot(z)];
+            push_instance(&mut out.cards, x * d.s, y * d.s, z * d.s, base, c.color, [n[0], n[1], n[2], u0 + if mirrored { 2.0 } else { 0.0 }]);
+            if k == 0 {
+                // The twig: from the wood to the base of the first card, a
+                // little into the painted stalk so the two overlap.
+                let tip = base + d.a * (d.s * 0.06);
+                let axis = tip - c.base;
+                let len = axis.length();
+                if len > 1e-3 {
+                    let ay = axis * (1.0 / len);
+                    let ax = ay.any_perpendicular();
+                    let az = ax.cross(ay);
+                    // Radius: the painted stalk's width (about 1/90 of the
+                    // card side), never thinner than 1.5 mm.
+                    let r0 = (d.s * 0.012).max(0.0015);
+                    push_instance(&mut out.twigs, ax * r0, axis, az * r0, c.base, c.color, [0.55, d.s, 0.0, 0.0]);
+                }
+            }
+    });
+    out
 }
 
 #[cfg(test)]

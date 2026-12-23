@@ -66,7 +66,7 @@ pub use genome::{
     Tolerances, WoodTraits,
 };
 pub use mechanics::{CriticalSpeeds, DynamicFactor, Dynamics, FailureMode, MechSegment, MechSite, MechanicsModel, MechanicsSnapshot, SegmentRole, WeakPoint, WindLoad};
-pub use mesh::MeshData;
+pub use mesh::{MeshData, SprigInstances, SPRIG_STRIDE};
 pub use phenology::{Phase, ReproStage, Season};
 pub use pruning::{
     Action, BoleMetrics, CutKind, CutPreview, CutSpec, JournalEntry, LogEvent, PickHit, PruneMetrics, PruningTraits, ShootInfo, WoundState,
