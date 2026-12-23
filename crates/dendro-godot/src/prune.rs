@@ -86,6 +86,7 @@ impl Backend {
         self.timeline.stop_worker();
         self.timeline = Timeline::default();
         self.timeline.base = Some(self.sim.checkpoint());
+        self.time_restart(None);
     }
 
     fn checkpoint_today(&mut self) {
@@ -109,14 +110,19 @@ impl Backend {
     }
 
     /// Latest saved state at or before `day`.
+    /// (Free mode: the yearly copies of the history count too, `time.rs`.)
     fn state_before(&mut self, day: u64) -> Simulation {
-        match self.timeline.checkpoints.iter().rev().find(|c| c.days_elapsed() <= day) {
-            Some(c) => c.clone(),
-            None => self.timeline_base(),
+        let cut_day = self.timeline.checkpoints.iter().rev().find(|c| c.days_elapsed() <= day);
+        let year = self.time_state_before(day);
+        match (cut_day, year) {
+            (Some(c), Some(y)) if y.days_elapsed() > c.days_elapsed() => y.clone(),
+            (Some(c), _) => c.clone(),
+            (None, Some(y)) => y.clone(),
+            (None, None) => self.timeline_base(),
         }
     }
 
-    fn adopt(&mut self, sim: Simulation) {
+    pub(crate) fn adopt(&mut self, sim: Simulation) {
         self.sim = sim;
         self.sim.set_record_wind_debris(true);
         self.sim.take_wind_debris();
@@ -198,6 +204,9 @@ impl Backend {
     /// Jump to `day` (days since germination), backwards or forwards, keeping the log: later cuts
     /// are re-applied when their day comes again (a new cut discards them).
     pub fn prune_seek_day(&mut self, day: u64) {
+        if self.time_seek(day) {
+            return; // the yearly copies of the free mode (`time.rs`)
+        }
         let now = self.sim.days_elapsed();
         if day >= now {
             self.sim.advance_days((day - now) as u32);
@@ -327,6 +336,9 @@ impl Backend {
     pub(crate) fn timeline_install(&mut self, base: Simulation, checkpoints: Vec<Simulation>) {
         self.timeline.stop_worker();
         self.timeline = Timeline::default();
+        if self.time.history.is_none() {
+            self.time_restart(Some(&base));
+        }
         self.timeline.base = Some(base);
         self.timeline.checkpoints = checkpoints;
     }
