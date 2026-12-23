@@ -1,0 +1,467 @@
+id	latin	organe	verdict	rang_espece	rang_genre	premiere	score_premiere	score_attendue	organe_devine	empreinte	rendu	moteur	date
+abies_alba	Abies alba	ecorce	échec			Calamagrostis arenaria	0.079		bark	951ece8506f6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+abies_alba	Abies alba	feuille	échec			Asparagus cochinchinensis	0.144		leaf	e3d1b567de63	vignette-v1	2026-03-20 (7.5)	2026-12-24
+abies_alba	Abies alba	port	échec			Ginkgo biloba	0.451		habit	9b3e4da7a0c6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+acer_cappadocicum	Acer cappadocicum	ecorce	échec		7	Quercus petraea	0.042		bark	dcc233d45275	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_cappadocicum	Acer cappadocicum	feuille	échec			Terminalia superba	0.044		leaf	2fa747e01f34	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_cappadocicum	Acer cappadocicum	fleur	échec			Parkinsonia aculeata	0.013		flower	7f8a41b05bf1	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_cappadocicum	Acer cappadocicum	fruit	échec			Zizania latifolia	0.047		leaf	3ca9a868b78f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_cappadocicum	Acer cappadocicum	port	échec			Ferula communis	0.065		habit	d0dc5335211c	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_macrophyllum	Acer macrophyllum	ecorce	échec		4	Abies alba	0.057		bark	80a1e539c907	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_macrophyllum	Acer macrophyllum	feuille	échec			Triadica cochinchinensis	0.045		leaf	60f8e4504283	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_macrophyllum	Acer macrophyllum	fleur	échec			Helianthus giganteus	0.006		flower	6dcb18ad1dc9	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_macrophyllum	Acer macrophyllum	fruit	échec			Forestiera acuminata	0.020		leaf	b7d42eebf72c	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_macrophyllum	Acer macrophyllum	port	échec		17	Populus tremula	0.073		habit	9f058c0a6a94	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_platanoides	Acer platanoides	ecorce	échec		13	Quercus petraea	0.038		bark	3e758232a503	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_platanoides	Acer platanoides	feuille	échec			Bursera graveolens	0.048		leaf	aa6ffce4f861	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_platanoides	Acer platanoides	fleur	échec			Helianthus giganteus	0.022		flower	8f3afd4a0d98	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_platanoides	Acer platanoides	fruit	échec			Histiopteris incisa	0.033		fruit	a7a2bb079acf	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_platanoides	Acer platanoides	port	échec		17	Ginkgo biloba	0.032		habit	1bbf012705c5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_pseudoplatanus	Acer pseudoplatanus	ecorce	échec		3	Firmiana simplex	0.043		bark	a956d7092d85	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_pseudoplatanus	Acer pseudoplatanus	feuille	échec			Zizania aquatica	0.018		leaf	4b82184baf6f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_pseudoplatanus	Acer pseudoplatanus	fleur	échec			Diphysa americana	0.033		flower	48a3f37b3043	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_pseudoplatanus	Acer pseudoplatanus	fruit	échec			Bursera graveolens	0.122		leaf	2ce5a1e95b92	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_pseudoplatanus	Acer pseudoplatanus	port	échec			Fraxinus angustifolia	0.037		habit	3314c4967e0f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_rubrum	Acer rubrum	ecorce	échec			Roystonea regia	0.037		bark	548c4930ff27	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_rubrum	Acer rubrum	feuille	échec			Bursera graveolens	0.085		leaf	e8017a528756	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_rubrum	Acer rubrum	fleur	échec	18	18	Cordia dodecandra	0.014	0.003	flower	c5a6f6ec6913	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_rubrum	Acer rubrum	fruit	échec		15	Bursera graveolens	0.034		leaf	8c36ecd99b1f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+acer_rubrum	Acer rubrum	port	échec		15	Ginkgo biloba	0.117		habit	b2ec82ab01d5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_carnea	Aesculus × carnea	ecorce	échec			Roystonea regia	0.197		bark	fe3bb241940a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_carnea	Aesculus × carnea	feuille	échec			Sesbania herbacea	0.025		leaf	a6d7b71e4093	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_carnea	Aesculus × carnea	fleur	échec			Tabebuia heterophylla	0.060		leaf	4d4200a3bc76	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_carnea	Aesculus × carnea	fruit	échec			Sesbania herbacea	0.025		leaf	1b4362cf9c37	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_carnea	Aesculus × carnea	port	échec			Terminalia mantaly	0.102		habit	17dc3dd9f77a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_chinensis	Aesculus chinensis	ecorce	échec			Pseudobombax ellipticum	0.057		bark	3298f2c73db4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_chinensis	Aesculus chinensis	feuille	échec			Ilex mucronata	0.016		leaf	cde74d243ec5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_chinensis	Aesculus chinensis	fleur	échec			Didymocheton bijugus	0.032		leaf	6844eb97a42e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_chinensis	Aesculus chinensis	fruit	échec			Plerandra elegantissima	0.057		leaf	225280c11cc4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_chinensis	Aesculus chinensis	port	échec			Ficus microcarpa	0.057		habit	4b2a720d28dd	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_hippocastanum	Aesculus hippocastanum	ecorce	échec			Adansonia grandidieri	0.062		bark	7a19931f7ce7	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_hippocastanum	Aesculus hippocastanum	feuille	échec			Vepris lanceolata	0.064		leaf	721594560c08	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_hippocastanum	Aesculus hippocastanum	fleur	échec			Tabebuia heterophylla	0.042		leaf	7f6203e6f488	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_hippocastanum	Aesculus hippocastanum	fruit	échec			Cardiospermum corindum	0.036		leaf	6b30805b63f6	vignette-v1	2026-03-20 (7.5)	2026-12-23
+aesculus_hippocastanum	Aesculus hippocastanum	port	échec			Ginkgo biloba	0.081		habit	4e4d412ad72b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+allium_ampeloprasum	Allium ampeloprasum	port	échec			Typha angustifolia	0.023		leaf	44720ae1e704	vignette-v1	2026-03-20 (7.5)	2026-12-24
+allium_cepa	Allium cepa	port	échec		20	Juncus effusus	0.016		leaf	6a69c53c4028	vignette-v1	2026-03-20 (7.5)	2026-12-24
+allium_sativum	Allium sativum	port	échec		2	Dracaena bacularis	0.027		leaf	76d16217ec9e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+alnus_cordata	Alnus cordata	ecorce	échec			Dracaena fragrans	0.143		bark	a5a336f678b1	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_cordata	Alnus cordata	feuille	échec			Erythrina variegata	0.044		leaf	83b5ea1eb314	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_cordata	Alnus cordata	fleur	échec			Heliotropium steudneri	0.009		flower	d5b1578284a2	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_cordata	Alnus cordata	fruit	échec			Vicia dumetorum	0.031		leaf	28be7a4cd1af	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_cordata	Alnus cordata	port	échec		20	Pelargonium crispum	0.200		habit	031729af71fa	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_incana	Alnus incana	ecorce	échec			Betula utilis	0.145		bark	eec3b3ec82f2	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_incana	Alnus incana	feuille	échec			Gliricidia sepium	0.083		leaf	08d2b3720f2b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_incana	Alnus incana	fleur	échec			Limnanthes douglasii	0.005		flower	c62d13b82720	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_incana	Alnus incana	fruit	échec			Amelanchier canadensis	0.027		leaf	2e24904c9a5b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+alnus_incana	Alnus incana	port	échec			Quercus palustris	0.046		habit	98d0d6a682e0	vignette-v1	2026-03-20 (7.5)	2026-12-23
+beta_vulgaris	Beta vulgaris	port	échec			Acorus calamus	0.117		leaf	db8ef232e542	vignette-v1	2026-03-20 (7.5)	2026-12-24
+betula_pendula	Betula pendula	ecorce	espèce top 5	4	1	Betula utilis	0.246	0.045	bark	efdb16c5228e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+betula_pendula	Betula pendula	feuille	échec			Zelkova serrata	0.034		leaf	24a639d48c2d	vignette-v1	2026-03-20 (7.5)	2026-12-23
+betula_pendula	Betula pendula	fruit	échec			Amelanchier canadensis	0.031		leaf	a3e24fe4a52e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+betula_pendula	Betula pendula	port	échec			Acer platanoides	0.072		habit	ab4e13c52f22	vignette-v1	2026-03-20 (7.5)	2026-12-23
+brassica_oleracea	Brassica oleracea	port	échec			Nymphaea nouchali	0.009		flower	e8f2eefda750	vignette-v1	2026-03-20 (7.5)	2026-12-24
+brassica_rapa	Brassica rapa	port	échec			Acorus calamus	0.030		leaf	9a4dbd059024	vignette-v1	2026-03-20 (7.5)	2026-12-24
+capsicum_annuum	Capsicum annuum	port	échec			Polygonatum biflorum	0.010		habit	5ddb3ad3ef08	vignette-v1	2026-03-20 (7.5)	2026-12-24
+carpinus_betulus	Carpinus betulus	ecorce	échec			Pachypodium geayi	0.160		bark	03c32d3f0a88	vignette-v1	2026-03-20 (7.5)	2026-12-23
+carpinus_betulus	Carpinus betulus	feuille	échec			Erythrina variegata	0.052		leaf	2039849cf902	vignette-v1	2026-03-20 (7.5)	2026-12-23
+carpinus_betulus	Carpinus betulus	fruit	échec			Juglans nigra	0.024		leaf	19fb4af4d599	vignette-v1	2026-03-20 (7.5)	2026-12-23
+carpinus_betulus	Carpinus betulus	port	échec			Quercus palustris	0.094		habit	be469b38b4f9	vignette-v1	2026-03-20 (7.5)	2026-12-23
+carya_ovata	Carya ovata	ecorce	échec			Phragmites australis	0.040		bark	939295e41181	vignette-v1	2026-03-20 (7.5)	2026-12-23
+carya_ovata	Carya ovata	feuille	échec		11	Ficus insipida	0.039		leaf	23caca7b1fd1	vignette-v1	2026-03-20 (7.5)	2026-12-23
+carya_ovata	Carya ovata	port	échec			Symphonia globulifera	0.030		habit	09fe536d73db	vignette-v1	2026-03-20 (7.5)	2026-12-23
+castanea_sativa	Castanea sativa	ecorce	espèce top 5	5	5	Zea mays	0.021	0.012	bark	aab1586f3c98	vignette-v1	2026-03-20 (7.5)	2026-12-23
+castanea_sativa	Castanea sativa	feuille	échec			Zanthoxylum armatum	0.029		leaf	e16f64684743	vignette-v1	2026-03-20 (7.5)	2026-12-23
+castanea_sativa	Castanea sativa	fleur	échec			Solanum jasminoides	0.019		leaf	611e7a9846ae	vignette-v1	2026-03-20 (7.5)	2026-12-23
+castanea_sativa	Castanea sativa	fruit	échec			Ceiba pentandra	0.018		leaf	973ed996c01c	vignette-v1	2026-03-20 (7.5)	2026-12-23
+castanea_sativa	Castanea sativa	port	échec			Ginkgo biloba	0.069		habit	693ee9b2ce58	vignette-v1	2026-03-20 (7.5)	2026-12-23
+ceiba_speciosa	Ceiba speciosa	ecorce	échec			Pseudobombax ellipticum	0.134		bark	22976da55fc5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+ceiba_speciosa	Ceiba speciosa	feuille	échec			Bursera graveolens	0.076		leaf	6f651a12e9b0	vignette-v1	2026-03-20 (7.5)	2026-12-23
+ceiba_speciosa	Ceiba speciosa	fleur	échec			Sabatia stellaris	0.013		leaf	92cc7ebf897a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+ceiba_speciosa	Ceiba speciosa	fruit	échec			Cardiospermum halicacabum	0.023		leaf	fe88b4a301ab	vignette-v1	2026-03-20 (7.5)	2026-12-23
+ceiba_speciosa	Ceiba speciosa	port	échec			Populus tremula	0.190		habit	563af71f6298	vignette-v1	2026-03-20 (7.5)	2026-12-23
+celtis_australis	Celtis australis	ecorce	échec			Betula utilis	0.116		bark	7a5bee388b77	vignette-v1	2026-03-20 (7.5)	2026-12-23
+celtis_australis	Celtis australis	feuille	échec			Ficus insipida	0.068		leaf	6fe50abc3a8c	vignette-v1	2026-03-20 (7.5)	2026-12-23
+celtis_australis	Celtis australis	fruit	échec			Ficus insipida	0.056		leaf	56519aa08378	vignette-v1	2026-03-20 (7.5)	2026-12-23
+celtis_australis	Celtis australis	port	échec			Quercus palustris	0.147		habit	54ad5f092f35	vignette-v1	2026-03-20 (7.5)	2026-12-23
+cercidiphyllum_japonicum	Cercidiphyllum japonicum	ecorce	échec			Quercus petraea	0.040		bark	fc632b63e68d	vignette-v1	2026-03-20 (7.5)	2026-12-23
+cercidiphyllum_japonicum	Cercidiphyllum japonicum	feuille	échec			Euphorbia schlechtendalii	0.033		leaf	4ccae8ccaea5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+cercidiphyllum_japonicum	Cercidiphyllum japonicum	fleur	échec			Paracarphalea kirondron	0.032		flower	af2c618a49a2	vignette-v1	2026-03-20 (7.5)	2026-12-23
+cercidiphyllum_japonicum	Cercidiphyllum japonicum	fruit	échec			Hevea brasiliensis	0.036		leaf	8944723be661	vignette-v1	2026-03-20 (7.5)	2026-12-23
+cercidiphyllum_japonicum	Cercidiphyllum japonicum	port	échec			Swietenia mahagoni	0.037		habit	7eabc49c9a30	vignette-v1	2026-03-20 (7.5)	2026-12-23
+corylus_avellana	Corylus avellana	ecorce	échec			Vachellia nilotica	0.023		bark	3f66e9d8874e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+corylus_avellana	Corylus avellana	feuille	échec			Astronium graveolens	0.290		leaf	4a3c2c6d383a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+corylus_avellana	Corylus avellana	fleur	échec			Artedia squamata	0.004		flower	1075c71532e5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+corylus_avellana	Corylus avellana	fruit	échec			Pteroceltis tatarinowii	0.024		leaf	ce058f06adf7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+corylus_avellana	Corylus avellana	port	échec			Pelargonium crispum	0.093		habit	da807626dd28	vignette-v1	2026-03-20 (7.5)	2026-12-24
+cucumis_melo	Cucumis melo	port	échec			Oxalis latifolia	0.353		leaf	06ab634102e6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+cucumis_sativus	Cucumis sativus	port	échec			Oxalis latifolia	0.239		habit	06ff83ee7d00	vignette-v1	2026-03-20 (7.5)	2026-12-24
+cucurbita_maxima	Cucurbita maxima	port	échec			Millettia laurentii	0.029		leaf	eb1544e0166c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+cucurbita_pepo	Cucurbita pepo	port	échec			Nelumbo nucifera	0.070		habit	ba0008733e81	vignette-v1	2026-03-20 (7.5)	2026-12-24
+daucus_carota	Daucus carota	port	échec			Acorus calamus	0.007		leaf	8bffc05c99f1	vignette-v1	2026-03-20 (7.5)	2026-12-24
+fagus_sylvatica	Fagus sylvatica	ecorce	échec			Pachypodium geayi	0.217		bark	9eef89fa7c72	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fagus_sylvatica	Fagus sylvatica	feuille	échec			Erythrina variegata	0.076		leaf	c0b94bf9bc3d	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fagus_sylvatica	Fagus sylvatica	port	échec			Pelargonium crispum	0.352		habit	ef27b9409cef	vignette-v1	2026-03-20 (7.5)	2026-12-23
+firmiana_simplex	Firmiana simplex	ecorce	échec	10	10	Pachypodium geayi	0.131	0.007	bark	316ebae2350f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+firmiana_simplex	Firmiana simplex	feuille	échec			Ailanthus excelsa	0.036		leaf	0470e2086bd9	vignette-v1	2026-03-20 (7.5)	2026-12-23
+firmiana_simplex	Firmiana simplex	fleur	échec			Potentilla recta	0.011		flower	b20e79c1f028	vignette-v1	2026-03-20 (7.5)	2026-12-23
+firmiana_simplex	Firmiana simplex	fruit	échec			Sesbania herbacea	0.042		fruit	2b06839ae431	vignette-v1	2026-03-20 (7.5)	2026-12-23
+firmiana_simplex	Firmiana simplex	port	échec			Populus nigra	0.066		habit	850011dd3dd4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fragaria_ananassa	Fragaria × ananassa	feuille	échec			Gliricidia sepium	0.131		leaf	1a21f1eb26b4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+fragaria_ananassa	Fragaria × ananassa	fleur	échec			Zelkova serrata	0.049		leaf	485aa613e172	vignette-v1	2026-03-20 (7.5)	2026-12-24
+fragaria_ananassa	Fragaria × ananassa	fruit	échec			Hippomane mancinella	0.014		leaf	7ae7a9ccfd7a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+fragaria_ananassa	Fragaria × ananassa	port	échec			Ruscus aculeatus	0.033		habit	a42b6547be3e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+fraxinus_excelsior	Fraxinus excelsior	ecorce	échec			Yucca rostrata	0.084		bark	ee25c0d4bc64	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fraxinus_excelsior	Fraxinus excelsior	feuille	échec			Erythrina crista-galli	0.022		leaf	acf93212b237	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fraxinus_excelsior	Fraxinus excelsior	fleur	échec			Convolvulus dorycnium	0.015		flower	00de89711646	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fraxinus_excelsior	Fraxinus excelsior	fruit	échec			Pogonatherum paniceum	0.021		leaf	d76f60906623	vignette-v1	2026-03-20 (7.5)	2026-12-23
+fraxinus_excelsior	Fraxinus excelsior	port	genre	8	1	Fraxinus angustifolia	0.041	0.011	habit	63fdc884b97e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_ailantifolia	Juglans ailantifolia	ecorce	échec			Roystonea regia	0.056		bark	9113eec84f0e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_ailantifolia	Juglans ailantifolia	feuille	échec			Ficus insipida	0.041		leaf	a297c23f7b20	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_ailantifolia	Juglans ailantifolia	fleur	échec			Ficus insipida	0.036		leaf	192b68e3cbdf	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_ailantifolia	Juglans ailantifolia	fruit	échec			Ficus insipida	0.029		leaf	fb1c67304345	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_ailantifolia	Juglans ailantifolia	port	échec			Fraxinus angustifolia	0.064		habit	c4649d128db0	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_nigra	Juglans nigra	ecorce	échec			Phragmites australis	0.061		bark	36909e9bf22a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_nigra	Juglans nigra	feuille	échec			Erythrina crista-galli	0.036		leaf	9eae2913fddf	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_nigra	Juglans nigra	fleur	échec			Fraxinus caroliniana	0.023		leaf	5d137e9c5cb9	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_nigra	Juglans nigra	fruit	échec			Fraxinus caroliniana	0.078		leaf	0f3f34afb9f0	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_nigra	Juglans nigra	port	échec			Quercus palustris	0.074		habit	f9d38c6cbb07	vignette-v1	2026-03-20 (7.5)	2026-12-23
+juglans_regia	Juglans regia	ecorce	échec			Abies alba	0.017		bark	cc13fb19b127	vignette-v1	2026-03-20 (7.5)	2026-12-24
+juglans_regia	Juglans regia	feuille	échec			Erythrina crista-galli	0.103		leaf	df361751b7f7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+juglans_regia	Juglans regia	fleur	échec			Cyrtophyllum fragrans	0.043		flower	c6d297967574	vignette-v1	2026-03-20 (7.5)	2026-12-24
+juglans_regia	Juglans regia	fruit	échec			Ginkgo biloba	0.023		drawing	b3288b02b95c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+juglans_regia	Juglans regia	port	échec			Fraxinus angustifolia	0.103		habit	5ddaf7789b3f	vignette-v1	2026-03-20 (7.5)	2026-12-24
+lactuca_sativa	Lactuca sativa	port	échec			Tulipa gesneriana	0.157		drawing	58cda2393a22	vignette-v1	2026-03-20 (7.5)	2026-12-24
+larix_decidua	Larix decidua	ecorce	échec	19	19	Abies alba	0.027	0.002	bark	9c337fd607d5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+larix_decidua	Larix decidua	feuille	échec			Erythrina poeppigiana	0.017		leaf	4dce8b833b67	vignette-v1	2026-03-20 (7.5)	2026-12-24
+larix_decidua	Larix decidua	fleur	échec			Tabebuia rosea	0.017		flower	79e7eef8f919	vignette-v1	2026-03-20 (7.5)	2026-12-24
+larix_decidua	Larix decidua	fruit	échec			Delonix regia	0.459		leaf	ea026d61e514	vignette-v1	2026-03-20 (7.5)	2026-12-24
+larix_decidua	Larix decidua	port	échec			Khaya madagascariensis	0.016		habit	e8c290214d4a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+lathyrus_oleraceus	Lathyrus oleraceus	port	échec	19	19	Cannabis sativa	0.035	0.001	habit	31089538c4e2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+liquidambar_styraciflua	Liquidambar styraciflua	ecorce	échec			Phragmites australis	0.032		bark	be91b6b62f80	vignette-v1	2026-03-20 (7.5)	2026-12-23
+liquidambar_styraciflua	Liquidambar styraciflua	feuille	échec			Bursera graveolens	0.019		leaf	0604eea33989	vignette-v1	2026-03-20 (7.5)	2026-12-23
+liquidambar_styraciflua	Liquidambar styraciflua	fleur	échec			Handroanthus heptaphyllus	0.015		habit	08431a39783b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+liquidambar_styraciflua	Liquidambar styraciflua	fruit	échec			Azadirachta indica	0.064		leaf	98646daabb41	vignette-v1	2026-03-20 (7.5)	2026-12-23
+liquidambar_styraciflua	Liquidambar styraciflua	port	échec			Ginkgo biloba	0.094		habit	5d192de02e9b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+liriodendron_tulipifera	Liriodendron tulipifera	ecorce	échec			Phragmites australis	0.072		bark	336ec2bb708c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+liriodendron_tulipifera	Liriodendron tulipifera	feuille	échec			Terminalia superba	0.064		leaf	7ccdf3093492	vignette-v1	2026-03-20 (7.5)	2026-12-24
+liriodendron_tulipifera	Liriodendron tulipifera	fleur	échec			Bursera graveolens	0.097		leaf	b519172fc71c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+liriodendron_tulipifera	Liriodendron tulipifera	fruit	échec			Bursera graveolens	0.025		leaf	85192da0dd90	vignette-v1	2026-03-20 (7.5)	2026-12-24
+liriodendron_tulipifera	Liriodendron tulipifera	port	échec			Populus tremula	0.055		habit	614cfb79766c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+malus_domestica	Malus domestica	ecorce	échec			Euphorbia tirucalli	0.087		bark	05ef09d2af3b	vignette-v1	2026-03-20 (7.5)	2026-12-24
+malus_domestica	Malus domestica	feuille	échec			Hevea brasiliensis	0.060		leaf	ba6d8bccfb67	vignette-v1	2026-03-20 (7.5)	2026-12-24
+malus_domestica	Malus domestica	fleur	échec			Tabernaemontana amygdalifolia	0.014		leaf	dc5f750b50f7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+malus_domestica	Malus domestica	fruit	échec			Blighia sapida	0.079		bark	7fb86b94e419	vignette-v1	2026-03-20 (7.5)	2026-12-24
+malus_domestica	Malus domestica	port	échec			Pentaclethra macrophylla	0.090		habit	d3c261e757a4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+nothofagus_alpina	Nothofagus alpina	ecorce	échec			Abies alba	0.030		bark	3445f5392dbb	vignette-v1	2026-03-20 (7.5)	2026-12-23
+nothofagus_alpina	Nothofagus alpina	feuille	échec			Zelkova serrata	0.209		leaf	a488f01e9f13	vignette-v1	2026-03-20 (7.5)	2026-12-23
+nothofagus_alpina	Nothofagus alpina	port	échec			Ginkgo biloba	0.063		habit	4aeea10132bc	vignette-v1	2026-03-20 (7.5)	2026-12-23
+nothofagus_obliqua	Nothofagus obliqua	ecorce	échec			Quercus petraea	0.071		bark	eec5db373a10	vignette-v1	2026-03-20 (7.5)	2026-12-23
+nothofagus_obliqua	Nothofagus obliqua	feuille	échec			Gliricidia sepium	0.035		leaf	97466c9b430e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+nothofagus_obliqua	Nothofagus obliqua	port	échec			Pelargonium crispum	0.094		habit	00c2e5d6c3d8	vignette-v1	2026-03-20 (7.5)	2026-12-23
+nyssa_sylvatica	Nyssa sylvatica	ecorce	échec			Cryptomeria japonica	0.024		bark	3bd0a56c0ab8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+nyssa_sylvatica	Nyssa sylvatica	feuille	échec			Fraxinus caroliniana	0.077		leaf	788dd597102b	vignette-v1	2026-03-20 (7.5)	2026-12-24
+nyssa_sylvatica	Nyssa sylvatica	fleur	échec			Fraxinus caroliniana	0.222		leaf	11a12b6c1d78	vignette-v1	2026-03-20 (7.5)	2026-12-24
+nyssa_sylvatica	Nyssa sylvatica	fruit	échec			Prunus virginiana	0.017		leaf	3c563240cd49	vignette-v1	2026-03-20 (7.5)	2026-12-24
+nyssa_sylvatica	Nyssa sylvatica	port	échec			Detarium macrocarpum	0.025		habit	5894096c14b9	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ocimum_basilicum	Ocimum basilicum	port	échec			Adiantum peruvianum	0.024		habit	cbc98b158ea5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pastinaca_sativa	Pastinaca sativa	port	échec			Tulipa gesneriana	0.066		drawing	2b6ba3ec3b81	vignette-v1	2026-03-20 (7.5)	2026-12-24
+petroselinum_crispum	Petroselinum crispum	port	échec			Eleocharis acicularis	0.031		leaf	356a0f076e51	vignette-v1	2026-03-20 (7.5)	2026-12-24
+phaseolus_vulgaris	Phaseolus vulgaris	port	échec			Cyperus papyrus	0.019		habit	0426476dd38e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+picea_abies	Picea abies	ecorce	échec			Calamagrostis arenaria	0.062		bark	aee7716ba5f7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+picea_abies	Picea abies	feuille	échec			Taxodium distichum	0.284		leaf	49d4fc318f1f	vignette-v1	2026-03-20 (7.5)	2026-12-24
+picea_abies	Picea abies	fleur	échec			Phragmites mauritianus	0.088		leaf	c2a022a2f660	vignette-v1	2026-03-20 (7.5)	2026-12-24
+picea_abies	Picea abies	fruit	échec			Bassia scoparia	0.165		leaf	feda8f892aac	vignette-v1	2026-03-20 (7.5)	2026-12-24
+picea_abies	Picea abies	port	échec			Ginkgo biloba	0.324		habit	5a8e98dc27cd	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pinus_pinaster	Pinus pinaster	ecorce	échec			Reynoutria japonica	0.032		drawing	1d78b883e3e6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pinus_pinaster	Pinus pinaster	feuille	échec		5	Acoelorraphe wrightii	0.068		leaf	c481a9de711c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pinus_pinaster	Pinus pinaster	fleur	échec		16	Acoelorraphe wrightii	0.023		habit	ef2e547e9ab3	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pinus_pinaster	Pinus pinaster	fruit	échec		4	Asparagus flagellaris	0.139		leaf	01ccc7b6cf40	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pinus_pinaster	Pinus pinaster	port	échec			Aralia excelsa	0.022		habit	32fcf1e3f455	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pinus_sylvestris	Pinus sylvestris	ecorce	échec			Phragmites australis	0.033		bark	9546707f3549	vignette-v1	2026-03-20 (7.5)	2026-12-23
+pinus_sylvestris	Pinus sylvestris	feuille	genre		1	Pinus merkusii	0.024		leaf	7a5326273316	vignette-v1	2026-03-20 (7.5)	2026-12-23
+pinus_sylvestris	Pinus sylvestris	fleur	échec		6	Delonix regia	0.030		leaf	f16ea41f264f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+pinus_sylvestris	Pinus sylvestris	fruit	genre		1	Pinus strobus	0.057		leaf	28ec2df7da23	vignette-v1	2026-03-20 (7.5)	2026-12-23
+pinus_sylvestris	Pinus sylvestris	port	échec			Fraxinus angustifolia	0.053		habit	e6e5a7ad141a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+platanus_hispanica	Platanus × hispanica	ecorce	échec			Pachypodium geayi	0.141		bark	57f6d06836e9	vignette-v1	2026-03-20 (7.5)	2026-12-24
+platanus_hispanica	Platanus × hispanica	feuille	échec			Bursera graveolens	0.019		leaf	c55dd798b79c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+platanus_hispanica	Platanus × hispanica	fleur	échec			Tabebuia heterophylla	0.012		leaf	41d23cf5944c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+platanus_hispanica	Platanus × hispanica	fruit	échec			Lyonothamnus floribundus	0.022		leaf	17d7b78a8f29	vignette-v1	2026-03-20 (7.5)	2026-12-24
+platanus_hispanica	Platanus × hispanica	port	échec			Populus tremula	0.104		habit	c7694bec583b	vignette-v1	2026-03-20 (7.5)	2026-12-24
+populus_alba	Populus alba	ecorce	échec			Acer pensylvanicum	0.106		bark	8ae88c31e961	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_alba	Populus alba	feuille	échec			Terminalia superba	0.036		leaf	f8e0c856f9f2	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_alba	Populus alba	fleur	échec			Prunus × yedoensis	0.029		flower	fc46f7828d7b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_alba	Populus alba	fruit	échec			Asparagus officinalis	0.023		bark	c6e17c5c8583	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_alba	Populus alba	port	échec		4	Fraxinus angustifolia	0.072		habit	bbe34f8e032e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canadensis	Populus × canadensis	ecorce	échec			Acer pensylvanicum	0.110		bark	49e7c90e5cab	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canadensis	Populus × canadensis	feuille	échec			Erythrina variegata	0.042		leaf	2ddc1160de05	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canadensis	Populus × canadensis	fleur	échec			Paracarphalea kirondron	0.030		flower	3c68d206495b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canadensis	Populus × canadensis	port	échec	9	3	Acer platanoides	0.097	0.010	habit	95f02924fd13	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canescens	Populus × canescens	ecorce	échec			Acer pensylvanicum	0.104		bark	73b267cd9b9d	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canescens	Populus × canescens	feuille	échec			Erythrina variegata	0.077		leaf	055fa78ab119	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canescens	Populus × canescens	fleur	échec			Hoya pubicalyx	0.001		drawing	f2cbe31abbbf	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canescens	Populus × canescens	fruit	échec		2	Juglans olanchana	0.024		habit	efd9bc9f9f06	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_canescens	Populus × canescens	port	échec		9	Acer platanoides	0.147		habit	a0a91b6090e4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_maximowiczii	Populus maximowiczii	ecorce	échec			Acer pensylvanicum	0.101		bark	997fc505f326	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_maximowiczii	Populus maximowiczii	feuille	échec			Erythrina variegata	0.090		leaf	9307d06adb41	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_maximowiczii	Populus maximowiczii	fleur	échec			Verbena tweedieana	0.016		flower	c2d184b71809	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_maximowiczii	Populus maximowiczii	fruit	échec			Ficus insipida	0.034		leaf	ef214c152563	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_maximowiczii	Populus maximowiczii	port	échec			Acer platanoides	0.307		habit	ab50ea5c0d34	vignette-v1	2026-03-20 (7.5)	2026-12-23
+populus_nigra	Populus nigra	ecorce	échec			Arundo donax	0.030		bark	11099f701963	vignette-v1	2026-03-20 (7.5)	2026-12-24
+populus_nigra	Populus nigra	feuille	échec		18	Erythrina variegata	0.164		leaf	aa257e65a03e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+populus_nigra	Populus nigra	fleur	échec			Prunus campanulata	0.009		flower	7e219e3afd0d	vignette-v1	2026-03-20 (7.5)	2026-12-24
+populus_nigra	Populus nigra	port	espèce top 5	2	2	Acer platanoides	0.107	0.015	habit	8500053579c2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+prunus_avium	Prunus avium	ecorce	échec		15	Adansonia grandidieri	0.026		bark	1e1c8f466bc5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_avium	Prunus avium	feuille	échec			Zelkova serrata	0.126		leaf	7b4890d8c3d3	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_avium	Prunus avium	fleur	échec			Carica papaya	0.076		bark	58ab58f577e4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_avium	Prunus avium	fruit	échec		2	Amelanchier canadensis	0.059		fruit	ef6337f23ccf	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_avium	Prunus avium	port	échec			Pelargonium crispum	0.080		habit	e9f5e0c6d598	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_domestica	Prunus domestica	ecorce	échec			Paulownia tomentosa	0.036		bark	709d7b06c7e4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+prunus_domestica	Prunus domestica	feuille	échec			Gliricidia sepium	0.160		leaf	a91a687ccf55	vignette-v1	2026-03-20 (7.5)	2026-12-24
+prunus_domestica	Prunus domestica	fleur	échec			Cecropia latiloba	0.020		flower	df60a6e17ebc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+prunus_domestica	Prunus domestica	fruit	échec			Robinia hispida	0.007		leaf	42518b1a347e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+prunus_domestica	Prunus domestica	port	échec			Swietenia mahagoni	0.070		habit	9158ecc02645	vignette-v1	2026-03-20 (7.5)	2026-12-24
+prunus_serotina	Prunus serotina	ecorce	échec			Acer pensylvanicum	0.184		bark	c706e0c65ada	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_serotina	Prunus serotina	feuille	échec			Fraxinus sogdiana	0.082		leaf	62618f66ddb2	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_serotina	Prunus serotina	fleur	échec			Tabernaemontana amygdalifolia	0.047		flower	60980ef9aa42	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_serotina	Prunus serotina	fruit	échec		2	Aegle marmelos	0.012		fruit	65cfdf692203	vignette-v1	2026-03-20 (7.5)	2026-12-23
+prunus_serotina	Prunus serotina	port	échec			Crataegus monogyna	0.111		habit	c9386bc9c353	vignette-v1	2026-03-20 (7.5)	2026-12-23
+pseudotsuga_menziesii	Pseudotsuga menziesii	ecorce	échec	20	20	Reynoutria japonica	0.035	0.002	bark	7e5f1325a1a5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pseudotsuga_menziesii	Pseudotsuga menziesii	feuille	échec			Glyptostrobus pensilis	0.114		leaf	41369431b9ea	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pseudotsuga_menziesii	Pseudotsuga menziesii	fleur	échec			Taxodium distichum	0.683		leaf	0c9cb3162b7a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pseudotsuga_menziesii	Pseudotsuga menziesii	fruit	échec			Parkinsonia aculeata	0.035		leaf	3136f2424333	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pseudotsuga_menziesii	Pseudotsuga menziesii	port	échec			Ginkgo biloba	0.236		habit	a83f4ffa7e20	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pterocarya_rehderiana	Pterocarya × rehderiana	ecorce	échec			Arundo donax	0.059		bark	f3791ea9dea4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pterocarya_rehderiana	Pterocarya × rehderiana	feuille	échec			Erythrina crista-galli	0.086		leaf	4e4155ee6528	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pterocarya_rehderiana	Pterocarya × rehderiana	fleur	échec			Cochlospermum gillivraei	0.011		leaf	6c06d93e2af2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pterocarya_rehderiana	Pterocarya × rehderiana	fruit	échec			Melia azedarach	0.020		leaf	3b64092944f4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pterocarya_rehderiana	Pterocarya × rehderiana	port	échec			Quercus palustris	0.093		habit	88f32b3078e6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pyrus_communis	Pyrus communis	ecorce	échec			Acer pensylvanicum	0.074		bark	6ddd0b8fcf98	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pyrus_communis	Pyrus communis	feuille	échec			Erythrina variegata	0.325		leaf	bc6d4fd09db6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pyrus_communis	Pyrus communis	fleur	échec			Plumeria alba	0.044		leaf	7520779d7fc3	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pyrus_communis	Pyrus communis	fruit	échec			Erythrina variegata	0.174		leaf	9500ec7ea4d4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+pyrus_communis	Pyrus communis	port	échec			Populus nigra	0.037		habit	f93a847406f0	vignette-v1	2026-03-20 (7.5)	2026-12-24
+quercus_alba	Quercus alba	ecorce	échec		5	Abies alba	0.019		bark	04a9490e5ed4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_alba	Quercus alba	feuille	échec			Pityrocarpa obliqua	0.039		leaf	0a4dbe62484f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_alba	Quercus alba	port	échec		5	Ginkgo biloba	0.063		habit	f6a18ed21a9f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_canariensis	Quercus canariensis	ecorce	échec		2	Phragmites australis	0.060		bark	4e144674c7c4	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_canariensis	Quercus canariensis	feuille	échec		12	Terminalia superba	0.026		leaf	0a33e5d49ec3	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_canariensis	Quercus canariensis	port	échec		9	Detarium macrocarpum	0.073		habit	6f3b2db4c13b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_castaneifolia	Quercus castaneifolia	ecorce	échec		18	Phragmites australis	0.016		bark	c91d4314f92a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_castaneifolia	Quercus castaneifolia	feuille	échec		6	Zelkova serrata	0.182		leaf	54b8834f947a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_castaneifolia	Quercus castaneifolia	port	échec		5	Ginkgo biloba	0.247		habit	75780b938054	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_coccinea	Quercus coccinea	ecorce	échec		3	Taxodium distichum	0.049		bark	bea1c924c5b5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_coccinea	Quercus coccinea	feuille	échec			Bursera graveolens	0.054		leaf	9d973fda97bb	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_coccinea	Quercus coccinea	port	échec		5	Ginkgo biloba	0.071		habit	36a8c8c13f99	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_ellipsoidalis	Quercus ellipsoidalis	ecorce	échec			Calamagrostis arenaria	0.081		bark	e34cd1a94f11	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_ellipsoidalis	Quercus ellipsoidalis	feuille	échec			Terminalia superba	0.022		leaf	498fdeb85450	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_ellipsoidalis	Quercus ellipsoidalis	port	échec		7	Ginkgo biloba	0.094		habit	61a6b25b87af	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_frainetto	Quercus frainetto	ecorce	échec		7	Ginkgo biloba	0.031		bark	7cf74114acb0	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_frainetto	Quercus frainetto	feuille	échec		4	Didymocheton bijugus	0.019		leaf	eb83ec3e7df7	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_frainetto	Quercus frainetto	port	échec		4	Ginkgo biloba	0.313		habit	f528a203f0eb	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_laurifolia	Quercus laurifolia	ecorce	échec			Pseudobombax ellipticum	0.136		bark	d886d4a8e785	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_laurifolia	Quercus laurifolia	feuille	échec			Zanthoxylum armatum	0.045		leaf	aa95b48e6484	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_laurifolia	Quercus laurifolia	port	genre		1	Quercus palustris	0.130		habit	d3d6b876a279	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_macranthera	Quercus macranthera	ecorce	échec			Phragmites australis	0.633		bark	d67d74adc7d5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_macranthera	Quercus macranthera	feuille	échec		4	Didymocheton bijugus	0.037		leaf	c9bb8532681b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_macranthera	Quercus macranthera	port	échec		11	Ginkgo biloba	0.031		habit	97304938fed0	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_muehlenbergii	Quercus muehlenbergii	ecorce	échec			Cephalocereus tetetzo	0.034		bark	0f10c8983f03	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_muehlenbergii	Quercus muehlenbergii	feuille	échec			Astronium graveolens	0.055		leaf	338c59d7f042	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_muehlenbergii	Quercus muehlenbergii	port	échec		14	Ginkgo biloba	0.047		habit	3a4ab914059a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_nigra	Quercus nigra	ecorce	échec		12	Pseudobombax ellipticum	0.086		bark	686dea243666	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_nigra	Quercus nigra	feuille	échec			Gliricidia sepium	0.044		leaf	bcffb9130b82	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_nigra	Quercus nigra	port	échec		2	Ginkgo biloba	0.223		habit	e046ff61feb7	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_palustris	Quercus palustris	ecorce	échec			Euphorbia tirucalli	0.488		bark	235daa94a4a9	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_palustris	Quercus palustris	feuille	échec			Terminalia superba	0.077		leaf	7312f0e0d938	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_palustris	Quercus palustris	port	échec	15	9	Ginkgo biloba	0.055	0.007	habit	d4586930e15f	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_petraea	Quercus petraea	ecorce	espèce top 5	4	4	Phragmites australis	0.034	0.025	bark	e2e29af64edc	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_petraea	Quercus petraea	feuille	échec		3	Magnolia fraseri	0.116		leaf	53f2a863652b	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_petraea	Quercus petraea	port	échec	12	10	Ginkgo biloba	0.115	0.008	habit	aea7fa9d60c5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_phellos	Quercus phellos	ecorce	échec			Periploca aphylla	0.122		bark	99ace16ddc0a	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_phellos	Quercus phellos	feuille	échec			Ceiba pentandra	0.021		leaf	74c30f5d70f7	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_phellos	Quercus phellos	port	échec		4	Ginkgo biloba	0.153		habit	ba2abe543af6	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_robur	Quercus robur	ecorce	échec		4	Phragmites australis	0.077		bark	db1ed777e388	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_robur	Quercus robur	feuille	échec		18	Terminalia superba	0.061		leaf	f68044db7bf8	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_robur	Quercus robur	port	échec	12	6	Ginkgo biloba	0.139	0.008	habit	965d0905c3a7	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_rubra	Quercus rubra	ecorce	genre		1	Quercus petraea	0.034		bark	fa7c4e42873e	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_rubra	Quercus rubra	feuille	échec		10	Sideroxylon foetidissimum	0.022		leaf	ba23805c04ee	vignette-v1	2026-03-20 (7.5)	2026-12-23
+quercus_rubra	Quercus rubra	port	échec		13	Ginkgo biloba	0.037		habit	2b63a318e9f1	vignette-v1	2026-03-20 (7.5)	2026-12-23
+raphanus_sativus	Raphanus sativus	port	échec			Acorus calamus	0.046		leaf	60c531cb863a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_nigrum	Ribes nigrum	feuille	échec			Thalictrum occidentale	0.022		leaf	eb04d8bb44d6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_nigrum	Ribes nigrum	fleur	échec			Pityrocarpa obliqua	0.028		leaf	76098693eec7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_nigrum	Ribes nigrum	fruit	échec			Callicarpa giraldii	0.015		fruit	fb98cb7bd239	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_nigrum	Ribes nigrum	port	échec			Lavandula multifida	0.056		habit	36ced4482a64	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_rubrum	Ribes rubrum	feuille	échec			Thalictrum occidentale	0.022		leaf	eb04d8bb44d6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_rubrum	Ribes rubrum	fleur	échec			Pityrocarpa obliqua	0.024		leaf	69b959b2961f	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_rubrum	Ribes rubrum	fruit	échec			Licuala grandis	0.028		fruit	9af16a9c7c94	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_rubrum	Ribes rubrum	port	échec			Ridolfia segetum	0.033		habit	ed434410fc59	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_uva_crispa	Ribes uva-crispa	feuille	échec			Thalictrum occidentale	0.022		leaf	eb04d8bb44d6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_uva_crispa	Ribes uva-crispa	fleur	échec			Pityrocarpa obliqua	0.014		leaf	cf205d6c9c00	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_uva_crispa	Ribes uva-crispa	fruit	échec			Bursera filicifolia	0.004		fruit	61487a7dcb88	vignette-v1	2026-03-20 (7.5)	2026-12-24
+ribes_uva_crispa	Ribes uva-crispa	port	échec			Pterocarpus soyauxii	0.052		habit	adacf98f0843	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_agrestis	Rosa agrestis	feuille	échec			Gliricidia sepium	0.299		leaf	19cc1da60add	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_agrestis	Rosa agrestis	fleur	échec		18	Ficus insipida	0.006		flower	b945e2a90d4c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_agrestis	Rosa agrestis	fruit	échec			Vitex gaumeri	0.012		fruit	1029ccf64ca8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_agrestis	Rosa agrestis	port	échec			Polyscias fruticosa	0.314		habit	5708c8b9ea48	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_arvensis	Rosa arvensis	feuille	échec			Zelkova serrata	0.234		leaf	2b7dbe5d5617	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_arvensis	Rosa arvensis	fleur	échec		18	Ficus insipida	0.050		leaf	5d8fb26eaad1	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_arvensis	Rosa arvensis	fruit	échec			Ilex verticillata	0.027		fruit	f59044b92958	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_arvensis	Rosa arvensis	port	échec			Asparagus densiflorus	0.248		leaf	51462204d110	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_canina	Rosa canina	feuille	échec			Gliricidia sepium	0.250		leaf	f33fcd4f0f50	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_canina	Rosa canina	fleur	échec		16	Bellucia grossularioides	0.014		leaf	182b78b15ef4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_canina	Rosa canina	fruit	échec			Erythrina corallodendron	0.006		fruit	9f1e1816e986	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_canina	Rosa canina	port	échec			Polyscias fruticosa	0.075		habit	bae11d10e2c3	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_corymbifera	Rosa corymbifera	feuille	échec			Gliricidia sepium	0.145		leaf	0e9884e9bc15	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_corymbifera	Rosa corymbifera	fleur	échec		7	Rhabdadenia biflora	0.017		flower	a851dc48a3b8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_corymbifera	Rosa corymbifera	fruit	échec			Ficus tinctoria	0.017		fruit	5c6c6a532c11	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_corymbifera	Rosa corymbifera	port	échec			Polyscias fruticosa	0.149		habit	7498d7b6fbc7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_gallica	Rosa gallica	feuille	échec			Erythrina variegata	0.025		leaf	92b493c68d0b	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_gallica	Rosa gallica	fleur	échec			Oxalis barrelieri	0.008		leaf	6e29414f3abe	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_gallica	Rosa gallica	fruit	échec		3	Erythrina variegata	0.019		leaf	f60921158df8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_gallica	Rosa gallica	port	échec			Fraxinus ornus	0.057		habit	35c281a6fdf0	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_glauca	Rosa glauca	feuille	échec			Gliricidia sepium	0.126		leaf	8e9c437520f4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_glauca	Rosa glauca	fleur	échec			Handroanthus impetiginosus	0.010		leaf	8acc81ff8ae8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_glauca	Rosa glauca	fruit	échec			Melia azedarach	0.025		leaf	0198e70c6990	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_glauca	Rosa glauca	port	échec			Polyscias fruticosa	0.302		habit	9d6e38a4bc49	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_majalis	Rosa majalis	feuille	échec			Gliricidia sepium	0.116		habit	7709fe44bae5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_majalis	Rosa majalis	fleur	échec			Heterotis rotundifolia	0.019		flower	8735fbaa3abf	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_majalis	Rosa majalis	fruit	genre		1	Rosa abietina	0.008		fruit	73f0c673aadc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_majalis	Rosa majalis	port	échec			Polyscias fruticosa	0.393		habit	6b4922c2689a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_micrantha	Rosa micrantha	feuille	échec			Astronium graveolens	0.119		leaf	fd6c24e09bae	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_micrantha	Rosa micrantha	fleur	échec			Oxalis barrelieri	0.033		leaf	9c05f3c742d5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_micrantha	Rosa micrantha	fruit	échec		17	Erythrina variegata	0.026		leaf	85db665089e1	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_micrantha	Rosa micrantha	port	échec			Polyscias fruticosa	0.235		habit	26b66c2da1cc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_pendulina	Rosa pendulina	feuille	échec			Gliricidia sepium	0.047		leaf	d852466b353a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_pendulina	Rosa pendulina	fleur	échec			Sabatia stellaris	0.016		flower	2e036a60204c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_pendulina	Rosa pendulina	fruit	échec			Erythrina variegata	0.044		leaf	0f9e16d683b2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_pendulina	Rosa pendulina	port	échec			Lygodium japonicum	0.104		habit	cda8e7b59b2f	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_rubiginosa	Rosa rubiginosa	feuille	échec			Astronium graveolens	0.142		leaf	d2d81ca3ef42	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_rubiginosa	Rosa rubiginosa	fleur	échec		11	Tabernaemontana amygdalifolia	0.061		flower	313243827f19	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_rubiginosa	Rosa rubiginosa	fruit	échec			Alyxia ruscifolia	0.019		fruit	cdb2ac3bf038	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_rubiginosa	Rosa rubiginosa	port	échec			Polyscias fruticosa	0.141		habit	a9e82b4d13dc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_sempervirens	Rosa sempervirens	feuille	échec			Gliricidia sepium	0.328		leaf	4b97f5da505a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_sempervirens	Rosa sempervirens	fleur	échec		7	Rhabdadenia biflora	0.222		flower	cdfd4e214e22	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_sempervirens	Rosa sempervirens	fruit	échec			Citrus × microcarpa	0.037		fruit	ecb2d0483e02	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_sempervirens	Rosa sempervirens	port	échec			Asparagus densiflorus	0.432		leaf	6ae7185f1bbc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_spinosissima	Rosa spinosissima	feuille	échec			Gliricidia sepium	0.185		leaf	f1eb27d08917	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_spinosissima	Rosa spinosissima	fleur	échec			Sabatia angularis	0.024		flower	33a06a50768a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_spinosissima	Rosa spinosissima	fruit	échec			Vaccinium oxycoccos	0.023		habit	2a6f3be95bb9	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_spinosissima	Rosa spinosissima	port	échec			Soliva sessilis	0.054		habit	4c05890b3c88	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_tomentosa	Rosa tomentosa	feuille	échec			Gliricidia sepium	0.293		leaf	2396ec43f464	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_tomentosa	Rosa tomentosa	fleur	échec		16	Tabebuia heterophylla	0.012		flower	a414a7133215	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_tomentosa	Rosa tomentosa	fruit	échec			Vitex gaumeri	0.011		fruit	954c63de5f8e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_tomentosa	Rosa tomentosa	port	échec			Polyscias fruticosa	0.289		habit	d8e7c384bcbb	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_villosa	Rosa villosa	feuille	échec			Gliricidia sepium	0.250		leaf	4cffac2abc77	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_villosa	Rosa villosa	fleur	échec		7	Ficus insipida	0.010		leaf	c87b34ae11b8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_villosa	Rosa villosa	fruit	échec			Alyxia ruscifolia	0.009		fruit	2099859628bb	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rosa_villosa	Rosa villosa	port	échec			Polyscias fruticosa	0.126		habit	e5a9c17af5cd	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_fruticosus	Rubus fruticosus	feuille	échec			Juglans nigra	0.135		leaf	1a695a52d3f1	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_fruticosus	Rubus fruticosus	fleur	échec			Gliricidia sepium	0.311		leaf	998b05f4502f	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_fruticosus	Rubus fruticosus	fruit	échec			Baptisia australis	0.005		flower	9a9fe9431f59	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_fruticosus	Rubus fruticosus	port	échec			Urtica membranacea	0.058		leaf	90c5acc11224	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_idaeus	Rubus idaeus	feuille	échec			Gliricidia sepium	0.051		leaf	0e9b7c5a80ae	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_idaeus	Rubus idaeus	fleur	échec			Gliricidia sepium	0.018		leaf	2a92077a1591	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_idaeus	Rubus idaeus	fruit	échec			Erythrina × bidwillii	0.021		leaf	0bfddbdd7c61	vignette-v1	2026-03-20 (7.5)	2026-12-24
+rubus_idaeus	Rubus idaeus	port	échec			Lathyrus niger	0.024		habit	2b7e48eaac28	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_aethiopis	Salvia aethiopis	feuille	échec			Erythrina crista-galli	0.108		leaf	7f3a9f8c0e65	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_aethiopis	Salvia aethiopis	port	échec			Erythrina crista-galli	0.081		leaf	4d448af32500	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_argentea	Salvia argentea	feuille	échec			Triadica cochinchinensis	0.096		leaf	a90792c4ccab	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_argentea	Salvia argentea	port	échec			Erythrina crista-galli	0.171		leaf	6ac1e876a697	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_austriaca	Salvia austriaca	feuille	échec			Phyllanthus reticulatus	0.041		habit	eae84696bd76	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_austriaca	Salvia austriaca	fleur	échec		2	Leucas glabrata	0.006		habit	ed1a5620c7ce	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_austriaca	Salvia austriaca	fruit	échec			Ruscus aculeatus	0.004		habit	63c4f452007a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_austriaca	Salvia austriaca	port	échec		3	Leonurus cardiaca	0.044		habit	8e8ea436d424	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_fruticosa	Salvia fruticosa	feuille	échec			Erythrina crista-galli	0.073		habit	5bc97c4a4127	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_fruticosa	Salvia fruticosa	fleur	échec			Rhabdadenia madida	0.033		leaf	655a02aba216	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_fruticosa	Salvia fruticosa	fruit	échec			Ficus virens	0.015		leaf	a002dd092487	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_fruticosa	Salvia fruticosa	port	échec		14	Polyscias fruticosa	0.090		habit	b309c650f1fc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_glutinosa	Salvia glutinosa	feuille	échec			Maprounea guianensis	0.082		habit	3bac39bc5411	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_glutinosa	Salvia glutinosa	fleur	échec		6	Eucalyptus dalrympleana	0.009		flower	1382d8bd9fbf	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_glutinosa	Salvia glutinosa	fruit	échec			Vicia dumetorum	0.013		habit	6b4a7eac53ba	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_glutinosa	Salvia glutinosa	port	échec		18	Robinia pseudoacacia	0.024		habit	496ad745091c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_lavandulifolia	Salvia lavandulifolia	feuille	échec			Pogonatherum paniceum	0.018		sheet	f36adad48c79	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_lavandulifolia	Salvia lavandulifolia	fleur	échec		13	Iris laevigata	0.012		flower	38ffe4364301	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_lavandulifolia	Salvia lavandulifolia	fruit	genre		1	Salvia guaranitica	0.012		flower	2e5430fe876d	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_lavandulifolia	Salvia lavandulifolia	port	échec			Polyscias fruticosa	0.065		habit	d62ddb6ead17	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_nemorosa	Salvia nemorosa	feuille	échec			Phyllanthus reticulatus	0.018		habit	faa1c52d493c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_nemorosa	Salvia nemorosa	fleur	échec		3	Dictamnus albus	0.014		flower	b33238f062ea	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_nemorosa	Salvia nemorosa	fruit	échec		9	Vicia dumetorum	0.058		sheet	8d8f579daa90	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_nemorosa	Salvia nemorosa	port	échec		15	Scutellaria altissima	0.039		habit	9fae68b24136	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_officinalis	Salvia officinalis	feuille	échec			Erythrina crista-galli	0.071		leaf	c8d9e97913c0	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_officinalis	Salvia officinalis	fleur	échec		15	Iris laevigata	0.030		flower	732eaf7f371a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_officinalis	Salvia officinalis	fruit	échec			Cipura paludosa	0.023		leaf	38692d3b672e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_officinalis	Salvia officinalis	port	échec		12	Ceratocapnos claviculata	0.125		habit	1e22dc0415b4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_pratensis	Salvia pratensis	feuille	échec			Rubia cordifolia	0.016		leaf	bcd1bfed0def	vignette-v1	2026-03-20 (7.5)	2026-12-23
+salvia_pratensis	Salvia pratensis	fleur	échec		3	Homalanthus novoguineensis	0.010		habit	0b0438e9abd5	vignette-v1	2026-03-20 (7.5)	2026-12-23
+salvia_pratensis	Salvia pratensis	fruit	échec			Indigofera decora	0.020		leaf	b001fb3e93ad	vignette-v1	2026-03-20 (7.5)	2026-12-23
+salvia_pratensis	Salvia pratensis	port	échec			Ruscus aculeatus	0.012		habit	3b6f738b8579	vignette-v1	2026-03-20 (7.5)	2026-12-23
+salvia_rosmarinus	Salvia rosmarinus	feuille	échec			Casuarina equisetifolia	0.040		leaf	2fc7ebd4b030	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_rosmarinus	Salvia rosmarinus	fleur	échec			Eremophila polyclada	0.039		habit	db14da0497f3	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_rosmarinus	Salvia rosmarinus	fruit	échec			Foeniculum vulgare	0.161		leaf	10e9dad8568b	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_rosmarinus	Salvia rosmarinus	port	échec			Erica arborea	0.017		habit	a3084b21b03c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_sclarea	Salvia sclarea	feuille	échec			Erythrina caffra	0.060		leaf	bdbe99f241f8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_sclarea	Salvia sclarea	port	échec			Gliricidia sepium	0.025		leaf	1adc0d9d95b6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verbenaca	Salvia verbenaca	feuille	échec			Quercus petraea	0.035		habit	0ec6ad0eff37	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verbenaca	Salvia verbenaca	fleur	échec			Lagopsis supina	0.030		habit	5848cc735fcf	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verbenaca	Salvia verbenaca	fruit	échec			Weinmannia trichosperma	0.119		leaf	a359b7a268e5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verbenaca	Salvia verbenaca	port	échec		7	Terminalia superba	0.220		habit	b56e84d5d9ed	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verticillata	Salvia verticillata	feuille	échec			Acalypha triloba	0.026		habit	a112c483104e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verticillata	Salvia verticillata	fleur	échec		17	Lespedeza bicolor	0.032		habit	5107b18bc43e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verticillata	Salvia verticillata	fruit	échec			Indigofera decora	0.024		habit	c95f1d9acd94	vignette-v1	2026-03-20 (7.5)	2026-12-24
+salvia_verticillata	Salvia verticillata	port	échec		13	Lathyrus vernus	0.018		habit	c1c47fed8b95	vignette-v1	2026-03-20 (7.5)	2026-12-24
+sassafras_albidum	Sassafras albidum	ecorce	échec			Arundo donax	0.049		bark	c204cc6bab0a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+sassafras_albidum	Sassafras albidum	feuille	échec			Terminalia superba	0.021		leaf	0c0a9920c579	vignette-v1	2026-03-20 (7.5)	2026-12-24
+sassafras_albidum	Sassafras albidum	fleur	échec			Cecropia latiloba	0.011		flower	2df598a90ff6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+sassafras_albidum	Sassafras albidum	fruit	échec			Azadirachta indica	0.049		leaf	914fe6d77bcb	vignette-v1	2026-03-20 (7.5)	2026-12-24
+sassafras_albidum	Sassafras albidum	port	échec			Fraxinus angustifolia	0.080		habit	8c1daa4f5e56	vignette-v1	2026-03-20 (7.5)	2026-12-24
+solanum_lycopersicum	Solanum lycopersicum	port	échec			Ginkgo biloba	0.393		leaf	d92b6b9e392e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+solanum_melongena	Solanum melongena	port	échec			Polygonatum biflorum	0.006		drawing	3b28abf884a4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+solanum_tuberosum	Solanum tuberosum	port	échec			Nelumbo nucifera	0.832		habit	9abf446a6c4d	vignette-v1	2026-03-20 (7.5)	2026-12-24
+spathodea_campanulata	Spathodea campanulata	ecorce	échec			Acer pensylvanicum	0.117		bark	d4f8f9a46fb3	vignette-v1	2026-03-20 (7.5)	2026-12-24
+spathodea_campanulata	Spathodea campanulata	feuille	échec			Ficus insipida	0.082		leaf	ea2bbf6e6b8b	vignette-v1	2026-03-20 (7.5)	2026-12-24
+spathodea_campanulata	Spathodea campanulata	fleur	échec			Senna corymbosa	0.021		flower	e4774b310bf5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+spathodea_campanulata	Spathodea campanulata	fruit	échec			Ficus insipida	0.041		leaf	cee6013f9755	vignette-v1	2026-03-20 (7.5)	2026-12-24
+spathodea_campanulata	Spathodea campanulata	port	échec			Desbordesia glaucescens	0.027		habit	6b230e04164e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+spinacia_oleracea	Spinacia oleracea	port	échec			Iris × germanica	0.033		drawing	74472994e007	vignette-v1	2026-03-20 (7.5)	2026-12-24
+styphnolobium_japonicum	Styphnolobium japonicum	ecorce	échec			Arundo donax	0.049		bark	d85788748fb0	vignette-v1	2026-03-20 (7.5)	2026-12-24
+styphnolobium_japonicum	Styphnolobium japonicum	feuille	échec			Ficus insipida	0.047		leaf	d1eace124efa	vignette-v1	2026-03-20 (7.5)	2026-12-24
+styphnolobium_japonicum	Styphnolobium japonicum	fleur	échec			Tabebuia heterophylla	0.019		leaf	ff2dddcc807a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+styphnolobium_japonicum	Styphnolobium japonicum	fruit	échec			Ficus insipida	0.008		leaf	d5f6de1f1ae8	vignette-v1	2026-03-20 (7.5)	2026-12-24
+styphnolobium_japonicum	Styphnolobium japonicum	port	échec			Ginkgo biloba	0.066		habit	0ba067316fff	vignette-v1	2026-03-20 (7.5)	2026-12-24
+taxus_baccata	Taxus baccata	ecorce	échec			Calamagrostis arenaria	0.099		bark	8ccb469be2c4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+taxus_baccata	Taxus baccata	feuille	échec			Bassia scoparia	0.274		leaf	154ee7b7e8fc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+taxus_baccata	Taxus baccata	fleur	échec			Ozothamnus diosmifolius	0.019		flower	3215a6389236	vignette-v1	2026-03-20 (7.5)	2026-12-24
+taxus_baccata	Taxus baccata	fruit	échec			Asparagus setaceus	0.047		leaf	9e3b93df6efb	vignette-v1	2026-03-20 (7.5)	2026-12-24
+taxus_baccata	Taxus baccata	port	échec			Terminalia mantaly	0.067		habit	02180ebb1fd5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_cordata	Tilia cordata	ecorce	échec			Roystonea regia	0.030		bark	40dab3b821a1	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_cordata	Tilia cordata	feuille	échec			Gliricidia sepium	0.128		habit	ece213e1adf2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_cordata	Tilia cordata	fleur	échec			Protium panamense	0.020		leaf	dcfbef3ddd23	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_cordata	Tilia cordata	fruit	échec			Erythrina variegata	0.063		leaf	b65e61b036fc	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_cordata	Tilia cordata	port	échec			Pelargonium crispum	0.226		habit	c6dbd9f1b12a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_oliveri	Tilia oliveri	ecorce	échec			Roystonea regia	0.129		bark	09708a0dc06e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_oliveri	Tilia oliveri	feuille	échec			Erythrina variegata	0.044		leaf	7f0e51df8b13	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_oliveri	Tilia oliveri	fleur	échec			Erythrina variegata	0.054		leaf	ea6cf1b28aa2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_oliveri	Tilia oliveri	fruit	échec			Erythrina variegata	0.324		leaf	efdb4e299002	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_oliveri	Tilia oliveri	port	échec			Pelargonium crispum	0.178		habit	75c0bb44e9e6	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_tomentosa	Tilia tomentosa	ecorce	échec			Taxodium distichum	0.040		bark	685d0708010a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_tomentosa	Tilia tomentosa	feuille	échec			Erythrina variegata	0.072		leaf	c1a4f3c565d7	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_tomentosa	Tilia tomentosa	fleur	échec			Prunus × yedoensis	0.043		leaf	acfb8831f9b4	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_tomentosa	Tilia tomentosa	fruit	échec			Erythrina variegata	0.038		leaf	5b952ca0ed48	vignette-v1	2026-03-20 (7.5)	2026-12-24
+tilia_tomentosa	Tilia tomentosa	port	échec		19	Acer platanoides	0.040		habit	11f999082d62	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_corymbosum	Vaccinium corymbosum	feuille	échec			Gliricidia sepium	0.090		leaf	04011b0873dd	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_corymbosum	Vaccinium corymbosum	fleur	échec			Oxalis barrelieri	0.026		leaf	5735db1672df	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_corymbosum	Vaccinium corymbosum	fruit	échec			Erythrina goldmanii	0.008		leaf	feb8e751749e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_corymbosum	Vaccinium corymbosum	port	échec			Brickellia laciniata	0.115		habit	43c6d9d27746	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_myrtillus	Vaccinium myrtillus	feuille	échec			Gliricidia sepium	0.253		leaf	0faac61f4089	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_myrtillus	Vaccinium myrtillus	fleur	échec			Citrus × junos	0.016		habit	3ce7978f67b1	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_myrtillus	Vaccinium myrtillus	fruit	échec			Zelkova serrata	0.026		leaf	0815fb3d391c	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vaccinium_myrtillus	Vaccinium myrtillus	port	échec			Polyscias fruticosa	0.256		habit	00cb6a3a26e0	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vicia_lens	Vicia lens	port	échec			Juniperus chinensis	0.002		leaf	a248f7690f7a	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vitis_vinifera	Vitis vinifera	feuille	échec			Haematoxylum campechianum	0.027		leaf	6cde9efa8b7e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vitis_vinifera	Vitis vinifera	fleur	échec			Haematoxylum campechianum	0.040		leaf	fc468b1b9ee2	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vitis_vinifera	Vitis vinifera	fruit	échec			Poitea florida	0.021		leaf	6da7b633faea	vignette-v1	2026-03-20 (7.5)	2026-12-24
+vitis_vinifera	Vitis vinifera	port	échec			Nephrolepis exaltata	0.462		habit	ab3275495ce0	vignette-v1	2026-03-20 (7.5)	2026-12-24
+zelkova_serrata	Zelkova serrata	ecorce	échec			Pseudobombax ellipticum	0.109		bark	cf2487a79e5e	vignette-v1	2026-03-20 (7.5)	2026-12-24
+zelkova_serrata	Zelkova serrata	feuille	espèce	1	1	Zelkova serrata	0.174	0.174	leaf	02755192a9c5	vignette-v1	2026-03-20 (7.5)	2026-12-24
+zelkova_serrata	Zelkova serrata	fruit	espèce	1	1	Zelkova serrata	0.070	0.070	leaf	b2c09ab70252	vignette-v1	2026-03-20 (7.5)	2026-12-24
+zelkova_serrata	Zelkova serrata	port	échec			Symphonia globulifera	0.046		habit	fa402d55fefd	vignette-v1	2026-03-20 (7.5)	2026-12-24

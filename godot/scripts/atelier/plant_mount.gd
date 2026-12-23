@@ -19,6 +19,10 @@ var flower_mat: ShaderMaterial
 var bed: bool = false
 ## Textures d'écorce et de feuilles, générées une fois par espèce.
 static var _tex: Dictionary = {}
+## Prototype du banc Pl@ntNet : écorces scannées, DENDRO_ECORCE_SCANS="<dossier>;id=scan:largeur:hauteur,…"
+## (scan : sous-dossier de <dossier> ; largeur et hauteur réelles en mètres). id -> matériau.
+static var _scans: Dictionary = {}
+static var _scans_read: bool = false
 
 
 func _init() -> void:
@@ -55,6 +59,8 @@ func _species_look(s: TreeSim) -> void:
 				s.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, s.get_leaf_palmate())
 		_tex[sp] = {"leaf": leaf, "bark": ProcTextures.make_bark_textures(s.get_bark_fissures(), s.get_bark_lenticels())}
 	var t: Dictionary = _tex[sp]
+	var scan: StandardMaterial3D = _scan_bark(s.get_species_ids()[sp])
+	wood_mi.material_override = scan if scan != null else bark_mat
 	leaf_mat.set_shader_parameter("leaf_tex", t["leaf"])
 	var bt: Array[ImageTexture] = t["bark"]
 	bark_mat.albedo_texture = bt[0]
@@ -62,6 +68,23 @@ func _species_look(s: TreeSim) -> void:
 	var bloom: float = s.get_bloom_progress()
 	flower_mat.set_shader_parameter("flower_keep", clampf(s.get_flower_density() * 1.6, 0.0, 1.0) * (1.0 - 0.7 * smoothstep(0.6, 1.0, bloom)))
 	flower_mat.set_shader_parameter("fruit_keep", clampf(s.get_fruit_density() * 1.5, 0.0, 1.0))
+
+
+static func _scan_bark(id: String) -> StandardMaterial3D:
+	if not _scans_read:
+		_scans_read = true
+		var spec: String = OS.get_environment("DENDRO_ECORCE_SCANS")
+		if spec.contains(";"):
+			var dir: String = spec.get_slice(";", 0)
+			for e: String in spec.get_slice(";", 1).split(",", false):
+				var kv: PackedStringArray = e.split("=")
+				var p: PackedStringArray = kv[1].split(":")
+				var m: StandardMaterial3D = ProcTextures.make_scan_bark_material(dir.path_join(p[0]), Vector2(float(p[1]), float(p[2])))
+				if m != null:
+					_scans[kv[0]] = m
+				else:
+					printerr("[ecorce] scan illisible : %s" % e)
+	return _scans.get(id)
 
 
 ## Monte la plante ; renvoie la boîte à cadrer. `ground` : garder le sol et la bordure d'une planche.

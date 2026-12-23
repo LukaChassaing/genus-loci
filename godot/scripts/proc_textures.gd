@@ -458,6 +458,32 @@ static func make_bark_material(tex: Array[ImageTexture]) -> StandardMaterial3D:
 	return m
 
 
+## Prototype (banc Pl@ntNet) : écorce scannée (albedo.jpg, normal.jpg en convention OpenGL, rough.jpg dans `dir`),
+## projetée à sa taille réelle (`size_m` : largeur, hauteur en mètres) en triplanaire dans l'espace de l'objet. La
+## couleur vient du scan, pas de la teinte des sommets. null si les fichiers manquent.
+static func make_scan_bark_material(dir: String, size_m: Vector2) -> StandardMaterial3D:
+	var tex: Array[ImageTexture] = []
+	for f: String in ["albedo.jpg", "normal.jpg", "rough.jpg"]:
+		var img: Image = Image.load_from_file(dir.path_join(f))
+		if img == null or img.is_empty():
+			return null
+		img.generate_mipmaps()
+		tex.append(ImageTexture.create_from_image(img))
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_texture = tex[0]
+	m.normal_enabled = true
+	m.normal_texture = tex[1]
+	m.normal_scale = 1.0
+	m.roughness_texture = tex[2]
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.metallic_specular = 0.3
+	m.uv1_triplanar = true
+	m.uv1_triplanar_sharpness = 4.0
+	m.uv1_scale = Vector3(1.0 / size_m.x, 1.0 / size_m.y, 1.0 / size_m.x)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
 ## Roots: real 3-D geometry, clipped at the plug radius / depth (discard). The inside of a clipped tube
 ## (back faces) is painted with `cap_color`, so cut root ends read as darker discs. `fine_style` (0..1)
 ## switches to a thinner/paler look for fine roots once the mesh carries per-vertex root class info.

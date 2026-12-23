@@ -1,0 +1,307 @@
+class_name PlantNetViews
+extends Node
+## Vues par organe de chaque plante du registre, pour le banc Pl@ntNet (scripts/banc_plantnet.py) : port, feuille,
+## écorce, fleur, fruit. Lancé hors des tests par `scripts/vues_plantnet.sh` (scène `plantnet_vues.tscn`, fenêtre
+## réelle : en mode sans écran, rien n'est dessiné).
+##
+## Chaque plante pousse sur le sol par défaut, graine BotanyPlates.SEED, comme la galerie (GalleryThumbs) ; un arbre
+## (feuillu, fruitier, résineux) pousse ARBRE_ANS ans pour que son écorce ait passé le stade lisse du jeune bois,
+## les autres BotanyPlates.YEARS. Une plante dont le tronc meurt dehors repousse sous la serre tropicale.
+## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; fleur le jour de la dernière année où la
+## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
+## son port, au jour où ses plantes sont les plus hautes.
+##
+## Rendu : PlantMount (le moteur des vignettes de l'atelier), lumière blanche, fond gris neutre, sans le fondu peint
+## des planches : Pl@ntNet est entraîné sur des photos. Gros plans : la caméra vise, du côté éclairé, le point de
+## l'organe le plus en dehors du houppier ; le cadre fait quelques longueurs de feuille (feuille, fleur, fruit) ou
+## un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est propre à une espèce.
+##
+## Sortie : <DENDRO_PLANTNET_OUT>/<id>_<organe>.jpg (JPEG 90 %, PX de côté) et vues.tsv (id, nom latin, catégorie,
+## organe, âge, jour de l'année, fichier). Variables : DENDRO_PLANTNET_OUT (dossier absolu, obligatoire),
+## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement). Une plante déjà dans vues.tsv est sautée (reprise).
+
+const PX: int = 1024
+const ARBRE_ANS: int = 30
+const ARBRES: Array[String] = ["Feuillus", "Fruitiers", "Résineux"]
+const FOND: Color = Color(0.80, 0.82, 0.80)
+const RENDU: String = "vignette-v1"
+
+var _vp: SubViewport
+var _host: PlantMount
+var _cam: Camera3D
+var _sun: DirectionalLight3D
+
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		printerr("[plantnet] il faut une fenêtre : rien n'est dessiné sans écran")
+		get_tree().quit(2)
+		return
+	_run.call_deferred()
+
+
+func _build_viewport() -> void:
+	_vp = SubViewport.new()
+	_vp.size = Vector2i(PX, PX)
+	_vp.transparent_bg = false
+	_vp.own_world_3d = true
+	_vp.msaa_3d = Viewport.MSAA_4X
+	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_vp)
+	_host = PlantMount.new()
+	_vp.add_child(_host)
+	var env: WorldEnvironment = WorldEnvironment.new()
+	var e: Environment = Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = FOND
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.92, 0.94, 0.96)
+	e.ambient_light_energy = 0.9
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment = e
+	_host.add_child(env)
+	_sun = DirectionalLight3D.new()
+	_sun.light_color = Color(1.0, 0.98, 0.95)
+	_sun.light_energy = 1.4
+	_sun.rotation_degrees = Vector3(-42.0, -35.0, 0.0)
+	_host.add_child(_sun)
+	_cam = Camera3D.new()
+	_cam.fov = 32.0
+	_cam.near = 0.02
+	_host.add_child(_cam)
+
+
+func _run() -> void:
+	var out: String = OS.get_environment("DENDRO_PLANTNET_OUT")
+	if out == "":
+		printerr("[plantnet] DENDRO_PLANTNET_OUT manque")
+		get_tree().quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(out)
+	_build_viewport()
+	var reg: TreeSim = TreeSim.new()
+	var ids: PackedStringArray = reg.get_species_ids()
+	var latin: PackedStringArray = reg.get_species_names()
+	var cats: PackedStringArray = reg.get_species_categories()
+	var only: String = OS.get_environment("DENDRO_PLANTNET_IDS")
+	var todo: PackedStringArray = ids if only == "" else PackedStringArray(only.split(",", false))
+	# Reprise : les plantes déjà dans vues.tsv sont sautées (effacer le dossier pour tout refaire).
+	var path: String = out.path_join("vues.tsv")
+	var seen: Dictionary = {}
+	var tsv: FileAccess
+	if FileAccess.file_exists(path):
+		for line: String in FileAccess.get_file_as_string(path).split("\n", false).slice(1):
+			seen[line.get_slice("\t", 0)] = true
+		tsv = FileAccess.open(path, FileAccess.READ_WRITE)
+		tsv.seek_end()
+	else:
+		tsv = FileAccess.open(path, FileAccess.WRITE)
+		tsv.store_line("id\tlatin\tcategorie\torgane\tage\tjour\tfichier\trendu")
+	var t0: int = Time.get_ticks_msec()
+	var n: int = 0
+	for id: String in todo:
+		var idx: int = reg.find_species(id)
+		if idx < 0:
+			printerr("[plantnet] espèce inconnue : %s" % id)
+			continue
+		n += 1
+		if seen.has(id):
+			continue
+		var t1: int = Time.get_ticks_msec()
+		var cat: String = cats[idx]
+		var rows: Array = await _species_views(reg, idx, id, cat, out)
+		for r: Array in rows:
+			tsv.store_line("\t".join(PackedStringArray([id, latin[idx], cat, r[0], str(r[1]), str(r[2]), r[3], RENDU])))
+		tsv.flush()
+		print("[plantnet] %3d/%d %s (%.0f s) : %s" % [n, todo.size(), id, (Time.get_ticks_msec() - t1) / 1000.0,
+			", ".join(PackedStringArray(rows.map(func(r: Array) -> String: return r[0])))])
+	tsv.close()
+	print("[plantnet] %d plantes en %.0f s" % [n, (Time.get_ticks_msec() - t0) / 1000.0])
+	get_tree().quit()
+
+
+## Les vues d'une espèce : [[organe, âge, jour, fichier]].
+func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String) -> Array:
+	var rows: Array = []
+	var years: int = ARBRE_ANS if cat in ARBRES else BotanyPlates.YEARS
+	var probe: TreeSim = _new_sim(reg, idx, false)
+	if probe.is_bed():
+		var day: int = GalleryThumbs.bed_peak_day(reg, idx)
+		await _advance(probe, day)
+		var f: String = await _shoot(probe, "port", id, out)
+		return [["port", 0, day % 365, f]]
+	# Le tronc meurt-il dehors avant l'âge des vues ? Alors elle pousse sous la serre tropicale.
+	await _advance(probe, years * 365)
+	var warm: bool = not bool(probe.get_vitality().get("trunk_alive", true))
+	if warm:
+		probe = _new_sim(reg, idx, true)
+		await _advance(probe, years * 365)
+	# Dernière année : jours de la plus forte densité de fleurs et de fruits.
+	var best_f: float = 0.0
+	var best_r: float = 0.0
+	var day_f: int = -1
+	var day_r: int = -1
+	for d: int in range(1, 366):
+		probe.advance_days(1.0)
+		if probe.get_flower_density() > best_f + 1e-4:
+			best_f = probe.get_flower_density()
+			day_f = d
+		# Fruits nombreux et mûrs : la densité pondérée par la maturité.
+		var fr: float = probe.get_fruit_density() * (0.2 + 0.8 * probe.get_fruit_ripeness())
+		if fr > best_r + 1e-4:
+			best_r = fr
+			day_r = d
+		if d % 30 == 0:
+			await get_tree().process_frame
+	var shots: Array = [[BotanyPlates.DOY, "port"], [BotanyPlates.DOY, "feuille"]]
+	if cat in ARBRES:
+		shots.append([BotanyPlates.DOY, "ecorce"])
+	if day_f > 0:
+		shots.append([day_f, "fleur"])
+	if day_r > 0:
+		shots.append([day_r, "fruit"])
+	shots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var t: TreeSim = _new_sim(reg, idx, warm)
+	var done: int = 0
+	for s: Array in shots:
+		var target: int = years * 365 + int(s[0])
+		await _advance(t, target - done)
+		done = target
+		var f: String = await _shoot(t, s[1], id, out)
+		if f != "":
+			rows.append([s[1], years, s[0], f])
+	return rows
+
+
+func _new_sim(reg: TreeSim, idx: int, warm: bool) -> TreeSim:
+	var t: TreeSim = TreeSim.new()
+	t.set_soil(reg.get_soil())
+	t.set_species(idx)
+	t.reset(BotanyPlates.SEED)
+	if warm:
+		var sp: Array = GreenhouseSpaces.SPACES[GreenhouseSpaces.SPACES.size() - 1]
+		t.set_greenhouse_watered(float(sp[2]), float(sp[3]), float(sp[4]), GreenhouseSpaces.IRRIGATION)
+	return t
+
+
+func _advance(t: TreeSim, days: int) -> void:
+	while days > 0:
+		var step: int = mini(days, 365)
+		t.advance_days(float(step))
+		days -= step
+		await get_tree().process_frame
+
+
+## Monte la plante, cadre l'organe et enregistre la vue ; "" quand l'organe n'est pas visible.
+func _shoot(t: TreeSim, organ: String, id: String, out: String) -> String:
+	var box: AABB = _host.mount(t, organ == "port")
+	var show_flowers: bool = organ in ["port", "fleur", "fruit"]
+	_host.flower_mi.visible = show_flowers
+	_host.flowers.visible = show_flowers
+	_host.leaf_mi.visible = organ != "ecorce"
+	# Direction d'où vient la lumière, à l'horizontale : la caméra se place de ce côté.
+	var l: Vector3 = _sun.global_transform.basis.z
+	var side: Vector3 = Vector3(l.x, 0.0, l.z).normalized()
+	match organ:
+		"port":
+			_frame_box(box, side)
+		"ecorce":
+			var d_m: float = t.get_trunk_diameter_cm() / 100.0
+			if d_m < 0.03:
+				return ""
+			var y: float = minf(1.3, box.size.y * 0.25)
+			var w: float = clampf(d_m * 1.4, 0.12, 1.2)
+			_frame_point(_trunk_axis(y, d_m) + side * d_m * 0.5, side, w, 0.0)
+		"feuille":
+			var p: Variant = _outer_point(_leaf_points(), box, side)
+			if p == null:
+				return ""
+			_frame_point(p, side, clampf(t.get_leaf_length_m() * 4.0, 0.12, 0.8), 0.25)
+		"fleur", "fruit":
+			var p: Variant = _outer_point(_flower_points(), box, side)
+			if p == null:
+				return ""
+			_frame_point(p, side, clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6), 0.2)
+	await get_tree().process_frame  # FlowerView met ses instances à jour dans _process
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img: Image = _vp.get_texture().get_image()
+	var name: String = "%s_%s.jpg" % [id, organ]
+	img.save_jpg(out.path_join(name), 0.9)
+	return name
+
+
+func _frame_box(box: AABB, side: Vector3) -> void:
+	var c: Vector3 = box.get_center()
+	var r: float = maxf(box.size.length() * 0.5, 0.1)
+	var dist: float = r / sin(deg_to_rad(_cam.fov * 0.5)) * 1.02
+	_cam.position = c + (side + Vector3(0, 0.12, 0)).normalized() * dist
+	_cam.look_at(c, Vector3.UP)
+
+
+## Caméra à l'extérieur de `p`, du côté `side`, relevée de `up`, cadre de `w` mètres de large.
+func _frame_point(p: Vector3, side: Vector3, w: float, up: float) -> void:
+	var dist: float = w * 0.5 / tan(deg_to_rad(_cam.fov * 0.5))
+	_cam.position = p + (side + Vector3(0, up, 0)).normalized() * dist
+	_cam.look_at(p, Vector3.UP)
+
+
+## Centre du tronc à la hauteur `y` : moyenne des sommets du bois dans une tranche de 20 cm, près du pied.
+func _trunk_axis(y: float, d_m: float) -> Vector3:
+	var sum: Vector3 = Vector3.ZERO
+	var n: int = 0
+	for p: Vector3 in _mesh_points(_host.wood_mi.mesh, 0):
+		if absf(p.y - y) < 0.1 and Vector2(p.x, p.z).length() < d_m * 1.5 + 0.1:
+			sum += p
+			n += 1
+	return sum / float(n) if n > 0 else Vector3(0.0, y, 0.0)
+
+
+func _leaf_points() -> PackedVector3Array:
+	return _mesh_points(_host.leaf_mi.mesh)
+
+
+func _flower_points() -> PackedVector3Array:
+	var pts: PackedVector3Array = _mesh_points(_host.flower_mi.mesh)
+	for c: Node in _host.flowers.get_children():
+		if c is MultiMeshInstance3D:
+			var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh
+			if mm == null:
+				continue
+			for i: int in mm.instance_count:
+				pts.append((c as MultiMeshInstance3D).transform * mm.get_instance_transform(i).origin)
+	return pts
+
+
+## Sommets du maillage, au plus `cap` environ par surface (0 : tous).
+static func _mesh_points(m: Mesh, cap: int = 4000) -> PackedVector3Array:
+	var pts: PackedVector3Array = PackedVector3Array()
+	if m == null:
+		return pts
+	for s: int in m.get_surface_count():
+		var a: Array = m.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var step: int = 1 if cap <= 0 else maxi(1, v.size() / cap)
+		for i: int in range(0, v.size(), step):
+			pts.append(v[i])
+	return pts
+
+
+## Le point le plus avancé vers `side` parmi ceux de la moitié haute du houppier (toute la hauteur pour une plante
+## basse) ; null s'il n'y en a pas.
+static func _outer_point(pts: PackedVector3Array, box: AABB, side: Vector3) -> Variant:
+	if pts.is_empty():
+		return null
+	var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
+	var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
+	var best: float = -INF
+	var bp: Variant = null
+	for p: Vector3 in pts:
+		if p.y < lo or p.y > hi:
+			continue
+		var s: float = p.dot(side)
+		if s > best:
+			best = s
+			bp = p
+	return bp
