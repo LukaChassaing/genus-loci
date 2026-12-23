@@ -94,6 +94,10 @@ pub fn mesh_data_to_array_mesh_godot(data: &MeshData) -> Gd<ArrayMesh> {
     if data.normals.len() == n {
         let v: PackedVector3Array = data.normals.iter().map(|p| Vector3::new(p[0], p[1], p[2])).collect();
         arrays.set(ArrayType::NORMAL.ord() as usize, &v.to_variant());
+        if data.tangents.len() == n {
+            let t: PackedFloat32Array = data.tangents.iter().flatten().copied().collect();
+            arrays.set(ArrayType::TANGENT.ord() as usize, &t.to_variant());
+        }
     }
     if data.uvs.len() == n {
         let v: PackedVector2Array = data.uvs.iter().map(|p| Vector2::new(p[0], p[1])).collect();

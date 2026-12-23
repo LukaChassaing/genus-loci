@@ -8,9 +8,11 @@ extends Control
 ## Debug hook: DENDRO_SCREEN=title|setup|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
-## Le menu principal : le mode Récit (la campagne de l'atelier), le mode Curiosités (ce qui se joue à part),
-## les options. Moins d'entrées, moins de distraction (décision du propriétaire, 2026-12-09).
+## Le menu principal : le mode libre en premier (la vitrine : un chêne de 40 ans en mai, sans autre choix), le mode
+## Récit (la campagne de l'atelier), le mode Curiosités (ce qui se joue à part), les options. Moins d'entrées, moins
+## de distraction (décision du propriétaire, 2026-12-09).
 const MENU_ENTRIES: Array = [
+	["Mode libre", "libre", true],
 	["Récit", "recit", true],
 	["Curiosités", "curiosites", true],
 	["Options", "options", true],
@@ -18,8 +20,8 @@ const MENU_ENTRIES: Array = [
 ]
 ## Le mode Curiosités : les éléments de jeu indépendants du récit. [libellé, id, phrase]
 const CURIO_ENTRIES: Array = [
-	["Arboretum", "arboretum", "Choisir une espèce et un sol, et la regarder pousser des années."],
-	["Charger un arbre", "charger", "Reprendre un arbre sauvegardé de l'arboretum."],
+	["Galerie des espèces", "galerie", "Les 131 plantes du jeu, une fiche chacune ; en choisir une la plante dans le mode libre."],
+	["Charger un arbre", "charger", "Reprendre un arbre sauvegardé du mode libre."],
 	["Le concours d'essai", "concours", "Une édition d'été seule : trois épreuves, un jury, Haute-Culture."],
 	["La Mémoire du bois", "memoire", "Le premier récit : un chêne couché par la tempête, et l'année de son semis."],
 	["Planches", "planches", "Les planches des espèces."],
@@ -35,6 +37,9 @@ var setup: ArboretumSetup
 var options: OptionsPanel
 var plates: PlateView
 var saves: SaveBrowser
+var gallery: SpeciesGallery
+## Réglages de l'arboretum gardés quand la galerie est ouverte depuis son formulaire : [sol, graine, âge].
+var _gallery_setup: Array = []
 var _title_block: Control
 var _info_block: Control
 var _col_content: Control
@@ -219,8 +224,10 @@ func _on_menu(which: String) -> void:
 			Game.go_contest()
 		"memoire":
 			show_recit()
-		"arboretum":
+		"libre", "arboretum":
 			show_setup()
+		"galerie":
+			show_gallery()
 		"charger":
 			show_load()
 		"planches":
@@ -356,9 +363,11 @@ func show_setup() -> void:
 	_title_block.visible = true
 	setup = ArboretumSetup.new()
 	setup.launched.connect(func(sp: int, soil: int, seed_value: int, years: int) -> void:
-		Game.start_simulation(sp, soil, seed_value, years))
-	setup.back_requested.connect(show_curios)
+		Game.start_simulation(sp, soil, seed_value, years, true))
+	setup.back_requested.connect(show_menu)
 	setup.species_changed.connect(_update_species_info)
+	setup.gallery_requested.connect(func() -> void:
+		show_gallery([setup.soil_seg.selected, setup.chosen_seed(), ArboretumSetup.AGES[setup.age_seg.selected]]))
 	_col_content.add_child(setup)
 	_update_species_info(setup.species)
 	setup.focus_first()
@@ -448,7 +457,36 @@ func show_plates(index: int) -> void:
 	_set_plates(true)
 
 
+## La galerie des espèces (pleine page) ; choisir une fiche lance la plante dans le mode libre, avec les réglages du
+## formulaire `from_setup` [sol, graine, âge] quand elle en vient, sinon sol, graine tirée et âge par défaut du formulaire.
+func show_gallery(from_setup: Array = []) -> void:
+	_clear_column()
+	_set_plates(false)
+	page = "galerie"
+	_gallery_setup = from_setup
+	_title_block.visible = false
+	backdrop.visible = false
+	backdrop_setup.visible = false
+	column.visible = false
+	if gallery == null:
+		gallery = SpeciesGallery.new()
+		gallery.name = "Galerie"
+		gallery.closed.connect(func() -> void:
+			if _gallery_setup.is_empty():
+				show_curios()
+			else:
+				show_setup())
+		gallery.picked.connect(func(i: int) -> void:
+			var st: Array = _gallery_setup if _gallery_setup.size() == 3 else [0, -1, ArboretumSetup.AGES[ArboretumSetup.DEFAULT_AGE]]
+			Game.start_simulation(i, int(st[0]), int(st[1]), int(st[2]), true))
+		add_child(gallery)
+	gallery.visible = true
+	gallery.focus_first()
+
+
 func _set_plates(on: bool) -> void:
+	if gallery != null and page != "galerie":
+		gallery.visible = false
 	if plates != null:
 		plates.visible = on
 	backdrop.visible = not on and page != "setup"
@@ -457,7 +495,9 @@ func _set_plates(on: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
-		if page in ["setup", "load", "plates", "recit"]:
+		if page == "galerie":
+			return  # la galerie traite Échap (retour à sa page d'origine)
+		if page in ["load", "plates", "recit"]:
 			show_curios()
 			get_viewport().set_input_as_handled()
 		elif page != "menu":
@@ -483,6 +523,12 @@ func _run_screen_hook(scr: String) -> void:
 			show_curios()
 		"setup":
 			show_setup()
+		"galerie":
+			show_gallery()
+			var gf: String = OS.get_environment("DENDRO_GALERIE_FILTRE")  # « catégorie|famille » pour une capture
+			if gf != "":
+				var gp: PackedStringArray = gf.split("|")
+				gallery.set_filters(gp[0], gp[1] if gp.size() > 1 else "")
 		"options":
 			show_options()
 		"load":

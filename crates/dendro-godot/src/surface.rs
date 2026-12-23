@@ -102,16 +102,23 @@ fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
-/// Normal (octahedral) and the dummy tangent Godot derives from it when none is given
-/// (`Vector3(n.z, -n.x, n.y).cross(n.normalized()).normalized()`, sign +1), 8 bytes.
-fn encode_normal_tangent(n: [f32; 3], out: &mut Vec<u8>) {
+/// Normal (octahedral) and tangent, 8 bytes. Without a tangent (`None`), the dummy one Godot derives
+/// from the normal when none is given (`Vector3(n.z, -n.x, n.y).cross(n.normalized()).normalized()`,
+/// sign +1).
+fn encode_normal_tangent(n: [f32; 3], tangent: Option<[f32; 4]>, out: &mut Vec<u8>) {
     let e = oct_encode(n);
     out.extend_from_slice(&unorm16(e[0]).to_le_bytes());
     out.extend_from_slice(&unorm16(e[1]).to_le_bytes());
-    let t = normalized(cross([n[2], -n[0], n[1]], normalized(n)));
-    // Vector3::octahedron_tangent_encode(+1).
+    let (t, sign) = match tangent {
+        Some(t) => ([t[0], t[1], t[2]], t[3]),
+        None => (normalized(cross([n[2], -n[0], n[1]], normalized(n))), 1.0),
+    };
+    // Vector3::octahedron_tangent_encode(sign).
     let mut e = oct_encode(t);
     e[1] = e[1].max(1.0 / 32767.0) * 0.5 + 0.5;
+    if sign < 0.0 {
+        e[1] = 1.0 - e[1];
+    }
     let mut v = [unorm16(e[0]), unorm16(e[1])];
     if v[0] == 0 && v[1] == 65535 {
         v[0] = 65535; // Godot's sanitising of the (0, 1) / (1, 1) ambiguity
@@ -132,6 +139,7 @@ pub fn encode(data: &MeshData) -> RawSurface {
     let has_c = data.colors.len() == n;
     let has_uv = data.uvs.len() == n;
     let has_uv2 = data.uv2.len() == n;
+    let has_t = has_n && data.tangents.len() == n;
     let mut format = F_VERTEX | F_INDEX | F_VERSION_2;
     if has_n {
         format |= F_NORMAL | F_TANGENT;
@@ -158,8 +166,8 @@ pub fn encode(data: &MeshData) -> RawSurface {
     // Godot's AABB is the min / max box, with a flat axis given CMP_EPSILON of thickness.
     let size = [0, 1, 2].map(|k| if hi[k] - lo[k] == 0.0 { 1e-5 } else { hi[k] - lo[k] });
     if has_n {
-        for &nm in &data.normals {
-            encode_normal_tangent(nm, &mut vertex);
+        for (i, &nm) in data.normals.iter().enumerate() {
+            encode_normal_tangent(nm, has_t.then(|| data.tangents[i]), &mut vertex);
         }
     }
     let stride = 4 * has_c as usize + 8 * has_uv as usize + 8 * has_uv2 as usize;
