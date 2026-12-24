@@ -30,6 +30,8 @@ pub const DAYS_PER_YEAR: u32 = 365;
 
 /// Triangle budget of the wood (trunk + branches) mesh.
 pub const WOOD_TRI_BUDGET: usize = 220_000;
+/// Bow of the straight spans of thin and medium wood (`mesh::TubeStyle::bow`).
+const WOOD_BOW: f32 = 0.08;
 /// Triangle budget of the root mesh.
 pub const ROOT_TRI_BUDGET: usize = 55_000;
 /// Triangle budget of the fine-root tufts (wood + roots + fine roots <= 290k).
@@ -1255,6 +1257,8 @@ impl Simulation {
             path_uv2: false,
             bark_uv2: true,
             square_max_radius: if self.genome.habit.stem_section == crate::genome::StemSection::Square { SQUARE_STEM_MAX_RADIUS } else { 0.0 },
+            // Display choice [à sourcer]: thin and medium spans bowed by ~5 % of their length.
+            bow: WOOD_BOW,
         };
         mesh::build_tubes(&segs, WOOD_TRI_BUDGET, 0.0008, style)
     }

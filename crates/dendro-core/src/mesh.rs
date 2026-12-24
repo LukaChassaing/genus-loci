@@ -196,6 +196,10 @@ pub(crate) struct TubeStyle {
     /// Axes thinner than this (m) are drawn with 4 sides (square stems of
     /// the Lamiaceae, `HabitTraits::stem_section`); 0 disables (default).
     pub square_max_radius: f32,
+    /// Bow of the spans of axes thinner than `smooth_min_radius`: mid-span
+    /// offset as a share of the span length (0 = straight spans, default).
+    /// See `bow_axis`.
+    pub bow: f32,
 }
 
 const NONE: u32 = u32::MAX;
@@ -230,6 +234,64 @@ fn decimate_axis(rings: &mut Vec<Ring>, first: usize, min_len: f32) {
         }
     }
     // Re-aim tangents along the simplified polyline.
+    for k in first..out.len() {
+        let a = out[k.saturating_sub(1).max(first)].center;
+        let b = out[(k + 1).min(out.len() - 1)].center;
+        out[k].tangent = (b - a).normalize_or(out[k].tangent);
+    }
+    *rings = out;
+}
+
+/// Shortest span (m) worth bowing: below it the arc would not show.
+const BOW_MIN_SPAN: f32 = 0.12;
+
+/// Bow the straight spans of a thin or medium axis (display only): rings
+/// inserted in each span longer than 8 radii and `BOW_MIN_SPAN` (one at
+/// mid-span, at 1/3 and 2/3 from 2.5 x `BOW_MIN_SPAN`), offset
+/// by `bow` x the span length x 4 t (1 - t) x a random 0.6..1.2, so the
+/// span is an arc through its two end rings (side axes and leaves keep
+/// their attachment points). The offset leans downwards in proportion to
+/// how horizontal the span is (a shoot arches under its own weight), the
+/// rest to a random side (a shoot is never straight: phototropic and
+/// elastic bending, bud to bud).
+fn bow_axis(rings: &mut Vec<Ring>, first: usize, bow: f32, key: u64) {
+    if rings.len() < first + 2 || bow <= 0.0 {
+        return;
+    }
+    let src = std::mem::take(rings);
+    let mut out = Vec::with_capacity(src.len() * 3);
+    out.extend_from_slice(&src[..=first]);
+    for k in first..src.len() - 1 {
+        let (a, b) = (src[k], src[k + 1]);
+        let ab = b.center - a.center;
+        let len = ab.length();
+        if len > 8.0 * a.radius.max(b.radius) && len > BOW_MIN_SPAN {
+            let d = ab * (1.0 / len);
+            let h = rng::mix(key ^ (k as u64).wrapping_mul(0x9E37_79B9));
+            let u = |s: u64| rng::unit(rng::mix(h ^ s));
+            // Random side, perpendicular to the span.
+            let side = Vec3::new(u(1) - 0.5, u(2) - 0.5, u(3) - 0.5);
+            let side = (side - d * side.dot(d)).normalize_or(d.cross(Vec3::Y).normalize_or(Vec3::new(1.0, 0.0, 0.0)));
+            let down = Vec3::new(0.0, -1.0, 0.0);
+            let down = down - d * down.dot(d);
+            let horiz = 1.0 - d.y.abs();
+            let dir = (down.normalize_or(side) * horiz + side * (1.0 - 0.5 * horiz)).normalize_or(side);
+            let amp = bow * len * (0.6 + 0.6 * u(4));
+            let ts: &[f32] = if len < 2.5 * BOW_MIN_SPAN { &[0.5] } else { &[1.0 / 3.0, 2.0 / 3.0] };
+            for &t in ts {
+                let off = dir * (amp * 4.0 * t * (1.0 - t));
+                let slope = dir * (amp * 4.0 * (1.0 - 2.0 * t) / len);
+                out.push(Ring {
+                    center: a.center + ab * t + off,
+                    radius: a.radius + (b.radius - a.radius) * t,
+                    tangent: (d + slope).normalize_or(d),
+                    color: a.color,
+                });
+            }
+        }
+        out.push(b);
+    }
+    // End-of-span tangents follow the arc (into and out of each end ring).
     for k in first..out.len() {
         let a = out[k.saturating_sub(1).max(first)].center;
         let b = out[(k + 1).min(out.len() - 1)].center;
@@ -358,6 +420,9 @@ pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, 
         smooth_axis(&mut rings, first, style.smooth_min_radius.max(1e-4), flare_top);
         if style.twig_min_len > 0.0 && r0 < style.twig_radius {
             decimate_axis(&mut rings, first, style.twig_min_len);
+        }
+        if r0 < style.smooth_min_radius {
+            bow_axis(&mut rings, first, style.bow, rng::mix(start as u64 ^ 0xB0E));
         }
         let tris = (rings.len() - 1) * radial * 2;
         if used + tris > tri_budget {
