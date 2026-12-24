@@ -626,6 +626,7 @@ func _build_menus(root: Control) -> void:
 	_seed_label = UiStyle.label("", "DimLabel")
 	_seed_label.tooltip_text = "Numéro de la graine : la même graine redonne le même arbre"
 	_seed_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_seed_label.visible = false  # le numéro reste interne (sauvegardes, comparaisons) : rien à en faire en jeu
 	seed_row.add_child(_seed_label)
 	var site_rule: ColorRect = UiStyle.rule(UiStyle.LINE_DIM)
 	m.add_child(site_rule)

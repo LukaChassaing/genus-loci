@@ -25,7 +25,9 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("title: Mode libre en premier, puis Récit, Curiosités, Options et Quitter", title.menu_buttons.size() == 5 and title.menu_buttons[0].text == "Mode libre" and title.menu_buttons[1].text == "Récit" and title.menu_buttons[2].text == "Curiosités" and title.menu_buttons[3].text == "Options" and title.menu_buttons[4].text == "Quitter" and disabled == 0)
 	title.menu_buttons[0].pressed.emit()
 	await tree.process_frame
-	check.call("title: Mode libre ouvre le formulaire de départ", title.page == "setup" and title.setup != null)
+	check.call("title: Mode libre ouvre directement le choix de la plante", title.page == "galerie" and title.gallery != null and title.gallery.visible)
+	check.call("title: le choix de la plante part du limon, à 40 ans",
+		title.gallery.start_soil() == 0 and title.gallery.start_years() == 40)
 	title.show_menu()
 	await tree.process_frame
 	title.show_story()
@@ -40,9 +42,11 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("title: récit page opens", title.page == "recit" and title.menu_buttons.size() >= 1)
 	title.show_menu()
 	await tree.process_frame
-	title.show_setup()
+	title.show_gallery()
 	await tree.process_frame
-	check.call("title: setup page opens", title.page == "setup" and title.setup != null)
+	title.gallery.closed.emit()
+	await tree.process_frame
+	check.call("title: Retour du choix de la plante ramène au menu", title.page == "menu" and not title.gallery.visible)
 	title.show_options()
 	await tree.process_frame
 	check.call("title: options page opens", title.page == "options" and title.options != null)
@@ -53,44 +57,7 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("title: back to menu", title.page == "menu")
 	title.queue_free()
 
-	# Arboretum setup: every registry species (grouped menu), 4 soils, 4 start ages, seed parsing, launch signal.
 	var reg: TreeSim = TreeSim.new()
-	var n_sp: int = reg.get_species_ids().size()
-	var cherry_i: int = reg.find_species("prunus_avium")
-	var setup: ArboretumSetup = ArboretumSetup.new()
-	host.add_child(setup)
-	await tree.process_frame
-	var n_items: int = 0
-	var n_sep: int = 0
-	for k: int in setup.species_menu.item_count:
-		if setup.species_menu.is_item_separator(k):
-			n_sep += 1
-		else:
-			n_items += 1
-	check.call("setup: lists every registry species", n_items == n_sp and n_sp >= 4, "%d items, %d species" % [n_items, n_sp])
-	check.call("setup: grouped by category (headers)", n_sep >= 2 and n_sep <= 7, "%d headers" % n_sep)
-	check.call("setup: default species is the oak", setup.species == reg.find_species("quercus_robur"))
-	var ci: int = setup.species_menu.get_item_index(cherry_i)
-	check.call("setup: species named from the core", setup.species_menu.get_item_text(ci) == "Merisier", setup.species_menu.get_item_text(ci))
-	check.call("setup: lists 4 soils", setup.soil_seg.buttons.size() == 4, str(setup.soil_seg.buttons.size()))
-	check.call("setup: 4 start ages", setup.age_seg.buttons.size() == 4)
-	check.call("setup: empty seed = random (-1)", setup.chosen_seed() == -1)
-	var dflt: Array = []
-	var on_dflt: Callable = func(sp: int, so: int, sd: int, yr: int) -> void: dflt.append([sp, so, sd, yr])
-	setup.launched.connect(on_dflt)
-	setup.plant_button.pressed.emit()
-	setup.launched.disconnect(on_dflt)
-	check.call("setup: sans autre choix, la vitrine (chêne pédonculé de 40 ans)", dflt.size() == 1 and dflt[0][0] == reg.find_species("quercus_robur") and dflt[0][3] == 40, str(dflt))
-	var got: Array = []
-	setup.launched.connect(func(sp: int, so: int, sd: int, yr: int) -> void: got.append([sp, so, sd, yr]))
-	setup.species_menu.select(ci)
-	setup.species_menu.item_selected.emit(ci)
-	setup.soil_seg.buttons[2].pressed.emit()
-	setup.age_seg.buttons[3].pressed.emit()
-	setup.seed_edit.text = "4242"
-	setup.plant_button.pressed.emit()
-	check.call("setup: launch carries the choice", got.size() == 1 and got[0] == [cherry_i, 2, 4242, 100], str(got))
-	setup.queue_free()
 
 	# Plates: the two hand-drawn plates build and lay out; other species get a generic card, no plate.
 	for p: int in PlateView.PLATE_IDS.size():

@@ -4,7 +4,7 @@ extends Node3D
 const REBUILD_INTERVAL: float = 0.1       # max ~10 mesh rebuilds per second
 const FRAME_BUDGET_MS: float = 8.0        # max time spent simulating per frame
 const MAX_BACKLOG_SECONDS: float = 1.0    # drop simulated time beyond this (UI never freezes)
-## Départ de la vitrine du mode libre (Game.start_simulation, vitrine) : le 11 mai (jour 130 de l'année, 0 = 1er janvier).
+## Départ de la vitrine du mode libre (Game.start_simulation, vitrine), en pause : le 11 mai (jour 130 de l'année, 0 = 1er janvier).
 const VITRINE_DAY: float = 130.0
 
 var sim: TreeSim = TreeSim.new()
@@ -257,7 +257,9 @@ func _ready() -> void:
 	cam.soil = soil
 	hud.set_seed_text(seed_value)
 	if cfg.get("vitrine", false):
-		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)  # une saison se voit passer en quelques secondes
+		# Le temps attend le joueur ou la joueuse : arrivée en pause, Lecture (ou Espace) part à 1 an en 10 s.
+		hud.set_speed_days(Hud.SPEED_YEAR_IN_10S)
+		hud.set_playing(false)
 	if cfg.has("story"):
 		passage = PassageController.new()
 		passage.name = "PassageController"
@@ -276,6 +278,21 @@ func _ready() -> void:
 		_run_bench(float(OS.get_environment("DENDRO_BENCH")), shot)
 	elif shot != "":
 		_screenshot_and_quit(shot)
+	elif OS.get_environment("DENDRO_ARRIVEE_SHOT") != "":
+		_arrival_shot(OS.get_environment("DENDRO_ARRIVEE_SHOT"))
+
+
+## DENDRO_ARRIVEE_SHOT=<png absolu> : l'arrivée en 3D telle que le joueur ou la joueuse la voit (parcours réel depuis
+## l'écran titre, ni pause forcée ni avance) ; enregistre la vue après ~1,5 s, écrit lecture et vitesse, quitte.
+func _arrival_shot(path: String) -> void:
+	for i: int in 90:
+		await get_tree().process_frame
+	print("[dendro] arrivée : lecture=%s vitesse=%.1f j/s âge=%.2f ans" % [str(playing), speed_dps, sim.get_age_years()])
+	if DisplayServer.get_name() != "headless":
+		var img: Image = get_viewport().get_texture().get_image()
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		print("[dendro] arrivée enregistrée (%d) -> %s" % [img.save_png(path), path])
+	get_tree().quit()
 
 
 ## DENDRO_SPECIES: a registry id or latin name (`picea_abies`, « Picea abies »), or an index (indices shift when
@@ -1417,8 +1434,10 @@ func _simulate() -> void:
 #   DENDRO_UISCALE=1.3    interface scale (screenshots)
 #   DENDRO_FX_OFF=ao,hemi,soft,spec,flutter,foot   rendering effects turned off (A/B frame-time measures): crown
 #                         occlusion, sky ambient, soft shadows, leaf sheen, leaf flutter, shadow at the foot
-#   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s »), as after « Planter »
+#   DENDRO_VITRINE=1      with DENDRO_SHOT: the speed of the free-mode start (« 1 an en 10 s », paused), as after a gallery card
 #                         (with DENDRO_YEARS=40 DENDRO_DOY=131 : the start of the showcase)
+#   DENDRO_ARRIVEE_SHOT=/abs.png   the real arrival in 3D (title_screen: DENDRO_SCREEN=galerie DENDRO_GALERIE_CHOIX=<id>),
+#                         saved after ~1.5 s without forcing pause or advancing time
 # ---------------------------------------------------------------------------------------------
 
 func _apply_window_overrides() -> void:
