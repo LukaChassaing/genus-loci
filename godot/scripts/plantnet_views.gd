@@ -5,26 +5,31 @@ extends Node
 ## réelle : en mode sans écran, rien n'est dessiné).
 ##
 ## Chaque plante pousse sur le sol par défaut, graine BotanyPlates.SEED, comme la galerie (GalleryThumbs) ; un arbre
-## (feuillu, fruitier, résineux) pousse ARBRE_ANS ans pour que son écorce ait passé le stade lisse du jeune bois,
+## (feuillu, fruitier, résineux) pousse ARBRE_ANS ans (60, ou DENDRO_PLANTNET_ANS) : forme adulte de la couronne,
+## écorce passée au stade adulte ;
 ## les autres BotanyPlates.YEARS. Une plante dont le tronc meurt dehors repousse sous la serre tropicale.
 ## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; fleur le jour de la dernière année où la
 ## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
 ## son port, au jour où ses plantes sont les plus hautes.
 ##
-## Rendu : PlantMount (le moteur des vignettes de l'atelier), lumière blanche, fond gris neutre, sans le fondu peint
-## des planches : Pl@ntNet est entraîné sur des photos. Gros plans : la caméra vise, du côté éclairé, le point de
-## l'organe le plus en dehors du houppier ; le cadre fait quelques longueurs de feuille (feuille, fleur, fruit) ou
-## un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est propre à une espèce.
+## Rendu : PlantMount (le moteur des vignettes de l'atelier) en plein air, sans le fondu peint des planches, car
+## Pl@ntNet est entraîné sur des photos : ciel, sol herbeux, soleil à ombres portées, occlusion ambiante. Port : au
+## grand-angle (PORT_FOV), objectif à hauteur d'yeux (OEIL_M), la plante remplit l'image. Gros plans (GROS_PLAN_FOV) :
+## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier ; le cadre fait 2,5 longueurs
+## de feuille (feuille), 3 (fleur, fruit) ou un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est
+## propre à une espèce.
 ##
 ## Sortie : <DENDRO_PLANTNET_OUT>/<id>_<organe>.jpg (JPEG 90 %, PX de côté) et vues.tsv (id, nom latin, catégorie,
 ## organe, âge, jour de l'année, fichier). Variables : DENDRO_PLANTNET_OUT (dossier absolu, obligatoire),
-## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement). Une plante déjà dans vues.tsv est sautée (reprise).
+## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement), DENDRO_PLANTNET_ANS (âge des arbres). Une plante déjà dans vues.tsv est sautée (reprise).
 
 const PX: int = 1024
-const ARBRE_ANS: int = 30
+var ARBRE_ANS: int = int(OS.get_environment("DENDRO_PLANTNET_ANS")) if OS.get_environment("DENDRO_PLANTNET_ANS") != "" else 60
 const ARBRES: Array[String] = ["Feuillus", "Fruitiers", "Résineux"]
-const FOND: Color = Color(0.80, 0.82, 0.80)
-const RENDU: String = "vignette-v1"
+const RENDU: String = "plein-air-v1"
+const GROS_PLAN_FOV: float = 32.0   # degrés, vues rapprochées
+const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un téléphone [à sourcer]
+const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
 
 var _vp: SubViewport
 var _host: PlantMount
@@ -50,23 +55,44 @@ func _build_viewport() -> void:
 	add_child(_vp)
 	_host = PlantMount.new()
 	_vp.add_child(_host)
+	# Plein air, comme une photo : ciel, sol herbeux, soleil qui porte des ombres (la couronne prend du volume),
+	# occlusion ambiante à l'écran ; la lumière du ciel éclaire les ombres.
 	var env: WorldEnvironment = WorldEnvironment.new()
 	var e: Environment = Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = FOND
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.92, 0.94, 0.96)
-	e.ambient_light_energy = 0.9
+	var sky_mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.52, 0.78)
+	sky_mat.sky_horizon_color = Color(0.72, 0.78, 0.84)
+	sky_mat.ground_horizon_color = Color(0.62, 0.64, 0.58)
+	sky_mat.ground_bottom_color = Color(0.30, 0.32, 0.24)
+	var sky: Sky = Sky.new()
+	sky.sky_material = sky_mat
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = 0.55
+	e.ssao_enabled = true
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = e
 	_host.add_child(env)
 	_sun = DirectionalLight3D.new()
-	_sun.light_color = Color(1.0, 0.98, 0.95)
-	_sun.light_energy = 1.4
+	_sun.light_color = Color(1.0, 0.97, 0.92)
+	_sun.light_energy = 1.6
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 120.0
 	_sun.rotation_degrees = Vector3(-42.0, -35.0, 0.0)
 	_host.add_child(_sun)
+	var ground: MeshInstance3D = MeshInstance3D.new()
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(400.0, 400.0)
+	ground.mesh = plane
+	var gm: StandardMaterial3D = StandardMaterial3D.new()
+	gm.albedo_color = Color(0.30, 0.38, 0.18)
+	gm.roughness = 1.0
+	ground.material_override = gm
+	ground.position.y = -0.01
+	_vp.add_child(ground)  # hors de PlantMount : il n'entre pas dans la boîte de la plante
 	_cam = Camera3D.new()
-	_cam.fov = 32.0
+	_cam.fov = GROS_PLAN_FOV
 	_cam.near = 0.02
 	_host.add_child(_cam)
 
@@ -217,7 +243,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> String:
 			var p: Variant = _outer_point(_leaf_points(), box, side)
 			if p == null:
 				return ""
-			_frame_point(p, side, clampf(t.get_leaf_length_m() * 4.0, 0.12, 0.8), 0.25)
+			_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
 		"fleur", "fruit":
 			var p: Variant = _outer_point(_flower_points(), box, side)
 			if p == null:
@@ -234,15 +260,22 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> String:
 
 
 func _frame_box(box: AABB, side: Vector3) -> void:
+	# Comme une photo de port prise au téléphone : champ large (PORT_FOV), objectif à hauteur d'yeux (OEIL_M, ou au
+	# centre de la plante si elle est plus basse), la plante remplit l'image carrée à 5 % près.
+	_cam.fov = PORT_FOV
 	var c: Vector3 = box.get_center()
-	var r: float = maxf(box.size.length() * 0.5, 0.1)
-	var dist: float = r / sin(deg_to_rad(_cam.fov * 0.5)) * 1.02
-	_cam.position = c + (side + Vector3(0, 0.12, 0)).normalized() * dist
+	var wide: float = maxf(box.size.x, box.size.z)
+	var half: float = maxf(maxf(box.size.y, wide) * 0.525, 0.05)
+	var dist: float = half / tan(deg_to_rad(_cam.fov * 0.5)) + wide * 0.25
+	var eye: Vector3 = c + side * dist
+	eye.y = minf(OEIL_M, c.y)
+	_cam.position = eye
 	_cam.look_at(c, Vector3.UP)
 
 
 ## Caméra à l'extérieur de `p`, du côté `side`, relevée de `up`, cadre de `w` mètres de large.
 func _frame_point(p: Vector3, side: Vector3, w: float, up: float) -> void:
+	_cam.fov = GROS_PLAN_FOV
 	var dist: float = w * 0.5 / tan(deg_to_rad(_cam.fov * 0.5))
 	_cam.position = p + (side + Vector3(0, up, 0)).normalized() * dist
 	_cam.look_at(p, Vector3.UP)

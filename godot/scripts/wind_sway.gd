@@ -88,7 +88,7 @@ uniform float ao_strength = 1.0;
 uniform float ao_min = 0.35;
 uniform float ao_light = 0.25;
 // Scanned bark of adult wood (ProcTextures.apply_scan): drawn at its real size `scan_size` (m) from UV2 = (axis base
-// circumference, ring radius) (mesh.rs, TubeStyle::bark_uv2), whole repeats around the axis so the seam is hidden.
+// circumference, ring radius) (mesh.rs, TubeStyle::bark_uv2); the seam where the circumference ends is a crossfade.
 // The painted bark stays on young wood and gives way to the scan between scan_radius.x and .y (ring radius, m).
 uniform float scan_on = 0.0;
 uniform sampler2D scan_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -96,6 +96,7 @@ uniform sampler2D scan_normal : hint_normal, filter_linear_mipmap_anisotropic, r
 uniform sampler2D scan_rough : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 scan_size = vec2(1.0, 1.0);
 uniform vec2 scan_radius = vec2(0.01, 0.04);
+uniform float scan_seam = 0.1;
 """ + GLSL + """
 void vertex() {
 	VERTEX = wind_sway(VERTEX);
@@ -106,12 +107,15 @@ void fragment() {
 	float rough = roughness;
 	float spec = specular;
 	if (scan_on > 0.5 && UV2.x > 0.0) {
-		float reps = max(1.0, floor(UV2.x / scan_size.x + 0.5));
-		vec2 suv = vec2(UV.x * reps, UV.y * UV2.x / scan_size.y);
+		float k = UV2.x / scan_size.x;
+		vec2 suv = vec2(UV.x * k, UV.y * UV2.x / scan_size.y);
+		// Seam at UV.x = 1: over the last scan_seam metres, fade into the scan that continues from UV.x = 0.
+		vec2 suv0 = suv - vec2(k, 0.0);
+		float f = smoothstep(1.0 - min(0.5, scan_seam / UV2.x), 1.0, UV.x);
 		float w = smoothstep(scan_radius.x, scan_radius.y, UV2.y);
-		alb = mix(alb, texture(scan_albedo, suv).rgb, w);
-		nrm = mix(nrm, texture(scan_normal, suv).rgb, w);
-		rough = mix(rough, texture(scan_rough, suv).r, w);
+		alb = mix(alb, mix(texture(scan_albedo, suv).rgb, texture(scan_albedo, suv0).rgb, f), w);
+		nrm = mix(nrm, mix(texture(scan_normal, suv).rgb, texture(scan_normal, suv0).rgb, f), w);
+		rough = mix(rough, mix(texture(scan_rough, suv).r, texture(scan_rough, suv0).r, f), w);
 		spec = mix(spec, 0.3, w);
 	}
 	ALBEDO = alb;
