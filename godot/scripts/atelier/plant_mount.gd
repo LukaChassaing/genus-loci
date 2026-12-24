@@ -21,6 +21,8 @@ var bed: bool = false
 static var _tex: Dictionary = {}
 ## Le bois est dessiné par le shader d'écorce du jeu (WindSway), réglé depuis bark_mat ; il porte l'écorce scannée.
 var bark_shader: ShaderMaterial
+## Feuillage HD du mode libre (rameaux en 3D), après use_hd_foliage() ; null : les cartes plates des vignettes.
+var foliage: FoliageHd = null
 
 
 func _init() -> void:
@@ -47,6 +49,17 @@ func _init() -> void:
 	add_child(flowers)
 
 
+## Dessine la couronne comme le mode libre (FoliageHd, toujours en rameaux ; les cartes plates ne portent plus que
+## l'ombre). À appeler avant le premier mount().
+func use_hd_foliage() -> void:
+	if foliage != null:
+		return
+	foliage = FoliageHd.new()
+	foliage.source_mat = leaf_mat
+	add_child(foliage)
+	foliage.set_far(leaf_mi, 0.0)
+
+
 func _species_look(s: TreeSim) -> void:
 	var sp: int = s.get_species()
 	if not _tex.has(sp):
@@ -59,7 +72,7 @@ func _species_look(s: TreeSim) -> void:
 				s.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, s.get_leaf_palmate())
 		_tex[sp] = {"leaf": leaf, "bark": ProcTextures.make_bark_textures(s.get_bark_fissures(), s.get_bark_lenticels())}
 	var t: Dictionary = _tex[sp]
-	leaf_mat.set_shader_parameter("leaf_tex", t["leaf"])
+	leaf_mat.set_shader_parameter("leaf_tex", foliage.setup_species(s) if foliage != null else t["leaf"])
 	var bt: Array[ImageTexture] = t["bark"]
 	bark_mat.albedo_texture = bt[0]
 	bark_mat.normal_texture = bt[1]
@@ -78,6 +91,8 @@ func mount(s: TreeSim, ground: bool = false) -> AABB:
 	if bed:
 		wood_mi.mesh = null
 		leaf_mi.mesh = null
+		if foliage != null:
+			foliage.set_buffers(null)
 		flower_mi.mesh = null
 		garden.refresh(true)
 		# Sous la terre, on ne voit rien ; la pierre de la planche n'est gardée que si on la demande.
@@ -110,6 +125,8 @@ func mount(s: TreeSim, ground: bool = false) -> AABB:
 		wood_mi.mesh = s.build_wood_mesh()
 		leaf_mi.mesh = s.build_leaf_mesh()
 		flower_mi.mesh = s.build_flower_mesh()
+		if foliage != null:
+			foliage.set_buffers(s.build_leaf_sprigs())
 		flowers.refresh(true)
 		box = wood_mi.mesh.get_aabb() if wood_mi.mesh != null else AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.4, 0.4))
 		if leaf_mi.mesh != null:

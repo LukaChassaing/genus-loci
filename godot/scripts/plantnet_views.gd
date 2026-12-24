@@ -12,7 +12,7 @@ extends Node
 ## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
 ## son port, au jour où ses plantes sont les plus hautes.
 ##
-## Rendu : PlantMount (le moteur des vignettes de l'atelier) en plein air, sans le fondu peint des planches, car
+## Rendu : PlantMount (le moteur des vignettes de l'atelier) avec le feuillage HD du mode libre, en plein air, sans le fondu peint des planches, car
 ## Pl@ntNet est entraîné sur des photos : ciel, sol herbeux, soleil à ombres portées, occlusion ambiante. Port : au
 ## grand-angle (PORT_FOV), objectif à hauteur d'yeux (OEIL_M), la plante remplit l'image. Gros plans (GROS_PLAN_FOV) :
 ## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier ; le cadre fait 2,5 longueurs
@@ -26,7 +26,7 @@ extends Node
 const PX: int = 1024
 var ARBRE_ANS: int = int(OS.get_environment("DENDRO_PLANTNET_ANS")) if OS.get_environment("DENDRO_PLANTNET_ANS") != "" else 60
 const ARBRES: Array[String] = ["Feuillus", "Fruitiers", "Résineux"]
-const RENDU: String = "plein-air-v1"
+const RENDU: String = "plein-air-v2"
 const GROS_PLAN_FOV: float = 32.0   # degrés, vues rapprochées
 const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un téléphone [à sourcer]
 const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
@@ -54,6 +54,7 @@ func _build_viewport() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_vp)
 	_host = PlantMount.new()
+	_host.use_hd_foliage()  # la couronne du mode libre, pas les cartes plates des vignettes
 	_vp.add_child(_host)
 	# Plein air, comme une photo : ciel, sol herbeux, soleil qui porte des ombres (la couronne prend du volume),
 	# occlusion ambiante à l'écran ; la lumière du ciel éclaire les ombres.
@@ -68,8 +69,12 @@ func _build_viewport() -> void:
 	sky.sky_material = sky_mat
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	# Lumière du ciel presque neutre, comme après la balance des blancs d'un appareil photo (le ciel procédural,
+	# très bleu, bleuissait le vert des couronnes), et exposition un peu relevée.
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.90, 0.92, 0.95)
 	e.ambient_light_energy = 0.55
+	e.tonemap_exposure = 1.2
 	e.ssao_enabled = true
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = e
@@ -225,6 +230,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> String:
 	_host.flower_mi.visible = show_flowers
 	_host.flowers.visible = show_flowers
 	_host.leaf_mi.visible = organ != "ecorce"
+	_host.foliage.visible = organ != "ecorce"
 	# Direction d'où vient la lumière, à l'horizontale : la caméra se place de ce côté.
 	var l: Vector3 = _sun.global_transform.basis.z
 	var side: Vector3 = Vector3(l.x, 0.0, l.z).normalized()
