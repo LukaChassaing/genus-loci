@@ -226,6 +226,8 @@
         lenticels: 0.1,
         fissures: 0.45,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes verticales sur fond gris à stries claires : même type.
+        scan: Some("bark_brown_02"),
     ),
     roots: (
         // measured: seedling taproot often > 50 cm the first year, up to

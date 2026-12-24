@@ -178,6 +178,8 @@
         lenticels: 0.0,
         fissures: 0.9,
         gloss: 0.03,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même genre et même aspect : plaques brun-rouge et fentes noires profondes.
+        scan: Some("pine_bark"),
     ),
     roots: (
         // Strong deep taproot with developed secondaries [atlas_root]

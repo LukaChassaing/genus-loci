@@ -175,6 +175,8 @@
         lenticels: 0.0,
         fissures: 0.7,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même genre ; rend la base en plaques, pas la partie haute orange et lisse.
+        scan: Some("pine_bark"),
     ),
     roots: (
         // Excavated Finnish trees: max depth 2.91 m, spread 9.5 m, 80 % of

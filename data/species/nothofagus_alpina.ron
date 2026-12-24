@@ -242,6 +242,8 @@
         // calibrated by eye: narrow vertical ridges.
         fissures: 0.55,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes verticales étroites sur fond gris : même type.
+        scan: Some("bark_brown_02"),
     ),
     // "Deep-rooted" [ojeda_roots]; no depth published (absence_root_depth).
     roots: (

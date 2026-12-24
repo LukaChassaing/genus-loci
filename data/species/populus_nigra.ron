@@ -237,6 +237,8 @@
         fissures: 0.85,
         // calibrated by eye.
         gloss: 0.06,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Saule sombre à crêtes profondes : même famille, même type.
+        scan: Some("bark_willow"),
     ),
     // No rooting depth found [absence_root_depth]; seedling roots must follow the falling water
     // table [euforgen_regeneration].

@@ -161,6 +161,8 @@
         lenticels: 0.6,
         fissures: 0.5, // proxy Malus domestica pilot, estimated
         gloss: 0.15, // proxy Malus domestica pilot, estimated
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même genre, stries horizontales ; description du fichier estimée.
+        scan: Some("sakura_bark"),
     ),
     roots: (
         // No root data [absence_prunus_2_root]; shallow and spreading with suckers

@@ -177,6 +177,8 @@
         lenticels: 0.0,
         fissures: 0.75,
         gloss: 0.03,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Plaques séparées par des fentes profondes, ton rougeâtre : même type de conifère à écorce épaisse.
+        scan: Some("pine_bark"),
     ),
     roots: (
         // Heart root system [wde_root]; no depth found (estimated).

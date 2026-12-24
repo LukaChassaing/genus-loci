@@ -253,6 +253,8 @@
         lenticels: 0.1,
         fissures: 0.3,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Chêne du scan : écorce sombre assez lisse à fissures fines, comme les fissures peu profondes décrites.
+        scan: Some("jolcham_oak_bark_01"),
     ),
     roots: (
         // measured: deep taproot and deep, widespreading laterals

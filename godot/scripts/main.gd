@@ -431,6 +431,7 @@ func _apply_species_look() -> void:
 	ProcTextures.set_bark_look(bark_mat, sim.get_bark_gloss(), fis)
 	if bark_shader != null:
 		WindSway.sync_bark(bark_shader, bark_mat)
+		ProcTextures.apply_scan(bark_shader, sim.get_bark_scan())
 	if hud != null:
 		hud.select_species(sim.get_species())
 		hud.set_bark_color(sim.get_bark_color())

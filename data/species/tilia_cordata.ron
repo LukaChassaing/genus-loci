@@ -213,6 +213,8 @@
         fissures: 0.6,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Fines crêtes verticales serrées : même type.
+        scan: Some("japanese_camphor_bark"),
     ),
     // Soil depth above 0.6 m is optimal (docs/species/tilia_cordata.md); suckers up to 5 m from the
     // stem [ra_sucker]. No other rooting data.

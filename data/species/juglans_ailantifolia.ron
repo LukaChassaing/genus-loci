@@ -205,6 +205,8 @@
         lenticels: 0.35,
         fissures: 0.75,
         gloss: 0.15, // proxy Juglans regia
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Fissures longitudinales profondes, gris-brun ; sans les taches blanches.
+        scan: Some("bark_willow_02"),
     ),
     roots: (
         // Rooting depth not found [absence_root_depth]: common walnut taproot

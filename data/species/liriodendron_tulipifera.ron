@@ -236,6 +236,8 @@
         fissures: 0.65,
         // calibrated by eye.
         gloss: 0.04,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes entrecroisées sur fond gris : même type.
+        scan: Some("tree_bark_03"),
     ),
     // Fast, penetrating juvenile taproot plus many strong lateral roots; later a deep heart and
     // sinker system with good wind firmness [silvics_roots, nwfva_roots]. Depth not found.

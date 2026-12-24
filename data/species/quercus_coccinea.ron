@@ -235,6 +235,8 @@
         lenticels: 0.1,
         fissures: 0.4,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes écailleuses irrégulières : même type, un peu plus profond.
+        scan: Some("bark_willow_02"),
     ),
     roots: (
         // measured: strong taproot, relatively few lateral roots

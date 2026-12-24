@@ -191,6 +191,8 @@
         lenticels: 0.0,
         fissures: 0.3,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce sombre en petites écailles : même type.
+        scan: Some("bark_platanus"),
     ),
     roots: (
         // Shallow, spreading plate: an early taproot soon replaced by

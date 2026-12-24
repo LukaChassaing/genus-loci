@@ -214,6 +214,8 @@
         fissures: 0.15,
         // calibrated by eye.
         gloss: 0.1,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce lisse gris-vert ; la cannelure relève de la géométrie, pas de la texture.
+        scan: Some("chinese_hackberry_bark"),
     ),
     // Superficial system (35 cm deep in wet soil) [wpd_roots], hence windthrow-prone; not tolerant
     // of exposure [fr_exposure].

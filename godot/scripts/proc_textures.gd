@@ -458,30 +458,50 @@ static func make_bark_material(tex: Array[ImageTexture]) -> StandardMaterial3D:
 	return m
 
 
-## Prototype (banc Pl@ntNet) : écorce scannée (albedo.jpg, normal.jpg en convention OpenGL, rough.jpg dans `dir`),
-## projetée à sa taille réelle (`size_m` : largeur, hauteur en mètres) en triplanaire dans l'espace de l'objet. La
-## couleur vient du scan, pas de la teinte des sommets. null si les fichiers manquent.
-static func make_scan_bark_material(dir: String, size_m: Vector2) -> StandardMaterial3D:
-	var tex: Array[ImageTexture] = []
-	for f: String in ["albedo.jpg", "normal.jpg", "rough.jpg"]:
-		var img: Image = Image.load_from_file(dir.path_join(f))
+## Écorces scannées (scripts/ecorces.py) : scan id -> [albedo, normale, rugosité, taille (m)] ; [] si absent.
+static var _scans: Dictionary = {}
+static var _scan_sizes: Dictionary = {}
+
+
+## Les textures d'un scan (godot/art/ecorces/<id>/, chargées sans import) et sa taille réelle (godot/data/ecorces.tsv).
+static func load_scan(id: String) -> Array:
+	if id == "":
+		return []
+	if _scans.has(id):
+		return _scans[id]
+	if _scan_sizes.is_empty():
+		var f: FileAccess = FileAccess.open("res://data/ecorces.tsv", FileAccess.READ)
+		if f != null:
+			f.get_line()
+			while not f.eof_reached():
+				var c: PackedStringArray = f.get_line().split("\t")
+				if c.size() >= 3:
+					_scan_sizes[c[0]] = Vector2(float(c[1]), float(c[2]))
+	var out: Array = []
+	var dir: String = ProjectSettings.globalize_path("res://art/ecorces").path_join(id)
+	for name: String in ["albedo.jpg", "normal.jpg", "rough.jpg"]:
+		var img: Image = Image.load_from_file(dir.path_join(name)) if FileAccess.file_exists(dir.path_join(name)) else null
 		if img == null or img.is_empty():
-			return null
+			out = []
+			break
 		img.generate_mipmaps()
-		tex.append(ImageTexture.create_from_image(img))
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_texture = tex[0]
-	m.normal_enabled = true
-	m.normal_texture = tex[1]
-	m.normal_scale = 1.0
-	m.roughness_texture = tex[2]
-	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	m.metallic_specular = 0.3
-	m.uv1_triplanar = true
-	m.uv1_triplanar_sharpness = 4.0
-	m.uv1_scale = Vector3(1.0 / size_m.x, 1.0 / size_m.y, 1.0 / size_m.x)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+		out.append(ImageTexture.create_from_image(img))
+	if not out.is_empty():
+		out.append(_scan_sizes.get(id, Vector2(1.0, 1.0)))
+	_scans[id] = out
+	return out
+
+
+## Pose le scan d'écorce `id` (ou l'écorce peinte seule si "" ou absent) sur le shader d'écorce de WindSway.
+static func apply_scan(mat: ShaderMaterial, id: String) -> void:
+	var t: Array = load_scan(id)
+	mat.set_shader_parameter("scan_on", 0.0 if t.is_empty() else 1.0)
+	if t.is_empty():
+		return
+	mat.set_shader_parameter("scan_albedo", t[0])
+	mat.set_shader_parameter("scan_normal", t[1])
+	mat.set_shader_parameter("scan_rough", t[2])
+	mat.set_shader_parameter("scan_size", t[3])
 
 
 ## Roots: real 3-D geometry, clipped at the plug radius / depth (discard). The inside of a clipped tube

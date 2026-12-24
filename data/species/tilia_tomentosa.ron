@@ -215,6 +215,8 @@
         fissures: 0.5,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Côtes plates entrecroisées sur fond gris : même type.
+        scan: Some("tree_bark_03"),
     ),
     // Rooting depth not found [absence_root_depth]: T. cordata values. Suckers [rad_sprouting].
     roots: (

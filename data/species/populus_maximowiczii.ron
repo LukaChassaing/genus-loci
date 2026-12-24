@@ -233,6 +233,8 @@
         fissures: 0.7,
         // calibrated by eye.
         gloss: 0.1,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Saule, de la même famille : fissures profondes, gris-brun.
+        scan: Some("bark_willow_02"),
     ),
     // No rooting depth or spread in the references. Pioneer of river banks and floodplains
     // [hro_habitat, mustila_habitat, nakamura_habitat]; aggressive roots [tpd_soil].

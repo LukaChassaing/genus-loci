@@ -205,6 +205,8 @@
         fissures: 0.6,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce sombre finement fissurée et chargée de mousse, comme le décrit la fiche.
+        scan: Some("jolcham_oak_bark_01"),
     ),
     // Shallow, widely spreading root system [silvics_roots, bc_roots]; no depth published.
     roots: (

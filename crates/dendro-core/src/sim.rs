@@ -1253,6 +1253,7 @@ impl Simulation {
             twig_radius: 0.006,
             twig_min_len: (0.6 * self.shoots.voxel).max(0.25),
             path_uv2: false,
+            bark_uv2: true,
             square_max_radius: if self.genome.habit.stem_section == crate::genome::StemSection::Square { SQUARE_STEM_MAX_RADIUS } else { 0.0 },
         };
         mesh::build_tubes(&segs, WOOD_TRI_BUDGET, 0.0008, style)

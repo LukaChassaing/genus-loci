@@ -182,6 +182,8 @@
         lenticels: 0.0,
         fissures: 0.8,
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Sillons profonds et plaques écailleuses gris-brun : même type.
+        scan: Some("bark_willow_02"),
     ),
     // No rooting depth found [absence_root_depth]: Q. robur kept.
     roots: (

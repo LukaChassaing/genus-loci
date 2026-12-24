@@ -221,6 +221,8 @@
         fissures: 0.2,
         // calibrated by eye.
         gloss: 0.1,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce lisse grise à taches de lichen : même type, fissures tardives absentes.
+        scan: Some("chinese_hackberry_bark"),
     ),
     // Shallow root system [wpen_roots]; dense layers at 0.2-0.3 m on river banks [stamer_roots];
     // maximum depth not found [absence_root_depth]; Frankia nodules (not modelled) [atlas_frankia].

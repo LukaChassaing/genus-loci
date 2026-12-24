@@ -219,6 +219,8 @@
         fissures: 0.3,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce lisse gris-vert dans les deux cas ; le scan n'a pas les fins sillons du vieil arbre.
+        scan: Some("chinese_hackberry_bark"),
     ),
     // No rooting data found [absence_root_depth]: root system proxy A. platanoides; suckers from the
     // roots [tso_suckers, ncsu_suckers]. Needs a well-drained soil [larousse_soleil, rhs_soil].

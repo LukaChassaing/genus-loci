@@ -183,6 +183,8 @@
         lenticels: 0.0,
         fissures: 0.85,
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Sillons profonds et plaques qui s'écaillent : même type.
+        scan: Some("bark_willow_02"),
     ),
     // Seedlings quickly make a deep taproot [tpd_taproot]; no rooting depth found [absence_root_depth]:
     // Q. petraea kept. Moist but well-drained soil [rhs_soil, larousse_soleil]; no waterlogging rating.

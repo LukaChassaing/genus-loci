@@ -212,6 +212,8 @@
         fissures: 0.55,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Fissures fines, serrées et régulières, sans plaques : même type d'écorce.
+        scan: Some("japanese_camphor_bark"),
     ),
     // No taproot: strong laterals forming a deep heart-sinker system, sometimes one deep main root,
     // rooting to 5-6 m [nwfva_roots]; heart root system [wsl_roots]; wind-firm [fva_storm].

@@ -240,6 +240,8 @@
         lenticels: 0.4,
         fissures: 0.1,
         gloss: 0.1,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même espèce, mêmes plaques qui découvrent l'écorce interne orange.
+        scan: Some("japanese_zelkova_bark"),
     ),
     // No depth or root architecture found (absence_root_depth): nettle tree
     // values, made a little shallower (moist, well-drained valley soils

@@ -175,6 +175,8 @@
         lenticels: 0.0,
         fissures: 0.6,
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Petites écailles plates et sombres : même type.
+        scan: Some("bark_platanus"),
     ),
     // No rooting depth found [absence_root_depth]: Q. petraea kept. Tolerates heavy soils and
     // some waterlogging [atlas_soil].

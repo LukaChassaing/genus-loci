@@ -251,6 +251,8 @@
         lenticels: 0.05,
         fissures: 0.12,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Mosaïque pâle qui s'exfolie ; espèce du scan non vérifiée [à sourcer]. bark_platanus, sombre et écailleux, ne ressemble pas.
+        scan: Some("japanese_sycamore"),
     ),
     // Shallow roots that lift pavements [vdberk_racines, vt_racines,
     // cail_racines]; no depth measured (absence_root_depth).

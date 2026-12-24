@@ -14,7 +14,9 @@
 //! * Wood/roots: closed-around generalised cylinders (open ends), one seam
 //!   vertex column duplicated for UVs. `u` = around the circumference (0..1),
 //!   `v` = arc length along the axis divided by the axis base circumference
-//!   (square texels for a tiling bark texture). Vertex colour = bark tint;
+//!   (square texels for a tiling bark texture); wood `uv2` = (axis base
+//!   circumference, ring radius) in metres, for a scanned bark drawn at its
+//!   real size (`TubeStyle::bark_uv2`). Vertex colour = bark tint;
 //!   dead wood (retrenchment) is tinted silver-grey. Roots: alpha = 1.0 on
 //!   structural roots (`root_mesh`), 0.5 on fine-root tufts
 //!   (`fine_root_mesh`), so one material can style both. Wood
@@ -186,6 +188,11 @@ pub(crate) struct TubeStyle {
     pub twig_min_len: f32,
     /// Fill `MeshData::uv2` with (path length from the collar, radius).
     pub path_uv2: bool,
+    /// Fill `MeshData::uv2` with (circumference of the axis base, ring
+    /// radius), both in metres, for a scanned bark drawn at its real size
+    /// (`uv.y * uv2.x` is the arc length along the axis). Ignored when
+    /// `path_uv2` is set.
+    pub bark_uv2: bool,
     /// Axes thinner than this (m) are drawn with 4 sides (square stems of
     /// the Lamiaceae, `HabitTraits::stem_section`); 0 disables (default).
     pub square_max_radius: f32,
@@ -363,7 +370,7 @@ pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, 
         let phase = rng::unit(rng::mix(start as u64 ^ 0xBA4C)) * std::f32::consts::TAU;
         let path0 = style.path_uv2.then(|| (segs[start as usize].path0, (rng::mix(start as u64 ^ 0xF10) % 64) as f32));
         let flare = if root_axis { style } else { TubeStyle::default() };
-        used += emit_rings(&mut mesh, &rings, radial, flare, irregular, phase, path0);
+        used += emit_rings(&mut mesh, &rings, radial, flare, irregular, phase, path0, style.bark_uv2);
     }
     mesh
 }
@@ -437,7 +444,8 @@ pub(crate) fn axis_rings(segs: &[TubeSeg], chain: &[usize], style: &TubeStyle, r
 
 /// `path0`: (path length at the axis start, axis key); when set, `uv2` =
 /// (path0 + arc length along the axis, key + ring radius), see `MeshData::uv2`.
-fn emit_rings(mesh: &mut MeshData, rings: &[Ring], radial: usize, flare: TubeStyle, irregular: f32, phase: f32, path0: Option<(f32, f32)>) -> usize {
+#[allow(clippy::too_many_arguments)]
+fn emit_rings(mesh: &mut MeshData, rings: &[Ring], radial: usize, flare: TubeStyle, irregular: f32, phase: f32, path0: Option<(f32, f32)>, bark_uv2: bool) -> usize {
     let m = rings.len() - 1;
     let base_r = rings[0].radius.max(1e-4);
     let circumference = std::f32::consts::TAU * base_r;
@@ -501,6 +509,8 @@ fn emit_rings(mesh: &mut MeshData, rings: &[Ring], radial: usize, flare: TubeSty
         if let Some((p0, key)) = path0 {
             let e = [p0 + arclen, key + ring.radius.min(0.99)];
             mesh.uv2.extend(std::iter::repeat_n(e, radial + 1));
+        } else if bark_uv2 {
+            mesh.uv2.extend(std::iter::repeat_n([circumference, ring.radius], radial + 1));
         }
     }
     let row = radial as u32 + 1;

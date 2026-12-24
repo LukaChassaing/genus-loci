@@ -211,7 +211,8 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> String:
 				return ""
 			var y: float = minf(1.3, box.size.y * 0.25)
 			var w: float = clampf(d_m * 1.4, 0.12, 1.2)
-			_frame_point(_trunk_axis(y, d_m) + side * d_m * 0.5, side, w, 0.0)
+			var ax: Vector3 = _trunk_axis(y, d_m)
+			_frame_point(ax + side * d_m * 0.5, side, w, 0.0)
 		"feuille":
 			var p: Variant = _outer_point(_leaf_points(), box, side)
 			if p == null:
@@ -247,15 +248,23 @@ func _frame_point(p: Vector3, side: Vector3, w: float, up: float) -> void:
 	_cam.look_at(p, Vector3.UP)
 
 
-## Centre du tronc à la hauteur `y` : moyenne des sommets du bois dans une tranche de 20 cm, près du pied.
+## Centre du tronc à la hauteur `y` : moyenne des sommets de l'anneau du bois le plus proche de `y`, près du pied
+## (les anneaux du tronc sont espacés de plusieurs décimètres).
 func _trunk_axis(y: float, d_m: float) -> Vector3:
+	var near: PackedVector3Array = PackedVector3Array()
+	for p: Vector3 in _mesh_points(_host.wood_mi.mesh, 0):
+		if Vector2(p.x, p.z).length() < d_m * 1.5 + 0.3:
+			near.append(p)
+	var best: float = INF
+	for p: Vector3 in near:
+		best = minf(best, absf(p.y - y))
 	var sum: Vector3 = Vector3.ZERO
 	var n: int = 0
-	for p: Vector3 in _mesh_points(_host.wood_mi.mesh, 0):
-		if absf(p.y - y) < 0.1 and Vector2(p.x, p.z).length() < d_m * 1.5 + 0.1:
+	for p: Vector3 in near:
+		if absf(p.y - y) < best + 0.02:
 			sum += p
 			n += 1
-	return sum / float(n) if n > 0 else Vector3(0.0, y, 0.0)
+	return Vector3(sum.x / n, y, sum.z / n) if n > 0 else Vector3(0.0, y, 0.0)
 
 
 func _leaf_points() -> PackedVector3Array:

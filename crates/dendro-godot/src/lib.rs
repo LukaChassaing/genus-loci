@@ -735,6 +735,11 @@ impl TreeSim {
     fn get_bark_gloss(&self) -> f32 {
         self.backend.bark_gloss()
     }
+    /// Scanned bark of adult wood (scan id of `godot/data/ecorces.tsv`), "" for the painted bark.
+    #[func]
+    fn get_bark_scan(&self) -> GString {
+        GString::from(self.backend.bark_scan().as_str())
+    }
     #[func]
     fn get_leaf_length_m(&self) -> f32 {
         self.backend.leaf_length_m()

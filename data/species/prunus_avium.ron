@@ -242,6 +242,8 @@
         lenticels: 0.9,
         fissures: 0.15,
         gloss: 0.6,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même genre (cerisier) et mêmes bandes horizontales ; le scan est gris-brun mat, pas brun-rouge luisant.
+        scan: Some("sakura_bark"),
     ),
     roots: (
         // Superficial, wide-spreading "tracing" root system: a short-lived

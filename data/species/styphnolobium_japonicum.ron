@@ -249,6 +249,8 @@
         lenticels: 0.45,
         fissures: 0.7,
         gloss: 0.1,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Côtes grises entrecroisées, comme pour le frêne.
+        scan: Some("tree_bark_03"),
     ),
     roots: (
         // Shallow, spreading, powerful roots that can damage paving

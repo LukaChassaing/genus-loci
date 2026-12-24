@@ -87,15 +87,37 @@ uniform float normal_scale = 1.0;
 uniform float ao_strength = 1.0;
 uniform float ao_min = 0.35;
 uniform float ao_light = 0.25;
+// Scanned bark of adult wood (ProcTextures.apply_scan): drawn at its real size `scan_size` (m) from UV2 = (axis base
+// circumference, ring radius) (mesh.rs, TubeStyle::bark_uv2), whole repeats around the axis so the seam is hidden.
+// The painted bark stays on young wood and gives way to the scan between scan_radius.x and .y (ring radius, m).
+uniform float scan_on = 0.0;
+uniform sampler2D scan_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scan_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scan_rough : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 scan_size = vec2(1.0, 1.0);
+uniform vec2 scan_radius = vec2(0.01, 0.04);
 """ + GLSL + """
 void vertex() {
 	VERTEX = wind_sway(VERTEX);
 }
 void fragment() {
-	ALBEDO = texture(albedo_tex, UV).rgb * COLOR.rgb * tint.rgb;
-	ROUGHNESS = roughness;
-	SPECULAR = specular;
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
+	vec3 alb = texture(albedo_tex, UV).rgb * COLOR.rgb * tint.rgb;
+	vec3 nrm = texture(normal_tex, UV).rgb;
+	float rough = roughness;
+	float spec = specular;
+	if (scan_on > 0.5 && UV2.x > 0.0) {
+		float reps = max(1.0, floor(UV2.x / scan_size.x + 0.5));
+		vec2 suv = vec2(UV.x * reps, UV.y * UV2.x / scan_size.y);
+		float w = smoothstep(scan_radius.x, scan_radius.y, UV2.y);
+		alb = mix(alb, texture(scan_albedo, suv).rgb, w);
+		nrm = mix(nrm, texture(scan_normal, suv).rgb, w);
+		rough = mix(rough, texture(scan_rough, suv).r, w);
+		spec = mix(spec, 0.3, w);
+	}
+	ALBEDO = alb;
+	ROUGHNESS = rough;
+	SPECULAR = spec;
+	NORMAL_MAP = nrm;
 	NORMAL_MAP_DEPTH = normal_scale;
 	AO = mix(1.0, mix(ao_min, 1.0, smoothstep(0.0, 0.7, COLOR.a)), ao_strength);
 	AO_LIGHT_AFFECT = ao_light * ao_strength;

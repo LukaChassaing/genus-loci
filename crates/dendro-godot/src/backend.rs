@@ -558,6 +558,10 @@ impl Backend {
         self.sim.genome().bark.gloss
     }
 
+    pub fn bark_scan(&self) -> String {
+        self.sim.genome().bark.scan.clone().unwrap_or_default()
+    }
+
     /// Leaf shape of the species being simulated (for the leaf texture).
     pub fn leaf_length_m(&self) -> f32 {
         self.sim.genome().leaf.length_cm * 0.01

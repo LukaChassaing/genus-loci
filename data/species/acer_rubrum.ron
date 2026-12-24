@@ -232,6 +232,8 @@
         fissures: 0.5,
         // calibrated by eye.
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes verticales étroites sur fond gris : même type ; le scan érable trident est trop brun et écailleux.
+        scan: Some("bark_brown_02"),
     ),
     // Roots mainly horizontal in the upper 25 cm; the taproot turns sideways at 2-5 cm; feeder roots
     // in the upper 8 cm; woody roots up to 25 m long [silvics_roots]; shallow mat of surface roots

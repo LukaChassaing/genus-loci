@@ -215,6 +215,8 @@
         fissures: 0.4,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce sombre en écailles qui se soulèvent : même type, écailles plus courtes que chez le marronnier.
+        scan: Some("bark_platanus"),
     ),
     // Strong flat root system on fresh fertile soil, shallow but wider on poor soil, spreading far
     // beyond the crown (building damage up to 23 m away on clay) [bfbi_roots]. No depth published:

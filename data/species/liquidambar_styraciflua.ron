@@ -254,6 +254,8 @@
         fissures: 0.7,
         // calibrated by eye.
         gloss: 0.03,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes verticales serrées et profondes : même type.
+        scan: Some("bark_brown_01"),
     ),
     // Deep taproot with many laterals on well-drained bottomlands; shallow and wide-spreading, with
     // little taproot, on wet poorly drained sites; particularly strong taproot on gravelly ridges and

@@ -323,6 +323,8 @@
         lenticels: 0.0,
         fissures: 0.85,
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Fissures verticales profondes et plaques gris-brun : le scan le plus proche d'un chêne crevassé.
+        scan: Some("bark_willow_02"),
     ),
     roots: (
         // Oak forms a strong taproot in the first years (often > 1 m by

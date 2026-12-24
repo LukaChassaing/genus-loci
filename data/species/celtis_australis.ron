@@ -238,6 +238,8 @@
         lenticels: 0.15,
         fissures: 0.05,
         gloss: 0.1,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même genre (micocoulier de Chine) et même écorce lisse et mince.
+        scan: Some("chinese_hackberry_bark"),
     ),
     // Powerful roots, planted to hold banks and terraces [foresta_racines];
     // long taproot from germination [nimes_pivot]; deep and spreading

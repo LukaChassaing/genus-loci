@@ -733,8 +733,13 @@ fn root_mesh_flux_coordinates() {
         }
         assert!(max_path > 0.8 * sim.root_spread_m(), "{name}: longest path {max_path}");
     }
-    // Other meshes carry no second UV channel.
-    assert!(sim.wood_mesh().uv2.is_empty());
+    // Wood carries (axis base circumference, ring radius) in metres
+    // (`TubeStyle::bark_uv2`), one per vertex, both positive and finite.
+    let w = sim.wood_mesh();
+    assert_eq!(w.uv2.len(), w.positions.len(), "wood: one uv2 per vertex");
+    for t in &w.uv2 {
+        assert!(t[0] > 0.0 && t[0].is_finite() && t[1] > 0.0 && t[1] < 5.0, "wood: uv2 {t:?}");
+    }
 }
 
 #[test]

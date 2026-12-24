@@ -248,6 +248,8 @@
         fissures: 0.8,
         // calibrated by eye.
         gloss: 0.03,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes profondes et sombres ; le scan est plus en biais qu'en blocs.
+        scan: Some("bark_willow"),
     ),
     // Saplings have a delicate taproot that makes transplanting tricky [tso_taproot]; long taproot
     // [ncsu_roots]; roots grow very deeply [vdb_roots]. No root description in the Silvics

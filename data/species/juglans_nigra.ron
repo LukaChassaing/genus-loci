@@ -204,6 +204,8 @@
         lenticels: 0.3, // proxy Juglans regia
         fissures: 0.85,
         gloss: 0.12,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Sillons verticaux profonds et côtes étroites ; teinte plus jaune que le noyer noir.
+        scan: Some("bark_brown_01"),
     ),
     roots: (
         // Deep, spreading roots with a true taproot at least when young;

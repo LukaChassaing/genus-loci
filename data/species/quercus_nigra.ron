@@ -243,6 +243,8 @@
         lenticels: 0.1,
         fissures: 0.25,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce sombre assez lisse à fissures fines : même type.
+        scan: Some("jolcham_oak_bark_01"),
     ),
     roots: (
         // measured (qualitative): shallow, spreading root system

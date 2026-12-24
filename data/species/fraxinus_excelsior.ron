@@ -220,6 +220,8 @@
         fissures: 0.55,
         // calibrated by eye.
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes grises entrecroisées en losanges : l'aspect du vieux frêne.
+        scan: Some("tree_bark_03"),
     ),
     // 90-year-old ash: 3.5 m root spread, 1.4 m depth [wpd_root_spread, wpd_roots] (qualitative
     // source, primary not traced).

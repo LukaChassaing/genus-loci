@@ -172,6 +172,8 @@
         lenticels: 0.0,
         fissures: 0.85,
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crevasses longitudinales assez serrées sur fond gris : moins profond que le scan choisi pour le pédonculé.
+        scan: Some("bark_brown_02"),
     ),
     // Deep penetrating taproot, more developed than in Q. robur [atlas_taproot]; less tolerant of
     // waterlogging [niinemets_waterlogging 1.2/5].

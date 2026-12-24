@@ -348,9 +348,7 @@
         root_flare_height_radii: 2.5,
         buttress_lobes: 5,
     ),
-    // Bark appearance (renderer only): grey-brown, with deep vertical
-    // fissures and ridges from ~20-30 years, no lenticel bands; current-year
-    // shoots olive green-brown; old trunks darker.
+    // Bark appearance (renderer only).
     // Q. canariensis: blackish, thick, fissured bark [ootw_bark, tso_bark];
     // young twigs grey-green, brown the second year [ootw_bark, tso_bark].
     // Colours estimated by eye.
@@ -361,6 +359,8 @@
         lenticels: 0.0,
         fissures: 0.9,
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes profondes et sombres : même type.
+        scan: Some("bark_willow"),
     ),
     roots: (
         // Oak forms a strong taproot in the first years (often > 1 m by

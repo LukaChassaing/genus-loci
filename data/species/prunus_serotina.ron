@@ -195,6 +195,8 @@
         lenticels: 0.7,
         fissures: 0.55,
         gloss: 0.35,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce sombre en petites plaques écailleuses : même type ; les plaques soulevées sont plus nettes chez le cerisier tardif.
+        scan: Some("bark_platanus"),
     ),
     roots: (
         // Taproot of 15-20 cm in the first year, lost at the sapling stage;

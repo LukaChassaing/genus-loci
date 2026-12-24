@@ -206,6 +206,8 @@
         fissures: 0.45,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Même genre (érable trident) et écorce en plaques qui s'écaillent ; teinte plus brune que le gris rosé.
+        scan: Some("trident_maple_bark"),
     ),
     // Strong root system, wind-firm despite a large crown [atlas_roots]. No depth in the
     // references; values estimated.

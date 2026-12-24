@@ -180,6 +180,8 @@
         lenticels: 0.3, // proxy Malus domestica pilot, estimated
         fissures: 0.7,
         gloss: 0.15, // proxy Malus domestica pilot, estimated
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce grise à crêtes : le vieux noyer ; la partie « vieux tronc » reste à sourcer.
+        scan: Some("tree_bark_03"),
     ),
     roots: (
         // Strong taproot from youth that fades with age; 3-5 m deep, ambiguous

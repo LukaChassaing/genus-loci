@@ -198,6 +198,8 @@
         fissures: 0.95,
         // calibrated by eye.
         gloss: 0.0,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Crêtes profondes en biais, sombres : le scan le plus proche de la spirale du châtaignier.
+        scan: Some("bark_willow"),
     ),
     // No rooting depth in the references (docs/species/castanea_sativa.md); acid to neutral soils,
     // no compaction [Atlas]. Values estimated.

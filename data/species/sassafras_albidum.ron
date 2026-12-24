@@ -201,6 +201,8 @@
         lenticels: 0.2,
         fissures: 0.75,
         gloss: 0.05,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Sillons profonds et teinte brune chaude : même type.
+        scan: Some("bark_brown_01"),
     ),
     // Shallow: large laterals almost all between 15 and 50 cm deep, extending 74 cm a year (Indiana
     // old fields, Duncan 1935 cited by [griggs_roots, griggs_root_extension]); a "deep taproot" in

@@ -235,6 +235,8 @@
         fissures: 0.75,
         // calibrated by eye.
         gloss: 0.08,
+        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Saule, de la même famille : fissures verticales profondes et côtes.
+        scan: Some("bark_willow_02"),
     ),
     // Spreading to oblique roots, deep or shallow depending on the soil [fichier_roots]; clone
     // 'I-214' (another deltoides x nigra) rooting to 2.4-2.8 m in southern France [jha_root_depth];

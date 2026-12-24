@@ -866,6 +866,12 @@ pub struct BarkTraits {
     pub fissures: f32,
     /// Glossiness 0..1 (smooth, shiny periderm).
     pub gloss: f32,
+    /// Scanned bark of adult wood drawn by the renderer (a scan id of
+    /// `godot/data/ecorces.tsv`, e.g. "pine_bark"), chosen from the species'
+    /// sourced bark description; `None` keeps the painted bark. Rendering
+    /// only.
+    #[serde(default)]
+    pub scan: Option<String>,
 }
 
 impl Default for BarkTraits {
@@ -878,6 +884,7 @@ impl Default for BarkTraits {
             lenticels: 0.0,
             fissures: 0.8,
             gloss: 0.0,
+            scan: None,
         }
     }
 }
