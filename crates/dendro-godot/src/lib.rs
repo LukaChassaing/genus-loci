@@ -796,6 +796,11 @@ impl TreeSim {
     fn get_fruit_cluster_cm(&self) -> f32 {
         self.backend.fruit_cluster_cm()
     }
+    /// Diameter of one fruit (cm): a cluster holds a single fruit when it is not much larger.
+    #[func]
+    fn get_fruit_diameter_cm(&self) -> f32 {
+        self.backend.fruit_diameter_cm()
+    }
     #[func]
     fn get_ring_contrast(&self) -> f32 {
         self.backend.ring_contrast()

@@ -15,7 +15,8 @@ extends Node
 ## Rendu : PlantMount (le moteur des vignettes de l'atelier) avec le feuillage HD du mode libre, en plein air, sans le fondu peint des planches, car
 ## Pl@ntNet est entraîné sur des photos : ciel, sol herbeux, soleil à ombres portées, occlusion ambiante. Port : au
 ## grand-angle (PORT_FOV), objectif à hauteur d'yeux (OEIL_M), la plante remplit l'image. Gros plans (GROS_PLAN_FOV) :
-## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier ; le cadre fait 2,5 longueurs
+## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier (fleur, fruit : le plus
+## en dehors que rien ne cache, voir _visible_point) ; le cadre fait 2,5 longueurs
 ## de feuille (feuille), 3 (fleur, fruit) ou un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est
 ## propre à une espèce.
 ##
@@ -34,6 +35,8 @@ const GROS_PLAN_FOV: float = 32.0   # degrés, vues rapprochées
 const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un téléphone [à sourcer]
 const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
 const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autre du côté éclairé
+const VISIBLES_MAX: int = 200      # fleurs ou fruits essayés pour trouver une ligne de vue dégagée
+const VISIBLE_MARGE: float = 0.03  # m : la ligne de vue s'arrête à cette distance de l'organe
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
 
 var _vp: SubViewport
@@ -241,6 +244,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 	var lit: Vector3 = Vector3(l.x, 0.0, l.z).normalized()
 	var n: int = 1 if organ == "port" else VUES
 	var shots: Array = []
+	await get_tree().process_frame  # FlowerView remplit ses fleurs et fruits 3D dans _process
 	for k: int in n:
 		var off: float = 0.0 if n == 1 else ECART_DEG * (2.0 * k / (n - 1) - 1.0)
 		var side: Vector3 = lit.rotated(Vector3.UP, deg_to_rad(off))
@@ -261,10 +265,11 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 					return shots
 				_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
 			"fleur", "fruit":
-				var p: Variant = _outer_point(_flower_points(), box, side)
+				var w: float = clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6)
+				var p: Variant = _visible_point(_flower_points(), box, side, w, 0.2)
 				if p == null:
 					return shots
-				_frame_point(p, side, clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6), 0.2)
+				_frame_point(p, side, w, 0.2)
 		await get_tree().process_frame  # FlowerView met ses instances à jour dans _process
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
@@ -293,9 +298,55 @@ func _frame_box(box: AABB, side: Vector3) -> void:
 ## Caméra à l'extérieur de `p`, du côté `side`, relevée de `up`, cadre de `w` mètres de large.
 func _frame_point(p: Vector3, side: Vector3, w: float, up: float) -> void:
 	_cam.fov = GROS_PLAN_FOV
-	var dist: float = w * 0.5 / tan(deg_to_rad(_cam.fov * 0.5))
-	_cam.position = p + (side + Vector3(0, up, 0)).normalized() * dist
+	_cam.position = _eye(p, side, w, up)
 	_cam.look_at(p, Vector3.UP)
+
+
+static func _eye(p: Vector3, side: Vector3, w: float, up: float) -> Vector3:
+	var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
+	return p + (side + Vector3(0, up, 0)).normalized() * dist
+
+
+## Comme _outer_point, mais le point doit se voir depuis la caméra : parmi les VISIBLES_MAX points les plus avancés
+## vers `side` (un par case de 2 cm), le premier dont la ligne de vue ne croise ni les feuilles (cartes plates et
+## rameaux du feuillage HD, plus grands qu'elles) ni le bois, en s'arrêtant à
+## VISIBLE_MARGE du point (les feuilles qui entourent l'organe ne le cachent pas). Aucun n'est dégagé : le plus
+## avancé.
+func _visible_point(pts: PackedVector3Array, box: AABB, side: Vector3, w: float, up: float) -> Variant:
+	var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
+	var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
+	var cells: Dictionary = {}
+	for p: Vector3 in pts:
+		if p.y < lo or p.y > hi:
+			continue
+		var key: Vector3i = Vector3i((p / 0.02).floor())
+		if not cells.has(key):
+			cells[key] = p
+	var cand: Array = cells.values()
+	if cand.is_empty():
+		return null
+	cand.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.dot(side) > b.dot(side))
+	var blockers: Array[TriangleMesh] = []
+	for m: Mesh in [_host.leaf_mi.mesh, _host.wood_mi.mesh]:
+		if m != null:
+			blockers.append(m.generate_triangle_mesh())
+	if _host.foliage != null:
+		for mmi: MultiMeshInstance3D in [_host.foliage.cards_mmi, _host.foliage.twigs_mmi]:
+			var tm: TriangleMesh = _multimesh_triangles(mmi)
+			if tm != null:
+				blockers.append(tm)
+	for i: int in mini(cand.size(), VISIBLES_MAX):
+		var p: Vector3 = cand[i]
+		var eye: Vector3 = _eye(p, side, w, up)
+		var stop: Vector3 = p + (eye - p).normalized() * VISIBLE_MARGE
+		var hidden: bool = false
+		for tm: TriangleMesh in blockers:
+			if not tm.intersect_segment(eye, stop).is_empty():
+				hidden = true
+				break
+		if not hidden:
+			return p
+	return cand[0]
 
 
 ## Centre du tronc à la hauteur `y` : moyenne des sommets de l'anneau du bois le plus proche de `y`, près du pied
@@ -321,15 +372,57 @@ func _leaf_points() -> PackedVector3Array:
 	return _mesh_points(_host.leaf_mi.mesh)
 
 
+## Triangles d'un MultiMesh dans le repère de la plante ; null s'il est vide.
+func _multimesh_triangles(mmi: MultiMeshInstance3D) -> TriangleMesh:
+	var mm: MultiMesh = mmi.multimesh
+	if mm == null or mm.mesh == null or mm.visible_instance_count == 0:
+		return null
+	var n: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+	var faces: PackedVector3Array = mm.mesh.get_faces()
+	var to_plant: Transform3D = _host.global_transform.affine_inverse() * mmi.global_transform
+	var all: PackedVector3Array = PackedVector3Array()
+	all.resize(n * faces.size())
+	var j: int = 0
+	for i: int in n:
+		var xf: Transform3D = to_plant * mm.get_instance_transform(i)
+		for f: Vector3 in faces:
+			all[j] = xf * f
+			j += 1
+	var tm: TriangleMesh = TriangleMesh.new()
+	tm.create_from_faces(all)
+	return tm
+
+
+## Fleurs et fruits : le centre de chaque fleur ou fruit dessiné en 3D (FlowerView ; l'origine est le point
+## d'attache, le fruit pend le long de +Y sur sa taille), sinon le centre de chaque carte (4 sommets à la suite,
+## dendro_core::mesh::build_leaves ; la grappe est peinte au milieu, les coins sont transparents) que le shader
+## dessine (ProcTextures.card_hash).
 func _flower_points() -> PackedVector3Array:
-	var pts: PackedVector3Array = _mesh_points(_host.flower_mi.mesh)
+	var pts: PackedVector3Array = PackedVector3Array()
 	for c: Node in _host.flowers.get_children():
-		if c is MultiMeshInstance3D:
+		if c is MultiMeshInstance3D and (c as MultiMeshInstance3D).visible:
 			var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh
 			if mm == null:
 				continue
-			for i: int in mm.instance_count:
-				pts.append((c as MultiMeshInstance3D).transform * mm.get_instance_transform(i).origin)
+			var n: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+			for i: int in n:
+				var xf: Transform3D = (c as MultiMeshInstance3D).transform * mm.get_instance_transform(i)
+				pts.append(xf.origin + xf.basis.y * 0.5)
+	if not pts.is_empty():
+		return pts
+	var m: Mesh = _host.flower_mi.mesh
+	if m != null:
+		# Le shader écarte les cartes dont le hachage dépasse la part gardée (fleurs : alpha >= 0,75 ; fruits).
+		var fl_keep: float = float(_host.flower_mat.get_shader_parameter("flower_keep"))
+		var fr_keep: float = float(_host.flower_mat.get_shader_parameter("fruit_keep"))
+		for s: int in m.get_surface_count():
+			var a: Array = m.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var col: PackedColorArray = a[Mesh.ARRAY_COLOR]
+			for i: int in range(0, v.size() - 3, 4):
+				var keep: float = fl_keep if col.size() > i and col[i].a >= 0.75 else fr_keep
+				if ProcTextures.card_hash(i / 4) <= keep:
+					pts.append((v[i] + v[i + 1] + v[i + 2] + v[i + 3]) * 0.25)
 	return pts
 
 

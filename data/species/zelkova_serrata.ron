@@ -309,6 +309,9 @@
         flower_cluster_cm: 1.5,
         // measured: drupe 2.5-3.5 mm [tso_fruit], 4-5 mm [vdberk_fruit].
         fruit_cluster_cm: 0.4,
+        // measured: one nearly sessile drupe per cluster [tso_fruit,
+        // icraf_fruit], the size above.
+        fruit_diameter_cm: 0.4,
         // measured, qualitative: yellow-green [icraf_fleurs].
         flower_color: (0.62, 0.64, 0.32),
         fruit_set: 0.4,

@@ -1866,7 +1866,10 @@ impl Simulation {
                 if fr_amount > 0.0 && u(12) < set && u(13) < remaining {
                     let dir = (Vec3::new(0.0, -1.0, 0.0) + Vec3::new(u(14) - 0.5, u(15) - 0.5, u(16) - 0.5) * 0.8).normalize_or(-Vec3::Y);
                     let col = [(rcol[0] * v).min(1.0), (rcol[1] * v).min(1.0), (rcol[2] * v).min(1.0), 0.5];
-                    let s = size * fruit_ratio * (0.4 + 0.6 * swell) * (0.8 + 0.4 * u(17));
+                    // A card is one fruit cluster: never larger than the real one (`fruit_cluster_cm`), even when
+                    // the card budget spreads the flower clusters over larger cards (a zelkova's 4 mm drupes were
+                    // drawn 1.5 cm wide).
+                    let s = (size * fruit_ratio).min(r.fruit_cluster_cm * 0.01) * (0.4 + 0.6 * swell) * (0.8 + 0.4 * u(17));
                     if fr3d {
                         // One fruit per pedicel when it is as large as the cluster (apple), else a few (cherries).
                         let nf = if fruit_m * 1.5 >= r.fruit_cluster_cm * 0.01 { 1 } else { ((r.fruit_cluster_cm * 0.01 / fruit_m.max(1e-3)).round() as usize).clamp(2, 4) };

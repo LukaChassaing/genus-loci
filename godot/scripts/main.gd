@@ -395,9 +395,7 @@ func _apply_species_look() -> void:
 	var serr: float = sim.get_leaf_serration()
 	var arr: Vector4 = sim.get_leaf_arrangement()  # leaves per shoot, tip bunching, petiole ratio, droop
 	var leaf_type: int = sim.get_leaf_type()  # 0 broad, 1 needle, 2 scale
-	var fruit_kind: int = sim.get_fruit_kind()
-	if fruit_kind == 0 and sim.get_fruit_cluster_cm() >= 5.0:
-		fruit_kind = 100  # large fleshy fruit (apple, pear): one fruit per card
+	var fruit_kind: int = ProcTextures.fruit_look_kind(sim)
 	var key: String = "%d|%.2f|%.2f|%.2f|%.3f|%.3f|%s|%d|%.1f|%s" % [lobes, serr, fis, lent, sim.get_leaf_length_m(),
 		sim.get_leaf_width_m(), arr, leaf_type, sim.get_leaf_cluster_size(), palmate]
 	if not _tex_cache.has(key):
@@ -437,23 +435,9 @@ func _apply_species_look() -> void:
 		hud.set_bark_color(sim.get_bark_color())
 
 
-## Fruit (and, for conifers, strobilus) texture of the species' fruit kind; generated once per kind.
-var _fruit_tex: Dictionary = {}
+## Fruit (and, for conifers, strobilus) texture of the species' fruit kind (ProcTextures.fruit_textures).
 func _apply_fruit_look(kind: int) -> void:
-	if _fruit_tex.is_empty():
-		_fruit_tex[-1] = [ProcTextures.make_flower_texture(), ProcTextures.make_fruit_texture()]
-	if not _fruit_tex.has(kind):
-		match kind:
-			3, 4:  # cones: the female strobili (the "flowers") are small cones too
-				var cone: ImageTexture = ProcTextures.make_cone_texture(0.32 if kind == 3 else 0.42)
-				_fruit_tex[kind] = [cone, cone]
-			2:
-				_fruit_tex[kind] = [_fruit_tex[-1][0], ProcTextures.make_samara_texture()]
-			100:
-				_fruit_tex[kind] = [_fruit_tex[-1][0], ProcTextures.make_fruit_texture(true)]
-			_:
-				_fruit_tex[kind] = _fruit_tex[-1]
-	var pair: Array = _fruit_tex[kind]
+	var pair: Array = ProcTextures.fruit_textures(kind)
 	flower_mat.set_shader_parameter("flower_tex", pair[0])
 	flower_mat.set_shader_parameter("fruit_tex", pair[1])
 

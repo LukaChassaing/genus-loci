@@ -628,6 +628,11 @@ impl Backend {
         self.sim.genome().reproduction.fruit_cluster_cm
     }
 
+    /// Diameter of one fruit (cm), `Genome::fruit_diameter_cm`.
+    pub fn fruit_diameter_cm(&self) -> f32 {
+        self.sim.genome().fruit_diameter_cm()
+    }
+
     /// Earlywood / latewood contrast 0..1 for the ring view (1 = ring-porous).
     pub fn ring_contrast(&self) -> f32 {
         self.sim.genome().wood.ring_contrast

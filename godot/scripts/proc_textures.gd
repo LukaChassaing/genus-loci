@@ -760,8 +760,47 @@ static func make_samara_texture() -> ImageTexture:
 
 
 ## One material for the flower mesh: cards with vertex alpha >= 0.75 are blossoms, the others fruit.
-## Visibility is per card: a hash of the card's normal is compared with the current flower / fruit
-## density (petal fall thins the blossoms out card by card instead of fading them).
+## Visibility is per card: a hash of the card's index (`card_hash`, the same in GDScript: the Pl@ntNet views aim at
+## a card that is drawn) is compared with the current flower / fruit density (petal fall thins the blossoms out card
+## by card instead of fading them).
+## Fruit card picture of a species: its fruit kind (TreeSim.get_fruit_kind), or 100 when a cluster holds a single
+## fruit (a large pome, or a fruit not much smaller than its cluster: same rule as the 3D fruits of
+## dendro_core::Simulation::blossom_layout), drawn alone on a short stalk.
+static func fruit_look_kind(sim: TreeSim) -> int:
+	var kind: int = sim.get_fruit_kind()
+	var cluster: float = sim.get_fruit_cluster_cm()
+	if kind in [0, 1] and (cluster >= 5.0 and kind == 0 or sim.get_fruit_diameter_cm() * 1.5 >= cluster):
+		return 100
+	return kind
+
+
+static var _fruit_tex: Dictionary = {}
+## [flower texture, fruit texture] of a fruit look (fruit_look_kind), generated once per look.
+static func fruit_textures(kind: int) -> Array:
+	if _fruit_tex.is_empty():
+		_fruit_tex[-1] = [make_flower_texture(), make_fruit_texture()]
+	if not _fruit_tex.has(kind):
+		match kind:
+			3, 4:  # cones: the female strobili (the "flowers") are small cones too
+				var cone: ImageTexture = make_cone_texture(0.32 if kind == 3 else 0.42)
+				_fruit_tex[kind] = [cone, cone]
+			2:
+				_fruit_tex[kind] = [_fruit_tex[-1][0], make_samara_texture()]
+			100:
+				_fruit_tex[kind] = [_fruit_tex[-1][0], make_fruit_texture(true)]
+			_:
+				_fruit_tex[kind] = _fruit_tex[-1]
+	return _fruit_tex[kind]
+
+
+static func card_hash(card: int) -> float:
+	# Hash PCG d'un entier sur 32 bits, comme card_hash01 du shader de make_flower_material.
+	var h: int = (card * 747796405 + 2891336453) & 0xFFFFFFFF
+	h = (((h >> ((h >> 28) + 4)) ^ h) * 277803737) & 0xFFFFFFFF
+	h = (h >> 22) ^ h
+	return float(h >> 8) / 16777216.0
+
+
 static func make_flower_material(flower_tex: ImageTexture, fruit_tex: ImageTexture) -> ShaderMaterial:
 	var sh: Shader = Shader.new()
 	sh.code = """
@@ -774,9 +813,15 @@ uniform float fruit_keep = 1.0;
 varying flat float card_hash;
 varying flat float is_fruit;
 """ + WindSway.GLSL + """
+float card_hash01(uint i) {
+	uint h = i * 747796405u + 2891336453u;
+	h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u;
+	h = (h >> 22u) ^ h;
+	return float(h >> 8u) / 16777216.0;
+}
 void vertex() {
 	VERTEX = wind_sway(VERTEX);
-	card_hash = fract(sin(dot(NORMAL, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+	card_hash = card_hash01(uint(VERTEX_ID) / 4u);
 	is_fruit = COLOR.a < 0.75 ? 1.0 : 0.0;
 }
 void fragment() {
