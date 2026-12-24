@@ -21,7 +21,10 @@ extends Node
 ##
 ## Sortie : <DENDRO_PLANTNET_OUT>/<id>_<organe>.jpg (JPEG 90 %, PX de côté) et vues.tsv (id, nom latin, catégorie,
 ## organe, âge, jour de l'année, fichier). Variables : DENDRO_PLANTNET_OUT (dossier absolu, obligatoire),
-## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement), DENDRO_PLANTNET_ANS (âge des arbres). Une plante déjà dans vues.tsv est sautée (reprise).
+## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement), DENDRO_PLANTNET_ANS (âge des arbres), DENDRO_PLANTNET_VUES=N (N vues
+## par gros plan, défaut 1 : la caméra tourne autour de la plante de -ECART_DEG à +ECART_DEG par rapport au côté
+## éclairé et vise à chaque fois un autre organe ; fichiers <id>_<organe>_<k>.jpg, colonne « vue » = k ; le port
+## reste unique). Une plante déjà dans vues.tsv est sautée (reprise).
 
 const PX: int = 1024
 var ARBRE_ANS: int = int(OS.get_environment("DENDRO_PLANTNET_ANS")) if OS.get_environment("DENDRO_PLANTNET_ANS") != "" else 60
@@ -30,6 +33,8 @@ const RENDU: String = "plein-air-v2"
 const GROS_PLAN_FOV: float = 32.0   # degrés, vues rapprochées
 const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un téléphone [à sourcer]
 const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
+const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autre du côté éclairé
+var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
 
 var _vp: SubViewport
 var _host: PlantMount
@@ -127,7 +132,7 @@ func _run() -> void:
 		tsv.seek_end()
 	else:
 		tsv = FileAccess.open(path, FileAccess.WRITE)
-		tsv.store_line("id\tlatin\tcategorie\torgane\tage\tjour\tfichier\trendu")
+		tsv.store_line("id\tlatin\tcategorie\torgane\tage\tjour\tfichier\trendu\tvue")
 	var t0: int = Time.get_ticks_msec()
 	var n: int = 0
 	for id: String in todo:
@@ -142,7 +147,7 @@ func _run() -> void:
 		var cat: String = cats[idx]
 		var rows: Array = await _species_views(reg, idx, id, cat, out)
 		for r: Array in rows:
-			tsv.store_line("\t".join(PackedStringArray([id, latin[idx], cat, r[0], str(r[1]), str(r[2]), r[3], RENDU])))
+			tsv.store_line("\t".join(PackedStringArray([id, latin[idx], cat, r[0], str(r[1]), str(r[2]), r[3], RENDU, str(r[4])])))
 		tsv.flush()
 		print("[plantnet] %3d/%d %s (%.0f s) : %s" % [n, todo.size(), id, (Time.get_ticks_msec() - t1) / 1000.0,
 			", ".join(PackedStringArray(rows.map(func(r: Array) -> String: return r[0])))])
@@ -151,7 +156,7 @@ func _run() -> void:
 	get_tree().quit()
 
 
-## Les vues d'une espèce : [[organe, âge, jour, fichier]].
+## Les vues d'une espèce : [[organe, âge, jour, fichier, vue]].
 func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String) -> Array:
 	var rows: Array = []
 	var years: int = ARBRE_ANS if cat in ARBRES else BotanyPlates.YEARS
@@ -159,8 +164,9 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 	if probe.is_bed():
 		var day: int = GalleryThumbs.bed_peak_day(reg, idx)
 		await _advance(probe, day)
-		var f: String = await _shoot(probe, "port", id, out)
-		return [["port", 0, day % 365, f]]
+		for f: Array in await _shoot(probe, "port", id, out):
+			rows.append(["port", 0, day % 365, f[0], f[1]])
+		return rows
 	# Le tronc meurt-il dehors avant l'âge des vues ? Alors elle pousse sous la serre tropicale.
 	await _advance(probe, years * 365)
 	var warm: bool = not bool(probe.get_vitality().get("trunk_alive", true))
@@ -198,9 +204,8 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 		var target: int = years * 365 + int(s[0])
 		await _advance(t, target - done)
 		done = target
-		var f: String = await _shoot(t, s[1], id, out)
-		if f != "":
-			rows.append([s[1], years, s[0], f])
+		for f: Array in await _shoot(t, s[1], id, out):
+			rows.append([s[1], years, s[0], f[0], f[1]])
 	return rows
 
 
@@ -223,46 +228,52 @@ func _advance(t: TreeSim, days: int) -> void:
 		await get_tree().process_frame
 
 
-## Monte la plante, cadre l'organe et enregistre la vue ; "" quand l'organe n'est pas visible.
-func _shoot(t: TreeSim, organ: String, id: String, out: String) -> String:
+## Monte la plante, cadre l'organe et enregistre ses vues : [[fichier, vue]] (vide quand l'organe n'est pas visible).
+func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 	var box: AABB = _host.mount(t, organ == "port")
 	var show_flowers: bool = organ in ["port", "fleur", "fruit"]
 	_host.flower_mi.visible = show_flowers
 	_host.flowers.visible = show_flowers
 	_host.leaf_mi.visible = organ != "ecorce"
 	_host.foliage.visible = organ != "ecorce"
-	# Direction d'où vient la lumière, à l'horizontale : la caméra se place de ce côté.
+	# Direction d'où vient la lumière, à l'horizontale : la caméra se place de ce côté (à ±ECART_DEG près).
 	var l: Vector3 = _sun.global_transform.basis.z
-	var side: Vector3 = Vector3(l.x, 0.0, l.z).normalized()
-	match organ:
-		"port":
-			_frame_box(box, side)
-		"ecorce":
-			var d_m: float = t.get_trunk_diameter_cm() / 100.0
-			if d_m < 0.03:
-				return ""
-			var y: float = minf(1.3, box.size.y * 0.25)
-			var w: float = clampf(d_m * 1.4, 0.12, 1.2)
-			var ax: Vector3 = _trunk_axis(y, d_m)
-			_frame_point(ax + side * d_m * 0.5, side, w, 0.0)
-		"feuille":
-			var p: Variant = _outer_point(_leaf_points(), box, side)
-			if p == null:
-				return ""
-			_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
-		"fleur", "fruit":
-			var p: Variant = _outer_point(_flower_points(), box, side)
-			if p == null:
-				return ""
-			_frame_point(p, side, clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6), 0.2)
-	await get_tree().process_frame  # FlowerView met ses instances à jour dans _process
-	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var img: Image = _vp.get_texture().get_image()
-	var name: String = "%s_%s.jpg" % [id, organ]
-	img.save_jpg(out.path_join(name), 0.9)
-	return name
+	var lit: Vector3 = Vector3(l.x, 0.0, l.z).normalized()
+	var n: int = 1 if organ == "port" else VUES
+	var shots: Array = []
+	for k: int in n:
+		var off: float = 0.0 if n == 1 else ECART_DEG * (2.0 * k / (n - 1) - 1.0)
+		var side: Vector3 = lit.rotated(Vector3.UP, deg_to_rad(off))
+		match organ:
+			"port":
+				_frame_box(box, side)
+			"ecorce":
+				var d_m: float = t.get_trunk_diameter_cm() / 100.0
+				if d_m < 0.03:
+					return shots
+				var y: float = minf(1.3, box.size.y * 0.25)
+				var w: float = clampf(d_m * 1.4, 0.12, 1.2)
+				var ax: Vector3 = _trunk_axis(y, d_m)
+				_frame_point(ax + side * d_m * 0.5, side, w, 0.0)
+			"feuille":
+				var p: Variant = _outer_point(_leaf_points(), box, side)
+				if p == null:
+					return shots
+				_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
+			"fleur", "fruit":
+				var p: Variant = _outer_point(_flower_points(), box, side)
+				if p == null:
+					return shots
+				_frame_point(p, side, clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6), 0.2)
+		await get_tree().process_frame  # FlowerView met ses instances à jour dans _process
+		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var img: Image = _vp.get_texture().get_image()
+		var name: String = "%s_%s.jpg" % [id, organ] if n == 1 else "%s_%s_%d.jpg" % [id, organ, k]
+		img.save_jpg(out.path_join(name), 0.9)
+		shots.append([name, k])
+	return shots
 
 
 func _frame_box(box: AABB, side: Vector3) -> void:

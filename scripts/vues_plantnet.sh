@@ -4,6 +4,7 @@
 # les tests. Les images ne sont pas versionnées.
 #
 #   scripts/vues_plantnet.sh [dossier] [id1,id2]     défaut : target/plantnet/vues, toutes les plantes
+#   DENDRO_PLANTNET_VUES=4 scripts/vues_plantnet.sh ...  4 vues par gros plan (feuille, écorce, fleur, fruit)
 #
 # GODOT : chemin de l'exécutable Godot (défaut : godot).
 set -euo pipefail

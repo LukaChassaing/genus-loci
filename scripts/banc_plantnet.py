@@ -19,8 +19,13 @@ des rendus). On note le rang de l'espèce attendue et celui du premier nom de so
   - genre : le premier nom est du bon genre (hybrides, cultivars, espèces voisines) ;
   - échec : sinon.
 
-Résultats : docs/validation/plantnet.tsv (une ligne par espèce et organe ; l'empreinte de l'image sert de cache :
-une vue inchangée n'est pas renvoyée) et docs/validation/plantnet.md (synthèse par organe).
+Plusieurs vues d'un même organe (DENDRO_PLANTNET_VUES, colonne « vue ») sont jugées chacune à part : une seule
+image tient du hasard (une retouche de la couronne déplace le verdict). La synthèse donne, par organe, la part des
+vues où l'espèce est première, la part où elle est dans les cinq premières, et le score moyen que Pl@ntNet lui
+donne (0 quand elle n'est pas parmi les 20 réponses).
+
+Résultats : docs/validation/plantnet.tsv (une ligne par espèce, organe et vue ; l'empreinte de l'image sert de
+cache : une vue inchangée n'est pas renvoyée) et docs/validation/plantnet.md (synthèse par organe et par espèce).
 Quota gratuit : 500 identifications par jour (https://my.plantnet.org/pricing) ; arrêt propre sur 429.
 """
 import collections
@@ -44,7 +49,7 @@ REPORT = ROOT / "docs" / "validation" / "plantnet.md"
 ORGANS = {"port": "auto", "feuille": "leaf", "ecorce": "bark", "fleur": "flower", "fruit": "fruit"}
 ORDER = ["fleur", "fruit", "feuille", "port", "ecorce"]
 VERDICTS = ["espèce", "espèce top 5", "genre", "échec"]
-COLUMNS = ["id", "latin", "organe", "verdict", "rang_espece", "rang_genre", "premiere", "score_premiere",
+COLUMNS = ["id", "latin", "organe", "vue", "verdict", "rang_espece", "rang_genre", "premiere", "score_premiere",
            "score_attendue", "organe_devine", "empreinte", "rendu", "moteur", "date"]
 
 
@@ -55,7 +60,8 @@ def load() -> dict:
         head = lines[0].split("\t")
         for line in lines[1:]:
             r = dict(zip(head, line.split("\t")))
-            rows[(r["id"], r["organe"])] = r
+            r["vue"] = r.get("vue") or "0"
+            rows[(r["id"], r["organe"], r["vue"])] = r
     return rows
 
 
@@ -110,36 +116,49 @@ def judge(expected: str, answer: dict) -> dict:
     }
 
 
+class Tally:
+    """Vues d'un organe : combien, espèce première, espèce dans les cinq premières, somme des scores attendus."""
+
+    def __init__(self):
+        self.n = self.top1 = self.top5 = 0
+        self.score = 0.0
+
+    def add(self, r: dict) -> None:
+        self.n += 1
+        self.top1 += r["verdict"] == "espèce"
+        self.top5 += r["verdict"] in ("espèce", "espèce top 5")
+        self.score += float(r["score_attendue"] or 0.0)
+
+    def cells(self) -> list:
+        return [f"{100 * self.top1 / self.n:.0f} %", f"{100 * self.top5 / self.n:.0f} %", f"{self.score / self.n:.3f}"]
+
+
 def report(rows: dict) -> None:
-    by_organ = collections.defaultdict(collections.Counter)
-    for (_, organ), r in rows.items():
-        by_organ[organ][r["verdict"]] += 1
+    by_organ = collections.defaultdict(Tally)
+    by_species = collections.defaultdict(Tally)
+    latin = {}
+    for (sid, organ, _), r in rows.items():
+        by_organ[organ].add(r)
+        by_species[(sid, organ)].add(r)
+        latin[sid] = r["latin"]
     lines = ["# Banc Pl@ntNet", "",
              "Vues du jeu (scripts/vues_plantnet.sh) envoyées une à une à Pl@ntNet (scripts/banc_plantnet.py). "
-             "Verdict : « espèce » = première réponse ; « espèce top 5 » = dans les cinq premières ; "
-             "« genre » = la première réponse est du bon genre ; « échec » sinon. "
-             "Fichier détaillé : plantnet.tsv.", "",
-             "| organe | vues | espèce | espèce top 5 | genre | échec | espèce top 5 ou mieux |",
-             "|---|---|---|---|---|---|---|"]
+             "« 1re » = part des vues où l'espèce attendue est la première réponse ; « top 5 » = part où elle est "
+             "dans les cinq premières ; « score » = score moyen que Pl@ntNet donne à l'espèce attendue (0 quand elle "
+             "n'est pas parmi les 20 réponses). Fichier détaillé : plantnet.tsv.", "",
+             "| organe | vues | 1re | top 5 | score |", "|---|---|---|---|---|"]
     for organ in ORDER:
         c = by_organ.get(organ)
-        if not c:
-            continue
-        n = sum(c.values())
-        top5 = c["espèce"] + c["espèce top 5"]
-        lines.append(f"| {organ} | {n} | " + " | ".join(str(c[v]) for v in VERDICTS) + f" | {100 * top5 / n:.0f} % |")
-    lines += ["", "## Par espèce", "", "| espèce | " + " | ".join(ORDER) + " |", "|---|" + "---|" * len(ORDER)]
-    species = sorted({(r["latin"], k[0]) for k, r in rows.items()})
-    for latin, sid in species:
+        if c:
+            lines.append(f"| {organ} | {c.n} | " + " | ".join(c.cells()) + " |")
+    lines += ["", "## Par espèce", "", "Par organe : 1re / top 5 / score, sur n vues.", "",
+              "| espèce | " + " | ".join(ORDER) + " |", "|---|" + "---|" * len(ORDER)]
+    for sid in sorted(latin, key=lambda s: (latin[s], s)):
         cells = []
         for organ in ORDER:
-            r = rows.get((sid, organ))
-            if r is None:
-                cells.append("")
-            else:
-                rank = f" ({r['rang_espece']})" if r["rang_espece"] else ""
-                cells.append(f"{r['verdict']}{rank}<br>*{r['premiere']}*")
-        lines.append(f"| *{latin}* (`{sid}`) | " + " | ".join(cells) + " |")
+            c = by_species.get((sid, organ))
+            cells.append(" / ".join(c.cells()) + f" (n {c.n})" if c else "")
+        lines.append(f"| *{latin[sid]}* (`{sid}`) | " + " | ".join(cells) + " |")
     dates = sorted({r["date"] for r in rows.values()})
     rendus = sorted({r["rendu"] for r in rows.values()})
     moteurs = sorted({r["moteur"] for r in rows.values()})
@@ -173,16 +192,17 @@ def main(argv) -> int:
     todo = []
     for line in lines[1:]:
         v = dict(zip(head, line.split("\t")))
+        v["vue"] = v.get("vue") or "0"
         data = (folder / v["fichier"]).read_bytes()
         digest = hashlib.sha1(data).hexdigest()[:12]
-        old = rows.get((v["id"], v["organe"]))
+        old = rows.get((v["id"], v["organe"], v["vue"]))
         if old and old.get("empreinte") == digest:
             continue
         todo.append((v, data, digest))
     print(f"{len(todo)} vues à envoyer ({len(lines) - 1 - len(todo)} déjà jugées, inchangées)")
     if dry:
         for v, _, _ in todo:
-            print(f"  {v['id']} {v['organe']} -> {ORGANS[v['organe']]}")
+            print(f"  {v['id']} {v['organe']} {v['vue']} -> {ORGANS[v['organe']]}")
         return 0
     key = api_key()
     if not key:
@@ -206,10 +226,10 @@ def main(argv) -> int:
                 continue
             sent += 1
             remaining = answer.get("remainingIdentificationRequests", remaining)
-            r = {"id": v["id"], "latin": v["latin"], "organe": v["organe"], "empreinte": digest,
+            r = {"id": v["id"], "latin": v["latin"], "organe": v["organe"], "vue": v["vue"], "empreinte": digest,
                  "rendu": v.get("rendu", ""), "date": today, **judge(v["latin"], answer)}
-            rows[(v["id"], v["organe"])] = r
-            print(f"  {v['id']:32s} {v['organe']:8s} {r['verdict']:13s} rang {r['rang_espece'] or '-':>2s}  {r['premiere']}")
+            rows[(v["id"], v["organe"], v["vue"])] = r
+            print(f"  {v['id']:32s} {v['organe']:8s} {v['vue']:>2s} {r['verdict']:13s} rang {r['rang_espece'] or '-':>2s}  {r['premiere']}")
             if sent % 10 == 0:
                 save(rows)
     finally:
