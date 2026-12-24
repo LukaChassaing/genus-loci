@@ -1513,7 +1513,9 @@ impl Simulation {
         };
         let s_pref = leaf_len * lt.cluster_size_leaves;
         let s_max = (voxel * 1.2).max(s_pref);
-        let spread = (0.5 * voxel).max(leaf_len);
+        // Lumped twigs fill their whole voxel (half a voxel left the crown as
+        // separate puffs with sky between them).
+        let spread = voxel.max(leaf_len);
         let spur_spread = (0.3 * voxel).max(0.6 * leaf_len);
         let unit = |i: usize, s: u64| rng::unit(rng::hash(self.seed, S_LEAF, nodes[i].id as u64, s));
 
@@ -1658,9 +1660,9 @@ impl Simulation {
                     let pos = end - dir * len.min(0.55 * s);
                     (pos, dir, if dormant { 3 } else { left.clamp(2, 3) }, 0.08, SHOOT_TILE, s, n.start)
                 } else {
-                    // Lumped twigs: sprays over the unit's voxel, towards
-                    // the tip and outward.
-                    let along = n.start + n.dir * (len * (1.0 - 0.75 * u(1) * u(1)));
+                    // Lumped twigs: sprays over the unit's voxel, along the
+                    // whole unit (more towards the tip) and outward.
+                    let along = n.start + n.dir * (len * (1.0 - u(1) * u(1)));
                     let rv2 = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
                     let off = (rv2 + outward * 0.7).normalize_or(outward) * (spread * u(5).sqrt());
                     let dir = (n.dir + outward * 0.6 + rv).normalize_or(n.dir);
