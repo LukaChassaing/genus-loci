@@ -68,11 +68,13 @@ func _process(_delta: float) -> void:
 				twig_mat.set_shader_parameter(p, v)
 
 
-## Atlas HD [albédo, normales] de l'espèce de `sim` (peint une fois par jeu de traits).
-static func atlas(sim: TreeSim) -> Array:
+## Atlas HD [albédo, normales] de l'espèce de `sim` (peint une fois par jeu de traits) ; `fruits` : avec les fruits
+## à l'aisselle des feuilles (axillary_fruit, voir axil_fruits).
+static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	var arr: Vector4 = sim.get_leaf_arrangement()
-	var key: String = "%d|%.2f|%.3f|%.3f|%s|%d|%.1f|%s" % [sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
-		sim.get_leaf_width_m(), arr, sim.get_leaf_type(), sim.get_leaf_cluster_size(), sim.get_leaf_palmate()]
+	var axil: float = sim.get_fruit_diameter_cm() / 100.0 / maxf(sim.get_leaf_length_m(), 0.01) if fruits else 0.0
+	var key: String = "%d|%.2f|%.3f|%.3f|%s|%d|%.1f|%s|%.3f" % [sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
+		sim.get_leaf_width_m(), arr, sim.get_leaf_type(), sim.get_leaf_cluster_size(), sim.get_leaf_palmate(), axil]
 	if _atlas.has(key):
 		return _atlas[key]
 	var t0: int = Time.get_ticks_msec()
@@ -81,7 +83,7 @@ static func atlas(sim: TreeSim) -> Array:
 		tex = ProcTextures.make_needle_cluster_texture(1.0 / maxf(sim.get_leaf_cluster_size(), 1.5), arr.y, arr.w, TILE_PX)
 	else:
 		tex = ProcTextures.make_leaf_cluster_texture(sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
-			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX)
+			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX, axil)
 	var img: Image = tex.get_image()
 	var base: Image = img.duplicate() as Image
 	base.clear_mipmaps()
@@ -98,9 +100,16 @@ static func atlas(sim: TreeSim) -> Array:
 	return pair
 
 
-## Textures et forme des rameaux d'après l'espèce de `sim` ; renvoie l'albédo (pour les cartes plates aussi).
+## Les fruits de `sim` se peignent-ils sur les rameaux aujourd'hui : fruits à l'aisselle des feuilles
+## (TreeSim.get_axillary_fruit) et arbre en fruits.
+static func axil_fruits(sim: TreeSim) -> bool:
+	return sim.get_axillary_fruit() and sim.get_fruit_density() > 0.0
+
+
+## Textures et forme des rameaux d'après l'espèce de `sim` (et ses fruits du jour, axil_fruits) ; renvoie l'albédo
+## (pour les cartes plates aussi).
 func setup_species(sim: TreeSim) -> ImageTexture:
-	var pair: Array = atlas(sim)
+	var pair: Array = atlas(sim, axil_fruits(sim))
 	mat.set_shader_parameter("leaf_tex", pair[0])
 	mat.set_shader_parameter("leaf_nrm", pair[1])
 	var needles: bool = sim.get_leaf_type() != 0

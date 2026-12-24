@@ -1863,7 +1863,8 @@ impl Simulation {
                     }
                 }
                 // Fruits: the clusters that set fruit, hanging on pedicels.
-                if fr_amount > 0.0 && u(12) < set && u(13) < remaining {
+                // Axillary fruits are painted in the foliage atlas (godot FoliageHd), not as cards.
+                if fr_amount > 0.0 && !r.axillary_fruit && u(12) < set && u(13) < remaining {
                     let dir = (Vec3::new(0.0, -1.0, 0.0) + Vec3::new(u(14) - 0.5, u(15) - 0.5, u(16) - 0.5) * 0.8).normalize_or(-Vec3::Y);
                     let col = [(rcol[0] * v).min(1.0), (rcol[1] * v).min(1.0), (rcol[2] * v).min(1.0), 0.5];
                     // A card is one fruit cluster: never larger than the real one (`fruit_cluster_cm`), even when

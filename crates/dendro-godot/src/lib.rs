@@ -796,6 +796,11 @@ impl TreeSim {
     fn get_fruit_cluster_cm(&self) -> f32 {
         self.backend.fruit_cluster_cm()
     }
+    /// Fruits sessile in the leaf axils (painted in the foliage atlas, not as blossom cards).
+    #[func]
+    fn get_axillary_fruit(&self) -> bool {
+        self.backend.axillary_fruit()
+    }
     /// Diameter of one fruit (cm): a cluster holds a single fruit when it is not much larger.
     #[func]
     fn get_fruit_diameter_cm(&self) -> f32 {

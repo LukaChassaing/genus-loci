@@ -1014,6 +1014,11 @@ pub struct ReproductionTraits {
     /// [`Genome::fruit_diameter_cm`] (renderer only).
     #[serde(default, skip_serializing_if = "is_zero_f32")]
     pub fruit_diameter_cm: f32,
+    /// Fruits (nearly) sessile in the leaf axils of the shoot (Zelkova): drawn
+    /// in the foliage atlas at the base of the petioles while the tree bears
+    /// fruit, not as blossom cards (renderer only).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub axillary_fruit: bool,
 }
 
 /// Inside of a fleshy fruit, for the section of the botanical plate.
@@ -1145,6 +1150,7 @@ impl Default for ReproductionTraits {
             fruit_neck: 0.0,
             fruit_flesh_color: None,
             fruit_diameter_cm: 0.0,
+            axillary_fruit: false,
         }
     }
 }

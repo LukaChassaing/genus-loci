@@ -16,7 +16,8 @@ extends Node
 ## Pl@ntNet est entraîné sur des photos : ciel, sol herbeux, soleil à ombres portées, occlusion ambiante. Port : au
 ## grand-angle (PORT_FOV), objectif à hauteur d'yeux (OEIL_M), la plante remplit l'image. Gros plans (GROS_PLAN_FOV) :
 ## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier (fleur, fruit : le plus
-## en dehors que rien ne cache, voir _visible_point) ; le cadre fait 2,5 longueurs
+## en dehors que rien ne cache, voir _visible_point ; fruits à l'aisselle des feuilles : la pousse qui les porte,
+## dans un cadre de 1,5 longueur de feuille) ; le cadre fait 2,5 longueurs
 ## de feuille (feuille), 3 (fleur, fruit) ou un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est
 ## propre à une espèce.
 ##
@@ -266,7 +267,12 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
 			"fleur", "fruit":
 				var w: float = clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6)
-				var p: Variant = _visible_point(_flower_points(), box, side, w, 0.2)
+				var pts: PackedVector3Array = _flower_points()
+				if organ == "fruit" and FoliageHd.axil_fruits(t):
+					# Fruits peints à l'aisselle des feuilles (FoliageHd) : la pousse feuillée qui les porte, de près.
+					w = clampf(t.get_leaf_length_m() * 1.5, 0.05, 0.6)
+					pts = _leaf_points()
+				var p: Variant = _visible_point(pts, box, side, w, 0.2)
 				if p == null:
 					return shots
 				_frame_point(p, side, w, 0.2)

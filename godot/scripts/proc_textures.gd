@@ -16,9 +16,11 @@ const BARK_SIZE: int = 256
 ## the hue); alpha = silhouette. v = 0 at the distal end: twig bases are at the bottom of the image.
 ## `lobes` > 0 gives lobed oak blades; lobes == 0 gives unlobed ovate-acuminate blades whose margin is toothed
 ## by `serration` (wild cherry). `length_m` / `width_m` set the blade aspect ratio.
+## `axil_fruit` > 0: a fruit of that diameter (in blade lengths) sits in the axil of most leaves (sessile fruits,
+## genome `axillary_fruit`); like the blades it is grey, the vertex colour gives it the leaf's hue (a green drupe).
 static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, length_m: float = 0.10,
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
-		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE) -> ImageTexture:
+		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE, axil_fruit: float = 0.0) -> ImageTexture:
 	var n: int = tile_px
 	var cfg: Dictionary = {"lobed": lobes > 0, "serr": serration, "half_w": 0.34, "bend": 0.0, "veins": 5.0,
 		"pet": clampf(petiole, 0.02, 0.6), "palmate": palmate and lobes > 0, "nlobes": maxi(lobes, 3)}
@@ -52,6 +54,9 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 			twigs.append([Vector2(0.49, 0.80), Vector2(0.20, 0.50), maxi(nl / 2 + 1, 3), 0.25])
 			twigs.append([Vector2(0.48, 0.66), Vector2(0.78, 0.40), maxi(nl / 2 + 1, 3), 0.25])
 		var blades: Array[Array] = []
+		var fruits: Array[Array] = []  # [centre, radius, axis angle]
+		var frng: RandomNumberGenerator = RandomNumberGenerator.new()
+		frng.seed = 9137 + tile
 		for tw: Array in twigs:
 			var p0: Vector2 = tw[0]
 			var p1: Vector2 = tw[1]
@@ -82,14 +87,47 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 				var dirv: Vector2 = Vector2(sin(ang), -cos(ang))
 				var o: Vector2 = at + dirv * (ln * cfg["pet"])
 				blades.append([o.x, o.y, ang, ln, rng.randf_range(0.70, 0.98), ws])
+				# A fruit in the axil (between the petiole and the shoot, towards the tip), on most leaves but the last.
+				if axil_fruit > 0.0 and not last and frng.randf() < 0.75:
+					var rad: float = 0.5 * axil_fruit * bl * frng.randf_range(0.85, 1.1)
+					var bis: Vector2 = (axis + dirv).normalized()
+					fruits.append([at + bis * rad * 1.15, rad, ang])
 		# Lower blades first so the distal ones overlap them.
 		blades.sort_custom(func(x: Array, y: Array) -> bool: return x[1] > y[1])
 		for lf: Array in blades:
 			_paint_leaf(data, n, lf[0], lf[1], lf[2], lf[3], lf[4], cfg, lf[5])
+		for f: Array in fruits:
+			_paint_drupe(data, n, f[0], f[1], f[2])
 		var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
 		atlas.blit_rect(img, Rect2i(0, 0, n, n), Vector2i(tile * n, 0))
 	atlas.generate_mipmaps()
 	return ImageTexture.create_from_image(atlas)
+
+
+## A small sessile fruit seen from the side: a slightly lopsided ovoid (0.85 as wide across `ang`), lit from the
+## upper left like the cherries of make_fruit_texture, with a small highlight; grey, tinted by the vertex colour.
+static func _paint_drupe(data: PackedByteArray, n: int, c: Vector2, rad: float, ang: float) -> void:
+	var u: Vector2 = Vector2(cos(ang), sin(ang))
+	var v: Vector2 = Vector2(-u.y, u.x)
+	var x0: int = maxi(0, int((c.x - rad * 1.3) * n))
+	var x1: int = mini(n - 1, int((c.x + rad * 1.3) * n))
+	var y0: int = maxi(0, int((c.y - rad * 1.3) * n))
+	var y1: int = mini(n - 1, int((c.y + rad * 1.3) * n))
+	for yi: int in range(y0, y1 + 1):
+		for xi: int in range(x0, x1 + 1):
+			var q: Vector2 = Vector2((float(xi) + 0.5) / n, (float(yi) + 0.5) / n) - c
+			var qn: Vector2 = Vector2(q.dot(u) / (rad * 0.85), q.dot(v) / rad)
+			var r: float = qn.length()
+			if r > 1.05:
+				continue
+			var a: float = clampf((1.0 - r) * rad * n + 0.5, 0.0, 1.0)
+			var z: float = sqrt(maxf(0.0, 1.0 - qn.length_squared()))
+			var nrm: Vector3 = Vector3(q.x / rad, q.y / rad, z).normalized()
+			var diff: float = clampf(nrm.dot(Vector3(-0.45, -0.6, 0.65).normalized()), 0.0, 1.0)
+			var g: float = 0.55 + 0.45 * diff
+			var spec: float = pow(clampf(nrm.dot(Vector3(-0.35, -0.5, 0.79).normalized()), 0.0, 1.0), 20.0)
+			g = minf(g + 0.35 * spec, 1.0)
+			_put(data, n, xi, yi, g, g, g, a)
 
 
 ## Needle-spray atlas for conifers (same 512 x 256 layout and conventions as make_leaf_cluster_texture: left tile

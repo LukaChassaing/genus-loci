@@ -1273,6 +1273,8 @@ func _update_view_state(delta: float) -> void:
 	var fl_keep: float = clampf(sim.get_flower_density() * 1.6, 0.0, 1.0) * (1.0 - 0.7 * smoothstep(0.6, 1.0, bloom))
 	flower_mat.set_shader_parameter("flower_keep", fl_keep)
 	flower_mat.set_shader_parameter("fruit_keep", clampf(sim.get_fruit_density() * 1.5, 0.0, 1.0))
+	if foliage != null and sim.get_axillary_fruit():
+		leaf_mat.set_shader_parameter("leaf_tex", foliage.setup_species(sim))  # fruits à l'aisselle, selon la saison
 
 	_update_soil_layers()
 

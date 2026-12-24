@@ -312,6 +312,9 @@
         // measured: one nearly sessile drupe per cluster [tso_fruit,
         // icraf_fruit], the size above.
         fruit_diameter_cm: 0.4,
+        // measured: nearly sessile drupe [icraf_fruit] borne at the leaf
+        // axils [à sourcer : aisselle des feuilles].
+        axillary_fruit: true,
         // measured, qualitative: yellow-green [icraf_fleurs].
         flower_color: (0.62, 0.64, 0.32),
         fruit_set: 0.4,

@@ -628,6 +628,11 @@ impl Backend {
         self.sim.genome().reproduction.fruit_cluster_cm
     }
 
+    /// Fruits sessile in the leaf axils, `ReproductionTraits::axillary_fruit`.
+    pub fn axillary_fruit(&self) -> bool {
+        self.sim.genome().reproduction.axillary_fruit
+    }
+
     /// Diameter of one fruit (cm), `Genome::fruit_diameter_cm`.
     pub fn fruit_diameter_cm(&self) -> f32 {
         self.sim.genome().fruit_diameter_cm()
