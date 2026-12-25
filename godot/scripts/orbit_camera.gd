@@ -58,6 +58,7 @@ var use_override: bool = false
 ## Point visé et rayon à cadrer des vues fleur, fruit, graine (show_point).
 var _point: Vector3 = Vector3.ZERO
 var _point_r: float = 0.3
+var _point_side: Vector3 = Vector3.ZERO
 var override_point: Vector3 = Vector3.ZERO
 var override_dist: float = 3.0
 
@@ -265,8 +266,9 @@ func reframe() -> void:
 	elif focus == "tronc":
 		_set_preset_angles(DEFAULT_YAW, TRUNK_PITCH)
 	elif focus in POINT_VIEWS:
-		var out: float = atan2(_point.x, _point.z) if Vector2(_point.x, _point.z).length() > 0.05 else DEFAULT_YAW
-		_set_preset_angles(out, SEED_PITCH if focus == "graine" else 0.1)
+		var o: Vector3 = _point_side if _point_side != Vector3.ZERO else _point
+		var out: float = atan2(o.x, o.z) if Vector2(o.x, o.z).length() > 0.05 else DEFAULT_YAW
+		_set_preset_angles(out, SEED_PITCH if focus == "graine" else atan(0.2))  # the bench's close-ups: OrganViews up 0.2
 	else:
 		_set_preset_angles(DEFAULT_YAW, DEFAULT_PITCH)
 
@@ -312,12 +314,13 @@ func show_view(id: String) -> void:
 
 ## Vue d'un point (fleur, fruit, graine) : une sphère de rayon `r` autour de `p` tient dans la zone libre, vue de
 ## l'extérieur de l'arbre (fleur, fruit) ou d'en haut (graine).
-func show_point(id: String, p: Vector3, r: float) -> void:
+func show_point(id: String, p: Vector3, r: float, side: Vector3 = Vector3.ZERO) -> void:
 	root_view = false
 	ensemble = false
 	focus = id
 	_point = p
 	_point_r = r
+	_point_side = side  # the camera's side (horizontal); zero: from outside the tree, through the point
 	reframe()
 
 

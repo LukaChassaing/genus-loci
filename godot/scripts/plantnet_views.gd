@@ -12,14 +12,15 @@ extends Node
 ## loin de la plante, vue d'en haut à environ 60°, le cadre 1,3 fois plus large que la poignée.
 ## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; rameau (arbres seulement : le rameau d'hiver,
 ## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour de la dernière année où la
-## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
+## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est ; graine le
+## premier jour où le mode libre montre sa vue Graine (OrganViews.seasonal : fruits mûrs). Une planche de potager n'a que
 ## son port, au jour où ses plantes sont les plus hautes.
 ##
 ## Rendu : PlantMount (le moteur des vignettes de l'atelier) avec le feuillage HD du mode libre, en plein air, sans le fondu peint des planches, car
 ## Pl@ntNet est entraîné sur des photos : ciel, sol herbeux, soleil à ombres portées, occlusion ambiante. Port : au
 ## grand-angle (PORT_FOV), objectif à hauteur d'yeux (OEIL_M), la plante remplit l'image. Gros plans (GROS_PLAN_FOV) :
 ## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier (fleur, fruit : le plus
-## en dehors que rien ne cache, voir _visible_point ; fruits à l'aisselle des feuilles : la pousse qui les porte,
+## en dehors que rien ne cache, voir OrganViews.visible_point, le même choix que les vues Fleur et Fruit du mode libre ; fruits à l'aisselle des feuilles : la pousse qui les porte,
 ## dans un cadre de 1,5 longueur de feuille) ; le cadre fait 2,5 longueurs
 ## de feuille (feuille), 3 (fleur, fruit), 4 (rameau : l'extrémité du bois la plus en dehors) ou un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est
 ## propre à une espèce.
@@ -39,8 +40,6 @@ const GROS_PLAN_FOV: float = 32.0   # degrés, vues rapprochées
 const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un téléphone [à sourcer]
 const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
 const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autre du côté éclairé
-const VISIBLES_MAX: int = 200      # fleurs ou fruits essayés pour trouver une ligne de vue dégagée
-const VISIBLE_MARGE: float = 0.03  # m : la ligne de vue s'arrête à cette distance de l'organe
 const HIVER_JOUR: int = 15         # jour de l'année de la vue d'hiver des arbres (rameau nu, mi-janvier)
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
 
@@ -190,8 +189,14 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 	var best_r: float = 0.0
 	var day_f: int = -1
 	var day_r: int = -1
+	# Graine : le premier jour où le mode libre montre sa vue Graine (fruits mûrs, OrganViews.seasonal).
+	var day_g: int = -1
+	var has_seed: bool = not (probe.get_floral_traits().get("seed", {}) as Dictionary).is_empty()
+	var ground: Dictionary = {}
 	for d: int in range(1, 366):
 		probe.advance_days(1.0)
+		if day_g < 0 and bool(OrganViews.seasonal(probe, ground, has_seed)["graine"]):
+			day_g = d
 		if probe.get_flower_density() > best_f + 1e-4:
 			best_f = probe.get_flower_density()
 			day_f = d
@@ -210,8 +215,8 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 		shots.append([day_f, "fleur"])
 	if day_r > 0:
 		shots.append([day_r, "fruit"])
-	if not (probe.get_floral_traits().get("seed", {}) as Dictionary).is_empty():
-		shots.append([BotanyPlates.DOY, "graine"])
+	if day_g > 0:
+		shots.append([day_g, "graine"])
 	var organes: String = OS.get_environment("DENDRO_PLANTNET_ORGANES")
 	if organes != "":
 		shots = shots.filter(func(s: Array) -> bool: return s[1] in organes.split(","))
@@ -296,7 +301,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 			"rameau":
 				# Rameau d'hiver : l'extrémité du bois la plus en dehors du houppier, le cadre recule d'un quart vers
 				# l'intérieur pour que le rameau le traverse.
-				var p: Variant = _outer_point(_mesh_points(_host.wood_mi.mesh, 0), box, side)
+				var p: Variant = _outer_point(OrganViews.mesh_points(_host.wood_mi.mesh, 0), box, side)
 				if p == null:
 					return shots
 				var w: float = clampf(t.get_leaf_length_m() * 4.0, 0.15, 0.5)
@@ -307,13 +312,13 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 					return shots
 				_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
 			"fleur", "fruit":
-				var w: float = clampf(t.get_leaf_length_m() * 3.0, 0.12, 0.6)
-				var pts: PackedVector3Array = _flower_points()
-				if organ == "fruit" and FoliageHd.axil_fruits(t):
-					# Fruits peints à l'aisselle des feuilles (FoliageHd) : la pousse feuillée qui les porte, de près.
-					w = clampf(t.get_leaf_length_m() * 1.5, 0.05, 0.6)
-					pts = _leaf_points()
-				var p: Variant = _visible_point(pts, box, side, w, 0.2)
+				# Le même choix que les vues Fleur et Fruit du mode libre (OrganViews).
+				var want: bool = organ == "fruit"
+				var w: float = OrganViews.blossom_frame(t, want)
+				var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
+				var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
+				var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
+				var p: Variant = OrganViews.visible_point(_host, OrganViews.blossom_points(_host, t, want), lo, hi, side, dist, 0.2)
 				if p == null:
 					return shots
 				_frame_point(p, side, w, 0.2)
@@ -354,53 +359,11 @@ static func _eye(p: Vector3, side: Vector3, w: float, up: float) -> Vector3:
 	return p + (side + Vector3(0, up, 0)).normalized() * dist
 
 
-## Comme _outer_point, mais le point doit se voir depuis la caméra : parmi les VISIBLES_MAX points les plus avancés
-## vers `side` (un par case de 2 cm), le premier dont la ligne de vue ne croise ni les feuilles (cartes plates et
-## rameaux du feuillage HD, plus grands qu'elles) ni le bois, en s'arrêtant à
-## VISIBLE_MARGE du point (les feuilles qui entourent l'organe ne le cachent pas). Aucun n'est dégagé : le plus
-## avancé.
-func _visible_point(pts: PackedVector3Array, box: AABB, side: Vector3, w: float, up: float) -> Variant:
-	var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
-	var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
-	var cells: Dictionary = {}
-	for p: Vector3 in pts:
-		if p.y < lo or p.y > hi:
-			continue
-		var key: Vector3i = Vector3i((p / 0.02).floor())
-		if not cells.has(key):
-			cells[key] = p
-	var cand: Array = cells.values()
-	if cand.is_empty():
-		return null
-	cand.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.dot(side) > b.dot(side))
-	var blockers: Array[TriangleMesh] = []
-	for m: Mesh in [_host.leaf_mi.mesh, _host.wood_mi.mesh]:
-		if m != null:
-			blockers.append(m.generate_triangle_mesh())
-	if _host.foliage != null:
-		for mmi: MultiMeshInstance3D in [_host.foliage.cards_mmi, _host.foliage.twigs_mmi]:
-			var tm: TriangleMesh = _multimesh_triangles(mmi)
-			if tm != null:
-				blockers.append(tm)
-	for i: int in mini(cand.size(), VISIBLES_MAX):
-		var p: Vector3 = cand[i]
-		var eye: Vector3 = _eye(p, side, w, up)
-		var stop: Vector3 = p + (eye - p).normalized() * VISIBLE_MARGE
-		var hidden: bool = false
-		for tm: TriangleMesh in blockers:
-			if not tm.intersect_segment(eye, stop).is_empty():
-				hidden = true
-				break
-		if not hidden:
-			return p
-	return cand[0]
-
-
 ## Centre du tronc à la hauteur `y` : moyenne des sommets de l'anneau du bois le plus proche de `y`, près du pied
 ## (les anneaux du tronc sont espacés de plusieurs décimètres).
 func _trunk_axis(y: float, d_m: float) -> Vector3:
 	var near: PackedVector3Array = PackedVector3Array()
-	for p: Vector3 in _mesh_points(_host.wood_mi.mesh, 0):
+	for p: Vector3 in OrganViews.mesh_points(_host.wood_mi.mesh, 0):
 		if Vector2(p.x, p.z).length() < d_m * 1.5 + 0.3:
 			near.append(p)
 	var best: float = INF
@@ -416,75 +379,7 @@ func _trunk_axis(y: float, d_m: float) -> Vector3:
 
 
 func _leaf_points() -> PackedVector3Array:
-	return _mesh_points(_host.leaf_mi.mesh)
-
-
-## Triangles d'un MultiMesh dans le repère de la plante ; null s'il est vide.
-func _multimesh_triangles(mmi: MultiMeshInstance3D) -> TriangleMesh:
-	var mm: MultiMesh = mmi.multimesh
-	if mm == null or mm.mesh == null or mm.visible_instance_count == 0:
-		return null
-	var n: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
-	var faces: PackedVector3Array = mm.mesh.get_faces()
-	var to_plant: Transform3D = _host.global_transform.affine_inverse() * mmi.global_transform
-	var all: PackedVector3Array = PackedVector3Array()
-	all.resize(n * faces.size())
-	var j: int = 0
-	for i: int in n:
-		var xf: Transform3D = to_plant * mm.get_instance_transform(i)
-		for f: Vector3 in faces:
-			all[j] = xf * f
-			j += 1
-	var tm: TriangleMesh = TriangleMesh.new()
-	tm.create_from_faces(all)
-	return tm
-
-
-## Fleurs et fruits : le centre de chaque fleur ou fruit dessiné en 3D (FlowerView ; l'origine est le point
-## d'attache, le fruit pend le long de +Y sur sa taille), sinon le centre de chaque carte (4 sommets à la suite,
-## dendro_core::mesh::build_leaves ; la grappe est peinte au milieu, les coins sont transparents) que le shader
-## dessine (ProcTextures.card_hash).
-func _flower_points() -> PackedVector3Array:
-	var pts: PackedVector3Array = PackedVector3Array()
-	for c: Node in _host.flowers.get_children():
-		if c is MultiMeshInstance3D and (c as MultiMeshInstance3D).visible:
-			var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh
-			if mm == null:
-				continue
-			var n: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
-			for i: int in n:
-				var xf: Transform3D = (c as MultiMeshInstance3D).transform * mm.get_instance_transform(i)
-				pts.append(xf.origin + xf.basis.y * 0.5)
-	if not pts.is_empty():
-		return pts
-	var m: Mesh = _host.flower_mi.mesh
-	if m != null:
-		# Le shader écarte les cartes dont le hachage dépasse la part gardée (fleurs : alpha >= 0,75 ; fruits).
-		var fl_keep: float = float(_host.flower_mat.get_shader_parameter("flower_keep"))
-		var fr_keep: float = float(_host.flower_mat.get_shader_parameter("fruit_keep"))
-		for s: int in m.get_surface_count():
-			var a: Array = m.surface_get_arrays(s)
-			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var col: PackedColorArray = a[Mesh.ARRAY_COLOR]
-			for i: int in range(0, v.size() - 3, 4):
-				var keep: float = fl_keep if col.size() > i and col[i].a >= 0.75 else fr_keep
-				if ProcTextures.card_hash(i / 4) <= keep:
-					pts.append((v[i] + v[i + 1] + v[i + 2] + v[i + 3]) * 0.25)
-	return pts
-
-
-## Sommets du maillage, au plus `cap` environ par surface (0 : tous).
-static func _mesh_points(m: Mesh, cap: int = 4000) -> PackedVector3Array:
-	var pts: PackedVector3Array = PackedVector3Array()
-	if m == null:
-		return pts
-	for s: int in m.get_surface_count():
-		var a: Array = m.surface_get_arrays(s)
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var step: int = 1 if cap <= 0 else maxi(1, v.size() / cap)
-		for i: int in range(0, v.size(), step):
-			pts.append(v[i])
-	return pts
+	return OrganViews.mesh_points(_host.leaf_mi.mesh)
 
 
 ## Le point le plus avancé vers `side` parmi ceux de la moitié haute du houppier (toute la hauteur pour une plante
