@@ -8,7 +8,8 @@ extends Node
 ## (feuillu, fruitier, résineux) pousse ARBRE_ANS ans (60, ou DENDRO_PLANTNET_ANS) : forme adulte de la couronne,
 ## écorce passée au stade adulte ;
 ## les autres BotanyPlates.YEARS. Une plante dont le tronc meurt dehors repousse sous la serre tropicale.
-## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; fleur le jour de la dernière année où la
+## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; rameau (arbres seulement : le rameau d'hiver,
+## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour de la dernière année où la
 ## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
 ## son port, au jour où ses plantes sont les plus hautes.
 ##
@@ -18,7 +19,7 @@ extends Node
 ## la caméra vise, du côté éclairé, le point de l'organe le plus en dehors du houppier (fleur, fruit : le plus
 ## en dehors que rien ne cache, voir _visible_point ; fruits à l'aisselle des feuilles : la pousse qui les porte,
 ## dans un cadre de 1,5 longueur de feuille) ; le cadre fait 2,5 longueurs
-## de feuille (feuille), 3 (fleur, fruit) ou un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est
+## de feuille (feuille), 3 (fleur, fruit), 4 (rameau : l'extrémité du bois la plus en dehors) ou un peu plus que le diamètre du tronc (écorce, à 1,30 m). Rien n'est
 ## propre à une espèce.
 ##
 ## Sortie : <DENDRO_PLANTNET_OUT>/<id>_<organe>.jpg (JPEG 90 %, PX de côté) et vues.tsv (id, nom latin, catégorie,
@@ -38,6 +39,7 @@ const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
 const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autre du côté éclairé
 const VISIBLES_MAX: int = 200      # fleurs ou fruits essayés pour trouver une ligne de vue dégagée
 const VISIBLE_MARGE: float = 0.03  # m : la ligne de vue s'arrête à cette distance de l'organe
+const HIVER_JOUR: int = 15         # jour de l'année de la vue d'hiver des arbres (rameau nu, mi-janvier)
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
 
 var _vp: SubViewport
@@ -197,6 +199,7 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 	var shots: Array = [[BotanyPlates.DOY, "port"], [BotanyPlates.DOY, "feuille"]]
 	if cat in ARBRES:
 		shots.append([BotanyPlates.DOY, "ecorce"])
+		shots.append([HIVER_JOUR, "rameau"])
 	if day_f > 0:
 		shots.append([day_f, "fleur"])
 	if day_r > 0:
@@ -260,6 +263,14 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				var w: float = clampf(d_m * 1.4, 0.12, 1.2)
 				var ax: Vector3 = _trunk_axis(y, d_m)
 				_frame_point(ax + side * d_m * 0.5, side, w, 0.0)
+			"rameau":
+				# Rameau d'hiver : l'extrémité du bois la plus en dehors du houppier, le cadre recule d'un quart vers
+				# l'intérieur pour que le rameau le traverse.
+				var p: Variant = _outer_point(_mesh_points(_host.wood_mi.mesh, 0), box, side)
+				if p == null:
+					return shots
+				var w: float = clampf(t.get_leaf_length_m() * 4.0, 0.15, 0.5)
+				_frame_point(p - side * w * 0.25, side, w, 0.25)
 			"feuille":
 				var p: Variant = _outer_point(_leaf_points(), box, side)
 				if p == null:
