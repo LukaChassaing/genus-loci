@@ -305,6 +305,24 @@
         fruit_kind: Nut,
         // measured: fresh seed 13-20 g [bfbi_seed_mass].
         fruit_mass_g: 16.0,
+        // The seed (conker): glossy red-brown, 34-48 x 25-37 mm, a large
+        // white hilum [bfbi_graine]: 41 x 31 mm; thickness, share of the
+        // hilum, its place on the side towards the base and the colours
+        // estimated [à sourcer : épaisseur du marron, part et place du
+        // hile].
+        seed: Some((
+            length_mm: 41.0,
+            width_mm: 31.0,
+            thickness_mm: 24.0,
+            bend: 0.0,
+            angles: 0,
+            beaks: 0,
+            ridges: 0.0,
+            color: (0.30, 0.14, 0.06),
+            gloss: 0.8,
+            hilum: 0.2,
+            hilum_color: (0.56, 0.48, 0.36),
+        )),
         // estimated: no mast interval found.
         crop_interval_years: 1.0,
         // estimated.

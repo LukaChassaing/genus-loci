@@ -1058,6 +1058,16 @@ pub struct SeedLook {
     pub ridges: f32,
     /// Colour of the ripe, dry seed (RGB 0..1).
     pub color: [f32; 3],
+    /// Gloss of the coat, 0 (matt) .. 1 (polished, the conker).
+    #[serde(default)]
+    pub gloss: f32,
+    /// Share of the surface taken by the hilum, the scar where the seed was
+    /// attached (a pale patch on one face); 0 = not drawn.
+    #[serde(default)]
+    pub hilum: f32,
+    /// Colour of the hilum (RGB 0..1).
+    #[serde(default)]
+    pub hilum_color: [f32; 3],
 }
 
 /// Inside of a fleshy fruit, for the section of the botanical plate.

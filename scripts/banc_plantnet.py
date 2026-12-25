@@ -11,7 +11,8 @@ Clé d'API : comme scripts/verifier_photos.py (PLANTNET_API_KEY ou ~/.config/den
 jamais écrite ni affichée (elle passe dans l'URL : l'URL n'est jamais journalisée).
 
 Chaque vue (une image, un organe) part seule à Pl@ntNet : projet « all », organe déclaré (port -> auto, feuille ->
-leaf, écorce -> bark, fleur -> flower, fruit -> fruit, rameau -> branch, graine -> seed), 20 réponses, sans rejet « pas une plante » (les images sont
+leaf, écorce -> bark, fleur -> flower, fruit -> fruit, rameau -> branch, graine -> fruit : les galeries de Pl@ntNet
+n'ont pas de catégorie graine, les graines y sont rangées avec les fruits), 20 réponses, sans rejet « pas une plante » (les images sont
 des rendus). On note le rang de l'espèce attendue et celui du premier nom de son genre, comparés par clé
 « genre espèce » (scripts/plante.py), et le verdict :
   - espèce : l'espèce attendue est première ;
@@ -46,7 +47,7 @@ from verifier_photos import UA, api_key  # noqa: E402
 API = "https://my-api.plantnet.org/v2/identify/all"
 RESULTS = ROOT / "docs" / "validation" / "plantnet.tsv"
 REPORT = ROOT / "docs" / "validation" / "plantnet.md"
-ORGANS = {"port": "auto", "feuille": "leaf", "ecorce": "bark", "fleur": "flower", "fruit": "fruit", "rameau": "branch", "graine": "seed"}
+ORGANS = {"port": "auto", "feuille": "leaf", "ecorce": "bark", "fleur": "flower", "fruit": "fruit", "rameau": "branch", "graine": "fruit"}
 ORDER = ["fleur", "fruit", "graine", "feuille", "port", "ecorce", "rameau"]
 VERDICTS = ["espèce", "espèce top 5", "genre", "échec"]
 COLUMNS = ["id", "latin", "organe", "vue", "verdict", "rang_espece", "rang_genre", "premiere", "score_premiere",

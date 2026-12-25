@@ -3,10 +3,14 @@ extends Node3D
 ## A handful of seeds (or dry fruits sown whole) scattered on a sheet of light paper, as on a seed-collection photo:
 ## the « graine » view of the Pl@ntNet bench (PlantNetViews). The look comes from TreeSim.get_floral_traits()["seed"]
 ## (dendro_core::SeedLook): an ellipsoid of the given length, width and thickness, bent like a bean (`bend`), with a
-## rounded-polygon section (`angles`), small points at the apex (`beaks`) and a network of low ridges (`ridges`, a
-## cellular-noise normal map). Nothing is specific to a species.
+## rounded-polygon section (`angles`), small points at the apex (`beaks`), a network of low ridges (`ridges`, a
+## cellular-noise normal map), a glossy or matt coat (`gloss`) and a pale hilum on one face (`hilum`, `hilum_color`;
+## the whole seed shares one roughness). Nothing is specific to a species.
 
-const COUNT: int = 12
+## Seeds in the handful: 60 / length in mm, between 3 and 12 (12 seeds of 5 mm, 3 conkers): on a photo, a few
+## conkers fill the frame as a dozen small seeds do.
+const COUNT_MAX: int = 12
+const COUNT_MIN: int = 3
 const PAPER: Color = Color(0.62, 0.60, 0.56)
 const LAT: int = 24
 const LON: int = 36
@@ -40,10 +44,12 @@ func build(look: Dictionary, k: int) -> AABB:
 	var box: AABB = AABB()
 	var faces: int = maxi(int(look["angles"]), 2)
 	var tries: int = 0
-	while placed.size() < COUNT and tries < 2000:
+	var count: int = clampi(int(round(0.06 / l)), COUNT_MIN, COUNT_MAX)
+	var reach: float = l * 2.4 * sqrt(float(count) / COUNT_MAX)
+	while placed.size() < count and tries < 2000:
 		tries += 1
-		var at: Vector2 = Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * l * 2.4
-		if at.length() > l * 2.4:
+		var at: Vector2 = Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * maxf(reach, l * 1.1)
+		if at.length() > maxf(reach, l * 1.1):
 			continue
 		var free: bool = true
 		for q: Vector2 in placed:
@@ -77,6 +83,13 @@ static func seed_mesh(look: Dictionary) -> ArrayMesh:
 	var bend: float = float(look.get("bend", 0.0))
 	var n: int = int(look.get("angles", 0))
 	var beaks: int = int(look.get("beaks", 0))
+	# Hilum: a pale patch on the side, towards the base (the end of -x), covering the share `hilum` of the surface
+	# (on a sphere the cap d . c > k covers (1 - k) / 2 of it), with a soft edge.
+	var centre: Vector3 = Vector3(-0.6, 0.0, 1.0).normalized()
+	var hilum: float = float(look.get("hilum", 0.0))
+	var coat: Color = look.get("color", Color(0.45, 0.33, 0.2))
+	var scar: Color = look.get("hilum_color", coat)
+	var cap: float = 1.0 - 2.0 * hilum
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i: int in LAT + 1:
@@ -102,6 +115,9 @@ static func seed_mesh(look: Dictionary) -> ArrayMesh:
 				var spread: float = 0.15 * apex * best
 				y *= 1.0 + spread
 				z *= 1.0 + spread
+			var dir: Vector3 = Vector3(sin(th), cos(th) * cos(ph), cos(th) * sin(ph))
+			var f: float = smoothstep(cap - 0.06, cap + 0.06, dir.dot(centre)) if hilum > 0.0 else 0.0
+			st.set_color(coat.lerp(scar, f))
 			st.set_uv(Vector2(float(j) / LON * 3.0, float(i) / LAT * 2.0))
 			st.add_vertex(Vector3(x, y, z))
 	for i: int in LAT:
@@ -120,9 +136,11 @@ static func seed_mesh(look: Dictionary) -> ArrayMesh:
 
 static func seed_material(look: Dictionary) -> StandardMaterial3D:
 	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_color = look.get("color", Color(0.45, 0.33, 0.2))
-	m.roughness = 0.75
-	m.metallic_specular = 0.25
+	m.vertex_color_use_as_albedo = true  # the coat colour and the hilum (seed_mesh)
+	m.vertex_color_is_srgb = true
+	var gloss: float = float(look.get("gloss", 0.0))
+	m.roughness = lerpf(0.75, 0.2, gloss)
+	m.metallic_specular = lerpf(0.25, 0.6, gloss)
 	var ridges: float = float(look.get("ridges", 0.0))
 	if ridges > 0.0:
 		# Network of low ridges: the cell borders of a cellular noise, as a normal map.

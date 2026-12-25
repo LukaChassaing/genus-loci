@@ -172,6 +172,9 @@ impl TreeSim {
             sd.set("beaks", k.beaks as i64);
             sd.set("ridges", k.ridges);
             sd.set("color", color(k.color));
+            sd.set("gloss", k.gloss);
+            sd.set("hilum", k.hilum);
+            sd.set("hilum_color", color(k.hilum_color));
         }
         d.set("seed", &sd);
         d.set("leaves_per_node", g.habit.leaves_per_node as i64);

@@ -9,7 +9,7 @@ extends Node
 ## écorce passée au stade adulte ;
 ## les autres BotanyPlates.YEARS. Une plante dont le tronc meurt dehors repousse sous la serre tropicale.
 ## Graine (plantes dont la graine est décrite, SeedLook) : une poignée posée sur une feuille de papier clair (SeedView),
-## loin de la plante, vue d'en haut à environ 60°, cadre de 7 longueurs de graine.
+## loin de la plante, vue d'en haut à environ 60°, le cadre 1,3 fois plus large que la poignée.
 ## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; rameau (arbres seulement : le rameau d'hiver,
 ## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour de la dernière année où la
 ## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
@@ -282,7 +282,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				_sun.light_energy = 1.0  # sur le papier clair, le soleil du plein air brûle l'image
 				_sun.shadow_bias = 0.002  # à l'échelle du millimètre, le décalage par défaut efface les ombres
 				_sun.shadow_normal_bias = 0.0
-				_frame_point(_seeds.position + sb.get_center(), side, sl * 7.0, 1.6)
+				_frame_point(_seeds.position + sb.get_center(), side, maxf(maxf(sb.size.x, sb.size.z) * 1.3, sl * 3.0), 1.6)
 			"port":
 				_frame_box(box, side)
 			"ecorce":
