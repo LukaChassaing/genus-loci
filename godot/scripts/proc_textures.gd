@@ -122,6 +122,8 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 				var lcfg: Dictionary = cfg.duplicate()
 				lcfg["pet"] = 0.04  # leaflets nearly sessile on the end of the petiole
 				lcfg["obovate"] = true
+				lcfg["veins"] = 16.0  # many straight, parallel lateral veins
+				lcfg["midrib"] = 1.05
 				var nlf: int = maxi(leaflets, 3)
 				var mid: float = 0.5 * float(nlf - 1)
 				var fan: float = deg_to_rad(210.0) / float(nlf - 1)
@@ -308,8 +310,8 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 					var env2: float
 					if bool(cfg.get("obovate", false)):
 						# Obovate (horse chestnut leaflet): a wedge-shaped base, widest ~65 % up, a short pointed tip.
-						env2 = sin(PI * pow(tb, 1.8))
-						hw = half_w * pow(maxf(env2, 0.0), 0.8) * (1.0 - 0.3 * pow(tb, 8.0))
+						env2 = sin(PI * pow(tb, 2.3))
+						hw = half_w * 1.15 * pow(maxf(env2, 0.0), 0.75) * (1.0 - 0.3 * pow(tb, 10.0))
 						# Coarse, irregular (double) teeth.
 						var saw_o: float = absf(fposmod(tb * 16.0, 1.0) - 0.5) * 2.0
 						hw *= 1.0 - serr * 0.10 * (1.0 - saw_o) * (0.6 + 0.4 * absf(sin(tb * 37.0)))
@@ -323,11 +325,11 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 				d = hw - absf(s)
 				# Midrib + lateral veins + slight base-to-tip gradient + edge darkening.
 				if absf(s) < 0.011:
-					v *= 1.18
+					v *= float(cfg.get("midrib", 1.18))
 				else:
 					var q: float = absf(fposmod((tb - 0.45 * absf(s)) * veins, 1.0) - 0.5)
 					if q < 0.035:
-						v *= 1.1
+						v *= 1.1 if not cfg.has("midrib") else 0.93  # impressed veins: darker grooves
 				v *= 0.88 + 0.12 * tb
 				v *= 0.82 + 0.18 * clampf(d * px_l / 5.0, 0.0, 1.0)
 			var a: float = clampf(d * px_l + 0.5, 0.0, 1.0)

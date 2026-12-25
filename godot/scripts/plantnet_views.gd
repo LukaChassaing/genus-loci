@@ -41,6 +41,7 @@ const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un t
 const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
 const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autre du côté éclairé
 const HIVER_JOUR: int = 15         # jour de l'année de la vue d'hiver des arbres (rameau nu, mi-janvier)
+const FEUILLE_CADRE: float = 2.5     # largeur du gros plan de feuille, en longueurs de feuille (1,25 essayé : pas mieux)
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
 
 var _vp: SubViewport
@@ -307,10 +308,15 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				var w: float = clampf(t.get_leaf_length_m() * 4.0, 0.15, 0.5)
 				_frame_point(p - side * w * 0.25, side, w, 0.25)
 			"feuille":
-				var p: Variant = _outer_point(_leaf_points(), box, side)
+				# The first leaf from outside that nothing hides (OrganViews.visible_point, as for the flowers).
+				var w: float = clampf(t.get_leaf_length_m() * FEUILLE_CADRE, 0.08, 0.8)
+				var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
+				var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
+				var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
+				var p: Variant = OrganViews.visible_point(_host, _leaf_points(), lo, hi, side, dist, 0.25)
 				if p == null:
 					return shots
-				_frame_point(p, side, clampf(t.get_leaf_length_m() * 2.5, 0.08, 0.8), 0.25)
+				_frame_point(p, side, w, 0.25)
 			"fleur", "fruit":
 				# Le même choix que les vues Fleur et Fruit du mode libre (OrganViews).
 				var want: bool = organ == "fruit"
