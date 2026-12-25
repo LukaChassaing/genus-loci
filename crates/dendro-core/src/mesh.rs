@@ -200,6 +200,14 @@ pub(crate) struct TubeStyle {
     /// offset as a share of the span length (0 = straight spans, default).
     /// See `bow_axis`.
     pub bow: f32,
+    /// Zigzag of the axes thinner than `twig_radius`: direction change (rad)
+    /// at each node, alternately to either side; 0 = none (default). See
+    /// `zigzag_axis`.
+    pub zigzag: f32,
+    /// Node spacing (m) of that zigzag.
+    pub zigzag_step: f32,
+    /// Triangles (beyond the tree's budget) the zigzag rings may add.
+    pub zigzag_budget: usize,
 }
 
 const NONE: u32 = u32::MAX;
@@ -300,6 +308,63 @@ fn bow_axis(rings: &mut Vec<Ring>, first: usize, bow: f32, key: u64) {
     *rings = out;
 }
 
+/// Thickest drawn twig radius (m) still zigzagging (see `zigzag_axis`).
+const ZIGZAG_MAX_RADIUS: f32 = 0.003;
+
+/// Zigzag of a twig from node to node (display only): rings inserted every
+/// `step` metres of path along the axis, offset sideways alternately by
+/// step / 2 x tan(angle / 2), so the twig changes direction by `angle` at
+/// each node, to one side then the other. The offset is horizontal,
+/// across the span (the plane of the leaves of a plagiotropic distichous
+/// shoot). Existing rings stay where they are (side axes and leaves keep
+/// their attachment points); no node is placed within a third of a step
+/// of them.
+fn zigzag_axis(rings: &mut Vec<Ring>, first: usize, angle: f32, step: f32) {
+    if rings.len() < first + 2 || angle <= 0.0 || step <= 0.0 {
+        return;
+    }
+    let amp = 0.5 * step * (0.5 * angle).dtan();
+    let src = std::mem::take(rings);
+    let mut out = Vec::with_capacity(src.len() * 4);
+    out.extend_from_slice(&src[..=first]);
+    let mut path = 0.0f32;
+    for k in first..src.len() - 1 {
+        let (a, b) = (src[k], src[k + 1]);
+        let ab = b.center - a.center;
+        let len = ab.length();
+        if len > 1e-4 {
+            let d = ab * (1.0 / len);
+            let side = d.cross(Vec3::Y).normalize_or(Vec3::new(1.0, 0.0, 0.0));
+            let mut n = (path / step).floor() as i64 + 1;
+            loop {
+                let s = n as f32 * step - path;
+                if s > len - 0.33 * step {
+                    break;
+                }
+                let t = s / len;
+                if s >= 0.33 * step && a.radius + (b.radius - a.radius) * t < ZIGZAG_MAX_RADIUS {
+                    let sign = if n % 2 == 0 { 1.0 } else { -1.0 };
+                    out.push(Ring {
+                        center: a.center + ab * t + side * (sign * amp),
+                        radius: a.radius + (b.radius - a.radius) * t,
+                        tangent: d,
+                        color: a.color,
+                    });
+                }
+                n += 1;
+            }
+        }
+        path += len;
+        out.push(b);
+    }
+    for k in first..out.len() {
+        let a = out[k.saturating_sub(1).max(first)].center;
+        let b = out[(k + 1).min(out.len() - 1)].center;
+        out[k].tangent = (b - a).normalize_or(out[k].tangent);
+    }
+    *rings = out;
+}
+
 /// Smooth thick axes: insert Catmull-Rom points between ring centres
 /// (the curve passes through the original centres, so side axes stay
 /// attached). Segments are subdivided to about 2.5 radii per span, at most
@@ -348,7 +413,24 @@ fn smooth_axis(rings: &mut Vec<Ring>, first: usize, min_r: f32, skip_below_y: f3
 /// chains of `continues` segments; they are emitted thickest first until
 /// `tri_budget` is exhausted, skipping axes thinner than `min_radius`.
 /// Requires `parent < index` for every segment.
+///
+/// The twig zigzag (`TubeStyle::zigzag`) has its own triangle budget
+/// (`TubeStyle::zigzag_budget`), on top of `tri_budget`: the axes drawn are
+/// the same with or without it. When the zigzag does not fit in its budget,
+/// the whole tree is drawn with straight twigs.
 pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, style: TubeStyle) -> MeshData {
+    if style.zigzag > 0.0 {
+        let (mesh, full) = build_tubes_once(segs, tri_budget, min_radius, style);
+        if full {
+            return mesh;
+        }
+    }
+    build_tubes_once(segs, tri_budget, min_radius, TubeStyle { zigzag: 0.0, ..style }).0
+}
+
+/// `build_tubes` in one pass; the flag is false (and the mesh unfinished)
+/// when the zigzag ran out of budget.
+fn build_tubes_once(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, style: TubeStyle) -> (MeshData, bool) {
     let n = segs.len();
     let mut next = vec![NONE; n];
     for (i, s) in segs.iter().enumerate() {
@@ -376,6 +458,7 @@ pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, 
     let mut mesh = MeshData::default();
     mesh.reserve(tri_budget * 3 / 4, tri_budget * 3);
     let mut used = 0usize;
+    let mut zig_used = 0usize;
     // Segments actually drawn: an axis whose parent axis was dropped for
     // budget is dropped too (no floating fragments).
     let mut drawn = vec![false; n];
@@ -424,9 +507,22 @@ pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, 
         if r0 < style.smooth_min_radius {
             bow_axis(&mut rings, first, style.bow, rng::mix(start as u64 ^ 0xB0E));
         }
-        let tris = (rings.len() - 1) * radial * 2;
+        let straight = rings.len();
+        if r0 < style.twig_radius {
+            zigzag_axis(&mut rings, first, style.zigzag, style.zigzag_step);
+        }
+        // The zigzag rings are paid from their own budget, so the axes drawn
+        // are the same with or without them.
+        let zig_tris = (rings.len() - straight) * radial * 2;
+        let tris = (straight - 1) * radial * 2;
         if used + tris > tri_budget {
             continue;
+        }
+        if zig_tris > 0 {
+            if zig_used + zig_tris > style.zigzag_budget {
+                return (mesh, false);
+            }
+            zig_used += zig_tris;
         }
         for &c in &chain {
             drawn[c] = true;
@@ -435,9 +531,9 @@ pub(crate) fn build_tubes(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, 
         let phase = rng::unit(rng::mix(start as u64 ^ 0xBA4C)) * std::f32::consts::TAU;
         let path0 = style.path_uv2.then(|| (segs[start as usize].path0, (rng::mix(start as u64 ^ 0xF10) % 64) as f32));
         let flare = if root_axis { style } else { TubeStyle::default() };
-        used += emit_rings(&mut mesh, &rings, radial, flare, irregular, phase, path0, style.bark_uv2);
+        used += emit_rings(&mut mesh, &rings, radial, flare, irregular, phase, path0, style.bark_uv2) - zig_tris;
     }
-    mesh
+    (mesh, true)
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -877,5 +973,44 @@ mod tests {
             let h = (p[0] * p[0] + p[2] * p[2]).sqrt();
             assert!(h <= 0.5 * 1.7 + 1.01, "vertex too far out: {p:?}");
         }
+    }
+
+    /// The zigzag turns the twig by the given angle at each node,
+    /// alternately to either side, one node per step, and keeps the end
+    /// rings in place.
+    #[test]
+    fn zigzag_turns_at_each_node() {
+        let a = Ring { center: Vec3::ZERO, radius: 0.001, tangent: Vec3::new(1.0, 0.0, 0.0), color: [0.5; 4] };
+        let b = Ring { center: Vec3::new(0.4, 0.0, 0.0), ..a };
+        let mut rings = vec![a, b];
+        let angle = 25f32.to_radians();
+        zigzag_axis(&mut rings, 0, angle, 0.04);
+        assert_eq!(rings.len(), 2 + 9, "nodes at 4 cm on a 40 cm span, none within a third of a step of its ends");
+        assert_eq!(rings[0].center, a.center);
+        assert_eq!(rings[rings.len() - 1].center, b.center);
+        for k in 1..rings.len() - 2 {
+            let d = |i: usize| (rings[i + 1].center - rings[i].center).normalize_or(Vec3::ZERO);
+            let (d0, d1) = (d(k), d(k + 1));
+            if k + 1 < rings.len() - 2 {
+                let turn = d0.dot(d1).clamp(-1.0, 1.0).dacos();
+                assert!((turn - angle).abs() < 1e-3, "turn {} deg at node {k}", turn.to_degrees());
+            }
+            // Successive nodes lie on opposite sides of the span, in the horizontal plane.
+            assert!(rings[k].center.z * rings[k + 1].center.z < 0.0);
+            assert!(rings[k].center.y.abs() < 1e-6);
+        }
+    }
+
+    /// Without its own budget, the zigzag is left out and the mesh is the
+    /// straight one; with it, only rings are added.
+    #[test]
+    fn zigzag_has_its_own_budget() {
+        let segs = [seg(NONE, Vec3::ZERO, Vec3::new(0.0, 1.0, 0.0), 0.05, false), seg(0, Vec3::new(0.0, 1.0, 0.0), Vec3::new(1.0, 1.0, 0.0), 0.001, false)];
+        let straight = build_tubes(&segs, 100_000, 0.0, TubeStyle::default());
+        let zig = TubeStyle { zigzag: 0.4, zigzag_step: 0.04, twig_radius: 0.006, ..Default::default() };
+        let starved = build_tubes(&segs, 100_000, 0.0, TubeStyle { zigzag_budget: 10, ..zig });
+        assert_eq!(starved.positions, straight.positions);
+        let full = build_tubes(&segs, 100_000, 0.0, TubeStyle { zigzag_budget: 10_000, ..zig });
+        assert!(full.indices.len() > straight.indices.len());
     }
 }

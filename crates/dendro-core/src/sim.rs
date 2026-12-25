@@ -30,6 +30,9 @@ pub const DAYS_PER_YEAR: u32 = 365;
 
 /// Triangle budget of the wood (trunk + branches) mesh.
 pub const WOOD_TRI_BUDGET: usize = 220_000;
+/// Triangles the twig zigzag may add to the wood mesh, beyond
+/// `WOOD_TRI_BUDGET` (`mesh::TubeStyle::zigzag_budget`).
+pub const WOOD_ZIGZAG_TRI_BUDGET: usize = 160_000;
 /// Bow of the straight spans of thin and medium wood (`mesh::TubeStyle::bow`).
 const WOOD_BOW: f32 = 0.08;
 /// Triangle budget of the root mesh.
@@ -1257,8 +1260,11 @@ impl Simulation {
             path_uv2: false,
             bark_uv2: true,
             square_max_radius: if self.genome.habit.stem_section == crate::genome::StemSection::Square { SQUARE_STEM_MAX_RADIUS } else { 0.0 },
-            // Display choice [à sourcer]: thin and medium spans bowed by ~5 % of their length.
+            // Display choice [à sourcer]: thin and medium spans bowed by ~8 % of their length.
             bow: WOOD_BOW,
+            zigzag: self.genome.architecture.twig_zigzag_deg.to_radians(),
+            zigzag_step: self.genome.architecture.internode_length_m,
+            zigzag_budget: WOOD_ZIGZAG_TRI_BUDGET,
         };
         mesh::build_tubes(&segs, WOOD_TRI_BUDGET, 0.0008, style)
     }

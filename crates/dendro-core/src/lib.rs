@@ -80,5 +80,5 @@ pub use wind::{DamageKind, WindDamage, WindDebris};
 pub use soil::{Horizon, HorizonKind, SoilError, SoilLayerState, SoilProfile};
 pub use sim::{
     ShapeMetrics, Simulation, TreeStats, DAYS_PER_YEAR, FINE_ROOT_TRI_BUDGET, FLOWER_TRI_BUDGET, LEAF_TRI_BUDGET, ROOT_TRI_BUDGET,
-    WOOD_TRI_BUDGET,
+    WOOD_TRI_BUDGET, WOOD_ZIGZAG_TRI_BUDGET,
 };

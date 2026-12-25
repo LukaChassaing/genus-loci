@@ -277,6 +277,13 @@ pub struct Architecture {
     pub phototropism: f32,
     /// Random deviation of each annual shoot (deg) -> sinuous limbs.
     pub sinuosity_deg: f32,
+    /// Zigzag of the thin twigs from node to node (deg): the twig changes
+    /// direction by this angle at each node, alternately to one side and
+    /// the other (elms, zelkova, plane: the shoot bends away from each
+    /// bud). Drawn only (wood mesh, axes thinner than 6 mm, one bend per
+    /// `internode_length_m`); 0 = straight twigs (default).
+    #[serde(default)]
+    pub twig_zigzag_deg: f32,
     /// Yearly probability that an axis loses its terminal bud and is
     /// continued by a subterminal lateral (sympodial-looking "elbow"; oak
     /// terminal buds are frequently lost to frost, insects or lammas

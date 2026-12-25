@@ -94,6 +94,9 @@
         phototropism: 0.12,
         // measured, qualitative: zigzag twigs [ncsu_rameaux, berlin_rameaux].
         sinuosity_deg: 12.0,
+        // estimated: zigzag twigs [ncsu_rameaux, berlin_rameaux]; the angle
+        // at each node is a display value [à sourcer : angle du zigzag].
+        twig_zigzag_deg: 25.0,
         // estimated.
         leader_loss_probability: 0.10,
         leader_loss_angle_deg: 22.0,

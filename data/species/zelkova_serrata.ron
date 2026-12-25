@@ -87,6 +87,9 @@
         crown_spread_ratio: 0.65,
         phototropism: 0.12,
         sinuosity_deg: 7.0,
+        // estimated: zigzag twigs [icraf_rameau]; the angle at each node is
+        // a display value [à sourcer : angle du zigzag].
+        twig_zigzag_deg: 25.0,
         // estimated: the terminal bud of the shoot aborts in Ulmaceae
         // [apweb_bourgeon_terminal] (zigzag twigs [icraf_rameau]); the
         // engine relays the leader only on loss, kept as the nettle tree.
