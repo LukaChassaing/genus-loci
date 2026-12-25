@@ -845,6 +845,82 @@ static func make_fruit_texture(single: bool = false) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## Spiny capsules (horse chestnut husks): `count` round capsules on short stalks from a common point at the bottom of
+## the card, each covered with short conical spines (seen on the outline and, on the face, as small dark-based points).
+## Grey shading as make_fruit_texture; the vertex colour gives the hue (green, then brown when ripe).
+static func make_spiny_fruit_texture(count: int = 3) -> ImageTexture:
+	var n: int = BLOSSOM_SIZE
+	var data: PackedByteArray = _new_card_image(n, 170)
+	var base: Vector2 = Vector2(0.5, 1.0)
+	var all: Array[Array] = [[Vector2(0.50, 0.38), 0.26], [Vector2(0.27, 0.62), 0.21], [Vector2(0.74, 0.60), 0.22]]
+	var balls: Array[Array] = all.slice(0, clampi(count, 1, 3))
+	for c: Array in balls:
+		var p: Vector2 = c[0]
+		_stalk(data, n, base, Vector2(lerpf(base.x, p.x, 0.4), lerpf(base.y, p.y, 0.4)), p + Vector2(0.0, c[1] * 0.8), 0.012, Color(0.50, 0.55, 0.32))
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 4421
+	for c: Array in balls:
+		var p: Vector2 = c[0]
+		var rad: float = c[1]
+		# Spines: angles around the outline (outward points) and points on the face.
+		var tips: Array[Vector2] = []
+		for k: int in 22:
+			tips.append(Vector2.from_angle(TAU * (k + rng.randf_range(-0.3, 0.3)) / 22.0))
+		var dots: Array[Vector2] = []
+		for k: int in 26:
+			var a: float = rng.randf() * TAU
+			dots.append(Vector2.from_angle(a) * sqrt(rng.randf()) * 0.85)
+		var ext: float = 1.3
+		var x0: int = maxi(0, int((p.x - rad * ext) * n))
+		var x1: int = mini(n - 1, int((p.x + rad * ext) * n))
+		var y0: int = maxi(0, int((p.y - rad * ext) * n))
+		var y1: int = mini(n - 1, int((p.y + rad * ext) * n))
+		for yi: int in range(y0, y1 + 1):
+			for xi: int in range(x0, x1 + 1):
+				var q: Vector2 = Vector2((float(xi) + 0.5) / n - p.x, (float(yi) + 0.5) / n - p.y)
+				var qn: Vector2 = q / rad
+				var r: float = qn.length()
+				# Outline spine: a thin cone from the surface out to 1.25 radii.
+				var spine: float = 0.0
+				if r > 0.95 and r < 1.25:
+					var dir: Vector2 = qn / maxf(r, 1e-4)
+					for t: Vector2 in tips:
+						var across: float = absf(dir.cross(t))
+						var w: float = 0.06 * (1.25 - r) / 0.3
+						if dir.dot(t) > 0.0 and across < w:
+							spine = 1.0
+							break
+				if r > 1.0 and spine <= 0.0:
+					continue
+				var a2: float = clampf((1.0 - r) * rad * n + 0.5, 0.0, 1.0) if spine <= 0.0 else 1.0
+				var z: float = sqrt(maxf(0.0, 1.0 - minf(qn.length_squared(), 1.0)))
+				var nrm: Vector3 = Vector3(qn.x, qn.y, z).normalized()
+				var diff: float = clampf(nrm.dot(Vector3(-0.45, -0.6, 0.65).normalized()), 0.0, 1.0)
+				var v: float = 0.45 + 0.50 * diff
+				if spine > 0.0:
+					v = 0.55
+				else:
+					for d: Vector2 in dots:
+						var dd: float = (qn - d).length()
+						if dd < 0.07:
+							v = lerpf(v * 0.6, minf(v * 1.3, 1.0), dd / 0.07)  # spine base shadow, lit tip
+							break
+				_put(data, n, xi, yi, v, v, v, a2)
+	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+static var _spiny_tex: ImageTexture = null
+## Fruit card picture: spiny capsules when the husk has spines (TreeSim.get_fruit_spines), else `fallback`.
+static func fruit_card_texture(spines: int, fallback: ImageTexture) -> ImageTexture:
+	if spines <= 0:
+		return fallback
+	if _spiny_tex == null:
+		_spiny_tex = make_spiny_fruit_texture()
+	return _spiny_tex
+
+
 ## A pendent woody cone (Picea, Pinus, Larix: `erect` false) or an erect cone (Abies: `erect` true), drawn as an
 ## elongated ovoid of overlapping scales. Same conventions as make_fruit_texture (stalk at the bottom of the image
 ## = the attachment, v = 0 at the distal end; grey shading, vertex colour gives the hue). Conifer strobili (the

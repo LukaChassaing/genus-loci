@@ -444,7 +444,7 @@ func _apply_species_look() -> void:
 func _apply_fruit_look(kind: int) -> void:
 	var pair: Array = ProcTextures.fruit_textures(kind)
 	flower_mat.set_shader_parameter("flower_tex", ProcTextures.flower_texture(sim.get_blossom_shape(), pair[0]))
-	flower_mat.set_shader_parameter("fruit_tex", pair[1])
+	flower_mat.set_shader_parameter("fruit_tex", ProcTextures.fruit_card_texture(sim.get_fruit_spines(), pair[1]))
 
 
 func _apply_seed(new_seed: int) -> void:

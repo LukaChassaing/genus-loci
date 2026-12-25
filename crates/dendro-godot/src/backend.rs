@@ -643,6 +643,11 @@ impl Backend {
         self.sim.genome().reproduction.axillary_fruit
     }
 
+    /// Spines on the husk of the fruit (`ReproductionTraits::husk`); 0 = none or no husk.
+    pub fn fruit_spines(&self) -> i32 {
+        self.sim.genome().reproduction.husk.map_or(0, |h| h.spines as i32)
+    }
+
     /// Shape of the blossom cards: 0 rounded cluster, 1 erect panicle.
     pub fn blossom_shape(&self) -> i32 {
         match self.sim.genome().reproduction.blossom_shape {

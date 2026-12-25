@@ -81,7 +81,7 @@ func _species_look(s: TreeSim) -> void:
 	ProcTextures.apply_scan(bark_shader, s.get_bark_scan())
 	var fruit: Array = ProcTextures.fruit_textures(ProcTextures.fruit_look_kind(s))
 	flower_mat.set_shader_parameter("flower_tex", ProcTextures.flower_texture(s.get_blossom_shape(), fruit[0]))
-	flower_mat.set_shader_parameter("fruit_tex", fruit[1])
+	flower_mat.set_shader_parameter("fruit_tex", ProcTextures.fruit_card_texture(s.get_fruit_spines(), fruit[1]))
 	var bloom: float = s.get_bloom_progress()
 	flower_mat.set_shader_parameter("flower_keep", clampf(s.get_flower_density() * 1.6, 0.0, 1.0) * (1.0 - 0.7 * smoothstep(0.6, 1.0, bloom)))
 	flower_mat.set_shader_parameter("fruit_keep", clampf(s.get_fruit_density() * 1.5, 0.0, 1.0))

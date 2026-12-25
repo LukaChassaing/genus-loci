@@ -811,6 +811,11 @@ impl TreeSim {
     fn get_axillary_fruit(&self) -> bool {
         self.backend.axillary_fruit()
     }
+    /// Spines on the husk of the fruit (0: none): the fruit cards show spiny capsules (horse chestnut).
+    #[func]
+    fn get_fruit_spines(&self) -> i32 {
+        self.backend.fruit_spines()
+    }
     /// Shape of the blossom cards (flower texture): 0 rounded cluster, 1 erect panicle (« chandelle »).
     #[func]
     fn get_blossom_shape(&self) -> i32 {

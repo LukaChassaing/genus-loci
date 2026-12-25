@@ -294,8 +294,11 @@
         // measured: erect terminal panicle, conical to cylindrical, 15-30 x 10 cm
         // (BFBI, fact 24 of the information file).
         blossom_shape: ErectPanicle,
+        // measured: 2-5 (8) capsules on the panicle [fact 25 of the information file,
+        // Atlas and BFBI] of 5-8 cm [bfbi_capsule]: a cluster of about three, 15 cm.
+        fruit_cluster_cm: 15.0,
         // measured: capsule 5-8 cm [bfbi_capsule].
-        fruit_cluster_cm: 6.5,
+        fruit_diameter_cm: 6.5,
         // white with a yellow-pink blotch (BFBI, fact 24 of the information file).
         flower_color: (0.96, 0.94, 0.88),
         // estimated: few fruits per panicle (Atlas and BFBI, fact 25 of the information file).
