@@ -161,6 +161,19 @@ impl TreeSim {
         d.set("fruit_neck", r.fruit_neck);
         d.set("fruit_color_unripe", color(r.fruit_color_unripe));
         d.set("fruit_flesh_color", color(r.fruit_flesh_color.unwrap_or([0.95, 0.90, 0.70])));
+        // Seed or dry fruit sown whole (the « graine » view); empty when not described.
+        let mut sd = VarDictionary::new();
+        if let Some(k) = r.seed {
+            sd.set("length_m", k.length_mm * 0.001);
+            sd.set("width_m", k.width_mm * 0.001);
+            sd.set("thickness_m", k.thickness_mm * 0.001);
+            sd.set("bend", k.bend);
+            sd.set("angles", k.angles as i64);
+            sd.set("beaks", k.beaks as i64);
+            sd.set("ridges", k.ridges);
+            sd.set("color", color(k.color));
+        }
+        d.set("seed", &sd);
         d.set("leaves_per_node", g.habit.leaves_per_node as i64);
         d.set("square_stem", g.habit.stem_section == StemSection::Square);
         d

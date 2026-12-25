@@ -8,6 +8,8 @@ extends Node
 ## (feuillu, fruitier, résineux) pousse ARBRE_ANS ans (60, ou DENDRO_PLANTNET_ANS) : forme adulte de la couronne,
 ## écorce passée au stade adulte ;
 ## les autres BotanyPlates.YEARS. Une plante dont le tronc meurt dehors repousse sous la serre tropicale.
+## Graine (plantes dont la graine est décrite, SeedLook) : une poignée posée sur une feuille de papier clair (SeedView),
+## loin de la plante, vue d'en haut à environ 60°, cadre de 7 longueurs de graine.
 ## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; rameau (arbres seulement : le rameau d'hiver,
 ## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour de la dernière année où la
 ## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est. Une planche de potager n'a que
@@ -24,7 +26,7 @@ extends Node
 ##
 ## Sortie : <DENDRO_PLANTNET_OUT>/<id>_<organe>.jpg (JPEG 90 %, PX de côté) et vues.tsv (id, nom latin, catégorie,
 ## organe, âge, jour de l'année, fichier). Variables : DENDRO_PLANTNET_OUT (dossier absolu, obligatoire),
-## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement), DENDRO_PLANTNET_ANS (âge des arbres), DENDRO_PLANTNET_VUES=N (N vues
+## DENDRO_PLANTNET_IDS=id1,id2 (une partie seulement), DENDRO_PLANTNET_ORGANES=graine,rameau (ces organes seulement), DENDRO_PLANTNET_ANS (âge des arbres), DENDRO_PLANTNET_VUES=N (N vues
 ## par gros plan, défaut 1 : la caméra tourne autour de la plante de -ECART_DEG à +ECART_DEG par rapport au côté
 ## éclairé et vise à chaque fois un autre organe ; fichiers <id>_<organe>_<k>.jpg, colonne « vue » = k ; le port
 ## reste unique). Une plante déjà dans vues.tsv est sautée (reprise).
@@ -46,6 +48,7 @@ var _vp: SubViewport
 var _host: PlantMount
 var _cam: Camera3D
 var _sun: DirectionalLight3D
+var _seeds: SeedView
 
 
 func _ready() -> void:
@@ -107,6 +110,9 @@ func _build_viewport() -> void:
 	ground.material_override = gm
 	ground.position.y = -0.01
 	_vp.add_child(ground)  # hors de PlantMount : il n'entre pas dans la boîte de la plante
+	_seeds = SeedView.new()
+	_seeds.position = Vector3(150.0, 0.0, 150.0)  # loin de la plante, sur sa feuille de papier
+	_vp.add_child(_seeds)
 	_cam = Camera3D.new()
 	_cam.fov = GROS_PLAN_FOV
 	_cam.near = 0.02
@@ -204,6 +210,11 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 		shots.append([day_f, "fleur"])
 	if day_r > 0:
 		shots.append([day_r, "fruit"])
+	if not (probe.get_floral_traits().get("seed", {}) as Dictionary).is_empty():
+		shots.append([BotanyPlates.DOY, "graine"])
+	var organes: String = OS.get_environment("DENDRO_PLANTNET_ORGANES")
+	if organes != "":
+		shots = shots.filter(func(s: Array) -> bool: return s[1] in organes.split(","))
 	shots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var t: TreeSim = _new_sim(reg, idx, warm)
 	var done: int = 0
@@ -252,7 +263,26 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 	for k: int in n:
 		var off: float = 0.0 if n == 1 else ECART_DEG * (2.0 * k / (n - 1) - 1.0)
 		var side: Vector3 = lit.rotated(Vector3.UP, deg_to_rad(off))
+		_cam.near = 0.05
+		_sun.directional_shadow_max_distance = 120.0
+		_sun.light_energy = 1.6
+		_sun.shadow_bias = 0.1
+		_sun.shadow_normal_bias = 2.0
 		match organ:
+			"graine":
+				var look: Dictionary = t.get_floral_traits().get("seed", {})
+				var sb: AABB = _seeds.build(look, k)
+				if sb.size == Vector3.ZERO:
+					return shots
+				for i: int in 4:
+					await get_tree().process_frame  # la carte de relief (bruit) se calcule en tâche de fond
+				var sl: float = float(look["length_m"])
+				_cam.near = sl * 0.5
+				_sun.directional_shadow_max_distance = sl * 60.0
+				_sun.light_energy = 1.0  # sur le papier clair, le soleil du plein air brûle l'image
+				_sun.shadow_bias = 0.002  # à l'échelle du millimètre, le décalage par défaut efface les ombres
+				_sun.shadow_normal_bias = 0.0
+				_frame_point(_seeds.position + sb.get_center(), side, sl * 7.0, 1.6)
 			"port":
 				_frame_box(box, side)
 			"ecorce":

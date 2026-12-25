@@ -1026,6 +1026,38 @@ pub struct ReproductionTraits {
     /// fruit, not as blossom cards (renderer only).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub axillary_fruit: bool,
+    /// What one holds in the hand after the harvest: the seed, or the dry
+    /// fruit that is sown whole (nutlet, dry drupe, achene). Drawn on its
+    /// own (the « graine » view of the Pl@ntNet bench); `None` = not
+    /// described (renderer only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seed: Option<SeedLook>,
+}
+
+/// Look of a seed or of a dry fruit sown whole (renderer only). The body is
+/// an ellipsoid (length along its axis, width, thickness), bent like a bean,
+/// with a rounded-polygon section, small points at the apex and a network
+/// of low ridges on the surface.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SeedLook {
+    pub length_mm: f32,
+    pub width_mm: f32,
+    pub thickness_mm: f32,
+    /// Bend along the length, 0 (straight) .. 1 (kidney): sagitta of the
+    /// axis = bend x a quarter of the length.
+    #[serde(default)]
+    pub bend: f32,
+    /// Angles of the section: 0 = round or elliptic, 3 = triangular...
+    #[serde(default)]
+    pub angles: u8,
+    /// Small points (beaks, persistent styles) at the apex.
+    #[serde(default)]
+    pub beaks: u8,
+    /// Relief of a network of low ridges, 0 (smooth) .. 1.
+    #[serde(default)]
+    pub ridges: f32,
+    /// Colour of the ripe, dry seed (RGB 0..1).
+    pub color: [f32; 3],
 }
 
 /// Inside of a fleshy fruit, for the section of the botanical plate.
@@ -1158,6 +1190,7 @@ impl Default for ReproductionTraits {
             fruit_flesh_color: None,
             fruit_diameter_cm: 0.0,
             axillary_fruit: false,
+            seed: None,
         }
     }
 }

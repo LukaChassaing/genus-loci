@@ -337,6 +337,23 @@
         fruit_kind: Nut,
         // not found (absence_fruit_mass, absence_wpsm).
         fruit_mass_g: 0.0,
+        // The dry drupe is sown whole. Measured: 2.5-3.5 mm wide [tso_fruit,
+        // icraf_fruit], bean-shaped, 4-5 mm [vdberk_fruit]: 4.5 x 3 mm;
+        // thickness estimated [à sourcer : épaisseur de la drupe]. Bean
+        // shape [vdberk_fruit], bend estimated. Triangular [icraf_fruit]:
+        // 3 angles. Two small beaks [ncsu_fruit]. Network of low ridges
+        // [tso_fruit]. Copper brown when ripe [ncsu_fruit], as
+        // fruit_color_ripe.
+        seed: Some((
+            length_mm: 4.5,
+            width_mm: 3.0,
+            thickness_mm: 2.5,
+            bend: 0.35,
+            angles: 3,
+            beaks: 2,
+            ridges: 0.5,
+            color: (0.45, 0.33, 0.20),
+        )),
     ),
     longevity: (
         decline_onset_years: 0.0,
