@@ -453,6 +453,12 @@ pub struct LeafTraits {
     /// for every tree file.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub palmate: bool,
+    /// Palmately compound leaf (horse chestnut): this many leaflets
+    /// radiating from the end of the petiole, the middle one largest
+    /// (`length_cm` is its length); 0 = simple leaf (default). Renderer
+    /// only.
+    #[serde(default, skip_serializing_if = "is_zero_u8")]
+    pub leaflets: u8,
     /// Margin serration 0..1 (0 = entire or lobed margin, 1 = coarsely,
     /// doubly serrate). Informational: for the leaf texture.
     #[serde(default)]
@@ -1036,6 +1042,29 @@ pub struct ReproductionTraits {
     /// (the « graine » view); `None` = no husk drawn (renderer only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub husk: Option<HuskLook>,
+    /// Shape of a blossom card (renderer): a rounded cluster along the
+    /// shoot (default) or an erect, conical panicle at its end (horse
+    /// chestnut « chandelle »).
+    #[serde(default, skip_serializing_if = "BlossomShape::is_cluster")]
+    pub blossom_shape: BlossomShape,
+}
+
+/// Shape of the blossom cards of a tree (renderer only).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BlossomShape {
+    /// A rounded cluster of flowers, facing along the bearing shoot.
+    #[default]
+    Cluster,
+    /// An erect panicle, conical (about twice as tall as wide), standing
+    /// at the end of the shoot: the card points up whatever the shoot's
+    /// direction.
+    ErectPanicle,
+}
+
+impl BlossomShape {
+    fn is_cluster(&self) -> bool {
+        *self == BlossomShape::Cluster
+    }
 }
 
 /// An open husk (renderer only): a round capsule of `diameter_mm` split
@@ -1116,6 +1145,10 @@ fn bloom_window_default() -> (u32, u32, u32) {
 
 fn is_bloom_window_default(w: &(u32, u32, u32)) -> bool {
     *w == bloom_window_default()
+}
+
+fn is_zero_u8(v: &u8) -> bool {
+    *v == 0
 }
 
 fn two_u8() -> u8 {
@@ -1223,6 +1256,7 @@ impl Default for ReproductionTraits {
             axillary_fruit: false,
             seed: None,
             husk: None,
+            blossom_shape: BlossomShape::Cluster,
         }
     }
 }

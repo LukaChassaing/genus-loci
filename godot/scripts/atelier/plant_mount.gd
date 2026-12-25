@@ -69,7 +69,8 @@ func _species_look(s: TreeSim) -> void:
 			leaf = ProcTextures.make_needle_cluster_texture(1.0 / maxf(s.get_leaf_cluster_size(), 1.5), arr.y, arr.w)
 		else:
 			leaf = ProcTextures.make_leaf_cluster_texture(s.get_leaf_lobes(), s.get_leaf_serration(), s.get_leaf_length_m(),
-				s.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, s.get_leaf_palmate())
+				s.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, s.get_leaf_palmate(), ProcTextures.LEAF_SIZE, 0.0,
+				s.get_leaf_leaflets())
 		_tex[sp] = {"leaf": leaf, "bark": ProcTextures.make_bark_textures(s.get_bark_fissures(), s.get_bark_lenticels())}
 	var t: Dictionary = _tex[sp]
 	leaf_mat.set_shader_parameter("leaf_tex", foliage.setup_species(s) if foliage != null else t["leaf"])
@@ -79,7 +80,7 @@ func _species_look(s: TreeSim) -> void:
 	WindSway.sync_bark(bark_shader, bark_mat)
 	ProcTextures.apply_scan(bark_shader, s.get_bark_scan())
 	var fruit: Array = ProcTextures.fruit_textures(ProcTextures.fruit_look_kind(s))
-	flower_mat.set_shader_parameter("flower_tex", fruit[0])
+	flower_mat.set_shader_parameter("flower_tex", ProcTextures.flower_texture(s.get_blossom_shape(), fruit[0]))
 	flower_mat.set_shader_parameter("fruit_tex", fruit[1])
 	var bloom: float = s.get_bloom_progress()
 	flower_mat.set_shader_parameter("flower_keep", clampf(s.get_flower_density() * 1.6, 0.0, 1.0) * (1.0 - 0.7 * smoothstep(0.6, 1.0, bloom)))

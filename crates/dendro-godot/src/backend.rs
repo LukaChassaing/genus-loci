@@ -579,6 +579,11 @@ impl Backend {
         self.sim.genome().leaf.palmate
     }
 
+    /// Leaflets of a palmately compound leaf (0 = simple leaf).
+    pub fn leaf_leaflets(&self) -> i32 {
+        self.sim.genome().leaf.leaflets as i32
+    }
+
     pub fn leaf_serration(&self) -> f32 {
         self.sim.genome().leaf.serration
     }
@@ -631,6 +636,14 @@ impl Backend {
     /// Fruits sessile in the leaf axils, `ReproductionTraits::axillary_fruit`.
     pub fn axillary_fruit(&self) -> bool {
         self.sim.genome().reproduction.axillary_fruit
+    }
+
+    /// Shape of the blossom cards: 0 rounded cluster, 1 erect panicle.
+    pub fn blossom_shape(&self) -> i32 {
+        match self.sim.genome().reproduction.blossom_shape {
+            dendro_core::BlossomShape::Cluster => 0,
+            dendro_core::BlossomShape::ErectPanicle => 1,
+        }
     }
 
     /// Diameter of one fruit (cm), `Genome::fruit_diameter_cm`.

@@ -73,8 +73,9 @@ func _process(_delta: float) -> void:
 static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	var arr: Vector4 = sim.get_leaf_arrangement()
 	var axil: float = sim.get_fruit_diameter_cm() / 100.0 / maxf(sim.get_leaf_length_m(), 0.01) if fruits else 0.0
-	var key: String = "%d|%.2f|%.3f|%.3f|%s|%d|%.1f|%s|%.3f" % [sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
-		sim.get_leaf_width_m(), arr, sim.get_leaf_type(), sim.get_leaf_cluster_size(), sim.get_leaf_palmate(), axil]
+	var key: String = "%d|%.2f|%.3f|%.3f|%s|%d|%.1f|%s|%.3f|%d" % [sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
+		sim.get_leaf_width_m(), arr, sim.get_leaf_type(), sim.get_leaf_cluster_size(), sim.get_leaf_palmate(), axil,
+		sim.get_leaf_leaflets()]
 	if _atlas.has(key):
 		return _atlas[key]
 	var t0: int = Time.get_ticks_msec()
@@ -83,7 +84,7 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 		tex = ProcTextures.make_needle_cluster_texture(1.0 / maxf(sim.get_leaf_cluster_size(), 1.5), arr.y, arr.w, TILE_PX)
 	else:
 		tex = ProcTextures.make_leaf_cluster_texture(sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
-			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX, axil)
+			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX, axil, sim.get_leaf_leaflets())
 	var img: Image = tex.get_image()
 	var base: Image = img.duplicate() as Image
 	base.clear_mipmaps()
@@ -236,24 +237,33 @@ static func _make_card_mesh(fold: float, arch: float) -> ArrayMesh:
 
 ## La ramille : un prisme à 3 pans, de rayon 1 à la base (y = 0) et 0,55 au bout (y = 1) ; les instances l'étirent du
 ## bois à la base de la carte.
+## Twig of one leaf cluster: a thin tube from y = 0 to 1 (the instance scales it to the twig), tapering to 0.55, in
+## TWIG_RINGS rings; the twig shader bows it like the thin wood (dendro_core::mesh::bow_axis, WOOD_BOW): its middle
+## offset sideways by TWIG_BOW of its length, towards a side drawn per instance.
+const TWIG_BOW: float = 0.08
+const TWIG_RINGS: int = 5
 static func _make_twig_mesh() -> ArrayMesh:
 	var verts: PackedVector3Array = PackedVector3Array()
 	var nrms: PackedVector3Array = PackedVector3Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var sides: int = 3
-	for ring: int in 2:
-		var rad: float = 1.0 if ring == 0 else 0.55
+	for ring: int in TWIG_RINGS:
+		var t: float = float(ring) / float(TWIG_RINGS - 1)
+		var rad: float = lerpf(1.0, 0.55, t)
+		var off: Vector3 = Vector3(0.0, t, 0.0)
 		for k: int in sides:
 			var a: float = TAU * float(k) / float(sides)
 			var d: Vector3 = Vector3(cos(a), 0.0, sin(a))
-			verts.append(d * rad + Vector3(0.0, float(ring), 0.0))
+			verts.append(d * rad + off)
 			nrms.append(d)
-			uvs.append(Vector2(float(k) / float(sides), float(ring)))
+			uvs.append(Vector2(float(k) / float(sides), t))
 	var idx: PackedInt32Array = PackedInt32Array()
-	for k: int in sides:
-		var a0: int = k
-		var a1: int = (k + 1) % sides
-		idx.append_array(PackedInt32Array([a0, a1, a1 + sides, a0, a1 + sides, a0 + sides]))
+	for ring: int in TWIG_RINGS - 1:
+		var b: int = ring * sides
+		for k: int in sides:
+			var a0: int = b + k
+			var a1: int = b + (k + 1) % sides
+			idx.append_array(PackedInt32Array([a0, a1, a1 + sides, a0, a1 + sides, a0 + sides]))
 	return _array_mesh(verts, nrms, uvs, idx, PackedFloat32Array())
 
 
@@ -371,6 +381,7 @@ static func _twig_shader() -> Shader:
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, world_vertex_coords;
 uniform vec3 twig_color = vec3(0.40, 0.34, 0.26);
+uniform float twig_bow = """ + str(TWIG_BOW) + """;
 uniform float tl_on = 0.0;
 uniform float tl_keep = 1.0;
 uniform vec3 tl_tint = vec3(1.0);
@@ -380,6 +391,15 @@ varying float along;
 """ + WindSway.GLSL + """
 void vertex() {
 	along = UV.y;
+	// Bow: the instance's x and z columns are the twig's cross-section (scaled to its radius), y its length; the
+	// middle moves sideways by twig_bow of the length, towards a side drawn from the instance.
+	uint hb = uint(INSTANCE_ID) * 0x85EBCA6Bu;
+	hb ^= hb >> 13u;
+	hb *= 0xC2B2AE35u;
+	hb ^= hb >> 16u;
+	float ab = float(hb & 0xFFFFu) / 65535.0 * 6.2831853;
+	vec3 side = cos(ab) * normalize(MODEL_MATRIX[0].xyz) + sin(ab) * normalize(MODEL_MATRIX[2].xyz);
+	VERTEX += side * (twig_bow * 4.0 * UV.y * (1.0 - UV.y) * length(MODEL_MATRIX[1].xyz));
 	VERTEX = tree_origin + wind_sway(VERTEX - tree_origin);
 	if (tl_on > 0.5) {
 		// Même tirage que le rameau de la grappe n'est pas possible (une ramille par grappe) : un tirage à part.

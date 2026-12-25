@@ -401,11 +401,11 @@ func _apply_species_look() -> void:
 	var arr: Vector4 = sim.get_leaf_arrangement()  # leaves per shoot, tip bunching, petiole ratio, droop
 	var leaf_type: int = sim.get_leaf_type()  # 0 broad, 1 needle, 2 scale
 	var fruit_kind: int = ProcTextures.fruit_look_kind(sim)
-	var key: String = "%d|%.2f|%.2f|%.2f|%.3f|%.3f|%s|%d|%.1f|%s" % [lobes, serr, fis, lent, sim.get_leaf_length_m(),
-		sim.get_leaf_width_m(), arr, leaf_type, sim.get_leaf_cluster_size(), palmate]
+	var key: String = "%d|%.2f|%.2f|%.2f|%.3f|%.3f|%s|%d|%.1f|%s|%d" % [lobes, serr, fis, lent, sim.get_leaf_length_m(),
+		sim.get_leaf_width_m(), arr, leaf_type, sim.get_leaf_cluster_size(), palmate, sim.get_leaf_leaflets()]
 	if not _tex_cache.has(key):
 		var t0: int = Time.get_ticks_msec()
-		var oak_leaf_look: bool = lobes > 0 and not palmate and arr.is_equal_approx(Vector4(7.0, 0.75, 0.06, 0.15))
+		var oak_leaf_look: bool = lobes > 0 and not palmate and sim.get_leaf_leaflets() == 0 and arr.is_equal_approx(Vector4(7.0, 0.75, 0.06, 0.15))
 		if oak_leaf_look and absf(fis - 0.85) < 0.01 and lent < 0.01 and leaf_type == 0:
 			_tex_cache[key] = {"leaf": _oak_leaf, "bark": _oak_bark}  # the startup oak textures
 		elif leaf_type != 0:
@@ -418,7 +418,7 @@ func _apply_species_look() -> void:
 		else:
 			_tex_cache[key] = {
 			"leaf": ProcTextures.make_leaf_cluster_texture(lobes, serr, sim.get_leaf_length_m(), sim.get_leaf_width_m(),
-				arr.x, arr.y, arr.z, arr.w, palmate),
+				arr.x, arr.y, arr.z, arr.w, palmate, ProcTextures.LEAF_SIZE, 0.0, sim.get_leaf_leaflets()),
 			"bark": ProcTextures.make_bark_textures(fis, lent),
 			}
 		print("[dendro] species textures generated in %d ms" % (Time.get_ticks_msec() - t0))
@@ -443,7 +443,7 @@ func _apply_species_look() -> void:
 ## Fruit (and, for conifers, strobilus) texture of the species' fruit kind (ProcTextures.fruit_textures).
 func _apply_fruit_look(kind: int) -> void:
 	var pair: Array = ProcTextures.fruit_textures(kind)
-	flower_mat.set_shader_parameter("flower_tex", pair[0])
+	flower_mat.set_shader_parameter("flower_tex", ProcTextures.flower_texture(sim.get_blossom_shape(), pair[0]))
 	flower_mat.set_shader_parameter("fruit_tex", pair[1])
 
 

@@ -18,9 +18,12 @@ const BARK_SIZE: int = 256
 ## by `serration` (wild cherry). `length_m` / `width_m` set the blade aspect ratio.
 ## `axil_fruit` > 0: a fruit of that diameter (in blade lengths) sits in the axil of most leaves (sessile fruits,
 ## genome `axillary_fruit`); like the blades it is grey, the vertex colour gives it the leaf's hue (a green drupe).
+## `leaflets` > 0: palmately compound leaves (horse chestnut): that many unlobed obovate leaflets fanned over about
+## 170° from the end of each petiole, the middle one as long as the blade, the outer ones about half as long.
 static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, length_m: float = 0.10,
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
-		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE, axil_fruit: float = 0.0) -> ImageTexture:
+		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE, axil_fruit: float = 0.0,
+		leaflets: int = 0) -> ImageTexture:
 	var n: int = tile_px
 	var cfg: Dictionary = {"lobed": lobes > 0, "serr": serration, "half_w": 0.34, "bend": 0.0, "veins": 5.0,
 		"pet": clampf(petiole, 0.02, 0.6), "palmate": palmate and lobes > 0, "nlobes": maxi(lobes, 3)}
@@ -63,8 +66,12 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 			# The shoot painted in the card: about 4-6 px wide in the 256 px tile, tapering to the tip, so that it
 			# survives mip-mapping and alpha testing as a continuous stem (at 2 px it broke into a dotted hairline,
 			# read in game as "secondary branches too thin to see"; play test 2026-12-09).
-			_stalk(data, n, p0, p0.lerp(p1, 0.5) + Vector2(0.015, 0.0), p1, 0.0115, twig_col, 0.006)
-			var axis: Vector2 = (p1 - p0).normalized()
+			# Bowed like the thin wood (dendro_core WOOD_BOW): the middle of the shoot offset sideways by about 8 % of
+			# its length, to one side or the other (the control point of the quadratic is twice as far out).
+			var perp: Vector2 = Vector2(-(p1 - p0).y, (p1 - p0).x)
+			var bow: Vector2 = perp * (0.16 * (1.0 if rng.randf() < 0.5 else -1.0) * rng.randf_range(0.6, 1.2))
+			var ctl: Vector2 = p0.lerp(p1, 0.5) + bow
+			_stalk(data, n, p0, ctl, p1, 0.0115, twig_col, 0.006)
 			var cnt: int = tw[2]
 			var bl: float = tw[3]
 			var side: float = 1.0 if rng.randf() < 0.5 else -1.0
@@ -73,7 +80,9 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 				var even: float = (float(k) + 0.6) / float(cnt)
 				# Tip bunching: positions crowd towards the shoot tip.
 				var t: float = 1.0 if last else clampf(1.0 - pow(1.0 - even, 1.0 + 3.5 * bunching), 0.12, 0.97)
-				var at: Vector2 = p0.lerp(p1, t)
+				# On the bowed shoot, angles taken from its tangent there.
+				var at: Vector2 = p0.lerp(ctl, t).lerp(ctl.lerp(p1, t), t)
+				var axis: Vector2 = ((ctl - p0) * (1.0 - t) + (p1 - ctl) * t).normalized()
 				# Angle from the shoot axis: forward near the tip, wider (and hanging, with droop) lower down.
 				var a_deg: float = lerpf(30.0, 62.0, 1.0 - t) + droop * lerpf(25.0, 70.0, 1.0 - t) + rng.randf_range(-12.0, 12.0)
 				if last:
@@ -95,7 +104,22 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		# Lower blades first so the distal ones overlap them.
 		blades.sort_custom(func(x: Array, y: Array) -> bool: return x[1] > y[1])
 		for lf: Array in blades:
-			_paint_leaf(data, n, lf[0], lf[1], lf[2], lf[3], lf[4], cfg, lf[5])
+			if leaflets > 0:
+				var lcfg: Dictionary = cfg.duplicate()
+				lcfg["pet"] = 0.04  # leaflets nearly sessile on the end of the petiole
+				lcfg["obovate"] = true
+				var nlf: int = maxi(leaflets, 3)
+				var mid: float = 0.5 * float(nlf - 1)
+				var fan: float = deg_to_rad(170.0) / float(nlf - 1)
+				# Outer leaflets first, the middle one on top.
+				var order: Array = range(nlf)
+				order.sort_custom(func(a: int, b: int) -> bool: return absf(a - mid) > absf(b - mid))
+				for i: int in order:
+					var k: float = absf(float(i) - mid) / maxf(mid, 1.0)
+					var f: float = 1.0 - 0.5 * pow(k, 1.3)
+					_paint_leaf(data, n, lf[0], lf[1], float(lf[2]) + (float(i) - mid) * fan, float(lf[3]) * f, lf[4], lcfg, lf[5])
+			else:
+				_paint_leaf(data, n, lf[0], lf[1], lf[2], lf[3], lf[4], cfg, lf[5])
 		for f: Array in fruits:
 			_paint_drupe(data, n, f[0], f[1], f[2])
 		var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
@@ -267,9 +291,16 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 					var lobe: float = 0.52 + 0.48 * pow(absf(sin(PI * (4.6 * tb + 0.35))), 0.55)
 					hw = half_w * pow(env, 0.85) * lobe
 				else:
-					# Ovate, widest ~40 % from the base, drawn out into a pointed tip; toothed margin.
-					var env2: float = sin(PI * pow(tb, 0.75))
-					hw = half_w * pow(maxf(env2, 0.0), 0.8) * (1.0 - 0.35 * pow(tb, 4.0))
+					var env2: float
+					if bool(cfg.get("obovate", false)):
+						# Obovate (horse chestnut leaflet): a wedge-shaped base, widest ~65 % up, a short pointed tip.
+						env2 = sin(PI * pow(tb, 1.6))
+						hw = half_w * pow(maxf(env2, 0.0), 0.9) * (1.0 - 0.3 * pow(tb, 6.0))
+					else:
+						# Ovate, widest ~40 % from the base, drawn out into a pointed tip.
+						env2 = sin(PI * pow(tb, 0.75))
+						hw = half_w * pow(maxf(env2, 0.0), 0.8) * (1.0 - 0.35 * pow(tb, 4.0))
+					# Toothed margin.
 					var saw: float = absf(fposmod(tb * 22.0, 1.0) - 0.5) * 2.0
 					hw *= 1.0 - serr * 0.06 * (1.0 - saw) - serr * 0.02
 				d = hw - absf(s)
@@ -681,6 +712,74 @@ static func make_flower_texture() -> ImageTexture:
 	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+
+## Erect panicle (« chandelle » of the horse chestnut): a cone of small white flowers on a green rachis rising from the
+## bottom-centre (the card's base, dendro_core BlossomShape::ErectPanicle), about twice as tall as wide (15-30 x 10 cm
+## [bfbi]). Each flower: four or five white petals with a basal blotch, yellow on the younger (upper) flowers, pink on
+## the older ones [bfbi]; near-white, the vertex colour tints it.
+static func make_panicle_texture() -> ImageTexture:
+	var n: int = BLOSSOM_SIZE
+	var data: PackedByteArray = _new_card_image(n, 215)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7741
+	var base: Vector2 = Vector2(0.5, 0.98)
+	var tip: Vector2 = Vector2(0.5, 0.04)
+	_stalk(data, n, base, base.lerp(tip, 0.5), tip, 0.010, Color(0.42, 0.52, 0.28), 0.004)
+	# Flowers: lower ones first (the upper overlap them), spread across a cone that narrows to the tip.
+	var flowers: Array[Array] = []
+	for i: int in 70:
+		var t: float = pow(rng.randf(), 0.8)  # 0 at the base of the cone, 1 at its tip
+		var y: float = lerpf(0.90, 0.07, t)
+		var hw: float = 0.23 * pow(1.0 - t, 0.75) + 0.03
+		var x: float = 0.5 + rng.randf_range(-1.0, 1.0) * hw
+		flowers.append([Vector2(x, y), lerpf(0.060, 0.040, t), rng.randf() * TAU, t])
+	flowers.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y > b[0].y)
+	for f: Array in flowers:
+		var c: Vector2 = f[0]
+		_stalk(data, n, Vector2(0.5, c.y + 0.03), Vector2((0.5 + c.x) * 0.5, c.y + 0.02), c, 0.004, Color(0.45, 0.55, 0.30))
+	for f: Array in flowers:
+		var c: Vector2 = f[0]
+		var rad: float = f[1]
+		var rot: float = f[2]
+		var young: bool = float(f[3]) > 0.45 or rng.randf() < 0.3
+		var blotch: Color = Color(0.92, 0.78, 0.25) if young else Color(0.86, 0.45, 0.45)
+		var x0: int = maxi(0, int((c.x - rad * 1.1) * n))
+		var x1: int = mini(n - 1, int((c.x + rad * 1.1) * n))
+		var y0: int = maxi(0, int((c.y - rad * 1.1) * n))
+		var y1: int = mini(n - 1, int((c.y + rad * 1.1) * n))
+		for yi: int in range(y0, y1 + 1):
+			for xi: int in range(x0, x1 + 1):
+				var q: Vector2 = Vector2((float(xi) + 0.5) / n - c.x, (float(yi) + 0.5) / n - c.y)
+				var r: float = q.length() / rad
+				if r > 1.1:
+					continue
+				var th: float = atan2(q.y, q.x) - rot
+				# Four or five frilled petals (2 cm flower, petals about 1 cm [bfbi]).
+				var pc: float = absf(cos(2.25 * th))
+				var edge: float = 0.55 + 0.45 * pow(pc, 0.5)
+				var a: float = clampf((edge - r) * rad * n + 0.5, 0.0, 1.0)
+				if a <= 0.0:
+					continue
+				var v: float = 0.97 - 0.06 * (1.0 - clampf(r / 0.8, 0.0, 1.0))
+				var col: Color = Color(v, v * 0.985, v * 0.975)
+				if r < 0.35:
+					col = col.lerp(blotch, smoothstep(0.35, 0.18, r))
+				_put(data, n, xi, yi, col.r, col.g, col.b, a)
+	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+static var _panicle_tex: ImageTexture = null
+## Flower card picture of a blossom shape (TreeSim.get_blossom_shape): 1 an erect panicle, else `fallback` (the
+## fruit look's flower picture, fruit_textures).
+static func flower_texture(shape: int, fallback: ImageTexture) -> ImageTexture:
+	if shape != 1:
+		return fallback
+	if _panicle_tex == null:
+		_panicle_tex = make_panicle_texture()
+	return _panicle_tex
 
 
 ## Small cluster of round, glossy cherries on long stalks hanging from the bottom-centre... the card's

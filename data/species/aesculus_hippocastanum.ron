@@ -8,7 +8,7 @@
 // data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
 // source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
 // (bark, leaf shape, colours) are calibrated by eye.
-// Known gaps of the engine: palmate compound leaf of 5-7 leaflets drawn as one 7-lobed leaf;
+// Known gaps of the engine:
 // opposite decussate branching approximated by a 90 degree divergence; terminal panicles that
 // make the growth sympodial after maturity (approximated by the loss of apical dominance); spiny
 // capsule drawn as a round fruit (fruit_kind Nut); defoliation by the leaf miner Cameraria
@@ -100,14 +100,16 @@
     ),
     // Palmate compound leaf of 5-7 sessile obovate leaflets, the terminal one largest, (8)10-20(25) cm
     // long, irregularly crenate-toothed; whole leaf up to 60 cm wide, petiole 7-20 cm
-    // [bfbi_leaflet_length]. Drawn as one 7-lobed palmate leaf (engine gap).
+    // [bfbi_leaflet_length].
     leaf: (
-        // measured [bfbi_leaflet_length] (terminal leaflet; the drawn leaf stands for the whole).
+        // measured [bfbi_leaflet_length] (terminal leaflet).
         length_cm: 20.0,
-        // estimated: the drawn leaf is narrower than the real compound leaf (up to 60 cm).
-        width_cm: 24.0,
-        // 5-7 leaflets [larousse_feuilles, bfbi_leaflet_length]; drawn as lobes.
-        lobes: 7,
+        // estimated: width of the obovate leaflet [à sourcer : largeur de la foliole].
+        width_cm: 8.0,
+        // unlobed leaflets.
+        lobes: 0,
+        // measured: palmately compound, 5-7 leaflets [larousse_feuilles, bfbi_leaflet_length].
+        leaflets: 7,
         // crenate-toothed leaflets [bfbi_leaflet_length].
         serration: 0.4,
         deciduous: true,
@@ -284,6 +286,9 @@
         flower_density: 1.0,
         // measured: panicle 15-30 cm long (BFBI, fact 24 of the information file).
         flower_cluster_cm: 22.0,
+        // measured: erect terminal panicle, conical to cylindrical, 15-30 x 10 cm
+        // (BFBI, fact 24 of the information file).
+        blossom_shape: ErectPanicle,
         // measured: capsule 5-8 cm [bfbi_capsule].
         fruit_cluster_cm: 6.5,
         // white with a yellow-pink blotch (BFBI, fact 24 of the information file).

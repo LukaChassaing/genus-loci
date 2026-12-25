@@ -1844,13 +1844,21 @@ impl Simulation {
             for k in 0..count {
                 let ck = rng::hash(self.seed, S_FLOWER, n.id as u64, 1 + k as u64);
                 let u = |s: u64| rng::unit(rng::mix(ck ^ s));
-                let along = start + n.dir * (len * (0.15 + 0.85 * u(1)));
+                // An erect panicle stands at the end of the shoot; a cluster anywhere along it.
+                let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
+                let along = start + n.dir * (len * if panicle { 0.75 + 0.25 * u(1) } else { 0.15 + 0.85 * u(1) });
                 let rv = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
                 let pos = along + rv.normalize_or(Vec3::Y) * (spread * u(5).sqrt());
                 let v = 0.9 + 0.15 * u(6);
                 // Flowers open (and drop) cluster by cluster.
                 if fl_amount > 0.0 && u(7) < fl_open {
-                    let dir = (n.dir + Vec3::new(u(8) - 0.5, u(9) - 0.5, u(10) - 0.5)).normalize_or(n.dir);
+                    let lean = Vec3::new(u(8) - 0.5, u(9) - 0.5, u(10) - 0.5);
+                    let dir = if panicle {
+                        // Erect whatever the shoot: up, leaning a little with the shoot.
+                        (Vec3::Y + n.dir * 0.25 + lean * 0.3).normalize_or(Vec3::Y)
+                    } else {
+                        (n.dir + lean).normalize_or(n.dir)
+                    };
                     let col = [(fcol[0] * v).min(1.0), (fcol[1] * v).min(1.0), (fcol[2] * v).min(1.0), 1.0];
                     let csize = size * (0.8 + 0.4 * u(11));
                     if fl3d {

@@ -758,6 +758,11 @@ impl TreeSim {
     fn get_leaf_palmate(&self) -> bool {
         self.backend.leaf_palmate()
     }
+    /// Leaflets of a palmately compound leaf (horse chestnut); 0 = simple leaf.
+    #[func]
+    fn get_leaf_leaflets(&self) -> i32 {
+        self.backend.leaf_leaflets()
+    }
     /// Leaf margin serration 0..1.
     #[func]
     fn get_leaf_serration(&self) -> f32 {
@@ -800,6 +805,11 @@ impl TreeSim {
     #[func]
     fn get_axillary_fruit(&self) -> bool {
         self.backend.axillary_fruit()
+    }
+    /// Shape of the blossom cards (flower texture): 0 rounded cluster, 1 erect panicle (« chandelle »).
+    #[func]
+    fn get_blossom_shape(&self) -> i32 {
+        self.backend.blossom_shape()
     }
     /// Diameter of one fruit (cm): a cluster holds a single fruit when it is not much larger.
     #[func]
