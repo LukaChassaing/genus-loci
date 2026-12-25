@@ -1032,6 +1032,27 @@ pub struct ReproductionTraits {
     /// described (renderer only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seed: Option<SeedLook>,
+    /// The dry husk the seeds fall from, open on the ground beside them
+    /// (the « graine » view); `None` = no husk drawn (renderer only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub husk: Option<HuskLook>,
+}
+
+/// An open husk (renderer only): a round capsule of `diameter_mm` split
+/// into `valves` that open outwards, spiny outside, pale inside.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HuskLook {
+    pub diameter_mm: f32,
+    pub valves: u8,
+    /// Spines over the whole outer surface (0 = smooth).
+    #[serde(default)]
+    pub spines: u16,
+    #[serde(default)]
+    pub spine_length_mm: f32,
+    /// Thickness of the wall.
+    pub wall_mm: f32,
+    pub color_out: [f32; 3],
+    pub color_in: [f32; 3],
 }
 
 /// Look of a seed or of a dry fruit sown whole (renderer only). The body is
@@ -1201,6 +1222,7 @@ impl Default for ReproductionTraits {
             fruit_diameter_cm: 0.0,
             axillary_fruit: false,
             seed: None,
+            husk: None,
         }
     }
 }

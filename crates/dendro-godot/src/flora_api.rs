@@ -177,6 +177,17 @@ impl TreeSim {
             sd.set("hilum_color", color(k.hilum_color));
         }
         d.set("seed", &sd);
+        let mut hd = VarDictionary::new();
+        if let Some(h) = r.husk {
+            hd.set("diameter_m", h.diameter_mm * 0.001);
+            hd.set("valves", h.valves as i64);
+            hd.set("spines", h.spines as i64);
+            hd.set("spine_length_m", h.spine_length_mm * 0.001);
+            hd.set("wall_m", h.wall_mm * 0.001);
+            hd.set("color_out", color(h.color_out));
+            hd.set("color_in", color(h.color_in));
+        }
+        d.set("husk", &hd);
         d.set("leaves_per_node", g.habit.leaves_per_node as i64);
         d.set("square_stem", g.habit.stem_section == StemSection::Square);
         d

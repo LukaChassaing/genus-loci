@@ -62,7 +62,7 @@ pub use stems::StemReport;
 pub use floral::{FlowerInstance, FlowerKind, MAX_FLOWER_INSTANCES};
 pub use flux::{Compartment, Flow, FlowUnit, FluxBudget, FluxGeometry, FluxPolyline, FluxSnapshot, GasSite, GasSiteKind};
 pub use genome::{FloralTraits, FlowerPosition, FloweringSequence, GrowthForm, HabitTraits, VernalisationTraits, Inflorescence, LifeCycle, MeiosisKind, PerennationTraits, StemSection, Symmetry};
-pub use genome::{FruitCore, FruitKind, SeedLook, LeafType, MechanicsTraits, MycorrhizaType, SpeciesCategory, SymbiosisTraits};
+pub use genome::{FruitCore, FruitKind, HuskLook, SeedLook, LeafType, MechanicsTraits, MycorrhizaType, SpeciesCategory, SymbiosisTraits};
 pub use genome::{
     Architecture, BarkTraits, BioticTraits, Genome, GenomeError, LeafTraits, LongevityTraits, PhenologyTraits, Pigments, ReproductionTraits, RootTraits,
     Tolerances, WoodTraits,

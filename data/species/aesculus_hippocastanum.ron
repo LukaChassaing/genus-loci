@@ -323,6 +323,19 @@
             hilum: 0.2,
             hilum_color: (0.56, 0.48, 0.36),
         )),
+        // The spiny capsule, 5-8 cm, one seed (rarely 2-3) [bfbi_capsule]:
+        // 60 mm. Three valves, the number and length of the spines, the
+        // wall and the colours of the open husk estimated [à sourcer :
+        // valves, épines et couleurs de la bogue ouverte].
+        husk: Some((
+            diameter_mm: 60.0,
+            valves: 3,
+            spines: 45,
+            spine_length_mm: 6.0,
+            wall_mm: 6.0,
+            color_out: (0.48, 0.44, 0.24),
+            color_in: (0.78, 0.72, 0.56),
+        )),
         // estimated: no mast interval found.
         crop_interval_years: 1.0,
         // estimated.

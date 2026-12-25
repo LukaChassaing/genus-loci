@@ -8,7 +8,7 @@ extends Node
 ## (feuillu, fruitier, résineux) pousse ARBRE_ANS ans (60, ou DENDRO_PLANTNET_ANS) : forme adulte de la couronne,
 ## écorce passée au stade adulte ;
 ## les autres BotanyPlates.YEARS. Une plante dont le tronc meurt dehors repousse sous la serre tropicale.
-## Graine (plantes dont la graine est décrite, SeedLook) : une poignée posée sur une feuille de papier clair (SeedView),
+## Graine (plantes dont la graine est décrite, SeedLook) : une poignée tombée au sol, terre et herbe (SeedView),
 ## loin de la plante, vue d'en haut à environ 60°, le cadre 1,3 fois plus large que la poignée.
 ## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; rameau (arbres seulement : le rameau d'hiver,
 ## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour de la dernière année où la
@@ -271,7 +271,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 		match organ:
 			"graine":
 				var look: Dictionary = t.get_floral_traits().get("seed", {})
-				var sb: AABB = _seeds.build(look, k)
+				var sb: AABB = _seeds.build(look, k, t.get_floral_traits().get("husk", {}))
 				if sb.size == Vector3.ZERO:
 					return shots
 				for i: int in 4:
@@ -279,7 +279,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				var sl: float = float(look["length_m"])
 				_cam.near = sl * 0.5
 				_sun.directional_shadow_max_distance = sl * 60.0
-				_sun.light_energy = 1.0  # sur le papier clair, le soleil du plein air brûle l'image
+				_sun.light_energy = 1.3
 				_sun.shadow_bias = 0.002  # à l'échelle du millimètre, le décalage par défaut efface les ombres
 				_sun.shadow_normal_bias = 0.0
 				_frame_point(_seeds.position + sb.get_center(), side, maxf(maxf(sb.size.x, sb.size.z) * 1.3, sl * 3.0), 1.6)
