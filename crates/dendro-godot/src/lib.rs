@@ -763,6 +763,11 @@ impl TreeSim {
     fn get_leaf_leaflets(&self) -> i32 {
         self.backend.leaf_leaflets()
     }
+    /// Leaves per node: 1 alternate, 2 opposite (the painted shoots of the leaf atlas).
+    #[func]
+    fn get_leaves_per_node(&self) -> i32 {
+        self.backend.leaves_per_node()
+    }
     /// Leaf margin serration 0..1.
     #[func]
     fn get_leaf_serration(&self) -> f32 {

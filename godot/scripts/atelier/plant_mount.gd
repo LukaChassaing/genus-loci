@@ -70,7 +70,7 @@ func _species_look(s: TreeSim) -> void:
 		else:
 			leaf = ProcTextures.make_leaf_cluster_texture(s.get_leaf_lobes(), s.get_leaf_serration(), s.get_leaf_length_m(),
 				s.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, s.get_leaf_palmate(), ProcTextures.LEAF_SIZE, 0.0,
-				s.get_leaf_leaflets())
+				s.get_leaf_leaflets(), s.get_leaves_per_node() > 1)
 		_tex[sp] = {"leaf": leaf, "bark": ProcTextures.make_bark_textures(s.get_bark_fissures(), s.get_bark_lenticels())}
 	var t: Dictionary = _tex[sp]
 	leaf_mat.set_shader_parameter("leaf_tex", foliage.setup_species(s) if foliage != null else t["leaf"])

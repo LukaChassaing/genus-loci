@@ -584,6 +584,11 @@ impl Backend {
         self.sim.genome().leaf.leaflets as i32
     }
 
+    /// Leaves per node (1 alternate, 2 opposite), `HabitTraits::leaves_per_node`.
+    pub fn leaves_per_node(&self) -> i32 {
+        self.sim.genome().habit.leaves_per_node.max(1) as i32
+    }
+
     pub fn leaf_serration(&self) -> f32 {
         self.sim.genome().leaf.serration
     }

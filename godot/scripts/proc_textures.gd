@@ -19,11 +19,12 @@ const BARK_SIZE: int = 256
 ## `axil_fruit` > 0: a fruit of that diameter (in blade lengths) sits in the axil of most leaves (sessile fruits,
 ## genome `axillary_fruit`); like the blades it is grey, the vertex colour gives it the leaf's hue (a green drupe).
 ## `leaflets` > 0: palmately compound leaves (horse chestnut): that many unlobed obovate leaflets fanned over about
-## 210° from the end of each petiole (drawn from the shoot), the middle one as long as the blade, the outer ones about half as long.
+## 210° from the end of each petiole (drawn from the shoot), `opposite`: leaves in pairs, one each side of the node
+## (horse chestnut, maples; HabitTraits::leaves_per_node 2), the middle one as long as the blade, the outer ones about half as long.
 static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, length_m: float = 0.10,
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
 		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE, axil_fruit: float = 0.0,
-		leaflets: int = 0) -> ImageTexture:
+		leaflets: int = 0, opposite: bool = false) -> ImageTexture:
 	var n: int = tile_px
 	var cfg: Dictionary = {"lobed": lobes > 0, "serr": serration, "half_w": 0.34, "bend": 0.0, "veins": 5.0,
 		"pet": clampf(petiole, 0.02, 0.6), "palmate": palmate and lobes > 0, "nlobes": maxi(lobes, 3)}
@@ -75,11 +76,16 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 			var cnt: int = tw[2]
 			var bl: float = tw[3]
 			var side: float = 1.0 if rng.randf() < 0.5 else -1.0
-			for k: int in cnt:
-				var last: bool = k == cnt - 1
-				var even: float = (float(k) + 0.6) / float(cnt)
+			# Opposite leaves: nodes of two, the pair on both sides at the same point, at the same angle.
+			var per: int = 2 if opposite else 1
+			var nodes: int = maxi(1, (cnt + per - 1) / per) if opposite else cnt
+			var pair_deg: float = 0.0
+			for k: int in nodes * per:
+				var node: int = k / per
+				var last: bool = node == nodes - 1 and not opposite
+				var even: float = (float(node) + 0.6) / float(nodes)
 				# Tip bunching: positions crowd towards the shoot tip.
-				var t: float = 1.0 if last else clampf(1.0 - pow(1.0 - even, 1.0 + 3.5 * bunching), 0.12, 0.97)
+				var t: float = 1.0 if last else clampf(1.0 - pow(1.0 - even, 1.0 + 3.5 * bunching), 0.12, 0.97 if not opposite else 0.92)
 				# On the bowed shoot, angles taken from its tangent there.
 				var at: Vector2 = p0.lerp(ctl, t).lerp(ctl.lerp(p1, t), t)
 				var axis: Vector2 = ((ctl - p0) * (1.0 - t) + (p1 - ctl) * t).normalized()
@@ -87,6 +93,10 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 				var a_deg: float = lerpf(30.0, 62.0, 1.0 - t) + droop * lerpf(25.0, 70.0, 1.0 - t) + rng.randf_range(-12.0, 12.0)
 				if last:
 					a_deg = rng.randf_range(-8.0, 8.0) + droop * 25.0
+				if opposite:
+					if k % per == 0:
+						pair_deg = a_deg
+					a_deg = pair_deg + rng.randf_range(-6.0, 6.0)
 				var ang: float = atan2(axis.x, -axis.y) + side * deg_to_rad(a_deg)
 				side = -side
 				# Blades seen at varied angles: foreshortened length/width; younger (distal) blades a bit smaller

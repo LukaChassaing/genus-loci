@@ -75,7 +75,7 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	var axil: float = sim.get_fruit_diameter_cm() / 100.0 / maxf(sim.get_leaf_length_m(), 0.01) if fruits else 0.0
 	var key: String = "%d|%.2f|%.3f|%.3f|%s|%d|%.1f|%s|%.3f|%d" % [sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
 		sim.get_leaf_width_m(), arr, sim.get_leaf_type(), sim.get_leaf_cluster_size(), sim.get_leaf_palmate(), axil,
-		sim.get_leaf_leaflets()]
+		sim.get_leaf_leaflets() * 10 + sim.get_leaves_per_node()]
 	if _atlas.has(key):
 		return _atlas[key]
 	var t0: int = Time.get_ticks_msec()
@@ -84,7 +84,8 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 		tex = ProcTextures.make_needle_cluster_texture(1.0 / maxf(sim.get_leaf_cluster_size(), 1.5), arr.y, arr.w, TILE_PX)
 	else:
 		tex = ProcTextures.make_leaf_cluster_texture(sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
-			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX, axil, sim.get_leaf_leaflets())
+			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX, axil, sim.get_leaf_leaflets(),
+			sim.get_leaves_per_node() > 1)
 	var img: Image = tex.get_image()
 	var base: Image = img.duplicate() as Image
 	base.clear_mipmaps()

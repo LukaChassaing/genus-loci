@@ -9,7 +9,7 @@
 // source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
 // (bark, leaf shape, colours) are calibrated by eye.
 // Known gaps of the engine:
-// opposite decussate branching approximated by a 90 degree divergence; terminal panicles that
+// terminal panicles that
 // make the growth sympodial after maturity (approximated by the loss of apical dominance); spiny
 // capsule drawn as a round fruit (fruit_kind Nut); defoliation by the leaf miner Cameraria
 // ohridella is not simulated; winter hardiness (-15 C Larousse, H7 RHS) is not modelled.
@@ -50,7 +50,7 @@
         bud_lifetime_years: 3,
         // estimated.
         branching_angle_deg: 50.0,
-        // approximation of the opposite decussate arrangement (one bud per metamer in the engine).
+        // decussate: successive pairs of opposite buds at right angles (habit.leaves_per_node 2).
         phyllotaxis_deg: 90.0,
         max_order: 120,
         gravitropism: 0.35,
@@ -97,6 +97,11 @@
         // calibrated: fast juvenile growth then about 30 cm/yr for 60 years [bfbi_shoot_young].
         hydraulic_exponent: 1.5,
         hydraulic_foliage_exponent: 1.2,
+    ),
+    habit: (
+        // measured: opposite leaves and branches (BFBI, fact 12 of the information file); two buds per
+        // node, successive pairs at right angles (decussate: phyllotaxis_deg 90).
+        leaves_per_node: 2,
     ),
     // Palmate compound leaf of 5-7 sessile obovate leaflets, the terminal one largest, (8)10-20(25) cm
     // long, irregularly crenate-toothed; whole leaf up to 60 cm wide, petiole 7-20 cm

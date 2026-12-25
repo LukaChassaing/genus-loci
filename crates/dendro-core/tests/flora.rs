@@ -21,7 +21,10 @@ fn f1_new_blocks_default_to_the_former_behaviour() {
     assert_eq!(r.bloom_window_doy, (40, 200, 170), "former hard-coded bloom window");
     assert_eq!((r.bloom_flushes_max, r.rebloom_after_cut, r.fruit_overwinter, r.ploidy), (1, 0.0, 0.0, 2));
     for g in &trees {
-        assert!(g.habit.is_neutral(), "{}: habit", g.id);
+        // Opposite leaves (horse chestnut) are the one habit trait a tree may carry.
+        let mut habit = g.habit.clone();
+        habit.leaves_per_node = 1;
+        assert!(habit.is_neutral(), "{}: habit", g.id);
         assert!(g.perennation.is_neutral(), "{}: perennation", g.id);
         assert!(g.floral.is_neutral(), "{}: floral", g.id);
         assert!(!g.habit.stems_active() && !g.perennation.active() && !g.floral.architectural(), "{}", g.id);
@@ -40,6 +43,11 @@ fn f1_tree_genomes_serialise_without_the_new_blocks() {
     for g in trees() {
         let text = ron::to_string(&g).expect("serialise");
         for key in ["habit", "perennation", "floral", "bloom_window_doy", "bloom_flushes_max", "fruit_overwinter", "ploidy", "meiosis_kind"] {
+            // A tree with opposite leaves keeps its `habit` block (the test above checks that nothing else in it
+            // differs from a tree's; the round trip below that it reads back the same).
+            if key == "habit" && g.habit.leaves_per_node > 1 {
+                continue;
+            }
             assert!(!text.contains(key), "{}: `{key}` serialised", g.id);
         }
         let back = Genome::from_ron(&text).expect("parse back");

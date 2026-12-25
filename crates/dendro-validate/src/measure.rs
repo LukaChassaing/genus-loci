@@ -43,8 +43,12 @@ pub struct YearRec {
 /// A shrub or herb of the arc « fleurs »: a genome with a growth form,
 /// perennation or flowers other than a tree's (docs/fleurs/conception.md).
 /// The bench reads a few more things for them; the trees are read as before.
+/// Opposite leaves alone (`habit.leaves_per_node`: horse chestnut, maples,
+/// ash) do not make a shrub.
 pub fn arc_species(g: &Genome) -> bool {
-    !g.habit.is_neutral() || !g.perennation.is_neutral() || g.floral.architectural() || g.vernalisation.is_some()
+    let mut habit = g.habit.clone();
+    habit.leaves_per_node = 1;
+    !habit.is_neutral() || !g.perennation.is_neutral() || g.floral.architectural() || g.vernalisation.is_some()
 }
 
 /// Detailed measurements at selected ages.
