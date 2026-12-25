@@ -105,13 +105,13 @@
         // measured [bfbi_leaflet_length] (terminal leaflet).
         length_cm: 20.0,
         // estimated: width of the obovate leaflet [à sourcer : largeur de la foliole].
-        width_cm: 8.0,
+        width_cm: 7.0,
         // unlobed leaflets.
         lobes: 0,
         // measured: palmately compound, 5-7 leaflets [larousse_feuilles, bfbi_leaflet_length].
         leaflets: 7,
-        // crenate-toothed leaflets [bfbi_leaflet_length].
-        serration: 0.4,
+        // irregularly crenate-toothed leaflets [bfbi_leaflet_length]; drawn coarse.
+        serration: 0.6,
         deciduous: true,
         // measured: SLA 389-250 cm2/g, i.e. LMA about 26-40 g/m2 [ianovici_lma].
         lma_g_m2: 33.0,

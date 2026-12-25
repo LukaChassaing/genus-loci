@@ -19,7 +19,7 @@ const BARK_SIZE: int = 256
 ## `axil_fruit` > 0: a fruit of that diameter (in blade lengths) sits in the axil of most leaves (sessile fruits,
 ## genome `axillary_fruit`); like the blades it is grey, the vertex colour gives it the leaf's hue (a green drupe).
 ## `leaflets` > 0: palmately compound leaves (horse chestnut): that many unlobed obovate leaflets fanned over about
-## 170° from the end of each petiole, the middle one as long as the blade, the outer ones about half as long.
+## 210° from the end of each petiole (drawn from the shoot), the middle one as long as the blade, the outer ones about half as long.
 static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, length_m: float = 0.10,
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
 		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE, axil_fruit: float = 0.0,
@@ -95,7 +95,7 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 				var ws: float = rng.randf_range(0.78, 1.04)
 				var dirv: Vector2 = Vector2(sin(ang), -cos(ang))
 				var o: Vector2 = at + dirv * (ln * cfg["pet"])
-				blades.append([o.x, o.y, ang, ln, rng.randf_range(0.70, 0.98), ws])
+				blades.append([o.x, o.y, ang, ln, rng.randf_range(0.70, 0.98), ws, at])
 				# A fruit in the axil (between the petiole and the shoot, towards the tip), on most leaves but the last.
 				if axil_fruit > 0.0 and not last and frng.randf() < 0.75:
 					var rad: float = 0.5 * axil_fruit * bl * frng.randf_range(0.85, 1.1)
@@ -105,18 +105,22 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		blades.sort_custom(func(x: Array, y: Array) -> bool: return x[1] > y[1])
 		for lf: Array in blades:
 			if leaflets > 0:
+				# The common petiole, from the shoot to where the leaflets fan out.
+				var pa: Vector2 = lf[6]
+				var po: Vector2 = Vector2(lf[0], lf[1])
+				_stalk(data, n, pa, pa.lerp(po, 0.5), po, 0.0045, Color(0.52, 0.56, 0.36), 0.0035)
 				var lcfg: Dictionary = cfg.duplicate()
 				lcfg["pet"] = 0.04  # leaflets nearly sessile on the end of the petiole
 				lcfg["obovate"] = true
 				var nlf: int = maxi(leaflets, 3)
 				var mid: float = 0.5 * float(nlf - 1)
-				var fan: float = deg_to_rad(170.0) / float(nlf - 1)
+				var fan: float = deg_to_rad(210.0) / float(nlf - 1)
 				# Outer leaflets first, the middle one on top.
 				var order: Array = range(nlf)
 				order.sort_custom(func(a: int, b: int) -> bool: return absf(a - mid) > absf(b - mid))
 				for i: int in order:
 					var k: float = absf(float(i) - mid) / maxf(mid, 1.0)
-					var f: float = 1.0 - 0.5 * pow(k, 1.3)
+					var f: float = 1.0 - 0.55 * pow(k, 1.5)
 					_paint_leaf(data, n, lf[0], lf[1], float(lf[2]) + (float(i) - mid) * fan, float(lf[3]) * f, lf[4], lcfg, lf[5])
 			else:
 				_paint_leaf(data, n, lf[0], lf[1], lf[2], lf[3], lf[4], cfg, lf[5])
@@ -294,8 +298,11 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 					var env2: float
 					if bool(cfg.get("obovate", false)):
 						# Obovate (horse chestnut leaflet): a wedge-shaped base, widest ~65 % up, a short pointed tip.
-						env2 = sin(PI * pow(tb, 1.6))
-						hw = half_w * pow(maxf(env2, 0.0), 0.9) * (1.0 - 0.3 * pow(tb, 6.0))
+						env2 = sin(PI * pow(tb, 1.8))
+						hw = half_w * pow(maxf(env2, 0.0), 0.8) * (1.0 - 0.3 * pow(tb, 8.0))
+						# Coarse, irregular (double) teeth.
+						var saw_o: float = absf(fposmod(tb * 16.0, 1.0) - 0.5) * 2.0
+						hw *= 1.0 - serr * 0.10 * (1.0 - saw_o) * (0.6 + 0.4 * absf(sin(tb * 37.0)))
 					else:
 						# Ovate, widest ~40 % from the base, drawn out into a pointed tip.
 						env2 = sin(PI * pow(tb, 0.75))
