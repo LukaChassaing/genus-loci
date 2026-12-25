@@ -78,6 +78,8 @@ static func run(host: Node, check: Callable) -> void:
 	var views_s: String = ""
 	var goal_y: Dictionary = {}
 	for vid: String in OrbitCamera.VIEWS:
+		if vid in OrbitCamera.POINT_VIEWS:
+			continue  # vues de saison : main.gd les teste (seasonal views, point view)
 		(hud.view_buttons[vid] as Button).button_pressed = true
 		await tree.process_frame
 		await tree.process_frame

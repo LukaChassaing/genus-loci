@@ -55,6 +55,9 @@ var _fit_key: Array = []
 var _fit_sol: Dictionary = {}
 ## Debug/preset override: look at `override_point` from `override_dist` (no HUD offset).
 var use_override: bool = false
+## Point visé et rayon à cadrer des vues fleur, fruit, graine (show_point).
+var _point: Vector3 = Vector3.ZERO
+var _point_r: float = 0.3
 var override_point: Vector3 = Vector3.ZERO
 var override_dist: float = 3.0
 
@@ -261,6 +264,9 @@ func reframe() -> void:
 		_set_preset_angles(DEFAULT_YAW, CROWN_PITCH)
 	elif focus == "tronc":
 		_set_preset_angles(DEFAULT_YAW, TRUNK_PITCH)
+	elif focus in POINT_VIEWS:
+		var out: float = atan2(_point.x, _point.z) if Vector2(_point.x, _point.z).length() > 0.05 else DEFAULT_YAW
+		_set_preset_angles(out, SEED_PITCH if focus == "graine" else 0.1)
 	else:
 		_set_preset_angles(DEFAULT_YAW, DEFAULT_PITCH)
 
@@ -288,8 +294,11 @@ func toggle_ensemble() -> void:
 
 
 ## Vues nommées des boutons du Hud : "sous_terre", "couronne", "tronc", "ensemble", ou "" (l'arbre entier). Les touches
-## R et E y mènent aussi (toggle_root_view, toggle_ensemble).
-const VIEWS: Array[String] = ["sous_terre", "couronne", "tronc", "ensemble"]
+## R et E y mènent aussi (toggle_root_view, toggle_ensemble). "fleur", "fruit" et "graine" visent un point choisi par
+## main.gd (show_point) : un bouquet de fleurs ou de fruits au bord de la couronne, les graines tombées au pied.
+const VIEWS: Array[String] = ["sous_terre", "couronne", "tronc", "ensemble", "fleur", "fruit", "graine"]
+const POINT_VIEWS: Array[String] = ["fleur", "fruit", "graine"]
+const SEED_PITCH: float = 0.9     # les graines au sol, vues d'en haut
 const CROWN_PITCH: float = 0.22   # la couronne vue d'un peu plus haut que l'arbre entier
 const TRUNK_PITCH: float = 0.04
 
@@ -298,6 +307,17 @@ func show_view(id: String) -> void:
 	root_view = id == "sous_terre"
 	ensemble = id == "ensemble"
 	focus = id if id == "couronne" or id == "tronc" else ""
+	reframe()
+
+
+## Vue d'un point (fleur, fruit, graine) : une sphère de rayon `r` autour de `p` tient dans la zone libre, vue de
+## l'extérieur de l'arbre (fleur, fruit) ou d'en haut (graine).
+func show_point(id: String, p: Vector3, r: float) -> void:
+	root_view = false
+	ensemble = false
+	focus = id
+	_point = p
+	_point_r = r
 	reframe()
 
 
@@ -317,6 +337,9 @@ func _fit_focus() -> void:
 	if focus == "couronne":
 		r = maxf(maxf(_crown_r, 0.3 * _h) * 1.1, 0.4 * _h) + 0.2
 		c = Vector3(0.0, maxf(0.68 * _h, 0.5), 0.0)
+	elif focus in POINT_VIEWS:
+		r = _point_r
+		c = _point
 	else:
 		# Le pied du tronc et son empattement, un peu de sol : quelques mètres de haut, plus pour un gros tronc.
 		r = maxf(trunk_radius() * 4.0, 1.5)
@@ -326,7 +349,7 @@ func _fit_focus() -> void:
 	var fw: float = maxf(_free_rect.size.x, 100.0) / maxf(_view_size.y, 1.0)
 	var dist: float = maxf(r / (tan_v * fh), r / (tan_v * fw)) / FILL
 	goal_target = c
-	goal_distance = clampf(dist, 1.0, MAX_DIST)
+	goal_distance = clampf(dist, MIN_DIST if focus in POINT_VIEWS else 1.0, MAX_DIST)
 
 ## Root-view pitch: the soil body follows the root system, a flat lens under an old tree (much wider than
 ## deep) is looked at from higher up so its roots spread out instead of collapsing into a thin band.

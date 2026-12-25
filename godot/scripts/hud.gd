@@ -64,7 +64,12 @@ const VIEW_BUTTONS: Array = [
 	["couronne", "Couronne", "La couronne en grand : branches, feuilles, fleurs et fruits"],
 	["tronc", "Tronc", "Le pied de l'arbre : tronc, empattement, collet"],
 	["ensemble", "Ensemble", "Tout le bloc : la couronne, le sol et ses racines (E)"],
+	["fleur", "Fleur", "Un bouquet de fleurs au bord de la couronne (en floraison)"],
+	["fruit", "Fruit", "Des fruits au bord de la couronne (quand l'arbre en porte)"],
+	["graine", "Graine", "Les graines tombées au pied de l'arbre (fruits mûrs)"],
 ]
+## Vues qui ne s'affichent qu'à leur saison (set_view_available).
+const SEASONAL_VIEWS: Array[String] = ["fleur", "fruit", "graine"]
 const SOIL_LABELS: Array[String] = ["Limon profond", "Mince sur calcaire", "Argile engorgée", "Sable sec"]
 
 const EDGE: float = 8.0         # marge des barres au bord de l'écran
@@ -1178,6 +1183,19 @@ func view_id() -> String:
 		if (view_buttons[k] as Button).button_pressed:
 			return k
 	return ""
+
+
+## Montre ou cache le bouton d'une vue de saison (fleur, fruit, graine) ; vrai quand il vient de disparaître alors
+## qu'il était enfoncé (la vue n'a plus d'objet : main.gd revient à l'arbre entier).
+func set_view_available(id: String, on: bool) -> bool:
+	var b: Button = view_buttons.get(id)
+	if b == null or b.visible == on:
+		return false
+	b.visible = on
+	if not on and b.button_pressed:
+		b.set_pressed_no_signal(false)
+		return true
+	return false
 
 
 ## Les boutons de vue suivent la caméra (touches R, E, nouvelle graine) sans réémettre.

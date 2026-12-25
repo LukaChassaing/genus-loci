@@ -27,7 +27,7 @@ var _material: StandardMaterial3D
 ## Builds the scattering for `look` (the dictionary above); `k` picks the arrangement. With a `husk`
 ## (get_floral_traits()["husk"], dendro_core::HuskLook), an open husk lies in the middle with one seed in it, the
 ## others around. Returns the box of the seeds and husk (local coordinates), empty when `look` is empty.
-func build(look: Dictionary, k: int, husk: Dictionary = {}) -> AABB:
+func build(look: Dictionary, k: int, husk: Dictionary = {}, with_ground: bool = true) -> AABB:
 	for c: Node in get_children():
 		c.queue_free()
 	if look.is_empty():
@@ -35,7 +35,8 @@ func build(look: Dictionary, k: int, husk: Dictionary = {}) -> AABB:
 	var l: float = float(look["length_m"])
 	_mesh = seed_mesh(look)
 	_material = seed_material(look)
-	add_child(ground())
+	if with_ground:
+		add_child(ground())  # sans : posée sur le sol de la scène (mode libre)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 7919 + k
 	var placed: Array[Vector2] = []

@@ -59,6 +59,10 @@ var savoir_panel: SavoirPanel     # « Savoir » (B) : valeurs publiées de l'es
 var botany_screen: BotanyScreen   # « Botanique » (N), plein écran : clé de classification et fiche de chaque plante
 var mech_mi: MeshInstance3D       # the wood coloured by safety factor, shown instead of the bark while the panel is open
 # Wind (wind_sway.gd): smoothed mean wind of the display, sway phases, sway parameters of the tree (TreeSim.get_sway).
+var _seed_view: SeedView          # vue « Graine » : la poignée tombée au pied de l'arbre (seed_view.gd)
+var _seed_species: int = -2       # espèce dont _seed_look et _husk_look sont tirés
+var _seed_look: Dictionary = {}
+var _husk_look: Dictionary = {}
 var _wind_u: float = 0.0
 var _wind_az: float = 0.0
 var _sway_phase: float = 0.0
@@ -221,7 +225,7 @@ func _ready() -> void:
 	add_child(prune_tool)
 	prune_tool.setup(self)
 	hud.jump_requested.connect(func(y: int) -> void: prune_tool.jump_years(y))
-	hud.view_requested.connect(func(id: String) -> void: cam.show_view(id))
+	hud.view_requested.connect(_on_view_requested)
 	hud.plate_requested.connect(open_plant_plate)
 	save_flow = SaveFlow.new()
 	save_flow.name = "SaveFlow"
@@ -1129,6 +1133,7 @@ func _process(delta: float) -> void:
 	Prof.add("gd.mech_overlay", t)
 	t = Time.get_ticks_usec()
 	hud.update_from(sim, delta)
+	_update_seasonal_views()
 	Prof.add("gd.hud_update", t)
 	t = Time.get_ticks_usec()
 	guides.update_from(tree_h)
@@ -1629,6 +1634,13 @@ func _apply_ui_env() -> void:
 	var ur: String = OS.get_environment("DENDRO_URGENT")
 	if ur != "":
 		hud.show_urgent(ur, 30.0)
+	var vw: String = OS.get_environment("DENDRO_VIEW")  # vue nommée du Hud (sous_terre... fleur, fruit, graine)
+	if vw != "":
+		_update_seasonal_views()
+		var b: Button = hud.view_buttons.get(vw)
+		if b != null and b.visible:
+			hud.set_view_active(vw)
+			_on_view_requested(vw)
 	var hv: String = OS.get_environment("DENDRO_HOVER")
 	if hv != "":
 		var camera: Camera3D = cam.get_camera()
@@ -1640,29 +1652,158 @@ func _apply_ui_env() -> void:
 	cam.snap()
 
 
+## Clusters of blossoms (`want_fruit` false) or of fruit in the middle band of the crown, the outermost first (at
+## most `n`): FlowerView's 3D instances, else the cards the shader keeps (ProcTextures.card_hash); fruits painted at
+## the leaf axils (FoliageHd.axil_fruits): the leaves.
+func _blossom_points(want_fruit: bool, n: int) -> Array[Vector3]:
+	var h: float = sim.get_height_m()
+	var pts: Array[Vector3] = []
+	if want_fruit and FoliageHd.axil_fruits(sim) and leaf_mi.mesh != null and leaf_mi.mesh.get_surface_count() > 0:
+		pts.assign(leaf_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+	else:
+		var fv: Node = get_node_or_null("FlowerView")
+		var mmi: MultiMeshInstance3D = fv.get_node_or_null("fruit" if want_fruit else "flower") if fv != null else null
+		if mmi != null and mmi.multimesh != null and mmi.multimesh.instance_count > 0:
+			var mm: MultiMesh = mmi.multimesh
+			var k: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+			for i: int in k:
+				pts.append((mmi.transform * mm.get_instance_transform(i)).origin)
+		elif flower_mi.mesh != null and flower_mi.mesh.get_surface_count() > 0:
+			var arr: Array = flower_mi.mesh.surface_get_arrays(0)
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var keep: float = float(flower_mat.get_shader_parameter("fruit_keep" if want_fruit else "flower_keep"))
+			for i: int in range(0, verts.size() - 3, 4):
+				if (cols[i].a < 0.75) == want_fruit and ProcTextures.card_hash(i / 4) <= keep:
+					pts.append((verts[i] + verts[i + 2]) * 0.5)
+	pts = pts.filter(func(c: Vector3) -> bool: return c.y > 0.35 * h and c.y < 0.7 * h)
+	pts.sort_custom(func(a: Vector3, b: Vector3) -> bool: return Vector2(a.x, a.z).length() > Vector2(b.x, b.z).length())
+	return pts.slice(0, n)
+
+
+## The outermost cluster (see _blossom_points); null when there is none.
+func _blossom_point(want_fruit: bool) -> Variant:
+	var pts: Array[Vector3] = _blossom_points(want_fruit, 1)
+	return pts[0] if not pts.is_empty() else null
+
+
+## Among `cands`, the one with the fewest leaves (HD foliage sprigs, flat leaf cards) between it and a camera `dist`
+## metres outside it (seen from the trunk's side, as OrbitCamera.show_point frames it); the leaves within
+## `clear` of the point itself do not count (they frame it).
+func _least_hidden(cands: Array[Vector3], dist: float, clear: float) -> Vector3:
+	var obst: PackedVector3Array = PackedVector3Array()
+	if foliage != null and foliage.cards_mmi.visible and foliage.cards_mmi.multimesh != null:
+		var mm: MultiMesh = foliage.cards_mmi.multimesh
+		var k: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+		for i: int in k:
+			obst.append((foliage.cards_mmi.transform * mm.get_instance_transform(i)).origin)
+	elif leaf_mi.mesh != null and leaf_mi.mesh.get_surface_count() > 0:
+		var v: PackedVector3Array = leaf_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for i: int in range(0, v.size(), 4):
+			obst.append(v[i])
+	var rho: float = clampf(sim.get_leaf_length_m() * 0.6, 0.03, 0.3)
+	var best: Vector3 = cands[0]
+	var best_n: int = 1 << 30
+	for p: Vector3 in cands:
+		var out: Vector3 = Vector3(p.x, 0.0, p.z).normalized() if Vector2(p.x, p.z).length() > 0.05 else Vector3.BACK
+		var eye: Vector3 = p + (out + Vector3(0.0, 0.1, 0.0)).normalized() * dist
+		var seg: Vector3 = eye - p
+		var len2: float = seg.length_squared()
+		var hits: int = 0
+		for o: Vector3 in obst:
+			var t: float = clampf((o - p).dot(seg) / len2, 0.0, 1.0)
+			if t * sqrt(len2) < clear:
+				continue
+			if (p + seg * t).distance_to(o) < rho:
+				hits += 1
+		if hits < best_n:
+			best_n = hits
+			best = p
+	return best
+
+
+## Bouton de vue du Hud. Fleur, fruit : le bouquet le plus en dehors de la couronne, dans un cadre de trois longueurs
+## de feuille. Graine : une poignée posée au pied de l'arbre, du côté de la caméra, vue d'en haut.
+func _on_view_requested(id: String) -> void:
+	if _seed_view != null and id != "graine":
+		_seed_view.visible = false
+	if not (id in OrbitCamera.POINT_VIEWS):
+		cam.show_view(id)
+		return
+	if id == "graine":
+		_refresh_seed_looks()
+		if _seed_look.is_empty():
+			cam.show_view("")
+			return
+		if _seed_view == null:
+			_seed_view = SeedView.new()
+			_seed_view.name = "SeedView"
+			add_child(_seed_view)
+		# Beside the trunk, opposite the wedge cut in the soil (it shows the roots, not the surface).
+		var a: float = cam.wedge_dir + PI
+		var d: Vector3 = Vector3(sin(a), 0.0, cos(a))
+		_seed_view.position = d * (cam.trunk_radius() + 0.8)
+		var box: AABB = _seed_view.build(_seed_look, sim.get_year(), _husk_look, false)
+		_seed_view.visible = true
+		cam.show_point(id, _seed_view.position + box.get_center(), maxf(box.size.x, box.size.z) * 0.65)
+		return
+	var cands: Array[Vector3] = _blossom_points(id == "fruit", 40)
+	if cands.is_empty():
+		cam.show_view("")
+		return
+	# A few flowers or fruits in the frame: their cluster (fleur) or twice the fruit (fruit); of the outermost, the
+	# one the fewest leaves hide.
+	var fl: Dictionary = sim.get_floral_traits()
+	var r: float = float(fl.get("fruit_size_cm", 3.0)) * 0.02 if id == "fruit" else float(fl.get("flower_cluster_cm", 10.0)) * 0.008
+	r = clampf(r, 0.06, 0.4)
+	cam.show_point(id, _least_hidden(cands, r * 3.0, r * 0.5), r)
+
+
+## Seed and husk looks of the species (TreeSim.get_floral_traits), read again when the species changes.
+func _refresh_seed_looks() -> void:
+	if _seed_species == sim.get_species():
+		return
+	_seed_species = sim.get_species()
+	var fl: Dictionary = sim.get_floral_traits()
+	_seed_look = fl.get("seed", {})
+	_husk_look = fl.get("husk", {})
+
+
+## Les vues de saison du Hud : fleur en floraison, fruit quand l'arbre en porte, graine de la maturité des fruits
+## jusqu'à SEED_GROUND_DAYS après les derniers fruits mûrs (les graines tombées restent au sol ; choix d'affichage
+## [à sourcer]), quand la graine de l'espèce est décrite. Une vue qui n'a plus d'objet revient à l'arbre entier.
+const SEED_GROUND_DAYS: int = 90
+var _seed_ground_until: int = -1   # dernier jour (année x 365 + jour) où des graines sont au sol
+var _seed_day_seen: int = -1
+func _update_seasonal_views() -> void:
+	_refresh_seed_looks()
+	var fruit: bool = sim.get_fruit_density() > 0.05
+	var today: int = sim.get_year() * 365 + sim.get_day_of_year()
+	if today < _seed_day_seen:
+		_seed_ground_until = -1  # retour en arrière (nouvelle graine, chargement)
+	_seed_day_seen = today
+	if fruit and sim.get_fruit_ripeness() > 0.8:
+		_seed_ground_until = today + SEED_GROUND_DAYS
+	var avail: Dictionary = {
+		"fleur": sim.get_flower_density() > 0.05,
+		"fruit": fruit,
+		"graine": today <= _seed_ground_until and not _seed_look.is_empty(),
+	}
+	for id: String in avail:
+		if hud.set_view_available(id, avail[id]):
+			_on_view_requested("")
+			hud.set_view_active("")
+	if _seed_view != null and _seed_view.visible and cam.current_view() != "graine":
+		_seed_view.visible = false
+
+
 ## Close-up on an outer cluster of blossoms (or of fruit once the bloom is over), seen from outside the crown.
 func _aim_at_blossoms() -> void:
-	if flower_mi.mesh == null or flower_mi.mesh.get_surface_count() == 0:
-		return
-	var arr: Array = flower_mi.mesh.surface_get_arrays(0)
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 	var want_fruit: bool = sim.get_fruit_density() > 0.1 and sim.get_flower_density() < 0.2
-	var best: Vector3 = Vector3.ZERO
-	var best_r: float = -1.0
-	var h: float = sim.get_height_m()
-	for i: int in range(0, verts.size() - 3, 4):
-		if (cols[i].a < 0.75) != want_fruit:
-			continue
-		var c: Vector3 = (verts[i] + verts[i + 2]) * 0.5
-		if c.y < 0.35 * h or c.y > 0.7 * h:
-			continue
-		var r: float = Vector2(c.x, c.z).length()
-		if r > best_r:
-			best_r = r
-			best = c
-	if best_r < 0.0:
+	var p: Variant = _blossom_point(want_fruit)
+	if p == null:
 		return
+	var best: Vector3 = p
 	cam.use_override = true
 	cam.override_point = best
 	var d: String = OS.get_environment("DENDRO_CAMDIST")
@@ -2343,6 +2484,18 @@ func _run_selftest() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check("key R again: back to the tree view", not cam.root_view and not hud.is_legend_visible())
+	# Seasonal views: a button only while there is something to see; a point view frames its point.
+	_update_seasonal_views()
+	_check("seasonal views follow the season",
+		(hud.view_buttons["fleur"] as Button).visible == (sim.get_flower_density() > 0.05)
+		and (hud.view_buttons["fruit"] as Button).visible == (sim.get_fruit_density() > 0.05),
+		"fl %.2f fr %.2f" % [sim.get_flower_density(), sim.get_fruit_density()])
+	cam.show_point("fruit", Vector3(1.0, 2.0, 0.5), 0.1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("point view aims at its point", cam.current_view() == "fruit" and cam.goal_target.is_equal_approx(Vector3(1.0, 2.0, 0.5))
+		and cam.goal_distance < 1.0, "%s %.2f" % [cam.goal_target, cam.goal_distance])
+	cam.show_view("")
 	cam.zoom(0.7)
 	_press_key(KEY_F)
 	await get_tree().process_frame
