@@ -15,7 +15,8 @@ Licence : CC0 (https://polyhaven.com/license), aucune attribution requise ; on g
 Photos (PHOTOS) : une seule photo d'écorce prise de face devient un scan. Recadrage, éclairage aplani (photo divisée
 par son propre flou large), bords raccordés (fondu sur RACCORD de la largeur), hauteur = luminance (les fissures
 sombres sont creuses), normale tirée de la pente de cette hauteur, rugosité d'autant plus forte que le point est
-creux. Pillow seul, pas de numpy.
+creux. Pillow seul, pas de numpy. La photo source est versionnée (godot/art/ecorces/<scan>/photo.jpg) ; elle n'est
+téléchargée que si elle manque.
 """
 import json
 import pathlib

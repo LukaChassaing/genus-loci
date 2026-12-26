@@ -1,3 +1,6 @@
 # Scans téléchargés par scripts/ecorces.py (non versionnés ; le manifeste est data/ecorces.tsv).
 *
 !.gitignore
+# Photos sources des scans tirés d'une photo (scripts/ecorces.py, PHOTOS) : versionnées, le scan se refait sans réseau.
+!*/
+!*/photo.jpg
