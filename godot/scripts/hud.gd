@@ -67,9 +67,10 @@ const VIEW_BUTTONS: Array = [
 	["fleur", "Fleur", "Un bouquet de fleurs au bord de la couronne (en floraison)"],
 	["fruit", "Fruit", "Des fruits au bord de la couronne (quand l'arbre en porte)"],
 	["graine", "Graine", "Les graines tombées au pied de l'arbre (fruits mûrs)"],
+	["rameau", "Rameau", "Un bourgeon d'hiver au bout d'une pousse (arbre sans feuilles)"],
 ]
 ## Vues qui ne s'affichent qu'à leur saison (set_view_available).
-const SEASONAL_VIEWS: Array[String] = ["fleur", "fruit", "graine"]
+const SEASONAL_VIEWS: Array[String] = ["fleur", "fruit", "graine", "rameau"]
 const SOIL_LABELS: Array[String] = ["Limon profond", "Mince sur calcaire", "Argile engorgée", "Sable sec"]
 
 const EDGE: float = 8.0         # marge des barres au bord de l'écran

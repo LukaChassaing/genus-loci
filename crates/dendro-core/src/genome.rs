@@ -459,6 +459,12 @@ pub struct LeafTraits {
     /// only.
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     pub leaflets: u8,
+    /// Winter bud at the tip of every living shoot, with smaller lateral
+    /// buds below it (`habit.leaves_per_node` per node, one node per
+    /// `architecture.internode_length_m`), drawn while the tree is leafless;
+    /// `None` = not drawn (renderer only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub winter_bud: Option<BudLook>,
     /// Margin serration 0..1 (0 = entire or lobed margin, 1 = coarsely,
     /// doubly serrate). Informational: for the leaf texture.
     #[serde(default)]
@@ -1118,6 +1124,24 @@ pub struct SeedLook {
     /// Colour of the hilum (RGB 0..1).
     #[serde(default)]
     pub hilum_color: [f32; 3],
+}
+
+/// Look of a winter bud (renderer only): an ovoid of scales, pointed at the
+/// tip, on the end of the shoot; the lateral buds below it are the same
+/// shape, `lateral_scale` times smaller.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct BudLook {
+    /// Terminal bud.
+    pub length_mm: f32,
+    pub width_mm: f32,
+    /// Colour of the scales (RGB 0..1).
+    pub color: [f32; 3],
+    /// Gloss of the scales, 0 (matt) .. 1 (varnished: the resin of the horse
+    /// chestnut's sticky buds).
+    #[serde(default)]
+    pub gloss: f32,
+    /// Size of a lateral bud relative to the terminal one.
+    pub lateral_scale: f32,
 }
 
 /// Inside of a fleshy fruit, for the section of the botanical plate.

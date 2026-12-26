@@ -13,9 +13,15 @@ const VISIBLES_MAX: int = 200
 const VISIBLE_MARGIN: float = 0.03
 
 
-## Seasonal views: {"fleur", "fruit", "graine"} -> bool. `state` keeps the days the seeds stay on the ground between
-## calls ({} to start); `has_seed`: the species' seed is described (get_floral_traits()["seed"]).
-static func seasonal(sim: TreeSim, state: Dictionary, has_seed: bool) -> Dictionary:
+## m: frame width of the « rameau » close-up on a terminal winter bud (BudView): the tip of the shoot, the bud and its
+## first lateral pair (rendering choice; a 20 cm frame drew a crowd of twigs around the bud).
+const RAMEAU_FRAME: float = 0.1
+
+
+## Seasonal views: {"fleur", "fruit", "graine", "rameau"} -> bool. `state` keeps the days the seeds stay on the ground
+## between calls ({} to start); `has_seed`: the species' seed is described (get_floral_traits()["seed"]); `has_bud`:
+## winter buds are drawn (BudView), shown while the tree is leafless.
+static func seasonal(sim: TreeSim, state: Dictionary, has_seed: bool, has_bud: bool = false) -> Dictionary:
 	var fruit: bool = sim.get_fruit_density() > 0.05
 	var today: int = sim.get_year() * 365 + sim.get_day_of_year()
 	if today < int(state.get("seen", -1)):
@@ -27,6 +33,7 @@ static func seasonal(sim: TreeSim, state: Dictionary, has_seed: bool) -> Diction
 		"fleur": sim.get_flower_density() > 0.05,
 		"fruit": fruit,
 		"graine": has_seed and today <= int(state.get("until", -1)),
+		"rameau": has_bud and sim.get_leaf_density() < BudView.LEAFLESS,
 	}
 
 
@@ -83,8 +90,10 @@ static func visible_point(host: Node3D, pts: PackedVector3Array, lo: float, hi: 
 	cand.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.dot(side) > b.dot(side))
 	var blockers: Array[TriangleMesh] = []
 	for mi: MeshInstance3D in [host.get("leaf_mi"), host.get("wood_mi")]:
-		if mi != null and mi.visible and mi.mesh != null:
-			blockers.append(mi.mesh.generate_triangle_mesh())
+		if mi != null and mi.visible and mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var tm_mi: TriangleMesh = mi.mesh.generate_triangle_mesh()
+			if tm_mi != null:  # null for a mesh without triangles (the bare tree's leaf mesh)
+				blockers.append(tm_mi)
 	var foliage: FoliageHd = host.get("foliage")
 	if foliage != null:
 		for mmi: MultiMeshInstance3D in [foliage.cards_mmi, foliage.twigs_mmi]:

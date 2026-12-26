@@ -811,6 +811,12 @@ impl TreeSim {
     fn get_axillary_fruit(&self) -> bool {
         self.backend.axillary_fruit()
     }
+    /// Living shoot tips that end in a terminal bud: per tip the tip point, the unit direction of the shoot, its
+    /// radius (m) and its length (m), 8 floats (the winter buds, BudView).
+    #[func]
+    fn get_bud_sites(&self) -> PackedFloat32Array {
+        PackedFloat32Array::from(self.backend.bud_sites().as_slice())
+    }
     /// Spines on the husk of the fruit (0: none): the fruit cards show spiny capsules (horse chestnut).
     #[func]
     fn get_fruit_spines(&self) -> i32 {

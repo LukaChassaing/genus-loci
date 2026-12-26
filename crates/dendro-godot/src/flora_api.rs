@@ -188,6 +188,17 @@ impl TreeSim {
             hd.set("color_in", color(h.color_in));
         }
         d.set("husk", &hd);
+        // Winter bud (drawn while the tree is leafless); empty when not described.
+        let mut bd = VarDictionary::new();
+        if let Some(b) = g.leaf.winter_bud {
+            bd.set("length_m", b.length_mm * 0.001);
+            bd.set("width_m", b.width_mm * 0.001);
+            bd.set("color", color(b.color));
+            bd.set("gloss", b.gloss);
+            bd.set("lateral_scale", b.lateral_scale);
+            bd.set("internode_m", g.architecture.internode_length_m);
+        }
+        d.set("winter_bud", &bd);
         d.set("leaves_per_node", g.habit.leaves_per_node as i64);
         d.set("square_stem", g.habit.stem_section == StemSection::Square);
         d

@@ -60,6 +60,7 @@ var botany_screen: BotanyScreen   # « Botanique » (N), plein écran : clé de 
 var mech_mi: MeshInstance3D       # the wood coloured by safety factor, shown instead of the bark while the panel is open
 # Wind (wind_sway.gd): smoothed mean wind of the display, sway phases, sway parameters of the tree (TreeSim.get_sway).
 var flowers: FlowerView           # flowers and fruits drawn in 3D (flower_mesh.gd), read by OrganViews
+var buds: BudView                # winter buds on the leafless tree (bud_view.gd)
 var _seed_view: SeedView          # vue « Graine » : la poignée tombée au pied de l'arbre (seed_view.gd)
 var _seed_species: int = -2       # espèce dont _seed_look et _husk_look sont tirés
 var _seed_look: Dictionary = {}
@@ -649,6 +650,9 @@ func _build_tree_nodes() -> void:
 	# Arc « fleurs » : fleurs placées par l'architecture (seule accroche de main.gd, voir flower_mesh.gd).
 	flowers = FlowerView.new(self)
 	add_child(flowers)
+	# Bourgeons d'hiver, sur l'arbre nu (bud_view.gd).
+	buds = BudView.new(self)
+	add_child(buds)
 	# Arc « potager » : planches de culture dessinées par instances (seule accroche, voir garden_view.gd).
 	add_child(GardenView.new(self))
 	flux = RootFlux.new(bark_tex)
@@ -1669,7 +1673,7 @@ func _blossom_point(want_fruit: bool) -> Variant:
 
 
 ## Bouton de vue du Hud. Fleur, fruit : le bouquet le plus en dehors de la couronne, dans un cadre de trois longueurs
-## de feuille. Graine : une poignée posée au pied de l'arbre, du côté de la caméra, vue d'en haut.
+## de feuille. Rameau : un bourgeon d'hiver au bout d'une pousse (arbre nu). Graine : une poignée posée au pied de l'arbre, du côté de la caméra, vue d'en haut.
 func _on_view_requested(id: String) -> void:
 	if _seed_view != null and id != "graine":
 		_seed_view.visible = false
@@ -1693,15 +1697,17 @@ func _on_view_requested(id: String) -> void:
 		_seed_view.visible = true
 		cam.show_point(id, _seed_view.position + box.get_center(), maxf(box.size.x, box.size.z) * 0.65)
 		return
-	# The same choice as the bench's flower and fruit views (OrganViews): of the flowers or fruits furthest out on the
-	# side the camera looks from, the first one no leaf hides; a frame of three leaf lengths.
+	# The same choice as the bench's flower, fruit and winter twig views (OrganViews): of the flowers, fruits or
+	# terminal buds furthest out on the side the camera looks from, the first one nothing hides; a frame of three leaf
+	# lengths (flowers, fruits) or OrganViews.RAMEAU_FRAME (buds).
 	var want: bool = id == "fruit"
-	var w: float = OrganViews.blossom_frame(sim, want)
+	var rameau: bool = id == "rameau"
+	var w: float = OrganViews.RAMEAU_FRAME if rameau else OrganViews.blossom_frame(sim, want)
 	var h: float = sim.get_height_m()
 	var e: Vector3 = cam.get_camera().global_position
 	var side: Vector3 = Vector3(e.x, 0.0, e.z).normalized() if Vector2(e.x, e.z).length() > 0.01 else Vector3.BACK
 	var dist: float = w * 0.5 / tan(deg_to_rad(OrbitCamera.FOV_DEG * 0.5))
-	var p: Variant = OrganViews.visible_point(self, OrganViews.blossom_points(self, sim, want),
+	var p: Variant = OrganViews.visible_point(self, buds.tips if rameau else OrganViews.blossom_points(self, sim, want),
 		0.3 * h if h > 2.0 else 0.0, 0.85 * h if h > 2.0 else h, side, dist, 0.2)
 	if p == null:
 		cam.show_view("")
@@ -1725,7 +1731,7 @@ func _refresh_seed_looks() -> void:
 var _seed_ground: Dictionary = {}
 func _update_seasonal_views() -> void:
 	_refresh_seed_looks()
-	var avail: Dictionary = OrganViews.seasonal(sim, _seed_ground, not _seed_look.is_empty())
+	var avail: Dictionary = OrganViews.seasonal(sim, _seed_ground, not _seed_look.is_empty(), buds.counts.x > 0)
 	for id: String in avail:
 		if hud.set_view_available(id, avail[id]):
 			_on_view_requested("")
@@ -2425,8 +2431,20 @@ func _run_selftest() -> void:
 	_update_seasonal_views()
 	_check("seasonal views follow the season",
 		(hud.view_buttons["fleur"] as Button).visible == (sim.get_flower_density() > 0.05)
-		and (hud.view_buttons["fruit"] as Button).visible == (sim.get_fruit_density() > 0.05),
-		"fl %.2f fr %.2f" % [sim.get_flower_density(), sim.get_fruit_density()])
+		and (hud.view_buttons["fruit"] as Button).visible == (sim.get_fruit_density() > 0.05)
+		and (hud.view_buttons["rameau"] as Button).visible == (buds.counts.x > 0 and sim.get_leaf_density() < BudView.LEAFLESS),
+		"fl %.2f fr %.2f buds %d leaves %.2f" % [sim.get_flower_density(), sim.get_fruit_density(), buds.counts.x, sim.get_leaf_density()])
+	# Winter bud mesh: every triangle faces out (Godot's front faces turn clockwise; the other way round, the bud was
+	# drawn from the inside, its shading reversed).
+	var bm: ArrayMesh = BudView.bud_mesh(0.03, 0.012)
+	var bf: PackedVector3Array = bm.get_faces()
+	var outward: int = 0
+	for i: int in range(0, bf.size(), 3):
+		var c: Vector3 = (bf[i] + bf[i + 1] + bf[i + 2]) / 3.0
+		var n: Vector3 = (bf[i + 2] - bf[i]).cross(bf[i + 1] - bf[i])
+		if n.dot(Vector3(c.x, 0.0, c.z)) > 0.0 or (c.x * c.x + c.z * c.z < 1e-8 and n.y > 0.0):
+			outward += 1
+	_check("winter bud mesh faces out", bf.size() > 0 and outward == bf.size() / 3, "%d / %d" % [outward, bf.size() / 3])
 	cam.show_point("fruit", Vector3(1.0, 2.0, 0.5), 0.1)
 	await get_tree().process_frame
 	await get_tree().process_frame

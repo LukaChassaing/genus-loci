@@ -296,10 +296,11 @@ func toggle_ensemble() -> void:
 
 
 ## Vues nommées des boutons du Hud : "sous_terre", "couronne", "tronc", "ensemble", ou "" (l'arbre entier). Les touches
-## R et E y mènent aussi (toggle_root_view, toggle_ensemble). "fleur", "fruit" et "graine" visent un point choisi par
-## main.gd (show_point) : un bouquet de fleurs ou de fruits au bord de la couronne, les graines tombées au pied.
-const VIEWS: Array[String] = ["sous_terre", "couronne", "tronc", "ensemble", "fleur", "fruit", "graine"]
-const POINT_VIEWS: Array[String] = ["fleur", "fruit", "graine"]
+## R et E y mènent aussi (toggle_root_view, toggle_ensemble). "fleur", "fruit", "graine" et "rameau" visent un point
+## choisi par main.gd (show_point) : un bouquet de fleurs ou de fruits au bord de la couronne, les graines tombées au
+## pied, un bourgeon d'hiver au bout d'une pousse.
+const VIEWS: Array[String] = ["sous_terre", "couronne", "tronc", "ensemble", "fleur", "fruit", "graine", "rameau"]
+const POINT_VIEWS: Array[String] = ["fleur", "fruit", "graine", "rameau"]
 const SEED_PITCH: float = 0.9     # les graines au sol, vues d'en haut
 const CROWN_PITCH: float = 0.22   # la couronne vue d'un peu plus haut que l'arbre entier
 const TRUNK_PITCH: float = 0.04

@@ -643,6 +643,11 @@ impl Backend {
         self.sim.genome().reproduction.axillary_fruit
     }
 
+    /// Living shoot tips with a terminal bud, 8 floats each (`Simulation::bud_sites`).
+    pub fn bud_sites(&self) -> Vec<f32> {
+        self.sim.bud_sites()
+    }
+
     /// Spines on the husk of the fruit (`ReproductionTraits::husk`); 0 = none or no husk.
     pub fn fruit_spines(&self) -> i32 {
         self.sim.genome().reproduction.husk.map_or(0, |h| h.spines as i32)

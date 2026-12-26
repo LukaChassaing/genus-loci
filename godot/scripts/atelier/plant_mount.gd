@@ -13,6 +13,7 @@ var wood_mi: MeshInstance3D
 var leaf_mi: MeshInstance3D
 var garden: GardenView
 var flowers: FlowerView
+var buds: BudView               # bourgeons d'hiver (bud_view.gd)
 var bark_mat: StandardMaterial3D
 var leaf_mat: ShaderMaterial
 var flower_mat: ShaderMaterial
@@ -47,6 +48,8 @@ func _init() -> void:
 	add_child(garden)
 	flowers = FlowerView.new(self)
 	add_child(flowers)
+	buds = BudView.new(self)
+	add_child(buds)
 
 
 ## Dessine la couronne comme le mode libre (FoliageHd, toujours en rameaux ; les cartes plates ne portent plus que
@@ -132,6 +135,7 @@ func mount(s: TreeSim, ground: bool = false) -> AABB:
 		if foliage != null:
 			foliage.set_buffers(s.build_leaf_sprigs())
 		flowers.refresh(true)
+		buds.refresh(true)
 		box = wood_mi.mesh.get_aabb() if wood_mi.mesh != null else AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.4, 0.4))
 		if leaf_mi.mesh != null:
 			box = box.merge(leaf_mi.mesh.get_aabb())

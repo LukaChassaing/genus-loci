@@ -1736,6 +1736,28 @@ impl Simulation {
     /// white cloud at any size; clusters open and drop progressively. Fruit
     /// clusters are the subset of flower clusters that set fruit, hanging.
     /// At most [`FLOWER_TRI_BUDGET`] triangles.
+    /// Living shoot tips that end in a terminal bud (`Node::term_bud`, not
+    /// standing dead wood): per tip, the tip point, the unit direction of the
+    /// shoot, its radius at the base (m) and its length (m), 8 floats. Read
+    /// only: the renderer draws the winter buds on them
+    /// (`LeafTraits::winter_bud`). Empty for a crop bed.
+    pub fn bud_sites(&self) -> Vec<f32> {
+        if self.bed.is_some() {
+            return Vec::new();
+        }
+        let ext = self.shoots.ext;
+        let mut out = Vec::new();
+        for n in &self.shoots.nodes {
+            if !n.term_bud || n.is_snag() || n.cut_end {
+                continue;
+            }
+            let e = n.end(ext);
+            let l = (e - n.start).length();
+            out.extend_from_slice(&[e.x, e.y, e.z, n.dir.x, n.dir.y, n.dir.z, n.radius(), l]);
+        }
+        out
+    }
+
     pub fn flower_mesh(&self) -> MeshData {
         let (clusters, _) = self.blossom_layout();
         if clusters.is_empty() {

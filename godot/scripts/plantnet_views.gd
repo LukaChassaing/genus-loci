@@ -300,13 +300,27 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				var ax: Vector3 = _trunk_axis(y, d_m)
 				_frame_point(ax + side * d_m * 0.5, side, w, 0.0)
 			"rameau":
-				# Rameau d'hiver : l'extrémité du bois la plus en dehors du houppier, le cadre recule d'un quart vers
+				# Espèce aux bourgeons d'hiver décrits (BudView) : gros plan sur un bourgeon terminal que rien ne cache,
+				# comme les fleurs (OrganViews.visible_point), cadre OrganViews.RAMEAU_FRAME (celui de la vue Rameau du
+				# mode libre). Sinon : l'extrémité du bois la plus en dehors du houppier, le cadre recule d'un quart vers
 				# l'intérieur pour que le rameau le traverse.
-				var p: Variant = _outer_point(OrganViews.mesh_points(_host.wood_mi.mesh, 0), box, side)
+				var p: Variant = null
+				var w: float = clampf(t.get_leaf_length_m() * 4.0, 0.15, 0.5)
+				var up: float = 0.25
+				if _host.buds.counts.x > 0:
+					w = OrganViews.RAMEAU_FRAME
+					up = 0.2
+					var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
+					var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
+					var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
+					p = OrganViews.visible_point(_host, _host.buds.tips, lo, hi, side, dist, up)
+				else:
+					p = _outer_point(OrganViews.mesh_points(_host.wood_mi.mesh, 0), box, side)
+					if p != null:
+						p = (p as Vector3) - side * w * 0.25
 				if p == null:
 					return shots
-				var w: float = clampf(t.get_leaf_length_m() * 4.0, 0.15, 0.5)
-				_frame_point(p - side * w * 0.25, side, w, 0.25)
+				_frame_point(p, side, w, up)
 			"feuille":
 				# The first leaf from outside that nothing hides (OrganViews.visible_point, as for the flowers).
 				var w: float = clampf(t.get_leaf_length_m() * FEUILLE_CADRE, 0.08, 0.8)
