@@ -222,8 +222,10 @@
         fissures: 0.4,
         // calibrated by eye.
         gloss: 0.0,
-        // Scan Poly Haven (CC0, godot/data/ecorces.tsv) : Écorce sombre en écailles qui se soulèvent : même type, écailles plus courtes que chez le marronnier.
-        scan: Some("bark_platanus"),
+        // Scan tiré d'une photo de marronnier d'Inde (Wikimedia Commons, AnRo0002, CC0 ; scripts/ecorces.py, PHOTOS ;
+        // godot/data/ecorces.tsv). Les scans Poly Haven d'autres espèces (bark_platanus, bark_brown_02,
+        // jolcham_oak_bark_01, bark_willow_02) ne donnaient jamais Aesculus sur Pl@ntNet.
+        scan: Some("aesculus_bark"),
     ),
     // Strong flat root system on fresh fertile soil, shallow but wider on poor soil, spreading far
     // beyond the crown (building damage up to 23 m away on clay) [bfbi_roots]. No depth published:
