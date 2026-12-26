@@ -1064,6 +1064,8 @@ uniform sampler2D flower_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D fruit_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float flower_keep = 1.0;
 uniform float fruit_keep = 1.0;
+// Same as the leaves (make_leaf_material): on a horse chestnut in bloom seen whole, 12 % more white than without.
+uniform float mip_alpha_boost = 0.22;
 varying flat float card_hash;
 varying flat float is_fruit;
 """ + WindSway.GLSL + """
@@ -1087,8 +1089,16 @@ void fragment() {
 	vec4 tr = texture(fruit_tex, UV);
 	vec4 t = mix(tf, tr, is_fruit);
 	ALBEDO = t.rgb * COLOR.rgb;
-	// Mip-mapping averages the cut-outs away at a distance: push the alpha back up so a crown in bloom stays a cloud.
-	ALPHA = clamp((t.a - 0.15) * 1.7, 0.0, 1.0);
+	// Mip-mapping averages the cut-outs away at a distance: push the alpha back up, the more the coarser the mip
+	// level (as the leaves, make_leaf_material), so a crown in bloom stays a cloud.
+	vec2 tsize = vec2(textureSize(flower_tex, 0));
+	vec2 dx = dFdx(UV * tsize);
+	vec2 dy = dFdy(UV * tsize);
+	float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+	ALPHA = clamp((t.a - 0.15) * 1.7 * (1.0 + mip_alpha_boost * lod), 0.0, 1.0);
+	// Cut out, not blended: blended, the cards were drawn in the transparent pass and the leaves behind a horse
+	// chestnut candle covered it (two flower close-ups out of four showed no candle).
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = mix(0.8, 0.35, is_fruit);
 	SPECULAR = mix(0.2, 0.6, is_fruit);
 	BACKLIGHT = ALBEDO * 0.35 * (1.0 - is_fruit);

@@ -1860,6 +1860,8 @@ impl Simulation {
         let set = r.fruit_set * (1.0 - self.repro.frost_loss) * self.repro.crop;
         let fcol = self.flower_color();
         let rcol = self.fruit_color();
+        let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
+        let rim = if panicle && fl_amount > 0.0 { FoliageRim::new(&self.leaf_clusters(), center) } else { None };
         let mut clusters = Vec::new();
         for &i in &cand {
             let n = &nodes[i];
@@ -1873,7 +1875,6 @@ impl Simulation {
                 let ck = rng::hash(self.seed, S_FLOWER, n.id as u64, 1 + k as u64);
                 let u = |s: u64| rng::unit(rng::mix(ck ^ s));
                 // An erect panicle stands at the end of the shoot; a cluster anywhere along it.
-                let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
                 let along = start + n.dir * (len * if panicle { 0.75 + 0.25 * u(1) } else { 0.15 + 0.85 * u(1) });
                 let rv = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
                 let pos = along + rv.normalize_or(Vec3::Y) * (spread * u(5).sqrt());
@@ -1889,6 +1890,17 @@ impl Simulation {
                     };
                     let col = [(fcol[0] * v).min(1.0), (fcol[1] * v).min(1.0), (fcol[2] * v).min(1.0), 1.0];
                     let csize = size * (0.8 + 0.4 * u(11));
+                    // The shoot ends that bear the panicles are the tips of the leaf sprays at the rim of the
+                    // foliage: the candle's base goes to the outer tip nearest to its unit, carried out to the rim
+                    // (placed in the unit's volume like a cluster, a horse chestnut's candles sat 1.15 m inside
+                    // the foliage, median of 6141 cards at 60 years, and none showed on the tree seen whole).
+                    let pos = match rim.as_ref().and_then(|rim| rim.nearest(pos)) {
+                        // A little back along the leaf card (5-15 % of its length), among the outer leaves of the
+                        // spray: the candle rises from among them. From the middle of the card (30-50 %), half as
+                        // many candles showed on the tree seen whole.
+                        Some((tip, ldir, lsize)) => tip - ldir * (lsize * (0.05 + 0.1 * u(18))),
+                        None => pos,
+                    };
                     if fl3d {
                         // A few flowers over the cluster, facing outwards, opening one after the other.
                         let k = ((r.flower_cluster_cm * 0.01 / flower_m.max(1e-3)).round() as usize).clamp(1, 4);
@@ -1905,7 +1917,9 @@ impl Simulation {
                             inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });
                         }
                     } else {
-                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor: 0.25, tile: [0.0, 1.0], base: pos, light: n.light });
+                        // A candle stands on its foot (`pos`); a cluster is centred a quarter of the way up.
+                        let anchor = if panicle { 0.05 } else { 0.25 };
+                        clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor, tile: [0.0, 1.0], base: pos, light: n.light });
                     }
                 }
                 // Fruits: the clusters that set fruit, hanging on pedicels.
@@ -1939,6 +1953,83 @@ impl Simulation {
         (clusters, inst)
     }
 
+}
+
+/// Outer rim of the foliage: the leaf-card tips that reach (nearly) as far from the crown centre as any other in
+/// their direction (bins of elevation x azimuth), i.e. the ends of the outermost leafy shoots. Places the erect
+/// panicles (blossom_layout).
+struct FoliageRim {
+    center: crate::math::Vec3,
+    reach: Vec<f32>,
+    /// Outer tips: (tip, the card's direction, its length), bucketed by grid cell.
+    grid: std::collections::HashMap<(i32, i32, i32), Vec<(crate::math::Vec3, crate::math::Vec3, f32)>>,
+}
+
+impl FoliageRim {
+    const EL: usize = 12;
+    const AZ: usize = 32;
+    /// A tip is on the rim when it reaches this share of the farthest tip of its bin.
+    const OUTER: f32 = 0.9;
+    const CELL: f32 = 1.0;
+
+    fn bin(d: crate::math::Vec3) -> usize {
+        // Elevation from the zenith angle (DMath: deterministic across platforms).
+        let el = ((1.0 - d.y.clamp(-1.0, 1.0).dacos() / std::f32::consts::PI) * Self::EL as f32) as usize;
+        let az = ((d.z.datan2(d.x) / std::f32::consts::TAU + 0.5) * Self::AZ as f32) as usize;
+        el.min(Self::EL - 1) * Self::AZ + az.min(Self::AZ - 1)
+    }
+
+    fn key(p: crate::math::Vec3) -> (i32, i32, i32) {
+        ((p.x / Self::CELL).floor() as i32, (p.y / Self::CELL).floor() as i32, (p.z / Self::CELL).floor() as i32)
+    }
+
+    fn new(leaves: &[mesh::LeafCluster], center: crate::math::Vec3) -> Option<Self> {
+        let tips: Vec<_> = leaves.iter().map(|c| (c.pos + c.dir * ((1.0 - c.anchor) * c.size), c.dir, c.size)).collect();
+        let mut reach = vec![0.0f32; Self::EL * Self::AZ];
+        for (t, _, _) in &tips {
+            let v = *t - center;
+            let d = v.length();
+            if d > 1e-3 {
+                let b = Self::bin(v * (1.0 / d));
+                reach[b] = reach[b].max(d);
+            }
+        }
+        let mut grid: std::collections::HashMap<_, Vec<_>> = std::collections::HashMap::new();
+        for (t, dir, size) in tips {
+            let v = t - center;
+            let d = v.length();
+            if d > 1e-3 && d >= Self::OUTER * reach[Self::bin(v * (1.0 / d))] {
+                grid.entry(Self::key(t)).or_default().push((t, dir, size));
+            }
+        }
+        (!grid.is_empty()).then_some(FoliageRim { center, reach, grid })
+    }
+
+    /// The outer tip nearest to `pos` carried out to the rim along its direction from the centre (within two grid
+    /// cells), with that leaf card's direction and length; None when there is none.
+    fn nearest(&self, pos: crate::math::Vec3) -> Option<(crate::math::Vec3, crate::math::Vec3, f32)> {
+        let v = pos - self.center;
+        let d = v.length();
+        if d < 1e-3 {
+            return None;
+        }
+        let q = self.center + v * (self.reach[Self::bin(v * (1.0 / d))].max(d) / d);
+        let (kx, ky, kz) = Self::key(q);
+        let mut best: Option<(f32, crate::math::Vec3, crate::math::Vec3, f32)> = None;
+        for x in kx - 2..=kx + 2 {
+            for y in ky - 2..=ky + 2 {
+                for z in kz - 2..=kz + 2 {
+                    for &(t, dir, size) in self.grid.get(&(x, y, z)).into_iter().flatten() {
+                        let e = (t - q).length();
+                        if best.map_or(true, |b| e < b.0) {
+                            best = Some((e, t, dir, size));
+                        }
+                    }
+                }
+            }
+        }
+        best.map(|b| (b.1, b.2, b.3))
+    }
 }
 
 // Read-only view of the internal state for `crate::flux` (a sibling module
