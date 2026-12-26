@@ -14,6 +14,9 @@ const DEFAULT_PITCH: float = 0.07  # slightly low: the keel under the ground rea
 const ENSEMBLE_PITCH: float = 0.28
 const ROOT_PITCH: float = 0.16
 const MIN_DIST: float = 0.15       # a leaf fills the screen
+## Point views (OrganViews): as close as the bench's close-ups (the 5 cm « rameau » frame on a bud is seen from about
+## 6 cm; at MIN_DIST the game's view was three times wider than the bench's).
+const POINT_MIN_DIST: float = 0.04
 const MAX_DIST: float = 1500.0     # the whole 80 m block and then some
 const FILL: float = 0.93           # fraction of the free rect the framing box may occupy
 
@@ -355,7 +358,7 @@ func _fit_focus() -> void:
 	var fw: float = maxf(_free_rect.size.x, 100.0) / maxf(_view_size.y, 1.0)
 	var dist: float = maxf(r / (tan_v * fh), r / (tan_v * fw)) / FILL
 	goal_target = c
-	goal_distance = clampf(dist, MIN_DIST if focus in POINT_VIEWS else 1.0, MAX_DIST)
+	goal_distance = clampf(dist, POINT_MIN_DIST if focus in POINT_VIEWS else 1.0, MAX_DIST)
 
 ## Root-view pitch: the soil body follows the root system, a flat lens under an old tree (much wider than
 ## deep) is looked at from higher up so its roots spread out instead of collapsing into a thin band.
