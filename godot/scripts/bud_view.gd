@@ -30,8 +30,14 @@ const SCAR_WIDTH: float = 2.0
 ## maillage du bois laisse tomber les axes les plus fins quand son budget de triangles est plein.
 const WOOD_CELL: float = 0.01
 ## Section et anneaux du maillage d'un bourgeon.
-const SIDES: int = 8
-const RINGS: int = 6
+const SIDES: int = 10
+const RINGS: int = 8
+## Irrégularité de forme d'un bourgeon (part du rayon).
+const BUMP_SHAPE: float = 0.07
+## Textures du bourgeon : largeur (px) ; gouttes de résine ; force du relief de la carte de normales.
+const BUD_TEX_W: int = 128
+const BUD_RESIN: int = 28
+const BUD_RELIEF: float = 14.0
 
 var host: Node
 var _key: Array = []
@@ -126,7 +132,7 @@ func _build(sim: Object) -> void:
 		if not wood.is_empty() and not _near_wood(wood, tip - dir * minf(length * 0.5, 0.02)):
 			continue
 		var side0: Vector3 = _perpendicular(dir, i)
-		xf.append(_frame(tip, dir, side0, 1.0))
+		xf.append(_frame(tip - dir * r * 0.5, dir, side0, 1.0))  # coiffe le bout du rameau
 		tips.append(tip + dir * float(_look["length_m"]) * 0.4)
 		tip_dirs.append(dir)
 		terminals += 1
@@ -205,96 +211,153 @@ static func _perpendicular(d: Vector3, i: int) -> Vector3:
 
 ## Rayon du bourgeon à la hauteur relative `t` (0 base, 1 pointe) : le plus large au tiers inférieur, pointu.
 static func _profile(t: float, width: float) -> float:
-	return width * 0.5 * pow(sin(PI * clampf(t * 0.92 + 0.08, 0.0, 1.0)), 0.7) * (1.0 - 0.35 * t)
+	return width * 0.5 * pow(sin(PI * clampf(t * 0.8 + 0.2, 0.0, 1.0)), 0.8) * (1.0 - 0.55 * t)
 
 
-## Ovoïde de `length` × `width`, base en 0, pointe en +Y. Normales lisses tirées du profil ; UV : u autour de l'axe
-## (0..1, sur l'axe X local), v de la base à la pointe (la texture des écailles, scale_texture).
+## Ovoïde de `length` × `width`, base en 0, pointe en +Y, rendu un peu irrégulier par un bruit basse fréquence (rayon
+## ± BUMP_SHAPE) : un vrai bourgeon n'est pas une surface de révolution. Normales lissées sur la grille, tangentes pour
+## la carte de normales ; UV : u autour de l'axe (0..1), v de la base à la pointe (bud_textures).
 static func bud_mesh(length: float, width: float) -> ArrayMesh:
+	var nz: FastNoiseLite = FastNoiseLite.new()
+	nz.seed = 7
+	nz.frequency = 1.0
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var dt: float = 0.01
-	var pos: Array = []
-	var nor: Array = []
+	var row: int = SIDES + 1
 	for k: int in RINGS:
 		var t: float = float(k) / RINGS
-		var rr: float = _profile(t, width)
-		var slope: float = (_profile(minf(t + dt, 1.0), width) - _profile(maxf(t - dt, 0.0), width)) / (2.0 * dt * length)
-		var rp: Array = []
-		var rn: Array = []
-		for sd: int in SIDES + 1:
+		for sd: int in row:
 			var a: float = TAU * sd / SIDES
-			var radial: Vector3 = Vector3(cos(a), 0.0, sin(a))
-			rp.append(radial * rr + Vector3(0.0, t * length, 0.0))
-			rn.append((radial + Vector3(0.0, -slope, 0.0)).normalized())
-		pos.append(rp)
-		nor.append(rn)
+			var lump: float = 1.0 + BUMP_SHAPE * nz.get_noise_3d(cos(a) * 0.9, sin(a) * 0.9, t * 2.5) * sin(PI * minf(t * 1.2, 1.0))
+			var rr: float = _profile(t, width) * lump
+			st.set_uv(Vector2(float(sd) / SIDES, t))
+			st.add_vertex(Vector3(cos(a) * rr, t * length, sin(a) * rr))
+	# Pointe : un sommet par secteur (la texture y garde son u ; pas de triangle dégénéré).
+	var tip0: int = RINGS * row
+	for sd: int in SIDES:
+		st.set_uv(Vector2((float(sd) + 0.5) / SIDES, 1.0))
+		st.add_vertex(Vector3(0.0, length, 0.0))
 	for k: int in RINGS - 1:
 		for sd: int in SIDES:
-			var quad: Array = [[k, sd], [k + 1, sd + 1], [k + 1, sd], [k, sd], [k, sd + 1], [k + 1, sd + 1]]  # sens horaire vu de dehors (faces avant de Godot)
-			for q: Array in quad:
-				st.set_normal(nor[q[0]][q[1]])
-				st.set_uv(Vector2(float(q[1]) / SIDES, float(q[0]) / RINGS))
-				st.add_vertex(pos[q[0]][q[1]])
-	# Pointe : un sommet par secteur (pas de triangle dégénéré, dont la normale nulle faisait un reflet bleu).
-	var top: Vector3 = Vector3(0.0, length, 0.0)
+			var a0: int = k * row + sd
+			var b0: int = (k + 1) * row + sd
+			# Sens horaire vu de dehors (faces avant de Godot).
+			for i: int in [a0, b0 + 1, b0, a0, a0 + 1, b0 + 1]:
+				st.add_index(i)
 	for sd: int in SIDES:
-		for q: Array in [[RINGS - 1, sd], [RINGS - 1, sd + 1], [-1, sd]]:
-			if q[0] < 0:
-				st.set_normal(Vector3.UP)
-				st.set_uv(Vector2((float(sd) + 0.5) / SIDES, 1.0))
-				st.add_vertex(top)
-			else:
-				st.set_normal(nor[q[0]][q[1]])
-				st.set_uv(Vector2(float(q[1]) / SIDES, float(q[0]) / RINGS))
-				st.add_vertex(pos[q[0]][q[1]])
+		var a0: int = (RINGS - 1) * row + sd
+		for i: int in [a0, a0 + 1, tip0 + sd]:
+			st.add_index(i)
+	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 
-## Texture des écailles (u autour, v de la base à la pointe) : trois paires d'écailles opposées, chaque paire tournée
-## d'un quart de tour sur la précédente (décussées), les extérieures plus courtes ; la partie visible d'un point est
-## l'écaille la plus extérieure qui le couvre. Bord d'écaille un peu plus clair, l'écaille suivante dans son ombre
-## juste au-dessus (stylisation des écailles imbriquées [à sourcer : nombre de paires visibles]).
-static func scale_texture() -> ImageTexture:
-	var w: int = 64
-	var h: int = 128
-	var img: Image = Image.create(w, h, false, Image.FORMAT_RGB8)
-	var heights: Array[float] = [0.45, 0.75, 1.02]
+## Hauteur (0..~1.2), écaille la plus extérieure qui couvre le point et distance à son bord libre, en (u, v) : trois
+## paires d'écailles opposées décussées, les extérieures plus courtes, leur bord libre irrégulier ; l'écaille
+## extérieure est plus haute que celle qu'elle recouvre, et s'amincit vers son bord (une marche à chaque bord).
+static func _scale_at(u: float, v: float, nz: FastNoiseLite) -> Vector3:
+	var a: float = TAU * u
+	var heights: Array[float] = [0.42, 0.72, 1.04]
+	for k: int in heights.size():
+		var phi: float = k * PI * 0.5 + 0.2 * k
+		var d: float = absf(wrapf(a - phi + PI * 0.5, 0.0, PI) - PI * 0.5) / (PI * 0.5)
+		var edge: float = heights[k] * (1.0 - 0.45 * d * d) + 0.025 * nz.get_noise_2d(u * 60.0, float(k) * 17.0)
+		if v < edge:
+			var gap: float = edge - v
+			var h: float = float(heights.size() - 1 - k) * 0.6 - (1.0 - smoothstep(0.0, 0.03, gap)) * 0.35
+			return Vector3(h, float(k), gap)
+	return Vector3(0.0, float(heights.size()), 0.0)
+
+
+## Textures du bourgeon [albédo, normales, rugosité] (u autour, v de la base à la pointe ; BUD_TEX_W × 2 px) :
+## * écailles imbriquées (_scale_at) : marche et ombre sous chaque bord, bord libre un peu plus clair ;
+## * bosselures et grain irréguliers (une surface de révolution lisse se lisait comme une image de synthèse),
+##   marbrures de teinte ;
+## * gouttes de résine (BUD_RESIN) : bosses luisantes et plus sombres.
+## Stylisation des écailles imbriquées et de la résine collante [à sourcer : nombre de paires visibles].
+static func bud_textures() -> Array[Texture2D]:
+	var w: int = BUD_TEX_W
+	var h: int = BUD_TEX_W * 2
+	var nz: FastNoiseLite = FastNoiseLite.new()
+	nz.seed = 11
+	nz.frequency = 1.0
+	var hgt: PackedFloat32Array = PackedFloat32Array()
+	hgt.resize(w * h)
+	var alb: Image = Image.create(w, h, false, Image.FORMAT_RGB8)
+	var rough: Image = Image.create(w, h, false, Image.FORMAT_RGB8)
+	# Gouttes de résine : centres et rayons tirés du bruit (déterministes).
+	var drops: Array = []
+	for i: int in BUD_RESIN:
+		drops.append(Vector3(fposmod(0.37 * i + 0.13 * sin(i * 3.1), 1.0), 0.15 + 0.75 * fposmod(0.61 * i + 0.07, 1.0),
+			0.012 + 0.012 * fposmod(0.43 * i, 1.0)))
 	for y: int in h:
 		var v: float = (float(y) + 0.5) / h
 		for x: int in w:
-			var a: float = TAU * (float(x) + 0.5) / w
-			var shade: float = 0.8
-			for k: int in heights.size():
-				var phi: float = k * PI * 0.5
-				# Distance angulaire au centre de l'écaille la plus proche de la paire (0..PI/2).
-				var d: float = absf(wrapf(a - phi + PI * 0.5, 0.0, PI) - PI * 0.5) / (PI * 0.5)
-				var edge: float = heights[k] * (1.0 - 0.45 * d * d)
-				if v < edge:
-					var gap: float = edge - v
-					shade = 1.0 if gap < 0.03 else 0.8  # bord clair
-					break
-				elif k + 1 < heights.size() and v - edge < 0.05:
-					shade = 0.45  # ombre du bord de l'écaille au-dessus
-					break
-			var g: float = clampf(shade * (0.93 + 0.07 * sin(a * 7.0 + v * 30.0)), 0.0, 1.0)
-			img.set_pixel(x, y, Color(g, g, g))  # ligne y = v (UV)
-	return ImageTexture.create_from_image(img)
+			var u: float = (float(x) + 0.5) / w
+			var a: float = TAU * u
+			var c3: Vector3 = Vector3(cos(a) * 1.5, sin(a) * 1.5, v * 3.0)
+			var sc: Vector3 = _scale_at(u, v, nz)
+			var wr: float = nz.get_noise_3d(c3.x * 9.0, c3.y * 9.0, c3.z * 9.0)  # bosselures irrégulières
+			var grain: float = nz.get_noise_3d(c3.x * 25.0, c3.y * 25.0, c3.z * 12.0)
+			var mott: float = nz.get_noise_3d(c3.x * 2.0 + 9.0, c3.y * 2.0, c3.z * 1.5)
+			var hh: float = sc.x + 0.04 * wr + 0.015 * grain
+			var shade: float = 0.82 + 0.12 * mott
+			var r_val: float = 0.35 + 0.1 * grain
+			# La résine nappe la pointe : plus sombre et plus luisante vers le haut.
+			var cap: float = smoothstep(0.7, 1.0, v)
+			shade *= 1.0 - 0.35 * cap
+			r_val = lerpf(r_val, 0.08, cap)
+			if sc.z < 0.014:
+				shade *= 0.5  # la résine s'amasse le long du bord libre de l'écaille : un liseré sombre et luisant
+				r_val = 0.06
+			# Ombre juste au-dessus du bord de l'écaille extérieure (sur l'écaille qu'elle recouvre).
+			var above: Vector3 = _scale_at(u, v - 0.03, nz)
+			if above.y < sc.y:
+				shade *= 0.72
+			for dp: Vector3 in drops:
+				var du: float = absf(wrapf(u - dp.x, -0.5, 0.5)) * 2.0  # u fait deux fois v en longueur
+				var dd: float = Vector2(du, v - dp.y).length() / dp.z
+				if dd < 1.0:
+					hh += 0.05 * sqrt(1.0 - dd * dd)
+					shade *= 0.85
+					r_val = 0.08
+			hgt[y * w + x] = hh
+			shade = clampf(shade, 0.0, 1.0)
+			alb.set_pixel(x, y, Color(shade, shade, shade))
+			rough.set_pixel(x, y, Color(r_val, r_val, r_val))
+	var nrm: Image = Image.create(w, h, false, Image.FORMAT_RGB8)
+	for y: int in h:
+		for x: int in w:
+			var dx: float = hgt[y * w + (x + 1) % w] - hgt[y * w + (x - 1 + w) % w]
+			var dy: float = hgt[mini(y + 1, h - 1) * w + x] - hgt[maxi(y - 1, 0) * w + x]
+			var n: Vector3 = Vector3(-dx * BUD_RELIEF, dy * BUD_RELIEF, 1.0).normalized()
+			nrm.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5))
+	alb.generate_mipmaps()
+	nrm.generate_mipmaps()
+	rough.generate_mipmaps()
+	return [ImageTexture.create_from_image(alb), ImageTexture.create_from_image(nrm), ImageTexture.create_from_image(rough)]
 
 
-## Écailles brun-rouge ; `gloss` 1 = vernies, la résine collante du marronnier : peu rugueuses, sous un vernis net qui
-## renvoie le ciel en reflets clairs (un bourgeon mat se lisait comme le bouton velouté d'un Pseudobombax sur
-## Pl@ntNet).
+## Écailles brun-rouge en relief (bud_textures) ; `gloss` 1 = vernies, la résine collante du marronnier : vernis net
+## qui renvoie le ciel en reflets clairs, plus mat entre les gouttes (un bourgeon mat se lisait comme le bouton velouté
+## d'un Pseudobombax sur Pl@ntNet ; un bourgeon lisse, comme une image de synthèse).
 static func bud_material(color: Color, gloss: float) -> StandardMaterial3D:
 	var m: StandardMaterial3D = StandardMaterial3D.new()
 	var g: float = clampf(gloss, 0.0, 1.0)
+	var tex: Array[Texture2D] = bud_textures()
 	m.albedo_color = color
-	m.albedo_texture = scale_texture()
-	m.roughness = lerpf(0.85, 0.2, g)
+	m.albedo_texture = tex[0]
+	m.normal_enabled = true
+	m.normal_texture = tex[1]
+	m.normal_scale = 1.0
+	m.roughness_texture = tex[2]
+	m.roughness = lerpf(1.0, 0.7, g)
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	if g > 0.3:
 		m.clearcoat_enabled = true
 		m.clearcoat = g
-		m.clearcoat_roughness = 0.05
+		m.clearcoat_roughness = 0.08
 	return m
 
 

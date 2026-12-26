@@ -13,13 +13,13 @@ const VISIBLES_MAX: int = 200
 const VISIBLE_MARGIN: float = 0.03
 
 
-## m: frame width of the « rameau » close-up on a terminal winter bud (BudView): the end of the shoot, its bud and the
-## lateral pairs below, as a winter twig is photographed (rendering choice; on Pl@ntNet, 10 cm frames on the bud alone
-## never ranked the horse chestnut, 25 cm gave it rank 7 once in 4 views).
-const RAMEAU_FRAME: float = 0.25
-## « Rameau » close-up: the eye below the twig (slope RAMEAU_UP, about 31 deg), the sky behind it, as a winter twig is
-## photographed from the ground (the meadow behind a twig seen from above is no photograph's background).
-const RAMEAU_UP: float = -0.6
+## m: frame width of the « rameau » close-up on a terminal winter bud (BudView): the bud fills two thirds of the frame,
+## as in a bud photograph (a real horse chestnut bud photo, Commons 20140225Aesculus_hippocastanum.jpg, is rank 1 on
+## Pl@ntNet, score 0.63). Rendering choice: 8 and 6.5 cm frames did worse, 25 cm gave one view in 4 a rank.
+const RAMEAU_FRAME: float = 0.05
+## « Rameau » close-up: the eye level with the bud (slope RAMEAU_UP), as in that photograph; from below (-0.6), against
+## the sky, the horse chestnut was never ranked.
+const RAMEAU_UP: float = 0.0
 
 
 ## Seasonal views: {"fleur", "fruit", "graine", "rameau"} -> bool. `state` keeps the days the seeds stay on the ground
@@ -120,14 +120,17 @@ static func visible_point(host: Node3D, pts: PackedVector3Array, lo: float, hi: 
 
 
 ## Winter bud close-up (« rameau »): the terminal buds of `buds` (BudView) whose shoot is seen side on from `side`
-## (|cos| to the line of sight under PROFILE_COS) and points upwards, as a twig is photographed; the shoots furthest
+## (|cos| to the line of sight under PROFILE_COS) and points upwards (PROFILE_UP), as a twig is photographed; the shoots furthest
 ## out point at the camera, their bud seen end on. All the tips when none qualifies.
 const PROFILE_COS: float = 0.5
+## ... and stands up (dir.y over PROFILE_UP, about 37 deg from the vertical): a bud close-up shows an upright shoot
+## (on Pl@ntNet, the horse chestnut's level buds failed where the upright ones ranked 2-4).
+const PROFILE_UP: float = 0.8
 static func profile_tips(buds: BudView, side: Vector3) -> PackedVector3Array:
 	var out: PackedVector3Array = PackedVector3Array()
 	for i: int in buds.tips.size():
 		var d: Vector3 = buds.tip_dirs[i]
-		if absf(d.dot(side)) < PROFILE_COS and d.y > 0.2:
+		if absf(d.dot(side)) < PROFILE_COS and d.y > PROFILE_UP:
 			out.append(buds.tips[i])
 	return out if not out.is_empty() else buds.tips
 

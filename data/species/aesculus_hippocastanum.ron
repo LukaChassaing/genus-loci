@@ -116,13 +116,14 @@
         // measured: palmately compound, 5-7 leaflets [larousse_feuilles, bfbi_leaflet_length].
         leaflets: 7,
         // Large ovoid winter buds, 2.5-5 cm, dark red-brown, resinous and very sticky [bfbi_bourgeon]:
-        // drawn 30 mm (lower half: every tip of the crown carries one), width 18 mm [à sourcer : largeur du
-        // bourgeon ; 12 mm read as a slender flower bud on Pl@ntNet], varnished (gloss 0.8, calibrated by eye);
-        // laterals about a third of the terminal (0.35) [à sourcer].
+        // drawn 30 mm (lower half: every tip of the crown carries one), width 20 mm [à sourcer : largeur du
+        // bourgeon ; 12 mm read as a slender flower bud on Pl@ntNet], varnished (gloss 0.8); colour matched to the
+        // median of a real bud photograph (Commons 20140225Aesculus_hippocastanum.jpg, CC0: about 126/77/62 sRGB);
+        // laterals about a third of the terminal (0.35; 0.5 did worse on Pl@ntNet) [à sourcer].
         winter_bud: Some((
             length_mm: 30.0,
-            width_mm: 18.0,
-            color: (0.34, 0.13, 0.07),
+            width_mm: 20.0,
+            color: (0.44, 0.20, 0.13),
             gloss: 0.8,
             lateral_scale: 0.35,
         )),
@@ -227,8 +228,8 @@
     bark: (
         // calibrated by eye.
         color: (0.42, 0.37, 0.33),
-        // calibrated by eye.
-        young_color: (0.42, 0.34, 0.27),
+        // current-year twigs dark brown, matched to the same bud photograph (twig about 70-124/50-76/39-64 sRGB).
+        young_color: (0.20, 0.12, 0.08),
         // calibrated by eye.
         old_darkening: (0.06, 0.05, 0.04),
         // calibrated by eye.

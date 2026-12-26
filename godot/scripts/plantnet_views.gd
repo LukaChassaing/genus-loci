@@ -40,6 +40,9 @@ const GROS_PLAN_FOV: float = 32.0   # degrés, vues rapprochées
 const PORT_FOV: float = 60.0       # degrés, à peu près le grand-angle d'un téléphone [à sourcer]
 const OEIL_M: float = 1.6          # hauteur de l'objectif pour le port (m)
 const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autre du côté éclairé
+## Vue « rameau » sur un bourgeon : net jusqu'à RAMEAU_NET cadres derrière le bourgeon visé, flou au-delà, comme
+## l'arrière-plan d'un gros plan pris au téléphone.
+const RAMEAU_NET: float = 0.5
 const HIVER_JOUR: int = 15         # jour de l'année de la vue d'hiver des arbres (rameau nu, mi-janvier)
 const FEUILLE_CADRE: float = 2.5     # largeur du gros plan de feuille, en longueurs de feuille (1,25 essayé : pas mieux)
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
@@ -270,6 +273,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 		var off: float = 0.0 if n == 1 else ECART_DEG * (2.0 * k / (n - 1) - 1.0)
 		var side: Vector3 = lit.rotated(Vector3.UP, deg_to_rad(off))
 		_cam.near = 0.05
+		_cam.attributes = null
 		_sun.directional_shadow_max_distance = 120.0
 		_sun.light_energy = 1.6
 		_sun.shadow_bias = 0.1
@@ -321,6 +325,14 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				if p == null:
 					return shots
 				_frame_point(p, side, w, up)
+				if _host.buds.counts.x > 0:
+					# Gros plan au téléphone : le bourgeon net, le reste du houppier flou derrière.
+					var ca: CameraAttributesPractical = CameraAttributesPractical.new()
+					ca.dof_blur_far_enabled = true
+					ca.dof_blur_far_distance = _cam.position.distance_to(p) + w * RAMEAU_NET
+					ca.dof_blur_far_transition = w
+					ca.dof_blur_amount = 0.2
+					_cam.attributes = ca
 			"feuille":
 				# The first leaf from outside that nothing hides (OrganViews.visible_point, as for the flowers).
 				var w: float = clampf(t.get_leaf_length_m() * FEUILLE_CADRE, 0.08, 0.8)
