@@ -2,6 +2,19 @@ class_name ProcTextures
 extends RefCounted
 ## Procedurally generated textures and materials (no files on disk). Everything is generated once at startup.
 
+## Share of an obovate leaflet's length drawn out into its acuminate tip (horse chestnut).
+const OBOVATE_TIP: float = 0.15
+## Teeth along an obovate leaflet (doubly serrate: every other tooth smaller), deep enough to show in a close-up
+## (the entire lobes of Manihot are what Pl@ntNet confused it with).
+const OBOVATE_TEETH: float = 24.0
+## Palmately compound leaves (horse chestnut): leaves painted per shoot (two opposite pairs) and leaflet length
+## relative to a simple blade of the same leaf length. The middle leaflet is the leaf length (LeafTraits.length_cm is
+## the terminal leaflet); at 7 leaves and scale 1 the shoot read as a rosette of small hands (Manihot on Pl@ntNet).
+const COMPOUND_LEAVES: int = 4
+const LEAFLET_SCALE: float = 1.25
+## Common petiole of a compound leaf, in leaflet lengths: 7-20 cm for leaflets of (8)10-20(25) cm
+## [bfbi_leaflet_length]; at 0.06 the leaves met at the shoot tip in one disc.
+const COMPOUND_PETIOLE: float = 0.6
 const LEAF_SIZE: int = 256
 const BARK_SIZE: int = 256
 
@@ -47,6 +60,9 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = 20240611 + tile
 		var nl: int = clampi(roundi(leaves), 3, 14)
+		if leaflets > 0:
+			nl = COMPOUND_LEAVES  # a few large compound leaves per shoot, not a rosette of small ones
+			cfg["pet"] = COMPOUND_PETIOLE
 		var twig_col: Color = Color(0.36, 0.31, 0.25)
 		# Twigs: [base, tip, leaves, blade length, side bias]
 		var twigs: Array[Array] = []
@@ -133,7 +149,7 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 				for i: int in order:
 					var k: float = absf(float(i) - mid) / maxf(mid, 1.0)
 					var f: float = 1.0 - 0.55 * pow(k, 1.5)
-					_paint_leaf(data, n, lf[0], lf[1], float(lf[2]) + (float(i) - mid) * fan, float(lf[3]) * f, lf[4], lcfg, lf[5])
+					_paint_leaf(data, n, lf[0], lf[1], float(lf[2]) + (float(i) - mid) * fan, float(lf[3]) * f * LEAFLET_SCALE, lf[4], lcfg, lf[5])
 			else:
 				_paint_leaf(data, n, lf[0], lf[1], lf[2], lf[3], lf[4], cfg, lf[5])
 		for f: Array in fruits:
@@ -309,12 +325,18 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 				else:
 					var env2: float
 					if bool(cfg.get("obovate", false)):
-						# Obovate (horse chestnut leaflet): a wedge-shaped base, widest ~65 % up, a short pointed tip.
+						# Obovate (horse chestnut leaflet): a wedge-shaped base, widest ~65 % up, then abruptly drawn out
+						# into a point with concave sides (acuminate) over the last OBOVATE_TIP of the length: a rounded
+						# tip read as Manihot or Schefflera on Pl@ntNet.
 						env2 = sin(PI * pow(tb, 2.3))
-						hw = half_w * 1.15 * pow(maxf(env2, 0.0), 0.75) * (1.0 - 0.3 * pow(tb, 10.0))
-						# Coarse, irregular (double) teeth.
-						var saw_o: float = absf(fposmod(tb * 16.0, 1.0) - 0.5) * 2.0
-						hw *= 1.0 - serr * 0.10 * (1.0 - saw_o) * (0.6 + 0.4 * absf(sin(tb * 37.0)))
+						hw = half_w * 1.15 * pow(maxf(env2, 0.0), 0.6)
+						var t_tip: float = 1.0 - OBOVATE_TIP
+						if tb > t_tip:
+							var hw_tip: float = half_w * 1.15 * pow(sin(PI * pow(t_tip, 2.3)), 0.6)
+							hw = minf(hw, hw_tip * pow((1.0 - tb) / OBOVATE_TIP, 1.6))
+						# Fine, sharp, doubly serrate margin (every other tooth smaller).
+						var saw_o: float = absf(fposmod(tb * OBOVATE_TEETH, 1.0) - 0.5) * 2.0
+						hw *= 1.0 - serr * 0.22 * (1.0 - saw_o) * (0.55 + 0.45 * absf(sin(tb * OBOVATE_TEETH * PI * 0.5)))
 					else:
 						# Ovate, widest ~40 % from the base, drawn out into a pointed tip.
 						env2 = sin(PI * pow(tb, 0.75))
@@ -329,7 +351,7 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 				else:
 					var q: float = absf(fposmod((tb - 0.45 * absf(s)) * veins, 1.0) - 0.5)
 					if q < 0.035:
-						v *= 1.1 if not cfg.has("midrib") else 0.93  # impressed veins: darker grooves
+						v *= 1.1 if not cfg.has("midrib") else 0.86  # impressed veins: darker grooves
 				v *= 0.88 + 0.12 * tb
 				v *= 0.82 + 0.18 * clampf(d * px_l / 5.0, 0.0, 1.0)
 			var a: float = clampf(d * px_l + 0.5, 0.0, 1.0)

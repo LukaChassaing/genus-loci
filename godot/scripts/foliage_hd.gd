@@ -13,6 +13,8 @@ extends Node3D
 
 ## Côté d'une tuile de l'atlas HD (deux tuiles côte à côte : pousse, gerbe).
 const TILE_PX: int = 512
+## Relief de la carte de normales des feuilles composées (nervures en creux) ; 1 = bombé doux des autres limbes.
+const COMPOUND_RELIEF: float = 3.0
 ## Largeur d'une tuile en u, moins les marges (SHOOT_TILE et SPRAY_TILE de sim.rs).
 const TILE_U: float = 0.492
 
@@ -93,6 +95,9 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	var h: int = base.get_height()
 	# Aiguilles : un relief plus fort (des cylindres fins), limbes : un bombé doux.
 	var relief: float = 1.6 if sim.get_leaf_type() != 0 else 1.0
+	# Folioles à nervures en creux (feuille composée, ProcTextures « obovate ») : limbe gaufré, relief marqué.
+	if sim.get_leaf_type() == 0 and sim.get_leaf_leaflets() > 0:
+		relief = COMPOUND_RELIEF
 	var nb: PackedByteArray = TreeSim.leaf_normal_map(base.get_data(), w, h, relief)
 	var ni: Image = Image.create_from_data(w, h, false, Image.FORMAT_RGB8, nb)
 	ni.generate_mipmaps()
