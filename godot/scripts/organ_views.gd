@@ -13,9 +13,13 @@ const VISIBLES_MAX: int = 200
 const VISIBLE_MARGIN: float = 0.03
 
 
-## m: frame width of the « rameau » close-up on a terminal winter bud (BudView): the tip of the shoot, the bud and its
-## first lateral pair (rendering choice; a 20 cm frame drew a crowd of twigs around the bud).
-const RAMEAU_FRAME: float = 0.1
+## m: frame width of the « rameau » close-up on a terminal winter bud (BudView): the end of the shoot, its bud and the
+## lateral pairs below, as a winter twig is photographed (rendering choice; on Pl@ntNet, 10 cm frames on the bud alone
+## never ranked the horse chestnut, 25 cm gave it rank 7 once in 4 views).
+const RAMEAU_FRAME: float = 0.25
+## « Rameau » close-up: the eye below the twig (slope RAMEAU_UP, about 31 deg), the sky behind it, as a winter twig is
+## photographed from the ground (the meadow behind a twig seen from above is no photograph's background).
+const RAMEAU_UP: float = -0.6
 
 
 ## Seasonal views: {"fleur", "fruit", "graine", "rameau"} -> bool. `state` keeps the days the seeds stay on the ground
@@ -113,6 +117,19 @@ static func visible_point(host: Node3D, pts: PackedVector3Array, lo: float, hi: 
 		if not hidden:
 			return p
 	return cand[0]
+
+
+## Winter bud close-up (« rameau »): the terminal buds of `buds` (BudView) whose shoot is seen side on from `side`
+## (|cos| to the line of sight under PROFILE_COS) and points upwards, as a twig is photographed; the shoots furthest
+## out point at the camera, their bud seen end on. All the tips when none qualifies.
+const PROFILE_COS: float = 0.5
+static func profile_tips(buds: BudView, side: Vector3) -> PackedVector3Array:
+	var out: PackedVector3Array = PackedVector3Array()
+	for i: int in buds.tips.size():
+		var d: Vector3 = buds.tip_dirs[i]
+		if absf(d.dot(side)) < PROFILE_COS and d.y > 0.2:
+			out.append(buds.tips[i])
+	return out if not out.is_empty() else buds.tips
 
 
 ## Triangles of a MultiMesh in the frame of `host`; null when empty.

@@ -1183,6 +1183,7 @@ impl Simulation {
         let e = self.genome.wood.pipe_exponent.max(2.0);
         let boost_max = self.genome.wood.limb_draw_boost.max(1.0);
         let bark = &self.genome.bark;
+        let bud_drawn = self.genome.leaf.winter_bud.is_some();
         let segs: Vec<TubeSeg> = nodes
             .iter()
             .enumerate()
@@ -1231,6 +1232,11 @@ impl Simulation {
                     } else if n.cut_end {
                         // Pruning cut face (see `crate::pruning`): blunt end.
                         1.0
+                    } else if n.term_bud && bud_drawn {
+                        // The shoot keeps its girth up to the winter bud drawn on its tip
+                        // (`LeafTraits::winter_bud`): a twig does not thin to a point under its bud
+                        // (tip radius = 0.9 x the shoot's).
+                        0.9
                     } else {
                         0.5
                     },

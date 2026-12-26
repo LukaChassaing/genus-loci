@@ -116,14 +116,15 @@
         // measured: palmately compound, 5-7 leaflets [larousse_feuilles, bfbi_leaflet_length].
         leaflets: 7,
         // Large ovoid winter buds, 2.5-5 cm, dark red-brown, resinous and very sticky [bfbi_bourgeon]:
-        // drawn 30 mm (lower half: every tip of the crown carries one), width 12 mm [à sourcer : largeur du
-        // bourgeon], varnished (gloss 0.8, calibrated by eye); laterals half the terminal [à sourcer].
+        // drawn 30 mm (lower half: every tip of the crown carries one), width 18 mm [à sourcer : largeur du
+        // bourgeon ; 12 mm read as a slender flower bud on Pl@ntNet], varnished (gloss 0.8, calibrated by eye);
+        // laterals about a third of the terminal (0.35) [à sourcer].
         winter_bud: Some((
             length_mm: 30.0,
-            width_mm: 12.0,
+            width_mm: 18.0,
             color: (0.34, 0.13, 0.07),
             gloss: 0.8,
-            lateral_scale: 0.5,
+            lateral_scale: 0.35,
         )),
         // irregularly crenate-toothed leaflets [bfbi_leaflet_length]; drawn coarse.
         serration: 0.6,
@@ -201,7 +202,11 @@
         snag_years_per_m: 80.0,
         // calibrated: DBH (see docs/sources.md, horse chestnut).
         growth_coefficient: 0.00031,
-        twig_radius_mm: 3.0,
+        // Current-year shoots "very thick" (UF/IFAS ENH fact sheet ST061), stout with a large leaf scar
+        // (winter twig keys); 3.9 mm estimated [à sourcer : diamètre mesuré], under 4 mm so the shoots are still
+        // drawn with 3 sides (mesh::radial_segments): at 4.5 mm, 4-sided shoots filled the wood triangle budget and
+        // the finest twigs were dropped, leaving their winter buds in the air.
+        twig_radius_mm: 3.9,
         max_ring_width_mm: 8.0,
         collar_flare: 0.25,
         pipe_exponent: 2.3,
@@ -223,7 +228,7 @@
         // calibrated by eye.
         color: (0.42, 0.37, 0.33),
         // calibrated by eye.
-        young_color: (0.50, 0.45, 0.39),
+        young_color: (0.42, 0.34, 0.27),
         // calibrated by eye.
         old_darkening: (0.06, 0.05, 0.04),
         // calibrated by eye.

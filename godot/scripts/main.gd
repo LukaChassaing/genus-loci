@@ -1707,8 +1707,8 @@ func _on_view_requested(id: String) -> void:
 	var e: Vector3 = cam.get_camera().global_position
 	var side: Vector3 = Vector3(e.x, 0.0, e.z).normalized() if Vector2(e.x, e.z).length() > 0.01 else Vector3.BACK
 	var dist: float = w * 0.5 / tan(deg_to_rad(OrbitCamera.FOV_DEG * 0.5))
-	var p: Variant = OrganViews.visible_point(self, buds.tips if rameau else OrganViews.blossom_points(self, sim, want),
-		0.3 * h if h > 2.0 else 0.0, 0.85 * h if h > 2.0 else h, side, dist, 0.2)
+	var p: Variant = OrganViews.visible_point(self, OrganViews.profile_tips(buds, side) if rameau else OrganViews.blossom_points(self, sim, want),
+		0.3 * h if h > 2.0 else 0.0, 0.85 * h if h > 2.0 else h, side, dist, OrganViews.RAMEAU_UP if rameau else 0.2)
 	if p == null:
 		cam.show_view("")
 		return

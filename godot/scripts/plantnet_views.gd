@@ -309,11 +309,11 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				var up: float = 0.25
 				if _host.buds.counts.x > 0:
 					w = OrganViews.RAMEAU_FRAME
-					up = 0.2
+					up = OrganViews.RAMEAU_UP
 					var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
 					var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
 					var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
-					p = OrganViews.visible_point(_host, _host.buds.tips, lo, hi, side, dist, up)
+					p = OrganViews.visible_point(_host, OrganViews.profile_tips(_host.buds, side), lo, hi, side, dist, up)
 				else:
 					p = _outer_point(OrganViews.mesh_points(_host.wood_mi.mesh, 0), box, side)
 					if p != null:

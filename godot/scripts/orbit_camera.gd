@@ -268,7 +268,9 @@ func reframe() -> void:
 	elif focus in POINT_VIEWS:
 		var o: Vector3 = _point_side if _point_side != Vector3.ZERO else _point
 		var out: float = atan2(o.x, o.z) if Vector2(o.x, o.z).length() > 0.05 else DEFAULT_YAW
-		_set_preset_angles(out, SEED_PITCH if focus == "graine" else atan(0.2))  # the bench's close-ups: OrganViews up 0.2
+		# The bench's close-ups: OrganViews up 0.2, the winter twig from below (OrganViews.RAMEAU_UP).
+		var up: float = OrganViews.RAMEAU_UP if focus == "rameau" else 0.2
+		_set_preset_angles(out, SEED_PITCH if focus == "graine" else atan(up))
 	else:
 		_set_preset_angles(DEFAULT_YAW, DEFAULT_PITCH)
 
