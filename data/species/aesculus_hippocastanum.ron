@@ -353,6 +353,8 @@
             gloss: 0.8,
             hilum: 0.2,
             hilum_color: (0.56, 0.48, 0.36),
+            // Fine wavy bands round the hilum, seen on conker photographs (calibrated by eye) [à sourcer].
+            grain: 0.8,
         )),
         // The spiny capsule, 5-8 cm, one seed (rarely 2-3) [bfbi_capsule]:
         // 60 mm. Three valves, the number and length of the spines, the

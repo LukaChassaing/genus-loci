@@ -11,9 +11,16 @@ extends Node3D
 ## conkers fill the frame as a dozen small seeds do.
 const COUNT_MAX: int = 12
 const COUNT_MIN: int = 3
+## Irregularity of a seed's shape (share of its size) and depth of the fine relief of a coat without ridges.
+const SEED_LUMPS: float = 0.06
+const SEED_RELIEF: float = 0.25
+## Warts of the husk's outer wall (share of its radius).
+const HUSK_WARTS: float = 0.03
 ## Ground: a noise of bare soil, dry grass and green grass, at its real size (one tile of GROUND_TILE m).
 const GROUND_SIZE: float = 2.0
 const GROUND_TILE: float = 0.25
+## The ground's fine layer (crumbs, litter): this many times smaller than its patches.
+const GROUND_FINE: float = 12.0
 const SOIL: Color = Color(0.24, 0.18, 0.13)
 const DRY_GRASS: Color = Color(0.46, 0.39, 0.25)
 const GRASS: Color = Color(0.28, 0.36, 0.16)
@@ -21,7 +28,7 @@ const LAT: int = 24
 const LON: int = 36
 
 var _mesh: ArrayMesh
-var _material: StandardMaterial3D
+var _material: ShaderMaterial
 
 
 ## Builds the scattering for `look` (the dictionary above); `k` picks the arrangement. With a `husk`
@@ -126,10 +133,14 @@ static func husk_mesh(h: Dictionary, open_deg: float) -> ArrayMesh:
 	var in_c: Color = h["color_in"]
 	var spines: int = int(h.get("spines", 0))
 	var sl: float = float(h.get("spine_length_m", 0.0))
+	# Leathery, warty wall: the outside bumped (± HUSK_WARTS of the radius) and mottled, darker in the hollows.
+	var nz: FastNoiseLite = FastNoiseLite.new()
+	nz.seed = 13
+	nz.frequency = 1.0
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg_a: int = 14
-	var seg_p: int = 10
+	var seg_a: int = 28
+	var seg_p: int = 20
 	var base: int = 0
 	for v: int in n:
 		var gap: float = 0.02
@@ -146,8 +157,15 @@ static func husk_mesh(h: Dictionary, open_deg: float) -> ArrayMesh:
 				var a: float = 0.08 + (PI - 0.25) * float(i) / seg_a
 				for j: int in seg_p + 1:
 					var ph: float = lerpf(p0, p1, float(j) / seg_p)
-					var q: Vector3 = Vector3(sin(a) * cos(ph), -cos(a), sin(a) * sin(ph)) * rad + Vector3(0.0, r, 0.0)
-					st.set_color(col)
+					var dn: Vector3 = Vector3(sin(a) * cos(ph), -cos(a), sin(a) * sin(ph))
+					var bump: float = 0.0
+					var c2: Color = col
+					if side == 0:
+						bump = nz.get_noise_3d(dn.x * 9.0, dn.y * 9.0, dn.z * 9.0)
+						var mot: float = nz.get_noise_3d(dn.x * 2.5 + 7.0, dn.y * 2.5, dn.z * 2.5)
+						c2 = col.darkened(clampf(0.12 - 0.25 * bump + 0.15 * mot, 0.0, 0.4))
+					var q: Vector3 = dn * rad * (1.0 + HUSK_WARTS * bump) + Vector3(0.0, r, 0.0)
+					st.set_color(c2)
 					st.add_vertex(open * q)
 			for i: int in seg_a:
 				for j: int in seg_p:
@@ -168,7 +186,7 @@ static func husk_mesh(h: Dictionary, open_deg: float) -> ArrayMesh:
 			var at: Vector3 = nrm * r + Vector3(0.0, r, 0.0)
 			var t1: Vector3 = nrm.cross(Vector3.UP if absf(nrm.y) < 0.9 else Vector3.RIGHT).normalized()
 			var t2: Vector3 = nrm.cross(t1)
-			var w: float = sl * 0.22
+			var w: float = sl * 0.35  # stout, conical spines
 			var tip: Vector3 = open * (at + nrm * sl * rng.randf_range(0.7, 1.2))
 			var ring: Array[Vector3] = [open * (at + t1 * w), open * (at + t2 * w), open * (at - t1 * w), open * (at - t2 * w)]
 			for e: int in 4:
@@ -208,13 +226,52 @@ static func ground() -> MeshInstance3D:
 	nrm.as_normal_map = true
 	nrm.bump_strength = 4.0
 	nrm.noise = noise
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_texture = alb
-	m.normal_enabled = true
-	m.normal_texture = nrm
-	m.roughness = 1.0
-	var tiles: float = GROUND_SIZE / GROUND_TILE
-	m.uv1_scale = Vector3(tiles, tiles, 1.0)
+	# Fine layer, GROUND_FINE times smaller: soil crumbs and grass litter in grain and relief (the patches alone made a
+	# flat, painted ground).
+	var fn: FastNoiseLite = FastNoiseLite.new()
+	fn.noise_type = FastNoiseLite.TYPE_CELLULAR
+	fn.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_ADD
+	fn.frequency = 0.04
+	var fine: NoiseTexture2D = NoiseTexture2D.new()
+	fine.width = 256
+	fine.height = 256
+	fine.seamless = true
+	fine.noise = fn
+	var fine_n: NoiseTexture2D = NoiseTexture2D.new()
+	fine_n.width = 256
+	fine_n.height = 256
+	fine_n.seamless = true
+	fine_n.as_normal_map = true
+	fine_n.bump_strength = 8.0
+	fine_n.noise = fn
+	var sh: Shader = Shader.new()
+	sh.code = """
+shader_type spatial;
+uniform sampler2D alb : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fine : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fine_n : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float tiles = 8.0;
+uniform float fine_scale = 12.0;
+void fragment() {
+	vec2 uv = UV * tiles;
+	vec2 fu = uv * fine_scale;
+	float g = texture(fine, fu).r;
+	ALBEDO = texture(alb, uv).rgb * (0.7 + 0.5 * g);
+	vec3 n1 = texture(nrm, uv).xyz * 2.0 - 1.0;
+	vec3 n2 = texture(fine_n, fu).xyz * 2.0 - 1.0;
+	NORMAL_MAP = normalize(vec3(n1.xy + n2.xy, n1.z * n2.z)) * 0.5 + 0.5;
+	ROUGHNESS = 1.0;
+}
+"""
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("alb", alb)
+	m.set_shader_parameter("nrm", nrm)
+	m.set_shader_parameter("fine", fine)
+	m.set_shader_parameter("fine_n", fine_n)
+	m.set_shader_parameter("tiles", GROUND_SIZE / GROUND_TILE)
+	m.set_shader_parameter("fine_scale", GROUND_FINE)
 	mi.material_override = m
 	return mi
 
@@ -234,6 +291,10 @@ static func seed_mesh(look: Dictionary) -> ArrayMesh:
 	var coat: Color = look.get("color", Color(0.45, 0.33, 0.2))
 	var scar: Color = look.get("hilum_color", coat)
 	var cap: float = 1.0 - 2.0 * hilum
+	# Every seed a little lumpy (± SEED_LUMPS of its size): a seed is no ellipsoid of revolution.
+	var nz: FastNoiseLite = FastNoiseLite.new()
+	nz.seed = 5
+	nz.frequency = 1.0
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i: int in LAT + 1:
@@ -260,8 +321,15 @@ static func seed_mesh(look: Dictionary) -> ArrayMesh:
 				y *= 1.0 + spread
 				z *= 1.0 + spread
 			var dir: Vector3 = Vector3(sin(th), cos(th) * cos(ph), cos(th) * sin(ph))
+			var lump: float = 1.0 + SEED_LUMPS * nz.get_noise_3d(dir.x * 1.3, dir.y * 1.3, dir.z * 1.3)
+			x *= lump
+			y *= lump
+			z *= lump
 			var f: float = smoothstep(cap - 0.06, cap + 0.06, dir.dot(centre)) if hilum > 0.0 else 0.0
-			st.set_color(coat.lerp(scar, f))
+			# Alpha: the hilum (matt, rough; seed_material), not transparency.
+			var c: Color = coat.lerp(scar, f)
+			c.a = f
+			st.set_color(c)
 			st.set_uv(Vector2(float(j) / LON * 3.0, float(i) / LAT * 2.0))
 			st.add_vertex(Vector3(x, y, z))
 	for i: int in LAT:
@@ -278,28 +346,73 @@ static func seed_mesh(look: Dictionary) -> ArrayMesh:
 	return st.commit()
 
 
-static func seed_material(look: Dictionary) -> StandardMaterial3D:
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true  # the coat colour and the hilum (seed_mesh)
-	m.vertex_color_is_srgb = true
-	var gloss: float = float(look.get("gloss", 0.0))
-	m.roughness = lerpf(0.75, 0.2, gloss)
-	m.metallic_specular = lerpf(0.25, 0.6, gloss)
+## The coat: colour and hilum from the vertex colours (seed_mesh; alpha = hilum), glossy or matt (`gloss`), the hilum
+## matt and rough; `grain`: fine wavy bands, lighter and darker, running round the hilum (angle from the hilum's
+## centre, warped by a noise); a fine relief of the same noise (and the network of low ridges, `ridges`) as normals.
+static func seed_material(look: Dictionary) -> ShaderMaterial:
+	var sh: Shader = Shader.new()
+	sh.code = """
+shader_type spatial;
+uniform float gloss = 0.0;
+uniform float grain = 0.0;
+uniform vec3 axes = vec3(0.02, 0.01, 0.01);
+uniform vec3 hilum_centre = vec3(-0.51, 0.0, 0.86);
+uniform sampler2D warp : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float relief_depth = 0.3;
+varying vec3 opos;
+void vertex() {
+	opos = VERTEX;
+}
+void fragment() {
+	vec3 d = normalize(opos / axes);
+	float a = acos(clamp(dot(d, hilum_centre), -1.0, 1.0));
+	float w = texture(warp, UV * 0.6).r;
+	float band = sin(a * 34.0 + w * 10.0) * 0.6 + sin(a * 91.0 + w * 17.0) * 0.4;
+	float h = COLOR.a;
+	vec3 col = pow(COLOR.rgb, vec3(2.2)) * (1.0 + grain * 0.22 * band * (1.0 - h));
+	ALBEDO = col;
+	ROUGHNESS = mix(mix(0.75, 0.18, gloss), 0.92, h);
+	SPECULAR = mix(mix(0.25, 0.6, gloss), 0.25, h);
+	NORMAL_MAP = texture(relief, UV * (1.0 + 2.0 * h)).xyz;
+	NORMAL_MAP_DEPTH = relief_depth * (1.0 + 3.0 * h);
+}
+"""
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = sh
+	var l: float = float(look["length_m"])
+	m.set_shader_parameter("gloss", float(look.get("gloss", 0.0)))
+	m.set_shader_parameter("grain", float(look.get("grain", 0.0)))
+	m.set_shader_parameter("axes", Vector3(l * 0.5, float(look["thickness_m"]) * 0.5, float(look["width_m"]) * 0.5))
+	m.set_shader_parameter("hilum_centre", Vector3(-0.6, 0.0, 1.0).normalized())
+	var wn: FastNoiseLite = FastNoiseLite.new()
+	wn.seed = 3
+	wn.frequency = 0.012
+	wn.fractal_octaves = 3
+	var wt: NoiseTexture2D = NoiseTexture2D.new()
+	wt.width = 256
+	wt.height = 256
+	wt.seamless = true
+	wt.noise = wn
+	m.set_shader_parameter("warp", wt)
+	# Relief: the network of low ridges (`ridges`: the cell borders of a cellular noise), else a fine irregular
+	# grain of the coat; the hilum four times rougher (shader).
+	var rn: FastNoiseLite = FastNoiseLite.new()
 	var ridges: float = float(look.get("ridges", 0.0))
 	if ridges > 0.0:
-		# Network of low ridges: the cell borders of a cellular noise, as a normal map.
-		var noise: FastNoiseLite = FastNoiseLite.new()
-		noise.noise_type = FastNoiseLite.TYPE_CELLULAR
-		noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-		noise.frequency = 0.05
-		var tex: NoiseTexture2D = NoiseTexture2D.new()
-		tex.width = 256
-		tex.height = 256
-		tex.seamless = true
-		tex.as_normal_map = true
-		tex.bump_strength = 6.0
-		tex.noise = noise
-		m.normal_enabled = true
-		m.normal_texture = tex
-		m.normal_scale = ridges * 3.0
+		rn.noise_type = FastNoiseLite.TYPE_CELLULAR
+		rn.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+		rn.frequency = 0.05
+	else:
+		rn.frequency = 0.06
+		rn.fractal_octaves = 3
+	var rt: NoiseTexture2D = NoiseTexture2D.new()
+	rt.width = 256
+	rt.height = 256
+	rt.seamless = true
+	rt.as_normal_map = true
+	rt.bump_strength = 6.0 if ridges > 0.0 else 3.0
+	rt.noise = rn
+	m.set_shader_parameter("relief", rt)
+	m.set_shader_parameter("relief_depth", ridges * 3.0 if ridges > 0.0 else SEED_RELIEF)
 	return m

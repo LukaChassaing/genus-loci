@@ -1124,6 +1124,10 @@ pub struct SeedLook {
     /// Colour of the hilum (RGB 0..1).
     #[serde(default)]
     pub hilum_color: [f32; 3],
+    /// Marbling of the coat, 0 (plain) .. 1: fine wavy bands, lighter and
+    /// darker, running round the hilum (the grain of a conker).
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub grain: f32,
 }
 
 /// Look of a winter bud (renderer only): an ovoid of scales, pointed at the

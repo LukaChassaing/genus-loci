@@ -175,6 +175,7 @@ impl TreeSim {
             sd.set("gloss", k.gloss);
             sd.set("hilum", k.hilum);
             sd.set("hilum_color", color(k.hilum_color));
+            sd.set("grain", k.grain);
         }
         d.set("seed", &sd);
         let mut hd = VarDictionary::new();
