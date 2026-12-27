@@ -63,7 +63,7 @@ static func run(host: Node, check: Callable) -> void:
 	g.set_filters("", "")
 	var k: int = reg.find_species("salvia_pratensis")
 	g.cards[k].mouse_entered.emit()
-	check.call("galerie: survoler une fiche montre son accroche au bas de l'écran", g.info_text.text == SpeciesGallery.accroche("salvia_pratensis") and g.info_text.text != "")
+	check.call("galerie: survoler une fiche n'ouvre pas le volet", not g.sheet.visible)
 	var tile: PanelContainer = g.cards[k].get_node("Corps/Carreau")
 	var sb: StyleBoxFlat = tile.get_theme_stylebox("panel") as StyleBoxFlat
 	check.call("galerie: la fiche survolée se soulève (ombre plus grande)", sb != null and sb.shadow_size > SpeciesGallery._tile_box(false, false).shadow_size)
@@ -91,17 +91,30 @@ static func run(host: Node, check: Callable) -> void:
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
 	g.cards[k].gui_input.emit(ev)
-	check.call("galerie: cliquer une fiche couvre l'écran de la carte « la plante pousse »", g.get_node_or_null("Plantation") != null and got.is_empty())
+	check.call("galerie: un clic sélectionne la fiche (le volet monte, avec l'accroche)", g.selected == k and g.sheet.visible
+		and g.info_text.text == SpeciesGallery.accroche("salvia_pratensis") and g.info_text.text != "")
+	check.call("galerie: le volet ne lance rien", got.is_empty() and g.get_node_or_null("Plantation") == null and not g.depart.visible)
+	g.set_filters("", "Rosacées")
+	check.call("galerie: une fiche cachée par un filtre perd la sélection", g.selected == -1 and not g.sheet.visible)
+	g.set_filters("", "")
+	g.cards[k].gui_input.emit(ev)
+	(g.sheet.find_child("Galerie_Choisir", true, false) as Button).pressed.emit()
+	check.call("galerie: « Choisir » ouvre le départ (sol et âge hors de la grille)", g.depart.visible and g.age_seg.is_visible_in_tree()
+		and g.soil_seg.is_visible_in_tree() and got.is_empty())
+	g.close_depart()
+	check.call("galerie: « Autre plante » revient à la grille, la fiche toujours sélectionnée", not g.depart.visible and g.selected == k)
+	g.cards[k].gui_input.emit(ev)
+	check.call("galerie: un second clic sur la fiche sélectionnée ouvre le départ", g.depart.visible)
+	g.age_seg.buttons[0].pressed.emit()
+	g.soil_seg.buttons[2].pressed.emit()
+	check.call("galerie: départ réglable (sol, âge : graine)", g.start_years() == 0 and g.start_soil() == 2)
+	(g.depart.find_child("Galerie_Planter", true, false) as Button).pressed.emit()
+	check.call("galerie: « Planter » couvre l'écran de la carte « la plante pousse »", g.get_node_or_null("Plantation") != null and got.is_empty())
 	for f: int in 3:
 		await tree.process_frame
 	check.call("galerie: puis choisit cette plante", got == [k], str(got))
-	g.age_seg.buttons[0].pressed.emit()
-	g.soil_option.select(2)
-	g.soil_option.item_selected.emit(2)
-	check.call("galerie: départ réglable (sol, âge : graine)", g.start_years() == 0 and g.start_soil() == 2)
 	g.age_seg.buttons[SpeciesGallery.DEFAULT_AGE].pressed.emit()
-	g.soil_option.select(0)
-	g.soil_option.item_selected.emit(0)
+	g.soil_seg.buttons[0].pressed.emit()
 	g.queue_free()
 
 	var d: Dictionary = PlateView.species_data(reg.find_species("populus_nigra"))

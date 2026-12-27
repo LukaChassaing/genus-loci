@@ -5,7 +5,7 @@ extends Control
 ## test hook is set (DENDRO_SHOT, DENDRO_SELFTEST, DENDRO_BENCH, DENDRO_YEARS).
 ##
 ## Hover capture: DENDRO_MENU_HOVER=<entry> [DENDRO_MENU_HOVER_K=0..1] lights that menu button (SunHover).
-## Debug hook (galerie : + DENDRO_GALERIE_SURVOL, DENDRO_GALERIE_PLANTATION, DENDRO_GALERIE_CHOIX) : DENDRO_SCREEN=title|galerie|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
+## Debug hook (galerie : + DENDRO_GALERIE_SURVOL, DENDRO_GALERIE_SELECTION, DENDRO_GALERIE_DEPART, DENDRO_GALERIE_PLANTATION, DENDRO_GALERIE_CHOIX) : DENDRO_SCREEN=title|galerie|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
 ## Le menu principal : le mode libre en premier (le choix de la plante, puis la 3D en pause ; Entrée seule : un chêne
@@ -372,7 +372,7 @@ func show_plates(index: int) -> void:
 	_set_plates(true)
 
 
-## Le mode libre : le choix de la plante (SpeciesGallery, pleine page). Un clic sur une fiche lance la plante en 3D,
+## Le mode libre : le choix de la plante (SpeciesGallery, pleine page : sélection, puis départ). « Planter » lance la plante en 3D,
 ## avec le sol et l'âge du bandeau du bas ; la graine est tirée en silence (main.gd), la 3D s'ouvre en pause.
 func show_gallery() -> void:
 	_clear_column()
@@ -444,6 +444,7 @@ func _run_screen_hook(scr: String) -> void:
 				gallery.choose(TreeSim.new().find_species(choix))
 				return
 			# Captures : DENDRO_GALERIE_SURVOL=<id> allume cette fiche (soulevée, au vent, l'autre organe) ;
+			# DENDRO_GALERIE_SELECTION=<id> la sélectionne (le volet du bas) ; DENDRO_GALERIE_DEPART=<id> ouvre son départ ;
 			# DENDRO_GALERIE_PLANTATION=<id> montre la carte « la plante pousse » de cette plante.
 			var survol: String = OS.get_environment("DENDRO_GALERIE_SURVOL")
 			if survol != "":
@@ -452,6 +453,20 @@ func _run_screen_hook(scr: String) -> void:
 				gallery._scroll.ensure_control_visible(gallery.cards[si])
 				gallery.cards[si].mouse_entered.emit()
 				for f: int in 40:
+					await get_tree().process_frame
+			var sel: String = OS.get_environment("DENDRO_GALERIE_SELECTION")
+			if sel != "":
+				await get_tree().process_frame
+				var ki: int = TreeSim.new().find_species(sel)
+				gallery._scroll.ensure_control_visible(gallery.cards[ki])
+				gallery.select(ki)
+				for f: int in 40:
+					await get_tree().process_frame
+			var dep: String = OS.get_environment("DENDRO_GALERIE_DEPART")
+			if dep != "":
+				await get_tree().process_frame
+				gallery.open_depart(TreeSim.new().find_species(dep))
+				for f: int in 30:
 					await get_tree().process_frame
 			var plant: String = OS.get_environment("DENDRO_GALERIE_PLANTATION")
 			if plant != "":

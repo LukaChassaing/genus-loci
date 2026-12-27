@@ -1,16 +1,19 @@
 class_name SpeciesGallery
 extends Control
-## Choix de la plante du mode libre (« Mode libre » au menu ouvre cet écran, un clic sur une fiche plante l'espèce en 3D).
+## Choix de la plante du mode libre (« Mode libre » au menu ouvre cet écran).
 ## Sur papier (le mode papier de l'atelier, UiStyle.paper_theme), une fiche par plante du registre : son rameau
 ## détouré tiré du moteur (`res://art/galerie/rameaux/<id>.webp`, une fleur, un fruit ou une pousse feuillée,
 ## précalculé par scripts/galerie_rameaux.sh ; une planche de potager garde la miniature de son port,
 ## `res://art/galerie/<id>.webp`), le nom commun, le nom latin, deux étiquettes (la famille, l'organe montré).
 ## Au survol ou au focus, la fiche se soulève, le rameau bouge au vent (un shader) et passe à son autre organe
-## (`<id>_2.webp`, la fleur après le fruit ou l'inverse). L'accroche de la plante survolée ou sélectionnée (deux
-## phrases sourcées, `res://data/galerie/accroches.json`) s'affiche au bas de l'écran, avec le sol et l'âge de départ
-## (réglés une fois, gardés pour les fiches suivantes). Filtres par catégorie et par famille (data/taxonomy.ron, par le
-## genre). Choisir une fiche couvre l'écran d'une carte « la plante pousse » (la 3D se construit derrière, l'écran
-## reste figé sur elle), puis émet `picked` avec l'index de la plante. Rien n'est propre à une espèce.
+## (`<id>_2.webp`, la fleur après le fruit ou l'inverse). Filtres par catégorie et par famille (data/taxonomy.ron, par
+## le genre). Trois temps :
+##  1. un clic (ou Entrée) sélectionne la fiche : un volet monte au bas de l'écran, avec le nom, la catégorie, la
+##     famille et l'accroche (deux phrases sourcées, `res://data/galerie/accroches.json`) ;
+##  2. « Choisir » (ou un second clic sur la fiche) ouvre l'écran du départ : le sol et l'âge de la plante à l'arrivée
+##     (gardés d'une ouverture à l'autre) ;
+##  3. « Planter » couvre l'écran d'une carte « la plante pousse » (la 3D se construit derrière), puis émet `picked`.
+## Échap revient d'un temps en arrière. Rien n'est propre à une espèce.
 
 signal picked(index: int)
 signal closed
@@ -51,10 +54,21 @@ var _families: PackedStringArray        # nom français de la famille de chaque 
 var _cat_names: Array = []
 var _family_names: Array = []
 var _scroll: ScrollContainer
-var soil_option: OptionButton
+var soil_seg: Segmented
 var age_seg: Segmented
-var info_name: Label                    # bandeau du bas : la plante survolée ou sélectionnée
-var info_text: Label                    # son accroche
+var selected: int = -1                  # la fiche sélectionnée (-1 : aucune)
+var sheet: PanelContainer               # le volet du bas : la plante sélectionnée
+var info_name: Label
+var info_meta: Label                    # catégorie, famille
+var info_text: Label                    # l'accroche
+var _sheet_pic: TextureRect
+var depart: Control                     # l'écran du départ (sol, âge), par-dessus la grille
+var _depart_pic: TextureRect
+var _depart_name: Label
+var _depart_latin: Label
+var _depart_meta: Label
+var _depart_text: Label
+var _planter: Button
 var _names: PackedStringArray
 var _latin: PackedStringArray
 ## Sol et âge choisis, gardés d'une ouverture à l'autre de la galerie (même partie du jeu).
@@ -263,7 +277,7 @@ func _build() -> void:
 	var center: MarginContainer = MarginContainer.new()  # de l'air au-dessus : la fiche se soulève
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.add_theme_constant_override("margin_top", int(LIFT) + 2)
-	center.add_theme_constant_override("margin_bottom", 6)
+	center.add_theme_constant_override("margin_bottom", 150)  # la dernière rangée passe au-dessus du volet
 	_scroll.add_child(center)
 	grid = GridContainer.new()
 	grid.name = "Galerie_Grille"
@@ -276,51 +290,12 @@ func _build() -> void:
 		grid.add_child(c)
 		cards.append(c)
 
-	# Bas de l'écran, sous un filet : l'accroche de la plante survolée, puis le départ (sol, âge).
-	var rule: ColorRect = ColorRect.new()
-	rule.color = Color(UiStyle.P_LINE, 0.6)
-	rule.custom_minimum_size = Vector2(0, 1)
-	v.add_child(rule)
-	var foot: HBoxContainer = HBoxContainer.new()
-	foot.name = "Galerie_Depart"
-	foot.add_theme_constant_override("separation", 24)
-	v.add_child(foot)
-	var info: VBoxContainer = VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 0)
-	foot.add_child(info)
-	info_name = UiStyle.serif_label("", 17, NAME_INK, 700)
-	info.add_child(info_name)
-	info_text = UiStyle.serif_label("", 14, UiStyle.P_INK)
-	info_text.name = "Accroche"
-	info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_text.max_lines_visible = 2
-	info_text.custom_minimum_size = Vector2(0, 40)
-	info.add_child(info_text)
-	var opts: GridContainer = GridContainer.new()
-	opts.columns = 2
-	opts.add_theme_constant_override("h_separation", 10)
-	opts.add_theme_constant_override("v_separation", 4)
-	foot.add_child(opts)
-	opts.add_child(UiStyle.caps_label("Sol", 12, UiStyle.P_DIM))
-	soil_option = _option("Galerie_Sol", Vector2(230, 32), 14)
-	for k: int in soils.size():
-		soil_option.add_item(Hud.SOIL_LABELS[k] if k < Hud.SOIL_LABELS.size() else soils[k])
-	soil_option.select(clampi(_soil_keep, 0, soils.size() - 1))
-	soil_option.item_selected.connect(func(k: int) -> void: _soil_keep = k)
-	opts.add_child(soil_option)
-	opts.add_child(UiStyle.caps_label("Âge", 12, UiStyle.P_DIM))
-	age_seg = Segmented.new().setup(AGE_LABELS, _age_keep, AGE_LABELS.size(), 14)
-	age_seg.name = "Galerie_Age"
-	for b: Button in age_seg.buttons:
-		b.custom_minimum_size = Vector2(76, 30)
-	age_seg.picked.connect(func(k: int) -> void: _age_keep = k)
-	opts.add_child(age_seg)
+	_build_sheet()
+	_build_depart(soils)
 
 	resized.connect(_fit_columns)
 	_fit_columns()
 	apply_filters()
-	show_info(_default_index())
 
 
 func _option(n: String, min_size: Vector2, fs: int) -> OptionButton:
@@ -341,20 +316,252 @@ func _default_index() -> int:
 
 ## Sol choisi (index du moteur) et âge de départ (années) pour la plante choisie.
 func start_soil() -> int:
-	return soil_option.selected if soil_option != null else 0
+	return soil_seg.selected if soil_seg != null else _soil_keep
 
 
 func start_years() -> int:
-	return AGES[age_seg.selected] if age_seg != null else AGES[DEFAULT_AGE]
+	return AGES[age_seg.selected] if age_seg != null else AGES[_age_keep]
 
 
-## Le bas de l'écran montre la plante `i` : nom, catégorie et famille, accroche.
+## Un bouton plein, à l'encre du papier : l'action qui fait avancer (Choisir, Planter).
+func _primary(text: String, n: String, fs: int) -> Button:
+	var b: Button = UiStyle.button(text, fs, HORIZONTAL_ALIGNMENT_CENTER)
+	b.name = n
+	for st: String in ["normal", "hover", "pressed", "focus"]:
+		var c: Color = UiStyle.P_ACCENT.lightened(0.12) if st == "hover" or st == "focus" else UiStyle.P_ACCENT
+		var sb: StyleBoxFlat = UiStyle.box(c, UiStyle.P_INK if st == "focus" else c, 2 if st == "focus" else 0, 22.0, 9.0)
+		sb.set_corner_radius_all(8)
+		sb.anti_aliasing = true
+		b.add_theme_stylebox_override(st, sb)
+	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, UiStyle.P_BG)
+	return b
+
+
+## Le carreau d'une grande image (le volet, le départ) : le rameau, au vent.
+func _big_pic(n: String, px: float) -> PanelContainer:
+	var tile: PanelContainer = PanelContainer.new()
+	tile.name = n
+	tile.custom_minimum_size = Vector2(px, px)
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_theme_stylebox_override("panel", _tile_box(false, false))
+	var pics: Control = Control.new()
+	pics.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(pics)
+	var pic: TextureRect = _pic("Image", null)
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = _sway_shader()
+	mat.set_shader_parameter("amp", 0.7)
+	pic.material = mat
+	pics.add_child(pic)
+	return tile
+
+
+## Le volet du bas (caché tant que rien n'est sélectionné) : l'image, le nom, la catégorie et la famille, l'accroche,
+## « Choisir ».
+func _build_sheet() -> void:
+	var layer: MarginContainer = MarginContainer.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_theme_constant_override("margin_bottom", 16)
+	add_child(layer)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(col)
+	var spacer: Control = Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	sheet = PanelContainer.new()
+	sheet.name = "Selection"
+	sheet.visible = false
+	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sheet.custom_minimum_size = Vector2(860, 0)
+	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.25), Color(UiStyle.P_LINE, 0.35), 1, 16.0, 14.0)
+	sb.set_corner_radius_all(16)
+	sb.anti_aliasing = true
+	sb.shadow_color = Color(0.30, 0.20, 0.08, 0.28)
+	sb.shadow_size = 22
+	sb.shadow_offset = Vector2(0, 6)
+	sheet.add_theme_stylebox_override("panel", sb)
+	col.add_child(sheet)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	sheet.add_child(row)
+	var tile: PanelContainer = _big_pic("Carreau", 112.0)
+	_sheet_pic = tile.get_child(0).get_node("Image")
+	row.add_child(tile)
+	var txt: VBoxContainer = VBoxContainer.new()
+	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	txt.alignment = BoxContainer.ALIGNMENT_CENTER
+	txt.add_theme_constant_override("separation", 2)
+	row.add_child(txt)
+	info_name = UiStyle.serif_label("", 22, NAME_INK, 700)
+	txt.add_child(info_name)
+	info_meta = UiStyle.caps_label("", 12, UiStyle.P_DIM)
+	txt.add_child(info_meta)
+	info_text = UiStyle.serif_label("", 15, UiStyle.P_INK)
+	info_text.name = "Accroche"
+	info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_text.max_lines_visible = 3
+	txt.add_child(info_text)
+	var choose_b: Button = _primary("Choisir  ›", "Galerie_Choisir", 17)
+	choose_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	choose_b.pressed.connect(func() -> void:
+		if selected >= 0:
+			open_depart(selected))
+	row.add_child(choose_b)
+
+
+## L'écran du départ (caché) : la plante en grand à gauche ; à droite son nom, son accroche, le sol, l'âge, « Planter ».
+func _build_depart(soils: PackedStringArray) -> void:
+	depart = ColorRect.new()
+	depart.name = "Depart"
+	(depart as ColorRect).color = UiStyle.P_BG
+	depart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	depart.visible = false
+	var pm: ShaderMaterial = ShaderMaterial.new()
+	pm.shader = _paper_shader()
+	depart.material = pm
+	add_child(depart)
+	var back: Button = UiStyle.button("‹  Autre plante", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	back.name = "Depart_Retour"
+	back.position = Vector2(32, 18)
+	back.custom_minimum_size = Vector2(150, 34)
+	back.pressed.connect(close_depart)
+	depart.add_child(back)
+	var c: CenterContainer = CenterContainer.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	depart.add_child(c)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 48)
+	c.add_child(row)
+	var tile: PanelContainer = _big_pic("Carreau", 380.0)
+	tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_depart_pic = tile.get_child(0).get_node("Image")
+	row.add_child(tile)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.custom_minimum_size = Vector2(470, 0)
+	v.add_theme_constant_override("separation", 4)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(v)
+	_depart_name = UiStyle.serif_label("", 34, NAME_INK, 700)
+	_depart_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_depart_name)
+	_depart_latin = UiStyle.serif_label("", 18, UiStyle.P_DIM, 400, true)
+	v.add_child(_depart_latin)
+	_depart_meta = UiStyle.caps_label("", 12, UiStyle.P_DIM)
+	v.add_child(_depart_meta)
+	_depart_text = UiStyle.serif_label("", 15, UiStyle.P_INK)
+	_depart_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_depart_text.custom_minimum_size = Vector2(470, 0)
+	v.add_child(_depart_text)
+	for gap_h: int in [14]:
+		var gap: Control = Control.new()
+		gap.custom_minimum_size = Vector2(0, gap_h)
+		v.add_child(gap)
+	v.add_child(UiStyle.caps_label("Sol", 12, UiStyle.P_DIM))
+	var soil_labels: Array = []
+	for k: int in soils.size():
+		soil_labels.append(Hud.SOIL_LABELS[k] if k < Hud.SOIL_LABELS.size() else soils[k])
+	soil_seg = Segmented.new().setup(soil_labels, clampi(_soil_keep, 0, soils.size() - 1), 2, 15)
+	soil_seg.name = "Galerie_Sol"
+	soil_seg.picked.connect(func(k: int) -> void: _soil_keep = k)
+	v.add_child(soil_seg)
+	var gap2: Control = Control.new()
+	gap2.custom_minimum_size = Vector2(0, 6)
+	v.add_child(gap2)
+	v.add_child(UiStyle.caps_label("Âge à l'arrivée", 12, UiStyle.P_DIM))
+	age_seg = Segmented.new().setup(AGE_LABELS, _age_keep, AGE_LABELS.size(), 15)
+	age_seg.name = "Galerie_Age"
+	age_seg.picked.connect(func(k: int) -> void: _age_keep = k)
+	v.add_child(age_seg)
+	var gap3: Control = Control.new()
+	gap3.custom_minimum_size = Vector2(0, 16)
+	v.add_child(gap3)
+	_planter = _primary("Planter", "Galerie_Planter", 20)
+	_planter.custom_minimum_size = Vector2(0, 46)
+	_planter.pressed.connect(func() -> void:
+		if selected >= 0:
+			choose(selected))
+	v.add_child(_planter)
+
+
+## Catégorie et famille de la plante `i`, en une ligne.
+func _meta(i: int) -> String:
+	return _cats[i] + (("  ·  " + _families[i]) if _families[i] != "" else "")
+
+
+## Le volet du bas montre la plante `i` : image, nom, catégorie et famille, accroche.
 func show_info(i: int) -> void:
 	if info_name == null or i < 0 or i >= _ids.size():
 		return
-	var fam: String = _families[i]
-	info_name.text = "%s  ·  %s%s" % [_names[i], _cats[i], ("  ·  " + fam) if fam != "" else ""]
+	info_name.text = _names[i]
+	info_meta.text = _meta(i).to_upper()
 	info_text.text = accroche(_ids[i])
+	_sheet_pic.texture = load_picture(_ids[i])
+
+
+## Sélectionne la fiche `i` (le volet monte) ; une fiche déjà sélectionnée ouvre le départ.
+func select(i: int) -> void:
+	if i < 0 or i >= cards.size():
+		return
+	if i == selected:
+		open_depart(i)
+		return
+	var old: int = selected
+	selected = i
+	if old >= 0:
+		_lit(old, cards[old].has_focus() or _hover == old)
+	_lit(i, true)
+	show_info(i)
+	if not sheet.visible:
+		sheet.visible = true
+		sheet.modulate.a = 0.0
+		sheet.create_tween().tween_property(sheet, "modulate:a", 1.0, LIFT_S)
+	_keep_above_sheet(i)
+
+
+## Fait défiler la grille si le volet cache la fiche `i` (une image plus tard : le volet est alors placé).
+func _keep_above_sheet(i: int) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(sheet) or selected != i or not sheet.visible:
+		return
+	var over: float = cards[i].get_global_rect().end.y - sheet.get_global_rect().position.y + 12.0
+	if over > 0.0:
+		_scroll.scroll_vertical += int(over)
+
+
+## Retire la sélection (le volet descend).
+func deselect() -> void:
+	var old: int = selected
+	selected = -1
+	sheet.visible = false
+	if old >= 0:
+		_lit(old, cards[old].has_focus())
+
+
+## L'écran du départ pour la plante `i` (sélectionnée au passage).
+func open_depart(i: int) -> void:
+	if i != selected:
+		select(i)
+	_depart_pic.texture = load_picture(_ids[i])
+	_depart_name.text = _names[i]
+	_depart_latin.text = _latin[i]
+	_depart_meta.text = _meta(i).to_upper()
+	_depart_text.text = accroche(_ids[i])
+	depart.visible = true
+	depart.modulate.a = 0.0
+	depart.create_tween().tween_property(depart, "modulate:a", 1.0, LIFT_S)
+	UiStyle.focus_later(_planter)
+
+
+## Revient à la grille, la fiche toujours sélectionnée.
+func close_depart() -> void:
+	depart.visible = false
+	if selected >= 0 and cards[selected].visible:
+		UiStyle.focus_later(cards[selected])
 
 
 func _fit_columns() -> void:
@@ -376,8 +583,8 @@ func tags(i: int) -> PackedStringArray:
 
 
 ## Une fiche : le rameau sur un carreau de papier un ton plus sombre, le nom commun en encre verte, le nom latin, les
-## étiquettes. Survol ou focus : la fiche se soulève, le rameau bouge et passe à son autre organe, l'accroche au bas
-## de l'écran. Clic ou Entrée : choose().
+## étiquettes. Survol ou focus : la fiche se soulève, le rameau bouge et passe à son autre organe. Clic ou Entrée :
+## select() (une seconde fois, ou double clic : le départ).
 func _card(i: int) -> Control:
 	var id: String = _ids[i]
 	var card: Control = Control.new()
@@ -437,18 +644,25 @@ func _card(i: int) -> Control:
 	# avait le focus le perd alors qu'elle est déjà libérée.
 	card.mouse_entered.connect(func() -> void: _lit(i, true))
 	card.mouse_exited.connect(func() -> void:
-		if not cards[i].has_focus():
+		if _hover == i:
+			_hover = -1
+		if not cards[i].has_focus() and i != selected:
 			_lit(i, false))
 	card.focus_entered.connect(func() -> void:
 		_lit(i, true)
 		_scroll.ensure_control_visible(cards[i]))
-	card.focus_exited.connect(func() -> void: _lit(i, false))
+	card.focus_exited.connect(func() -> void:
+		if i != selected:
+			_lit(i, false))
 	card.gui_input.connect(func(ev: InputEvent) -> void:
 		var click: bool = ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed \
 			and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
-		if click or ev.is_action_pressed("ui_accept"):
+		if click and (ev as InputEventMouseButton).double_click:
 			cards[i].accept_event()
-			choose(i))
+			open_depart(i)
+		elif click or ev.is_action_pressed("ui_accept"):
+			cards[i].accept_event()
+			select(i))
 	return card
 
 
@@ -493,10 +707,9 @@ func _lit(i: int, on: bool) -> void:
 	var tile: PanelContainer = body.get_node("Carreau")
 	var alt: TextureRect = tile.get_child(0).get_node("Autre")
 	var pic: TextureRect = tile.get_child(0).get_node("Miniature")
-	tile.add_theme_stylebox_override("panel", _tile_box(on, on and card.has_focus()))
+	tile.add_theme_stylebox_override("panel", _tile_box(on, i == selected or (on and card.has_focus())))
 	if on:
 		_hover = i
-		show_info(i)
 		if alt.texture == null and not alt.has_meta("tried"):
 			alt.set_meta("tried", true)
 			alt.texture = load_picture(_ids[i], true)
@@ -608,7 +821,9 @@ func apply_filters() -> int:
 		var ok: bool = (cat == "" or _cats[i] == cat) and (fam == "" or _families[i] == fam)
 		cards[i].visible = ok
 		n += 1 if ok else 0
-	count_label.text = "%d plante%s · un clic ouvre la plante en 3D" % [n, "" if n == 1 else "s"]
+	if selected >= 0 and not cards[selected].visible:
+		deselect()
+	count_label.text = "%d plante%s · un clic pour voir la plante" % [n, "" if n == 1 else "s"]
 	if _scroll != null:
 		_scroll.scroll_vertical = 0
 	return n
@@ -644,5 +859,10 @@ func focus_first() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and _launch == null and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
-		closed.emit()
+		if depart.visible:
+			close_depart()
+		elif selected >= 0:
+			deselect()
+		else:
+			closed.emit()
 		get_viewport().set_input_as_handled()
