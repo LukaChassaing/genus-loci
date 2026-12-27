@@ -5,7 +5,7 @@ extends Control
 ## test hook is set (DENDRO_SHOT, DENDRO_SELFTEST, DENDRO_BENCH, DENDRO_YEARS).
 ##
 ## Hover capture: DENDRO_MENU_HOVER=<entry> [DENDRO_MENU_HOVER_K=0..1] lights that menu button (SunHover).
-## Debug hook: DENDRO_SCREEN=title|galerie|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
+## Debug hook (galerie : + DENDRO_GALERIE_SURVOL, DENDRO_GALERIE_PLANTATION, DENDRO_GALERIE_CHOIX) : DENDRO_SCREEN=title|galerie|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
 ## Le menu principal : le mode libre en premier (le choix de la plante, puis la 3D en pause ; Entrée seule : un chêne
@@ -441,8 +441,21 @@ func _run_screen_hook(scr: String) -> void:
 				var age_env: String = OS.get_environment("DENDRO_GALERIE_AGE")  # index de l'âge de départ (0 : graine)
 				if age_env != "":
 					gallery.age_seg.buttons[int(age_env)].pressed.emit()
-				gallery.picked.emit(TreeSim.new().find_species(choix))
+				gallery.choose(TreeSim.new().find_species(choix))
 				return
+			# Captures : DENDRO_GALERIE_SURVOL=<id> allume cette fiche (soulevée, au vent, l'autre organe) ;
+			# DENDRO_GALERIE_PLANTATION=<id> montre la carte « la plante pousse » de cette plante.
+			var survol: String = OS.get_environment("DENDRO_GALERIE_SURVOL")
+			if survol != "":
+				await get_tree().process_frame
+				var si: int = TreeSim.new().find_species(survol)
+				gallery._scroll.ensure_control_visible(gallery.cards[si])
+				gallery.cards[si].mouse_entered.emit()
+				for f: int in 40:
+					await get_tree().process_frame
+			var plant: String = OS.get_environment("DENDRO_GALERIE_PLANTATION")
+			if plant != "":
+				gallery.show_launch(TreeSim.new().find_species(plant))
 		"options":
 			show_options()
 		"load":

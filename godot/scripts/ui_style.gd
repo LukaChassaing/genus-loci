@@ -477,11 +477,15 @@ static func rule(color: Color = LINE) -> ColorRect:
 	return r
 
 
-## Prend le focus à la frame suivante, si le contrôle est encore dans l'arbre.
+## Prend le focus à la frame suivante, si le contrôle est encore dans l'arbre. La fonction ne garde qu'une référence
+## faible : un contrôle libéré entre-temps (le menu effacé par l'ouverture de la galerie) ne laisse pas d'erreur
+## « Lambda capture … was freed ».
 static func focus_later(c: Control) -> void:
+	var ref: WeakRef = weakref(c)
 	(func() -> void:
-		if is_instance_valid(c) and c.is_inside_tree() and c.is_visible_in_tree():
-			c.grab_focus()).call_deferred()
+		var n: Control = ref.get_ref() as Control
+		if n != null and n.is_inside_tree() and n.is_visible_in_tree():
+			n.grab_focus()).call_deferred()
 
 
 ## Nombre à la française : virgule décimale.

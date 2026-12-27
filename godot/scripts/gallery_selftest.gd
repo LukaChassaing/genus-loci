@@ -1,7 +1,8 @@
 class_name GallerySelftest
 extends RefCounted
 ## Auto-test de la galerie des espèces (appelé par UiSelftest) : chaque plante du registre a sa miniature
-## (res://art/galerie/<id>.webp) et son accroche (deux phrases ou plus, chacune avec sa source) ; la galerie montre une
+## (res://art/galerie/<id>.webp), chaque plante qui n'est pas une planche de potager son rameau
+## (res://art/galerie/rameaux/<id>.webp, organe noté dans rameaux.json), et son accroche (deux phrases ou plus, chacune avec sa source) ; la galerie montre une
 ## fiche par plante, ses filtres par catégorie et par famille réduisent la liste, choisir une fiche émet son index ;
 ## la planche d'une plante sans planche dessinée montre son accroche, plus aucun chemin de fichier.
 
@@ -13,9 +14,22 @@ static func run(host: Node, check: Callable) -> void:
 
 	var no_thumb: Array = []
 	var no_text: Array = []
+	var no_sprig: Array = []
 	for id: String in ids:
 		if not FileAccess.file_exists(SpeciesGallery.thumb_path(id)):
 			no_thumb.append(id)
+		var probe: TreeSim = TreeSim.new()
+		probe.set_species(reg.find_species(id))
+		# Hors potager : le générateur est passé (l'organe est noté, [] quand aucun rameau ne tenait ses seuils : la
+		# fiche garde alors la miniature du port), et chaque organe noté a son image.
+		var o: Variant = SpeciesGallery._organs.get(id) if SpeciesGallery.organs(id) != null else null
+		var ok_s: bool = o is Array
+		if ok_s and not (o as Array).is_empty():
+			ok_s = FileAccess.file_exists(SpeciesGallery.sprig_path(id))
+		if ok_s and (o as Array).size() > 1:
+			ok_s = FileAccess.file_exists(SpeciesGallery.sprig_path(id, true))
+		if not probe.is_bed() and not ok_s:
+			no_sprig.append(id)
 		var ph: Array = SpeciesGallery.phrases(id)
 		var ok: bool = ph.size() >= 2
 		for p: Variant in ph:
@@ -24,6 +38,7 @@ static func run(host: Node, check: Callable) -> void:
 		if not ok:
 			no_text.append(id)
 	check.call("galerie: chaque plante du registre a sa miniature", no_thumb.is_empty(), "%d sans : %s" % [no_thumb.size(), str(no_thumb.slice(0, 6))])
+	check.call("galerie: chaque plante hors potager passée au générateur de rameaux, ses images présentes", no_sprig.is_empty(), "%d sans : %s" % [no_sprig.size(), str(no_sprig.slice(0, 6))])
 	check.call("galerie: chaque plante a son accroche (2 phrases sourcées)", no_text.is_empty(), "%d sans : %s" % [no_text.size(), str(no_text.slice(0, 6))])
 	var known: int = 0
 	for k: String in SpeciesGallery.data().keys():
@@ -46,26 +61,40 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("galerie: famille trouvée pour chaque plante (genre dans data/taxonomy.ron)", none_family == 0 and fam == "Rosacées", "%d sans famille ; églantier : %s" % [none_family, fam])
 	check.call("galerie: le filtre de famille réduit la liste", n_fam > 1 and n_fam < all, "%s : %d" % [fam, n_fam])
 	g.set_filters("", "")
+	var k: int = reg.find_species("salvia_pratensis")
+	g.cards[k].mouse_entered.emit()
+	check.call("galerie: survoler une fiche montre son accroche au bas de l'écran", g.info_text.text == SpeciesGallery.accroche("salvia_pratensis") and g.info_text.text != "")
+	var tile: PanelContainer = g.cards[k].get_node("Corps/Carreau")
+	var sb: StyleBoxFlat = tile.get_theme_stylebox("panel") as StyleBoxFlat
+	check.call("galerie: la fiche survolée se soulève (ombre plus grande)", sb != null and sb.shadow_size > SpeciesGallery._tile_box(false, false).shadow_size)
+	for f: int in 20:
+		await tree.process_frame
+	var body: Control = g.cards[k].get_node("Corps")
+	check.call("galerie: la fiche survolée monte au-dessus de sa place", body.position.y < -1.0, str(body.position.y))
+	var pic: TextureRect = tile.get_child(0).get_node("Miniature")
+	check.call("galerie: le rameau survolé bouge au vent (shader)", pic.material is ShaderMaterial)
+	g.cards[k].mouse_exited.emit()
+	check.call("galerie: la fiche quittée perd le vent", pic.material == null)
+	var rose_i: int = reg.find_species("rosa_canina")
+	check.call("galerie: la fiche porte l'étiquette de sa famille", g.tags(rose_i).has("Rosacées"), str(g.tags(rose_i)))
+	var bed: int = -1
+	for i: int in ids.size():
+		var probe: TreeSim = TreeSim.new()
+		probe.set_species(i)
+		if probe.is_bed():
+			bed = i
+			break
+	check.call("galerie: une planche de potager garde la miniature de son port", bed < 0 or SpeciesGallery.load_picture(ids[bed]) != null)
 	var got: Array = []
 	g.picked.connect(func(i: int) -> void: got.append(i))
-	var k: int = reg.find_species("salvia_pratensis")
 	var ev: InputEventMouseButton = InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
 	g.cards[k].gui_input.emit(ev)
-	check.call("galerie: cliquer une fiche choisit cette plante", got == [k], str(got))
-	g.cards[k].mouse_entered.emit()
-	check.call("galerie: survoler une fiche montre son accroche au bas de l'écran", g.info_text.text == SpeciesGallery.accroche("salvia_pratensis") and g.info_text.text != "")
-	var sb: StyleBoxFlat = g.cards[k].get_theme_stylebox("panel") as StyleBoxFlat
-	check.call("galerie: la fiche est un aplat de la couleur de sa famille", sb != null and sb.bg_color.is_equal_approx(g.card_color(k).lightened(0.12)), str(sb.bg_color if sb != null else null))
-	var rose_i: int = reg.find_species("rosa_canina")
-	var cherry_i: int = reg.find_species("prunus_avium")
-	check.call("galerie: deux plantes d'une même famille ont la même couleur", g.card_color(rose_i) == g.card_color(cherry_i))
-	var green: Array = []
-	for c: Color in SpeciesGallery.PALETTE:
-		if c.g > c.r and c.g > c.b:
-			green.append(c.to_html(false))
-	check.call("galerie: aucun aplat vert (le feuillage y disparaîtrait)", green.is_empty(), str(green))
+	check.call("galerie: cliquer une fiche couvre l'écran de la carte « la plante pousse »", g.get_node_or_null("Plantation") != null and got.is_empty())
+	for f: int in 3:
+		await tree.process_frame
+	check.call("galerie: puis choisit cette plante", got == [k], str(got))
 	g.age_seg.buttons[0].pressed.emit()
 	g.soil_option.select(2)
 	g.soil_option.item_selected.emit(2)

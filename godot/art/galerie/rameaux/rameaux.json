@@ -1,0 +1,407 @@
+{
+	"abies_alba": [],
+	"acer_cappadocicum": [
+		"fruit"
+	],
+	"acer_macrophyllum": [
+		"fleur",
+		"fruit"
+	],
+	"acer_platanoides": [
+		"fleur",
+		"fruit"
+	],
+	"acer_pseudoplatanus": [
+		"fleur",
+		"fruit"
+	],
+	"acer_rubrum": [
+		"fruit"
+	],
+	"aesculus_carnea": [
+		"fleur",
+		"fruit"
+	],
+	"aesculus_chinensis": [
+		"fleur",
+		"fruit"
+	],
+	"aesculus_hippocastanum": [
+		"fleur",
+		"fruit"
+	],
+	"allium_ampeloprasum": [],
+	"allium_cepa": [],
+	"allium_sativum": [],
+	"alnus_cordata": [
+		"fleur",
+		"fruit"
+	],
+	"alnus_incana": [
+		"fleur",
+		"fruit"
+	],
+	"beta_vulgaris": [],
+	"betula_pendula": [
+		"fruit"
+	],
+	"brassica_oleracea": [],
+	"brassica_rapa": [],
+	"capsicum_annuum": [],
+	"carpinus_betulus": [
+		"fruit"
+	],
+	"carya_ovata": [
+		"feuille"
+	],
+	"castanea_sativa": [
+		"feuille"
+	],
+	"ceiba_speciosa": [
+		"fruit",
+		"fleur"
+	],
+	"celtis_australis": [
+		"fruit"
+	],
+	"cercidiphyllum_japonicum": [
+		"fruit"
+	],
+	"corylus_avellana": [
+		"fleur",
+		"fruit"
+	],
+	"cucumis_melo": [],
+	"cucumis_sativus": [],
+	"cucurbita_maxima": [],
+	"cucurbita_pepo": [],
+	"daucus_carota": [],
+	"fagus_sylvatica": [
+		"feuille"
+	],
+	"firmiana_simplex": [
+		"fleur",
+		"fruit"
+	],
+	"fragaria_ananassa": [
+		"fruit",
+		"fleur"
+	],
+	"fraxinus_excelsior": [
+		"fruit"
+	],
+	"juglans_ailantifolia": [
+		"fleur",
+		"fruit"
+	],
+	"juglans_nigra": [
+		"fleur",
+		"fruit"
+	],
+	"juglans_regia": [
+		"fruit",
+		"fleur"
+	],
+	"lactuca_sativa": [],
+	"larix_decidua": [
+		"feuille"
+	],
+	"lathyrus_oleraceus": [],
+	"liquidambar_styraciflua": [
+		"fleur",
+		"fruit"
+	],
+	"liriodendron_tulipifera": [
+		"fruit",
+		"fleur"
+	],
+	"malus_domestica": [
+		"fruit",
+		"fleur"
+	],
+	"nothofagus_alpina": [
+		"feuille"
+	],
+	"nothofagus_obliqua": [
+		"feuille"
+	],
+	"nyssa_sylvatica": [
+		"fruit",
+		"fleur"
+	],
+	"ocimum_basilicum": [],
+	"pastinaca_sativa": [],
+	"petroselinum_crispum": [],
+	"phaseolus_vulgaris": [],
+	"picea_abies": [
+		"feuille"
+	],
+	"pinus_pinaster": [
+		"fruit",
+		"fleur"
+	],
+	"pinus_sylvestris": [
+		"fruit",
+		"fleur"
+	],
+	"platanus_hispanica": [
+		"fleur",
+		"fruit"
+	],
+	"populus_alba": [
+		"fleur",
+		"fruit"
+	],
+	"populus_canadensis": [
+		"feuille"
+	],
+	"populus_canescens": [
+		"fleur",
+		"fruit"
+	],
+	"populus_maximowiczii": [
+		"fleur",
+		"fruit"
+	],
+	"populus_nigra": [
+		"fleur"
+	],
+	"prunus_avium": [
+		"fruit"
+	],
+	"prunus_domestica": [
+		"fruit"
+	],
+	"prunus_serotina": [
+		"fruit",
+		"fleur"
+	],
+	"pseudotsuga_menziesii": [
+		"fruit",
+		"fleur"
+	],
+	"pterocarya_rehderiana": [
+		"fruit",
+		"fleur"
+	],
+	"pyrus_communis": [
+		"fruit",
+		"fleur"
+	],
+	"quercus_alba": [
+		"feuille"
+	],
+	"quercus_canariensis": [
+		"feuille"
+	],
+	"quercus_castaneifolia": [
+		"feuille"
+	],
+	"quercus_coccinea": [
+		"feuille"
+	],
+	"quercus_ellipsoidalis": [
+		"feuille"
+	],
+	"quercus_frainetto": [
+		"feuille"
+	],
+	"quercus_laurifolia": [
+		"feuille"
+	],
+	"quercus_macranthera": [
+		"feuille"
+	],
+	"quercus_muehlenbergii": [
+		"feuille"
+	],
+	"quercus_nigra": [
+		"feuille"
+	],
+	"quercus_palustris": [
+		"feuille"
+	],
+	"quercus_petraea": [
+		"feuille"
+	],
+	"quercus_phellos": [
+		"feuille"
+	],
+	"quercus_robur": [
+		"feuille"
+	],
+	"quercus_rubra": [
+		"feuille"
+	],
+	"raphanus_sativus": [],
+	"ribes_nigrum": [
+		"fruit",
+		"fleur"
+	],
+	"ribes_rubrum": [
+		"fruit",
+		"fleur"
+	],
+	"ribes_uva_crispa": [
+		"fruit",
+		"fleur"
+	],
+	"rosa_agrestis": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_arvensis": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_canina": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_corymbifera": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_gallica": [
+		"fruit",
+		"fleur"
+	],
+	"rosa_glauca": [
+		"fruit",
+		"fleur"
+	],
+	"rosa_majalis": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_micrantha": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_pendulina": [
+		"fruit",
+		"fleur"
+	],
+	"rosa_rubiginosa": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_sempervirens": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_spinosissima": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_tomentosa": [
+		"fleur",
+		"fruit"
+	],
+	"rosa_villosa": [
+		"fruit",
+		"fleur"
+	],
+	"rubus_fruticosus": [
+		"fruit",
+		"fleur"
+	],
+	"rubus_idaeus": [
+		"fruit",
+		"fleur"
+	],
+	"salvia_aethiopis": [
+		"feuille"
+	],
+	"salvia_argentea": [
+		"feuille"
+	],
+	"salvia_austriaca": [
+		"fleur",
+		"fruit"
+	],
+	"salvia_fruticosa": [
+		"fruit",
+		"fleur"
+	],
+	"salvia_glutinosa": [
+		"fleur",
+		"fruit"
+	],
+	"salvia_lavandulifolia": [
+		"fleur",
+		"fruit"
+	],
+	"salvia_nemorosa": [
+		"fleur",
+		"fruit"
+	],
+	"salvia_officinalis": [
+		"fruit",
+		"fleur"
+	],
+	"salvia_pratensis": [
+		"fleur",
+		"fruit"
+	],
+	"salvia_rosmarinus": [
+		"fleur",
+		"fruit"
+	],
+	"salvia_sclarea": [
+		"feuille"
+	],
+	"salvia_verbenaca": [
+		"fruit"
+	],
+	"salvia_verticillata": [
+		"fleur",
+		"fruit"
+	],
+	"sassafras_albidum": [
+		"fleur",
+		"fruit"
+	],
+	"solanum_lycopersicum": [],
+	"solanum_melongena": [],
+	"solanum_tuberosum": [],
+	"spathodea_campanulata": [
+		"fruit",
+		"fleur"
+	],
+	"spinacia_oleracea": [],
+	"styphnolobium_japonicum": [
+		"fruit",
+		"fleur"
+	],
+	"taxus_baccata": [
+		"fleur",
+		"fruit"
+	],
+	"tilia_cordata": [
+		"feuille"
+	],
+	"tilia_oliveri": [
+		"feuille"
+	],
+	"tilia_tomentosa": [
+		"feuille"
+	],
+	"vaccinium_corymbosum": [
+		"fruit",
+		"fleur"
+	],
+	"vaccinium_myrtillus": [
+		"fleur",
+		"fruit"
+	],
+	"vicia_faba": [],
+	"vicia_lens": [],
+	"vitis_vinifera": [
+		"fruit",
+		"fleur"
+	],
+	"zelkova_serrata": [
+		"fruit"
+	]
+}
