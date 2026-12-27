@@ -170,10 +170,19 @@ static func mesh_points(m: Mesh, cap: int = 4000) -> PackedVector3Array:
 	return pts
 
 
+## Gros plan d'un chaton, d'une grappe pendante, d'une touffe ou d'un fruit sec : largeur du cadre en tailles de grappe.
+const BLOSSOM_FRAME_CLUSTERS: float = 2.5
+
 ## Close-up frame width (m) of a flower or fruit view: three leaf lengths (a framing on the organ's own size cost the
 ## zelkova's fruit on Pl@ntNet, rank 2 to 8: the leaves around it name the plant), 12-60 cm; fruits painted at the
 ## leaf axils: the leafy shoot, 1.5 leaf lengths, 5-60 cm.
 static func blossom_frame(sim: TreeSim, want_fruit: bool) -> float:
 	if want_fruit and FoliageHd.axil_fruits(sim):
 		return clampf(sim.get_leaf_length_m() * 1.5, 0.05, 0.6)
+	# Catkins, hanging racemes, tufts (drawn at their real size) and dry fruits (nuts, acorns, samaras): framed on
+	# the cluster itself, BLOSSOM_FRAME_CLUSTERS of its size (three leaf lengths left a 3 cm oak catkin a speck).
+	if not want_fruit and sim.get_blossom_shape() >= 2:
+		return clampf(sim.get_flower_cluster_cm() * 0.01 * BLOSSOM_FRAME_CLUSTERS, 0.06, 0.6)
+	if want_fruit and sim.get_fruit_kind() in [1, 2, 8]:
+		return clampf(sim.get_fruit_cluster_cm() * 0.01 * BLOSSOM_FRAME_CLUSTERS, 0.06, 0.6)
 	return clampf(sim.get_leaf_length_m() * 3.0, 0.12, 0.6)

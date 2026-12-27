@@ -392,10 +392,12 @@
     reproduction: (
         // Open-grown oak bears acorns from ~30-40 years (later in stands).
         first_flowering_age_years: 35.0,
-        // Wind-pollinated: green-yellow male catkins and tiny female flowers,
-        // inconspicuous at tree scale; acorns are not drawn either.
-        flower_display: 0.0,
-        fruit_display: 0.0,
+        // Wind-pollinated: narrow male catkins, 2-4 cm, in small bunches, yellow, long, hanging
+        // (Wikipedia EN, Woodland Trust; docs/species/faits_communes.md); tiny female flowers. Acorns 1.5-4 cm,
+        // ovoid, pointed, in a shallow cupule, 2-3 on a peduncle of 4-8 cm (Wikipedia EN; Wikipedia DE
+        // says 1.5-4 cm), white-green then brown. Display levels estimated.
+        flower_display: 0.5,
+        fruit_display: 1.0,
         // Catkins open with the leaves (raised from 260 with the WGEN
         // climate, like gdd_budburst: mean bloom day 112.5 vs budburst 112.8).
         bloom_gdd: 298.0,
@@ -405,16 +407,20 @@
         min_light: 0.3,
         max_wood_radius_mm: 30.0,
         flower_density: 1.0,
-        flower_cluster_cm: 6.0,
-        fruit_cluster_cm: 3.0,
+        // one catkin (2-4 cm).
+        flower_cluster_cm: 3.0,
+        // the peduncle and its acorns.
+        fruit_cluster_cm: 9.0,
         flower_color: (0.65, 0.62, 0.30),
         fruit_set: 0.3,
         flower_frost_c: -2.5,
         // Acorns ripen in late September-October and fall soon after.
         fruit_ripening_days: 140.0,
         fruit_persistence_days: 20.0,
-        fruit_color_unripe: (0.35, 0.45, 0.15),
+        fruit_color_unripe: (0.55, 0.62, 0.30),
         fruit_color_ripe: (0.45, 0.32, 0.15),
+        fruit_kind: Acorn,
+        blossom_shape: PendentCatkin,
     ),
     // Oak lives for centuries: no programmed decline (veteran crowns
     // retrench instead, see architecture).

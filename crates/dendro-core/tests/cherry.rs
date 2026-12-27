@@ -410,8 +410,10 @@ fn flowering_and_fruiting_cycle() {
     let gone = gone_day.expect("fruits never gone");
     assert!(gone > ripe && gone < 215, "fruits gone on day {gone}");
     assert!(max_fruit > 0.0);
-    // Oak: flowers are not displayed.
-    let mut o = oak(0).at_60.clone();
+    // A species with `flower_display` and `fruit_display` 0 (beech) shows no flowers nor fruits. (The oak, the
+    // former example, draws its catkins and acorns since 2026-12-27.)
+    let mut o = Simulation::new(Genome::find("fagus_sylvatica").expect("beech"), 1);
+    o.advance_days(60 * 365);
     for _ in 0..365 {
         o.advance_days(1);
         assert_eq!(o.flower_density(), 0.0);

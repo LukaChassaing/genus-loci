@@ -1067,6 +1067,19 @@ pub struct ReproductionTraits {
     /// chestnut « chandelle »).
     #[serde(default, skip_serializing_if = "BlossomShape::is_cluster")]
     pub blossom_shape: BlossomShape,
+    /// Samaras (`fruit_kind` Samara): how the wings are drawn.
+    #[serde(default, skip_serializing_if = "SamaraShape::is_pair")]
+    pub samara_shape: SamaraShape,
+    /// Paired samaras: angle between the two wings (degrees); 0 = the
+    /// renderer's default.
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub samara_angle_deg: f32,
+}
+
+impl SamaraShape {
+    fn is_pair(&self) -> bool {
+        *self == SamaraShape::Pair
+    }
 }
 
 /// Shape of the blossom cards of a tree (renderer only).
@@ -1263,6 +1276,23 @@ pub enum FruitKind {
     /// Four nutlets at the bottom of the persistent calyx (Lamiaceae
     /// « tétrakène »): the calyx is what shows.
     Nutlets,
+    /// Acorns (Quercus): nuts seated in a scaly cupule, a few at the end of
+    /// a common peduncle (`fruit_cluster_cm` spans the peduncle and its
+    /// acorns).
+    Acorn,
+}
+
+/// How the wings of a samara are drawn (renderer only).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SamaraShape {
+    /// Two winged nutlets joined at the base (maples), the wings spread by
+    /// `samara_angle_deg`.
+    #[default]
+    Pair,
+    /// One seed at the base of a long narrow wing (ash), in a hanging bunch.
+    Single,
+    /// One seed in the middle of a round papery wing (elm), in a cluster.
+    Disc,
 }
 
 impl Default for ReproductionTraits {
@@ -1309,6 +1339,8 @@ impl Default for ReproductionTraits {
             seed: None,
             husk: None,
             blossom_shape: BlossomShape::Cluster,
+            samara_shape: SamaraShape::Pair,
+            samara_angle_deg: 0.0,
         }
     }
 }

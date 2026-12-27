@@ -311,8 +311,12 @@
         fruit_color_unripe: (0.55, 0.65, 0.25),
         // rendering.
         fruit_color_ripe: (0.62, 0.50, 0.28),
-        // samara.
+        // single samara, 2.5-4.5 cm x 5-8 mm, in hanging bunches through the winter (Wikipedia EN);
+        // purple petal-less flowers in tufts at the shoot tips before the leaves (Woodland Trust;
+        // docs/species/faits_communes.md).
         fruit_kind: Samara,
+        samara_shape: Single,
+        blossom_shape: Tuft,
         // measured [atlas_mast]: heavier crops every 2-5 years (middle value).
         crop_interval_years: 3.0,
         // estimated.

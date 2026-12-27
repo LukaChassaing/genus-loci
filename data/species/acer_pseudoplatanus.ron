@@ -282,7 +282,8 @@
         min_light: 0.3,
         max_wood_radius_mm: 30.0,
         flower_density: 1.0,
-        flower_cluster_cm: 6.0,
+        // yellow-green flowers in hanging panicles of 10-20 cm (Wikipedia EN; docs/species/faits_communes.md).
+        flower_cluster_cm: 15.0,
         // rendering.
         fruit_cluster_cm: 7.0,
         // rendering.
@@ -297,8 +298,10 @@
         fruit_color_unripe: (0.58, 0.68, 0.28),
         // rendering.
         fruit_color_ripe: (0.66, 0.52, 0.30),
-        // double samara.
+        // double samara, the wings about at right angles, 20-40 mm (Wikipedia EN; docs/species/faits_communes.md).
         fruit_kind: Samara,
+        samara_angle_deg: 90.0,
+        blossom_shape: PendentRaceme,
         // estimated: no mast interval in the references.
         crop_interval_years: 2.0,
         // estimated.

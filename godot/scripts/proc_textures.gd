@@ -1187,32 +1187,159 @@ static func make_cone_texture(slender: float = 0.32) -> ImageTexture:
 
 
 ## Two winged samaras (Acer, Fraxinus-like) hanging from the attachment, grey shading.
-static func make_samara_texture() -> ImageTexture:
+## Samaras, near-white (the vertex colour gives green -> brown). `shape` (TreeSim.get_samara_shape):
+## 0 a pair of winged nutlets joined at the base on one stalk (maples), the wings `angle_deg` apart (0 = 58);
+## 1 a hanging bunch of single samaras, each a seed at the base of a long narrow wing (ash);
+## 2 a cluster of round papery wings, a seed in the middle near the notched top (elm).
+static func make_samara_texture(shape: int = 0, angle_deg: float = 0.0) -> ImageTexture:
 	var n: int = BLOSSOM_SIZE
 	var data: PackedByteArray = _new_card_image(n, 170)
 	var base: Vector2 = Vector2(0.5, 1.0)
-	for side: float in [-1.0, 1.0]:
-		var seed_c: Vector2 = Vector2(0.5 + 0.06 * side, 0.62)
-		_stalk(data, n, base, Vector2(0.5, 0.82), seed_c, 0.008, Color(0.5, 0.45, 0.32))
-		var tip: Vector2 = Vector2(0.5 + 0.34 * side, 0.12)
-		var ax: Vector2 = (tip - seed_c).normalized()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 2207 + shape
+	match shape:
+		1:
+			# A branched stalk, 7 samaras hanging from its tips (drawn upwards: the card hangs from the shoot).
+			var fork: Vector2 = Vector2(0.5, 0.86)
+			_stalk(data, n, base, base.lerp(fork, 0.5), fork, 0.009, Color(0.45, 0.42, 0.30))
+			for k: int in 9:
+				var a: float = deg_to_rad(lerpf(-62.0, 62.0, float(k) / 8.0) + rng.randf_range(-7.0, 7.0))
+				var att: Vector2 = fork + Vector2(sin(a), -cos(a)) * rng.randf_range(0.05, 0.16)
+				_stalk(data, n, fork, fork.lerp(att, 0.5), att, 0.004, Color(0.45, 0.42, 0.30))
+				_paint_wing(data, n, att, a + rng.randf_range(-0.12, 0.12), rng.randf_range(0.40, 0.50), 0.042, 0.3)
+		2:
+			var hub: Vector2 = Vector2(0.5, 0.80)
+			_stalk(data, n, base, base.lerp(hub, 0.5), hub, 0.009, Color(0.45, 0.42, 0.30))
+			var discs: Array[Array] = []
+			for k: int in 11:
+				var a: float = deg_to_rad(rng.randf_range(-70.0, 70.0))
+				var c: Vector2 = hub + Vector2(sin(a), -cos(a)) * rng.randf_range(0.18, 0.55)
+				discs.append([c, rng.randf_range(0.10, 0.13), a])
+			discs.sort_custom(func(x: Array, y: Array) -> bool: return x[0].y < y[0].y)
+			for d: Array in discs:
+				_stalk(data, n, hub, hub.lerp(d[0], 0.5), d[0], 0.003, Color(0.48, 0.45, 0.32))
+			for d: Array in discs:
+				_paint_disc_samara(data, n, d[0], d[1], d[2])
+		_:
+			var half: float = deg_to_rad(0.5 * (angle_deg if angle_deg > 0.0 else 58.0))
+			for side: float in [-1.0, 1.0]:
+				var seed_c: Vector2 = Vector2(0.5 + 0.06 * side, 0.62)
+				_stalk(data, n, base, Vector2(0.5, 0.82), seed_c, 0.008, Color(0.5, 0.45, 0.32))
+				_paint_wing(data, n, seed_c, side * half, 0.57, 0.11, 0.15)
+	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## One samara wing from its seed at `seed_c`, along angle `a` (0 = up the image), `ln` long, `w` wide at most; the
+## seed is the first `seed_share` of its length, darker and plumper; fine veins run along the wing.
+static func _paint_wing(data: PackedByteArray, n: int, seed_c: Vector2, a: float, ln: float, w: float, seed_share: float) -> void:
+	var ax: Vector2 = Vector2(sin(a), -cos(a))
+	var pr: Vector2 = Vector2(-ax.y, ax.x)
+	var tip: Vector2 = seed_c + ax * ln
+	var x0: int = maxi(0, int((minf(seed_c.x, tip.x) - w * 1.3) * n))
+	var x1: int = mini(n - 1, int((maxf(seed_c.x, tip.x) + w * 1.3) * n))
+	var y0: int = maxi(0, int((minf(seed_c.y, tip.y) - w * 1.3) * n))
+	var y1: int = mini(n - 1, int((maxf(seed_c.y, tip.y) + w * 1.3) * n))
+	for yi: int in range(y0, y1 + 1):
+		for xi: int in range(x0, x1 + 1):
+			var p: Vector2 = Vector2((float(xi) + 0.5) / n, (float(yi) + 0.5) / n) - seed_c
+			var t: float = p.dot(ax) / ln
+			if t < -0.06 or t > 1.0:
+				continue
+			var s2: float = p.dot(pr)
+			# Wing widest two thirds out, rounded tip; the seed a plump swelling at the base.
+			var ww: float = w * pow(sin(PI * clampf(t * 0.9 + 0.08, 0.0, 1.0)), 0.7) * (0.55 + 0.45 * t)
+			if t < seed_share:
+				ww = maxf(ww, w * 0.5 * sin(PI * clampf((t + 0.06) / (seed_share + 0.06), 0.0, 1.0)))
+			var a2: float = clampf((ww - absf(s2)) * n + 0.5, 0.0, 1.0)
+			if a2 <= 0.0:
+				continue
+			var v: float = 0.70 + 0.25 * t
+			if fposmod(s2 / maxf(w, 0.01) * 4.0 + t * 1.5, 1.0) < 0.12:
+				v -= 0.06  # veins
+			if t < seed_share:
+				v = 0.52 + 0.12 * (1.0 - absf(s2) / maxf(ww, 0.001))
+			_put(data, n, xi, yi, v, v, v * 0.95, a2)
+
+
+## A round samara (elm): a papery disc of radius `rad` with a small notch at the top, the seed a darker oval above its
+## centre, the wing edge a little paler.
+static func _paint_disc_samara(data: PackedByteArray, n: int, c: Vector2, rad: float, a: float) -> void:
+	var up: Vector2 = Vector2(sin(a), -cos(a))
+	var rt: Vector2 = Vector2(-up.y, up.x)
+	for yi: int in range(maxi(0, int((c.y - rad) * n)), mini(n - 1, int((c.y + rad) * n)) + 1):
+		for xi: int in range(maxi(0, int((c.x - rad) * n)), mini(n - 1, int((c.x + rad) * n)) + 1):
+			var q: Vector2 = Vector2((float(xi) + 0.5) / n, (float(yi) + 0.5) / n) - c
+			var lq: Vector2 = Vector2(q.dot(rt), q.dot(up)) / rad
+			var r: float = Vector2(lq.x, lq.y * 1.1).length()
+			var notch: float = 0.25 * maxf(0.0, 1.0 - absf(lq.x) * 5.0) * float(lq.y > 0.5)
+			var d: float = (1.0 - notch - r) * rad * n
+			var al: float = clampf(d + 0.5, 0.0, 1.0)
+			if al <= 0.0:
+				continue
+			var v: float = 0.80 + 0.12 * r
+			var sd: float = Vector2(lq.x / 0.28, (lq.y - 0.22) / 0.36).length()
+			if sd < 1.0:
+				v = 0.55 + 0.15 * (1.0 - sd)
+			_put(data, n, xi, yi, v, v, v * 0.95, al)
+
+
+## Acorns (FruitKind Acorn): a long common peduncle rising from the bottom-centre (the card hangs from the shoot), two
+## or three acorns at its end, each an ovoid nut with a short point seated in a scaly cupule that covers its base.
+## Near-white, the vertex colour gives green -> brown.
+static func make_acorn_texture() -> ImageTexture:
+	var n: int = BLOSSOM_SIZE
+	var data: PackedByteArray = _new_card_image(n, 160)
+	var base: Vector2 = Vector2(0.5, 1.0)
+	var end: Vector2 = Vector2(0.52, 0.58)
+	_stalk(data, n, base, Vector2(0.46, 0.75), end, 0.010, Color(0.50, 0.48, 0.36), 0.008)
+	var nuts: Array = [[0.05, 0.7], [-0.85, 0.85], [0.8, 0.8]]
+	for nt: Array in nuts:
+		var a: float = float(nt[0])
+		var sc: float = float(nt[1])
+		var ax: Vector2 = Vector2(sin(a), -cos(a))
 		var pr: Vector2 = Vector2(-ax.y, ax.x)
-		var ln: float = (tip - seed_c).length()
-		for yi: int in n:
-			for xi: int in n:
-				var p: Vector2 = Vector2((float(xi) + 0.5) / n, (float(yi) + 0.5) / n) - seed_c
-				var t: float = p.dot(ax) / ln
-				if t < -0.1 or t > 1.0:
+		var cup_c: Vector2 = end + ax * 0.13 * sc
+		var ln: float = 0.40 * sc
+		var wd: float = 0.13 * sc
+		_stalk(data, n, end, end.lerp(cup_c, 0.5), cup_c, 0.007, Color(0.50, 0.48, 0.36))
+		var lo: Vector2 = cup_c - Vector2(1, 1) * (ln + wd)
+		var hi: Vector2 = cup_c + Vector2(1, 1) * (ln + wd)
+		for yi: int in range(maxi(0, int(lo.y * n)), mini(n - 1, int(hi.y * n)) + 1):
+			for xi: int in range(maxi(0, int(lo.x * n)), mini(n - 1, int(hi.x * n)) + 1):
+				var p: Vector2 = Vector2((float(xi) + 0.5) / n, (float(yi) + 0.5) / n) - cup_c
+				var t: float = p.dot(ax) / ln       # 0 at the cupule's base, 1 at the nut's tip
+				var s2: float = p.dot(pr) / wd
+				if t < -0.05 or t > 1.0:
 					continue
-				var s2: float = p.dot(pr)
-				var w: float = 0.11 * sin(PI * clampf(t * 0.95 + 0.05, 0.0, 1.0)) * (0.6 + 0.4 * t) + (0.035 if t < 0.15 else 0.0)
-				var a: float = clampf((w - absf(s2)) * n + 0.5, 0.0, 1.0)
-				if a <= 0.0:
+				# Nut: an ellipsoid, rounded at both ends, with a short point at the tip.
+				var nw: float = sqrt(maxf(0.0, 1.0 - pow((t - 0.47) / 0.49, 2.0))) * 0.78
+				if t > 0.93:
+					nw = maxf(nw, 0.10 * (1.0 - t) / 0.07)
+				var in_nut: bool = absf(s2) < nw and t > 0.08
+				# Cupule: a shallow cup over the lowest quarter, a little wider than the nut, its rim level.
+				var cw: float = 0.86 * sqrt(clampf((t + 0.05) / 0.3, 0.0, 1.0))
+				var in_cup: bool = t < 0.27 and absf(s2) < cw
+				if not in_nut and not in_cup:
 					continue
-				var v: float = 0.65 + 0.3 * t + (0.05 if fposmod(t * 14.0 + s2 * 20.0, 1.0) < 0.15 else 0.0)
-				if t < 0.15:
-					v = 0.55
-				_put(data, n, xi, yi, v, v, v * 0.95, a)
+				var v: float
+				if in_cup:
+					# Overlapping scales: a fine diamond pattern, lit from the left.
+					var sx: float = fposmod(s2 * 6.0 + t * 18.0, 1.0)
+					var sy: float = fposmod(-s2 * 6.0 + t * 18.0, 1.0)
+					v = 0.55 + 0.12 * (1.0 - absf(s2)) - 0.08 * float(sx < 0.18 or sy < 0.18)
+				else:
+					# Smooth glossy nut with faint lengthwise stripes and a highlight.
+					var z: float = sqrt(maxf(0.0, 1.0 - pow(s2 / maxf(nw, 0.05), 2.0)))
+					v = 0.62 + 0.28 * z * (0.7 + 0.3 * float(s2 < 0.0))
+					v -= 0.04 * float(fposmod(s2 * 5.0, 1.0) < 0.15)
+					if absf(s2 + 0.35 * nw) < 0.12 and t > 0.35 and t < 0.7:
+						v = minf(v + 0.2, 1.0)
+					if t > 0.95:
+						v = 0.45  # the dark point at the tip
+				var edge: float = clampf((maxf(nw if in_nut else 0.0, cw if in_cup else 0.0) - absf(s2)) * wd * n + 0.5, 0.0, 1.0)
+				_put(data, n, xi, yi, v, v * 0.98, v * 0.92, edge)
 	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, data)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
@@ -1227,6 +1354,8 @@ static func make_samara_texture() -> ImageTexture:
 ## dendro_core::Simulation::blossom_layout), drawn alone on a short stalk.
 static func fruit_look_kind(sim: TreeSim) -> int:
 	var kind: int = sim.get_fruit_kind()
+	if kind == 2 and (sim.get_samara_shape() != 0 or sim.get_samara_angle_deg() > 0.0):
+		return 2000 + sim.get_samara_shape() * 200 + clampi(int(sim.get_samara_angle_deg()), 0, 199)
 	var cluster: float = sim.get_fruit_cluster_cm()
 	if kind in [0, 1] and (cluster >= 5.0 and kind == 0 or sim.get_fruit_diameter_cm() * 1.5 >= cluster):
 		return 100
@@ -1245,10 +1374,15 @@ static func fruit_textures(kind: int) -> Array:
 				_fruit_tex[kind] = [cone, cone]
 			2:
 				_fruit_tex[kind] = [_fruit_tex[-1][0], make_samara_texture()]
+			8:
+				_fruit_tex[kind] = [_fruit_tex[-1][0], make_acorn_texture()]
 			100:
 				_fruit_tex[kind] = [_fruit_tex[-1][0], make_fruit_texture(true)]
 			_:
-				_fruit_tex[kind] = _fruit_tex[-1]
+				if kind >= 2000:  # samaras of a given shape and angle (fruit_look_kind)
+					_fruit_tex[kind] = [_fruit_tex[-1][0], make_samara_texture((kind - 2000) / 200, float((kind - 2000) % 200))]
+				else:
+					_fruit_tex[kind] = _fruit_tex[-1]
 	return _fruit_tex[kind]
 
 

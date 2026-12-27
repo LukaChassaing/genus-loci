@@ -14,6 +14,10 @@ func _ready() -> void:
 		var fimg: Image = ProcTextures.flower_texture(shape, null).get_image()
 		fimg.clear_mipmaps()
 		fimg.save_png(out.path_join("fleur_forme_%d.png" % shape))
+	for k: int in [2, 8, 2200, 2400, 2090]:  # samares (paire, simple, ronde, paire à 90°), glands
+		var timg: Image = (ProcTextures.fruit_textures(k)[1] as ImageTexture).get_image()
+		timg.clear_mipmaps()
+		timg.save_png(out.path_join("fruit_%d.png" % k))
 	var reg: TreeSim = TreeSim.new()
 	var ids: PackedStringArray = reg.get_species_ids()
 	var only: String = OS.get_environment("DENDRO_FEUILLES_IDS")

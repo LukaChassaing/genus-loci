@@ -811,7 +811,13 @@ impl TreeSim {
     fn get_evergreen(&self) -> bool {
         self.backend.evergreen()
     }
-    /// Fruit kind: 0 fleshy, 1 nut, 2 samara, 3 pendent cone, 4 erect cone, 5 aril (fruit texture).
+    /// Size of one flower cluster (cm): a catkin, a raceme, a tuft.
+    #[func]
+    fn get_flower_cluster_cm(&self) -> f32 {
+        self.backend.flower_cluster_cm()
+    }
+    /// Fruit kind: 0 fleshy, 1 nut, 2 samara, 3 pendent cone, 4 erect cone, 5 aril, 6 hip, 7 nutlets, 8 acorns
+    /// (fruit texture).
     #[func]
     fn get_fruit_kind(&self) -> i32 {
         self.backend.fruit_kind()
@@ -837,7 +843,18 @@ impl TreeSim {
     fn get_fruit_spines(&self) -> i32 {
         self.backend.fruit_spines()
     }
-    /// Shape of the blossom cards (flower texture): 0 rounded cluster, 1 erect panicle (« chandelle »).
+    /// Samara wings (fruit card): 0 a pair, 1 a single long wing (ash), 2 a round wing (elm).
+    #[func]
+    fn get_samara_shape(&self) -> i32 {
+        self.backend.samara_shape()
+    }
+    /// Paired samaras: angle between the wings (degrees, 0 = default).
+    #[func]
+    fn get_samara_angle_deg(&self) -> f32 {
+        self.backend.samara_angle_deg()
+    }
+    /// Shape of the blossom cards (flower texture): 0 rounded cluster, 1 erect panicle (« chandelle »), 2 catkin,
+    /// 3 hanging raceme, 4 tuft.
     #[func]
     fn get_blossom_shape(&self) -> i32 {
         self.backend.blossom_shape()

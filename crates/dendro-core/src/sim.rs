@@ -1893,7 +1893,10 @@ impl Simulation {
                         (n.dir + lean).normalize_or(n.dir)
                     };
                     let col = [(fcol[0] * v).min(1.0), (fcol[1] * v).min(1.0), (fcol[2] * v).min(1.0), 1.0];
-                    let csize = size * (0.8 + 0.4 * u(11));
+                    // A catkin, a hanging raceme or a tuft keeps its real size (`flower_cluster_cm`): spread over a
+                    // larger card to fill the crown, an oak's 2-4 cm catkins hung like 30 cm tassels.
+                    let real = pendent || r.blossom_shape == crate::genome::BlossomShape::Tuft;
+                    let csize = if real { s_pref } else { size } * (0.8 + 0.4 * u(11));
                     // The shoot ends that bear the panicles are the tips of the leaf sprays at the rim of the
                     // foliage: the candle's base goes to the outer tip nearest to its unit, carried out to the rim
                     // (placed in the unit's volume like a cluster, a horse chestnut's candles sat 1.15 m inside

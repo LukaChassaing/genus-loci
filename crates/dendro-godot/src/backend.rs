@@ -642,12 +642,30 @@ impl Backend {
             dendro_core::FruitKind::Aril => 5,
             dendro_core::FruitKind::Hip => 6,
             dendro_core::FruitKind::Nutlets => 7,
+            dendro_core::FruitKind::Acorn => 8,
         }
+    }
+
+    /// Samara wings: 0 a pair, 1 a single long wing, 2 a round wing.
+    pub fn samara_shape(&self) -> i32 {
+        match self.sim.genome().reproduction.samara_shape {
+            dendro_core::SamaraShape::Pair => 0,
+            dendro_core::SamaraShape::Single => 1,
+            dendro_core::SamaraShape::Disc => 2,
+        }
+    }
+
+    pub fn samara_angle_deg(&self) -> f32 {
+        self.sim.genome().reproduction.samara_angle_deg
     }
 
     /// Size of one fruit card (cm), `ReproductionTraits::fruit_cluster_cm`.
     pub fn fruit_cluster_cm(&self) -> f32 {
         self.sim.genome().reproduction.fruit_cluster_cm
+    }
+
+    pub fn flower_cluster_cm(&self) -> f32 {
+        self.sim.genome().reproduction.flower_cluster_cm
     }
 
     /// Fruits sessile in the leaf axils, `ReproductionTraits::axillary_fruit`.

@@ -231,7 +231,8 @@
         // 7-8 y for ungrafted [plantvillage_seedling_vs_graft]; 12 y chosen (estimated,
         // lower end of the forest sources). Grafted 5-6 y [fr_wiki_grafted_first_fruit] is not a target.
         first_flowering_age_years: 12.0,
-        // Male catkins and inconspicuous female flowers (stylised).
+        // Male catkins hanging, 5-10 cm; female flowers terminal, 2-5 together (Wikipedia EN;
+        // docs/species/faits_communes.md).
         flower_display: 0.6,
         fruit_display: 1.0, // proxy Malus domestica pilot, estimated
         // Flowers April-June [fr_wiki_flowering] (doy 91-151), with the leaves; calibrated.
@@ -255,6 +256,7 @@
         fruit_color_unripe: (0.40, 0.55, 0.20),
         fruit_color_ripe: (0.45, 0.35, 0.18),
         fruit_kind: Nut,
+        blossom_shape: PendentCatkin,
         // Fruiting every 1-2 years [wal_fruiting_freq]: 2, with a high off-year crop.
         crop_interval_years: 2.0,
         off_year_crop: 0.5,

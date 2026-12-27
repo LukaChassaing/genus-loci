@@ -417,10 +417,15 @@ fn field_shown(g: &Genome, path: &str) -> bool {
 /// ramp (fruit crops).
 fn colour_relevant(g: &Genome, path: &str) -> bool {
     match path {
-        // Plants whose fruits are fully shown (`fruit_display` ~1: cherries, apples, berries, hips),
-        // not the cones of a conifer nor the nutlets of a sage (0.6) or the acorns of an oak (0).
+        // Plants whose fleshy fruits are fully shown (`fruit_display` ~1: cherries, apples, berries,
+        // hips), not the cones of a conifer, the nutlets of a sage (0.6), nor dry fruits (acorns, nuts,
+        // samaras: their colour is not a trait one selects).
         "reproduction.fruit_color_ripe" => {
-            g.crop.is_none() && g.reproduction.fruit_display >= 0.95 && g.category != crate::genome::SpeciesCategory::Conifer
+            use crate::genome::FruitKind;
+            g.crop.is_none()
+                && g.reproduction.fruit_display >= 0.95
+                && g.category != crate::genome::SpeciesCategory::Conifer
+                && matches!(g.reproduction.fruit_kind, FruitKind::Fleshy | FruitKind::Hip | FruitKind::Aril)
         }
         // Beds: only fruit crops (tomato, squash…): the « fruit colour » of a lettuce means nothing.
         "produce.colour_ramp" => g.crop.as_ref().is_some_and(|c| c.fruits.is_some()) && !g.produce.colour_ramp.is_empty(),
