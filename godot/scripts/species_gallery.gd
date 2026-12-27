@@ -472,7 +472,7 @@ func _build_depart(soils: PackedStringArray) -> void:
 	var gap2: Control = Control.new()
 	gap2.custom_minimum_size = Vector2(0, 6)
 	v.add_child(gap2)
-	v.add_child(UiStyle.caps_label("Âge à l'arrivée", 12, UiStyle.P_DIM))
+	v.add_child(UiStyle.caps_label("Âge de départ", 12, UiStyle.P_DIM))
 	age_seg = Segmented.new().setup(AGE_LABELS, _age_keep, AGE_LABELS.size(), 15)
 	age_seg.name = "Galerie_Age"
 	age_seg.picked.connect(func(k: int) -> void: _age_keep = k)
