@@ -27,7 +27,7 @@ var _art_cache: Dictionary = {}
 
 static func default_settings() -> Dictionary:
 	return {"fullscreen": false, "resolution": 0, "msaa": 4, "fxaa": true, "vsync": true, "ui_scale": 1.0, "expert": false,
-		"vol_musique": 1.0, "vol_bruitages": 1.0}
+		"vol_musique": 1.0, "vol_bruitages": 1.0, "voir": ""}
 
 
 ## Niveaux proposés pour la musique et les bruitages (part du volume plein, 0 = muet).
@@ -205,6 +205,18 @@ func go_title() -> void:
 		back_to = ""
 		get_tree().change_scene_to_file(b)
 		return
+	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+## Le mode libre, de la 3D à sa galerie (« Choisir une autre plante… » du menu ≡) : l'écran titre l'ouvre à
+## l'arrivée (TitleScreen._ready lit `open_page`).
+var open_page: String = ""
+
+
+func go_gallery() -> void:
+	open_page = "galerie"
+	back_to = ""
+	get_tree().paused = false
 	get_tree().change_scene_to_file(TITLE_SCENE)
 
 

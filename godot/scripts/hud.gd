@@ -43,6 +43,8 @@ signal jump_requested(years: int)
 signal view_requested(id: String)
 ## « Planche de mon arbre » : la planche botanique de la plante (menu pause), enregistrable en PNG.
 signal plate_requested
+## « Choisir une autre plante… » (menu ≡) : la galerie du mode libre.
+signal gallery_requested
 
 const MONTHS: Array[String] = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 	"août", "septembre", "octobre", "novembre", "décembre"]
@@ -109,7 +111,7 @@ const SHORTCUTS: Array = [
 ]
 
 # --- état -------------------------------------------------------------------------------------------------------
-var overlay: String = "flux"     # calque actif : "", "eau", "flux"
+var overlay: String = "flux"     # calque actif : "", "eau", "flux" (au lancement : _initial_overlay)
 var expert: bool = false
 var history: GameHistory = GameHistory.new()
 var _last_ring_year: int = -1
@@ -239,6 +241,7 @@ func _ready() -> void:
 	help.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	help.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_root.add_child(help)
+	overlay = _initial_overlay()
 	_sync_overlay_buttons()
 	_apply_overlay_legend()
 	set_expert(_initial_expert(), false)
@@ -246,6 +249,16 @@ func _ready() -> void:
 		var want: bool = bool(Game.settings.get("expert", false))
 		if want != expert:
 			set_expert(want, false))
+
+
+## Calque au lancement : le dernier choisi (réglage « voir »), aucun la première fois, pour que l'arbre se voie
+## d'abord tel qu'il est (le calque Flux couvrait la couronne de traits et de points dès l'arrivée). En
+## automatisation, Flux comme avant (captures et tests ; DENDRO_OVERLAY le change).
+static func _initial_overlay() -> String:
+	if Game.is_automation():
+		return "flux"
+	var v: String = String(Game.settings.get("voir", ""))
+	return v if v in ["", "eau", "flux"] else ""
 
 
 ## Mode Expert au lancement : réglage mémorisé (options) ; en automatisation, seulement DENDRO_EXPERT=1
@@ -347,7 +360,7 @@ func _build_top_bar(root: Control) -> void:
 	expert_button = _bar_button("Chiffres", "Chiffres (I) : colonne permanente des valeurs, avec leur évolution depuis le début de la partie")
 	expert_button.toggled.connect(func(on: bool) -> void: set_expert(on))
 	h.add_child(expert_button)
-	plate_button = _bar_button("Planche de mon arbre", "La planche botanique de cet arbre : son port, sa feuille, ses fleurs et fruits, ses cernes ; enregistrable en image PNG", false)
+	plate_button = _bar_button("Planche", "La planche botanique de cet arbre : son port, sa feuille, ses fleurs et fruits, ses cernes ; enregistrable en image PNG", false)
 	plate_button.name = "Hud_Planche"
 	plate_button.pressed.connect(func() -> void: plate_requested.emit())
 	h.add_child(plate_button)
@@ -401,9 +414,9 @@ func _build_bottom_bar(root: Control) -> void:
 	back_button.pressed.connect(func() -> void: back_requested.emit())
 	h.add_child(back_button)
 
-	_play = _bar_button("Pause", "Lecture / pause (Espace)")
+	_play = _bar_button("‖ Pause", "Lecture / pause (Espace)")
 	_play.button_pressed = true
-	_play.custom_minimum_size = Vector2(86, 0)
+	_play.custom_minimum_size = Vector2(104, 0)
 	_play.toggled.connect(_on_play_toggled)
 	play_button = _play
 	h.add_child(_play)
@@ -426,17 +439,20 @@ func _build_bottom_bar(root: Control) -> void:
 	_speed_label.custom_minimum_size = Vector2(72, 0)
 	h.add_child(_speed_label)
 	# Sauts de vitesse et de temps : les trois gestes de la démonstration, sans chercher le curseur.
-	year10s_button = _bar_button("1 an en 10 s", "Vitesse : une année en 10 secondes, les saisons se suivent sous les yeux", false)
+	# Allumés quand ils sont la vitesse en cours (_sync_speed_presets) : la vitesse se lit sans le curseur.
+	year10s_button = _bar_button("1 an en 10 s", "Vitesse : une année en 10 secondes, les saisons se suivent sous les yeux")
 	year10s_button.name = "Hud_1an10s"
 	year10s_button.pressed.connect(func() -> void:
 		set_speed_days(SPEED_YEAR_IN_10S)
-		set_playing(true))
+		set_playing(true)
+		_sync_speed_presets())
 	h.add_child(year10s_button)
-	fast_button = _bar_button("10 ans/s", "Vitesse maximale : dix années par seconde", false)
+	fast_button = _bar_button("10 ans/s", "Vitesse maximale : dix années par seconde")
 	fast_button.name = "Hud_10ansS"
 	fast_button.pressed.connect(func() -> void:
 		set_speed_days(MAX_SPEED_DAYS)
-		set_playing(true))
+		set_playing(true)
+		_sync_speed_presets())
 	h.add_child(fast_button)
 	jump_button = _bar_button("+10 ans", "Simuler dix années d'un coup (même effet que le panneau Taille)", false)
 	jump_button.name = "Hud_Plus10ans"
@@ -596,6 +612,16 @@ func _build_menus(root: Control) -> void:
 	var site_title: Label = UiStyle.label("ARBRE ET SITE (RELANCENT LA SIMULATION)", "CardTitle")
 	m.add_child(site_title)
 	_site_nodes.append(site_title)
+	var gal: Button = _no_focus(Button.new()) as Button
+	gal.name = "Hud_Galerie"
+	gal.text = "Choisir une autre plante…"
+	gal.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	gal.tooltip_text = "La galerie des plantes, avec leurs miniatures, leurs familles, le sol et l'âge de départ"
+	gal.pressed.connect(func() -> void:
+		_close_dropdowns()
+		gallery_requested.emit())
+	m.add_child(gal)
+	_site_nodes.append(gal)
 	var g: GridContainer = GridContainer.new()
 	_site_nodes.append(g)
 	g.columns = 2
@@ -831,6 +857,9 @@ func set_overlay(id: String) -> void:
 	overlay = id
 	_sync_overlay_buttons()
 	_apply_overlay_legend()
+	if not Game.is_automation():
+		Game.settings["voir"] = id
+		Game.save_settings()
 	overlay_changed.emit(id)
 	flux_toggled.emit(id == "flux")
 
@@ -1216,14 +1245,29 @@ func set_seed_text(seed_value: int) -> void:
 
 
 func _on_play_toggled(on: bool) -> void:
-	_play.text = "Pause" if on else "Lecture"
+	# Le geste du clic, avec son signe : à l'arrivée (en pause), « ▶ Lecture » dit qu'il faut lancer le temps.
+	_play.text = "‖ Pause" if on else "▶ Lecture"
 	play_toggled.emit(on)
 
 
 func _on_speed_changed(v: float) -> void:
 	var dps: float = pow(MAX_SPEED_DAYS, v)
 	_speed_label.text = _speed_text(dps)
+	_sync_speed_presets()
 	speed_changed.emit(dps)
+
+
+## « 1 an en 10 s » et « 10 ans/s » enfoncés quand la vitesse en cours est la leur (à 2 % près : le curseur va par
+## crans de 0,001).
+func _sync_speed_presets() -> void:
+	if year10s_button == null or fast_button == null:
+		return
+	var dps: float = pow(MAX_SPEED_DAYS, _speed_slider.value)
+	for pair: Array in [[year10s_button, SPEED_YEAR_IN_10S], [fast_button, MAX_SPEED_DAYS]]:
+		var b: Button = pair[0]
+		var on: bool = absf(dps / float(pair[1]) - 1.0) < 0.02
+		if b.button_pressed != on:
+			b.set_pressed_no_signal(on)
 
 
 static func _speed_text(dps: float) -> String:
@@ -1266,7 +1310,8 @@ func update_from(sim: TreeSim, delta: float = 0.0) -> void:
 	var ph: int = clampi(sim.get_phase(), 0, 5)
 	var ever: bool = sim.get_evergreen()
 	var season: String = (SEASONS_SHORT_EVERGREEN if ever else SEASONS_SHORT)[ph] if alive else "tronc mort"
-	_ident.text = "· %s ans · %s%s, an %d · %s" % [UiStyle.num(age, 1), date_text(doy), hour_text, year, season]
+	# Sans « an N » (le curseur du temps l'affiche déjà) : à 1280 px, la saison était coupée (« 11 mai, … »).
+	_ident.text = "· %s ans · %s%s · %s" % [UiStyle.num(age, 1), date_text(doy), hour_text, season]
 	if sim.is_bed():
 		# Arc « potager » : une planche n'a ni âge d'arbre ni phase de feuillage ; le stade de la culture en place.
 		_ident.text = "· planche · %s, an %d · %s" % [date_text(doy), year, GardenView.stage_text(sim.get_bed_info(), String(sim.get_produce_traits().get("organ", "")))]

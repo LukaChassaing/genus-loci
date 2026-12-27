@@ -64,6 +64,9 @@ func _ready() -> void:
 	_build_title_block()
 	_build_column()
 	show_menu()
+	if not embedded and Game.open_page == "galerie":
+		Game.open_page = ""
+		show_gallery()
 	if not embedded:
 		Music.play_on(self, Music.MENU)  # reprend la musique lancée par l'ouverture, ou la lance (rien en automatique)
 	if scr != "":

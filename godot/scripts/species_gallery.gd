@@ -387,7 +387,7 @@ func apply_filters() -> int:
 		var ok: bool = (cat == "" or _cats[i] == cat) and (fam == "" or _families[i] == fam)
 		cards[i].visible = ok
 		n += 1 if ok else 0
-	count_label.text = "%d plante%s · un clic la plante en 3D" % [n, "" if n == 1 else "s"]
+	count_label.text = "%d plante%s · couleur de la fiche : la famille · un clic ouvre la plante en 3D" % [n, "" if n == 1 else "s"]
 	if _scroll != null:
 		_scroll.scroll_vertical = 0
 	return n

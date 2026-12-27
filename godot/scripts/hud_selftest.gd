@@ -62,12 +62,20 @@ static func run(host: Node, check: Callable) -> void:
 	hud.year10s_button.pressed.emit()
 	await tree.process_frame
 	check.call("« 1 an en 10 s » : 36,5 jours par seconde, en lecture", absf(float(host.get("speed_dps")) - Hud.SPEED_YEAR_IN_10S) < 0.5 and hud.is_playing(), "%.2f j/s" % float(host.get("speed_dps")))
+	check.call("« 1 an en 10 s » allumé, seul", hud.year10s_button.button_pressed and not hud.fast_button.button_pressed)
 	hud.fast_button.pressed.emit()
 	await tree.process_frame
 	check.call("« 10 ans/s » : la vitesse maximale", absf(float(host.get("speed_dps")) - Hud.MAX_SPEED_DAYS) < 1.0, "%.1f j/s" % float(host.get("speed_dps")))
+	hud.fast_button.pressed.emit()  # un second clic sur le préréglage allumé le laisse allumé
+	await tree.process_frame
+	check.call("« 10 ans/s » allumé, seul, même cliqué deux fois", hud.fast_button.button_pressed and not hud.year10s_button.button_pressed)
 	hud.set_playing(false)
 	hud.set_speed_days(1.0)
 	await tree.process_frame
+	check.call("à 1 jour/s, aucun préréglage allumé ; en pause, le bouton dit « ▶ Lecture »",
+		not hud.fast_button.button_pressed and not hud.year10s_button.button_pressed and hud.play_button.text == "▶ Lecture", hud.play_button.text)
+	check.call("menu ≡ : « Choisir une autre plante… » mène à la galerie", hud.find_child("Hud_Galerie", true, false) != null
+		and hud.gallery_requested.get_connections().size() > 0)
 	var vsim: TreeSim = host.get("sim") as TreeSim
 	var age_j: float = vsim.get_age_years()
 	hud.jump_button.pressed.emit()
@@ -191,7 +199,7 @@ static func run(host: Node, check: Callable) -> void:
 	var hidden_all: bool = true
 	for n: Control in hud._site_nodes:
 		hidden_all = hidden_all and not n.visible
-	check.call("vue d'une plante : espèce, terrain, graine et serre cachés, « ◂ L'atelier » dans la barre du bas", hidden_all and hud._site_nodes.size() == 5 and hud.back_button.visible and hud.back_button.is_visible_in_tree())
+	check.call("vue d'une plante : galerie, espèce, terrain, graine et serre cachés, « ◂ L'atelier » dans la barre du bas", hidden_all and hud._site_nodes.size() == 6 and hud.back_button.visible and hud.back_button.is_visible_in_tree())
 	hud.back_button.visible = false
 	for n: Control in hud._site_nodes:
 		n.visible = true

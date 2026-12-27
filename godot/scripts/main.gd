@@ -229,6 +229,7 @@ func _ready() -> void:
 	hud.jump_requested.connect(func(y: int) -> void: prune_tool.jump_years(y))
 	hud.view_requested.connect(_on_view_requested)
 	hud.plate_requested.connect(open_plant_plate)
+	hud.gallery_requested.connect(Game.go_gallery)
 	save_flow = SaveFlow.new()
 	save_flow.name = "SaveFlow"
 	add_child(save_flow)
@@ -1959,7 +1960,7 @@ func _run_selftest() -> void:
 	hud.play_button.button_pressed = false
 	await get_tree().process_frame
 	_check("pause button stops sim flag", not playing and not hud.is_playing())
-	_check("pause button label", hud.play_button.text == "Lecture", hud.play_button.text)
+	_check("pause button label", hud.play_button.text == "▶ Lecture", hud.play_button.text)
 	var age0: float = sim.get_age_years()
 	for i: int in 5:
 		await get_tree().process_frame
