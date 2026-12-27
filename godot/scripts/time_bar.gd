@@ -1,6 +1,9 @@
 class_name TimeBar
 extends VBoxContainer
-## Le curseur du temps du mode libre : un bandeau juste au-dessus de la barre du bas (Hud.add_time_row).
+## Le curseur du temps du mode libre : sa ligne prend place dans la barre du bas, entre la vitesse et les
+## interventions, « ◂ 10 ans » à gauche et « +10 ans » (Hud.jump_button) à droite, ou « Aujourd'hui ▸ » à sa place
+## quand on regarde le passé ; le bandeau d'explication et la ligne de la vue côte à côte s'ouvrent au-dessus,
+## seulement quand ils servent (Hud.add_time_row, Hud.set_time_extras_visible).
 ##
 ## Le moteur garde une copie de l'arbre au début de chaque année (dendro_core::history ; une sur deux, sur
 ## quatre... au-delà de 256 Mo, à partir de 200 ans environ pour un chêne). Glisser le curseur vers une année
@@ -42,12 +45,9 @@ func setup(main: Node3D) -> void:
 	name = "TimeBar"
 	add_theme_constant_override("separation", 2)
 	var h: HBoxContainer = HBoxContainer.new()
+	h.name = "TimeRow"
 	h.add_theme_constant_override("separation", 6)
-	add_child(h)
-	var t: Label = UiStyle.label("Temps", "")
-	t.tooltip_text = "Le curseur remet l'arbre à n'importe quelle année déjà poussée"
-	h.add_child(t)
-	_back10 = UiStyle.button("◂ 10 ans", 13)
+	_back10 = _bar_button("◂ 10 ans")
 	_back10.focus_mode = Control.FOCUS_NONE
 	_back10.tooltip_text = "Revenir dix ans en arrière (l'arbre redevient celui de cette année-là)"
 	_back10.pressed.connect(func() -> void: seek_day(sim.get_days_elapsed() - 10 * Y))
@@ -70,18 +70,26 @@ func setup(main: Node3D) -> void:
 			_year_l.text = "→ an %d" % int(v / Y))
 	h.add_child(slider)
 	_year_l = UiStyle.label("", "")
-	_year_l.custom_minimum_size = Vector2(150, 0)
+	_year_l.tooltip_text = "Le curseur remet l'arbre à n'importe quelle année déjà poussée"
+	_year_l.mouse_filter = Control.MOUSE_FILTER_PASS
+	_year_l.custom_minimum_size = Vector2(104, 0)
 	h.add_child(_year_l)
-	_now_b = UiStyle.button("Aujourd'hui ▸", 13)
+	_now_b = _bar_button("Aujourd'hui ▸")
 	_now_b.focus_mode = Control.FOCUS_NONE
 	_now_b.tooltip_text = "Revenir à l'année la plus avancée de cette suite"
 	_now_b.pressed.connect(func() -> void: seek_day(int(sim.time_get_info()["horizon"])))
 	h.add_child(_now_b)
-	_compare_b = UiStyle.button("Comparer côte à côte", 13)
+	# « +10 ans » de la barre du bas, au bout du curseur : avancer est l'autre geste du temps.
+	var j: Button = hud.jump_button
+	j.get_parent().remove_child(j)
+	h.add_child(j)
+	_compare_b = _bar_button("Côte à côte")
 	_compare_b.focus_mode = Control.FOCUS_NONE
 	_compare_b.toggle_mode = true
 	_compare_b.tooltip_text = "Deux arbres côte à côte : le même à un autre âge, taillé et sans taille, ou une autre espèce au même âge"
-	_compare_b.toggled.connect(func(on: bool) -> void: compare.set_open(on))
+	_compare_b.toggled.connect(func(on: bool) -> void:
+		compare.set_open(on)
+		refresh())
 	h.add_child(_compare_b)
 	_note = UiStyle.label("", "SmallLabel")
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -92,8 +100,16 @@ func setup(main: Node3D) -> void:
 	main.add_child(compare)
 	compare.setup(main, self)
 	add_child(compare.row)
-	hud.add_time_row(self)
+	hud.add_time_row(self, h)
 	refresh()
+
+
+## Un bouton au style de la barre du bas, où la ligne du temps prend place.
+static func _bar_button(text: String) -> Button:
+	var b: Button = Button.new()
+	b.text = text
+	b.theme_type_variation = "BarButton"
+	return b
 
 
 ## Remet l'arbre au jour `day` de la suite en cours (en arrière ou en avant, borné à ce qui a déjà poussé).
@@ -135,8 +151,11 @@ func refresh() -> void:
 	var past: bool = day < horizon
 	_year_l.text = ("An %d sur %d" % [day / Y, horizon / Y]) if past else ("An %d" % (day / Y))
 	_back10.disabled = day <= int(info["start_day"])
-	_now_b.disabled = not past
+	# Dans le passé, « Aujourd'hui ▸ » à la place de « +10 ans ».
+	_now_b.visible = past
+	hud.jump_button.visible = not past
 	_note.visible = past
+	hud.set_time_extras_visible(past or compare.is_open())
 	if past:
 		_note.text = ("Tu regardes l'an %d ; cette suite est allée jusqu'à l'an %d. Avancer refait la même croissance, avec ses coupes à leur jour. "
 			+ "Une coupe, une tempête, une sécheresse ou la serre maintenant efface les ans %d à %d : une nouvelle suite part d'ici, "

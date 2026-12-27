@@ -143,6 +143,8 @@ var _legend: OverlayLegend        # horizons du sol (sol transparent ou vue des 
 var _legends: VBoxContainer
 var _expert_col: ScrollContainer
 var _menu: PanelContainer         # menu ≡
+var _speed_menu: PanelContainer   # préréglages et curseur de la vitesse (bouton de vitesse de la barre du bas)
+var speed_button: Button          # la vitesse en cours ; ouvre _speed_menu
 var _overlay_menu: PanelContainer # choix du calque
 var help: HelpOverlay
 var hover: OrganHover
@@ -374,12 +376,17 @@ func _build_top_bar(root: Control) -> void:
 
 # ------------------------------------------------------------------------------------------------- barre basse
 
-## Un bandeau à part, juste au-dessus de la barre du bas (qui reste fine) : le curseur du temps du mode libre
-## (TimeBar). Le cadrage de l'arbre (free_rect) et les clics (covers) en tiennent compte.
+## Le curseur du temps du mode libre (TimeBar) : `row` (« ◂ 10 ans », curseur, année, « Côte à côte ») prend place
+## dans la barre du bas, entre la vitesse et les interventions ; `extras` (le bandeau qui explique le passé, la
+## ligne de la vue côte à côte) vont dans un bandeau juste au-dessus, montré seulement quand il a quelque chose à
+## dire (set_time_extras_visible). Le cadrage de l'arbre (free_rect) et les clics (covers) en tiennent compte.
 var _time_panel: PanelContainer
+var _time_slot: HBoxContainer
 
 
-func add_time_row(c: Control) -> void:
+func add_time_row(extras: Control, row: Control) -> void:
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_time_slot.add_child(row)
 	if _time_panel == null:
 		_time_panel = PanelContainer.new()
 		_time_panel.name = "TimePanel"
@@ -389,8 +396,15 @@ func add_time_row(c: Control) -> void:
 		_time_panel.offset_left = EDGE
 		_time_panel.offset_right = -EDGE
 		_time_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		_time_panel.visible = false
 		_bottom_panel.get_parent().add_child(_time_panel)
-	_time_panel.add_child(c)
+	_time_panel.add_child(extras)
+
+
+## Le bandeau au-dessus de la barre du bas : seulement quand on regarde le passé ou que la vue côte à côte est ouverte.
+func set_time_extras_visible(on: bool) -> void:
+	if _time_panel != null and _time_panel.visible != on:
+		_time_panel.visible = on
 
 
 func _build_bottom_bar(root: Control) -> void:
@@ -404,6 +418,9 @@ func _build_bottom_bar(root: Control) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	_bottom_panel = p
 	root.add_child(p)
+	# Une seule barre (2026-12-27) : la lecture et sa vitesse, le temps (« ◂ 10 ans », le curseur des années déjà
+	# poussées, « +10 ans » à l'autre bout), les interventions, l'eau du sol. Avant, deux barres l'une sur l'autre,
+	# où « ◂ 10 ans » (revenir) et « +10 ans » (simuler) se lisaient dans deux bandeaux.
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	p.add_child(h)
@@ -421,6 +438,40 @@ func _build_bottom_bar(root: Control) -> void:
 	play_button = _play
 	h.add_child(_play)
 	_on_play_toggled(true)
+	# La vitesse : un bouton qui la dit, et ouvre ses préréglages et son curseur (_speed_menu).
+	speed_button = _bar_button("", "Vitesse de la simulation : préréglages et curseur, de 1 heure à 10 ans par seconde")
+	speed_button.name = "Hud_Vitesse"
+	speed_button.custom_minimum_size = Vector2(112, 0)
+	speed_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_speed_menu, speed_button, on))
+	h.add_child(speed_button)
+	_speed_menu = _dropdown_panel()
+	root.add_child(_speed_menu)
+	var sv: VBoxContainer = VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 6)
+	sv.custom_minimum_size = Vector2(260, 0)
+	_speed_menu.add_child(sv)
+	sv.add_child(UiStyle.label("VITESSE", "CardTitle"))
+	var presets: HBoxContainer = HBoxContainer.new()
+	presets.add_theme_constant_override("separation", 6)
+	sv.add_child(presets)
+	# Allumés quand ils sont la vitesse en cours (_sync_speed_presets).
+	year10s_button = _bar_button("1 an en 10 s", "Vitesse : une année en 10 secondes, les saisons se suivent sous les yeux")
+	year10s_button.name = "Hud_1an10s"
+	year10s_button.pressed.connect(func() -> void:
+		set_speed_days(SPEED_YEAR_IN_10S)
+		set_playing(true)
+		_sync_speed_presets())
+	presets.add_child(year10s_button)
+	fast_button = _bar_button("10 ans/s", "Vitesse maximale : dix années par seconde")
+	fast_button.name = "Hud_10ansS"
+	fast_button.pressed.connect(func() -> void:
+		set_speed_days(MAX_SPEED_DAYS)
+		set_playing(true)
+		_sync_speed_presets())
+	presets.add_child(fast_button)
+	var srow: HBoxContainer = HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 6)
+	sv.add_child(srow)
 	_speed_slider = _no_focus(HSlider.new()) as HSlider
 	# De 1 heure à 10 ans par seconde ; 1 jour par seconde au départ. Sous 1 jour par seconde, le jour et la
 	# nuit se suivent (main.gd : soleil, nuit, échanges des feuilles au rythme de la lumière).
@@ -429,52 +480,40 @@ func _build_bottom_bar(root: Control) -> void:
 	_speed_slider.max_value = 1.0
 	_speed_slider.step = 0.001
 	_speed_slider.value = 0.0
-	_speed_slider.custom_minimum_size = Vector2(120, 0)
+	_speed_slider.custom_minimum_size = Vector2(170, 0)
+	_speed_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_speed_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_speed_slider.tooltip_text = "Vitesse de la simulation : de 1 heure à 10 ans par seconde. Sous 1 jour par seconde, le jour et la nuit se suivent."
 	_speed_slider.value_changed.connect(_on_speed_changed)
 	speed_slider = _speed_slider
-	h.add_child(_speed_slider)
+	srow.add_child(_speed_slider)
 	_speed_label = UiStyle.label("", "")
 	_speed_label.custom_minimum_size = Vector2(72, 0)
-	h.add_child(_speed_label)
-	# Sauts de vitesse et de temps : les trois gestes de la démonstration, sans chercher le curseur.
-	# Allumés quand ils sont la vitesse en cours (_sync_speed_presets) : la vitesse se lit sans le curseur.
-	year10s_button = _bar_button("1 an en 10 s", "Vitesse : une année en 10 secondes, les saisons se suivent sous les yeux")
-	year10s_button.name = "Hud_1an10s"
-	year10s_button.pressed.connect(func() -> void:
-		set_speed_days(SPEED_YEAR_IN_10S)
-		set_playing(true)
-		_sync_speed_presets())
-	h.add_child(year10s_button)
-	fast_button = _bar_button("10 ans/s", "Vitesse maximale : dix années par seconde")
-	fast_button.name = "Hud_10ansS"
-	fast_button.pressed.connect(func() -> void:
-		set_speed_days(MAX_SPEED_DAYS)
-		set_playing(true)
-		_sync_speed_presets())
-	h.add_child(fast_button)
+	srow.add_child(_speed_label)
+	h.add_child(VSeparator.new())
+	# Le temps : le curseur du mode libre (TimeBar, add_time_row) vient ici ; sans lui (vue d'une plante de
+	# l'atelier, passage du récit), cet emplacement vide écarte simplement les interventions vers la droite.
+	_time_slot = HBoxContainer.new()
+	_time_slot.name = "TimeSlot"
+	_time_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(_time_slot)
 	jump_button = _bar_button("+10 ans", "Simuler dix années d'un coup (même effet que le panneau Taille)", false)
 	jump_button.name = "Hud_Plus10ans"
 	jump_button.pressed.connect(func() -> void: jump_requested.emit(10))
 	h.add_child(jump_button)
-
-	var sp1: Control = Control.new()
-	sp1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(sp1)
+	h.add_child(VSeparator.new())
+	# Où vit la plante (plein air ou un espace de la grande serre) : dans le menu ≡, avec l'espèce et le terrain.
 	shelter_option = _no_focus(OptionButton.new()) as OptionButton
 	shelter_option.name = "Hud_Serre"
-	shelter_option.theme_type_variation = "BarButton"
-	shelter_option.fit_to_longest_item = false  # la barre du bas tient à 1280 px : le nom long se coupe
+	shelter_option.fit_to_longest_item = false
 	shelter_option.clip_text = true
-	shelter_option.custom_minimum_size = Vector2(110, 0)
+	shelter_option.custom_minimum_size = Vector2(210, 0)
 	shelter_option.add_item("Plein air", 0)
 	for i: int in GreenhouseSpaces.SPACES.size():
 		shelter_option.add_item(String(GreenhouseSpaces.SPACES[i][1]), i + 1)
 		shelter_option.set_item_tooltip(i + 1, "%s : %s." % [GreenhouseSpaces.label(i), String(GreenhouseSpaces.SPACES[i][6])])
 	shelter_option.tooltip_text = "Où vit la plante : en plein air, ou dans un espace de la grande serre (la nuit n'y descend pas sous son chauffage ; pas de pluie, un arrosage automatique rend chaque jour l'eau évaporée). Pour les plantes qui ne passeraient pas l'hiver dehors."
 	shelter_option.item_selected.connect(func(i: int) -> void: shelter_selected.emit(i - 1))
-	h.add_child(shelter_option)
 	_site_nodes.append(shelter_option)
 	drought_button = _bar_button("Sécheresse", "Sécheresse forcée : ni pluie, évaporation accrue (montre l'eau du sol)")
 	drought_button.toggled.connect(func(on: bool) -> void:
@@ -493,11 +532,9 @@ func _build_bottom_bar(root: Control) -> void:
 	storm_button = _bar_button("Tempête", "Tempête : une rafale frappe l'arbre maintenant, ce qui cède casse (vitesse réglable dans Mécanique ; ouvre ce panneau)", false)
 	storm_button.pressed.connect(func() -> void: storm_requested.emit())
 	h.add_child(storm_button)
-	var sp2: Control = Control.new()
-	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(sp2)
+	h.add_child(VSeparator.new())
 
-	var wl: Button = _bar_button("Eau du sol", "Eau disponible dans la zone racinaire ; trait : seuil de sécheresse. Clic : voir l'eau du sol (1)", false)
+	var wl: Button = _bar_button("Eau", "Eau du sol disponible dans la zone racinaire ; trait : seuil de sécheresse. Clic : voir l'eau du sol (1)", false)
 	wl.theme_type_variation = "FlatButton"
 	wl.pressed.connect(func() -> void: set_overlay("" if overlay == "eau" else "eau"))
 	h.add_child(wl)
@@ -505,7 +542,7 @@ func _build_bottom_bar(root: Control) -> void:
 	_water_gauge.bands = PackedFloat32Array([SoilPanel.DRY, 0.6])
 	_water_gauge.threshold = SoilPanel.DRY
 	_water_gauge.bar_color = UiStyle.WATER
-	_water_gauge.custom_minimum_size = Vector2(120, 14)
+	_water_gauge.custom_minimum_size = Vector2(90, 14)
 	_water_gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(_water_gauge)
 	_water_pct = UiStyle.label("", "")
@@ -609,7 +646,7 @@ func _build_menus(root: Control) -> void:
 	m.add_theme_constant_override("separation", 5)
 	m.custom_minimum_size = Vector2(300, 0)
 	_menu.add_child(m)
-	var site_title: Label = UiStyle.label("ARBRE ET SITE (RELANCENT LA SIMULATION)", "CardTitle")
+	var site_title: Label = UiStyle.label("ARBRE ET SITE", "CardTitle")
 	m.add_child(site_title)
 	_site_nodes.append(site_title)
 	var gal: Button = _no_focus(Button.new()) as Button
@@ -644,6 +681,8 @@ func _build_menus(root: Control) -> void:
 	soil_option.custom_minimum_size = Vector2(210, 0)
 	soil_option.item_selected.connect(func(i: int) -> void: soil_selected.emit(i))
 	g.add_child(soil_option)
+	g.add_child(UiStyle.label("Lieu", "DimLabel"))
+	g.add_child(shelter_option)  # construit avec la barre du bas ; un des _site_nodes
 	var seed_row: HBoxContainer = HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 8)
 	m.add_child(seed_row)
@@ -697,7 +736,7 @@ func _build_menus(root: Control) -> void:
 
 func _show_dropdown(d: PanelContainer, anchor: Button, on: bool) -> void:
 	if on:
-		for other: Array in [[_menu, menu_button], [_overlay_menu, overlay_button], [_design_menu, design_button]]:
+		for other: Array in [[_menu, menu_button], [_overlay_menu, overlay_button], [_design_menu, design_button], [_speed_menu, speed_button]]:
 			if other[0] != d:
 				(other[0] as Control).visible = false
 				(other[1] as Button).set_pressed_no_signal(false)
@@ -706,13 +745,19 @@ func _show_dropdown(d: PanelContainer, anchor: Button, on: bool) -> void:
 		d.size = d.get_combined_minimum_size()
 		var r: Rect2 = anchor.get_global_rect()
 		var view: Vector2 = _root.get_viewport_rect().size
-		d.position = Vector2(clampf(r.end.x - d.size.x, EDGE, view.x - d.size.x - EDGE), r.end.y + 6.0)
+		# Sous le bouton de la barre du haut ; au-dessus de celui de la barre du bas, aligné sur sa gauche.
+		if r.position.y > view.y * 0.5:
+			d.position = Vector2(clampf(r.position.x, EDGE, view.x - d.size.x - EDGE), r.position.y - d.size.y - 6.0)
+		else:
+			d.position = Vector2(clampf(r.end.x - d.size.x, EDGE, view.x - d.size.x - EDGE), r.end.y + 6.0)
 
 
 func _close_dropdowns() -> void:
 	_show_dropdown(_menu, menu_button, false)
 	_show_dropdown(_overlay_menu, overlay_button, false)
 	_show_dropdown(_design_menu, design_button, false)
+	_show_dropdown(_speed_menu, speed_button, false)
+	speed_button.set_pressed_no_signal(false)
 	menu_button.set_pressed_no_signal(false)
 	overlay_button.set_pressed_no_signal(false)
 	design_button.set_pressed_no_signal(false)
@@ -990,7 +1035,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var handled: bool = true
 	if k.keycode == KEY_F1 or k.unicode == 63 or k.keycode == KEY_H:  # 63 = « ? » (Maj + , en AZERTY)
 		toggle_help()
-	elif k.keycode == KEY_ESCAPE and (help.visible or _menu.visible or _overlay_menu.visible or _design_menu.visible):
+	elif k.keycode == KEY_ESCAPE and (help.visible or _menu.visible or _overlay_menu.visible or _design_menu.visible or _speed_menu.visible):
 		help.visible = false
 		_close_dropdowns()
 	elif k.keycode == KEY_C:
@@ -1048,7 +1093,7 @@ func toggle_help() -> void:
 
 ## Le point d'écran est-il sur l'interface (barres, panneau, colonne, menus) ? Sert à l'outil de taille et au survol.
 func covers(p: Vector2) -> bool:
-	for c: Control in [_info_panel, _bottom_panel, _time_panel, _views_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, help, overlay_legend, _legend, _toast, botany]:
+	for c: Control in [_info_panel, _bottom_panel, _time_panel, _views_panel, slot, _expert_col, _menu, _overlay_menu, _design_menu, _speed_menu, help, overlay_legend, _legend, _toast, botany]:
 		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
 			return true
 	return false
@@ -1072,7 +1117,7 @@ var _free_time: int = -1000000
 func free_rect_cached(view: Vector2) -> Rect2:
 	var key: Array = [view, get_window().content_scale_factor, slot.current, slot.visible, _expert_col.visible,
 		overlay_legend.visible, _legend.visible, _info_panel.size, _bottom_panel.size,
-		_time_panel.get_combined_minimum_size() if _time_panel != null else Vector2.ZERO]
+		_time_panel.get_combined_minimum_size() if _time_panel != null and _time_panel.visible else Vector2.ZERO]
 	var now: int = Time.get_ticks_msec()
 	if key != _free_key or now - _free_time >= FREE_RECT_REFRESH_MS:
 		_free_key = key
@@ -1254,6 +1299,9 @@ func _on_speed_changed(v: float) -> void:
 	var dps: float = pow(MAX_SPEED_DAYS, v)
 	_speed_label.text = _speed_text(dps)
 	_sync_speed_presets()
+	if speed_button != null:
+		var preset: bool = year10s_button.button_pressed
+		speed_button.text = "%s ▾" % ("1 an en 10 s" if preset else _speed_text(dps))
 	speed_changed.emit(dps)
 
 

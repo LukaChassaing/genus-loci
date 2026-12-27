@@ -46,11 +46,14 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("temps : glisser à 5 ans remet l'arbre de 5 ans (hauteur, tronc)", sim.get_days_elapsed() == 5 * Y and sim.get_height_m() == h5 and sim.get_trunk_diameter_cm() == d5,
 		"%.3f m / %.3f m, saut %.1f ms" % [sim.get_height_m(), h5, float(info["seek_ms"])])
 	check.call("temps : le bandeau annonce la règle de la suite", bar._note.visible and bar._note.text.contains("nouvelle suite"))
+	check.call("temps : dans le passé, « Aujourd'hui ▸ » à la place de « +10 ans », le bandeau au-dessus de la barre",
+		bar._now_b.visible and not hud.jump_button.visible and hud._time_panel.visible and hud.jump_button.get_parent() == bar.slider.get_parent())
 	check.call("temps : l'éclaircie de 8 ans reste au journal, refaite quand son jour revient", cuts > 0 and sim.get_prune_cut_count() == cuts, "%d / %d" % [sim.get_prune_cut_count(), cuts])
 
 	# Retour à 12 ans : exactement le même arbre (le journal et ses coupes compris).
 	bar.seek_day(12 * Y)
 	check.call("temps : revenir à 12 ans redonne exactement le même arbre", sim.get_state_hash() == hash12, "%s / %s" % [sim.get_state_hash(), hash12])
+	check.call("temps : au présent, « +10 ans » revient, le bandeau se ferme", not bar._now_b.visible and hud.jump_button.visible and not hud._time_panel.visible)
 
 	# Une coupe dans le passé : nouvelle suite, l'ancienne gardée dans « Charger ».
 	bar.seek_day(6 * Y + 30)

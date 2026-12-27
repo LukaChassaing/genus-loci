@@ -1,6 +1,6 @@
 class_name TimeCompare
 extends Node3D
-## Vue côte à côte du mode libre (bouton « Comparer côte à côte » du curseur du temps, TimeBar) : un second
+## Vue côte à côte du mode libre (bouton « Côte à côte » du curseur du temps, TimeBar) : un second
 ## arbre, dans son propre TreeSim, planté à côté de l'arbre affiché, avec son étiquette et ses chiffres.
 ##   - « Autre âge » : le même arbre, sur la même suite, à un autre âge (l'année la plus avancée de la suite
 ##     quand on regarde le passé, la moitié de son âge sinon) ; copie tirée des copies annuelles du moteur.
