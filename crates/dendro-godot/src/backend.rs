@@ -584,6 +584,18 @@ impl Backend {
         self.sim.genome().leaf.leaflets as i32
     }
 
+    pub fn leaf_lobe_depth(&self) -> f32 {
+        self.sim.genome().leaf.lobe_depth
+    }
+
+    pub fn leaf_pinnate_leaflets(&self) -> bool {
+        self.sim.genome().leaf.pinnate_leaflets
+    }
+
+    pub fn leaf_leaflet_aspect(&self) -> f32 {
+        self.sim.genome().leaf.leaflet_aspect
+    }
+
     /// Leaves per node (1 alternate, 2 opposite), `HabitTraits::leaves_per_node`.
     pub fn leaves_per_node(&self) -> i32 {
         self.sim.genome().habit.leaves_per_node.max(1) as i32
@@ -658,6 +670,9 @@ impl Backend {
         match self.sim.genome().reproduction.blossom_shape {
             dendro_core::BlossomShape::Cluster => 0,
             dendro_core::BlossomShape::ErectPanicle => 1,
+            dendro_core::BlossomShape::PendentCatkin => 2,
+            dendro_core::BlossomShape::PendentRaceme => 3,
+            dendro_core::BlossomShape::Tuft => 4,
         }
     }
 

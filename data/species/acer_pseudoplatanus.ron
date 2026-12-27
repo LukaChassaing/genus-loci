@@ -7,8 +7,7 @@
 // data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
 // source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
 // (bark, leaf shape, colours) are calibrated by eye.
-// Known gaps of the engine: opposite branching (one bud per metamer; a 90 degree divergence
-// approximates the decussate arrangement); winged double samara drawn with the generic Samara
+// Known gaps of the engine: winged double samara drawn with the generic Samara
 // texture; sooty bark disease after heatwaves (Cryptostroma corticale) and Asian longhorn beetle
 // are not simulated; no mean budburst or leaf fall date in the references (estimated, not
 // validated); juvenile height values (4 m at 10 years, 16 m at 20 years) come from a secondary
@@ -48,7 +47,7 @@
         bud_lifetime_years: 3,
         // estimated.
         branching_angle_deg: 50.0,
-        // approximation of the opposite decussate arrangement (one bud per metamer in the engine).
+        // decussate: successive pairs of opposite buds at right angles (habit.leaves_per_node 2).
         phyllotaxis_deg: 90.0,
         max_order: 120,
         gravitropism: 0.35,
@@ -95,6 +94,11 @@
         hydraulic_exponent: 1.5,
         hydraulic_foliage_exponent: 1.2,
     ),
+    habit: (
+        // opposite leaves and branching (« feuilles opposées palmées », « branchaison opposée »,
+        // docs/species/acer_pseudoplatanus.md, Atlas): two buds per node.
+        leaves_per_node: 2,
+    ),
     // Sycamore leaf: opposite, 5-lobed palmate, 10-20 cm, long petiole, coarse-toothed lobes
     // (general knowledge, no source read).
     leaf: (
@@ -102,8 +106,10 @@
         length_cm: 14.0,
         // estimated.
         width_cm: 15.0,
-        // five main lobes.
+        // five pointed lobes, palmate, coarsely toothed (« feuilles opposées palmées », docs/species/acer_pseudoplatanus.md,
+        // Atlas ; Wikipedia EN, docs/species/faits_communes.md).
         lobes: 5,
+        palmate: true,
         // toothed lobes.
         serration: 0.6,
         deciduous: true,

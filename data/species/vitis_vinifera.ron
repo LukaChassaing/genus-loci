@@ -70,6 +70,7 @@
         spur_min_light: 0.1,  // proxy
         colour_spread: 0.5,  // proxy
         palmate: true,  // lobes palmés (conception §7.1)
+        lobe_depth: 0.3,  // 3-5 lobes, base cordée, sinus variables (Wikipedia EN/DE, Trees and Shrubs Online ; docs/species/faits_communes.md) : profondeur estimée
     ),
     pigments: (
         chlorophyll: 1.0,  // proxy

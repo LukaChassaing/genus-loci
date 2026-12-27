@@ -7,12 +7,10 @@
 // data/validation/<id>.ron], proxy (another species, named), estimated (general knowledge, no
 // source read), calibrated (tuned so the simulated tree matches the references). Rendering fields
 // (bark, leaf shape, colours) are calibrated by eye.
-// Known gaps of the engine: (1) compound pinnate leaf (20-35 cm, 7-13 leaflets) cannot be drawn: a
-// single long entire blade stands for it; (2) opposite branching: the engine has one bud per
-// metamer, a 90 degree divergence angle approximates the decussate pattern; (3) ASH DIEBACK
+// Known gaps of the engine: (1) ASH DIEBACK
 // (chalarose, Hymenoscyphus fraxineus; mortality above 90 % in several countries [atlas_dieback])
 // is NOT simulated: the engine has no crown pathogen, so these trees live as if the disease did not
-// exist; (4) black heartwood after 70-80 years [wpd_heartwood] is not drawn; (5) no mean budburst
+// exist; (2) black heartwood after 70-80 years [wpd_heartwood] is not drawn; (3) no mean budburst
 // or leaf fall date is available in the references (the sheet says so): both are estimated and left
 // uncalibrated.
 (
@@ -103,17 +101,25 @@
         // calibrated.
         hydraulic_foliage_exponent: 1.0,
     ),
+    habit: (
+        // opposite leaves and branching (docs/species/fraxinus_excelsior.md, Atlas): two buds per node.
+        leaves_per_node: 2,
+    ),
     // Compound pinnate leaf of 20-35 cm with opposite insertion
-    // (docs/species/fraxinus_excelsior.md): the engine cannot draw leaflets. A single narrow
-    // elongated blade of the right overall size stands for it (length 24, width 8): ENGINE GAP.
+    // (docs/species/fraxinus_excelsior.md), drawn as leaflets in pairs on a rachis.
     leaf: (
-        // proxy for the whole compound leaf (20-35 cm, docs/species/fraxinus_excelsior.md); an
-        // approximation of the overall extent, not of the leaflets.
+        // the whole compound leaf, 20-35 cm (docs/species/fraxinus_excelsior.md, Atlas).
         length_cm: 24.0,
         // estimated overall width of the compound leaf.
         width_cm: 8.0,
-        // no compound-leaf texture in the engine.
+        // odd-pinnate compound leaf: 7-13 leaflets (Wikipedia EN), 7-15 (Wikipedia FR), 3-6 pairs + 1
+        // (Woodland Trust; docs/species/faits_communes.md), drawn with 11 in opposite pairs on a rachis.
         lobes: 0,
+        leaflets: 11,
+        pinnate_leaflets: true,
+        // elliptic to narrowly elliptic leaflets, 3-12 x 0.8-3 cm, coarsely toothed (Wikipedia EN,
+        // docs/species/faits_communes.md).
+        leaflet_aspect: 0.27,
         // estimated.
         serration: 0.3,
         deciduous: true,

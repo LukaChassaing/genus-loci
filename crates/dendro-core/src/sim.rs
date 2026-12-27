@@ -1861,6 +1861,7 @@ impl Simulation {
         let fcol = self.flower_color();
         let rcol = self.fruit_color();
         let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
+        let pendent = matches!(r.blossom_shape, crate::genome::BlossomShape::PendentCatkin | crate::genome::BlossomShape::PendentRaceme);
         let rim = if panicle && fl_amount > 0.0 { FoliageRim::new(&self.leaf_clusters(), center) } else { None };
         let mut clusters = Vec::new();
         for &i in &cand {
@@ -1885,6 +1886,9 @@ impl Simulation {
                     let dir = if panicle {
                         // Erect whatever the shoot: up, leaning a little with the shoot.
                         (Vec3::Y + n.dir * 0.25 + lean * 0.3).normalize_or(Vec3::Y)
+                    } else if pendent {
+                        // Hanging from the shoot whatever its direction, swinging a little.
+                        (-Vec3::Y + n.dir * 0.2 + lean * 0.35).normalize_or(-Vec3::Y)
                     } else {
                         (n.dir + lean).normalize_or(n.dir)
                     };
@@ -1918,7 +1922,7 @@ impl Simulation {
                         }
                     } else {
                         // A candle stands on its foot (`pos`); a cluster is centred a quarter of the way up.
-                        let anchor = if panicle { 0.05 } else { 0.25 };
+                        let anchor = if panicle || pendent { 0.05 } else { 0.25 };
                         clusters.push(LeafCluster { pos, dir, size: csize, color: col, key: ck, center, cards: 3, anchor, tile: [0.0, 1.0], base: pos, light: n.light });
                     }
                 }

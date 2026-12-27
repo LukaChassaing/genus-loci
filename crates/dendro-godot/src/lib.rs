@@ -763,6 +763,21 @@ impl TreeSim {
     fn get_leaf_leaflets(&self) -> i32 {
         self.backend.leaf_leaflets()
     }
+    /// Palmate lobes: share of a lobe cut by the sinuses (0 = default).
+    #[func]
+    fn get_leaf_lobe_depth(&self) -> f32 {
+        self.backend.leaf_lobe_depth()
+    }
+    /// The leaflets sit in pairs along a rachis (odd-pinnate: ash, walnut).
+    #[func]
+    fn get_leaf_pinnate_leaflets(&self) -> bool {
+        self.backend.leaf_pinnate_leaflets()
+    }
+    /// Width / length of one leaflet of a compound leaf (0 = default).
+    #[func]
+    fn get_leaf_leaflet_aspect(&self) -> f32 {
+        self.backend.leaf_leaflet_aspect()
+    }
     /// Leaves per node: 1 alternate, 2 opposite (the painted shoots of the leaf atlas).
     #[func]
     fn get_leaves_per_node(&self) -> i32 {

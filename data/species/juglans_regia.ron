@@ -94,11 +94,16 @@
     leaf: (
         // Estimated (large thin compound leaf).
         lma_g_m2: 55.0,
-        // COMPOUND leaf approximated by one blade of the size of the whole leaf:
-        // 5-9 leaflets, leaf 20-45 cm [atlas_height]; lobes 0 (engine gap).
+        // compound leaf, the whole leaf 20-45 cm [atlas_height].
         length_cm: 28.0,
         width_cm: 9.0,
-        lobes: 0, // proxy Malus domestica pilot, estimated
+        lobes: 0,
+        // odd-pinnate, 5-9 leaflets [atlas_height]: 7 drawn, the terminal one largest.
+        leaflets: 7,
+        pinnate_leaflets: true,
+        // elliptic-ovate leaflets, 6-15 x 3-6 cm, entire (Trees and Shrubs Online); apical ones
+        // 10-20 x 6-10 cm (Wikipedia EN; docs/species/faits_communes.md).
+        leaflet_aspect: 0.5,
         serration: 0.05,
         deciduous: true, // proxy Malus domestica pilot, estimated
         marcescence: 0.0, // proxy Malus domestica pilot, estimated

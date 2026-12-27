@@ -44,7 +44,13 @@ const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autr
 ## l'arrière-plan d'un gros plan pris au téléphone.
 const RAMEAU_NET: float = 0.5
 const HIVER_JOUR: int = 15         # jour de l'année de la vue d'hiver des arbres (rameau nu, mi-janvier)
-const FEUILLE_CADRE: float = 2.5     # largeur du gros plan de feuille, en longueurs de feuille (1,25 essayé : pas mieux)
+## Vue feuille : rayon de la sphère gardée autour de la carte visée et largeur du cadre, en côtés de carte (une carte
+## couvre `cluster_size_leaves` longueurs de feuille) ; la carte doit faire face à la caméra (FEUILLE_FACE, cosinus).
+## Le gros plan dans le houppier entier (2,5 longueurs de feuille) montrait une masse de feuillage, la feuille visée
+## souvent cachée.
+const FEUILLE_RAYON: float = 0.6
+const FEUILLE_CADRE: float = 1.1
+const FEUILLE_FACE: float = 0.3
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
 
 var _vp: SubViewport
@@ -334,15 +340,20 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 					ca.dof_blur_amount = 0.2
 					_cam.attributes = ca
 			"feuille":
-				# The first leaf from outside that nothing hides (OrganViews.visible_point, as for the flowers).
-				var w: float = clampf(t.get_leaf_length_m() * FEUILLE_CADRE, 0.08, 0.8)
-				var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
-				var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
-				var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
-				var p: Variant = OrganViews.visible_point(_host, _leaf_points(), lo, hi, side, dist, 0.25)
-				if p == null:
+				# Une feuille cueillie du regard : la carte de feuilles la plus en dehors, tournée vers la caméra, dans
+				# le haut du houppier ; seul son rameau est gardé (une sphère autour d'elle, _clip, comme les rameaux de la
+				# galerie), le reste du houppier ne cache plus rien. La vue suivante remonte la plante entière.
+				if k > 0:
+					_host.mount(t, false)
+					_host.flower_mi.visible = false
+					_host.flowers.visible = false
+					await get_tree().process_frame
+				var pick: Variant = _leaf_card(box, side)
+				if pick == null:
 					return shots
-				_frame_point(p, side, w, 0.25)
+				var cs: float = pick[1]
+				_clip(pick[0], cs * FEUILLE_RAYON)
+				_frame_point(pick[0], side, cs * FEUILLE_CADRE, 0.25)
 			"fleur", "fruit":
 				# Le même choix que les vues Fleur et Fruit du mode libre (OrganViews).
 				var want: bool = organ == "fruit"
@@ -412,6 +423,81 @@ func _trunk_axis(y: float, d_m: float) -> Vector3:
 
 func _leaf_points() -> PackedVector3Array:
 	return OrganViews.mesh_points(_host.leaf_mi.mesh)
+
+
+## Ne garde de la plante que ce qui est à moins de `r` de `c` (repère de l'hôte).
+func _clip(c: Vector3, r: float) -> void:
+	for mi: MeshInstance3D in [_host.wood_mi, _host.leaf_mi, _host.flower_mi]:
+		if mi.mesh is ArrayMesh:
+			mi.mesh = _clip_mesh(mi.mesh as ArrayMesh, mi.transform.affine_inverse() * c, r)
+	_host.buds.visible = false
+	var mmis: Array = []
+	if _host.foliage != null:
+		mmis.append(_host.foliage.cards_mmi)
+		mmis.append(_host.foliage.twigs_mmi)
+	for n: Node in _host.flowers.get_children():
+		if n is MultiMeshInstance3D:
+			mmis.append(n)
+	for mmi: MultiMeshInstance3D in mmis:
+		var mm: MultiMesh = mmi.multimesh
+		if mm == null:
+			continue
+		var lc: Vector3 = mmi.global_transform.affine_inverse() * (_host.global_transform * c)
+		var n: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+		for i: int in n:
+			var xf: Transform3D = mm.get_instance_transform(i)
+			if (xf.origin + xf.basis.y * 0.5).distance_to(lc) > r:
+				mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), xf.origin))
+
+
+## Les triangles dont le centre est à moins de `r` de `c`.
+static func _clip_mesh(m: ArrayMesh, c: Vector3, r: float) -> ArrayMesh:
+	var out: ArrayMesh = ArrayMesh.new()
+	for s: int in m.get_surface_count():
+		var arr: Array = m.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if idx.is_empty():
+			idx.resize(v.size())
+			for i: int in v.size():
+				idx[i] = i
+		var keep: PackedInt32Array = PackedInt32Array()
+		for t: int in range(0, idx.size() - 2, 3):
+			if ((v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0).distance_to(c) <= r:
+				keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+		if keep.is_empty():
+			continue
+		arr[Mesh.ARRAY_INDEX] = keep
+		out.add_surface_from_arrays(m.surface_get_primitive_type(s), arr)
+		out.surface_set_material(out.get_surface_count() - 1, m.surface_get_material(s))
+	return out
+
+
+## La carte de feuilles du feuillage HD la plus en dehors vers `side`, face tournée vers lui, entre 30 et 85 % de la
+## hauteur (toute la hauteur d'une plante basse) : [centre de ses feuilles, côté de la carte], ou null.
+func _leaf_card(box: AABB, side: Vector3) -> Variant:
+	if _host.foliage == null or _host.foliage.cards_mmi.multimesh == null:
+		return null
+	var mmi: MultiMeshInstance3D = _host.foliage.cards_mmi
+	var mm: MultiMesh = mmi.multimesh
+	var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
+	var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
+	var n: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+	var best: float = -INF
+	var res: Variant = null
+	for i: int in n:
+		var xf: Transform3D = mmi.global_transform * mm.get_instance_transform(i)
+		var s: float = xf.basis.x.length()
+		if s <= 0.0:
+			continue
+		var c: Vector3 = xf.origin + xf.basis.y * 0.55
+		if c.y < lo or c.y > hi or (xf.basis.z / s).dot(side) < FEUILLE_FACE:
+			continue
+		var d: float = c.dot(side)
+		if d > best:
+			best = d
+			res = [c, s]
+	return res
 
 
 ## Le point le plus avancé vers `side` parmi ceux de la moitié haute du houppier (toute la hauteur pour une plante

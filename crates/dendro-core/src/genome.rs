@@ -453,12 +453,26 @@ pub struct LeafTraits {
     /// for every tree file.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub palmate: bool,
+    /// Palmate lobes: share of a lobe's length cut by the sinuses between
+    /// neighbouring lobes (0 = the renderer's default, 0.5; grapevine about
+    /// 0.3, sycamore 0.5). Renderer only.
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub lobe_depth: f32,
     /// Palmately compound leaf (horse chestnut): this many leaflets
     /// radiating from the end of the petiole, the middle one largest
     /// (`length_cm` is its length); 0 = simple leaf (default). Renderer
     /// only.
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     pub leaflets: u8,
+    /// With `leaflets` > 0: the leaflets sit in opposite pairs along a
+    /// rachis, with one at its end (odd-pinnate: ash, walnut), instead of
+    /// radiating from the end of the petiole. Renderer only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pinnate_leaflets: bool,
+    /// Width / length of one leaflet of a compound leaf (0 = the
+    /// renderer's default, about 0.4). Renderer only.
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub leaflet_aspect: f32,
     /// Winter bud at the tip of every living shoot, with smaller lateral
     /// buds below it (`habit.leaves_per_node` per node, one node per
     /// `architecture.internode_length_m`), drawn while the tree is leafless;
@@ -1065,6 +1079,16 @@ pub enum BlossomShape {
     /// at the end of the shoot: the card points up whatever the shoot's
     /// direction.
     ErectPanicle,
+    /// A catkin hanging from the shoot (walnut, oak, hazel male flowers):
+    /// a slender spike of tiny scale-like flowers, about six times as long
+    /// as wide (`flower_cluster_cm` long).
+    PendentCatkin,
+    /// A raceme of small flowers on short pedicels hanging from the shoot
+    /// (sycamore).
+    PendentRaceme,
+    /// A tuft of petal-less flowers on very short stalks, close along the
+    /// bare shoot (ash: dark stamens before the leaves).
+    Tuft,
 }
 
 impl BlossomShape {
