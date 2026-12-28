@@ -145,6 +145,7 @@ var _expert_col: ScrollContainer
 var _menu: PanelContainer         # menu ≡
 var _speed_menu: PanelContainer   # préréglages et curseur de la vitesse (bouton de vitesse de la barre du bas)
 var speed_button: Button          # la vitesse en cours ; ouvre _speed_menu
+var season_wheel: SeasonWheel     # roue des saisons : jour de l'année, lecture / pause, vitesse (molette)
 var _overlay_menu: PanelContainer # choix du calque
 var help: HelpOverlay
 var hover: OrganHover
@@ -231,6 +232,7 @@ func _ready() -> void:
 	soil_slider.value_changed.connect(func(v: float) -> void: soil_opacity_changed.emit(v))
 	_build_top_bar(_root)
 	_build_bottom_bar(_root)
+	_build_wheel(_root)
 	_build_views(_root)
 	_build_menus(_root)
 	_build_toast(_root)
@@ -550,6 +552,42 @@ func _build_bottom_bar(root: Control) -> void:
 	_water_pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(_water_pct)
 	_on_speed_changed(_speed_slider.value)
+
+
+## Crans de la molette sur la roue des saisons (jours simulés par seconde) : 1 h, 6 h, 1 jour, 3 jours, 10 jours,
+## 1 mois, 1 an en 10 s, 3 mois, 1 an, 10 ans par seconde.
+const WHEEL_SPEEDS: Array[float] = [1.0 / 24.0, 0.25, 1.0, 3.0, 10.0, 30.4, 36.5, 91.0, 365.0, 3650.0]
+
+
+## La roue des saisons (SeasonWheel), en bas à droite au-dessus de la barre : le jour de l'année sur un cadran,
+## lecture / pause au centre, la vitesse à la molette.
+func _build_wheel(root: Control) -> void:
+	season_wheel = SeasonWheel.new()
+	season_wheel.name = "Hud_RoueSaisons"
+	season_wheel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	season_wheel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	season_wheel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(season_wheel)
+	var place: Callable = func() -> void:
+		season_wheel.offset_right = -EDGE * 2.0
+		season_wheel.offset_bottom = -(_bottom_panel.size.y + EDGE * 3.0)
+		season_wheel.offset_left = season_wheel.offset_right - season_wheel.custom_minimum_size.x
+		season_wheel.offset_top = season_wheel.offset_bottom - season_wheel.custom_minimum_size.y
+	_bottom_panel.resized.connect(place)
+	place.call()
+	season_wheel.play_pressed.connect(func() -> void: set_playing(not is_playing()))
+	season_wheel.speed_step.connect(func(dirn: int) -> void:
+		var cur: float = pow(MAX_SPEED_DAYS, _speed_slider.value)
+		var k: int = 0
+		for i: int in WHEEL_SPEEDS.size():
+			if WHEEL_SPEEDS[i] <= cur * 1.01:
+				k = i
+		if dirn < 0 and WHEEL_SPEEDS[k] >= cur * 0.99:
+			k -= 1
+		elif dirn > 0:
+			k += 1
+		set_speed_days(WHEEL_SPEEDS[clampi(k, 0, WHEEL_SPEEDS.size() - 1)])
+		_sync_speed_presets())
 
 
 # ---------------------------------------------------------------------------------------- vues nommées
@@ -1292,6 +1330,9 @@ func set_seed_text(seed_value: int) -> void:
 func _on_play_toggled(on: bool) -> void:
 	# Le geste du clic, avec son signe : à l'arrivée (en pause), « ▶ Lecture » dit qu'il faut lancer le temps.
 	_play.text = "‖ Pause" if on else "▶ Lecture"
+	if season_wheel != null:
+		season_wheel.playing = on
+		season_wheel.queue_redraw()
 	play_toggled.emit(on)
 
 
@@ -1365,6 +1406,9 @@ func update_from(sim: TreeSim, delta: float = 0.0) -> void:
 		_ident.text = "· planche · %s, an %d · %s" % [date_text(doy), year, GardenView.stage_text(sim.get_bed_info(), String(sim.get_produce_traits().get("organ", "")))]
 	_ident.tooltip_text = "Âge %s ans · %s de l'année %d · %s" % [UiStyle.num(age, 1), date_text(doy), year,
 		(PHASES_EVERGREEN if ever else PHASES)[ph] if alive else "tronc mort"]
+	if season_wheel != null:
+		season_wheel.set_state(float(doy), is_playing(), date_text(doy),
+			"an %d · %s ans · %s" % [year, UiStyle.num(age, 1), _speed_label.text])
 	var water: float = sim.get_soil_water()
 	_water_gauge.set_value(water)
 	_water_pct.text = "%d %%" % roundi(water * 100.0)
