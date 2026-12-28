@@ -80,7 +80,7 @@ static func blossom_points(host: Node3D, sim: TreeSim, want_fruit: bool) -> Pack
 ## along (side + `up` y) must cross neither the leaves (flat cards and the HD foliage's sprigs and twigs) nor the wood,
 ## up to VISIBLE_MARGIN from the point. None clear: the furthest out; null when no point is in the band.
 static func visible_point(host: Node3D, pts: PackedVector3Array, lo: float, hi: float, side: Vector3, dist: float,
-		up: float) -> Variant:
+		up: float, radius: float = 0.0) -> Variant:
 	var cells: Dictionary = {}
 	for p: Vector3 in pts:
 		if p.y < lo or p.y > hi:
@@ -105,18 +105,32 @@ static func visible_point(host: Node3D, pts: PackedVector3Array, lo: float, hi: 
 			if tm != null:
 				blockers.append(tm)
 	var look: Vector3 = (side + Vector3(0.0, up, 0.0)).normalized()
+	# With `radius`, four more lines of sight to points around the target (a bouquet, not just its centre flower);
+	# none fully clear: the point with the most clear lines.
+	var rs: Vector3 = look.cross(Vector3.UP).normalized() * radius
+	var ru: Vector3 = look.cross(rs).normalized() * radius
+	var offsets: Array = [Vector3.ZERO] if radius <= 0.0 else [Vector3.ZERO, rs, -rs, ru, -ru]
+	var best: Vector3 = cand[0]
+	var best_clear: int = -1
 	for i: int in mini(cand.size(), VISIBLES_MAX):
 		var p: Vector3 = cand[i]
-		var eye: Vector3 = p + look * dist
-		var stop: Vector3 = p + look * VISIBLE_MARGIN
-		var hidden: bool = false
-		for tm: TriangleMesh in blockers:
-			if not tm.intersect_segment(eye, stop).is_empty():
-				hidden = true
-				break
-		if not hidden:
+		var clear: int = 0
+		for o: Vector3 in offsets:
+			var eye: Vector3 = p + look * dist
+			var stop: Vector3 = p + o + look * VISIBLE_MARGIN
+			var hidden: bool = false
+			for tm: TriangleMesh in blockers:
+				if not tm.intersect_segment(eye, stop).is_empty():
+					hidden = true
+					break
+			if not hidden:
+				clear += 1
+		if clear == offsets.size():
 			return p
-	return cand[0]
+		if clear > best_clear:
+			best_clear = clear
+			best = p
+	return best
 
 
 ## Winter bud close-up (« rameau »): the terminal buds of `buds` (BudView) whose shoot is seen side on from `side`

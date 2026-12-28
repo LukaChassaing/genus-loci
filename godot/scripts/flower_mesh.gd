@@ -382,6 +382,19 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 			for wv: Vector3 in [sd * 0.013, nrm * 0.013]:
 				_quad(st, top - wv - ax * 0.004, top - wv + ax * 0.02, top + wv + ax * 0.02, top + wv - ax * 0.004,
 					_c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0))
+	# Pédicelle : la queue de la fleur, derrière elle (−Y), de la longueur de la fiche rapportée au diamètre de la fleur
+	# (2,5 cm pour une fleur de 3,5 cm chez le pommier) ; sans lui un bouquet flottait, détaché du rameau.
+	var ped: float = clampf(float(t.get("pedicel_m", 0.0)) / maxf(float(t.get("flower_size_cm", 3.0)) * 0.01, 1e-3), 0.0, 2.0)
+	if ped > 0.04:
+		var segs: int = 4
+		for wv: Vector3 in [Vector3(0.012, 0.0, 0.0), Vector3(0.0, 0.0, 0.012)]:
+			for k: int in segs:
+				var t0: float = float(k) / float(segs)
+				var t1: float = float(k + 1) / float(segs)
+				# Un peu arqué.
+				var p0: Vector3 = Vector3(0.04 * sin(t0 * PI), -0.02 - ped * t0, 0.0)
+				var p1: Vector3 = Vector3(0.04 * sin(t1 * PI), -0.02 - ped * t1, 0.0)
+				_quad(st, p0 - wv, p1 - wv, p1 + wv, p0 + wv, _c(0.6, t0), _c(0.6, t1), _c(0.6, t1), _c(0.6, t0))
 	# Sépales : réfléchis sous la corolle, entre les pétales, cachés de face par les pétales.
 	for i: int in n:
 		var phi: float = TAU * (float(i) + 0.5) / float(n)

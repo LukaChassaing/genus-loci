@@ -378,7 +378,7 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
 				var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
 				var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
-				var p: Variant = OrganViews.visible_point(_host, OrganViews.blossom_points(_host, t, want), lo, hi, side, dist, 0.2)
+				var p: Variant = OrganViews.visible_point(_host, OrganViews.blossom_points(_host, t, want), lo, hi, side, dist, 0.2, w * 0.25)
 				if p == null:
 					return shots
 				_frame_point(p, side, w, 0.2)

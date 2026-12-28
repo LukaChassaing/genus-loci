@@ -1862,6 +1862,7 @@ impl Simulation {
         let rcol = self.fruit_color();
         let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
         let pendent = matches!(r.blossom_shape, crate::genome::BlossomShape::PendentCatkin | crate::genome::BlossomShape::PendentRaceme);
+        let bouquets = fl3d && self.genome.floral.flowers_per_node > 1.0;
         let rim = if panicle && fl_amount > 0.0 { FoliageRim::new(&self.leaf_clusters(), center) } else { None };
         let mut clusters = Vec::new();
         for &i in &cand {
@@ -1878,7 +1879,10 @@ impl Simulation {
                 // An erect panicle stands at the end of the shoot; a cluster anywhere along it.
                 let along = start + n.dir * (len * if panicle { 0.75 + 0.25 * u(1) } else { 0.15 + 0.85 * u(1) });
                 let rv = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
-                let pos = along + rv.normalize_or(Vec3::Y) * (spread * u(5).sqrt());
+                // A bouquet grows at the tip of a spur, on the wood (spur length ~3 cm, estimated): spread over the
+                // crown like the cards, a pear's bouquets hung in mid-air away from any branch.
+                let reach = if bouquets { 0.03 } else { spread };
+                let pos = along + rv.normalize_or(Vec3::Y) * (reach * u(5).sqrt());
                 let v = 0.9 + 0.15 * u(6);
                 // Flowers open (and drop) cluster by cluster.
                 if fl_amount > 0.0 && u(7) < fl_open {
@@ -1935,7 +1939,13 @@ impl Simulation {
                                 (side * a.dcos() + side2 * a.dsin()) * (reach * (0.75 + 0.25 * w(2))) + dir * (reach * 0.15 * w(3))
                             };
                             let out = (pos - center).normalize_or(Vec3::Y);
-                            let facing = (dir * 0.5 + out * 0.6 + Vec3::Y * 0.3 + Vec3::new(w(4) - 0.5, w(5) - 0.5, w(6) - 0.5) * 0.6).normalize_or(Vec3::Y);
+                            let mut facing = (dir * 0.5 + out * 0.6 + Vec3::Y * 0.3 + Vec3::new(w(4) - 0.5, w(5) - 0.5, w(6) - 0.5) * 0.6).normalize_or(Vec3::Y);
+                            if bouquet && j > 0 {
+                                // The ring fans out from the bouquet's centre: its pedicels (drawn behind each flower)
+                                // meet at the spur.
+                                let fan = off - dir * off.dot(dir);
+                                facing = (facing + fan.normalize_or(Vec3::ZERO) * 0.9).normalize_or(facing);
+                            }
                             // In a bouquet the central flower opens first, the ring after it.
                             let late = if bouquet { if j == 0 { 0.0 } else { 0.05 + 0.1 * w(7) } } else { 0.45 * w(7) };
                             let stage = (bloom * 1.5 - 0.25 - late).clamp(-1.0, 0.99);
