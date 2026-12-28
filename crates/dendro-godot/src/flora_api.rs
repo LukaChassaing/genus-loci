@@ -127,6 +127,9 @@ impl TreeSim {
         d.set("flower_color", color(c1));
         d.set("flower_color_secondary", color(c2));
         d.set("anther_color", color(f.anther_color.unwrap_or([0.96, 0.78, 0.18])));
+        d.set("petal_fade", f.petal_fade);
+        d.set("anther_size", f.anther_size);
+        d.set("stamen_spread", f.stamen_spread);
         d.set("bract_display", f.bract_display);
         d.set("bract_color", color(f.bract_color));
         d.set("calyx_color", color(f.calyx_color));

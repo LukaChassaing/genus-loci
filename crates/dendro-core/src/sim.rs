@@ -1946,8 +1946,23 @@ impl Simulation {
                                 let fan = off - dir * off.dot(dir);
                                 facing = (facing + fan.normalize_or(Vec3::ZERO) * 0.9).normalize_or(facing);
                             }
-                            // In a bouquet the central flower opens first, the ring after it.
-                            let late = if bouquet { if j == 0 { 0.0 } else { 0.05 + 0.1 * w(7) } } else { 0.45 * w(7) };
+                            // In a bouquet the order follows `floral.flowering_sequence`, the centre standing for the
+                            // tip: basipetal, the central flower first (an apple's king bloom), the ring over
+                            // `sequence_span` after it; acropetal, the ring first. Simultaneous: the centre a little
+                            // ahead.
+                            let span = fl.sequence_span.clamp(0.0, 0.9);
+                            let late = if !bouquet {
+                                0.45 * w(7)
+                            } else {
+                                match (fl.flowering_sequence, j == 0) {
+                                    (crate::form::FloweringSequence::Basipetal, true) => 0.0,
+                                    (crate::form::FloweringSequence::Basipetal, false) => span * (0.3 + 0.7 * w(7)),
+                                    (crate::form::FloweringSequence::Acropetal, true) => span,
+                                    (crate::form::FloweringSequence::Acropetal, false) => span * 0.4 * w(7),
+                                    (_, true) => 0.0,
+                                    (_, false) => 0.05 + 0.1 * w(7),
+                                }
+                            };
                             let stage = (bloom * 1.5 - 0.25 - late).clamp(-1.0, 0.99);
                             let c1 = [(fc1[0] * v).min(1.0), (fc1[1] * v).min(1.0), (fc1[2] * v).min(1.0)];
                             inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });

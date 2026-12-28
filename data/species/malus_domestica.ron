@@ -214,10 +214,20 @@
         flowers_per_node: 5.0, // cyme of 3-7 flowers on the spurs [en wiki, docs/species/faits_communes.md]
         flowers_per_node_spread: 0.4,
         flower_size_cm: 3.5,
+        // The central flower, the "king bloom", opens first [en wiki Apple, Description]; the ring over
+        // 40 % of the bloom after it (estimated): a bouquet shows open flowers and pink buds.
+        flowering_sequence: Basipetal,
+        sequence_span: 0.4,
         petal_width_ratio: 1.35,
         petal_cup: 0.35,
         stamen_display: 0.7,
-        flower_color_secondary: Some((0.93, 0.58, 0.68)),
+        // Anthers plump, about 1.5 mm, in an upright tuft at the centre: read on a CC0 photo (AnRo0002, Commons,
+        // 20130429Malus domestica blossom2.jpg), estimated.
+        anther_size: 0.045,
+        stamen_spread: 0.35,
+        // Petals rose-pink in bud, fading to white or light pink when fully open [en wiki Apple, Description].
+        flower_color_secondary: Some((0.90, 0.46, 0.60)),
+        petal_fade: 0.5, // fading to white or light pink when fully open [en wiki Apple, Description]; amount estimated
         pedicel_cm: 2.5,
     ),
     reproduction: (
@@ -239,7 +249,7 @@
         // estimated.
         flower_cluster_cm: 12.0,
         fruit_cluster_cm: 6.5,
-        flower_color: (0.97, 0.84, 0.88),
+        flower_color: (0.98, 0.92, 0.93),
         showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         // 5 % of the flowers setting fruit gives a full crop (Wikipedia de,
         // trait sheet): a fifth of the clusters (estimated).

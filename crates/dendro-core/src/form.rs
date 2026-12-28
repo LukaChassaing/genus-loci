@@ -232,6 +232,9 @@ pub enum FlowerPosition {
 }
 
 /// Order of opening along an inflorescence.
+/// In a bouquet of a blossom-card tree (`flowers_per_node` > 1) the
+/// central flower stands for the tip: `Basipetal` opens it first (an apple's
+/// king bloom), `Acropetal` the ring first.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FloweringSequence {
     /// Every flower opens at the same time (default, the former rule).
@@ -303,6 +306,16 @@ pub struct FloralTraits {
     pub flower_color_secondary: Option<[f32; 3]>,
     /// Colour of the anthers (renderer). `None` = yellow.
     pub anther_color: Option<[f32; 3]>,
+    /// The corolla opens in the second colour and fades to the flower colour
+    /// as the flower ages (renderer): 0 none, 1 the whole petal at opening
+    /// (an apple: rose-pink, fading to white when fully open).
+    pub petal_fade: f32,
+    /// Length of an anther as a share of the flower diameter, drawn as a
+    /// plump spindle (renderer); 0 = two thin crossed blades of 0.026.
+    pub anther_size: f32,
+    /// How far the stamens splay out (renderer): 1 spread over the petals
+    /// (default), towards 0 an upright tuft at the centre.
+    pub stamen_spread: f32,
     /// Variation between individuals in OKLCH: (ΔL, ΔC relative, Δh deg).
     pub color_jitter: [f32; 3],
     /// Coloured bracts, 0..1 and their colour.
@@ -346,6 +359,9 @@ impl Default for FloralTraits {
             staminal_lever: false,
             flower_color_secondary: None,
             anther_color: None,
+            petal_fade: 0.0,
+            anther_size: 0.0,
+            stamen_spread: 1.0,
             color_jitter: [0.0, 0.0, 0.0],
             bract_display: 0.0,
             bract_color: [0.30, 0.42, 0.20],
@@ -374,12 +390,18 @@ impl FloralTraits {
         // Flowers per bouquet at each blossom-card place (sim.rs, blossom_layout).
         f.flowers_per_node = d.flowers_per_node;
         f.flowers_per_node_spread = d.flowers_per_node_spread;
+        // Opening order inside a bouquet (same place).
+        f.flowering_sequence = d.flowering_sequence;
+        f.sequence_span = d.sequence_span;
         f.petal_width_ratio = d.petal_width_ratio;
         f.petal_notch = d.petal_notch;
         f.petal_cup = d.petal_cup;
         f.stamen_display = d.stamen_display;
         f.flower_color_secondary = d.flower_color_secondary;
         f.anther_color = d.anther_color;
+        f.petal_fade = d.petal_fade;
+        f.anther_size = d.anther_size;
+        f.stamen_spread = d.stamen_spread;
         f.calyx_color = d.calyx_color;
         f.pedicel_cm = d.pedicel_cm;
         f.fruit_pendent = d.fruit_pendent;

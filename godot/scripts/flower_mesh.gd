@@ -228,6 +228,8 @@ func _build_templates() -> void:
 		m.set_shader_parameter("mode", modes[k])
 		m.set_shader_parameter("calyx_color", t.get("calyx_color", Color(0.3, 0.4, 0.2)))
 		m.set_shader_parameter("stamen_color", t.get("anther_color", Color(0.96, 0.78, 0.18)))
+		m.set_shader_parameter("petal_fade", float(t.get("petal_fade", 0.0)))
+		m.set_shader_parameter("petal_n", float(maxi(int(t.get("petal_count", 5)), 3)))
 		m.set_shader_parameter("zygo", zygo)
 		var ground: Color = (t.get("fruit_color_unripe", Color(0.5, 0.6, 0.25)) as Color).lerp(Color(0.88, 0.80, 0.36), 0.5)
 		m.set_shader_parameter("ground_color", ground)
@@ -341,8 +343,10 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 				var u1: float = pow(float(iu + 1) / float(nu - 1), 0.7)
 				var v0: float = float(iv) / float(nv - 1)
 				var v1: float = float(iv + 1) / float(nv - 1)
+				# Alpha : angle de l'axe du pétale (÷ TAU), que le shader lit pour refermer le bouton en boule.
+				var ax: float = fposmod(phi, TAU) / TAU
 				_quad(st, grid[iu][iv], grid[iu + 1][iv], grid[iu + 1][iv + 1], grid[iu][iv + 1],
-					Color(0.0, u0, v0), Color(0.0, u1, v0), Color(0.0, u1, v1), Color(0.0, u0, v1))
+					Color(0.0, u0, v0, ax), Color(0.0, u1, v0, ax), Color(0.0, u1, v1, ax), Color(0.0, u0, v1, ax))
 	# Réceptacle : coupe vert-jaune au cœur.
 	var nr: int = 10
 	for k: int in nr:
@@ -360,6 +364,10 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 		var b1: Vector3 = out * 0.022 + Vector3.UP * 0.12
 		_quad(st, b0 - sd, b1 - sd, b1 + sd, b0 + sd, _c(0.75, 0.0), _c(0.75, 1.0), _c(0.75, 1.0), _c(0.75, 0.0))
 	var show: float = float(t.get("stamen_display", 0.0))
+	# anther_size > 0 : anthère en fuseau plein de cette longueur ; sinon deux lames croisées de 0,026 (le rendu
+	# jugé au banc pour le poirier et le pêcher : en fuseau, le pêcher perdait son genre sur une vue).
+	var asz: float = float(t.get("anther_size", 0.0))
+	var splay: float = clampf(float(t.get("stamen_spread", 1.0)), 0.05, 1.5)
 	if show > 0.05:
 		# Étamines : filet pâle arqué en deux segments, anthère en deux lames croisées au bout.
 		var ns: int = 20
@@ -370,7 +378,7 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a))
 			var hk2: float = fposmod(sin(float(k) * 37.1 + 2.9) * 43758.5453, 1.0)
 			var len: float = (0.09 + 0.06 * show) * (0.7 + 0.6 * hk)
-			var spread: float = 0.5 + 0.7 * hk2
+			var spread: float = (0.5 + 0.7 * hk2) * splay
 			var base: Vector3 = out * hinge * (0.75 + 0.3 * hk2) + Vector3.UP * 0.025
 			var mid: Vector3 = base + out * len * 0.3 * spread + Vector3.UP * len * 0.6
 			var top: Vector3 = base + out * len * 0.8 * spread + Vector3.UP * len * (0.95 - 0.2 * spread)
@@ -379,9 +387,24 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 			_quad(st, mid - fw, top - fw, top + fw, mid + fw, _c(1.0, 0.3), _c(1.0, 0.45), _c(1.0, 0.45), _c(1.0, 0.3))
 			var ax: Vector3 = (top - mid).normalized()
 			var nrm: Vector3 = ax.cross(sd).normalized()
-			for wv: Vector3 in [sd * 0.013, nrm * 0.013]:
-				_quad(st, top - wv - ax * 0.004, top - wv + ax * 0.02, top + wv + ax * 0.02, top + wv - ax * 0.004,
-					_c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0))
+			if asz <= 0.0:
+				for wv: Vector3 in [sd * 0.013, nrm * 0.013]:
+					_quad(st, top - wv - ax * 0.004, top - wv + ax * 0.02, top + wv + ax * 0.02, top + wv - ax * 0.004,
+						_c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0))
+				continue
+			# Anthère en fuseau plein (6 faces de chaque côté), éclairée comme un volume.
+			var ac: Vector3 = top + ax * asz * 0.45
+			var ar: float = asz * 0.42
+			var ah: float = asz * 0.55
+			for q: int in 6:
+				var b0: float = TAU * float(q) / 6.0
+				var b1: float = TAU * float(q + 1) / 6.0
+				var e0: Vector3 = ac + (sd * cos(b0) + nrm * sin(b0)) * ar
+				var e1: Vector3 = ac + (sd * cos(b1) + nrm * sin(b1)) * ar
+				# Même sens de rotation vu de dehors sur les deux moitiés (normales vers l'extérieur).
+				for tri: Array in [[e0, e1, ac + ax * ah], [e1, e0, ac - ax * ah]]:
+					for pv: Vector3 in tri:
+						st.set_color(_c(1.0, 1.0)); st.add_vertex(pv)
 	# Pédicelle : la queue de la fleur, derrière elle (−Y), de la longueur de la fiche rapportée au diamètre de la fleur
 	# (2,5 cm pour une fleur de 3,5 cm chez le pommier) ; sans lui un bouquet flottait, détaché du rameau.
 	var ped: float = clampf(float(t.get("pedicel_m", 0.0)) / maxf(float(t.get("flower_size_cm", 3.0)) * 0.01, 1e-3), 0.0, 2.0)
@@ -689,6 +712,8 @@ uniform int mode = 0;            // 0 rose (actinomorphe), 1 sauge (bilabiée), 
 uniform bool zygo = false;
 uniform vec3 calyx_color : source_color = vec3(0.3, 0.4, 0.2);
 uniform vec3 stamen_color : source_color = vec3(0.96, 0.78, 0.18);
+uniform float petal_fade = 0.0;
+uniform float petal_n = 5.0;
 uniform vec3 ground_color : source_color = vec3(0.7, 0.72, 0.3);
 uniform vec3 stalk_color : source_color = vec3(0.40, 0.30, 0.16);
 uniform vec3 ripe_color : source_color = vec3(0.7, 0.2, 0.1);
@@ -735,17 +760,31 @@ void vertex() {
 		// Bouton (stade -1..0) qui gonfle, ouverture (0..0,15), fleur ouverte, flétrissure (0,8..1).
 		float o = smoothstep(0.0, 0.15, stage);
 		wilt = smoothstep(0.8, 1.0, stage);
-		float sc = stage < 0.0 ? mix(0.25, 0.45, stage + 1.0) : mix(0.45, 1.0, o);
+		// Le bouton grossit jusqu'à ~0,75 du diamètre de la fleur avant de s'ouvrir (le « ballon » rose du pommier,
+		// ~1 cm pour une fleur de 3,5 cm ; à 0,45 il ne se lisait pas).
+		float sc = stage < 0.0 ? mix(0.3, 0.75, stage + 1.0) : mix(0.75, 1.0, o);
 		if (mode == 0 && part < 0.2) {
-			// Pétale : replié en bouton conique, il s'ouvre autour de sa charnière, puis retombe.
+			// Pétale : s'ouvre autour de sa charnière, puis retombe. Fermé, il s'enroule sur un arc (rayon 0,175,
+			// départ à 0,5 rad) : les pétales se rejoignent au sommet en boule, chacun sur son secteur.
 			float r = length(v.xz);
 			float hinge = 0.06;
 			if (r > hinge) {
 				float dr = r - hinge;
 				float th = (1.0 - o) * 1.35 - wilt * 0.5;
 				float nr = hinge + dr * cos(th);
-				v.y += dr * sin(th);
-				v.xz *= nr / r;
+				vec3 vo = v;
+				vo.y += dr * sin(th);
+				vo.xz *= nr / r;
+				float a = COLOR.a * 6.2831853;
+				vec2 d = vec2(cos(a), sin(a));
+				float along = max(dot(v.xz, d) - hinge, 0.0);
+				float R = 0.175;
+				float t0 = 0.5;
+				float rc = hinge + R * (sin(t0 + along / R) - sin(t0));
+				float yc = v.y + R * (cos(t0) - cos(t0 + along / R));
+				float az = a + (COLOR.b * 2.0 - 1.0) * 3.14159265 / petal_n * 1.3;
+				vec3 vc = vec3(cos(az) * rc, yc, sin(az) * rc);
+				v = mix(vc, vo, smoothstep(0.0, 1.0, o));
 			}
 		} else if (mode == 0 && (part > 0.9 || (part > 0.7 && part < 0.8))) {
 			v *= o;
@@ -838,6 +877,13 @@ void fragment() {
 			col *= 0.72 + 0.28 * smoothstep(0.0, 0.3, u);
 			if (!FRONT_FACING) {
 				col = mix(col, c2, 0.45);
+			}
+			// Corolle qui pâlit (petal_fade) : ouverte dans la couleur 2, surtout vers le bout et les bords des
+			// pétales, elle passe à la couleur 1 en vieillissant ; une touche reste au bord.
+			if (petal_fade > 0.0) {
+				float young = 1.0 - smoothstep(0.05, 0.6, stage_v);
+				float edge = smoothstep(0.35, 1.0, u) * (0.6 + 0.4 * v * v);
+				col = mix(col, c2 * 0.95, clamp(petal_fade * edge * (0.25 + 0.75 * young) * (0.7 + 0.8 * veins), 0.0, 1.0));
 			}
 			// Bouton : plus soutenu (la couleur 2 au-dehors des pétales repliés).
 			col = mix(col, c2 * 0.92, 0.65 * (1.0 - smoothstep(-0.2, 0.1, stage_v)));

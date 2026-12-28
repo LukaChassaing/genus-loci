@@ -197,11 +197,14 @@
         shade: 0.3,
     ),
     floral: (
+        // Mostly single, less often in pairs [de wiki Aprikose, Beschreibung].
+        flowers_per_node: 1.2,
+        flowers_per_node_spread: 0.4,
         flower_size_cm: 2.5, // ~2.5 cm [de wiki, treesandshrubsonline]
         petal_width_ratio: 1.2, // estimated
         petal_cup: 0.25, // estimated
         stamen_display: 0.8, // estimated
-        anther_color: Some((0.92, 0.80, 0.30)), // yellow anthers, estimated
+        anther_color: Some((0.92, 0.80, 0.30)), // anthers yellow, filaments mostly white [de wiki Aprikose]; tint estimated
         pedicel_cm: 0.4, // nearly sessile, pedicel <= 5 mm [de wiki]
     ),
     reproduction: (
