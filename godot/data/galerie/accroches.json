@@ -780,6 +780,19 @@
    }
   ]
  },
+ "prunus_armeniaca": {
+  "nom": "abricotier",
+  "phrases": [
+   {
+    "texte": "L'abricotier fleurit dès février, avant ses feuilles : ses fleurs craignent les gelées de printemps.",
+    "source": "Wikipedia (fr), « Abricotier » (docs/species/faits_communes.md)"
+   },
+   {
+    "texte": "Son fruit est une drupe ronde et veloutée, jaune orangé, souvent tachée de carmin du côté du soleil.",
+    "source": "Wikipedia (de), « Aprikose » (docs/species/faits_communes.md)"
+   }
+  ]
+ },
  "prunus_avium": {
   "nom": "merisier",
   "phrases": [
@@ -803,6 +816,19 @@
    {
     "texte": "Il fleurit en mars-avril, avant ses feuilles et environ une semaine avant le pommier.",
     "source": "Wikipédia fr ; [maine_bloom_vs_apple] (docs/species/prunus_domestica.md)"
+   }
+  ]
+ },
+ "prunus_persica": {
+  "nom": "pêcher",
+  "phrases": [
+   {
+    "texte": "Le pêcher vit vite : il donne dès sa troisième année et dépasse rarement vingt ans.",
+    "source": "Wikipedia (en), « Peach » (docs/species/faits_communes.md)"
+   },
+   {
+    "texte": "Ses fleurs rose vif s'ouvrent avant les feuilles, une ou deux ensemble, presque sans queue.",
+    "source": "Wikipedia (de), « Pfirsich » ; Wikipedia (en), « Peach » (docs/species/faits_communes.md)"
    }
   ]
  },
@@ -1622,6 +1648,19 @@
    {
     "texte": "C'est le dernier tilleul à fleurir, de mi-juillet à début août, avec des fleurs blanc crème à odeur de miel.",
     "source": "Koch & Stevenson ; Trees and Shrubs Online ; RHS (docs/species/tilia_tomentosa.md)"
+   }
+  ]
+ },
+ "ulmus_minor": {
+  "nom": "orme champêtre",
+  "phrases": [
+   {
+    "texte": "L'orme champêtre fleurit en mars sur ses rameaux nus, en houppes d'étamines rouges.",
+    "source": "Futura Sciences ; Wikipedia (de), « Feld-Ulme » (docs/species/faits_communes.md)"
+   },
+   {
+    "texte": "Sa samare est ailée tout autour, avec la graine près de l'échancrure du sommet ; elle mûrit en mai-juin.",
+    "source": "Wikipedia (en), « Ulmus minor » ; Wikipedia (de), « Feld-Ulme » (docs/species/faits_communes.md)"
    }
   ]
  },

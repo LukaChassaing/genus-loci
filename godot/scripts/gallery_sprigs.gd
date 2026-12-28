@@ -93,6 +93,11 @@ func _sprig(reg: TreeSim, idx: int, id: String, cat: String, out: String) -> Arr
 	if warm:
 		probe = _new_sim(reg, idx, true)
 		await _advance(probe, years * 365)
+	# Plante de vie courte (le pêcher meurt vers 20 ans) : plus jeune, de moitié en moitié.
+	while not bool(probe.get_vitality().get("trunk_alive", true)) and years > 5:
+		years = maxi(5, years / 2)
+		probe = _new_sim(reg, idx, warm)
+		await _advance(probe, years * 365)
 	var best_f: float = 0.0
 	var best_r: float = 0.0
 	var day_f: int = -1

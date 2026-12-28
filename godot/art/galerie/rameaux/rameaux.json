@@ -166,10 +166,18 @@
 	"populus_nigra": [
 		"fleur"
 	],
+	"prunus_armeniaca": [
+		"fleur",
+		"fruit"
+	],
 	"prunus_avium": [
 		"fruit"
 	],
 	"prunus_domestica": [
+		"fruit"
+	],
+	"prunus_persica": [
+		"fleur",
 		"fruit"
 	],
 	"prunus_serotina": [
@@ -386,6 +394,9 @@
 	],
 	"tilia_tomentosa": [
 		"feuille"
+	],
+	"ulmus_minor": [
+		"fruit"
 	],
 	"vaccinium_corymbosum": [
 		"fruit",

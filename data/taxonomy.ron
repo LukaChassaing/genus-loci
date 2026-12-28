@@ -114,6 +114,7 @@
         "Vaccinium": (famille: "Ericaceae", fr: "myrtilles et airelles"),
         "Vicia": (famille: "Fabaceae", fr: "vesces, fèves et lentilles"),
         "Vitis": (famille: "Vitaceae", fr: "vignes"),
+        "Ulmus": (famille: "Ulmaceae", fr: "ormes"),
         "Zelkova": (famille: "Ulmaceae", fr: "zelkovas"),
     },
     // Hybrides (signe ×) : leurs deux parents. Un parent absent du jeu reste affiché, grisé.
