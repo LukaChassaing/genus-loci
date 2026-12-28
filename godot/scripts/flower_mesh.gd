@@ -227,7 +227,7 @@ func _build_templates() -> void:
 		m.shader = _shader()
 		m.set_shader_parameter("mode", modes[k])
 		m.set_shader_parameter("calyx_color", t.get("calyx_color", Color(0.3, 0.4, 0.2)))
-		m.set_shader_parameter("stamen_color", Color(0.96, 0.78, 0.18))
+		m.set_shader_parameter("stamen_color", t.get("anther_color", Color(0.96, 0.78, 0.18)))
 		m.set_shader_parameter("zygo", zygo)
 		var ground: Color = (t.get("fruit_color_unripe", Color(0.5, 0.6, 0.25)) as Color).lerp(Color(0.88, 0.80, 0.36), 0.5)
 		m.set_shader_parameter("ground_color", ground)
@@ -750,8 +750,12 @@ void fragment() {
 		} else {
 			col = calyx_color;
 		}
-		ROUGHNESS = part < 0.2 ? 0.30 : 0.8;
-		SPECULAR = part < 0.2 ? 0.6 : 0.2;
+		// Peau cireuse, pas vernie : un lustre doux, rompu par un fin marbré (une peau parfaite se lisait en plastique,
+		// la pomme orange et luisante du banc Pl@ntNet).
+		float mott = fract(sin(dot(floor(lp * 40.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+		col *= 0.95 + 0.08 * mott;
+		ROUGHNESS = part < 0.2 ? 0.55 : 0.8;
+		SPECULAR = part < 0.2 ? 0.35 : 0.2;
 	} else {
 		if (part < 0.2) {
 			col = zygo ? mix(c1 * 0.85, c1, radial) : mix(c2, c1, smoothstep(0.02, 0.28, radial));

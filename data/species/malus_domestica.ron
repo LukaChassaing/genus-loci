@@ -207,6 +207,17 @@
         // (estimated).
         shade: 0.25,
     ),
+    // The look of one flower (drawn in 3D): 5 petals, 3-4 cm, bright pink in bud and at opening, fading to white
+    // or pale pink, many stamens (Wikipedia EN and DE; docs/species/faits_communes.md). Petal width estimated (rounded petals,
+    // separate at their base).
+    floral: (
+        flower_size_cm: 3.5,
+        petal_width_ratio: 1.35,
+        petal_cup: 0.35,
+        stamen_display: 0.7,
+        flower_color_secondary: Some((0.93, 0.58, 0.68)),
+        pedicel_cm: 2.5,
+    ),
     reproduction: (
         // 8-10 y grafted on seedling rootstock, the closest to an
         // own-rooted seedling [de_wiki_seedling_rootstock_first_fruit].
@@ -222,9 +233,11 @@
         flower_density: 3.0,
         // Clusters of 3-7 flowers [wiki_flowers_per_cluster]; fruit 5-9 cm
         // [it_wiki_fruit_diameter] (cider apples smaller).
-        flower_cluster_cm: 7.0,
+        // a cyme of 3-7 flowers on the spurs (Wikipedia EN; docs/species/faits_communes.md): its spread with the pedicels,
+        // estimated.
+        flower_cluster_cm: 12.0,
         fruit_cluster_cm: 6.5,
-        flower_color: (0.98, 0.90, 0.91),
+        flower_color: (0.97, 0.84, 0.88),
         showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         // 5 % of the flowers setting fruit gives a full crop (Wikipedia de,
         // trait sheet): a fifth of the clusters (estimated).
@@ -236,7 +249,8 @@
         fruit_ripening_days: 135.0,
         fruit_persistence_days: 35.0,
         fruit_color_unripe: (0.50, 0.66, 0.25),
-        fruit_color_ripe: (0.74, 0.30, 0.12),
+        // over-colour 0-100 % orange-red to red-brown on a yellow-green ground (Wikipedia EN; docs/species/faits_communes.md).
+        fruit_color_ripe: (0.66, 0.14, 0.10),
         fruit_kind: Fleshy,
         // Botanical plate (renderer only): a pome, pips in five cartilaginous
         // cells [à sourcer]; red blush and streaks over a green-yellow ground,

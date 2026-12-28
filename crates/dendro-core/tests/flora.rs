@@ -26,7 +26,9 @@ fn f1_new_blocks_default_to_the_former_behaviour() {
         habit.leaves_per_node = 1;
         assert!(habit.is_neutral(), "{}: habit", g.id);
         assert!(g.perennation.is_neutral(), "{}: perennation", g.id);
-        assert!(g.floral.is_neutral(), "{}: floral", g.id);
+        // A tree may describe the look of its flowers drawn in 3D (apple, pear), not place them by the
+        // architecture.
+        assert!(g.floral.is_neutral_but_look(), "{}: floral", g.id);
         assert!(!g.habit.stems_active() && !g.perennation.active() && !g.floral.architectural(), "{}", g.id);
         assert_eq!(g.reproduction.bloom_window_doy, (40, 200, 170), "{}", g.id);
         assert_eq!(g.reproduction.bloom_flushes_max, 1, "{}", g.id);
@@ -46,6 +48,9 @@ fn f1_tree_genomes_serialise_without_the_new_blocks() {
             // A tree with opposite leaves keeps its `habit` block (the test above checks that nothing else in it
             // differs from a tree's; the round trip below that it reads back the same).
             if key == "habit" && g.habit.leaves_per_node > 1 {
+                continue;
+            }
+            if key == "floral" && !g.floral.is_neutral() {
                 continue;
             }
             assert!(!text.contains(key), "{}: `{key}` serialised", g.id);

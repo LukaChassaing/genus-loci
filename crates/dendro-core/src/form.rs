@@ -299,6 +299,8 @@ pub struct FloralTraits {
     pub staminal_lever: bool,
     /// Second colour: lower lip, or flower centre. `None` = the flower colour.
     pub flower_color_secondary: Option<[f32; 3]>,
+    /// Colour of the anthers (renderer). `None` = yellow.
+    pub anther_color: Option<[f32; 3]>,
     /// Variation between individuals in OKLCH: (ΔL, ΔC relative, Δh deg).
     pub color_jitter: [f32; 3],
     /// Coloured bracts, 0..1 and their colour.
@@ -341,6 +343,7 @@ impl Default for FloralTraits {
             stamen_display: 0.0,
             staminal_lever: false,
             flower_color_secondary: None,
+            anther_color: None,
             color_jitter: [0.0, 0.0, 0.0],
             bract_display: 0.0,
             bract_color: [0.30, 0.42, 0.20],
@@ -358,6 +361,25 @@ impl FloralTraits {
     /// Every field at its neutral value.
     pub fn is_neutral(&self) -> bool {
         *self == FloralTraits::default()
+    }
+    /// Neutral but for the look of one flower and fruit (size, petals,
+    /// stamens, colours, pedicel): what a blossom-card tree may describe
+    /// for its flowers drawn in 3D, without placing them by the architecture.
+    pub fn is_neutral_but_look(&self) -> bool {
+        let d = FloralTraits::default();
+        let mut f = self.clone();
+        f.flower_size_cm = d.flower_size_cm;
+        f.petal_width_ratio = d.petal_width_ratio;
+        f.petal_notch = d.petal_notch;
+        f.petal_cup = d.petal_cup;
+        f.stamen_display = d.stamen_display;
+        f.flower_color_secondary = d.flower_color_secondary;
+        f.anther_color = d.anther_color;
+        f.calyx_color = d.calyx_color;
+        f.pedicel_cm = d.pedicel_cm;
+        f.fruit_pendent = d.fruit_pendent;
+        f.sepals_on_fruit = d.sepals_on_fruit;
+        f == d
     }
     /// Flowers are placed one by one by the architecture (`crate::floral`)
     /// instead of the blossom cards.
