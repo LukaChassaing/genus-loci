@@ -78,6 +78,9 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	var key: String = "%d|%.2f|%.3f|%.3f|%s|%d|%.1f|%s|%.3f|%d" % [sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
 		sim.get_leaf_width_m(), arr, sim.get_leaf_type(), sim.get_leaf_cluster_size(), sim.get_leaf_palmate(), axil,
 		sim.get_leaf_leaflets() * 10 + sim.get_leaves_per_node() + (1000 if sim.get_leaf_pinnate_leaflets() else 0) + int(sim.get_leaf_leaflet_aspect() * 100.0) * 10000 + int(sim.get_leaf_lobe_depth() * 100.0) * 1000000]
+	var photo: Image = leaf_photo(String(sim.get_floral_traits().get("species_id", "")))
+	if photo != null:
+		key += "|photo:" + String(sim.get_floral_traits().get("species_id", ""))
 	if _atlas.has(key):
 		return _atlas[key]
 	var t0: int = Time.get_ticks_msec()
@@ -87,7 +90,7 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	else:
 		tex = ProcTextures.make_leaf_cluster_texture(sim.get_leaf_lobes(), sim.get_leaf_serration(), sim.get_leaf_length_m(),
 			sim.get_leaf_width_m(), arr.x, arr.y, arr.z, arr.w, sim.get_leaf_palmate(), TILE_PX, axil, sim.get_leaf_leaflets(),
-			sim.get_leaves_per_node() > 1, sim.get_leaf_pinnate_leaflets(), sim.get_leaf_leaflet_aspect(), sim.get_leaf_lobe_depth())
+			sim.get_leaves_per_node() > 1, sim.get_leaf_pinnate_leaflets(), sim.get_leaf_leaflet_aspect(), sim.get_leaf_lobe_depth(), photo)
 	var img: Image = tex.get_image()
 	var base: Image = img.duplicate() as Image
 	base.clear_mipmaps()
@@ -105,6 +108,18 @@ static func atlas(sim: TreeSim, fruits: bool = false) -> Array:
 	_atlas[key] = pair
 	print("[dendro] atlas HD (%d x %d) peint en %d ms" % [w, h, Time.get_ticks_msec() - t0])
 	return pair
+
+
+## Feuille photographiée de l'espèce (godot/art/feuilles/<id>.webp, chargée sans import ; ProcTextures
+## make_leaf_cluster_texture), ou null.
+static func leaf_photo(id: String) -> Image:
+	if id == "":
+		return null
+	var path: String = ProjectSettings.globalize_path("res://art/feuilles").path_join(id + ".webp")
+	if not FileAccess.file_exists(path):
+		return null
+	var img: Image = Image.load_from_file(path)
+	return img if img != null and not img.is_empty() else null
 
 
 ## Les fruits de `sim` se peignent-ils sur les rameaux aujourd'hui : fruits à l'aisselle des feuilles
@@ -345,7 +360,8 @@ void vertex() {
 	float card2 = float(h >> 16u) / 65535.0;
 	float gust = clamp(wind_b.z / 0.0075, 0.0, 3.0);
 	float f = (1.0 - UV.y) * flutter_amp * gust * (0.6 + 0.8 * card2);
-	VERTEX += NORMAL * f * sin(4.0 * wind_b.w + TAU * card) + vec3(0.0, 0.3 * f * sin(5.3 * wind_b.w + TAU * card2), 0.0);
+	// Battement de la feuille : 1,6 et 2,1 fois le frémissement (au plus ~2,4 et 3,2 Hz ; à 4 et 5,3 fois, elles tremblaient).
+	VERTEX += NORMAL * f * sin(1.6 * wind_b.w + TAU * card) + vec3(0.0, 0.3 * f * sin(2.1 * wind_b.w + TAU * card2), 0.0);
 	if (tl_on > 0.5 && card >= tl_keep) {
 		VERTEX = tree_origin;
 	}

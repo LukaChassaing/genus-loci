@@ -206,6 +206,8 @@ func _build_templates() -> void:
 	if not _in_3d(t):
 		return
 	var zygo: bool = String(t.get("symmetry", "")) == "zygomorphic"
+	t["petal_photo"] = not zygo and not _petal_photo(String(t.get("species_id", ""))).is_empty()
+	t["flower_card"] = not zygo and not _flower_card(String(t.get("species_id", ""))).is_empty()
 	var fkind: int = int(host.get("sim").get_fruit_kind()) if host != null else 0
 	var hip: bool = fkind == 6
 	if not bool(t.get("architectural", false)) and bool(t.get("showy_corolla", false)) and float(t.get("stamen_display", 0.0)) <= 0.0:
@@ -230,6 +232,15 @@ func _build_templates() -> void:
 		m.set_shader_parameter("stamen_color", t.get("anther_color", Color(0.96, 0.78, 0.18)))
 		m.set_shader_parameter("petal_fade", float(t.get("petal_fade", 0.0)))
 		m.set_shader_parameter("petal_n", float(maxi(int(t.get("petal_count", 5)), 3)))
+		var photo: Array = _petal_photo(String(t.get("species_id", "")))
+		m.set_shader_parameter("petal_photo_on", 1.0 if not photo.is_empty() and k == "flower" and not zygo else 0.0)
+		if not photo.is_empty():
+			m.set_shader_parameter("petal_photo", photo[0])
+			m.set_shader_parameter("photo_mean", photo[1])
+		var card: Array = _flower_card(String(t.get("species_id", "")))
+		m.set_shader_parameter("card_on", 1.0 if not card.is_empty() and k == "flower" and not zygo else 0.0)
+		if not card.is_empty():
+			m.set_shader_parameter("flower_card", card[0])
 		m.set_shader_parameter("zygo", zygo)
 		var ground: Color = (t.get("fruit_color_unripe", Color(0.5, 0.6, 0.25)) as Color).lerp(Color(0.88, 0.80, 0.36), 0.5)
 		m.set_shader_parameter("ground_color", ground)
@@ -305,6 +316,7 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 	var notch: float = float(t.get("petal_notch", 0.0))
 	var cup: float = float(t.get("petal_cup", 0.3))
 	var hinge: float = 0.06
+	var photo: bool = bool(t.get("petal_photo", false))
 	var nu: int = 9
 	var nv: int = 7
 	for i: int in n:
@@ -325,6 +337,10 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 			# Obovale : onglet étroit, plus large aux deux tiers, bout arrondi.
 			var tip: float = maxf(0.0, (u - 0.55) / 0.45)
 			var w: float = half * 0.95 * (0.14 + 0.86 * smoothstep(0.0, 0.7, u)) * sqrt(maxf(0.0, 1.0 - tip * tip))
+			if photo:
+				# Pétale photographié : un rectangle aux proportions de la photo élargies par petal_width_ratio (la photo
+				# est prise de biais, raccourcie en largeur), son contour vient de l'alpha.
+				w = 0.5 * (0.5 - hinge) * PHOTO_ASPECT * wr
 			for iv: int in nv:
 				var v: float = float(iv) / float(nv - 1) * 2.0 - 1.0
 				var r: float = (hinge + (0.5 - hinge) * u) * length_k
@@ -418,6 +434,13 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 				var p0: Vector3 = Vector3(0.04 * sin(t0 * PI), -0.02 - ped * t0, 0.0)
 				var p1: Vector3 = Vector3(0.04 * sin(t1 * PI), -0.02 - ped * t1, 0.0)
 				_quad(st, p0 - wv, p1 - wv, p1 + wv, p0 + wv, _c(0.6, t0), _c(0.6, t1), _c(0.6, t1), _c(0.6, t0))
+	if bool(t.get("flower_card", false)):
+		# Carte photo de la fleur ouverte (pièce 0,45) : à plat dans le plan de la corolle, centrée sur les étamines ;
+		# la photo s'étend à 0,54 du diamètre de chaque côté (410 px pour un pétale de 380 px dans la découpe).
+		var h: float = 0.54
+		var y: float = 0.03
+		_quad(st, Vector3(-h, y, -h), Vector3(h, y, -h), Vector3(h, y, h), Vector3(-h, y, h),
+			Color(0.45, 0.0, 0.0), Color(0.45, 0.0, 1.0), Color(0.45, 1.0, 1.0), Color(0.45, 1.0, 0.0))
 	# Sépales : réfléchis sous la corolle, entre les pétales, cachés de face par les pétales.
 	for i: int in n:
 		var phi: float = TAU * (float(i) + 0.5) / float(n)
@@ -701,6 +724,49 @@ static func _octahedron(el: float) -> ArrayMesh:
 static var _shader_cache: Shader = null
 
 
+## Largeur sur longueur des pétales photographiés (le cadre de la découpe, scripts/petale_photo.py).
+const PHOTO_ASPECT: float = 220.0 / 323.0
+static var _photos: Dictionary = {}
+
+
+## Pétale photographié de l'espèce (godot/art/fleurs/petales/<id>.webp, chargé sans import) : [texture, couleur moyenne
+## linéaire des pixels opaques] ; [] si absent.
+static func _petal_photo(id: String) -> Array:
+	return _photo("petales", id)
+
+
+## Carte photo d'une fleur ouverte de l'espèce (godot/art/fleurs/cartes/<id>.webp) : même forme que _petal_photo.
+static func _flower_card(id: String) -> Array:
+	return _photo("cartes", id)
+
+
+static func _photo(kind: String, id: String) -> Array:
+	if id == "":
+		return []
+	var key: String = kind + "/" + id
+	if _photos.has(key):
+		return _photos[key]
+	var path: String = ProjectSettings.globalize_path("res://art/fleurs").path_join(kind).path_join(id + ".webp")
+	var out: Array = []
+	if FileAccess.file_exists(path):
+		var img: Image = Image.load_from_file(path)
+		if img != null and not img.is_empty():
+			var sum: Vector3 = Vector3.ZERO
+			var n: int = 0
+			for y: int in range(0, img.get_height(), 4):
+				for x: int in range(0, img.get_width(), 4):
+					var c: Color = img.get_pixel(x, y)
+					if c.a > 0.5:
+						var l: Color = c.srgb_to_linear()
+						sum += Vector3(l.r, l.g, l.b)
+						n += 1
+			img.generate_mipmaps()
+			var mean: Vector3 = sum / float(maxi(n, 1))
+			out = [ImageTexture.create_from_image(img), mean]
+	_photos[key] = out
+	return out
+
+
 static func _shader() -> Shader:
 	if _shader_cache != null:
 		return _shader_cache
@@ -714,6 +780,15 @@ uniform vec3 calyx_color : source_color = vec3(0.3, 0.4, 0.2);
 uniform vec3 stamen_color : source_color = vec3(0.96, 0.78, 0.18);
 uniform float petal_fade = 0.0;
 uniform float petal_n = 5.0;
+// Pétale photographié (godot/art/fleurs/petales/<id>.webp) : redressé base -> pointe, contour en alpha ; teinté par la
+// couleur de la fiche rapportée à sa couleur moyenne (photo_mean, linéaire).
+uniform float petal_photo_on = 0.0;
+uniform sampler2D petal_photo : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec3 photo_mean = vec3(0.8);
+// Carte photo de la fleur ouverte (godot/art/fleurs/cartes/<id>.webp) : elle remplace corolle, étamines et styles
+// calculés une fois la fleur ouverte ; le bouton et l'ouverture restent calculés.
+uniform float card_on = 0.0;
+uniform sampler2D flower_card : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 ground_color : source_color = vec3(0.7, 0.72, 0.3);
 uniform vec3 stalk_color : source_color = vec3(0.40, 0.30, 0.16);
 uniform vec3 ripe_color : source_color = vec3(0.7, 0.2, 0.1);
@@ -763,6 +838,12 @@ void vertex() {
 		// Le bouton grossit jusqu'à ~0,75 du diamètre de la fleur avant de s'ouvrir (le « ballon » rose du pommier,
 		// ~1 cm pour une fleur de 3,5 cm ; à 0,45 il ne se lisait pas).
 		float sc = stage < 0.0 ? mix(0.3, 0.75, stage + 1.0) : mix(0.75, 1.0, o);
+		float cs = card_on > 0.5 ? smoothstep(0.08, 0.16, stage) : 0.0;
+		if (mode == 0 && part > 0.4 && part < 0.5) {
+			v *= cs;
+		} else if (mode == 0 && (part < 0.2 || part > 0.7)) {
+			v *= 1.0 - cs;
+		}
 		if (mode == 0 && part < 0.2) {
 			// Pétale : s'ouvre autour de sa charnière, puis retombe. Fermé, il s'enroule sur un arc (rayon 0,175,
 			// départ à 0,5 rad) : les pétales se rejoignent au sommet en boule, chacun sur son secteur.
@@ -816,6 +897,7 @@ void vertex() {
 }
 void fragment() {
 	vec3 col;
+	float alpha = 1.0;
 	if (mode == 2) {
 		if (part < 0.2) {
 			col = c1;
@@ -853,7 +935,13 @@ void fragment() {
 		SPECULAR = part < 0.2 ? 0.35 : 0.2;
 	} else {
 		float lit = 0.35;
-		if (part < 0.2 && !zygo && mode == 0) {
+		if (mode == 0 && part > 0.4 && part < 0.5) {
+			// Carte photo : la couleur et le contour de la photo.
+			vec4 ph = texture(flower_card, vec2(across, radial));
+			col = ph.rgb * 0.85;
+			alpha = ph.a;
+			lit = 0.15;
+		} else if (part < 0.2 && !zygo && mode == 0) {
 			// Pétale : cœur de la couleur 2 resserré à la base, onglet plus vert et à l'ombre, nervures rayonnantes
 			// qui s'effacent vers le bout, fin grain, revers teinté de la couleur 2 ; plus translucide vers le bord.
 			float u = radial;
@@ -875,12 +963,19 @@ void fragment() {
 			float grain = fract(sin(dot(floor(vec2(u * 60.0, v * 25.0)), vec2(12.9898, 78.233))) * 43758.5453);
 			col *= 0.975 + 0.04 * grain;
 			col *= 0.72 + 0.28 * smoothstep(0.0, 0.3, u);
+			if (petal_photo_on > 0.5) {
+				// La photo porte nervures, plis, transparence et liseré rose ; l'onglet reste celui du shader.
+				vec4 ph = texture(petal_photo, vec2(across, 1.0 - u));
+				vec3 pc = ph.rgb * (c1 / max(photo_mean, vec3(0.05)));
+				col = mix(col, pc, smoothstep(0.06, 0.16, u));
+				alpha = ph.a;
+			}
 			if (!FRONT_FACING) {
 				col = mix(col, c2, 0.45);
 			}
 			// Corolle qui pâlit (petal_fade) : ouverte dans la couleur 2, surtout vers le bout et les bords des
 			// pétales, elle passe à la couleur 1 en vieillissant ; une touche reste au bord.
-			if (petal_fade > 0.0) {
+			if (petal_fade > 0.0 && petal_photo_on < 0.5) {
 				float young = 1.0 - smoothstep(0.05, 0.6, stage_v);
 				float edge = smoothstep(0.35, 1.0, u) * (0.6 + 0.4 * v * v);
 				col = mix(col, c2 * 0.95, clamp(petal_fade * edge * (0.25 + 0.75 * young) * (0.7 + 0.8 * veins), 0.0, 1.0));
@@ -917,6 +1012,10 @@ void fragment() {
 		BACKLIGHT = col * lit;
 	}
 	ALBEDO = col;
+	if (petal_photo_on > 0.5 || card_on > 0.5) {
+		ALPHA = alpha;
+		ALPHA_SCISSOR_THRESHOLD = 0.5;
+	}
 }
 """
 	_shader_cache = sh

@@ -55,7 +55,7 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		width_m: float = 0.06, leaves: float = 7.0, bunching: float = 0.75, petiole: float = 0.06,
 		droop: float = 0.15, palmate: bool = false, tile_px: int = LEAF_SIZE, axil_fruit: float = 0.0,
 		leaflets: int = 0, opposite: bool = false, pinnate: bool = false, leaflet_aspect: float = 0.0,
-		lobe_depth: float = 0.0) -> ImageTexture:
+		lobe_depth: float = 0.0, leaf_photo: Image = null) -> ImageTexture:
 	var n: int = tile_px
 	var cfg: Dictionary = {"lobed": lobes > 0, "serr": serration, "half_w": 0.34, "bend": 0.0, "veins": 5.0,
 		"pet": clampf(petiole, 0.02, 0.6), "palmate": palmate and lobes > 0, "nlobes": maxi(lobes, 3),
@@ -66,6 +66,21 @@ static func make_leaf_cluster_texture(lobes: int = 10, serration: float = 0.0, l
 		cfg["half_w"] = clampf(0.6 * width_m / maxf(length_m, 0.01), 0.18, 0.40)
 		cfg["veins"] = 8.0
 	cfg["bend"] = 0.25 * clampf(droop, 0.0, 1.0)
+	if leaf_photo != null and lobes <= 0 and leaflets <= 0:
+		# Feuille photographiée (godot/art/feuilles/<id>.webp, nervure médiane au centre, pointe en haut) : son contour,
+		# ses dents et ses nervures remplacent le limbe peint ; sa luminance rapportée à la moyenne module le gris de
+		# l'atlas, la couleur reste celle du moteur (saison, espèce).
+		var lum: float = 0.0
+		var cnt: int = 0
+		for y: int in range(0, leaf_photo.get_height(), 3):
+			for x: int in range(0, leaf_photo.get_width(), 3):
+				var c: Color = leaf_photo.get_pixel(x, y)
+				if c.a > 0.5:
+					lum += c.get_luminance()
+					cnt += 1
+		cfg["photo"] = leaf_photo
+		cfg["photo_mean"] = maxf(lum / float(maxi(cnt, 1)), 0.02)
+		cfg["half_w"] = 0.5 * float(leaf_photo.get_width()) / float(leaf_photo.get_height())
 	var atlas: Image = Image.create_empty(2 * n, n, false, Image.FORMAT_RGBA8)
 	for tile: int in 2:
 		var data: PackedByteArray = PackedByteArray()
@@ -354,7 +369,16 @@ static func _paint_leaf(data: PackedByteArray, n: int, ox: float, oy: float, ang
 			var s: float = p.dot(perp) / length
 			var d: float  # signed distance inside the shape, leaf-length units
 			var v: float = shade
-			if t < 0.0:
+			if cfg.has("photo") and t >= 0.0:
+				var ph: Image = cfg["photo"]
+				var pxi: int = int((0.5 + s / (2.0 * half_w)) * float(ph.get_width()))
+				var pyi: int = int((1.0 - t) * float(ph.get_height()))
+				if pxi < 0 or pxi >= ph.get_width() or pyi < 0 or pyi >= ph.get_height():
+					continue
+				var pc: Color = ph.get_pixel(pxi, pyi)
+				d = (pc.a - 0.5) / px_l
+				v = shade * clampf(pc.get_luminance() / float(cfg["photo_mean"]), 0.45, 1.7)
+			elif t < 0.0:
 				d = 0.013 - absf(s)  # petiole
 				v = shade * 0.7
 			else:
@@ -579,7 +603,8 @@ void vertex() {
 	float card2 = float(h >> 16u) / 65535.0;
 	float gust = clamp(wind_b.z / 0.0075, 0.0, 3.0);  // 1 at 5 m/s (wind_sway.gd: flutter = 0.0015 U)
 	float f = (1.0 - UV.y) * flutter_amp * gust * (0.6 + 0.8 * card2);
-	VERTEX += NORMAL * f * sin(4.0 * wind_b.w + TAU * card) + vec3(0.0, 0.3 * f * sin(5.3 * wind_b.w + TAU * card2), 0.0);
+	// Battement de la feuille : 1,6 et 2,1 fois le frémissement (au plus ~2,4 et 3,2 Hz ; à 4 et 5,3 fois, elles tremblaient).
+	VERTEX += NORMAL * f * sin(1.6 * wind_b.w + TAU * card) + vec3(0.0, 0.3 * f * sin(2.1 * wind_b.w + TAU * card2), 0.0);
 	if (tl_on > 0.5) {
 		if (card >= tl_keep) {
 			VERTEX = vec3(0.0);  // zero-area card: not drawn, casts no shadow

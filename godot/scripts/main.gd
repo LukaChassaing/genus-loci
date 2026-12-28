@@ -925,8 +925,11 @@ func _update_wind(delta: float) -> void:
 		_sway_age = 0.0
 		_sway = sim.get_sway()
 	var f: float = clampf(float(_sway.get("freq_hz", 0.3)), 0.05, 3.0)
-	_sway_phase = fmod(_sway_phase + TAU * f * delta, TAU * 1000.0)
-	_flutter_phase = fmod(_flutter_phase + TAU * f * WindSway.FLUTTER_RATIO * delta, TAU * 1000.0)
+	# En pause, le vent s'arrête avec le temps du jeu : l'arbre reste figé dans sa dernière pose.
+	var dt: float = delta if playing else 0.0
+	_sway_phase = fmod(_sway_phase + TAU * f * dt, TAU * 1000.0)
+	var ff: float = minf(f * WindSway.FLUTTER_RATIO, WindSway.FLUTTER_MAX_HZ)
+	_flutter_phase = fmod(_flutter_phase + TAU * ff * dt, TAU * 1000.0)
 	WindSway.apply(_wind_az, 0.0 if _fallen else _wind_u, _sway, _sway_phase, _flutter_phase)
 	_update_debris(delta)
 	_update_fallen()

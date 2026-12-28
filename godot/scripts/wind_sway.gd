@@ -16,6 +16,9 @@ extends RefCounted
 
 const I_TURB: float = 0.2
 const FLUTTER_RATIO: float = 2.7
+## Plafond de la fréquence du frémissement (choix d'affichage) : un jeune arbre (f ~ 3 Hz) frémissait à 8 Hz et ses
+## feuilles, qui battent plus vite encore, à plus de 20 Hz : un tremblement pénible à regarder.
+const FLUTTER_MAX_HZ: float = 1.5
 
 ## GLSL function inserted in every swaying shader's vertex(): `VERTEX = wind_sway(VERTEX);`
 const GLSL: String = """
