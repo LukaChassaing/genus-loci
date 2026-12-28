@@ -24,6 +24,7 @@ extends Node3D
 ## lit lui-même `host.sim` (version des fleurs, espèce) et suit `host.flower_mi.visible`.
 
 const NEAR_M: float = 9.0
+const NEAR_MARGIN: float = 3.0
 ## De loin, une fleur d'une espèce à cartes (son bouquet) garde au moins ce diamètre à l'écran, au plus FAR_MAX_GROW
 ## fois sa taille : sinon un merisier en fleurs vu en entier n'est qu'un semis de points (réglage du rendu, à l'œil).
 const FAR_MIN_PX: float = 5.0
@@ -60,13 +61,14 @@ func _ready() -> void:
 		mm.use_custom_data = true
 		mi.multimesh = mm
 		var far: bool = k.ends_with("_far")
+		# Fondu sur NEAR_MARGIN de part et d'autre de NEAR_M (tramage) : un passage net faisait sauter les fleurs.
 		if far:
 			mi.visibility_range_begin = NEAR_M
-			mi.visibility_range_begin_margin = 1.0
+			mi.visibility_range_begin_margin = NEAR_MARGIN
 		else:
 			mi.visibility_range_end = NEAR_M
-			mi.visibility_range_end_margin = 1.0
-		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			mi.visibility_range_end_margin = NEAR_MARGIN
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		add_child(mi)
 		_mmi[k] = mi
 
@@ -247,7 +249,9 @@ func _build_templates() -> void:
 		# Espèce à cartes, de loin : la fleur grossie à la taille de son bouquet (moins, pour un gros fruit seul).
 		var far_k: float = 1.0
 		if k.ends_with("_far") and not bool(t.get("architectural", false)):
-			if k.begins_with("flower"):
+			# Fleurs en bouquets (flowers_per_node > 1) : chaque fleur du bouquet est une instance ; grossie à la
+			# taille du bouquet, un pommier vu de loin était couvert de blanc puis presque nu en approchant.
+			if k.begins_with("flower") and float(t.get("flowers_per_node", 1.0)) <= 1.0:
 				far_k = clampf(_cluster_ratio(t, false), 1.0, 4.0)
 			else:
 				far_k = clampf(_cluster_ratio(t, true), 1.3, 3.0)
@@ -859,7 +863,10 @@ void vertex() {
 				v.z = rz.y - 0.07;
 			}
 		}
-		v *= sc;
+		// Le pédicelle garde sa longueur (il relie la fleur, bouton compris, au dard) ; le reste grandit avec le bouton.
+		if (!(mode == 0 && part > 0.55 && part < 0.63)) {
+			v *= sc;
+		}
 	} else if (mode == 2) {
 		// Fruit : il grossit (stade 0..1) puis mûrit (1..2).
 		v *= mix(0.3, 1.0, clamp(stage, 0.0, 1.0));

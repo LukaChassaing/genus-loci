@@ -80,6 +80,11 @@ func _detour() -> void:
 			var e: Environment = (c as WorldEnvironment).environment
 			e.background_mode = Environment.BG_CLEAR_COLOR
 			e.ssao_enabled = false
+			# L'éclairage des rameaux de la galerie (planches sur papier), pas celui, plus contrasté, des vues
+			# Pl@ntNet (AMBIANT, EXPOSITION, ACES) : changé pour le banc, il assombrissait toute la galerie.
+			e.ambient_light_energy = 0.55
+			e.tonemap_exposure = 1.2
+			e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_vp.get_viewport().transparent_bg = true
 
 

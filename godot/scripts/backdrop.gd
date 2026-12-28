@@ -77,7 +77,8 @@ void fragment() {
 		// Tiled with a cross-fade: the last SEAM of the painting fades into its start (no mirrored copies).
 		float period = 1.0 - SEAM;
 		float iu = mod(u_center + (UV.x - 0.5) * u_per_screen, period);
-		float iv = clamp(pano_horizon + d * v_per_screen, 0.002, 0.998);
+		float iv_raw = pano_horizon + d * v_per_screen;
+		float iv = clamp(iv_raw, 0.002, 0.998);
 		// Explicit LOD: `mod` breaks the screen derivatives at the wrap (a 1-px line otherwise).
 		vec3 pc = textureLod(pano, vec2(iu, iv), lod).rgb;
 		if (iu < SEAM) {
@@ -92,6 +93,21 @@ void fragment() {
 		pc = mix(pc, vec3(lum * 1.22, lum * 0.92, lum * 0.50), autumn * green * mix(0.18, 0.6, far));
 		pc = mix(pc, mix(vec3(lum), vec3(0.62, 0.60, 0.56) * (lum + 0.35), 0.5), winter * (0.35 + 0.45 * green));
 		pc = mix(pc, vec3(0.93, 0.95, 0.98), snow * smoothstep(0.25, 0.55, lum) * (0.4 + 0.6 * step(0.0, d)));
+		// Hors de la peinture (caméra très levée ou très plongeante) : sa rangée du bord étirée faisait des traînées
+		// verticales. Au-dessus, la couleur moyenne de son ciel (très floue) puis le dégradé du ciel ; en dessous,
+		// la terre sombre de la coupe.
+		if (iv_raw < 0.04) {
+			vec3 sky_avg = textureLod(pano, vec2(iu, 0.02), 7.0).rgb;
+			pc = mix(pc, sky_avg, smoothstep(0.04, -0.02, iv_raw));
+			pc = mix(pc, mix(sky_avg, top.rgb, 0.6), smoothstep(-0.10, -0.6, iv_raw));
+		}
+		if (iv_raw > 0.96) {
+			vec3 low_avg = textureLod(pano, vec2(iu, 0.98), 7.0).rgb;
+			// Le pré de la peinture continue dans sa couleur moyenne, en grandes plages plus ou moins sombres.
+			vec2 q2 = vec2(UV.x * 3.0, iv_raw * 2.0);
+			float m2 = 0.5 + 0.25 * sin(q2.x * 2.1 + sin(q2.y * 1.7)) + 0.25 * sin(q2.y * 2.9 + q2.x * 0.8);
+			pc = mix(pc, low_avg * (0.88 + 0.18 * m2), smoothstep(0.96, 1.0, iv_raw));
+		}
 		pc *= 1.0 - 0.45 * dim;
 		// Sky, far land and meadow from the painting down to the cut of the landscape (the line through the
 		// trunk base, see Landscape); below it, the dark section ground.

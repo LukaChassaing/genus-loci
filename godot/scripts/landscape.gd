@@ -53,6 +53,16 @@ void fragment() {
 	grass = mix(vec3(0.27, 0.25, 0.14), grass, vigor);
 	grass = mix(grass, vec3(0.46, 0.38, 0.19) * (0.85 + 0.3 * patch), dryness);
 	vec3 col = grass * (0.80 + 0.40 * blades);
+	// Un pré n'est pas uniforme : touffes plus sombres (herbe haute, ombre au pied), plages de trèfle plus claires,
+	// rares coins de terre nue ; le grain s'efface au loin (sinon un moiré).
+	float tuss = smoothstep(0.55, 0.85, vn(p * 4.1) * 0.7 + vn(p * 11.0) * 0.3);
+	float clover = smoothstep(0.62, 0.8, vn(p * 1.6 + 7.3));
+	float bare = smoothstep(0.82, 0.92, vn(p * 0.9 + 3.1)) * (1.0 - forest);
+	col *= 1.0 - 0.28 * tuss;
+	// Vert moyen d'un pré au soleil (le pré se lisait vert pâle, presque blanc, à côté de l'herbe en relief).
+	col *= 0.72;
+	col = mix(col, col * vec3(0.92, 1.12, 0.95), clover * 0.6);
+	col = mix(col, vec3(0.30, 0.24, 0.15) * (0.8 + 0.4 * blades), bare * 0.55 * (1.0 - dryness * 0.5));
 	// Forest floor: moss and old leaves, more litter.
 	vec3 floor_c = mix(vec3(0.22, 0.17, 0.09), vec3(0.16, 0.24, 0.09), vn(p * 1.3));
 	col = mix(col, floor_c * (0.8 + 0.4 * blades), forest * 0.75);
@@ -77,6 +87,10 @@ void fragment() {
 
 var mat: ShaderMaterial
 var mesh_i: MeshInstance3D
+## Herbe en relief près de la motte (GrassTufts).
+var grass: GrassTufts
+var _forest: float = 0.0
+var _paved: float = 0.0
 
 
 func _ready() -> void:
@@ -95,6 +109,8 @@ func _ready() -> void:
 	mesh_i.material_override = mat
 	mesh_i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh_i)
+	grass = GrassTufts.new()
+	add_child(grass)
 
 
 func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost: float, snow: float) -> void:
@@ -104,15 +120,20 @@ func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost
 	mat.set_shader_parameter("litter", litter)
 	mat.set_shader_parameter("frost", frost)
 	mat.set_shader_parameter("snow", snow)
+	grass.set_ground(vigor, fresh, dryness, frost, snow)
 
 
 func set_forest(v: float) -> void:
 	mat.set_shader_parameter("forest", v)
+	_forest = v
+	grass.mat.set_shader_parameter("hide", maxf(_paved, _forest * 0.85))
 
 
 ## 1 : le dallage de la grande serre (mode libre, plante à l'abri).
 func set_paved(v: float) -> void:
 	mat.set_shader_parameter("paved", v)
+	_paved = v
+	grass.mat.set_shader_parameter("hide", maxf(_paved, _forest * 0.85))
 
 
 ## The plug's rim (the landscape starts there) and the view distance (where it fades into the painting).
@@ -121,6 +142,14 @@ func set_extent(hole_r: float, view_dist: float) -> void:
 	mat.set_shader_parameter("hole_r", maxf(hole_r * 0.96, 0.1))
 	mat.set_shader_parameter("fade_near", maxf(hole_r * 1.3, view_dist * 0.35))
 	mat.set_shader_parameter("fade_far", maxf(hole_r * 3.5, view_dist * 1.2))
+	grass.mat.set_shader_parameter("hole_r", hole_r)
+	grass.mat.set_shader_parameter("fade_far", clampf(maxf(hole_r * 2.5, view_dist * 0.6), 2.0, GrassTufts.RAYON))
+
+
+## Le coin ouvert de la motte (SoilBlock.wedge_dir, wedge_width) : pas d'herbe dans la coupe.
+func set_wedge(dir_rad: float, width_rad: float) -> void:
+	grass.mat.set_shader_parameter("wedge_dir", dir_rad)
+	grass.mat.set_shader_parameter("wedge_w", width_rad)
 
 
 func _process(_delta: float) -> void:
@@ -130,3 +159,4 @@ func _process(_delta: float) -> void:
 	var c: Vector2 = Vector2(cam.global_position.x, cam.global_position.z)
 	if c.length() > 0.001:
 		mat.set_shader_parameter("to_cam", c.normalized())
+		grass.mat.set_shader_parameter("to_cam", c.normalized())

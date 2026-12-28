@@ -2005,11 +2005,22 @@ impl Simulation {
                             let out = (pos - center).normalize_or(Vec3::Y);
                             let mut facing = (dir * 0.5 + out * 0.6 + Vec3::Y * 0.3 + Vec3::new(w(4) - 0.5, w(5) - 0.5, w(6) - 0.5) * 0.6).normalize_or(Vec3::Y);
                             if bouquet && j > 0 {
-                                // The ring fans out from the bouquet's centre: its pedicels (drawn behind each flower)
-                                // meet at the spur.
+                                // The ring fans out from the bouquet's centre.
                                 let fan = off - dir * off.dot(dir);
                                 facing = (facing + fan.normalize_or(Vec3::ZERO) * 0.9).normalize_or(facing);
                             }
+                            let size_m = flower_m * (0.85 + 0.3 * w(8));
+                            // In a bouquet each flower sits at the end of its own pedicel, from the spur tip (`pos`): the
+                            // template draws the pedicel behind the flower (-facing), `pedicel_cm` scaled with the flower,
+                            // from 0.02 of its diameter under it. Placed by `off` around the bouquet instead, the fanned
+                            // flowers' stalks ended in mid-air.
+                            let at = if bouquet {
+                                // Nearly sessile flowers (a peach's pair) stand side by side on the wood instead.
+                                let sessile = (1.0 - fl.pedicel_cm * 0.01 / (flower_m * 0.6).max(1e-3)).clamp(0.0, 1.0);
+                                pos + off * sessile + facing * (fl.pedicel_cm * 0.01 * size_m / flower_m.max(1e-3) + 0.02 * size_m)
+                            } else {
+                                pos + off
+                            };
                             // In a bouquet the order follows `floral.flowering_sequence`, the centre standing for the
                             // tip: basipetal, the central flower first (an apple's king bloom), the ring over
                             // `sequence_span` after it; acropetal, the ring first. Simultaneous: the centre a little
@@ -2029,7 +2040,7 @@ impl Simulation {
                             };
                             let stage = (bloom * 1.5 - 0.25 - late).clamp(-1.0, 0.99);
                             let c1 = [(fc1[0] * v).min(1.0), (fc1[1] * v).min(1.0), (fc1[2] * v).min(1.0)];
-                            inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });
+                            inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: at.to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m, color: c1, color2: fc2 });
                         }
                     } else {
                         // A candle stands on its foot (`pos`); a cluster is centred a quarter of the way up.

@@ -337,7 +337,7 @@ void fragment() {
 	grass = mix(dormant, grass, vigor);
 	vec3 straw = vec3(0.46, 0.38, 0.19);
 	grass = mix(grass, straw * (0.85 + 0.3 * patch), dryness);
-	vec3 col = grass * (0.80 + 0.40 * blades);
+	vec3 col = grass * (0.80 + 0.40 * blades) * 0.72;  // vert moyen, comme le pré (Landscape)
 	// Leaf litter under (and a bit beyond) the crown: scattered leaves + a general warm tint.
 	float cover = litter * smoothstep(crown_r * 1.15 + 0.5, crown_r * 0.25, r);
 	col = mix(col, col * vec3(1.15, 0.78, 0.50), cover * 0.55);

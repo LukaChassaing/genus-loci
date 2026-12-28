@@ -1313,6 +1313,7 @@ func _update_view_state(delta: float) -> void:
 	soil.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, maxf(frost, snow), crown_r)
 	landscape.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, frost, snow)
 	landscape.set_extent(soil.radius, cam.distance if cam != null else 6.0)
+	landscape.set_wedge(soil.wedge_dir, soil.wedge_width)
 	landscape.visible = not soil.xray
 	backdrop.set_dim(0.5 if soil.xray else (0.2 if flux.enabled else 0.0))
 	backdrop.set_night(_night)
