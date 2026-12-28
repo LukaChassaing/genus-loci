@@ -51,7 +51,8 @@ ORGANS = {"port": "auto", "feuille": "leaf", "ecorce": "bark", "fleur": "flower"
 ORDER = ["fleur", "fruit", "graine", "feuille", "port", "ecorce", "rameau"]
 VERDICTS = ["espèce", "espèce top 5", "genre", "échec"]
 COLUMNS = ["id", "latin", "organe", "vue", "verdict", "rang_espece", "rang_genre", "premiere", "score_premiere",
-           "score_attendue", "organe_devine", "empreinte", "rendu", "moteur", "date"]
+           "score_attendue", "organe_devine", "empreinte", "rendu", "moteur", "date", "score_genre", "score_famille",
+           "famille_premiere"]
 
 
 def load() -> dict:
@@ -88,10 +89,25 @@ def identify(image: bytes, organ: str, key: str) -> dict:
         return json.loads(r.read())
 
 
+def family_of(genus: str) -> str:
+    """Famille d'un genre d'après data/taxonomy.ron (clé latin_key du genre), "" si inconnue."""
+    import re
+    from plante import TAXONOMY
+    for m in re.finditer(r'"([A-Za-z]+)": \(famille: "([A-Za-z]+)"', TAXONOMY.read_text(encoding="utf-8")):
+        if latin_key(m.group(1)) == genus:
+            return m.group(2)
+    return ""
+
+
 def judge(expected: str, answer: dict) -> dict:
+    """Verdict, rangs et scores continus : score_genre et score_famille somment les scores des réponses du genre et
+    de la famille attendus (parmi les 20) ; ils bougent quand le verdict ne bouge pas, et servent à comparer deux
+    variantes d'un rendu."""
     results = answer.get("results", [])
     key = latin_key(expected)
     genus = key.split(" ")[0]
+    fam = family_of(genus)
+    fam_of = lambda r: ((r["species"].get("family") or {}).get("scientificNameWithoutAuthor") or "")
     names = [latin_key(r["species"]["scientificNameWithoutAuthor"]) for r in results]
     r_sp = next((i + 1 for i, n in enumerate(names) if n == key), None)
     r_ge = next((i + 1 for i, n in enumerate(names) if n.split(" ")[0] == genus), None)
@@ -113,6 +129,9 @@ def judge(expected: str, answer: dict) -> dict:
         "score_premiere": f"{first['score']:.3f}" if first else "",
         "score_attendue": f"{results[r_sp - 1]['score']:.3f}" if r_sp else "",
         "organe_devine": pred[0].get("organ", "") if pred else "",
+        "score_genre": f"{sum(r['score'] for r, n in zip(results, names) if n.split(' ')[0] == genus):.3f}",
+        "score_famille": f"{sum(r['score'] for r in results if fam and fam_of(r) == fam):.3f}" if fam else "",
+        "famille_premiere": fam_of(first) if first else "",
         "moteur": str(answer.get("version", "")),
     }
 
@@ -227,10 +246,15 @@ def main(argv) -> int:
                 continue
             sent += 1
             remaining = answer.get("remainingIdentificationRequests", remaining)
+            # Réponse brute (20 noms et scores, sans la clé) : relue sans nouvelle requête (scripts/banc_reference.py).
+            raw = RESULTS.parent / "reponses"
+            raw.mkdir(exist_ok=True)
+            (raw / f"{v['id']}_{v['organe']}_{v['vue']}.json").write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
             r = {"id": v["id"], "latin": v["latin"], "organe": v["organe"], "vue": v["vue"], "empreinte": digest,
                  "rendu": v.get("rendu", ""), "date": today, **judge(v["latin"], answer)}
             rows[(v["id"], v["organe"], v["vue"])] = r
-            print(f"  {v['id']:32s} {v['organe']:8s} {v['vue']:>2s} {r['verdict']:13s} rang {r['rang_espece'] or '-':>2s}  {r['premiere']}")
+            print(f"  {v['id']:32s} {v['organe']:8s} {v['vue']:>2s} {r['verdict']:13s} rang {r['rang_espece'] or '-':>2s}"
+                  f"  genre {r['score_genre']}  famille {r['score_famille'] or '-'}  {r['premiere']} ({r['famille_premiere']})")
             if sent % 10 == 0:
                 save(rows)
     finally:
