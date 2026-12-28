@@ -131,6 +131,7 @@ impl TreeSim {
         d.set("bract_color", color(f.bract_color));
         d.set("calyx_color", color(f.calyx_color));
         d.set("pedicel_m", f.pedicel_cm * 0.01);
+        d.set("flowers_per_node", f.flowers_per_node);
         d.set("fruit_elongation", f.fruit_elongation);
         d.set("sepals_on_fruit", f.sepals_on_fruit);
         d.set("fruit_pendent", f.fruit_pendent);

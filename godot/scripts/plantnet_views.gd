@@ -382,6 +382,14 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 				if p == null:
 					return shots
 				_frame_point(p, side, w, 0.2)
+				# Comme une photo de fleur ou de fruit : net sur l'organe, l'arrière-plan flou (net partout, le bouquet se
+				# perdait dans le feuillage).
+				var cf: CameraAttributesPractical = CameraAttributesPractical.new()
+				cf.dof_blur_far_enabled = true
+				cf.dof_blur_far_distance = _cam.position.distance_to(p) + w * 0.5
+				cf.dof_blur_far_transition = w
+				cf.dof_blur_amount = 0.15
+				_cam.attributes = cf
 		await get_tree().process_frame  # FlowerView met ses instances à jour dans _process
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw

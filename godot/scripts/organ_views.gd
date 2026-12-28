@@ -176,6 +176,10 @@ const BLOSSOM_FRAME_CLUSTERS: float = 2.5
 ## Close-up frame width (m) of a flower or fruit view: three leaf lengths (a framing on the organ's own size cost the
 ## zelkova's fruit on Pl@ntNet, rank 2 to 8: the leaves around it name the plant), 12-60 cm; fruits painted at the
 ## leaf axils: the leafy shoot, 1.5 leaf lengths, 5-60 cm.
+## Largeur de la vue Fleur d'un arbre à bouquets, en diamètres de bouquet.
+const BOUQUET_FRAME: float = 1.6
+
+
 static func blossom_frame(sim: TreeSim, want_fruit: bool) -> float:
 	if want_fruit and FoliageHd.axil_fruits(sim):
 		return clampf(sim.get_leaf_length_m() * 1.5, 0.05, 0.6)
@@ -183,6 +187,12 @@ static func blossom_frame(sim: TreeSim, want_fruit: bool) -> float:
 	# the cluster itself, BLOSSOM_FRAME_CLUSTERS of its size (three leaf lengths left a 3 cm oak catkin a speck).
 	if not want_fruit and sim.get_blossom_shape() >= 2:
 		return clampf(sim.get_flower_cluster_cm() * 0.01 * BLOSSOM_FRAME_CLUSTERS, 0.06, 0.6)
+	# Un arbre aux fleurs en bouquets (pommier, poirier) : cadré sur le bouquet, comme on photographie une fleur de
+	# pommier ; trois longueurs de feuille le noyaient dans le feuillage (un tiers de l'image).
+	var ft: Dictionary = sim.get_floral_traits()
+	if not want_fruit and not bool(ft.get("architectural", false)) and float(ft.get("flowers_per_node", 1.0)) > 1.0:
+		var bouquet: float = 2.0 * 0.8 * float(ft.get("pedicel_m", 0.0)) + float(ft.get("flower_size_cm", 3.0)) * 0.01
+		return clampf(bouquet * BOUQUET_FRAME, 0.06, 0.6)
 	if want_fruit and sim.get_fruit_kind() in [1, 2, 8]:
 		return clampf(sim.get_fruit_cluster_cm() * 0.01 * BLOSSOM_FRAME_CLUSTERS, 0.06, 0.6)
 	return clampf(sim.get_leaf_length_m() * 3.0, 0.12, 0.6)

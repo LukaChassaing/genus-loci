@@ -157,7 +157,7 @@
     bark: (
         // Dark grey-brown bark with horizontal lenticels like the cherry (estimated).
         color: (0.30, 0.28, 0.28),
-        young_color: (0.48, 0.32, 0.24), // proxy Malus domestica pilot, estimated
+        young_color: (0.50, 0.20, 0.16), // young twigs usually red [en wiki, Peach]
         old_darkening: (0.12, 0.10, 0.08), // proxy Malus domestica pilot, estimated
         lenticels: 0.8,
         fissures: 0.5, // proxy Malus domestica pilot, estimated

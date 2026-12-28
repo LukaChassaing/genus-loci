@@ -158,7 +158,7 @@
     bark: (
         // Dark grey-brown bark with horizontal lenticels like the cherry (estimated).
         color: (0.24, 0.18, 0.16),
-        young_color: (0.48, 0.32, 0.24), // proxy Malus domestica pilot, estimated
+        young_color: (0.48, 0.24, 0.18), // young twigs reddish [de wiki, Aprikose]
         old_darkening: (0.12, 0.10, 0.08), // proxy Malus domestica pilot, estimated
         lenticels: 0.6,
         fissures: 0.5, // proxy Malus domestica pilot, estimated

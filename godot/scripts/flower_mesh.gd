@@ -292,7 +292,9 @@ static func _finish(st: SurfaceTool) -> ArrayMesh:
 	return st.commit()
 
 
-## Fleur actinomorphe de diamètre 1, tournée vers +Y.
+## Fleur actinomorphe de diamètre 1, tournée vers +Y. Couleur des sommets : r = pièce (0 pétale, 0,66 calice, 0,75
+## style, 1 étamine), g = position le long de la pièce (0 base, 1 bout), b = position en travers du pétale (0..1), que
+## le shader lit pour les nervures.
 static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -301,68 +303,93 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 	var notch: float = float(t.get("petal_notch", 0.0))
 	var cup: float = float(t.get("petal_cup", 0.3))
 	var hinge: float = 0.06
-	var nu: int = 7
-	var nv: int = 5
+	var nu: int = 9
+	var nv: int = 7
 	for i: int in n:
-		var phi: float = TAU * float(i) / float(n)
+		# Chaque pétale un peu différent : longueur, angle, ondulation du bord (une corolle parfaitement régulière se
+		# lisait comme une fleur en plastique).
+		var hs: float = fposmod(sin(float(i) * 78.233 + 1.7) * 43758.5453, 1.0)
+		var hs2: float = fposmod(sin(float(i) * 12.9898 + 4.1) * 43758.5453, 1.0)
+		var phi: float = TAU * (float(i) + 0.10 * (hs - 0.5)) / float(n)
 		var dr: Vector3 = Vector3(cos(phi), 0.0, sin(phi))
 		var side: Vector3 = Vector3(-sin(phi), 0.0, cos(phi))
-		# Demi-largeur maximale : les pétales se recouvrent un peu (cercle de rayon ~0,3 au milieu).
-		var half: float = 0.5 * wr * TAU * 0.30 / float(n) * 1.15
+		var length_k: float = 0.94 + 0.12 * hs2
+		var half: float = 0.5 * wr * TAU * 0.30 / float(n)
 		var grid: Array = []
 		for iu: int in nu:
-			var u: float = float(iu) / float(nu - 1)
+			# Rangs resserrés vers le bout arrondi (sinon un contour polygonal).
+			var u: float = pow(float(iu) / float(nu - 1), 0.7)
 			var row: Array = []
-			# Pétale obovale : onglet étroit, plus large aux deux tiers, bout arrondi (demi-cercle), pas un bord plat
-			# (5 x 3 points donnaient un polygone que Pl@ntNet lisait comme une Apocynacée).
+			# Obovale : onglet étroit, plus large aux deux tiers, bout arrondi.
 			var tip: float = maxf(0.0, (u - 0.55) / 0.45)
-			var w: float = half * 0.9 * (0.15 + 0.85 * smoothstep(0.0, 0.7, u)) * sqrt(maxf(0.0, 1.0 - tip * tip))
+			var w: float = half * 0.95 * (0.14 + 0.86 * smoothstep(0.0, 0.7, u)) * sqrt(maxf(0.0, 1.0 - tip * tip))
 			for iv: int in nv:
 				var v: float = float(iv) / float(nv - 1) * 2.0 - 1.0
-				var r: float = hinge + (0.5 - hinge) * u
-				# Échancrure : le milieu du bout recule.
+				var r: float = (hinge + (0.5 - hinge) * u) * length_k
 				r -= notch * 0.07 * u * u * (1.0 - absf(v))
-				var h: float = cup * 0.22 * u * u + 0.12 * u * v * v * cup
+				# Bord ondulé vers le bout.
+				r += 0.012 * u * u * u * sin(v * 3.3 + hs * 6.0)
+				# Bol (le long et en travers), bout un peu relevé, et recouvrement tournant : le bord droit de chaque
+				# pétale passe au-dessus du gauche du suivant (préfloraison imbriquée), sans pétales confondus.
+				var h: float = cup * 0.22 * u * u + 0.12 * u * v * v * cup + 0.025 * u * v
+				h += 0.02 * u * u * sin(v * 2.0 + hs2 * 5.0)
 				row.append(dr * r + side * (w * v) + Vector3.UP * h)
 			grid.append(row)
 		for iu: int in nu - 1:
 			for iv: int in nv - 1:
-				var u0: float = float(iu) / float(nu - 1)
-				var u1: float = float(iu + 1) / float(nu - 1)
+				var u0: float = pow(float(iu) / float(nu - 1), 0.7)
+				var u1: float = pow(float(iu + 1) / float(nu - 1), 0.7)
+				var v0: float = float(iv) / float(nv - 1)
+				var v1: float = float(iv + 1) / float(nv - 1)
 				_quad(st, grid[iu][iv], grid[iu + 1][iv], grid[iu + 1][iv + 1], grid[iu][iv + 1],
-					_c(0.0, u0), _c(0.0, u1), _c(0.0, u1), _c(0.0, u0))
-	# Réceptacle (disque vert-jaune) et couronne d'étamines.
+					Color(0.0, u0, v0), Color(0.0, u1, v0), Color(0.0, u1, v1), Color(0.0, u0, v1))
+	# Réceptacle : coupe vert-jaune au cœur.
 	var nr: int = 10
 	for k: int in nr:
 		var a0: float = TAU * float(k) / float(nr)
 		var a1: float = TAU * float(k + 1) / float(nr)
-		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(0.0, 0.03, 0.0))
-		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(cos(a1), 0.0, sin(a1)) * hinge * 1.1 + Vector3.UP * 0.02)
-		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(cos(a0), 0.0, sin(a0)) * hinge * 1.1 + Vector3.UP * 0.02)
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(0.0, 0.012, 0.0))
+		st.set_color(_c(0.66, 0.4)); st.add_vertex(Vector3(cos(a1), 0.0, sin(a1)) * hinge * 1.15 + Vector3.UP * 0.03)
+		st.set_color(_c(0.66, 0.4)); st.add_vertex(Vector3(cos(a0), 0.0, sin(a0)) * hinge * 1.15 + Vector3.UP * 0.03)
+	# Pistil : un style par pétale (cinq chez le pommier et le poirier), pâles, dressés au centre.
+	for k: int in n:
+		var a: float = TAU * (float(k) + 0.5) / float(n)
+		var out: Vector3 = Vector3(cos(a), 0.0, sin(a))
+		var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.007
+		var b0: Vector3 = out * 0.008 + Vector3.UP * 0.015
+		var b1: Vector3 = out * 0.022 + Vector3.UP * 0.12
+		_quad(st, b0 - sd, b1 - sd, b1 + sd, b0 + sd, _c(0.75, 0.0), _c(0.75, 1.0), _c(0.75, 1.0), _c(0.75, 0.0))
 	var show: float = float(t.get("stamen_display", 0.0))
 	if show > 0.05:
-		# Filets pâles (radial 0) portant chacun une anthère colorée (radial 1) : une couronne d'étamines, pas une
-		# étoile de lames de la couleur de l'anthère.
-		var ns: int = 24
+		# Étamines : filet pâle arqué en deux segments, anthère en deux lames croisées au bout.
+		var ns: int = 20
 		for k: int in ns:
-			var a: float = TAU * (float(k) + 0.5 * float(k % 2)) / float(ns)
-			var rr: float = hinge * (0.9 + 0.5 * float(k % 3) / 2.0)
+			var hk: float = fposmod(sin(float(k) * 91.7 + 0.3) * 43758.5453, 1.0)
+			var a: float = TAU * (float(k) + 0.4 * hk) / float(ns)
 			var out: Vector3 = Vector3(cos(a), 0.0, sin(a))
-			var base: Vector3 = out * rr * 0.6 + Vector3.UP * 0.02
-			var top: Vector3 = out * rr * 1.6 + Vector3.UP * (0.06 + 0.05 * show)
-			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.006
-			_quad(st, base - sd, top - sd, top + sd, base + sd, _c(1.0, 0.0), _c(1.0, 0.0), _c(1.0, 0.0), _c(1.0, 0.0))
-			var an: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.016
-			var up: Vector3 = (top - base).normalized() * 0.022
-			_quad(st, top - an, top - an + up, top + an + up, top + an, _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0))
-	# Sépales, sous la corolle (réfléchis).
-	for i: int in 5:
-		var phi: float = TAU * (float(i) + 0.5) / 5.0
+			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a))
+			var hk2: float = fposmod(sin(float(k) * 37.1 + 2.9) * 43758.5453, 1.0)
+			var len: float = (0.09 + 0.06 * show) * (0.7 + 0.6 * hk)
+			var spread: float = 0.5 + 0.7 * hk2
+			var base: Vector3 = out * hinge * (0.75 + 0.3 * hk2) + Vector3.UP * 0.025
+			var mid: Vector3 = base + out * len * 0.3 * spread + Vector3.UP * len * 0.6
+			var top: Vector3 = base + out * len * 0.8 * spread + Vector3.UP * len * (0.95 - 0.2 * spread)
+			var fw: Vector3 = sd * 0.004
+			_quad(st, base - fw, mid - fw, mid + fw, base + fw, _c(1.0, 0.0), _c(1.0, 0.3), _c(1.0, 0.3), _c(1.0, 0.0))
+			_quad(st, mid - fw, top - fw, top + fw, mid + fw, _c(1.0, 0.3), _c(1.0, 0.45), _c(1.0, 0.45), _c(1.0, 0.3))
+			var ax: Vector3 = (top - mid).normalized()
+			var nrm: Vector3 = ax.cross(sd).normalized()
+			for wv: Vector3 in [sd * 0.013, nrm * 0.013]:
+				_quad(st, top - wv - ax * 0.004, top - wv + ax * 0.02, top + wv + ax * 0.02, top + wv - ax * 0.004,
+					_c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0))
+	# Sépales : réfléchis sous la corolle, entre les pétales, cachés de face par les pétales.
+	for i: int in n:
+		var phi: float = TAU * (float(i) + 0.5) / float(n)
 		var dr: Vector3 = Vector3(cos(phi), 0.0, sin(phi))
 		var side: Vector3 = Vector3(-sin(phi), 0.0, cos(phi))
-		st.set_color(_c(0.66, 0.0)); st.add_vertex(dr * 0.03 - side * 0.035 - Vector3.UP * 0.01)
-		st.set_color(_c(0.66, 0.0)); st.add_vertex(dr * 0.03 + side * 0.035 - Vector3.UP * 0.01)
-		st.set_color(_c(0.66, 1.0)); st.add_vertex(dr * 0.30 - Vector3.UP * 0.10)
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(dr * 0.03 - side * 0.03 - Vector3.UP * 0.02)
+		st.set_color(_c(0.66, 0.0)); st.add_vertex(dr * 0.03 + side * 0.03 - Vector3.UP * 0.02)
+		st.set_color(_c(0.66, 1.0)); st.add_vertex(dr * 0.17 - Vector3.UP * 0.13)
 	return _finish(st)
 
 
@@ -665,6 +692,8 @@ varying vec3 c2;
 varying float part;
 varying float radial;
 varying float wilt;
+varying float across;
+varying float stage_v;
 """ + WindSway.GLSL + """
 vec3 unpack(float p) {
 	float r = mod(p, 256.0);
@@ -682,6 +711,8 @@ void vertex() {
 	part = COLOR.r;
 	radial = COLOR.g;
 	lon = COLOR.b * 6.2831853;
+	across = COLOR.b;
+	stage_v = stage;
 	turn = fract(sin(float(INSTANCE_ID) * 12.9898) * 43758.5453) * 6.2831853;
 	lp = VERTEX;
 	rip = clamp(stage - 1.0, 0.0, 1.0);
@@ -703,7 +734,7 @@ void vertex() {
 				v.y += dr * sin(th);
 				v.xz *= nr / r;
 			}
-		} else if (mode == 0 && part > 0.9) {
+		} else if (mode == 0 && (part > 0.9 || (part > 0.7 && part < 0.8))) {
 			v *= o;
 		} else if (mode == 1 && part < 0.5) {
 			// Corolle bilabiée : elle s'allonge hors du calice ; la lèvre inférieure s'abaisse en s'ouvrant.
@@ -769,17 +800,51 @@ void fragment() {
 		ROUGHNESS = part < 0.2 ? 0.55 : 0.8;
 		SPECULAR = part < 0.2 ? 0.35 : 0.2;
 	} else {
-		if (part < 0.2) {
+		float lit = 0.35;
+		if (part < 0.2 && !zygo && mode == 0) {
+			// Pétale : cœur de la couleur 2 resserré à la base, onglet plus vert et à l'ombre, nervures rayonnantes
+			// qui s'effacent vers le bout, fin grain, revers teinté de la couleur 2 ; plus translucide vers le bord.
+			float u = radial;
+			float v = across * 2.0 - 1.0;
+			// Cœur vert-jaune (l'onglet), la couleur 2 seulement en liseré à la base.
+			col = mix(c2, c1, smoothstep(0.02, 0.12, u));
+			col = mix(col, c1 * vec3(0.80, 0.92, 0.55), smoothstep(0.14, 0.0, u));
+			float fan = v * (0.45 + 0.55 * u);
+			float veins = 0.0;
+			for (int k = -3; k <= 3; k++) {
+				float d = abs(fan - float(k) * 0.14 * (0.4 + 0.6 * u));
+				veins += 1.0 - smoothstep(0.0, 0.018 + 0.01 * u, d);
+			}
+			veins = clamp(veins, 0.0, 1.0) * (1.0 - 0.45 * smoothstep(0.4, 1.0, u));
+			col *= 1.0 - 0.09 * veins;
+			// Modelé : le pétale creusé se voile vers ses bords ; les nervures en léger relief.
+			col *= 0.86 + 0.14 * (1.0 - v * v);
+			NORMAL = normalize(NORMAL + TANGENT * v * 0.25 * (1.0 - veins * 0.5));
+			float grain = fract(sin(dot(floor(vec2(u * 60.0, v * 25.0)), vec2(12.9898, 78.233))) * 43758.5453);
+			col *= 0.975 + 0.04 * grain;
+			col *= 0.72 + 0.28 * smoothstep(0.0, 0.3, u);
+			if (!FRONT_FACING) {
+				col = mix(col, c2, 0.45);
+			}
+			// Bouton : plus soutenu (la couleur 2 au-dehors des pétales repliés).
+			col = mix(col, c2 * 0.92, 0.65 * (1.0 - smoothstep(-0.2, 0.1, stage_v)));
+			// Réflectance : la couleur de la fiche est celle d'une photo ; un pétale blanc pris à 0,93 brûlait au soleil
+			// (poirier tout blanc, sans ombre ni nervure). Même facteur pour toutes les espèces.
+			col *= 0.8;
+			lit = 0.12 + 0.18 * u;
+		} else if (part < 0.2) {
 			col = zygo ? mix(c1 * 0.85, c1, radial) : mix(c2, c1, smoothstep(0.02, 0.28, radial));
 		} else if (part < 0.5) {
 			col = mix(c2 * 0.9, c2, radial);
+		} else if (part < 0.7) {
+			col = calyx_color * (0.8 + 0.3 * radial);
 		} else if (part < 0.8) {
-			col = calyx_color;
+			// Style : vert pâle, stigmate jaune.
+			col = mix(vec3(0.62, 0.72, 0.42), vec3(0.85, 0.80, 0.45), smoothstep(0.7, 1.0, radial));
 		} else {
 			// Étamine : filet pâle, anthère colorée au bout (radial 1).
 			col = radial > 0.5 ? stamen_color : vec3(0.93, 0.90, 0.80);
 		}
-		float lit = 0.35;
 		if (mode == 3) {
 			// De loin : un bouquet de corolles se lit dans leur couleur (le cœur ne fait qu'une touche), éclairé
 			// comme une masse tournée vers le regard plutôt que par trois plans croisés (sinon un semis gris).
@@ -788,8 +853,8 @@ void fragment() {
 			lit = 0.6;
 		}
 		col = mix(col, vec3(0.45, 0.34, 0.24), wilt * 0.6);
-		ROUGHNESS = 0.65;
-		SPECULAR = 0.25;
+		ROUGHNESS = part < 0.2 ? 0.5 : 0.65;
+		SPECULAR = part < 0.2 ? 0.3 : 0.25;
 		BACKLIGHT = col * lit;
 	}
 	ALBEDO = col;
