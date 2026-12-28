@@ -250,6 +250,9 @@
         flower_cluster_cm: 12.0,
         fruit_cluster_cm: 6.5,
         flower_color: (0.98, 0.92, 0.93),
+        // Flowers open with the leaves, on spurs [en wiki Apple, Description]: each cluster stands in the rosette of
+        // its mixed bud (the "bourse"); leaves per rosette [à sourcer], 6 estimated.
+        bud_rosette_leaves: 6.0,
         showy_corolla: true, // corolle colorée visible (pétales), pas de chatons
         // 5 % of the flowers setting fruit gives a full crop (Wikipedia de,
         // trait sheet): a fifth of the clusters (estimated).

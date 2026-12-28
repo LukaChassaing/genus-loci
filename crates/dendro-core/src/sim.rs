@@ -73,6 +73,18 @@ pub(crate) fn rew_critical(g: &Genome) -> f32 {
 }
 
 /// Snapshot of the main tree dimensions.
+/// One blossom cluster's place ([`TreeSim::blossom_sites`]): the branch unit,
+/// its random key, the cluster's position, its point on the wood, and the
+/// card size of a blossom-card cluster.
+#[derive(Clone, Copy, Debug)]
+struct BlossomSite {
+    node: usize,
+    ck: u64,
+    pos: crate::math::Vec3,
+    along: crate::math::Vec3,
+    size: f32,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TreeStats {
     pub age_years: f32,
@@ -1569,8 +1581,11 @@ impl Simulation {
                 (want.floor() + if want.fract() > unit(i, 0x5B) { 1.0 } else { 0.0 }).min(30.0)
             })
             .collect();
+        // Rosettes of leaves at the foot of the flower clusters (mixed buds on the spurs,
+        // `reproduction.bud_rosette_leaves`): one leafy card cluster per blossom site, all season.
+        let rosettes: Vec<BlossomSite> = if spur_on && g.reproduction.bud_rosette_leaves > 0.0 { self.blossom_sites().1 } else { Vec::new() };
         let want_l: f32 = leafy_cards.iter().map(|c| c.0).sum();
-        let want_s: f32 = spur_cards.iter().sum();
+        let want_s: f32 = spur_cards.iter().sum::<f32>() + 3.0 * rosettes.len() as f32;
         // Kept below the hard budget: mesh build time (old oak) and fill rate.
         let budget = LEAF_TRI_BUDGET as f32 * 0.84 / 2.0;
         let keep_l = ((budget - want_s).max(0.7 * budget) / want_l.max(1.0)).min(1.0);
@@ -1725,6 +1740,26 @@ impl Simulation {
                 clusters.push(LeafCluster { pos, dir, size, color, key: ck, center: lc, cards: cards as u8, anchor: 0.2, tile: SPRAY_TILE, base: along, light: lit });
             }
         }
+        // The rosette: a short leafy shoot card from the bouquet's foot, its blade length the leaf length (the shoot
+        // tile paints blades 0.31 of the card) and as many leaves as the trait over the shoot tile's leaves, leaning
+        // with the bouquet and outwards, so the flowers stand among their own leaves as on an apple's spur.
+        let blade_k = (g.reproduction.bud_rosette_leaves / lt.leaves_per_shoot.max(1.0)).clamp(0.3, 1.0);
+        for site in &rosettes {
+            let ck = site.ck ^ 0xB0_5E77E;
+            let u = |s: u64| rng::unit(rng::mix(ck ^ s));
+            if keep_s < 1.0 && u(30) >= keep_s {
+                continue;
+            }
+            let n = &nodes[site.node];
+            let lc = lobe_center(site.node);
+            let lit = spur_light(n).clamp(0.0, 1.0);
+            let crown_out = (site.pos - center).normalize_or(Vec3::Y);
+            let rv = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5);
+            let dir = (n.dir * 0.5 + crown_out * 0.6 + Vec3::Y * 0.2 + rv * 0.6).normalize_or(crown_out);
+            let size = leaf_len / 0.31 * (0.55 + 0.45 * blade_k) * (0.9 + 0.2 * u(12)) * size_factor;
+            let Some(color) = cluster_colour(site.node, lit, ck, site.pos, 0.33) else { continue };
+            clusters.push(LeafCluster { pos: site.along, dir, size, color, key: ck, center: lc, cards: 3, anchor: 0.08, tile: SHOOT_TILE, base: site.along, light: lit });
+        }
         clusters
     }
 
@@ -1788,6 +1823,78 @@ impl Simulation {
         (fl, fr)
     }
 
+    /// Places of the blossom clusters of a blossom-card species (flowers,
+    /// then the fruits that set): short spurs along living, well-lit branch
+    /// wood at least `min_wood_age_years` old and thinner than
+    /// `max_wood_radius_mm`, a number per unit from `flower_density` and its
+    /// light. Returns the crown axis point the flowers face away from and
+    /// the sites (shared by [`Self::blossom_layout`] and the leaf rosettes
+    /// of `reproduction.bud_rosette_leaves`).
+    fn blossom_sites(&self) -> (crate::math::Vec3, Vec<BlossomSite>) {
+        use crate::math::Vec3;
+        let r = &self.genome.reproduction;
+        let year = self.year();
+        let ext = self.shoots.ext;
+        let voxel = self.shoots.voxel;
+        let nodes = &self.shoots.nodes;
+        let max_r = r.max_wood_radius_mm * 0.001;
+        // Light of the part of the crown a branch belongs to: the mean light
+        // of the foliage it carries (from the last flush), else its own.
+        let branch_light = |n: &crate::growth::Node| if n.leaf_n > 0.0 { n.leaf_q / n.leaf_n } else { n.light };
+        let cand: Vec<usize> = (1..nodes.len())
+            .filter(|&i| {
+                let n = &nodes[i];
+                if n.is_snag() || n.order == 0 || branch_light(n) < r.min_light || n.radius() > max_r {
+                    return false;
+                }
+                // A lumped (LOD) unit holds wood up to `unit_years` older
+                // than its last extension.
+                let wood_age = year.saturating_sub(n.birth_year) + (n.unit_years as u32).saturating_sub(1);
+                wood_age >= r.min_wood_age_years
+            })
+            .collect();
+        if cand.is_empty() {
+            return (Vec3::ZERO, Vec::new());
+        }
+        let mut center = Vec3::ZERO;
+        for &i in &cand {
+            center += nodes[i].end(ext);
+        }
+        center = center * (1.0 / cand.len() as f32);
+        center.x = 0.0;
+        center.z = 0.0;
+        let cards = mesh::CARDS_PER_CLUSTER;
+        let n_max = ((FLOWER_TRI_BUDGET as f32 * 0.95) / (2.0 * cards as f32 * cand.len() as f32)).floor().max(1.0) as usize;
+        let s_pref = r.flower_cluster_cm * 0.01;
+        let s_max = (voxel * 0.8).max(s_pref);
+        let spread = (0.4 * voxel).max(0.05);
+        let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
+        let bouquets = self.blossoms_in_3d().0 && self.genome.floral.flowers_per_node > 1.0;
+        let mut sites = Vec::new();
+        for &i in &cand {
+            let n = &nodes[i];
+            let lit = branch_light(n).clamp(0.0, 1.0);
+            let area = r.flower_density * voxel * voxel * lit;
+            let count = ((area / (cards as f32 * s_pref * s_pref)).round() as usize).clamp(1, n_max);
+            let size = (area / (cards as f32 * count as f32)).sqrt().clamp(s_pref, s_max);
+            let start = n.start;
+            let len = (n.end(ext) - start).length();
+            for k in 0..count {
+                let ck = rng::hash(self.seed, S_FLOWER, n.id as u64, 1 + k as u64);
+                let u = |s: u64| rng::unit(rng::mix(ck ^ s));
+                // An erect panicle stands at the end of the shoot; a cluster anywhere along it.
+                let along = start + n.dir * (len * if panicle { 0.75 + 0.25 * u(1) } else { 0.15 + 0.85 * u(1) });
+                let rv = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
+                // A bouquet grows at the tip of a spur, on the wood (spur length ~3 cm, estimated): spread over the
+                // crown like the cards, a pear's bouquets hung in mid-air away from any branch.
+                let reach = if bouquets { 0.03 } else { spread };
+                let pos = along + rv.normalize_or(Vec3::Y) * (reach * u(5).sqrt());
+                sites.push(BlossomSite { node: i, ck, pos, along, size });
+            }
+        }
+        (center, sites)
+    }
+
     /// Blossom clusters of a blossom-card species: crossed cards, or for the
     /// kinds drawn in 3D ([`Self::blossoms_in_3d`]) single flowers and fruits
     /// spread over the cluster (a few flowers of `flower_size_cm` in a
@@ -1818,41 +1925,12 @@ impl Simulation {
         let bloom = self.bloom_progress();
         let ripe = self.repro.ripeness(&self.genome.reproduction);
         let r = &self.genome.reproduction;
-        let year = self.year();
-        let ext = self.shoots.ext;
-        let voxel = self.shoots.voxel;
         let nodes = &self.shoots.nodes;
-        let max_r = r.max_wood_radius_mm * 0.001;
-        // Light of the part of the crown a branch belongs to: the mean light
-        // of the foliage it carries (from the last flush), else its own.
-        let branch_light = |n: &crate::growth::Node| if n.leaf_n > 0.0 { n.leaf_q / n.leaf_n } else { n.light };
-        let cand: Vec<usize> = (1..nodes.len())
-            .filter(|&i| {
-                let n = &nodes[i];
-                if n.is_snag() || n.order == 0 || branch_light(n) < r.min_light || n.radius() > max_r {
-                    return false;
-                }
-                // A lumped (LOD) unit holds wood up to `unit_years` older
-                // than its last extension.
-                let wood_age = year.saturating_sub(n.birth_year) + (n.unit_years as u32).saturating_sub(1);
-                wood_age >= r.min_wood_age_years
-            })
-            .collect();
-        if cand.is_empty() {
+        let (center, sites) = self.blossom_sites();
+        if sites.is_empty() {
             return (Vec::new(), Vec::new());
         }
-        let mut center = Vec3::ZERO;
-        for &i in &cand {
-            center += nodes[i].end(ext);
-        }
-        center = center * (1.0 / cand.len() as f32);
-        center.x = 0.0;
-        center.z = 0.0;
-        let cards = mesh::CARDS_PER_CLUSTER;
-        let n_max = ((FLOWER_TRI_BUDGET as f32 * 0.95) / (2.0 * cards as f32 * cand.len() as f32)).floor().max(1.0) as usize;
         let s_pref = r.flower_cluster_cm * 0.01;
-        let s_max = (voxel * 0.8).max(s_pref);
-        let spread = (0.4 * voxel).max(0.05);
         let fruit_ratio = r.fruit_cluster_cm / r.flower_cluster_cm.max(0.1);
         let fl_open = self.repro.flower_amount();
         let remaining = self.repro.fruit_remaining(r);
@@ -1862,27 +1940,13 @@ impl Simulation {
         let rcol = self.fruit_color();
         let panicle = r.blossom_shape == crate::genome::BlossomShape::ErectPanicle;
         let pendent = matches!(r.blossom_shape, crate::genome::BlossomShape::PendentCatkin | crate::genome::BlossomShape::PendentRaceme);
-        let bouquets = fl3d && self.genome.floral.flowers_per_node > 1.0;
         let rim = if panicle && fl_amount > 0.0 { FoliageRim::new(&self.leaf_clusters(), center) } else { None };
         let mut clusters = Vec::new();
-        for &i in &cand {
-            let n = &nodes[i];
-            let lit = branch_light(n).clamp(0.0, 1.0);
-            let area = r.flower_density * voxel * voxel * lit;
-            let count = ((area / (cards as f32 * s_pref * s_pref)).round() as usize).clamp(1, n_max);
-            let size = (area / (cards as f32 * count as f32)).sqrt().clamp(s_pref, s_max);
-            let start = n.start;
-            let len = (n.end(ext) - start).length();
-            for k in 0..count {
-                let ck = rng::hash(self.seed, S_FLOWER, n.id as u64, 1 + k as u64);
+        {
+            for site in &sites {
+                let n = &nodes[site.node];
+                let (size, ck, pos) = (site.size, site.ck, site.pos);
                 let u = |s: u64| rng::unit(rng::mix(ck ^ s));
-                // An erect panicle stands at the end of the shoot; a cluster anywhere along it.
-                let along = start + n.dir * (len * if panicle { 0.75 + 0.25 * u(1) } else { 0.15 + 0.85 * u(1) });
-                let rv = Vec3::new(u(2) - 0.5, u(3) - 0.5, u(4) - 0.5) * 2.0;
-                // A bouquet grows at the tip of a spur, on the wood (spur length ~3 cm, estimated): spread over the
-                // crown like the cards, a pear's bouquets hung in mid-air away from any branch.
-                let reach = if bouquets { 0.03 } else { spread };
-                let pos = along + rv.normalize_or(Vec3::Y) * (reach * u(5).sqrt());
                 let v = 0.9 + 0.15 * u(6);
                 // Flowers open (and drop) cluster by cluster.
                 if fl_amount > 0.0 && u(7) < fl_open {

@@ -960,6 +960,12 @@ pub struct ReproductionTraits {
     /// false.
     #[serde(default)]
     pub showy_corolla: bool,
+    /// Leaves of the rosette at the foot of each flower cluster: the flowers
+    /// open from a mixed bud at the tip of a spur, with its leaves (an
+    /// apple's "bourse"). 0 = no rosette (default; flowers from pure buds).
+    /// Drawn as a short leafy card under each bouquet ([`crate::TreeSim`]).
+    #[serde(default)]
+    pub bud_rosette_leaves: f32,
     /// Fraction of flower clusters that set fruit in a frost-free year.
     pub fruit_set: f32,
     /// Daily minimum (degC) that kills open flowers (late frost).
@@ -1312,6 +1318,7 @@ impl Default for ReproductionTraits {
             fruit_cluster_cm: 3.0,
             flower_color: [0.65, 0.62, 0.30],
             showy_corolla: false,
+            bud_rosette_leaves: 0.0,
             fruit_set: 0.3,
             flower_frost_c: -2.5,
             fruit_ripening_days: 120.0,
