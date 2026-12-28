@@ -306,6 +306,7 @@ uniform float vigor = 1.0;      // 0 = dormant dull grass, 1 = fresh green
 uniform float fresh = 0.5;      // 0 = deep summer green, 1 = bright spring green
 uniform float dryness = 0.0;
 uniform float litter = 0.0;
+uniform float decay = 0.0;      // feuilles tombées : 0 fraîches, 1 retournées à la terre
 uniform float frost = 0.0;
 uniform float crown_r = 3.0;
 varying vec3 wpos;
@@ -339,8 +340,10 @@ void fragment() {
 	grass = mix(grass, straw * (0.85 + 0.3 * patch), dryness);
 	vec3 col = grass * (0.80 + 0.40 * blades) * 0.72;  // vert moyen, comme le pré (Landscape)
 	// Leaf litter under (and a bit beyond) the crown: scattered leaves + a general warm tint.
-	float cover = litter * smoothstep(crown_r * 1.15 + 0.5, crown_r * 0.25, r);
+	float cover = litter * smoothstep(crown_r * (1.15 + 0.5 * decay) + 0.5, crown_r * 0.25, r);
 	col = mix(col, col * vec3(1.15, 0.78, 0.50), cover * 0.55);
+	// Feuilles qui pourrissent l'hiver : le sol fonce vers la couleur de la terre, puis l'herbe reprend.
+	col = mix(col, vec3(0.13, 0.095, 0.06) * (0.8 + 0.4 * blades), cover * decay * 0.7);
 	for (int layer = 0; layer < 2; layer++) {
 		float sc = layer == 0 ? 1.5 : 3.4;
 		vec2 sp = p * sc + float(layer) * 17.0;
@@ -354,6 +357,7 @@ void fragment() {
 		float present = step(1.0 - cover * 0.9, hash13(ci + 5.1));
 		vec3 lc = mix(vec3(0.58, 0.38, 0.12), vec3(0.30, 0.17, 0.06), h.x);
 		lc = mix(lc, vec3(0.48, 0.20, 0.07), step(0.8, h.y));
+		lc = mix(lc, vec3(0.12, 0.085, 0.055), decay);
 		col = mix(col, lc * (0.8 + 0.4 * h.y), leaf * present);
 	}
 	// Frost: pale, slightly sparkling.
@@ -692,7 +696,7 @@ func set_dry_front(depth_m: float) -> void:
 
 ## Seasonal look of the top: vigor 0..1 (green vs dormant), fresh 0..1 (spring vs summer green), dryness,
 ## litter and frost 0..1 each.
-func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost: float, crown_r: float) -> void:
+func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost: float, crown_r: float, decay: float = 0.0) -> void:
 	for m: ShaderMaterial in [_top_mat, _top_dither_mat, _top_a2c_mat]:
 		m.set_shader_parameter("vigor", vigor)
 		m.set_shader_parameter("fresh", fresh)
@@ -700,6 +704,7 @@ func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost
 		m.set_shader_parameter("litter", litter)
 		m.set_shader_parameter("frost", frost)
 		m.set_shader_parameter("crown_r", crown_r)
+		m.set_shader_parameter("decay", decay)
 
 
 ## Azimuth of the cut face `which` (0 = right-hand face seen from the wedge axis, 1 = left-hand one).
@@ -711,6 +716,11 @@ func face_azimuth(which: int) -> float:
 func face_normal(which: int) -> Vector3:
 	var a: float = face_azimuth(which)
 	return Vector3(-cos(a), 0.0, sin(a)) if which == 0 else Vector3(cos(a), 0.0, -sin(a))
+
+
+## Shown rim radius per sector (ENV_SECTORS values, convention of _sample) : Landscape starts its meadow there.
+func rim_samples() -> PackedFloat32Array:
+	return _rim
 
 
 ## Shown rim radius (m) at azimuth `a` (no rim noise).

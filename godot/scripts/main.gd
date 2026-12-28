@@ -88,6 +88,7 @@ var tree_h: float = 0.0
 var tree_crown_r: float = 0.0
 var tree_root_depth: float = 0.0
 var _litter_smooth: float = 0.0
+var _fall_color: Color = Color(0.72, 0.42, 0.12)
 var _fresh_smooth: float = 0.5
 var _vigor_smooth: float = 1.0
 
@@ -1302,7 +1303,7 @@ func _update_view_state(delta: float) -> void:
 	var vigor_t: float = smoothstep(0.12, 0.42, warm)
 	var fresh_t: float = 1.0 if (phase == 1 or phase == 2) else (0.3 if phase == 3 else 0.1)
 	var crown_r: float = tree_crown_r
-	var litter_t: float = _litter_for_day(doy) * smoothstep(0.4, 2.5, crown_r)
+	var litter_t: float = _litter_for_day(doy) * smoothstep(0.2, 1.2, crown_r)
 	_vigor_smooth = lerpf(_vigor_smooth, vigor_t, k)
 	_fresh_smooth = lerpf(_fresh_smooth, fresh_t, k)
 	_litter_smooth = lerpf(_litter_smooth, litter_t, k)
@@ -1310,10 +1311,17 @@ func _update_view_state(delta: float) -> void:
 	var frost: float = smoothstep(1.5, -3.0, temp)
 	# Snow of the region's winter (mountains) whitens the plug's top like the meadow around it.
 	var snow: float = backdrop.snow_cover()
-	soil.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, maxf(frost, snow), crown_r)
+	var decay: float = _litter_decay(doy)
+	soil.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, maxf(frost, snow), crown_r, decay)
 	landscape.set_ground(_vigor_smooth, _fresh_smooth, dryness, _litter_smooth, frost, snow)
+	# Feuilles tombées en 3D : la couleur d'automne du feuillage, retenue à la chute ; peu sous un persistant.
+	if phase == 5:
+		_fall_color = sim.get_leaf_color()
+	var leaves_k: float = 0.25 if sim.get_evergreen() else 1.0
+	landscape.set_season(float(doy), _litter_smooth * leaves_k, decay, _fall_color, crown_r)
 	landscape.set_extent(soil.radius, cam.distance if cam != null else 6.0)
 	landscape.set_wedge(soil.wedge_dir, soil.wedge_width)
+	landscape.set_rim(soil.rim_samples())
 	landscape.visible = not soil.xray
 	backdrop.set_dim(0.5 if soil.xray else (0.2 if flux.enabled else 0.0))
 	backdrop.set_night(_night)
@@ -1328,15 +1336,24 @@ func _update_view_state(delta: float) -> void:
 	_update_foliage_season(delta)
 
 
-## Ground litter 0..1 over the year: builds up during leaf fall (Oct-Nov), fades through winter, almost
-## gone by summer.
+## Ground litter 0..1 over the year: builds up during leaf fall (Oct-Nov), stays through winter (the leaves rot
+## in place, _litter_decay), gone by early summer when the grass has grown back over it.
 static func _litter_for_day(doy: int) -> float:
 	var d: float = float(doy)
-	if d < 110.0:
-		return lerpf(1.0, 0.12, smoothstep(0.0, 110.0, d))
-	if d < 220.0:
-		return lerpf(0.12, 0.0, smoothstep(110.0, 220.0, d))
+	if d < 150.0:
+		return lerpf(1.0, 0.0, smoothstep(85.0, 150.0, d))
 	return smoothstep(265.0, 325.0, d)
+
+
+## Décomposition des feuilles tombées 0..1 : fraîches à la chute (octobre-novembre), brunes en janvier, de la couleur
+## de la terre au printemps (vers de terre, champignons : [à sourcer], durée réglée à l'œil).
+static func _litter_decay(doy: int) -> float:
+	var d: float = float(doy)
+	if d >= 330.0:
+		return smoothstep(330.0, 365.0 + 120.0, d)
+	if d < 265.0:
+		return smoothstep(330.0 - 365.0, 120.0, d)
+	return 0.0
 
 
 ## SOIL HORIZONS. Placeholder: fixed horizon depths, per-layer water derived from the single
@@ -2466,6 +2483,7 @@ func _run_selftest() -> void:
 	# 10. Season look: backdrop warm in summer / cool in winter, litter in autumn, soil layer defaults.
 	_check("backdrop: summer warm, winter cool", Backdrop.warmth_for_day(172) > 0.95 and Backdrop.warmth_for_day(355) < 0.15)
 	_check("litter: autumn heavy, summer gone", _litter_for_day(310) > 0.8 and _litter_for_day(200) < 0.02)
+	_check("litter: stays all winter, rots by spring", _litter_for_day(40) > 0.95 and _litter_decay(300) == 0.0 and _litter_decay(20) > 0.2 and _litter_decay(110) > 0.9)
 	var hb: PackedFloat32Array = sim.get_horizon_bottoms()
 	var increasing: bool = hb.size() >= 2
 	for i: int in range(1, hb.size()):

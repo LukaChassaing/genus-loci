@@ -17,12 +17,15 @@ uniform float vigor = 1.0;
 uniform float fresh = 0.5;
 uniform float dryness = 0.0;
 uniform float litter = 0.0;
+uniform float decay = 0.0;      // feuilles tombées : 0 fraîches, 1 retournées à la terre
+uniform float crown_r = 2.0;
 uniform float frost = 0.0;
 uniform float snow = 0.0;
 uniform float forest = 0.0;     // 0 = grass, 1 = forest floor
 uniform float paved = 0.0;      // 1 = the stone paving of the greenhouse
 uniform float hole_r = 1.0;     // the plug's own top is drawn by SoilBlock
 uniform vec2 to_cam = vec2(0.0, 1.0);
+uniform float rim[32];          // bord irrégulier de la motte (SoilBlock.rim_samples), par secteur
 uniform float fade_near = 18.0;
 uniform float fade_far = 70.0;
 uniform float cut_soft = 0.04;
@@ -41,7 +44,14 @@ void vertex() {
 void fragment() {
 	vec2 p = wpos.xz;
 	float r = length(p);
-	if (r < hole_r) discard;
+	// Le pré s'arrête au bord réel de la motte (irrégulier) : un trou rond laissait voir la peinture du fond entre les
+	// deux. Même convention que SoilBlock._sample (azimut atan(x, z), secteur 0 centré sur +x).
+	float az = mod(1.5707963 - atan(p.x, p.y), 6.2831853) / 6.2831853 * 32.0 - 0.5;
+	int i0 = int(floor(az));
+	float fr = az - float(i0);
+	i0 = (i0 + 32) % 32;
+	float rim_r = rim[0] > 0.0 ? mix(rim[i0], rim[(i0 + 1) % 32], fr) : hole_r;
+	if (r < rim_r - 0.01) discard;
 	// The cut: nothing on the camera's side of the line through the trunk.
 	if (dot(p, to_cam) > 0.0) discard;
 	float patch = vn(p * 0.7) * 0.6 + vn(p * 2.3) * 0.4;
@@ -66,7 +76,11 @@ void fragment() {
 	// Forest floor: moss and old leaves, more litter.
 	vec3 floor_c = mix(vec3(0.22, 0.17, 0.09), vec3(0.16, 0.24, 0.09), vn(p * 1.3));
 	col = mix(col, floor_c * (0.8 + 0.4 * blades), forest * 0.75);
-	col = mix(col, col * vec3(1.15, 0.78, 0.50), clamp(litter + forest * 0.3, 0.0, 1.0) * 0.45);
+	float under = smoothstep(crown_r * (1.5 + 0.6 * decay) + 1.0, crown_r * 0.3, r);
+	col = mix(col, col * vec3(1.15, 0.78, 0.50), clamp(litter * (0.35 + 0.65 * under) + forest * 0.3, 0.0, 1.0) * 0.45);
+	// Feuilles qui pourrissent l'hiver : sous le houppier (un peu plus large à mesure qu'elles se dispersent) le sol
+	// fonce vers la couleur de la terre, puis l'herbe reprend au printemps.
+	col = mix(col, vec3(0.13, 0.095, 0.06) * (0.8 + 0.4 * blades), litter * decay * under * 0.55);
 	col = mix(col, vec3(0.86, 0.90, 0.94) * (0.9 + 0.1 * blades), max(frost * 0.72, snow * (0.75 + 0.25 * patch)));
 	// Greenhouse: light stone slabs (about 1.2 m x 0.8 m) with pale joints, no frost, no litter.
 	vec2 slab = p / vec2(1.2, 0.8);
@@ -89,6 +103,8 @@ var mat: ShaderMaterial
 var mesh_i: MeshInstance3D
 ## Herbe en relief près de la motte (GrassTufts).
 var grass: GrassTufts
+## Herbes hautes, fleurs des champs et feuilles tombées (MeadowFlora).
+var flora: MeadowFlora
 var _forest: float = 0.0
 var _paved: float = 0.0
 
@@ -111,6 +127,8 @@ func _ready() -> void:
 	add_child(mesh_i)
 	grass = GrassTufts.new()
 	add_child(grass)
+	flora = MeadowFlora.new()
+	add_child(flora)
 
 
 func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost: float, snow: float) -> void:
@@ -121,19 +139,32 @@ func set_ground(vigor: float, fresh: float, dryness: float, litter: float, frost
 	mat.set_shader_parameter("frost", frost)
 	mat.set_shader_parameter("snow", snow)
 	grass.set_ground(vigor, fresh, dryness, frost, snow)
+	flora.set_ground(vigor, dryness, frost, snow)
+
+
+## Feuilles tombées (part au sol, décomposition, couleur d'automne) et jour de l'année des fleurs des champs.
+func set_season(doy: float, litter: float, decay: float, leaf_col: Color, crown_r: float) -> void:
+	mat.set_shader_parameter("decay", decay)
+	mat.set_shader_parameter("crown_r", crown_r)
+	flora.set_season(doy, litter, decay, leaf_col, crown_r)
+
+
+func _update_hide() -> void:
+	grass.mat.set_shader_parameter("hide", maxf(_paved, _forest * 0.85))
+	flora.set_hide(maxf(_paved, _forest), _paved)
 
 
 func set_forest(v: float) -> void:
 	mat.set_shader_parameter("forest", v)
 	_forest = v
-	grass.mat.set_shader_parameter("hide", maxf(_paved, _forest * 0.85))
+	_update_hide()
 
 
 ## 1 : le dallage de la grande serre (mode libre, plante à l'abri).
 func set_paved(v: float) -> void:
 	mat.set_shader_parameter("paved", v)
 	_paved = v
-	grass.mat.set_shader_parameter("hide", maxf(_paved, _forest * 0.85))
+	_update_hide()
 
 
 ## The plug's rim (the landscape starts there) and the view distance (where it fades into the painting).
@@ -144,12 +175,22 @@ func set_extent(hole_r: float, view_dist: float) -> void:
 	mat.set_shader_parameter("fade_far", maxf(hole_r * 3.5, view_dist * 1.2))
 	grass.mat.set_shader_parameter("hole_r", hole_r)
 	grass.mat.set_shader_parameter("fade_far", clampf(maxf(hole_r * 2.5, view_dist * 0.6), 2.0, GrassTufts.RAYON))
+	flora.set_param(&"hole_r", hole_r)
+	flora.set_param(&"fade_far", clampf(maxf(hole_r * 2.5, view_dist * 0.7), 2.5, MeadowFlora.RAYON))
+
+
+## Bord de la motte par secteur (SoilBlock.rim_samples) : le pré commence là.
+func set_rim(samples: PackedFloat32Array) -> void:
+	if samples.size() == 32:
+		mat.set_shader_parameter("rim", samples)
 
 
 ## Le coin ouvert de la motte (SoilBlock.wedge_dir, wedge_width) : pas d'herbe dans la coupe.
 func set_wedge(dir_rad: float, width_rad: float) -> void:
 	grass.mat.set_shader_parameter("wedge_dir", dir_rad)
 	grass.mat.set_shader_parameter("wedge_w", width_rad)
+	flora.set_param(&"wedge_dir", dir_rad)
+	flora.set_param(&"wedge_w", width_rad)
 
 
 func _process(_delta: float) -> void:
@@ -160,3 +201,4 @@ func _process(_delta: float) -> void:
 	if c.length() > 0.001:
 		mat.set_shader_parameter("to_cam", c.normalized())
 		grass.mat.set_shader_parameter("to_cam", c.normalized())
+		flora.set_param(&"to_cam", c.normalized())
