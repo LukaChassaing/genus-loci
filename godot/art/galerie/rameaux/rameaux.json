@@ -1,21 +1,23 @@
 {
 	"abies_alba": [],
 	"acer_cappadocicum": [
-		"fruit"
+		"fruit",
+		"fleur"
 	],
 	"acer_macrophyllum": [
 		"fleur",
 		"fruit"
 	],
 	"acer_platanoides": [
-		"fleur",
-		"fruit"
+		"fruit",
+		"fleur"
 	],
 	"acer_pseudoplatanus": [
 		"fleur",
 		"fruit"
 	],
 	"acer_rubrum": [
+		"fleur",
 		"fruit"
 	],
 	"aesculus_carnea": [
@@ -65,6 +67,7 @@
 		"fruit"
 	],
 	"cercidiphyllum_japonicum": [
+		"fleur",
 		"fruit"
 	],
 	"corylus_avellana": [
@@ -91,8 +94,8 @@
 		"fruit"
 	],
 	"juglans_ailantifolia": [
-		"fleur",
-		"fruit"
+		"fruit",
+		"fleur"
 	],
 	"juglans_nigra": [
 		"fleur",
@@ -104,7 +107,7 @@
 	],
 	"lactuca_sativa": [],
 	"larix_decidua": [
-		"feuille"
+		"fruit"
 	],
 	"lathyrus_oleraceus": [],
 	"liquidambar_styraciflua": [
@@ -145,8 +148,8 @@
 		"fleur"
 	],
 	"platanus_hispanica": [
-		"fleur",
-		"fruit"
+		"fruit",
+		"fleur"
 	],
 	"populus_alba": [
 		"fleur",
@@ -171,9 +174,11 @@
 		"fruit"
 	],
 	"prunus_avium": [
+		"fleur",
 		"fruit"
 	],
 	"prunus_domestica": [
+		"fleur",
 		"fruit"
 	],
 	"prunus_persica": [
@@ -243,8 +248,8 @@
 	],
 	"raphanus_sativus": [],
 	"ribes_nigrum": [
-		"fruit",
-		"fleur"
+		"fleur",
+		"fruit"
 	],
 	"ribes_rubrum": [
 		"fruit",
@@ -363,8 +368,8 @@
 		"fruit"
 	],
 	"salvia_verticillata": [
-		"fleur",
-		"fruit"
+		"fruit",
+		"fleur"
 	],
 	"sassafras_albidum": [
 		"fleur",

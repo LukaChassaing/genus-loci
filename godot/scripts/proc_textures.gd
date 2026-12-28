@@ -1427,7 +1427,9 @@ void fragment() {
 	vec4 tf = texture(flower_tex, UV);
 	vec4 tr = texture(fruit_tex, UV);
 	vec4 t = mix(tf, tr, is_fruit);
-	ALBEDO = t.rgb * COLOR.rgb;
+	// Couleur de la fiche en sRGB, comme la texture (source_color) : en linéaire pour ALBEDO.
+	vec3 vc = COLOR.rgb;
+	ALBEDO = t.rgb * mix(vc / 12.92, pow((vc + 0.055) / 1.055, vec3(2.4)), step(0.04045, vc));
 	// Mip-mapping averages the cut-outs away at a distance: push the alpha back up, the more the coarser the mip
 	// level (as the leaves, make_leaf_material), so a crown in bloom stays a cloud.
 	vec2 tsize = vec2(textureSize(flower_tex, 0));

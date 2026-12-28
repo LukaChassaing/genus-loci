@@ -661,7 +661,10 @@ vec3 unpack(float p) {
 	float r = mod(p, 256.0);
 	float g = mod(floor(p / 256.0), 256.0);
 	float b = floor(p / 65536.0);
-	return vec3(r, g, b) / 255.0;
+	// Les couleurs des fiches sont en sRGB ; ALBEDO attend du linéaire (comme un uniform source_color). Sans
+	// conversion, un rouge sombre (0,8 ; 0,18 ; 0,26) s'affichait saumon et un rose vif presque blanc.
+	vec3 s = vec3(r, g, b) / 255.0;
+	return mix(s / 12.92, pow((s + 0.055) / 1.055, vec3(2.4)), step(0.04045, s));
 }
 void vertex() {
 	float stage = INSTANCE_CUSTOM.x;
