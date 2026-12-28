@@ -260,7 +260,9 @@ pub enum Symmetry {
 pub struct FloralTraits {
     pub inflorescence: Inflorescence,
     /// Flowers per flowering node (per verticillaster, both cymes; per
-    /// corymb for a corymb).
+    /// corymb for a corymb). Also read by a blossom-card tree with flowers
+    /// drawn in 3D: above 1, each blossom place is a bouquet of this many
+    /// flowers (the cyme of an apple spur).
     pub flowers_per_node: f32,
     /// Relative spread of `flowers_per_node` between nodes (0..1).
     pub flowers_per_node_spread: f32,
@@ -369,6 +371,9 @@ impl FloralTraits {
         let d = FloralTraits::default();
         let mut f = self.clone();
         f.flower_size_cm = d.flower_size_cm;
+        // Flowers per bouquet at each blossom-card place (sim.rs, blossom_layout).
+        f.flowers_per_node = d.flowers_per_node;
+        f.flowers_per_node_spread = d.flowers_per_node_spread;
         f.petal_width_ratio = d.petal_width_ratio;
         f.petal_notch = d.petal_notch;
         f.petal_cup = d.petal_cup;

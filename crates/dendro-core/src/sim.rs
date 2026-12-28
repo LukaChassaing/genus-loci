@@ -1910,16 +1910,35 @@ impl Simulation {
                     };
                     if fl3d {
                         // A few flowers over the cluster, facing outwards, opening one after the other.
-                        let k = ((r.flower_cluster_cm * 0.01 / flower_m.max(1e-3)).round() as usize).clamp(1, 4);
+                        // `floral.flowers_per_node` > 1: a real bouquet (the cyme of 3-7 flowers on an apple spur),
+                        // the central flower in the middle, the others in a ring at the pedicel's reach. Else a
+                        // few flowers spread over the whole card.
+                        let fl = &self.genome.floral;
+                        let bouquet = fl.flowers_per_node > 1.0;
+                        let k = if bouquet {
+                            ((fl.flowers_per_node * (1.0 + fl.flowers_per_node_spread * (2.0 * u(19) - 1.0))).round() as usize).clamp(1, 9)
+                        } else {
+                            ((r.flower_cluster_cm * 0.01 / flower_m.max(1e-3)).round() as usize).clamp(1, 4)
+                        };
+                        let reach = (fl.pedicel_cm * 0.01 * 0.8).max(flower_m * 0.6);
                         let side = dir.cross(Vec3::Y).normalize_or(Vec3::new(1.0, 0.0, 0.0));
                         let side2 = dir.cross(side).normalize_or(Vec3::new(0.0, 0.0, 1.0));
                         for j in 0..k {
                             let w = |s: u64| rng::unit(rng::mix(ck ^ (s + 64 * (j as u64 + 1))));
-                            let a = std::f32::consts::TAU * (j as f32 / k as f32 + 0.3 * w(1));
-                            let off = (side * a.dcos() + side2 * a.dsin()) * (csize * 0.28 * w(2).sqrt()) + dir * (csize * 0.25 * w(3));
+                            let off = if !bouquet {
+                                let a = std::f32::consts::TAU * (j as f32 / k as f32 + 0.3 * w(1));
+                                (side * a.dcos() + side2 * a.dsin()) * (csize * 0.28 * w(2).sqrt()) + dir * (csize * 0.25 * w(3))
+                            } else if j == 0 {
+                                dir * (reach * 0.4)
+                            } else {
+                                let a = std::f32::consts::TAU * ((j - 1) as f32 / (k - 1) as f32 + 0.15 * w(1));
+                                (side * a.dcos() + side2 * a.dsin()) * (reach * (0.75 + 0.25 * w(2))) + dir * (reach * 0.15 * w(3))
+                            };
                             let out = (pos - center).normalize_or(Vec3::Y);
                             let facing = (dir * 0.5 + out * 0.6 + Vec3::Y * 0.3 + Vec3::new(w(4) - 0.5, w(5) - 0.5, w(6) - 0.5) * 0.6).normalize_or(Vec3::Y);
-                            let stage = (bloom * 1.5 - 0.25 - 0.45 * w(7)).clamp(-1.0, 0.99);
+                            // In a bouquet the central flower opens first, the ring after it.
+                            let late = if bouquet { if j == 0 { 0.0 } else { 0.05 + 0.1 * w(7) } } else { 0.45 * w(7) };
+                            let stage = (bloom * 1.5 - 0.25 - late).clamp(-1.0, 0.99);
                             let c1 = [(fc1[0] * v).min(1.0), (fc1[1] * v).min(1.0), (fc1[2] * v).min(1.0)];
                             inst.push(FlowerInstance { kind: FlowerKind::Flower, pos: (pos + off).to_array(), facing: facing.to_array(), axis: dir.to_array(), stage, size_m: flower_m * (0.85 + 0.3 * w(8)), color: c1, color2: fc2 });
                         }

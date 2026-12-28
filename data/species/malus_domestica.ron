@@ -211,6 +211,8 @@
     // or pale pink, many stamens (Wikipedia EN and DE; docs/species/faits_communes.md). Petal width estimated (rounded petals,
     // separate at their base).
     floral: (
+        flowers_per_node: 5.0, // cyme of 3-7 flowers on the spurs [en wiki, docs/species/faits_communes.md]
+        flowers_per_node_spread: 0.4,
         flower_size_cm: 3.5,
         petal_width_ratio: 1.35,
         petal_cup: 0.35,

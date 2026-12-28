@@ -301,8 +301,8 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 	var notch: float = float(t.get("petal_notch", 0.0))
 	var cup: float = float(t.get("petal_cup", 0.3))
 	var hinge: float = 0.06
-	var nu: int = 5
-	var nv: int = 3
+	var nu: int = 7
+	var nv: int = 5
 	for i: int in n:
 		var phi: float = TAU * float(i) / float(n)
 		var dr: Vector3 = Vector3(cos(phi), 0.0, sin(phi))
@@ -313,13 +313,16 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 		for iu: int in nu:
 			var u: float = float(iu) / float(nu - 1)
 			var row: Array = []
-			var w: float = half * pow(sin(PI * (0.12 + 0.80 * u)), 0.6) * (0.35 + 0.65 * u)
+			# Pétale obovale : onglet étroit, plus large aux deux tiers, bout arrondi (demi-cercle), pas un bord plat
+			# (5 x 3 points donnaient un polygone que Pl@ntNet lisait comme une Apocynacée).
+			var tip: float = maxf(0.0, (u - 0.55) / 0.45)
+			var w: float = half * 0.9 * (0.15 + 0.85 * smoothstep(0.0, 0.7, u)) * sqrt(maxf(0.0, 1.0 - tip * tip))
 			for iv: int in nv:
 				var v: float = float(iv) / float(nv - 1) * 2.0 - 1.0
 				var r: float = hinge + (0.5 - hinge) * u
 				# Échancrure : le milieu du bout recule.
 				r -= notch * 0.07 * u * u * (1.0 - absf(v))
-				var h: float = cup * 0.22 * u * u + 0.015 * u * absf(v) * cup
+				var h: float = cup * 0.22 * u * u + 0.12 * u * v * v * cup
 				row.append(dr * r + side * (w * v) + Vector3.UP * h)
 			grid.append(row)
 		for iu: int in nu - 1:
@@ -338,14 +341,20 @@ static func _actinomorphic(t: Dictionary) -> ArrayMesh:
 		st.set_color(_c(0.66, 0.0)); st.add_vertex(Vector3(cos(a0), 0.0, sin(a0)) * hinge * 1.1 + Vector3.UP * 0.02)
 	var show: float = float(t.get("stamen_display", 0.0))
 	if show > 0.05:
-		var ns: int = 18
+		# Filets pâles (radial 0) portant chacun une anthère colorée (radial 1) : une couronne d'étamines, pas une
+		# étoile de lames de la couleur de l'anthère.
+		var ns: int = 24
 		for k: int in ns:
 			var a: float = TAU * (float(k) + 0.5 * float(k % 2)) / float(ns)
 			var rr: float = hinge * (0.9 + 0.5 * float(k % 3) / 2.0)
-			var base: Vector3 = Vector3(cos(a), 0.0, sin(a)) * rr * 0.6 + Vector3.UP * 0.02
-			var top: Vector3 = Vector3(cos(a), 0.0, sin(a)) * rr * 1.6 + Vector3.UP * (0.06 + 0.05 * show)
-			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.012
-			_quad(st, base - sd, top - sd * 1.6, top + sd * 1.6, base + sd, _c(1.0, 0.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 0.0))
+			var out: Vector3 = Vector3(cos(a), 0.0, sin(a))
+			var base: Vector3 = out * rr * 0.6 + Vector3.UP * 0.02
+			var top: Vector3 = out * rr * 1.6 + Vector3.UP * (0.06 + 0.05 * show)
+			var sd: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.006
+			_quad(st, base - sd, top - sd, top + sd, base + sd, _c(1.0, 0.0), _c(1.0, 0.0), _c(1.0, 0.0), _c(1.0, 0.0))
+			var an: Vector3 = Vector3(-sin(a), 0.0, cos(a)) * 0.016
+			var up: Vector3 = (top - base).normalized() * 0.022
+			_quad(st, top - an, top - an + up, top + an + up, top + an, _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0), _c(1.0, 1.0))
 	# Sépales, sous la corolle (réfléchis).
 	for i: int in 5:
 		var phi: float = TAU * (float(i) + 0.5) / 5.0
@@ -767,7 +776,8 @@ void fragment() {
 		} else if (part < 0.8) {
 			col = calyx_color;
 		} else {
-			col = stamen_color;
+			// Étamine : filet pâle, anthère colorée au bout (radial 1).
+			col = radial > 0.5 ? stamen_color : vec3(0.93, 0.90, 0.80);
 		}
 		float lit = 0.35;
 		if (mode == 3) {
