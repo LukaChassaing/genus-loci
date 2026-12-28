@@ -194,29 +194,46 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 	if warm:
 		probe = _new_sim(reg, idx, true)
 		await _advance(probe, years * 365)
-	# Dernière année : jours de la plus forte densité de fleurs et de fruits.
+	# Arbre de vie courte (le pêcher meurt vers 20 ans) : plus jeune, de moitié en moitié, jusqu'à 5 ans.
+	while years > 5 and not bool(probe.get_vitality().get("trunk_alive", true)):
+		years = maxi(5, years / 2)
+		probe = _new_sim(reg, idx, warm)
+		await _advance(probe, years * 365)
 	var best_f: float = 0.0
 	var best_r: float = 0.0
 	var day_f: int = -1
 	var day_r: int = -1
-	# Graine : le premier jour où le mode libre montre sa vue Graine (fruits mûrs, OrganViews.seasonal).
 	var day_g: int = -1
 	var has_seed: bool = not (probe.get_floral_traits().get("seed", {}) as Dictionary).is_empty()
-	var ground: Dictionary = {}
-	for d: int in range(1, 366):
-		probe.advance_days(1.0)
-		if day_g < 0 and bool(OrganViews.seasonal(probe, ground, has_seed)["graine"]):
-			day_g = d
-		if probe.get_flower_density() > best_f + 1e-4:
-			best_f = probe.get_flower_density()
-			day_f = d
-		# Fruits nombreux et mûrs : la densité pondérée par la maturité.
-		var fr: float = probe.get_fruit_density() * (0.2 + 0.8 * probe.get_fruit_ripeness())
-		if fr > best_r + 1e-4:
-			best_r = fr
-			day_r = d
-		if d % 30 == 0:
-			await get_tree().process_frame
+	while true:
+		# Dernière année : jours de la plus forte densité de fleurs et de fruits.
+		best_f = 0.0
+		best_r = 0.0
+		day_f = -1
+		day_r = -1
+		# Graine : le premier jour où le mode libre montre sa vue Graine (fruits mûrs, OrganViews.seasonal).
+		day_g = -1
+		var ground: Dictionary = {}
+		for d: int in range(1, 366):
+			probe.advance_days(1.0)
+			if day_g < 0 and bool(OrganViews.seasonal(probe, ground, has_seed)["graine"]):
+				day_g = d
+			if probe.get_flower_density() > best_f + 1e-4:
+				best_f = probe.get_flower_density()
+				day_f = d
+			# Fruits nombreux et mûrs : la densité pondérée par la maturité.
+			var fr: float = probe.get_fruit_density() * (0.2 + 0.8 * probe.get_fruit_ripeness())
+			if fr > best_r + 1e-4:
+				best_r = fr
+				day_r = d
+			if d % 30 == 0:
+				await get_tree().process_frame
+		# Un fruitier qui ne fleurit plus à cet âge (déclin) : plus jeune, de moitié en moitié.
+		if day_f > 0 or day_r > 0 or cat != "Fruitiers" or years <= 5:
+			break
+		years = maxi(5, years / 2)
+		probe = _new_sim(reg, idx, warm)
+		await _advance(probe, years * 365)
 	var shots: Array = [[BotanyPlates.DOY, "port"], [BotanyPlates.DOY, "feuille"]]
 	if cat in ARBRES:
 		shots.append([BotanyPlates.DOY, "ecorce"])
