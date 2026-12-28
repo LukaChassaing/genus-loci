@@ -68,3 +68,48 @@ l'organe de son contexte. Pommier, 2026-12-28 :
 | La même fleur sur notre scène | rang 17, *Rhododendron* |
 
 C'était donc le contexte, feuillage et cadrage, qui égarait le juge, et non la fleur.
+
+## 5. Juger le modèle, pas une vue
+
+    scripts/banc_modele.sh <dossier> <id1,id2> [organe] [graines] [vues] [--local]
+
+Le banc fait pousser plusieurs arbres de graines différentes (`DENDRO_PLANTNET_GRAINE`). Pour chaque arbre, il tire
+des vues au hasard (`DENDRO_PLANTNET_ALEA`) :
+
+- l'angle, dans ±60° du côté éclairé ;
+- la hauteur de la caméra ;
+- un cadre de 0,8 à 1,4 fois celui de l'organe.
+
+Les tirages sont reproductibles. Le banc compare ensuite chaque vue aux références, la fait juger, puis donne un
+bilan par espèce : la part des vues reconnues au genre au moins, la part à l'espèce dans les cinq premières, et le
+score moyen du genre.
+
+Les règles de prise de vue valent pour toutes les espèces et ne se retouchent jamais pour en faire passer une :
+
+- le bouquet ou le corymbe cadré à 1,6 fois son étendue ;
+- l'éclairage (`AMBIANT`, `EXPOSITION`) ;
+- le jour de la plus belle floraison, cherché sur les trois dernières années (`ANNEES_FLEUR`).
+
+Une correction va dans le modèle (géométrie, caractères, shaders, textures), jamais dans la caméra.
+
+**Ce qu'on peut attendre** (étalonnage du 2026-12-28, vraies photos de fleurs) :
+
+| Espèce | Vraies photos de fleurs |
+|---|---|
+| Pommier | espèce, 6 photos sur 6 (5 au rang 1, 1 au rang 2) |
+| Poirier | espèce, 4 photos sur 5 |
+| Pêcher | espèce, 4 photos sur 5 (la 5e au rang 2) |
+| Merisier | genre seulement, 5 photos sur 5 |
+| Églantier | genre, espèce dans les 5 premières sur 4 photos sur 5 |
+
+Pour les rosiers sauvages, la cible réaliste est donc le genre, avec l'espèce dans les cinq premières.
+
+**Où en est le modèle** (fleurs, 2 arbres × 3 vues par espèce, part des vues reconnues au moins au genre) :
+
+| Espèce | m0 (base) | m3 (2026-12-28) |
+|---|---|---|
+| Pommier | 0 % | 0 % |
+| Poirier | 0 % | 0 % |
+| Pêcher | 67 % | 50 % |
+| Merisier | 0 % | 0 % (l'espèce apparaît du rang 4 au rang 20) |
+| Églantier | 0 % | 17 % (83 % quand il était cadré sur ses feuilles) |

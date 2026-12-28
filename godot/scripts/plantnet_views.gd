@@ -11,8 +11,8 @@ extends Node
 ## Graine (plantes dont la graine est décrite, SeedLook) : une poignée tombée au sol, terre et herbe (SeedView),
 ## loin de la plante, vue d'en haut à environ 60°, le cadre 1,3 fois plus large que la poignée.
 ## Dates : port, feuille et écorce le jour BotanyPlates.DOY (juillet) ; rameau (arbres seulement : le rameau d'hiver,
-## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour de la dernière année où la
-## densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est ; graine le
+## nu chez un feuillu) le jour HIVER_JOUR de l'année qui suit ; fleur le jour des ANNEES_FLEUR dernières années
+## où la densité de fleurs est la plus forte, fruit celui où la densité de fruits, pondérée par leur maturité, l'est ; graine le
 ## premier jour où le mode libre montre sa vue Graine (OrganViews.seasonal : fruits mûrs). Une planche de potager n'a que
 ## son port, au jour où ses plantes sont les plus hautes.
 ##
@@ -43,6 +43,11 @@ const ECART_DEG: float = 60.0      # écart des vues multiples de part et d'autr
 ## Vue « rameau » sur un bourgeon : net jusqu'à RAMEAU_NET cadres derrière le bourgeon visé, flou au-delà, comme
 ## l'arrière-plan d'un gros plan pris au téléphone.
 const RAMEAU_NET: float = 0.5
+## Éclairage des vues (le même pour toutes les espèces) : DENDRO_PLANTNET_AMBIANT / _EXPOSITION pour un essai.
+var AMBIANT: float = float(OS.get_environment("DENDRO_PLANTNET_AMBIANT")) if OS.get_environment("DENDRO_PLANTNET_AMBIANT") != "" else 0.3
+var EXPOSITION: float = float(OS.get_environment("DENDRO_PLANTNET_EXPOSITION")) if OS.get_environment("DENDRO_PLANTNET_EXPOSITION") != "" else 1.1
+## Années parcourues pour le jour des fleurs et des fruits (la plus belle floraison, la plus belle récolte).
+const ANNEES_FLEUR: int = 3
 const HIVER_JOUR: int = 15         # jour de l'année de la vue d'hiver des arbres (rameau nu, mi-janvier)
 ## Vue feuille : rayon de la sphère gardée autour de la carte visée et largeur du cadre, en côtés de carte (une carte
 ## couvre `cluster_size_leaves` longueurs de feuille) ; la carte doit faire face à la caméra (FEUILLE_FACE, cosinus).
@@ -52,6 +57,15 @@ const FEUILLE_RAYON: float = 0.6
 const FEUILLE_CADRE: float = 1.1
 const FEUILLE_FACE: float = 0.3
 var VUES: int = maxi(1, int(OS.get_environment("DENDRO_PLANTNET_VUES"))) if OS.get_environment("DENDRO_PLANTNET_VUES") != "" else 1
+## Vues tirées au hasard (DENDRO_PLANTNET_ALEA=1) : pour juger le modèle et non une vue choisie, chaque gros plan prend
+## un angle autour de la plante (dans ±ECART_DEG du côté éclairé), une hauteur de caméra (ALEA_HAUT) et un cadre
+## (ALEA_CADRE fois le cadre de l'organe) tirés d'un hachage de l'espèce, de l'organe, de la vue et de la graine :
+## reproductibles, les mêmes pour toutes les espèces. DENDRO_PLANTNET_GRAINE=N fait pousser l'arbre d'une autre graine
+## (défaut BotanyPlates.SEED) : une autre couronne, d'autres bouquets.
+var ALEA: bool = OS.get_environment("DENDRO_PLANTNET_ALEA") != ""
+var GRAINE: int = int(OS.get_environment("DENDRO_PLANTNET_GRAINE")) if OS.get_environment("DENDRO_PLANTNET_GRAINE") != "" else BotanyPlates.SEED
+const ALEA_HAUT: Vector2 = Vector2(-0.15, 0.6)
+const ALEA_CADRE: Vector2 = Vector2(0.8, 1.4)
 
 var _vp: SubViewport
 var _host: PlantMount
@@ -96,10 +110,12 @@ func _build_viewport() -> void:
 	# très bleu, bleuissait le vert des couronnes), et exposition un peu relevée.
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.90, 0.92, 0.95)
-	e.ambient_light_energy = 0.55
-	e.tonemap_exposure = 1.2
+	# Ombres plus franches (lumière du ciel 0,55 -> AMBIANT, rendu ACES) : le contraste des vues valait 0,07 à 0,15
+	# contre ~0,20 sur les photos de référence (scripts/banc_reference.py, fleurs de 5 espèces, 2026-12-28).
+	e.ambient_light_energy = AMBIANT
+	e.tonemap_exposure = EXPOSITION
 	e.ssao_enabled = true
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.environment = e
 	_host.add_child(env)
 	_sun = DirectionalLight3D.new()
@@ -168,7 +184,7 @@ func _run() -> void:
 		var cat: String = cats[idx]
 		var rows: Array = await _species_views(reg, idx, id, cat, out)
 		for r: Array in rows:
-			tsv.store_line("\t".join(PackedStringArray([id, latin[idx], cat, r[0], str(r[1]), str(r[2]), r[3], RENDU, str(r[4])])))
+			tsv.store_line("\t".join(PackedStringArray([id, latin[idx], cat, r[0], str(r[1]), str(r[2]), r[3], RENDU + ("-alea-g%d" % GRAINE if ALEA else ""), str(r[4])])))
 		tsv.flush()
 		print("[plantnet] %3d/%d %s (%.0f s) : %s" % [n, todo.size(), id, (Time.get_ticks_msec() - t1) / 1000.0,
 			", ".join(PackedStringArray(rows.map(func(r: Array) -> String: return r[0])))])
@@ -206,7 +222,8 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 	var day_g: int = -1
 	var has_seed: bool = not (probe.get_floral_traits().get("seed", {}) as Dictionary).is_empty()
 	while true:
-		# Dernière année : jours de la plus forte densité de fleurs et de fruits.
+		# Les ANNEES_FLEUR dernières années : jours de la plus forte densité de fleurs et de fruits (comme un photographe
+		# attend une belle floraison : la dernière année seule tombait sur une année creuse du pommier, qui alterne).
 		best_f = 0.0
 		best_r = 0.0
 		day_f = -1
@@ -214,7 +231,7 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 		# Graine : le premier jour où le mode libre montre sa vue Graine (fruits mûrs, OrganViews.seasonal).
 		day_g = -1
 		var ground: Dictionary = {}
-		for d: int in range(1, 366):
+		for d: int in range(1, 365 * ANNEES_FLEUR + 1):
 			probe.advance_days(1.0)
 			if day_g < 0 and bool(OrganViews.seasonal(probe, ground, has_seed)["graine"]):
 				day_g = d
@@ -255,7 +272,7 @@ func _species_views(reg: TreeSim, idx: int, id: String, cat: String, out: String
 		await _advance(t, target - done)
 		done = target
 		for f: Array in await _shoot(t, s[1], id, out):
-			rows.append([s[1], years, s[0], f[0], f[1]])
+			rows.append([s[1], years + int(s[0]) / 365, int(s[0]) % 365, f[0], f[1]])
 	return rows
 
 
@@ -263,7 +280,7 @@ func _new_sim(reg: TreeSim, idx: int, warm: bool) -> TreeSim:
 	var t: TreeSim = TreeSim.new()
 	t.set_soil(reg.get_soil())
 	t.set_species(idx)
-	t.reset(BotanyPlates.SEED)
+	t.reset(GRAINE)
 	if warm:
 		var sp: Array = GreenhouseSpaces.SPACES[GreenhouseSpaces.SPACES.size() - 1]
 		t.set_greenhouse_watered(float(sp[2]), float(sp[3]), float(sp[4]), GreenhouseSpaces.IRRIGATION)
@@ -294,6 +311,14 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 	await get_tree().process_frame  # FlowerView remplit ses fleurs et fruits 3D dans _process
 	for k: int in n:
 		var off: float = 0.0 if n == 1 else ECART_DEG * (2.0 * k / (n - 1) - 1.0)
+		# Tirages de la vue (ALEA) : 0..1, reproductibles.
+		var ra: Array[float] = []
+		for j: int in 3:
+			ra.append(float(hash("%s|%s|%d|%d|%d" % [id, organ, k, GRAINE, j]) & 0xFFFFFF) / float(0xFFFFFF))
+		if ALEA and organ != "port":
+			off = ECART_DEG * (2.0 * ra[0] - 1.0)
+		var cam_up: float = lerpf(ALEA_HAUT.x, ALEA_HAUT.y, ra[1]) if ALEA else 0.2
+		var zoom: float = lerpf(ALEA_CADRE.x, ALEA_CADRE.y, ra[2]) if ALEA else 1.0
 		var side: Vector3 = lit.rotated(Vector3.UP, deg_to_rad(off))
 		_cam.near = 0.05
 		_cam.attributes = null
@@ -374,14 +399,14 @@ func _shoot(t: TreeSim, organ: String, id: String, out: String) -> Array:
 			"fleur", "fruit":
 				# Le même choix que les vues Fleur et Fruit du mode libre (OrganViews).
 				var want: bool = organ == "fruit"
-				var w: float = OrganViews.blossom_frame(t, want)
+				var w: float = OrganViews.blossom_frame(t, want) * zoom
 				var lo: float = box.position.y + box.size.y * (0.3 if box.size.y > 2.0 else 0.0)
 				var hi: float = box.position.y + box.size.y * (0.85 if box.size.y > 2.0 else 1.0)
 				var dist: float = w * 0.5 / tan(deg_to_rad(GROS_PLAN_FOV * 0.5))
-				var p: Variant = OrganViews.visible_point(_host, OrganViews.blossom_points(_host, t, want), lo, hi, side, dist, 0.2, w * 0.25)
+				var p: Variant = OrganViews.visible_point(_host, OrganViews.blossom_points(_host, t, want), lo, hi, side, dist, cam_up, w * 0.25)
 				if p == null:
 					return shots
-				_frame_point(p, side, w, 0.2)
+				_frame_point(p, side, w, cam_up)
 				# Comme une photo de fleur ou de fruit : net sur l'organe, l'arrière-plan flou (net partout, le bouquet se
 				# perdait dans le feuillage).
 				var cf: CameraAttributesPractical = CameraAttributesPractical.new()

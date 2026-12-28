@@ -256,6 +256,13 @@
         petal_notch: 0.35,
         petal_cup: 0.25,
         stamen_display: 0.9,
+        // 20 to 100 stamens, yellow anthers against the pink petals [de wiki Hunds-Rose, Blüte, Ökologie] ; anther length
+        // and spread estimated (a ring around the styles, read on the reference photos).
+        stamen_count: 60.0,
+        // Petals pale pink, whitening over the inner third (read on the reference photos, estimated).
+        petal_eye: 0.35,
+        anther_size: 0.045,
+        stamen_spread: 0.7,
         flower_color_secondary: Some((0.98, 0.94, 0.8)),
         // Variation entre pieds en OKLCH (estimé, conception §3.2).
         color_jitter: (0.04, 0.10, 6.0),

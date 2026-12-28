@@ -316,6 +316,11 @@ pub struct FloralTraits {
     /// How far the stamens splay out (renderer): 1 spread over the petals
     /// (default), towards 0 an upright tuft at the centre.
     pub stamen_spread: f32,
+    /// Stamens drawn per flower (renderer); 0 = the default (20).
+    pub stamen_count: f32,
+    /// Share of the petal length, from its base, in the second colour
+    /// (renderer): the pale eye of a dog rose. 0 = a thin rim (default).
+    pub petal_eye: f32,
     /// Variation between individuals in OKLCH: (ΔL, ΔC relative, Δh deg).
     pub color_jitter: [f32; 3],
     /// Coloured bracts, 0..1 and their colour.
@@ -362,6 +367,8 @@ impl Default for FloralTraits {
             petal_fade: 0.0,
             anther_size: 0.0,
             stamen_spread: 1.0,
+            stamen_count: 0.0,
+            petal_eye: 0.0,
             color_jitter: [0.0, 0.0, 0.0],
             bract_display: 0.0,
             bract_color: [0.30, 0.42, 0.20],
@@ -402,6 +409,8 @@ impl FloralTraits {
         f.petal_fade = d.petal_fade;
         f.anther_size = d.anther_size;
         f.stamen_spread = d.stamen_spread;
+        f.stamen_count = d.stamen_count;
+        f.petal_eye = d.petal_eye;
         f.calyx_color = d.calyx_color;
         f.pedicel_cm = d.pedicel_cm;
         f.fruit_pendent = d.fruit_pendent;

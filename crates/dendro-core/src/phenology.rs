@@ -543,7 +543,7 @@ pub fn leaf_colour(p: &Pigments, expansion: f32, colouring: f32) -> [f32; 3] {
     if p.anthocyanin_persistence > 0.0 && c > 0.5 {
         sen += p.anthocyanin_persistence.min(1.0) * (0.75 - sen);
     }
-    let anth = p.anthocyanins * (sen + 0.6 * (1.0 - e));
+    let anth = p.anthocyanins * sen + p.young_anthocyanins.unwrap_or(p.anthocyanins) * 0.6 * (1.0 - e);
     let brown = p.tannins * c.dpowf(2.5) * 1.6;
     let w = [chl * 2.0, young, car, anth * 1.5, brown];
     let cols = [GREEN, YOUNG, YELLOW, p.anthocyanin_color, BROWN];

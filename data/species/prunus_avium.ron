@@ -147,6 +147,9 @@
         anthocyanin_persistence: 0.9,
         // Scarlet rather than the brick-red default.
         anthocyanin_color: (0.78, 0.14, 0.06),
+        // The flush is green with a bronze tinge, not the autumn scarlet ([à sourcer], estimated): with the autumn
+        // weight the tree flowered among orange leaves.
+        young_anthocyanins: Some(0.3),
     ),
     phenology: (
         // Same chilling-forcing model as the oak (Cannell & Smith 1983;
@@ -299,6 +302,20 @@
         shade_juvenile: Some(0.55),
         shade_juvenile_years: 8.0,
         shade_mature_years: 20.0,
+    ),
+    // One flower drawn in 3D: an umbel of mostly 3-4 (2-6) flowers on spreading stalks 2-6 cm long, flowers 2.5-3.5 cm,
+    // five free white petals, about 20-34 stamens shorter than the petals, anthers yellow [de wiki Vogel-Kirsche,
+    // Generative Merkmale] ; corymbs of two to six, stalk 2-5 cm [en wiki Prunus avium, Description]. Petal width and
+    // cup estimated.
+    floral: (
+        flowers_per_node: 3.5,
+        flowers_per_node_spread: 0.4,
+        flower_size_cm: 3.0,
+        pedicel_cm: 3.5,
+        petal_width_ratio: 1.2,
+        petal_cup: 0.3,
+        stamen_display: 0.8,
+        stamen_count: 27.0,
     ),
     reproduction: (
         // Seedlings flower from ~4-7 years when open-grown (EUFORGEN: from

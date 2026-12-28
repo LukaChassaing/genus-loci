@@ -204,7 +204,10 @@ static func blossom_frame(sim: TreeSim, want_fruit: bool) -> float:
 	# Un arbre aux fleurs en bouquets (pommier, poirier) : cadré sur le bouquet, comme on photographie une fleur de
 	# pommier ; trois longueurs de feuille le noyaient dans le feuillage (un tiers de l'image).
 	var ft: Dictionary = sim.get_floral_traits()
-	if not want_fruit and not bool(ft.get("architectural", false)) and float(ft.get("flowers_per_node", 1.0)) > 1.0:
+	# Même règle pour un corymbe placé par l'architecture (rosiers) : cadré sur la longueur d'une feuille, l'églantier
+	# ne montrait que des taches roses (5 % de l'image contre ~15 % sur les photos de référence).
+	var bouquet_like: bool = not bool(ft.get("architectural", false)) or String(ft.get("inflorescence", "")) == "corymb"
+	if not want_fruit and bouquet_like and float(ft.get("flowers_per_node", 1.0)) > 1.0:
 		var bouquet: float = 2.0 * 0.8 * float(ft.get("pedicel_m", 0.0)) + float(ft.get("flower_size_cm", 3.0)) * 0.01
 		return clampf(bouquet * BOUQUET_FRAME, 0.06, 0.6)
 	if want_fruit and sim.get_fruit_kind() in [1, 2, 8]:

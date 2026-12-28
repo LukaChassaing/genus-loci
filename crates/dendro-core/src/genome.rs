@@ -663,6 +663,12 @@ pub struct Pigments {
     /// co-pigments, from dull brick-red to scarlet.
     #[serde(default = "anthocyanin_color_default")]
     pub anthocyanin_color: [f32; 3],
+    /// Anthocyanins of the unfolding leaves (red or bronze flush), when
+    /// they differ from the autumn ones. `None` = `anthocyanins` (the
+    /// former rule: a scarlet autumn also reddened the spring leaves, a wild
+    /// cherry flowered among orange leaves).
+    #[serde(default)]
+    pub young_anthocyanins: Option<f32>,
 }
 
 fn anthocyanin_color_default() -> [f32; 3] {

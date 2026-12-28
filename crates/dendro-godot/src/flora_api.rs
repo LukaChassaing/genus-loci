@@ -132,6 +132,8 @@ impl TreeSim {
         d.set("species_id", g.id.as_str());
         d.set("anther_size", f.anther_size);
         d.set("stamen_spread", f.stamen_spread);
+        d.set("stamen_count", f.stamen_count);
+        d.set("petal_eye", f.petal_eye);
         d.set("bract_display", f.bract_display);
         d.set("bract_color", color(f.bract_color));
         d.set("calyx_color", color(f.calyx_color));
