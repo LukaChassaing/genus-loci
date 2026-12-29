@@ -24,7 +24,7 @@ extends Node3D
 ## lit lui-même `host.sim` (version des fleurs, espèce) et suit `host.flower_mi.visible`.
 
 const NEAR_M: float = 9.0
-const NEAR_MARGIN: float = 3.0
+const NEAR_MARGIN: float = 0.5
 ## De loin, une fleur d'une espèce à cartes (son bouquet) garde au moins ce diamètre à l'écran, au plus FAR_MAX_GROW
 ## fois sa taille : sinon un merisier en fleurs vu en entier n'est qu'un semis de points (réglage du rendu, à l'œil).
 const FAR_MIN_PX: float = 5.0
@@ -61,14 +61,16 @@ func _ready() -> void:
 		mm.use_custom_data = true
 		mi.multimesh = mm
 		var far: bool = k.ends_with("_far")
-		# Fondu sur NEAR_MARGIN de part et d'autre de NEAR_M (tramage) : un passage net faisait sauter les fleurs.
+		# Bascule nette à NEAR_M, avec une hystérésis de NEAR_MARGIN (pas de battement à la limite). Le fondu
+		# (VISIBILITY_RANGE_FADE_SELF) laissait un trou : ce shader (ciseaux alpha) ne se dessine pas pendant le
+		# fondu, si bien qu'entre 6 et 11 m environ ni les fleurs proches ni les lointaines n'apparaissaient (2026-12-29).
 		if far:
 			mi.visibility_range_begin = NEAR_M
 			mi.visibility_range_begin_margin = NEAR_MARGIN
 		else:
 			mi.visibility_range_end = NEAR_M
 			mi.visibility_range_end_margin = NEAR_MARGIN
-		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		add_child(mi)
 		_mmi[k] = mi
 

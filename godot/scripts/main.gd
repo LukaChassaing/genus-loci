@@ -1590,6 +1590,9 @@ func _screenshot_and_quit(path: String) -> void:
 		print("[dendro] flowers: verts=%d density=%.2f bloom=%.2f fruit=%.2f keep=%.2f" % [
 			(flower_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), sim.get_flower_density(),
 			sim.get_bloom_progress(), sim.get_fruit_density(), flower_mat.get_shader_parameter("flower_keep") as float])
+	if flowers != null:
+		flowers.refresh()
+		print("[dendro] fleurs 3D : %d fleurs, %d fruits" % [flowers.counts.x, flowers.counts.y])
 	var rz: String = OS.get_environment("DENDRO_RINGZOOM")
 	if rz != "":
 		var rv: RingView = hud.get_ring_view()

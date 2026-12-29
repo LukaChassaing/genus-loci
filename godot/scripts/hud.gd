@@ -55,8 +55,10 @@ const PHASES: Array[String] = ["Dormance hivernale", "Débourrement", "Expansion
 const PHASES_EVERGREEN: Array[String] = ["Repos hivernal — feuillage persistant", "Débourrement", "Allongement des pousses",
 	"Été — feuillage mature", "Automne — les plus vieilles aiguilles jaunissent", "Chute des plus vieilles aiguilles"]
 ## Forme courte de la saison pour la barre du haut (la forme longue est dans l'info-bulle).
-const SEASONS_SHORT: Array[String] = ["Hiver", "Débourrement", "Feuillaison", "Été", "Automne", "Chute des feuilles"]
-const SEASONS_SHORT_EVERGREEN: Array[String] = ["Hiver", "Débourrement", "Pousses", "Été", "Automne", "Chute d'aiguilles"]
+## Phase 0 : « Repos » (le repos végétatif, 2026-12-29) et non « Hiver » : un pêcher encore en repos le 20 avril
+## lisait « 20 avril · Hiver » ; la saison du calendrier est sur la roue des saisons.
+const SEASONS_SHORT: Array[String] = ["Repos", "Débourrement", "Feuillaison", "Été", "Automne", "Chute des feuilles"]
+const SEASONS_SHORT_EVERGREEN: Array[String] = ["Repos", "Débourrement", "Pousses", "Été", "Automne", "Chute d'aiguilles"]
 const MAX_SPEED_DAYS: float = 3650.0 # 10 ans / s
 ## « 1 an en 10 s » : 36,5 jours par seconde, une saison passe en 2 à 3 s.
 const SPEED_YEAR_IN_10S: float = 36.5
@@ -1484,6 +1486,10 @@ func update_from(sim: TreeSim, delta: float = 0.0) -> void:
 	var ph: int = clampi(sim.get_phase(), 0, 5)
 	var ever: bool = sim.get_evergreen()
 	var season: String = (SEASONS_SHORT_EVERGREEN if ever else SEASONS_SHORT)[ph] if alive else "tronc mort"
+	# Fleurs ouvertes (le pêcher fleurit avant ses feuilles, encore en repos) : la floraison prime sur la phase.
+	var bloom: float = sim.get_bloom_progress()
+	if alive and ph <= 2 and bloom > 0.02 and bloom < 0.98 and sim.get_flower_density() > 0.05:
+		season = "Floraison"
 	# Sans « an N » (le curseur du temps l'affiche déjà) : à 1280 px, la saison était coupée (« 11 mai, … »).
 	_ident.text = "· %s ans · %s%s · %s" % [UiStyle.num(age, 1), date_text(doy), hour_text, season]
 	if sim.is_bed():
