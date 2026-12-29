@@ -2,7 +2,7 @@ class_name MyPlantsScreen
 extends Control
 ## « Mes plantes » : la page du mode libre entre le menu principal et la galerie (TitleScreen.show_my_plants).
 ## À gauche, une colonne de papier : les plantes sauvegardées (user://saves/, TreeSim.list_saves : chaque plante du mode
-## libre s'y écrit en quittant, SaveFlow.autosave), en tuiles (vignette de l'espèce, nom, âge, taille, coupes, date).
+## libre s'y écrit en quittant, SaveFlow.autosave), en tuiles (vignette de l'espèce, nom, âge, taille, coupes).
 ## Un clic reprend la plante (Game.load_save) ; « Supprimer » demande un second clic.
 ## À droite, une planche peinte (le jardin des plantes du joueur ou de la joueuse) ; le gros bouton « Ajouter une plante »
 ## est posé sur le carré de terre vide de la planche et ouvre la galerie.
@@ -266,7 +266,7 @@ func _card(e: Dictionary) -> Button:
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 10
 	h.offset_top = 10
-	h.offset_right = -10
+	h.offset_right = -36   # la place de la croix
 	h.offset_bottom = -10
 	b.add_child(h)
 	var pic_box: PanelContainer = PanelContainer.new()
@@ -300,38 +300,40 @@ func _card(e: Dictionary) -> Button:
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(sub)
 	body.add_child(UiStyle.serif_label(detail(e), 15, UiStyle.P_INK))
-	var foot: HBoxContainer = HBoxContainer.new()
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(foot)
-	var date: Label = UiStyle.serif_label(SaveFlow.format_date_short(int(e.get("written", 0))), 13, UiStyle.P_DIM, 400, true)
-	date.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	date.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	foot.add_child(date)
 	for c: Node in body.get_children():
 		if c is Control:
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Une croix rouge dans le coin haut droit ; le premier clic demande « Supprimer ? ».
 	var del: Button = Button.new()
 	del.name = "Supprimer"
 	del.flat = true
-	del.text = "Supprimer"
-	del.add_theme_font_size_override("font_size", 13)
-	del.add_theme_color_override("font_color", UiStyle.P_DIM)
-	del.add_theme_color_override("font_hover_color", UiStyle.P_URGENT)
+	del.text = "✕"
+	del.tooltip_text = "Supprimer cette plante"
+	del.add_theme_font_size_override("font_size", 18)
+	del.add_theme_color_override("font_color", UiStyle.P_URGENT)
+	del.add_theme_color_override("font_hover_color", UiStyle.P_URGENT.darkened(0.3))
+	del.add_theme_color_override("font_pressed_color", UiStyle.P_URGENT.darkened(0.3))
 	del.focus_mode = Control.FOCUS_NONE
+	del.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	del.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	del.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	del.offset_top = 2
+	del.offset_right = -4
 	var path: String = String(e.get("path", ""))
 	del.pressed.connect(func() -> void: _delete(del, path))
-	foot.add_child(del)
+	b.add_child(del)
 	h.minimum_size_changed.connect(func() -> void: b.custom_minimum_size = Vector2(0, h.get_combined_minimum_size().y + 20.0))
 	b.custom_minimum_size = Vector2(0, THUMB + 20.0)
 	b.pressed.connect(func() -> void: opened.emit(path))
 	return b
 
 
-## Premier clic : « Supprimer pour de bon ? » ; second clic : la sauvegarde est effacée.
+## Premier clic sur la croix : « Supprimer ? » ; second clic : la sauvegarde est effacée.
 func _delete(del: Button, path: String) -> void:
 	if not del.has_meta("armed"):
 		del.set_meta("armed", true)
-		del.text = "Supprimer pour de bon ?"
+		del.text = "Supprimer ?"
+		del.add_theme_font_size_override("font_size", 14)
 		del.add_theme_color_override("font_color", UiStyle.P_URGENT)
 		return
 	TreeSim.delete_save(path)
