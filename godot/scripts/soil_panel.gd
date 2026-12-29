@@ -31,7 +31,7 @@ func _init() -> void:
 	_water = BulletGraph.new()
 	_water.bands = PackedFloat32Array([DRY, 0.6])
 	_water.threshold = DRY
-	_water.bar_color = UiStyle.WATER
+	_water.bar_color = UiStyle.on(UiStyle.WATER)
 	_water.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_water.custom_minimum_size = Vector2(90, 12)
 	_water.tooltip_text = "Eau disponible dans la zone racinaire (0 = point de flétrissement, 1 = capacité au champ). Trait : seuil de sécheresse."
@@ -50,7 +50,7 @@ func _init() -> void:
 	_grid.add_theme_constant_override("h_separation", 6)
 	_grid.add_theme_constant_override("v_separation", 2)
 	add_child(_grid)
-	add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	var orow: HBoxContainer = HBoxContainer.new()
 	orow.add_theme_constant_override("separation", 6)
 	add_child(orow)
@@ -114,7 +114,7 @@ func refresh(sim: TreeSim, soil_name: String, delta: float) -> void:
 		for i: int in n:
 			_grid.add_child(LegendGlyph.new("swatch", Color.BLACK))
 			var name_l: Label = UiStyle.label("", "SmallLabel")
-			name_l.add_theme_color_override("font_color", UiStyle.TEXT)
+			name_l.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 			name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			name_l.clip_text = true
 			_grid.add_child(name_l)
@@ -122,7 +122,7 @@ func refresh(sim: TreeSim, soil_name: String, delta: float) -> void:
 			var b: BulletGraph = BulletGraph.new()
 			b.bands = PackedFloat32Array([DRY, 0.6])
 			b.threshold = DRY
-			b.bar_color = UiStyle.WATER
+			b.bar_color = UiStyle.on(UiStyle.WATER)
 			b.custom_minimum_size = Vector2(56, 10)
 			_grid.add_child(b)
 	var top: float = 0.0

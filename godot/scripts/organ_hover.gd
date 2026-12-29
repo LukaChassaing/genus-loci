@@ -24,7 +24,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_label = UiStyle.label("", "SmallLabel")
-	_label.add_theme_color_override("font_color", UiStyle.TEXT)
+	_label.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 	_label.add_theme_font_size_override("font_size", 13)
 	add_child(_label)
 

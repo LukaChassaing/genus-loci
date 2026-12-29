@@ -11,7 +11,7 @@ var max_value: float = 1.0
 var bands: PackedFloat32Array = PackedFloat32Array()
 ## Seuil (NAN = aucun) : trait vertical plein, dépasse la barre.
 var threshold: float = NAN
-var bar_color: Color = UiStyle.TEXT
+var bar_color: Color = UiStyle.on(UiStyle.TEXT)
 ## Valeur sous le seuil : barre en couleur urgente (la forme reste la position par rapport au trait).
 var low_is_bad: bool = true
 
@@ -42,13 +42,15 @@ func _draw() -> void:
 		if not low_is_bad:
 			t = 1.0 - t
 		var c: Color = Color(0.06, 0.09, 0.04, 0.9).lerp(Color(0.30, 0.36, 0.24, 0.9), t)
+		if UiStyle.paper:
+			c = Color(0.62, 0.52, 0.36, 0.55).lerp(Color(0.86, 0.80, 0.66, 0.55), t)
 		draw_rect(Rect2(_x(prev), 0.0, _x(hi) - _x(prev), h), c)
 		prev = hi
-	draw_rect(Rect2(0.0, 0.0, size.x, h), UiStyle.LINE_DIM, false, 1.0)
+	draw_rect(Rect2(0.0, 0.0, size.x, h), UiStyle.on(UiStyle.LINE_DIM), false, 1.0)
 	# Barre de la valeur (tiers central).
 	var bad: bool = not is_nan(threshold) and ((value < threshold) if low_is_bad else (value > threshold))
-	var col: Color = UiStyle.WARN if bad else bar_color
+	var col: Color = UiStyle.on(UiStyle.WARN) if bad else bar_color
 	draw_rect(Rect2(0.0, h * 0.30, _x(value), h * 0.40), col)
 	if not is_nan(threshold):
 		var xt: float = _x(threshold)
-		draw_line(Vector2(xt, 0.0), Vector2(xt, h), UiStyle.TEXT, 2.0)
+		draw_line(Vector2(xt, 0.0), Vector2(xt, h), UiStyle.on(UiStyle.TEXT), 2.0)

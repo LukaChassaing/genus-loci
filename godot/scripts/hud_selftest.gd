@@ -40,10 +40,27 @@ static func run(host: Node, check: Callable) -> void:
 		if r < float(p[3]):
 			bad.append("%s %.2f" % [p[0], r])
 	var panel: Color = UiStyle.over(UiStyle.PANEL_A, UiStyle.SKY_WORST)
+	var paper_was: bool = UiStyle.paper
+	UiStyle.paper = false  # le thème sombre (écrans hors vue 3D)
 	for sf: float in [0.5, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]:
 		var r2: float = UiStyle.contrast(MechPanel.safety_text_color(sf), panel)
 		if r2 < 4.5:
 			bad.append("sécurité %.2f en texte %.2f" % [sf, r2])
+	UiStyle.paper = paper_was
+	# Le parchemin de la vue 3D (UiStyle.paper) : mêmes seuils, pire fond = papier translucide devant le sol sombre.
+	var paper_bg: Color = UiStyle.over(Color(UiStyle.P_BG, 0.96), Color(0.10, 0.08, 0.06))
+	for p: Array in UiStyle.paper_contrast_pairs():
+		var r3: float = UiStyle.contrast(p[1] as Color, p[2] as Color)
+		print("[contrast] %5.2f:1 (>= %.1f) papier : %s" % [r3, float(p[3]), String(p[0])])
+		if r3 < float(p[3]):
+			bad.append("papier : %s %.2f" % [p[0], r3])
+	var was: bool = UiStyle.paper
+	UiStyle.paper = true
+	for sf: float in [0.5, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]:
+		var r4: float = UiStyle.contrast(MechPanel.safety_text_color(sf), paper_bg)
+		if r4 < 4.5:
+			bad.append("papier : sécurité %.2f en texte %.2f" % [sf, r4])
+	UiStyle.paper = was
 	check.call("contrastes WCAG : toutes les paires mesurées passent", bad.is_empty(), ", ".join(bad))
 
 	# --- Barres fines : tiennent à 1280 px.

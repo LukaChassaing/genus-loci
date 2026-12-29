@@ -152,7 +152,7 @@ func _build_ui() -> void:
 
 	_toast = Label.new()
 	_toast.add_theme_font_size_override("font_size", 17)
-	_toast.add_theme_color_override("font_color", UiStyle.TEXT)
+	_toast.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 	_toast.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.03, 0.9))
 	_toast.add_theme_constant_override("outline_size", 4)
 	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -169,7 +169,7 @@ func _build_ui() -> void:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	panel.add_child(v)
-	var hint: Label = UiStyle.serif_label("Survoler une branche, clic : couper. Maj : coupe rase.", 13, UiStyle.TEXT_DIM)
+	var hint: Label = UiStyle.serif_label("Survoler une branche, clic : couper. Maj : coupe rase.", 13, UiStyle.on(UiStyle.TEXT_DIM))
 	v.add_child(hint)
 	var r1: HFlowContainer = HFlowContainer.new()  # passe à la ligne dans le panneau de 340 px
 	r1.add_theme_constant_override("h_separation", 4)
@@ -189,7 +189,7 @@ func _build_ui() -> void:
 	r2.add_theme_constant_override("h_separation", 4)
 	r2.add_theme_constant_override("v_separation", 4)
 	v.add_child(r2)
-	var jl: Label = UiStyle.serif_label("Avancer :", 14, UiStyle.TEXT_DIM)
+	var jl: Label = UiStyle.serif_label("Avancer :", 14, UiStyle.on(UiStyle.TEXT_DIM))
 	r2.add_child(jl)
 	for y: int in [1, 10, 50]:
 		var b: Button = _btn(r2, "+%d an%s" % [y, "s" if y > 1 else ""], "Simuler %d an%s d'un coup" % [y, "s" if y > 1 else ""])
@@ -439,7 +439,7 @@ static func tooltip_text(pv: Dictionary) -> String:
 	var kind: int = int(pv["kind"])
 	var col: Color = KIND_COLORS[clampi(kind, 0, 8)]
 	var lines: Array[String] = []
-	lines.append("[b][color=#%s]%s[/color][/b] — Ø %s cm" % [col.to_html(false), pv["label"], _num(float(pv["diameter_cm"]))])
+	lines.append("[b][color=#%s]%s[/color][/b] — Ø %s cm" % [UiStyle.on(col).to_html(false), pv["label"], _num(float(pv["diameter_cm"]))])
 	lines.append("[color=#cfc7a0][i]%s[/i][/color]" % KIND_HINTS[clampi(kind, 0, 8)])
 	lines.append("Feuillage retiré : %s   ·   bois : %s" % [_pct(float(pv["foliage_share"])), _pct(float(pv["wood_share"]))])
 	var cy: float = float(pv["closure_years"])
@@ -467,7 +467,7 @@ static func tooltip_text(pv: Dictionary) -> String:
 	var sp: float = float(pv["sprouts"])
 	if sp >= 0.5:
 		lines.append("Rejets attendus : ~%d" % roundi(sp))
-	return "\n".join(lines)
+	return UiStyle.ink_bbcode("\n".join(lines))
 
 
 # ---------------------------------------------------------------------------------------------- acts
@@ -662,7 +662,7 @@ func _refresh_panel() -> void:
 		lines.append("Rejets vivants : %d" % int(m["sprouts"]))
 	if float(m["alive"]) < 0.5:
 		lines.append("[color=#f08a6a][b]L'arbre est mort.[/b][/color]")
-	_compare.text = "\n".join(lines)
+	_compare.text = UiStyle.ink_bbcode("\n".join(lines))
 	var j: Array = sim.get_prune_journal()
 	var jl: Array[String] = ["[b]Journal des coupes[/b] (%d)" % j.size()]
 	if j.is_empty():
@@ -681,7 +681,7 @@ func _refresh_panel() -> void:
 			_num(float(e["diameter_cm"]), 0), stc, st, extra])
 	if j.size() > 7:
 		jl.append("[color=#cfc7a0]… %d plus anciennes[/color]" % (j.size() - 7))
-	_journal.text = "\n".join(jl)
+	_journal.text = UiStyle.ink_bbcode("\n".join(jl))
 	undo_button.disabled = sim.get_prune_cut_count() == 0
 
 

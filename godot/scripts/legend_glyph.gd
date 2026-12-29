@@ -83,7 +83,7 @@ static func draw_glyph(ci: CanvasItem, shp: String, col: Color, r: Rect2) -> voi
 				ci.draw_rect(sq, Color(col.r, col.g, col.b, 0.55))
 				for gy: int in 3:
 					for gx: int in 3:
-						ci.draw_circle(sq.position + Vector2(2.5 + 4.5 * gx, 2.0 + 4.0 * gy), 1.3, UiStyle.TEXT)
+						ci.draw_circle(sq.position + Vector2(2.5 + 4.5 * gx, 2.0 + 4.0 * gy), 1.3, UiStyle.on(UiStyle.TEXT))
 			else:
 				ci.draw_rect(sq, col)
 			ci.draw_rect(sq, UiStyle.SWATCH_EDGE, false, 1.0)

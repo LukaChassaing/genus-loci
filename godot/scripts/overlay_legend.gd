@@ -47,6 +47,6 @@ func set_items(title: String, items: Array) -> void:
 		var g: LegendGlyph = LegendGlyph.new(String(it[0]), it[1] as Color)
 		cell.add_child(g)
 		var l: Label = UiStyle.label(String(it[2]), "SmallLabel")
-		l.add_theme_color_override("font_color", UiStyle.TEXT)
+		l.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 		cell.add_child(l)
 		_row.add_child(cell)

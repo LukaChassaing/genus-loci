@@ -216,7 +216,7 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.theme = UiStyle.theme()
+	_root.theme = UiStyle.current_theme()
 	add_child(_root)
 	_build_expert(_root)
 	_build_legends(_root)
@@ -337,7 +337,7 @@ func _build_top_bar(root: Control) -> void:
 	_alert.add_theme_constant_override("separation", 4)
 	_alert.mouse_filter = Control.MOUSE_FILTER_PASS
 	_alert.visible = false
-	_alert.add_child(LegendGlyph.new("tri", UiStyle.URGENT))
+	_alert.add_child(LegendGlyph.new("tri", UiStyle.on(UiStyle.URGENT)))
 	_alert_lbl = UiStyle.label("", "UrgentLabel")
 	_alert.add_child(_alert_lbl)
 	h.add_child(_alert)
@@ -543,7 +543,7 @@ func _build_bottom_bar(root: Control) -> void:
 	_water_gauge = BulletGraph.new()
 	_water_gauge.bands = PackedFloat32Array([SoilPanel.DRY, 0.6])
 	_water_gauge.threshold = SoilPanel.DRY
-	_water_gauge.bar_color = UiStyle.WATER
+	_water_gauge.bar_color = UiStyle.on(UiStyle.WATER)
 	_water_gauge.custom_minimum_size = Vector2(90, 14)
 	_water_gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(_water_gauge)
@@ -564,17 +564,10 @@ const WHEEL_SPEEDS: Array[float] = [1.0 / 24.0, 0.25, 1.0, 3.0, 10.0, 30.4, 36.5
 func _build_wheel(root: Control) -> void:
 	season_wheel = SeasonWheel.new()
 	season_wheel.name = "Hud_RoueSaisons"
-	season_wheel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	season_wheel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	season_wheel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(season_wheel)
-	var place: Callable = func() -> void:
-		season_wheel.offset_right = -EDGE * 2.0
-		season_wheel.offset_bottom = -(_bottom_panel.size.y + EDGE * 3.0)
-		season_wheel.offset_left = season_wheel.offset_right - season_wheel.custom_minimum_size.x
-		season_wheel.offset_top = season_wheel.offset_bottom - season_wheel.custom_minimum_size.y
-	_bottom_panel.resized.connect(place)
-	place.call()
+	season_wheel.size = season_wheel.custom_minimum_size
+	# Placée par free_rect (place_wheel) : en bas à droite de la zone 3D, à gauche d'un panneau ouvert, au-dessus du
+	# bandeau du passé.
 	season_wheel.play_pressed.connect(func() -> void:
 		if rewinding:
 			stop_rewind()
@@ -782,7 +775,7 @@ func _build_menus(root: Control) -> void:
 	_seed_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_seed_label.visible = false  # le numéro reste interne (sauvegardes, comparaisons) : rien à en faire en jeu
 	seed_row.add_child(_seed_label)
-	var site_rule: ColorRect = UiStyle.rule(UiStyle.LINE_DIM)
+	var site_rule: ColorRect = UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM))
 	m.add_child(site_rule)
 	_site_nodes.append(site_rule)
 	m.add_child(UiStyle.label("AFFICHAGE", "CardTitle"))
@@ -803,7 +796,7 @@ func _build_menus(root: Control) -> void:
 		_close_dropdowns()
 		toggle_help())
 	m.add_child(hb)
-	m.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	m.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	m.add_child(UiStyle.label("PARTIE", "CardTitle"))
 	for e: Array in [["Sauvegarde rapide (F5)", save_requested], ["Chargement rapide (F9)", load_requested],
 			["Menu pause, options… (Échap)", pause_requested]]:
@@ -880,8 +873,8 @@ func _build_expert(root: Control) -> void:
 	_card_w.definition = "Eau disponible dans la zone racinaire, de 0 (point de flétrissement) à 100 % (capacité au champ). Trait : seuil de sécheresse (25 %)."
 	_card_w.bullet.bands = PackedFloat32Array([SoilPanel.DRY, 0.6])
 	_card_w.bullet.threshold = SoilPanel.DRY
-	_card_w.bullet.bar_color = UiStyle.WATER
-	_card_w.spark.color = UiStyle.WATER
+	_card_w.bullet.bar_color = UiStyle.on(UiStyle.WATER)
+	_card_w.spark.color = UiStyle.on(UiStyle.WATER)
 	_card_w.spark.y_min = 0.0
 	_card_w.spark.y_max = 1.0
 	_card_w.spark.threshold = SoilPanel.DRY
@@ -945,7 +938,7 @@ func _build_toast(root: Control) -> void:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	_toast.add_child(h)
-	h.add_child(LegendGlyph.new("tri", UiStyle.URGENT))
+	h.add_child(LegendGlyph.new("tri", UiStyle.on(UiStyle.URGENT)))
 	_toast_lbl = UiStyle.label("", "")
 	_toast_lbl.add_theme_font_override("font", UiStyle.font(700))
 	h.add_child(_toast_lbl)
@@ -1224,8 +1217,21 @@ func free_rect(view: Vector2) -> Rect2:
 	_views_panel.size = _views_panel.get_combined_minimum_size()
 	_views_panel.position = Vector2(left, top)
 	var right: float = layout_side_panels(view, top, bar_y - GAP)
-	var bottom: float = _layout_legends(left, right, bar_y) - GAP
+	place_wheel(right, bar_y)
+	# Les légendes s'arrêtent avant la roue (elles passent à la ligne plutôt que dessous).
+	var legend_right: float = season_wheel.position.x - GAP if season_wheel != null else right
+	var bottom: float = _layout_legends(left, legend_right, bar_y) - GAP
 	return Rect2(left, top, maxf(right - left, 200.0), maxf(bottom - top, 200.0))
+
+
+## La roue des saisons dans le coin bas droit de la zone 3D : bord droit `right` (le panneau ouvert ou le bord de
+## l'écran), au-dessus de `bar_y` (la barre du bas ou le bandeau du passé).
+func place_wheel(right: float, bar_y: float) -> void:
+	if season_wheel == null:
+		return
+	var sz: Vector2 = season_wheel.custom_minimum_size
+	season_wheel.size = sz
+	season_wheel.position = Vector2(right - sz.x - EDGE, bar_y - GAP - sz.y)
 
 
 ## Place l'emplacement du panneau (à droite, entre les barres) et la colonne Expert (à gauche). Renvoie la limite

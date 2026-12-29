@@ -254,7 +254,7 @@ func _show() -> void:
 			var t: String = "—" if x == null else ("%s %s" % [UiStyle.num(float(x), int(row[3])), row[2]]).strip_edges()
 			var l: Label = UiStyle.label(t, "SmallLabel")
 			if x != null and not is_nan(best) and is_equal_approx(float(x), best):
-				l.add_theme_color_override("font_color", UiStyle.GOOD)
+				l.add_theme_color_override("font_color", UiStyle.on(UiStyle.GOOD))
 			_grid.add_child(l)
 	var dead: Array = results.filter(func(r: Dictionary) -> bool: return not bool((r["valeurs"] as Dictionary).get("alive", true)))
 	if not dead.is_empty():

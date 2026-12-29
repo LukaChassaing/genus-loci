@@ -85,7 +85,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	t.text = "%s : %s" % [title, value_label.text]
 	t.add_theme_font_override("font", UiStyle.font(700))
 	t.add_theme_font_size_override("font_size", 14)
-	t.add_theme_color_override("font_color", UiStyle.TEXT)
+	t.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 	v.add_child(t)
 	for line: String in [trend, definition, ("Source : " + source) if source != "" else ""]:
 		if line == "":
@@ -95,6 +95,6 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(280, 0)
 		l.add_theme_font_size_override("font_size", 13)
-		l.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+		l.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT_DIM))
 		v.add_child(l)
 	return v

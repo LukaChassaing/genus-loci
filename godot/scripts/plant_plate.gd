@@ -131,7 +131,7 @@ func _ready() -> void:
 		var strip: PanelContainer = PanelContainer.new()
 		strip.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		strip.custom_minimum_size = Vector2(0, STRIP_H)
-		strip.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.PANEL.r, UiStyle.PANEL.g, UiStyle.PANEL.b, 0.96), UiStyle.LINE, 1, 14.0, 5.0))
+		strip.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.on(UiStyle.PANEL).r, UiStyle.on(UiStyle.PANEL).g, UiStyle.on(UiStyle.PANEL).b, 0.96), UiStyle.on(UiStyle.LINE), 1, 14.0, 5.0))
 		add_child(strip)
 		var h: HBoxContainer = HBoxContainer.new()
 		h.add_theme_constant_override("separation", 14)
@@ -148,7 +148,7 @@ func _ready() -> void:
 		png_button.tooltip_text = "Enregistrer la planche en image, dans le dossier Images (sous-dossier Bloomery)"
 		png_button.pressed.connect(func() -> void: save_png())
 		h.add_child(png_button)
-		png_status = UiStyle.serif_label("", 13, UiStyle.TEXT_DIM, 400, true)
+		png_status = UiStyle.serif_label("", 13, UiStyle.on(UiStyle.TEXT_DIM), 400, true)
 		png_status.name = "PlantPlate_PNGStatut"
 		png_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		png_status.clip_text = true

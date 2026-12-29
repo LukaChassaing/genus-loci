@@ -37,7 +37,7 @@ func _init() -> void:
 	_close.tooltip_text = "Fermer le panneau"
 	_close.pressed.connect(close)
 	head.add_child(_close)
-	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	# La place de la barre est toujours réservée : sinon, à la limite, la barre qui paraît élargit l'emplacement, le

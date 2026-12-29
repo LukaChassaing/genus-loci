@@ -100,7 +100,7 @@ func _ready() -> void:
 		var k: Label = Label.new()
 		k.text = r[1]
 		k.add_theme_font_size_override("font_size", 13)
-		k.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+		k.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT_DIM))
 		var v: Label = Label.new()
 		v.add_theme_font_size_override("font_size", 13)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -132,7 +132,7 @@ func _ready() -> void:
 	_body.add_child(legend)
 	_foot = Label.new()
 	_foot.add_theme_font_size_override("font_size", 12)
-	_foot.add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+	_foot.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT_DIM))
 	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_foot.custom_minimum_size = Vector2(290, 0)
 	_body.add_child(_foot)
@@ -241,6 +241,8 @@ static func safety_color(sf: float) -> Color:
 ## Couleur de TEXTE d'un facteur de sécurité : la teinte de safety_color éclaircie pour tenir 4,5:1 sur le panneau
 ## (le rouge pur des pastilles n'atteint que 1,6:1 en texte).
 static func safety_text_color(sf: float) -> Color:
+	if UiStyle.paper:
+		return safety_color(sf).darkened(0.58)  # encre teintée, lisible sur le parchemin
 	return safety_color(sf).lerp(Color(1.0, 1.0, 1.0), 0.5)
 
 
@@ -345,10 +347,10 @@ func _show(d: Dictionary) -> void:
 		# The tree is down: no load case applies any more.
 		for k: String in _rows:
 			(_rows[k] as Label).text = "—"
-			(_rows[k] as Label).add_theme_color_override("font_color", UiStyle.TEXT_DIM)
+			(_rows[k] as Label).add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT_DIM))
 		var day: int = int(sim.get_uprooted().x)
 		_summary.text = "Arbre déraciné (chablis) l'an %d : le tronc est à terre et mort, plus de facteur de sécurité." % (day / 365)
-		_summary.add_theme_color_override("font_color", UiStyle.URGENT)
+		_summary.add_theme_color_override("font_color", UiStyle.on(UiStyle.URGENT))
 		_foot.text = "Le moment au collet a dépassé l'ancrage de la motte. La simulation continue ; la souche peut rejeter selon l'essence."
 		return
 	var g: Callable = func(k: String) -> float: return float(d.get(k, -1.0))
@@ -367,12 +369,12 @@ func _show(d: Dictionary) -> void:
 	_rows["c_uproot"].text = speed_text(g.call("critical_uproot"))
 	var first: String = String(d.get("first_label", ""))
 	for k: String in ["c_stem", "c_limb", "c_uproot"]:
-		(_rows[k] as Label).add_theme_color_override("font_color", UiStyle.TEXT)
+		(_rows[k] as Label).add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 		(_rows[k] as Label).remove_theme_font_override("font")
 	var first_key: String = ["c_stem", "c_limb", "c_uproot"][clampi(int(d.get("first_mode", 0)), 0, 2)]
 	if first != "":
 		# Premier mode de ruine : couleur d'avertissement ET gras (pas la couleur seule).
-		(_rows[first_key] as Label).add_theme_color_override("font_color", UiStyle.WARN)
+		(_rows[first_key] as Label).add_theme_color_override("font_color", UiStyle.on(UiStyle.WARN))
 		(_rows[first_key] as Label).add_theme_font_override("font", UiStyle.font(700))
 	var t: float = g.call("mass_kg") / 1000.0
 	_rows["mass"].text = ("%s t" % num(t, 2)) if t < 10.0 else ("%s t" % num(t, 1))

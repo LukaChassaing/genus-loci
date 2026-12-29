@@ -90,9 +90,9 @@ func setup(p_host: Node, load_path: String, load_error: String) -> void:
 	_toast_layer.layer = 65
 	_toast_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_toast_layer)
-	_toast = UiStyle.serif_label("", 17, UiStyle.TEXT, 400, true)
+	_toast = UiStyle.serif_label("", 17, UiStyle.on(UiStyle.TEXT), 400, true)
 	_toast.theme = UiStyle.make_theme(17)
-	var sb: StyleBoxFlat = UiStyle.box(Color(UiStyle.PANEL.r, UiStyle.PANEL.g, UiStyle.PANEL.b, 0.92), UiStyle.LINE, 1, 16.0, 8.0)
+	var sb: StyleBoxFlat = UiStyle.box(Color(UiStyle.on(UiStyle.PANEL).r, UiStyle.on(UiStyle.PANEL).g, UiStyle.on(UiStyle.PANEL).b, 0.92), UiStyle.on(UiStyle.LINE), 1, 16.0, 8.0)
 	_toast.add_theme_stylebox_override("normal", sb)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH

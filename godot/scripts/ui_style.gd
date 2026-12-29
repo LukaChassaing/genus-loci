@@ -59,6 +59,9 @@ const P_LINE: Color = Color(0.52, 0.38, 0.20)
 const P_URGENT: Color = Color(0.68, 0.15, 0.07)
 const P_OFF: Color = Color(0.56, 0.51, 0.43)
 const P_GOOD: Color = Color(0.18, 0.44, 0.14)
+const P_WARN: Color = Color(0.58, 0.32, 0.02)
+const P_WATER: Color = Color(0.16, 0.44, 0.66)
+const P_URGENT_BG: Color = Color(0.98, 0.86, 0.78, 0.97)
 ## Vrai pendant que l'atelier est à l'écran (AtelierScreen) : les fabriques de ce fichier rendent du papier.
 static var paper: bool = false
 static var _paper_theme: Theme
@@ -121,6 +124,15 @@ static func panel_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
 	return box(Color(PANEL.r, PANEL.g, PANEL.b, alpha), Color(LINE.r, LINE.g, LINE.b, 0.85), 1, 10.0, 8.0)
 
 
+## Panneau papier aux marges données (barres, légendes) : même ombre que panel_box.
+static func paper_box(mx: float, my: float) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = box(Color(P_BG, 0.96), Color(P_LINE, 0.9), 1, mx, my)
+	sb.shadow_color = Color(0.10, 0.07, 0.03, 0.25)
+	sb.shadow_size = 4
+	sb.set_corner_radius_all(2)
+	return sb
+
+
 ## Panneau sombre (forêt), même en mode papier : l'arbre des gènes garde sa nuit.
 static func dark_box(alpha: float = PANEL_ALPHA) -> StyleBoxFlat:
 	return box(Color(PANEL.r, PANEL.g, PANEL.b, alpha), Color(LINE.r, LINE.g, LINE.b, 0.85), 1, 10.0, 8.0)
@@ -143,8 +155,14 @@ static func on(c: Color) -> Color:
 		out = P_ACCENT
 	elif _same(c, LINE) or _same(c, LINE_DIM):
 		out = P_LINE
-	elif _same(c, URGENT) or _same(c, WARN):
+	elif _same(c, URGENT):
 		out = P_URGENT
+	elif _same(c, WARN):
+		out = P_WARN
+	elif _same(c, WATER):
+		out = P_WATER
+	elif _same(c, PANEL) or _same(c, CARD):
+		out = PAPER_DARK
 	elif _same(c, TEXT_OFF):
 		out = P_OFF
 	elif _same(c, GOOD):
@@ -155,6 +173,15 @@ static func on(c: Color) -> Color:
 		return c
 	out.a = c.a
 	return out
+
+
+## Texte BBCode écrit pour le thème sombre (couleurs claires en dur), rendu à l'encre sur le parchemin.
+static func ink_bbcode(text: String) -> String:
+	if not paper:
+		return text
+	for pair: Array in [["#cfc7a0", P_DIM], ["#9fdc8a", P_GOOD], ["#e8d27a", P_WARN], ["#f08a6a", P_URGENT]]:
+		text = text.replace(String(pair[0]), "#" + (pair[1] as Color).to_html(false))
+	return text
 
 
 static func _grabber_tex() -> ImageTexture:
@@ -180,11 +207,11 @@ static func _check_tex(on: bool) -> ImageTexture:
 		for x: int in range(1, n - 1):
 			var edge: bool = x == 1 or y == 1 or x == n - 2 or y == n - 2
 			if on:
-				img.set_pixel(x, y, ACCENT if not edge else LINE_HI)
+				img.set_pixel(x, y, (ACCENT_BG if not edge else P_ACCENT) if paper else (ACCENT if not edge else LINE_HI))
 			elif edge:
-				img.set_pixel(x, y, TEXT_DIM)
+				img.set_pixel(x, y, P_DIM if paper else TEXT_DIM)
 			else:
-				img.set_pixel(x, y, Color(0.05, 0.07, 0.03, 0.7))
+				img.set_pixel(x, y, Color(1, 1, 1, 0.6) if paper else Color(0.05, 0.07, 0.03, 0.7))
 	if on:
 		# Coche : deux segments épais.
 		for t: int in 5:
@@ -255,8 +282,38 @@ static func paper_theme() -> Theme:
 		var th: Theme = _build_theme()
 		th.set_color("font_color", "Label", P_INK)
 		th.set_color("default_color", "RichTextLabel", P_INK)
-		for t: String in ["PanelContainer", "Panel", "BarPanel", "SidePanel", "Card", "LegendPanel", "MenuPanel"]:
+		for t: String in ["PanelContainer", "Panel", "SidePanel", "MenuPanel"]:
 			th.set_stylebox("panel", t, panel_box())
+		# Mêmes marges que le thème sombre : les barres gardent leur hauteur.
+		th.set_stylebox("panel", "BarPanel", paper_box(8.0, 4.0))
+		th.set_stylebox("panel", "LegendPanel", paper_box(8.0, 3.0))
+		th.set_stylebox("panel", "Card", box(Color(PAPER_DARK, 0.38), Color(P_LINE, 0.40), 1, 8.0, 5.0))
+		th.set_stylebox("panel", "UrgentPanel", box(P_URGENT_BG, P_URGENT, 2, 10.0, 5.0))
+		th.set_color("font_color", "UrgentLabel", P_URGENT)
+		# Survols, cases à cocher, curseurs, jauges, séparateurs : papier et encre.
+		var hov: StyleBoxFlat = box(Color(0.86, 0.66, 0.30, 0.30), Color(0, 0, 0, 0), 0, 4.0, 2.0)
+		for t: String in ["CheckBox", "CheckButton"]:
+			th.set_stylebox("hover", t, hov)
+			th.set_stylebox("hover_pressed", t, hov)
+			th.set_stylebox("focus", t, box(Color(0, 0, 0, 0), P_ACCENT, 2, 4.0, 2.0))
+		th.set_icon("checked", "CheckBox", _check_tex(true))
+		th.set_icon("unchecked", "CheckBox", _check_tex(false))
+		th.set_icon("checked_disabled", "CheckBox", _check_tex(true))
+		th.set_icon("unchecked_disabled", "CheckBox", _check_tex(false))
+		th.set_stylebox("hover", "FlatButton", hov)
+		th.set_stylebox("hover_pressed", "FlatButton", hov)
+		th.set_color("font_pressed_color", "FlatButton", P_INK)
+		th.set_color("font_hover_pressed_color", "FlatButton", P_INK)
+		th.set_stylebox("hover", "PopupMenu", box(Color(0.86, 0.66, 0.30, 0.45), Color(0, 0, 0, 0), 0, 6.0, 3.0))
+		th.set_color("font_hover_color", "PopupMenu", P_INK)
+		th.set_color("font_disabled_color", "PopupMenu", P_OFF)
+		th.set_color("font_separator_color", "PopupMenu", P_ACCENT)
+		th.set_stylebox("background", "ProgressBar", box(Color(P_LINE, 0.18), Color(P_LINE, 0.7), 1, 0.0, 0.0))
+		th.set_stylebox("fill", "ProgressBar", box(P_WATER, Color(0, 0, 0, 0), 0, 0.0, 0.0))
+		th.set_stylebox("separator", "HSeparator", box(Color(P_LINE, 0.45), Color(P_LINE, 0.45), 0, 0.0, 0.0))
+		th.set_stylebox("focus", "LineEdit", box(Color(1, 1, 1, 0.65), P_ACCENT, 1, 8.0, 5.0))
+		th.set_color("caret_color", "LineEdit", P_ACCENT)
+		th.set_color("font_placeholder_color", "LineEdit", P_OFF)
 		th.set_stylebox("panel", "TooltipPanel", box(Color(0.985, 0.965, 0.90, 0.99), P_LINE, 1, 10.0, 7.0))
 		th.set_color("font_color", "TooltipLabel", P_INK)
 		for t: String in ["CheckBox", "CheckButton", "OptionButton"]:
@@ -272,7 +329,12 @@ static func paper_theme() -> Theme:
 			th.set_color("font_color", v, P_INK)
 		th.set_stylebox("normal", "LineEdit", box(Color(1, 1, 1, 0.5), P_LINE, 1, 8.0, 5.0))
 		th.set_color("font_color", "LineEdit", P_INK)
-		th.set_stylebox("slider", "HSlider", box(Color(P_LINE, 0.35), Color(0, 0, 0, 0), 0, 0.0, 2.0))
+		var track: StyleBoxFlat = box(Color(P_LINE, 0.30), Color(0, 0, 0, 0), 0, 0.0, 0.0)
+		track.content_margin_top = 2.0
+		track.content_margin_bottom = 2.0
+		th.set_stylebox("slider", "HSlider", track)
+		th.set_stylebox("grabber_area", "HSlider", box(Color(0.78, 0.52, 0.16), Color(0, 0, 0, 0), 0, 0.0, 0.0))
+		th.set_stylebox("grabber_area_highlight", "HSlider", box(Color(0.86, 0.60, 0.20), Color(0, 0, 0, 0), 0, 0.0, 0.0))
 		_paper_theme = th
 		paper = was
 	return _paper_theme
@@ -280,7 +342,12 @@ static func paper_theme() -> Theme:
 
 ## Compatibilité : les anciens appels `make_theme(taille, ...)` reçoivent le thème unique.
 static func make_theme(_font_size: int = FONT_BASE, _pad_x: float = 12.0, _pad_y: float = 6.0) -> Theme:
-	return theme()
+	return current_theme()
+
+
+## Le thème du mode en cours : papier (`paper` vrai : la vue 3D, l'atelier) ou sombre.
+static func current_theme() -> Theme:
+	return paper_theme() if paper else theme()
 
 
 static func _build_theme() -> Theme:
@@ -547,4 +614,26 @@ static func contrast_pairs() -> Array:
 		["jauge d'eau / rail", WATER, track, 3.0],
 		["sparkline / carte", SPARK, card, 3.0],
 		["liseré des pastilles / panneau", SWATCH_EDGE, panel, 3.0],
+	]
+
+
+## Les paires du parchemin (vue 3D et atelier) : [nom, avant-plan, fond, seuil]. Pire fond : le papier à 96 %
+## devant le sol sombre ; la carte et le bouton enfoncé sont composés dessus.
+static func paper_contrast_pairs() -> Array:
+	var bg: Color = over(Color(P_BG, 0.96), Color(0.10, 0.08, 0.06))
+	var card: Color = over(Color(PAPER_DARK, 0.38), bg)
+	var acc: Color = over(ACCENT_BG, bg)
+	var urg: Color = over(P_URGENT_BG, bg)
+	return [
+		["encre / papier", P_INK, bg, 4.5],
+		["encre atténuée / papier", P_DIM, bg, 4.5],
+		["encre atténuée / carte", P_DIM, card, 4.5],
+		["or (sélection) / papier", P_ACCENT, bg, 4.5],
+		["encre / bouton enfoncé (or)", P_INK, acc, 4.5],
+		["urgent / papier", P_URGENT, bg, 4.5],
+		["urgent / bandeau urgent", P_URGENT, urg, 4.5],
+		["avertissement / papier", P_WARN, bg, 4.5],
+		["vigoureux / papier", P_GOOD, bg, 4.5],
+		["eau / papier", P_WATER, bg, 3.0],
+		["filet / papier", P_LINE, bg, 3.0],
 	]

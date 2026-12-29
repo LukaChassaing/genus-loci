@@ -71,5 +71,5 @@ func _draw_marks() -> void:
 		var st: float = _stress[i] if i < _stress.size() else 0.0
 		if forced or st > 0.25:
 			var x: float = 2.5 + w * float(i) / float(n - 1)
-			var c: Color = UiStyle.URGENT if forced else UiStyle.WARN
+			var c: Color = UiStyle.on(UiStyle.URGENT) if forced else UiStyle.on(UiStyle.WARN)
 			_marks.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 3.5, y + 6.0), Vector2(x - 3.5, y + 6.0)]), c)

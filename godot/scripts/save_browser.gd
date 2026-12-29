@@ -219,9 +219,9 @@ func _update_rows() -> void:
 		var on: bool = i == selected
 		rows[i].set_pressed_no_signal(on)
 		# Dark ink on the gold selected fill, ivory / parchment otherwise.
-		(rows[i].find_child("Title", true, false) as Label).add_theme_color_override("font_color", UiStyle.INK if on else UiStyle.TEXT)
+		(rows[i].find_child("Title", true, false) as Label).add_theme_color_override("font_color", UiStyle.INK if on else UiStyle.on(UiStyle.TEXT))
 		(rows[i].find_child("Sub", true, false) as Label).add_theme_color_override("font_color",
-			Color(UiStyle.INK, 0.8) if on else UiStyle.TEXT_DIM)
+			Color(UiStyle.INK, 0.8) if on else UiStyle.on(UiStyle.TEXT_DIM))
 	var ok_sel: bool = selected >= 0 and selected < entries.size()
 	if mode == "load":
 		action_button.disabled = not (ok_sel and bool(entries[selected]["ok"]))
@@ -230,7 +230,7 @@ func _update_rows() -> void:
 
 func set_status(text: String, error: bool = false) -> void:
 	status.text = text
-	status.add_theme_color_override("font_color", Color(0.98, 0.62, 0.48) if error else UiStyle.ACCENT)
+	status.add_theme_color_override("font_color", UiStyle.on(UiStyle.URGENT) if error else UiStyle.on(UiStyle.ACCENT))
 	status.visible = text != ""
 
 

@@ -81,18 +81,18 @@ func _ready() -> void:
 		_sync_sliders()
 		replant())
 	btns.add_child(back)
-	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	col.add_child(UiStyle.caps_label("Caractères héréditaires"))
 	_rows_box = VBoxContainer.new()
 	_rows_box.add_theme_constant_override("separation", 2)
 	col.add_child(_rows_box)
-	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	col.add_child(UiStyle.caps_label("Fiche technique : espèce → conception"))
 	_sheet = GridContainer.new()
 	_sheet.columns = 2
 	_sheet.add_theme_constant_override("h_separation", 8)
 	col.add_child(_sheet)
-	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	var keep: HBoxContainer = HBoxContainer.new()
 	keep.add_theme_constant_override("separation", 6)
 	col.add_child(keep)
@@ -184,7 +184,7 @@ func _refresh() -> void:
 		var v: float = float(z.get(id, 0.0))
 		var w: Label = _words[id]
 		w.text = word(a, v)
-		w.add_theme_color_override("font_color", CURIO if absf(v) > bound + 0.01 else UiStyle.TEXT_DIM)
+		w.add_theme_color_override("font_color", CURIO if absf(v) > bound + 0.01 else UiStyle.on(UiStyle.TEXT_DIM))
 	var d: Dictionary = sim.heredity_distance(z)
 	if bool(d.get("curiosite", false)):
 		_status.text = ("Curiosité : au moins un caractère dépasse ce que l'espèce produit dans la nature. Le mode libre la fait pousser telle quelle."
@@ -229,7 +229,7 @@ func _fill_sheet() -> void:
 		var val: Label = UiStyle.label(t, "SmallLabel")
 		if not same and int(r[4]) != 0:
 			var better: bool = (b - a) * float(r[4]) > 0.0
-			val.add_theme_color_override("font_color", UiStyle.GOOD if better else UiStyle.WARN)
+			val.add_theme_color_override("font_color", UiStyle.on(UiStyle.GOOD) if better else UiStyle.on(UiStyle.WARN))
 		_sheet.add_child(val)
 
 

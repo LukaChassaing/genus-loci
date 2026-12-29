@@ -69,7 +69,7 @@ func _ready() -> void:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	add_child(col)
-	_head = UiStyle.latin_label("", 16, UiStyle.TEXT, 700)
+	_head = UiStyle.latin_label("", 16, UiStyle.on(UiStyle.TEXT), 700)
 	col.add_child(_head)
 	var fam_row: HBoxContainer = HBoxContainer.new()
 	_family = UiStyle.label("", "SmallLabel")
@@ -91,7 +91,7 @@ func _ready() -> void:
 	_fruit = UiStyle.label("", "SmallLabel")
 	_fruit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_fruit)
-	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	col.add_child(UiStyle.caps_label("Savoir-faire"))
 	_savoir = VBoxContainer.new()
 	_savoir.add_theme_constant_override("separation", 2)

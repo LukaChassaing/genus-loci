@@ -59,7 +59,7 @@ func _ready() -> void:
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.PANEL.r, UiStyle.PANEL.g, UiStyle.PANEL.b, 0.94), UiStyle.LINE, 1, 34.0, 28.0))
+	_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.on(UiStyle.PANEL).r, UiStyle.on(UiStyle.PANEL).g, UiStyle.on(UiStyle.PANEL).b, 0.94), UiStyle.on(UiStyle.LINE), 1, 34.0, 28.0))
 	root.add_child(_panel)
 	_show_menu()
 	match OS.get_environment("DENDRO_SCREEN"):  # screenshot hooks
@@ -80,7 +80,7 @@ func _show_menu() -> void:
 	_menu_box.custom_minimum_size = Vector2(340, 0)
 	_menu_box.add_theme_constant_override("separation", 10)
 	_panel.add_child(_menu_box)
-	var title: Label = UiStyle.serif_label("Pause", 34, UiStyle.TEXT)
+	var title: Label = UiStyle.serif_label("Pause", 34, UiStyle.on(UiStyle.TEXT))
 	title.add_theme_font_override("font", UiStyle.font(400, false, 2))
 	_menu_box.add_child(title)
 	_menu_box.add_child(UiStyle.rule())

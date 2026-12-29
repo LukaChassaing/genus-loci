@@ -6,7 +6,7 @@ extends Control
 ## Ne dépend de rien d'autre que de ses données : réutilisable telle quelle (Seed Master).
 
 var data: PackedFloat32Array = PackedFloat32Array()
-var color: Color = UiStyle.SPARK
+var color: Color = UiStyle.on(UiStyle.SPARK)
 var line_width: float = 1.4
 var mark_extremes: bool = true
 ## Bornes fixes de l'axe vertical (NAN = automatiques sur les données).
@@ -15,10 +15,10 @@ var y_max: float = NAN
 ## Bande de référence (NAN = aucune) : dessinée en fond, discrète.
 var band_lo: float = NAN
 var band_hi: float = NAN
-var band_color: Color = Color(UiStyle.LINE_DIM.r, UiStyle.LINE_DIM.g, UiStyle.LINE_DIM.b, 0.28)
+var band_color: Color = Color(UiStyle.on(UiStyle.LINE_DIM), 0.28)
 ## Seuil horizontal (NAN = aucun), tracé en pointillé.
 var threshold: float = NAN
-var threshold_color: Color = UiStyle.URGENT
+var threshold_color: Color = UiStyle.on(UiStyle.URGENT)
 
 
 func _init() -> void:

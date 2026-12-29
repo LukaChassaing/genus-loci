@@ -29,7 +29,7 @@ func _init() -> void:
 		visible = false
 		closed.emit())
 	head.add_child(x)
-	col.add_child(UiStyle.rule(UiStyle.LINE_DIM))
+	col.add_child(UiStyle.rule(UiStyle.on(UiStyle.LINE_DIM)))
 	_grid_box = VBoxContainer.new()
 	_grid_box.add_theme_constant_override("separation", 8)
 	col.add_child(_grid_box)
@@ -61,7 +61,7 @@ func set_shortcuts(groups: Array) -> void:
 			var k: Label = UiStyle.label(String(e[0]), "")
 			k.add_theme_font_override("font", UiStyle.font(700))
 			k.add_theme_font_size_override("font_size", 14)
-			k.add_theme_color_override("font_color", UiStyle.TEXT)
+			k.add_theme_color_override("font_color", UiStyle.on(UiStyle.TEXT))
 			k.custom_minimum_size = Vector2(96, 0)
 			grid.add_child(k)
 			var d: Label = UiStyle.label(String(e[1]), "DimLabel")
