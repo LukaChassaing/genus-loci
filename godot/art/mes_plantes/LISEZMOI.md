@@ -6,3 +6,7 @@ le module d'images de ChatGPT (compte du propriétaire), en joignant `art/atelie
 
 Le carré de terre vide en bas à droite (pot vide, plantoir, sachet, transplantoir) reçoit le bouton « Ajouter une plante » :
 `MyPlantsScreen.BUTTON_AT` donne son centre en fraction de l'image.
+
+`bouton_ajouter.png` (1200×400, fond transparent) : le cartouche du bouton « Ajouter une plante », peint par ChatGPT le
+2026-12-29 avec `jardin.jpg` comme modèle de style. Le « + » est peint ; le texte est posé par le jeu sur la partie lisse
+(de 34 % à 95 % de la largeur, centrée à 55 % de la hauteur).

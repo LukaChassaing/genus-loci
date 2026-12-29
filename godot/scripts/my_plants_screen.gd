@@ -14,6 +14,7 @@ signal closed
 ## La planche, et où poser le bouton dessus (centre, en fraction de l'image) : sur la terre vide.
 const PLATE_PATH: String = "res://art/mes_plantes/jardin.jpg"
 const PLATE_FALLBACK: String = "res://art/atelier/atelier_serres.jpg"
+const ADD_ART: String = "res://art/mes_plantes/bouton_ajouter.png"
 const BUTTON_AT: Vector2 = Vector2(0.56, 0.78)
 const COLUMN_W: float = 420.0
 const THUMB: float = 92.0
@@ -23,14 +24,12 @@ var dir: String = ""
 var entries: Array = []
 var cards: Array[Button] = []
 var list_box: VBoxContainer
-var count_label: Label
 var empty_label: Label
 var new_b: Button
 var plate: TextureRect
 var column: Control
 var _fade: TextureRect
-var _add_row: HBoxContainer
-var stats_label: Label
+var _add_label: Label
 var _id_of: Dictionary = {}   # nom latin (champ « species » d'une sauvegarde) -> identifiant de l'espèce (vignette)
 
 
@@ -125,9 +124,6 @@ func _build_column() -> void:
 	back.pressed.connect(func() -> void: closed.emit())
 	v.add_child(back)
 	v.add_child(UiStyle.serif_label("Mes plantes", 34, UiStyle.P_INK, 700))
-	count_label = UiStyle.serif_label("", 15, UiStyle.P_DIM, 400, true)
-	count_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(count_label)
 	var rule: ColorRect = ColorRect.new()
 	rule.color = Color(UiStyle.P_LINE, 0.45)
 	rule.custom_minimum_size = Vector2(0, 1)
@@ -145,82 +141,44 @@ func _build_column() -> void:
 	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_box.add_theme_constant_override("separation", 10)
 	scroll.add_child(list_box)
-	var rule2: ColorRect = ColorRect.new()
-	rule2.color = Color(UiStyle.P_LINE, 0.45)
-	rule2.custom_minimum_size = Vector2(0, 1)
-	v.add_child(rule2)
-	v.add_child(UiStyle.serif_label("Le jardin en chiffres", 17, UiStyle.P_INK, 700))
-	stats_label = UiStyle.serif_label("", 15, UiStyle.P_DIM)
-	stats_label.name = "Mes_plantes_Chiffres"
-	v.add_child(stats_label)
 
 
-## Le gros bouton peint sur la planche : un cartouche crème, un « + » rond, deux lignes.
+## Le gros bouton sur la planche : un cartouche peint (bouton_ajouter.png, le « + » est dans l'image) et « Ajouter une plante ».
 func _build_add_button() -> void:
 	new_b = Button.new()
 	new_b.name = "Mes_plantes_Nouvelle"
-	new_b.tooltip_text = "Choisir une espèce dans la galerie et la planter"
 	new_b.focus_mode = Control.FOCUS_ALL
 	new_b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var looks: Dictionary = {
-		"normal": _add_box(0.90, 2, 16),
-		"hover": _add_box(0.97, 3, 24),
-		"pressed": _add_box(1.0, 3, 10),
-		"focus": _add_box(0.97, 3, 24),
-		"hover_pressed": _add_box(1.0, 3, 10),
-	}
-	for st: String in looks:
-		new_b.add_theme_stylebox_override(st, looks[st])
-	var h: HBoxContainer = HBoxContainer.new()
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", 18)
-	h.position = Vector2(20, 14)
-	_add_row = h
-	new_b.add_child(h)
-	var plus: PanelContainer = PanelContainer.new()
-	plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plus.custom_minimum_size = Vector2(58, 58)
-	plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var pb: StyleBoxFlat = UiStyle.box(UiStyle.P_GOOD, Color(1, 1, 1, 0.85), 2, 0, 0)
-	pb.set_corner_radius_all(29)
-	pb.anti_aliasing = true
-	plus.add_theme_stylebox_override("panel", pb)
-	var pl: Label = UiStyle.serif_label("+", 40, Color(1, 0.98, 0.92), 700)
-	pl.add_theme_color_override("font_color", Color(1, 0.98, 0.92))   # serif_label passe les clairs à l'encre sur papier
-	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	plus.add_child(pl)
-	h.add_child(plus)
-	var t: VBoxContainer = VBoxContainer.new()
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.add_theme_constant_override("separation", 0)
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	t.add_child(UiStyle.serif_label("Ajouter une plante", 30, UiStyle.P_INK, 700))
-	t.add_child(UiStyle.serif_label("une espèce de la galerie, semée ici", 16, UiStyle.P_DIM, 400, true))
-	h.add_child(t)
-	for c: Node in t.get_children():
-		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	new_b.custom_minimum_size = Vector2(0, 92)
-	new_b.pivot_offset = Vector2.ZERO
-	new_b.mouse_entered.connect(func() -> void: _lift(1.04))
-	new_b.mouse_exited.connect(func() -> void: _lift(1.0))
+	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		new_b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	var art: TextureRect = TextureRect.new()
+	art.name = "Cartouche"
+	art.texture = load(ADD_ART) as Texture2D
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_SCALE
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	new_b.add_child(art)
+	_add_label = UiStyle.serif_label("Ajouter une plante", 30, UiStyle.P_INK, 700)
+	_add_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_add_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	new_b.add_child(_add_label)
+	new_b.mouse_entered.connect(func() -> void: _lift(true))
+	new_b.mouse_exited.connect(func() -> void: _lift(new_b.has_focus()))
+	new_b.focus_entered.connect(func() -> void: _lift(true))
+	new_b.focus_exited.connect(func() -> void: _lift(false))
 	new_b.pressed.connect(func() -> void: new_plant.emit())
 	add_child(new_b)
 
 
-func _add_box(alpha: float, bw: int, shadow: int) -> StyleBoxFlat:
-	var s: StyleBoxFlat = UiStyle.box(Color(UiStyle.P_BG.lightened(0.25), alpha), UiStyle.P_ACCENT, bw, 0, 0)
-	s.set_corner_radius_all(46)
-	s.anti_aliasing = true
-	s.shadow_color = Color(0.18, 0.10, 0.02, 0.38)
-	s.shadow_size = shadow
-	s.shadow_offset = Vector2(0, 5)
-	return s
-
-
-func _lift(k: float) -> void:
+## Survol ou focus : le cartouche grossit un peu et s'éclaire.
+func _lift(up: bool) -> void:
 	new_b.pivot_offset = new_b.size * 0.5
-	create_tween().tween_property(new_b, "scale", Vector2(k, k), 0.12)
+	var tw: Tween = create_tween().set_parallel()
+	tw.tween_property(new_b, "scale", Vector2.ONE * (1.05 if up else 1.0), 0.12)
+	tw.tween_property(new_b, "modulate", Color(1.08, 1.06, 1.0) if up else Color.WHITE, 0.12)
 
 
 ## Place la colonne, la planche, le fondu et le bouton sur la terre vide (la planche est rognée pour couvrir sa zone).
@@ -238,9 +196,13 @@ func _fit() -> void:
 	var s: float = maxf(plate.size.x / ts.x, plate.size.y / ts.y)
 	var shown: Vector2 = ts * s
 	var at: Vector2 = plate.position + (plate.size - shown) * 0.5 + BUTTON_AT * shown
-	var bs: Vector2 = _add_row.get_combined_minimum_size() + Vector2(48, 28)
-	_add_row.size = _add_row.get_combined_minimum_size()
+	var bw: float = clampf(plate.size.x * 0.40, 420.0, 640.0)
+	var bs: Vector2 = Vector2(bw, bw / 3.0)
 	new_b.custom_minimum_size = bs
+	# Le texte sur la partie lisse du cartouche (de 34 % à 95 % de la largeur, centrée à 55 % de la hauteur).
+	_add_label.position = Vector2(bs.x * 0.34, bs.y * 0.30)
+	_add_label.size = Vector2(bs.x * 0.61, bs.y * 0.50)
+	_add_label.add_theme_font_size_override("font_size", int(bs.x * 0.058))
 	var p: Vector2 = at - bs * 0.5
 	p.x = clampf(p.x, cw + 24.0, size.x - bs.x - 24.0)
 	p.y = clampf(p.y, 24.0, size.y - bs.y - 24.0)
@@ -258,52 +220,8 @@ func refresh() -> void:
 		var c: Button = _card(entries[i])
 		list_box.add_child(c)
 		cards.append(c)
-	count_label.text = summary(entries)
-	stats_label.text = stats(entries)
 	empty_label.visible = entries.is_empty()
 	_fit()
-
-
-## « 3 plantes · 2 espèces · la plus vieille a 10 ans » (vide sans plante).
-static func summary(list: Array) -> String:
-	if list.is_empty():
-		return "Les plantes du mode libre se rangent ici quand on quitte le jardin."
-	var species: Dictionary = {}
-	var oldest: int = 0
-	for e: Dictionary in list:
-		species[String(e.get("species", ""))] = true
-		oldest = maxi(oldest, int(float(e.get("age", 0.0))))
-	var bits: Array = ["%d plante%s" % [list.size(), "s" if list.size() > 1 else ""]]
-	if list.size() > 1:
-		bits.append("%d espèce%s" % [species.size(), "s" if species.size() > 1 else ""])
-	if oldest >= 1:
-		bits.append("la plus vieille a %d an%s" % [oldest, "s" if oldest > 1 else ""] if list.size() > 1 else "%d an%s" % [oldest, "s" if oldest > 1 else ""])
-	return " · ".join(bits) + "\nUn clic sur une plante la reprend."
-
-
-## Les chiffres du bas de la colonne : la plus haute, la plus vieille, les coupes, les espèces.
-static func stats(list: Array) -> String:
-	if list.is_empty():
-		return "Rien de planté pour l'instant."
-	var tall: Dictionary = list[0]
-	var old: Dictionary = list[0]
-	var cuts: int = 0
-	var species: Dictionary = {}
-	for e: Dictionary in list:
-		if float(e.get("height_m", 0.0)) > float(tall.get("height_m", 0.0)):
-			tall = e
-		if float(e.get("age", 0.0)) > float(old.get("age", 0.0)):
-			old = e
-		cuts += int(e.get("cuts", 0))
-		species[String(e.get("species", ""))] = true
-	var name_of: Callable = func(e: Dictionary) -> String: return String(e.get("common", "")) if String(e.get("common", "")) != "" else String(e.get("name", ""))
-	var lines: Array = [
-		"La plus haute : %s, %s m" % [name_of.call(tall), UiStyle.num(float(tall.get("height_m", 0.0)), 1)],
-		"La plus vieille : %s, %d an%s" % [name_of.call(old), int(float(old.get("age", 0.0))), "s" if int(float(old.get("age", 0.0))) > 1 else ""],
-		"Coupes en tout : %d" % cuts,
-		"Espèces différentes : %d" % species.size(),
-	]
-	return "\n".join(lines)
 
 
 ## « 10 ans · 3,4 m · 2 coupes »
