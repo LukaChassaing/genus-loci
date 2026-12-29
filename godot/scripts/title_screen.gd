@@ -48,6 +48,8 @@ func _ready() -> void:
 	if not embedded and (scr.begins_with("pause") or scr == "loading" or (Game.shell_screen() == "" and Game.is_automation())):
 		Game.start_simulation_direct.call_deferred()
 		return
+	# Parchemin (2026-12-29), comme la vue 3D et l'atelier : la colonne du menu est du papier, le texte de l'encre.
+	UiStyle.paper = true
 	theme = UiStyle.make_theme(18)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var sz: String = OS.get_environment("DENDRO_SIZE")
@@ -86,6 +88,7 @@ func _build_title_block() -> void:
 	_title_block.add_child(box)
 	var t: Label = UiStyle.serif_label("Bloomery", 78, UiStyle.TITLE)
 	t.add_theme_font_override("font", UiStyle.font(400, false, 2))
+	t.add_theme_color_override("font_color", UiStyle.TITLE)  # ivoire sur la peinture, pas l'encre du papier
 	t.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	t.add_theme_constant_override("shadow_offset_x", 2)
 	t.add_theme_constant_override("shadow_offset_y", 3)
@@ -101,6 +104,7 @@ func _build_title_block() -> void:
 	subm.visible = false  # le nom tient en un mot
 	box.add_child(subm)
 	var proto: Label = UiStyle.serif_label("prototype", 15, Color(0.95, 0.90, 0.75), 400, true)
+	proto.add_theme_color_override("font_color", Color(0.95, 0.90, 0.75))
 	proto.add_theme_color_override("font_shadow_color", UiStyle.TITLE_SHADOW)
 	proto.add_theme_constant_override("shadow_offset_y", 1)
 	var protom: MarginContainer = MarginContainer.new()
@@ -119,12 +123,12 @@ func _build_column() -> void:
 	column.offset_left = 0
 	add_child(column)
 	var bg: ColorRect = ColorRect.new()
-	bg.color = Color(UiStyle.PANEL.r, UiStyle.PANEL.g, UiStyle.PANEL.b, 0.86)
+	bg.color = Color(UiStyle.P_BG, 0.93)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	column.add_child(bg)
 	var edge: ColorRect = ColorRect.new()
-	edge.color = Color(UiStyle.LINE.r, UiStyle.LINE.g, UiStyle.LINE.b, 0.9)
+	edge.color = Color(UiStyle.P_LINE, 0.9)
 	edge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	edge.offset_right = 1.0
 	column.add_child(edge)

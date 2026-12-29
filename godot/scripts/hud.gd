@@ -438,6 +438,9 @@ func _build_bottom_bar(root: Control) -> void:
 	_play.custom_minimum_size = Vector2(104, 0)
 	_play.toggled.connect(_on_play_toggled)
 	play_button = _play
+	# La roue des saisons (2026-12-29) mène le temps : le bouton reste l'état de la lecture (Espace, auto-tests),
+	# caché de la barre.
+	_play.visible = false
 	h.add_child(_play)
 	_on_play_toggled(true)
 	# La vitesse : un bouton qui la dit, et ouvre ses préréglages et son curseur (_speed_menu).
@@ -445,6 +448,7 @@ func _build_bottom_bar(root: Control) -> void:
 	speed_button.name = "Hud_Vitesse"
 	speed_button.custom_minimum_size = Vector2(112, 0)
 	speed_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_speed_menu, speed_button, on))
+	speed_button.visible = false  # la vitesse se règle sur la roue (flèches, molette)
 	h.add_child(speed_button)
 	_speed_menu = _dropdown_panel()
 	root.add_child(_speed_menu)
@@ -492,7 +496,6 @@ func _build_bottom_bar(root: Control) -> void:
 	_speed_label = UiStyle.label("", "")
 	_speed_label.custom_minimum_size = Vector2(72, 0)
 	srow.add_child(_speed_label)
-	h.add_child(VSeparator.new())
 	# Le temps : le curseur du mode libre (TimeBar, add_time_row) vient ici ; sans lui (vue d'une plante de
 	# l'atelier, passage du récit), cet emplacement vide écarte simplement les interventions vers la droite.
 	_time_slot = HBoxContainer.new()

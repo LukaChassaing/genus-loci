@@ -139,10 +139,6 @@ var insert_cfg: Dictionary = {}
 var passage: PassageController
 
 
-func _exit_tree() -> void:
-	UiStyle.paper = false  # l'écran titre et les autres écrans gardent leur thème
-
-
 func _ready() -> void:
 	if not insert_cfg.is_empty():
 		_ready_insert()
@@ -201,7 +197,8 @@ func _ready() -> void:
 	# L'ambiance de la vue 3D (audio/outils/compose_ambiances.py, « plante ») ; fondu enchaîné depuis l'atelier.
 	Music.play_on(self, "res://audio/musique/plante.ogg", 2.5, Music.AMBIANCE_DB)
 	# Toute l'interface de la vue 3D en parchemin (2026-12-29), comme l'atelier : les fabriques d'UiStyle rendent du
-	# papier tant que cette scène est là.
+	# papier (l'écran titre aussi ; aucun écran ne le remet à faux : l'ordre de sortie et d'entrée des scènes
+	# n'est pas garanti).
 	UiStyle.paper = true
 	hud = Hud.new()
 	add_child(hud)
