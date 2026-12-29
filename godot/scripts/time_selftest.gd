@@ -55,6 +55,23 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("temps : revenir à 12 ans redonne exactement le même arbre", sim.get_state_hash() == hash12, "%s / %s" % [sim.get_state_hash(), hash12])
 	check.call("temps : au présent, « +10 ans » revient, le bandeau se ferme", not bar._now_b.visible and hud.jump_button.visible and not hud._time_panel.visible)
 
+	# La roue des saisons : la flèche de gauche remonte le temps à la vitesse en cours (1 mois/s : une seconde de
+	# recul ≈ 30 jours), la flèche de droite relance la lecture.
+	var speed_was: float = hud.speed_slider.value
+	hud.set_speed_days(30.4)
+	hud._on_wheel_rewind()
+	var d0: int = sim.get_days_elapsed()
+	for i: int in 10:
+		bar._rewind(0.1)
+	var back: int = d0 - sim.get_days_elapsed()
+	check.call("temps : la flèche de gauche de la roue remonte le temps (1 s à 1 mois/s)", hud.rewinding and not hud.is_playing() and back >= 20 and back <= 31
+		and hud.season_wheel.mode == -1 and hud.season_wheel.can_rewind, "%d jours" % back)
+	hud._on_wheel_forward()
+	check.call("temps : la flèche de droite relance le temps vers l'avant", not hud.rewinding and hud.is_playing() and hud.season_wheel.mode == 1)
+	hud.set_playing(false)
+	hud.speed_slider.value = speed_was
+	bar.seek_day(12 * Y)
+
 	# Une coupe dans le passé : nouvelle suite, l'ancienne gardée dans « Charger ».
 	bar.seek_day(6 * Y + 30)
 	var n: int = sim.prune_op("top", 1.2)

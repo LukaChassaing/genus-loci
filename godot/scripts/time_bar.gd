@@ -33,6 +33,11 @@ var _now_b: Button
 var _compare_b: Button
 var _dragging: bool = false
 var _age: float = 1.0
+## Recul (flèche de gauche de la roue des saisons, Hud.rewinding) : jours à reculer, temps depuis le dernier recul.
+var _rew_days: float = 0.0
+var _rew_wait: float = 0.0
+## Le recul remet l'arbre au plus 8 fois par seconde : chaque saut rejoue depuis la copie du début d'année.
+const REWIND_STEP_S: float = 0.125
 ## Dernière suite abandonnée écrite dans les sauvegardes (chemin, lu par l'auto-test).
 var last_abandoned_path: String = ""
 var last_abandoned_name: String = ""
@@ -61,6 +66,7 @@ func setup(main: Node3D) -> void:
 	slider.tooltip_text = "Glisser vers la gauche : l'arbre redevient celui de cette année. Avancer ensuite refait la même croissance."
 	slider.drag_started.connect(func() -> void:
 		_dragging = true
+		hud.stop_rewind()
 		hud.set_playing(false))
 	slider.drag_ended.connect(func(_changed: bool) -> void:
 		_dragging = false
@@ -101,6 +107,8 @@ func setup(main: Node3D) -> void:
 	compare.setup(main, self)
 	add_child(compare.row)
 	hud.add_time_row(self, h)
+	if hud.season_wheel != null:
+		hud.season_wheel.can_rewind = true
 	refresh()
 
 
@@ -131,10 +139,33 @@ func seek_day(day: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_rewind(delta)
 	_age += delta
 	if _age >= 0.2 and not _dragging:
 		_age = 0.0
 		refresh()
+
+
+## Le temps qui remonte : à la vitesse de la lecture (jours par seconde), par sauts de REWIND_STEP_S au plus ;
+## s'arrête au début de la suite.
+func _rewind(delta: float) -> void:
+	if not hud.rewinding or _dragging:
+		_rew_days = 0.0
+		_rew_wait = 0.0
+		return
+	_rew_days += delta * float(host.get("speed_dps"))
+	_rew_wait += delta
+	if _rew_wait < REWIND_STEP_S or _rew_days < 1.0:
+		return
+	var back: int = int(_rew_days)
+	_rew_days -= float(back)
+	_rew_wait = 0.0
+	var start: int = int(sim.time_get_info()["start_day"])
+	var day: int = sim.get_days_elapsed() - back
+	if day <= start:
+		day = start
+		hud.stop_rewind()
+	seek_day(day)
 
 
 ## Relit l'état du temps : bornes du curseur, année, bandeau, suite abandonnée à garder.

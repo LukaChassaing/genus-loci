@@ -575,19 +575,64 @@ func _build_wheel(root: Control) -> void:
 		season_wheel.offset_top = season_wheel.offset_bottom - season_wheel.custom_minimum_size.y
 	_bottom_panel.resized.connect(place)
 	place.call()
-	season_wheel.play_pressed.connect(func() -> void: set_playing(not is_playing()))
-	season_wheel.speed_step.connect(func(dirn: int) -> void:
-		var cur: float = pow(MAX_SPEED_DAYS, _speed_slider.value)
-		var k: int = 0
-		for i: int in WHEEL_SPEEDS.size():
-			if WHEEL_SPEEDS[i] <= cur * 1.01:
-				k = i
-		if dirn < 0 and WHEEL_SPEEDS[k] >= cur * 0.99:
-			k -= 1
-		elif dirn > 0:
-			k += 1
-		set_speed_days(WHEEL_SPEEDS[clampi(k, 0, WHEEL_SPEEDS.size() - 1)])
-		_sync_speed_presets())
+	season_wheel.play_pressed.connect(func() -> void:
+		if rewinding:
+			stop_rewind()
+		else:
+			set_playing(not is_playing()))
+	season_wheel.forward_pressed.connect(_on_wheel_forward)
+	season_wheel.rewind_pressed.connect(_on_wheel_rewind)
+	season_wheel.speed_step.connect(step_speed)
+
+
+## Vrai pendant que le temps remonte (flèche de gauche de la roue) : TimeBar recule l'arbre jour après jour, à la
+## vitesse en cours ; la lecture est alors en pause.
+var rewinding: bool = false
+
+
+## Un cran de vitesse sur l'échelle de la roue (WHEEL_SPEEDS) : +1 plus vite, -1 plus lent.
+func step_speed(dirn: int) -> void:
+	var cur: float = pow(MAX_SPEED_DAYS, _speed_slider.value)
+	var k: int = 0
+	for i: int in WHEEL_SPEEDS.size():
+		if WHEEL_SPEEDS[i] <= cur * 1.01:
+			k = i
+	if dirn < 0 and WHEEL_SPEEDS[k] >= cur * 0.99:
+		k -= 1
+	elif dirn > 0:
+		k += 1
+	set_speed_days(WHEEL_SPEEDS[clampi(k, 0, WHEEL_SPEEDS.size() - 1)])
+	_sync_speed_presets()
+
+
+## Flèche de droite : lancer le temps (depuis la pause ou le recul), puis l'accélérer d'un cran à chaque clic.
+func _on_wheel_forward() -> void:
+	if rewinding or not is_playing():
+		set_playing(true)
+	else:
+		step_speed(1)
+
+
+## Flèche de gauche : remonter le temps à la vitesse en cours, puis plus vite d'un cran à chaque clic.
+func _on_wheel_rewind() -> void:
+	if rewinding:
+		step_speed(1)
+		return
+	set_playing(false)
+	rewinding = true
+	_sync_wheel_mode()
+
+
+## Fin du recul (pause au centre de la roue, ou début de la suite atteint).
+func stop_rewind() -> void:
+	if rewinding:
+		rewinding = false
+		_sync_wheel_mode()
+
+
+func _sync_wheel_mode() -> void:
+	if season_wheel != null:
+		season_wheel.set_mode(-1 if rewinding else (1 if is_playing() else 0))
 
 
 # ---------------------------------------------------------------------------------------- vues nommées
@@ -1330,9 +1375,9 @@ func set_seed_text(seed_value: int) -> void:
 func _on_play_toggled(on: bool) -> void:
 	# Le geste du clic, avec son signe : à l'arrivée (en pause), « ▶ Lecture » dit qu'il faut lancer le temps.
 	_play.text = "‖ Pause" if on else "▶ Lecture"
-	if season_wheel != null:
-		season_wheel.playing = on
-		season_wheel.queue_redraw()
+	if on:
+		rewinding = false
+	_sync_wheel_mode()
 	play_toggled.emit(on)
 
 
@@ -1407,8 +1452,8 @@ func update_from(sim: TreeSim, delta: float = 0.0) -> void:
 	_ident.tooltip_text = "Âge %s ans · %s de l'année %d · %s" % [UiStyle.num(age, 1), date_text(doy), year,
 		(PHASES_EVERGREEN if ever else PHASES)[ph] if alive else "tronc mort"]
 	if season_wheel != null:
-		season_wheel.set_state(float(doy), is_playing(), date_text(doy),
-			"an %d · %s ans · %s" % [year, UiStyle.num(age, 1), _speed_label.text])
+		season_wheel.set_state(float(doy), -1 if rewinding else (1 if is_playing() else 0), date_text(doy),
+			"an %d · %s ans · %s%s" % [year, UiStyle.num(age, 1), "recul " if rewinding else "", _speed_label.text])
 	var water: float = sim.get_soil_water()
 	_water_gauge.set_value(water)
 	_water_pct.text = "%d %%" % roundi(water * 100.0)
