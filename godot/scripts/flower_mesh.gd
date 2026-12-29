@@ -29,6 +29,10 @@ const NEAR_MARGIN: float = 0.5
 ## fois sa taille : sinon un merisier en fleurs vu en entier n'est qu'un semis de points (réglage du rendu, à l'œil).
 const FAR_MIN_PX: float = 5.0
 const FAR_MAX_GROW: float = 3.5
+## Passage progressif : à NEAR_M, une fleur lointaine a la taille et la teinte d'une fleur détaillée ; elle prend
+## celles de son bouquet (far_scale, teinte plate plus claire) en s'éloignant jusqu'à FAR_FULL_M. Sans cela, à 9 m le
+## pêcher passait d'un coup de fleurs magenta éparses à des touffes roses deux fois plus grosses (réglage à l'œil).
+const FAR_FULL_M: float = 24.0
 const STRIDE: int = 18
 ## Floats par instance du tampon MultiMesh : transformation 3D (12) + données personnalisées (4).
 const MM_STRIDE: int = 16
@@ -39,6 +43,7 @@ var _seed_age: float = -1.0
 var _ver: int = -1
 var _traits: Dictionary = {}
 var far_grow: float = 1.0       # grossissement lointain de l'image courante (lu par l'auto-test)
+var far_ramp: float = 1.0       # 0 à NEAR_M (comme les fleurs détaillées), 1 à FAR_FULL_M (aspect bouquet)
 var _mat: Dictionary = {}          # "flower", "fruit", "flower_far", "fruit_far" -> ShaderMaterial
 var _mmi: Dictionary = {}          # same keys -> MultiMeshInstance3D
 ## Statistiques pour l'auto-test et le banc.
@@ -98,15 +103,20 @@ func _process(_delta: float) -> void:
 ## un bouquet de merisier de 6 cm ne couvre que 2 px et l'arbre en fleurs n'est qu'un semis de points.
 func _update_far_grow() -> void:
 	var m: ShaderMaterial = _mat.get("flower_far")
-	if m == null or bool(_traits.get("architectural", true)) or counts.x == 0:
+	if m == null or counts == Vector2i.ZERO:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		return
 	var mi: MultiMeshInstance3D = _mmi["flower_far"]
 	var dist: float = cam.global_position.distance_to(mi.global_transform * mi.custom_aabb.get_center())
+	far_ramp = smoothstep(NEAR_M, FAR_FULL_M, dist)
+	for k: String in ["flower_far", "fruit_far"]:
+		(_mat[k] as ShaderMaterial).set_shader_parameter("far_ramp", far_ramp)
+	if bool(_traits.get("architectural", true)) or counts.x == 0:
+		return
 	var px: float = 2.0 * dist * tan(deg_to_rad(cam.fov) * 0.5) / maxf(get_viewport().get_visible_rect().size.y, 1.0)
-	var d: float = 0.84 * float(m.get_shader_parameter("far_scale")) * maxf(float(_traits.get("flower_size_cm", 1.0)), 0.1) / 100.0
+	var d: float = 0.84 * lerpf(1.0, float(m.get_shader_parameter("far_scale")), far_ramp) * maxf(float(_traits.get("flower_size_cm", 1.0)), 0.1) / 100.0
 	far_grow = clampf(FAR_MIN_PX * px / d, 1.0, FAR_MAX_GROW)
 	m.set_shader_parameter("far_grow", far_grow)
 
@@ -781,6 +791,7 @@ uniform vec3 stalk_color : source_color = vec3(0.40, 0.30, 0.16);
 uniform vec3 ripe_color : source_color = vec3(0.7, 0.2, 0.1);
 uniform float blush = 0.0;
 uniform float far_scale = 1.0;   // de loin, une fleur (un fruit) d'une espèce à cartes figure tout son bouquet
+uniform float far_ramp = 1.0;    // 0 près de la bascule (taille et teinte des fleurs détaillées), 1 au loin
 uniform float far_grow = 1.0;    // de loin, grossissement pour que le bouquet ne se réduise pas à un point (FlowerView)
 uniform float lenticels = 0.0;   // points clairs d'un fruit à pépins
 varying vec3 c1;
@@ -873,8 +884,9 @@ void vertex() {
 		// Fruit : il grossit (stade 0..1) puis mûrit (1..2).
 		v *= mix(0.3, 1.0, clamp(stage, 0.0, 1.0));
 	}
-	v *= far_scale;
-	v *= far_grow;
+	v *= mix(1.0, far_scale, far_ramp);
+	// Le grossissement « 5 px au moins » aussi entre progressivement : à 9,6 m il multipliait déjà chaque fleur par 3,5.
+	v *= mix(1.0, far_grow, far_ramp);
 	vec3 o3 = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec3 off = wind_sway(o3) - o3;
 	VERTEX = v + inverse(mat3(MODEL_MATRIX)) * off;
@@ -980,9 +992,11 @@ void fragment() {
 		if (mode == 3) {
 			// De loin : un bouquet de corolles se lit dans leur couleur (le cœur ne fait qu'une touche), éclairé
 			// comme une masse tournée vers le regard plutôt que par trois plans croisés (sinon un semis gris).
-			col = mix(c1, c2, 0.12);
+			// Près de la bascule (far_ramp 0), la teinte moyenne d'une fleur détaillée : pétale à 0,8 et peu de
+			// lumière traversante.
+			col = mix(c1, c2, 0.12) * mix(0.72, 1.0, far_ramp);
 			NORMAL = normalize(NORMAL * 0.5 + VIEW * 0.5);
-			lit = 0.6;
+			lit = mix(0.2, 0.6, far_ramp);
 		}
 		col = mix(col, vec3(0.45, 0.34, 0.24), wilt * 0.6);
 		ROUGHNESS = part < 0.2 ? 0.5 : 0.65;
