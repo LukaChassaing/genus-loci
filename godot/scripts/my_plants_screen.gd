@@ -160,7 +160,10 @@ func _build_add_button() -> void:
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	new_b.add_child(art)
-	_add_label = UiStyle.serif_label("Ajouter une plante", 30, UiStyle.P_INK, 700)
+	_add_label = UiStyle.serif_label("Ajouter une plante", 30, Color(0.10, 0.07, 0.03), 800)
+	# Un léger halo crème sous les lettres : le texte se détache des empâtements du cartouche.
+	_add_label.add_theme_color_override("font_outline_color", Color(1.0, 0.97, 0.88, 0.9))
+	_add_label.add_theme_constant_override("outline_size", 6)
 	_add_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_add_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -196,13 +199,13 @@ func _fit() -> void:
 	var s: float = maxf(plate.size.x / ts.x, plate.size.y / ts.y)
 	var shown: Vector2 = ts * s
 	var at: Vector2 = plate.position + (plate.size - shown) * 0.5 + BUTTON_AT * shown
-	var bw: float = clampf(plate.size.x * 0.40, 420.0, 640.0)
+	var bw: float = clampf(plate.size.x * 0.46, 460.0, 720.0)
 	var bs: Vector2 = Vector2(bw, bw / 3.0)
 	new_b.custom_minimum_size = bs
 	# Le texte sur la partie lisse du cartouche (de 34 % à 95 % de la largeur, centrée à 55 % de la hauteur).
-	_add_label.position = Vector2(bs.x * 0.34, bs.y * 0.30)
-	_add_label.size = Vector2(bs.x * 0.61, bs.y * 0.50)
-	_add_label.add_theme_font_size_override("font_size", int(bs.x * 0.058))
+	_add_label.position = Vector2(bs.x * 0.29, bs.y * 0.27)
+	_add_label.size = Vector2(bs.x * 0.64, bs.y * 0.56)
+	_add_label.add_theme_font_size_override("font_size", int(bs.x * 0.068))
 	var p: Vector2 = at - bs * 0.5
 	p.x = clampf(p.x, cw + 24.0, size.x - bs.x - 24.0)
 	p.y = clampf(p.y, 24.0, size.y - bs.y - 24.0)
