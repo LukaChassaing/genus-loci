@@ -20,7 +20,7 @@ const SPLASH: Color = Color(0.925, 0.894, 0.824)
 const SKIP_VARS: Array[String] = [
 	"DENDRO_NO_INTRO", "DENDRO_SCREEN", "DENDRO_STORY", "DENDRO_STORY_SELFTEST", "DENDRO_STORY_PASSAGE",
 	"DENDRO_STORY_SHOT", "DENDRO_STORY_AUTO", "DENDRO_STORY_AUTOPLAY", "DENDRO_ATELIER_SHOT",
-	"DENDRO_CONCOURS_SHOT", "DENDRO_MENU", "DENDRO_HELP",
+	"DENDRO_CONCOURS_SHOT", "DENDRO_MENU", "DENDRO_HELP", "DENDRO_SPEED_MENU",
 ]
 const PAINT_IN: Vector2 = Vector2(0.0, 1.4)    # la peinture monte depuis la couleur du démarrage
 const SWEEP: Vector2 = Vector2(0.5, 2.7)       # la lumière traverse

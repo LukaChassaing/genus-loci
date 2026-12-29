@@ -26,8 +26,8 @@ static func run(host: Node, check: Callable) -> void:
 	title.menu_buttons[0].pressed.emit()
 	await tree.process_frame
 	check.call("title: Mode libre ouvre directement le choix de la plante", title.page == "galerie" and title.gallery != null and title.gallery.visible)
-	check.call("title: le choix de la plante part du limon, à 40 ans",
-		title.gallery.start_soil() == 0 and title.gallery.start_years() == 40)
+	check.call("title: le choix de la plante part du limon, à 10 ans",
+		title.gallery.start_soil() == 0 and title.gallery.start_years() == 10)
 	title.show_menu()
 	await tree.process_frame
 	title.show_story()

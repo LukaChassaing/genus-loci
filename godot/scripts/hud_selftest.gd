@@ -81,13 +81,17 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("« 1 an en 10 s » : 36,5 jours par seconde, en lecture", absf(float(host.get("speed_dps")) - Hud.SPEED_YEAR_IN_10S) < 0.5 and hud.is_playing(), "%.2f j/s" % float(host.get("speed_dps")))
 	check.call("« 1 an en 10 s » allumé, seul", hud.year10s_button.button_pressed and not hud.fast_button.button_pressed)
 	check.call("le bouton de vitesse dit « 1 an en 10 s »", hud.speed_button.text.begins_with("1 an en 10 s"), hud.speed_button.text)
-	hud.speed_button.button_pressed = true
+	# Le réglage fin s'ouvre depuis la roue (cartouche ou clic droit), à sa gauche, au-dessus de la barre du bas.
+	hud.season_wheel.speed_menu_pressed.emit()
 	await tree.process_frame
-	check.call("le menu de vitesse s'ouvre au-dessus de la barre du bas", hud._speed_menu.visible
-		and hud._speed_menu.get_global_rect().end.y <= hud._bottom_panel.get_global_rect().position.y + 1.0,
-		"%s / %s" % [hud._speed_menu.get_global_rect(), hud._bottom_panel.get_global_rect()])
-	hud.speed_button.button_pressed = false
+	var smr: Rect2 = hud._speed_menu.get_global_rect()
+	var wr: Rect2 = hud.season_wheel.get_global_rect()
+	check.call("roue : le réglage fin de la vitesse s'ouvre à gauche de la roue, au-dessus de la barre du bas", hud._speed_menu.visible
+		and hud.season_wheel.speed_open and smr.end.x <= wr.position.x + 1.0
+		and smr.end.y <= hud._bottom_panel.get_global_rect().position.y + 1.0, "%s / roue %s" % [smr, wr])
+	hud.season_wheel.speed_menu_pressed.emit()
 	await tree.process_frame
+	check.call("roue : un second clic referme le réglage fin", not hud._speed_menu.visible and not hud.season_wheel.speed_open)
 	hud.fast_button.pressed.emit()
 	await tree.process_frame
 	check.call("« 10 ans/s » : la vitesse maximale", absf(float(host.get("speed_dps")) - Hud.MAX_SPEED_DAYS) < 1.0, "%.1f j/s" % float(host.get("speed_dps")))

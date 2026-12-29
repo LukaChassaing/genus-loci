@@ -33,10 +33,10 @@ const ORGAN_TAGS: Dictionary = {"fleur": "En fleurs", "fruit": "En fruits", "feu
 const LIFT: float = 7.0
 const LIFT_S: float = 0.18
 const ALL: String = "Toutes"
-## Départ : l'âge de la plante à l'arrivée en 3D (en années ; 0 : la graine). 40 ans par défaut.
+## Départ : l'âge de la plante à l'arrivée en 3D (en années ; 0 : la graine). 10 ans par défaut (2026-12-29 : un arbre jeune, la scène aérée).
 const AGES: Array[int] = [0, 10, 40, 100]
 const AGE_LABELS: Array[String] = ["Graine", "10 ans", "40 ans", "100 ans"]
-const DEFAULT_AGE: int = 2
+const DEFAULT_AGE: int = 1
 
 static var _data: Dictionary = {}
 static var _loaded: bool = false

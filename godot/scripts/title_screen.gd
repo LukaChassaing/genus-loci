@@ -9,7 +9,7 @@ extends Control
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
 ## Le menu principal : le mode libre en premier (le choix de la plante, puis la 3D en pause ; Entrée seule : un chêne
-## de 40 ans en mai), le mode
+## de 10 ans en mai), le mode
 ## Récit (la campagne de l'atelier), le mode Curiosités (ce qui se joue à part), les options. Moins d'entrées, moins
 ## de distraction (décision du propriétaire, 2026-12-09).
 const MENU_ENTRIES: Array = [

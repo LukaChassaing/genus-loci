@@ -1444,7 +1444,7 @@ func _simulate() -> void:
 #   DENDRO_COMPARE=age|unpruned|species[:id]   vue côte à côte ouverte (TimeCompare)
 #   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois)
 #   DENDRO_OVERLAY=eau|flux|none   calque actif (Flux par défaut) ; DENDRO_EXPERT=1 mode Expert (lu par le Hud)
-#   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_HOVER=tronc|racines étiquette de survol
+#   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_SPEED_MENU=1 réglage fin de la vitesse (roue) ; DENDRO_HOVER=tronc|racines étiquette de survol
 #   DENDRO_URGENT="texte"  bandeau urgent (capture)
 #   DENDRO_RINGZOOM=6     ring-view zoom factor in the shot
 #   DENDRO_SIZE=1920x1080 window size
@@ -1662,6 +1662,8 @@ func _apply_ui_env() -> void:
 			hud.open_panel(pn)
 	if OS.get_environment("DENDRO_MENU") == "1":
 		hud.open_menu(true)
+	if OS.get_environment("DENDRO_SPEED_MENU") == "1":
+		hud.speed_button.button_pressed = true
 	if OS.get_environment("DENDRO_HELP") == "1":
 		hud.toggle_help()
 	var ur: String = OS.get_environment("DENDRO_URGENT")

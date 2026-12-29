@@ -255,14 +255,13 @@ func _ready() -> void:
 			set_expert(want, false))
 
 
-## Calque au lancement : le dernier choisi (réglage « voir »), aucun la première fois, pour que l'arbre se voie
-## d'abord tel qu'il est (le calque Flux couvrait la couronne de traits et de points dès l'arrivée). En
-## automatisation, Flux comme avant (captures et tests ; DENDRO_OVERLAY le change).
+## Calque au lancement : aucun (2026-12-29), pour que l'arbre se voie d'abord tel qu'il est, la scène aérée ; le
+## joueur ou la joueuse l'allume au besoin (« Voir », touches 1 et 2). En automatisation, Flux comme avant
+## (captures et tests ; DENDRO_OVERLAY le change).
 static func _initial_overlay() -> String:
 	if Game.is_automation():
 		return "flux"
-	var v: String = String(Game.settings.get("voir", ""))
-	return v if v in ["", "eau", "flux"] else ""
+	return ""
 
 
 ## Mode Expert au lancement : réglage mémorisé (options) ; en automatisation, seulement DENDRO_EXPERT=1
@@ -447,7 +446,12 @@ func _build_bottom_bar(root: Control) -> void:
 	speed_button = _bar_button("", "Vitesse de la simulation : préréglages et curseur, de 1 heure à 10 ans par seconde")
 	speed_button.name = "Hud_Vitesse"
 	speed_button.custom_minimum_size = Vector2(112, 0)
-	speed_button.toggled.connect(func(on: bool) -> void: _show_dropdown(_speed_menu, speed_button, on))
+	speed_button.toggled.connect(func(on: bool) -> void:
+		_show_dropdown(_speed_menu, speed_button, on)
+		if on:
+			_place_speed_menu()
+		if season_wheel != null:
+			season_wheel.speed_open = on)
 	speed_button.visible = false  # la vitesse se règle sur la roue (flèches, molette)
 	h.add_child(speed_button)
 	_speed_menu = _dropdown_panel()
@@ -496,6 +500,10 @@ func _build_bottom_bar(root: Control) -> void:
 	_speed_label = UiStyle.label("", "")
 	_speed_label.custom_minimum_size = Vector2(72, 0)
 	srow.add_child(_speed_label)
+	var hint: Label = UiStyle.label("Sur la roue : molette, un cran ; flèche droite, lancer puis accélérer ; flèche gauche, remonter le temps.", "SmallLabel")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(260, 0)
+	sv.add_child(hint)
 	# Le temps : le curseur du mode libre (TimeBar, add_time_row) vient ici ; sans lui (vue d'une plante de
 	# l'atelier, passage du récit), cet emplacement vide écarte simplement les interventions vers la droite.
 	_time_slot = HBoxContainer.new()
@@ -579,6 +587,7 @@ func _build_wheel(root: Control) -> void:
 	season_wheel.forward_pressed.connect(_on_wheel_forward)
 	season_wheel.rewind_pressed.connect(_on_wheel_rewind)
 	season_wheel.speed_step.connect(step_speed)
+	season_wheel.speed_menu_pressed.connect(func() -> void: speed_button.button_pressed = not speed_button.button_pressed)
 
 
 ## Vrai pendant que le temps remonte (flèche de gauche de la roue) : TimeBar recule l'arbre jour après jour, à la
@@ -819,6 +828,8 @@ func _show_dropdown(d: PanelContainer, anchor: Button, on: bool) -> void:
 			if other[0] != d:
 				(other[0] as Control).visible = false
 				(other[1] as Button).set_pressed_no_signal(false)
+		if d != _speed_menu and season_wheel != null:
+			season_wheel.speed_open = false
 	d.visible = on
 	if on:
 		d.size = d.get_combined_minimum_size()
@@ -831,12 +842,27 @@ func _show_dropdown(d: PanelContainer, anchor: Button, on: bool) -> void:
 			d.position = Vector2(clampf(r.end.x - d.size.x, EDGE, view.x - d.size.x - EDGE), r.end.y + 6.0)
 
 
+## Le réglage fin de la vitesse s'ouvre à gauche de la roue des saisons, en bas aligné sur son cartouche (le bouton
+## de vitesse de la barre est caché : la roue mène le temps).
+func _place_speed_menu() -> void:
+	if season_wheel == null or not season_wheel.is_visible_in_tree():
+		return
+	var r: Rect2 = season_wheel.get_global_rect()
+	var view: Vector2 = _root.get_viewport_rect().size
+	_speed_menu.size = _speed_menu.get_combined_minimum_size()
+	var sz: Vector2 = _speed_menu.size
+	_speed_menu.position = Vector2(clampf(r.position.x - sz.x - 6.0, EDGE, view.x - sz.x - EDGE),
+		clampf(r.end.y - sz.y, EDGE, view.y - sz.y - EDGE))
+
+
 func _close_dropdowns() -> void:
 	_show_dropdown(_menu, menu_button, false)
 	_show_dropdown(_overlay_menu, overlay_button, false)
 	_show_dropdown(_design_menu, design_button, false)
 	_show_dropdown(_speed_menu, speed_button, false)
 	speed_button.set_pressed_no_signal(false)
+	if season_wheel != null:
+		season_wheel.speed_open = false
 	menu_button.set_pressed_no_signal(false)
 	overlay_button.set_pressed_no_signal(false)
 	design_button.set_pressed_no_signal(false)
@@ -1150,6 +1176,11 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton) or not (event as InputEventMouseButton).pressed:
 		return
 	var p: Vector2 = (event as InputEventMouseButton).position
+	if _speed_menu.visible and not _speed_menu.get_global_rect().has_point(p) and season_wheel != null \
+			and not season_wheel.get_global_rect().has_point(p):
+		_show_dropdown(_speed_menu, speed_button, false)
+		speed_button.set_pressed_no_signal(false)
+		season_wheel.speed_open = false
 	for pair: Array in [[_menu, menu_button], [_overlay_menu, overlay_button], [_design_menu, design_button]]:
 		var d: Control = pair[0]
 		if not d.visible:

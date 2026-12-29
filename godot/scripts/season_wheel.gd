@@ -21,6 +21,8 @@ signal forward_pressed
 signal rewind_pressed
 ## +1 : plus vite, -1 : plus lent (molette sur la roue).
 signal speed_step(direction: int)
+## Clic sur le cartouche de la date (ou clic droit sur la roue) : ouvrir / fermer le réglage fin de la vitesse.
+signal speed_menu_pressed
 
 const DIAM: float = 176.0
 ## Place au-dessus de la roue pour les flèches.
@@ -40,7 +42,7 @@ const MONTH_INITIAL: Array[String] = ["J", "F", "M", "A", "M", "J", "J", "A", "S
 const ARROW_A0: float = 0.20
 const ARROW_A1: float = 0.98
 
-enum Zone { NONE, CENTER, BACK, FORWARD }
+enum Zone { NONE, CENTER, BACK, FORWARD, SPEED }
 
 var doy: float = 0.0
 ## 1 : le temps avance, 0 : pause, -1 : il remonte.
@@ -57,6 +59,14 @@ var can_rewind: bool = false:
 var date_text: String = ""
 var sub_text: String = ""
 var _hover: Zone = Zone.NONE
+## Cartouche sous la roue (rectangle du dernier dessin) : il ouvre le réglage fin de la vitesse.
+var _box: Rect2 = Rect2()
+## Vrai pendant que le réglage fin est ouvert (le cartouche reste allumé).
+var speed_open: bool = false:
+	set(v):
+		if v != speed_open:
+			speed_open = v
+			queue_redraw()
 
 
 func _init() -> void:
@@ -121,6 +131,8 @@ func _zone_at(p: Vector2) -> Zone:
 	var c: Vector2 = _center()
 	var R: float = DIAM * 0.5
 	var d: float = p.distance_to(c)
+	if _box.has_point(p):
+		return Zone.SPEED
 	if d < R * 0.19:
 		return Zone.CENTER
 	if d > R - 2.0 and d < R + 26.0 and p.y < c.y:
@@ -141,7 +153,9 @@ func _get_tooltip(at_position: Vector2) -> String:
 			return "Avancer le temps ; chaque clic de plus l'accélère"
 		Zone.BACK:
 			return "Remonter le temps : l'arbre redevient celui des jours passés ; chaque clic de plus va plus vite"
-	return "Roue des saisons : l'aiguille montre le jour de l'année.\nMolette : vitesse."
+		Zone.SPEED:
+			return "Réglage fin de la vitesse : préréglages et curseur, de 1 heure à 10 ans par seconde"
+	return "Roue des saisons : l'aiguille montre le jour de l'année.\nMolette : vitesse ; clic droit : réglage fin."
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -170,6 +184,12 @@ func _gui_input(event: InputEvent) -> void:
 				Zone.BACK:
 					rewind_pressed.emit()
 					accept_event()
+				Zone.SPEED:
+					speed_menu_pressed.emit()
+					accept_event()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			speed_menu_pressed.emit()
+			accept_event()
 
 
 func _has_point(point: Vector2) -> bool:
@@ -317,10 +337,13 @@ func _draw() -> void:
 	var fb: Font = UiStyle.font(700)
 	var fr: Font = UiStyle.font(400)
 	var dw: float = fb.get_string_size(date_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-	var sw: float = fr.get_string_size(sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var sub_line: String = sub_text + "  ▾"
+	var sw: float = fr.get_string_size(sub_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	var bw2: float = minf(maxf(dw, sw) + 22.0, size.x)
 	var box: Rect2 = Rect2(Vector2(size.x * 0.5 - bw2 * 0.5, TOP_PAD + DIAM + 6.0), Vector2(bw2, 42.0))
-	var sb: StyleBoxFlat = UiStyle.box(Color(paper, 0.96), Color(UiStyle.P_LINE, 0.9), 1)
+	_box = box
+	var lit: bool = _hover == Zone.SPEED or speed_open
+	var sb: StyleBoxFlat = UiStyle.box(Color(paper.lightened(0.35) if lit else paper, 0.97), UiStyle.P_ACCENT if lit else Color(UiStyle.P_LINE, 0.9), 2 if lit else 1)
 	sb.set_corner_radius_all(6)
 	sb.shadow_color = Color(0.10, 0.06, 0.02, 0.22)
 	sb.shadow_size = 3
@@ -328,7 +351,7 @@ func _draw() -> void:
 	draw_style_box(sb, box)
 	var y: float = box.position.y + 18.0
 	draw_string(fb, Vector2(size.x * 0.5 - dw * 0.5, y), date_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, SEASON_COL[cur_season].darkened(0.55))
-	draw_string(fr, Vector2(size.x * 0.5 - sw * 0.5, y + 17.0), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiStyle.P_DIM)
+	draw_string(fr, Vector2(size.x * 0.5 - sw * 0.5, y + 17.0), sub_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiStyle.P_ACCENT if lit else UiStyle.P_DIM)
 
 
 ## Flèche en arc de cercle au-dessus du cadran, rayon `r`, côté `side` (+1 droite, sens horaire ; -1 gauche, sens
