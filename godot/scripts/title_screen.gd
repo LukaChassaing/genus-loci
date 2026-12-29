@@ -5,7 +5,7 @@ extends Control
 ## test hook is set (DENDRO_SHOT, DENDRO_SELFTEST, DENDRO_BENCH, DENDRO_YEARS).
 ##
 ## Hover capture: DENDRO_MENU_HOVER=<entry> [DENDRO_MENU_HOVER_K=0..1] lights that menu button (SunHover).
-## Debug hook (galerie : + DENDRO_GALERIE_SURVOL, DENDRO_GALERIE_SELECTION, DENDRO_GALERIE_DEPART, DENDRO_GALERIE_PLANTATION, DENDRO_GALERIE_CHOIX) : DENDRO_SCREEN=title|galerie|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
+## Debug hook (galerie : + DENDRO_GALERIE_SURVOL, DENDRO_GALERIE_SELECTION, DENDRO_GALERIE_DEPART, DENDRO_GALERIE_PLANTATION, DENDRO_GALERIE_CHOIX) : DENDRO_SCREEN=title|mes_plantes|galerie|plate0|plate1|options|load|load_confirm (+ DENDRO_SHOT=<absolute png>, DENDRO_SIZE=WxH).
 ## DENDRO_SCREEN=pause|pause_save|pause_load|loading is handled by the simulation scene (it needs a running tree).
 
 ## Le menu principal : le mode libre en premier (le choix de la plante, puis la 3D en pause ; Entrée seule : un chêne
@@ -35,6 +35,7 @@ var options: OptionsPanel
 var plates: PlateView
 var saves: SaveBrowser
 var gallery: SpeciesGallery
+var my_plants: MyPlantsScreen
 var _title_block: Control
 var _col_content: Control
 ## Built inside another scene (self-test): never routes away.
@@ -214,7 +215,9 @@ func _on_menu(which: String) -> void:
 			Game.go_contest()
 		"memoire":
 			show_recit()
-		"libre", "arboretum", "galerie":
+		"libre":
+			show_free()
+		"arboretum", "galerie":
 			show_gallery()
 		"charger":
 			show_load()
@@ -376,6 +379,37 @@ func show_plates(index: int) -> void:
 	_set_plates(true)
 
 
+## Le mode libre : « Mes plantes » s'il y en a de sauvegardées (les reprendre, ou en planter une nouvelle), sinon
+## directement la galerie.
+func show_free() -> void:
+	if MyPlantsScreen.list_plants().is_empty():
+		show_gallery()
+	else:
+		show_my_plants()
+
+
+## « Mes plantes » (MyPlantsScreen, pleine page) : un clic reprend une plante, « Nouvelle plante » ouvre la galerie.
+func show_my_plants() -> void:
+	_clear_column()
+	_set_plates(false)
+	page = "mes_plantes"
+	_title_block.visible = false
+	backdrop.visible = false
+	column.visible = false
+	if gallery != null:
+		gallery.visible = false
+	if my_plants == null:
+		my_plants = MyPlantsScreen.new()
+		my_plants.closed.connect(show_menu)
+		my_plants.new_plant.connect(show_gallery)
+		my_plants.opened.connect(func(path: String) -> void: Game.load_save(path))
+		add_child(my_plants)
+	else:
+		my_plants.refresh()
+	my_plants.visible = true
+	my_plants.focus_first()
+
+
 ## Le mode libre : le choix de la plante (SpeciesGallery, pleine page : sélection, puis départ). « Planter » lance la plante en 3D,
 ## avec le sol et l'âge du bandeau du bas ; la graine est tirée en silence (main.gd), la 3D s'ouvre en pause.
 func show_gallery() -> void:
@@ -385,10 +419,16 @@ func show_gallery() -> void:
 	_title_block.visible = false
 	backdrop.visible = false
 	column.visible = false
+	if my_plants != null:
+		my_plants.visible = false
 	if gallery == null:
 		gallery = SpeciesGallery.new()
 		gallery.name = "Galerie"
-		gallery.closed.connect(show_menu)
+		gallery.closed.connect(func() -> void:
+			if MyPlantsScreen.list_plants().is_empty():
+				show_menu()
+			else:
+				show_my_plants())
 		gallery.picked.connect(func(i: int) -> void:
 			Game.start_simulation(i, gallery.start_soil(), -1, gallery.start_years(), true))
 		add_child(gallery)
@@ -399,6 +439,8 @@ func show_gallery() -> void:
 func _set_plates(on: bool) -> void:
 	if gallery != null and page != "galerie":
 		gallery.visible = false
+	if my_plants != null:
+		my_plants.visible = false  # show_my_plants la rallume
 	if plates != null:
 		plates.visible = on
 	backdrop.visible = not on
@@ -409,6 +451,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
 		if page == "galerie":
 			return  # la galerie traite Échap (retour à sa page d'origine)
+		if page == "mes_plantes":
+			show_menu()
+			get_viewport().set_input_as_handled()
+			return
 		if page in ["load", "plates", "recit"]:
 			show_curios()
 			get_viewport().set_input_as_handled()
@@ -429,6 +475,8 @@ func _run_screen_hook(scr: String) -> void:
 			var kv: String = OS.get_environment("DENDRO_MENU_HOVER_K")
 			(hb.get_node("SunHover") as SunHover).set_lit(float(kv) if kv != "" else 1.0)
 	match scr:
+		"mes_plantes":
+			show_my_plants()
 		"story":
 			show_story()
 		"curios":

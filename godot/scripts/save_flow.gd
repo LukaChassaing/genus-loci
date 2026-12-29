@@ -1,7 +1,8 @@
 class_name SaveFlow
 extends Node
-## Save / load glue of the simulation scene: quick save / load (F5 / F9), the autosave when leaving to the
-## menu (one rolling slot), the loading card while a save is regrown by replay, and the verification hooks.
+## Save / load glue of the simulation scene: quick save / load (F5 / F9), the autosave when leaving (each plant of
+## the free mode in its own file, listed by « Mes plantes »), the loading card while a save is regrown by replay, and
+## the verification hooks.
 ## Files live in user://saves/ (RON recipes written by the Rust core, see dendro_core::save).
 ##
 ## Debug / verification hooks (env vars):
@@ -13,6 +14,8 @@ extends Node
 
 const SAVES_DIR: String = "user://saves"
 const AUTOSAVE_FILE: String = "autosave"
+## Fichier d'une plante du mode libre : « plante-<date unix>.ron », créé au premier départ (SaveFlow.autosave).
+const PLANT_PREFIX: String = "plante-"
 const QUICK_FILE: String = "rapide"
 
 var host: Node              # main.gd
@@ -24,6 +27,9 @@ var _load_path: String = ""
 var _toast: Label
 var _toast_layer: CanvasLayer
 var _toast_t: float = 0.0
+## Où cette plante s'écrit en partant : le fichier d'où elle a été reprise, sinon un fichier neuf (« Mes plantes »
+## la retrouve, et la reprendre puis repartir la réécrit au même endroit).
+var plant_path: String = ""
 
 
 static func saves_dir() -> String:
@@ -85,6 +91,7 @@ static func now_unix() -> int:
 func setup(p_host: Node, load_path: String, load_error: String) -> void:
 	host = p_host
 	_load_path = load_path
+	plant_path = load_path if load_path != "" and load_error == "" else saves_dir().path_join("%s%d.ron" % [PLANT_PREFIX, now_unix()])
 	sim = host.get("sim") as TreeSim
 	_toast_layer = CanvasLayer.new()
 	_toast_layer.layer = 65
@@ -198,13 +205,20 @@ func quick_load() -> void:
 	Game.load_save(path)
 
 
-## Rolling autosave when leaving to the menu (never under the test hooks).
+## La plante est écrite dans son fichier en partant (menu, galerie, fermeture de la fenêtre), sous le nom
+## « Pommier, 10 ans » ; jamais sous les accroches de test, ni pour un arbre du récit ou la copie d'une plante de l'atelier.
 func autosave() -> void:
-	if loading or Game.is_automation() or story_mode:
+	if loading or Game.is_automation() or story_mode or Game.back_to != "" or plant_path == "":
 		return
-	var err: String = save_as("Sauvegarde automatique", saves_dir().path_join(AUTOSAVE_FILE + ".ron"))
+	DirAccess.make_dir_recursive_absolute(plant_path.get_base_dir())
+	var err: String = save_as(default_name(sim), plant_path)
 	if err != "":
 		push_warning("autosave failed: %s" % err)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and host != null:
+		autosave()
 
 
 # -------------------------------------------- hooks --------------------------------------------

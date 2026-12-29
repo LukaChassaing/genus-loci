@@ -236,7 +236,9 @@ func _ready() -> void:
 	hud.jump_requested.connect(func(y: int) -> void: prune_tool.jump_years(y))
 	hud.view_requested.connect(_on_view_requested)
 	hud.plate_requested.connect(open_plant_plate)
-	hud.gallery_requested.connect(Game.go_gallery)
+	hud.gallery_requested.connect(func() -> void:
+		save_flow.autosave()  # la plante reste dans « Mes plantes »
+		Game.go_gallery())
 	save_flow = SaveFlow.new()
 	save_flow.name = "SaveFlow"
 	add_child(save_flow)

@@ -25,7 +25,16 @@ static func run(host: Node, check: Callable) -> void:
 	check.call("title: Mode libre en premier, puis Récit, Curiosités, Options et Quitter", title.menu_buttons.size() == 5 and title.menu_buttons[0].text == "Mode libre" and title.menu_buttons[1].text == "Récit" and title.menu_buttons[2].text == "Curiosités" and title.menu_buttons[3].text == "Options" and title.menu_buttons[4].text == "Quitter" and disabled == 0)
 	title.menu_buttons[0].pressed.emit()
 	await tree.process_frame
-	check.call("title: Mode libre ouvre directement le choix de la plante", title.page == "galerie" and title.gallery != null and title.gallery.visible)
+	# Des plantes sauvegardées : « Mes plantes » d'abord ; aucune : directement la galerie.
+	var has_plants: bool = not MyPlantsScreen.list_plants().is_empty()
+	if has_plants:
+		check.call("title: Mode libre ouvre « Mes plantes » (des plantes sont sauvegardées)", title.page == "mes_plantes" and title.my_plants != null and title.my_plants.visible
+			and title.my_plants.cards.size() == MyPlantsScreen.list_plants().size(), "%d cartes" % (title.my_plants.cards.size() if title.my_plants != null else -1))
+		title.my_plants.new_b.pressed.emit()
+		await tree.process_frame
+		check.call("title: « Nouvelle plante » ouvre la galerie et cache « Mes plantes »", title.page == "galerie" and title.gallery != null and title.gallery.visible and not title.my_plants.visible)
+	else:
+		check.call("title: Mode libre ouvre directement le choix de la plante (aucune plante sauvegardée)", title.page == "galerie" and title.gallery != null and title.gallery.visible)
 	check.call("title: le choix de la plante part du limon, à 10 ans",
 		title.gallery.start_soil() == 0 and title.gallery.start_years() == 10)
 	title.show_menu()
@@ -46,7 +55,12 @@ static func run(host: Node, check: Callable) -> void:
 	await tree.process_frame
 	title.gallery.closed.emit()
 	await tree.process_frame
-	check.call("title: Retour du choix de la plante ramène au menu", title.page == "menu" and not title.gallery.visible)
+	check.call("title: Retour du choix de la plante ramène à « Mes plantes » s'il y en a, sinon au menu",
+		title.page == ("mes_plantes" if has_plants else "menu") and not title.gallery.visible, title.page)
+	if has_plants:
+		title.show_menu()
+		await tree.process_frame
+		check.call("title: le menu cache « Mes plantes »", title.page == "menu" and not title.my_plants.visible)
 	title.show_options()
 	await tree.process_frame
 	check.call("title: options page opens", title.page == "options" and title.options != null)
@@ -318,5 +332,24 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	lb._on_confirm_yes()
 	check.call("load page: delete after confirmation", TreeSim.list_saves(dir).size() == 1 and not FileAccess.file_exists(bad))
 	lb.queue_free()
+	# « Mes plantes » (mode libre) : une carte par plante sauvegardée, un clic la reprend, « Supprimer » en deux clics.
+	var mp: MyPlantsScreen = MyPlantsScreen.new(dir)
+	tree.root.add_child(mp)
+	await tree.process_frame
+	var got: Array = []
+	mp.opened.connect(func(p: String) -> void: got.append(p))
+	if not mp.cards.is_empty():
+		mp.cards[0].pressed.emit()
+	check.call("mes plantes : une carte par plante, avec son nom ; un clic la reprend", mp.cards.size() == 1 and got == [path]
+		and mp.cards[0].tooltip_text.contains("Merisier d'essai"), str(got))
+	var del: Button = mp.cards[0].find_child("Supprimer", true, false) as Button if not mp.cards.is_empty() else null
+	if del != null:
+		del.pressed.emit()
+	check.call("mes plantes : « Supprimer » demande un second clic", FileAccess.file_exists(path) and del != null and del.text.contains("?"))
+	if del != null:
+		del.pressed.emit()
+	await tree.process_frame
+	check.call("mes plantes : le second clic efface la plante, la page le dit", not FileAccess.file_exists(path) and mp.cards.is_empty() and mp.empty_label.visible)
+	mp.queue_free()
 	TreeSim.delete_save(path)
 	DirAccess.remove_absolute(dir)
