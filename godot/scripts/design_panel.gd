@@ -185,19 +185,25 @@ func _refresh() -> void:
 		var w: Label = _words[id]
 		w.text = word(a, v)
 		w.add_theme_color_override("font_color", CURIO if absf(v) > bound + 0.01 else UiStyle.on(UiStyle.TEXT_DIM))
-	var d: Dictionary = sim.heredity_distance(z)
-	if bool(d.get("curiosite", false)):
-		_status.text = ("Curiosité : au moins un caractère dépasse ce que l'espèce produit dans la nature. Le mode libre la fait pousser telle quelle."
-			if sim.get_free_curiosities() else "Curiosité de laboratoire : au moins un caractère dépasse ce que l'espèce produit. Elle pousse comme à la borne de l'espèce : au-delà, la plante ne change plus.")
+	var st: Array = status_of(z)
+	_status.text = st[0]
+	if bool(st[1]):
 		_status.add_theme_color_override("font_color", CURIO)
-	elif z.is_empty():
-		_status.text = "L'espèce telle qu'elle est."
-		_status.remove_theme_color_override("font_color")
 	else:
-		_status.text = "Écart à l'espèce : %d %% du chemin jusqu'à sa borne." % roundi(100.0 * float(d.get("distance", 0.0)))
 		_status.remove_theme_color_override("font_color")
 	_replant.text = "Replanter" if z == applied else "Replanter •"
 	_fill_sheet()
+
+
+## [texte, curiosité] : où en est la conception `zz` par rapport à l'espèce (aussi pour l'éditeur de génome).
+func status_of(zz: Dictionary) -> Array:
+	var d: Dictionary = sim.heredity_distance(zz)
+	if bool(d.get("curiosite", false)):
+		return [("Curiosité : au moins un caractère dépasse ce que l'espèce produit dans la nature. Le mode libre la fait pousser telle quelle."
+			if sim.get_free_curiosities() else "Curiosité de laboratoire : au moins un caractère dépasse ce que l'espèce produit. Elle pousse comme à la borne de l'espèce : au-delà, la plante ne change plus."), true]
+	if zz.is_empty():
+		return ["L'espèce telle qu'elle est.", false]
+	return ["Écart à l'espèce : %d %% du chemin jusqu'à sa borne." % roundi(100.0 * float(d.get("distance", 0.0))), false]
 
 
 func _fmt(v: float, unit: String, digits: int) -> String:
@@ -209,8 +215,21 @@ func _fmt(v: float, unit: String, digits: int) -> String:
 func _fill_sheet() -> void:
 	for c: Node in _sheet.get_children():
 		c.queue_free()
+	for r: Array in sheet_rows(z):
+		var name_l: Label = UiStyle.label(String(r[0]), "SmallLabel")
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_sheet.add_child(name_l)
+		var val: Label = UiStyle.label(String(r[1]), "SmallLabel")
+		if int(r[2]) != 0:
+			val.add_theme_color_override("font_color", UiStyle.on(UiStyle.GOOD) if int(r[2]) > 0 else UiStyle.on(UiStyle.WARN))
+		_sheet.add_child(val)
+
+
+## La fiche technique de la conception `zz` : [[libellé, « espèce → conception », 1 mieux / -1 moins bien / 0]].
+func sheet_rows(zz: Dictionary) -> Array:
+	var out: Array = []
 	var base: Dictionary = sim.heredity_preview({})
-	var now: Dictionary = sim.heredity_preview(z)
+	var now: Dictionary = sim.heredity_preview(zz)
 	for r: Array in (BED_ROWS if bool(base.get("bed", false)) else TREE_ROWS):
 		var k: String = r[0]
 		if not base.has(k) or not now.has(k):
@@ -219,18 +238,15 @@ func _fill_sheet() -> void:
 		var b: float = float(now[k])
 		if is_zero_approx(a) and is_zero_approx(b):
 			continue  # la valeur n'existe pas pour cette plante (un pommier sans poids de fruit écrit)
-		var name_l: Label = UiStyle.label(String(r[1]), "SmallLabel")
-		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_sheet.add_child(name_l)
 		var t: String = _fmt(a, r[2], r[3])
 		var same: bool = _fmt(b, r[2], r[3]) == t
+		var mood: int = 0
 		if not same:
 			t += " → " + _fmt(b, r[2], r[3])
-		var val: Label = UiStyle.label(t, "SmallLabel")
-		if not same and int(r[4]) != 0:
-			var better: bool = (b - a) * float(r[4]) > 0.0
-			val.add_theme_color_override("font_color", UiStyle.on(UiStyle.GOOD) if better else UiStyle.on(UiStyle.WARN))
-		_sheet.add_child(val)
+			if int(r[4]) != 0:
+				mood = 1 if (b - a) * float(r[4]) > 0.0 else -1
+		out.append([String(r[1]), t, mood])
+	return out
 
 
 ## Refait pousser l'arbre avec la conception en cours.
@@ -240,12 +256,14 @@ func replant() -> void:
 	_refresh()
 
 
-func keep_design() -> void:
+## Range la conception en cours (nom tapé ici, ou `nom_in` venu de l'éditeur de génome) ; renvoie le nom gardé.
+func keep_design(nom_in: String = "") -> String:
 	var ids: PackedStringArray = sim.get_species_ids()
 	var sp: String = ids[sim.get_species()]
-	var nom: String = _name_edit.text.strip_edges()
+	var nom: String = nom_in.strip_edges() if nom_in.strip_edges() != "" else _name_edit.text.strip_edges()
 	if nom == "":
 		nom = "%s n°%d" % [sim.get_species_common_names()[sim.get_species()], DesignStore.count() + 1]
 	DesignStore.add({"nom": nom, "espece": sp, "z": z.duplicate(), "curiosite": bool(sim.heredity_distance(z).get("curiosite", false))})
 	_name_edit.text = ""
 	_note.text = "« %s » est gardée : ouvre « Comparer » pour la faire pousser à côté d'autres." % nom
+	return nom

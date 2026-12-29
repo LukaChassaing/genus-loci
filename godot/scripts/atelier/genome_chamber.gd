@@ -13,6 +13,10 @@ extends Control
 ## puis la plante de droite repousse sous des étincelles. Un clic passe la scène.
 ## Données : `setup(state, key, loci, axis, sign)`, loci comme `edit_loci` de l'atelier ({id, label, color, open, plus, moins,
 ## after_plus, after_minus, now, …}).
+## Mode libre (`setup_free`, « Concevoir » du jardin, main.gd) : la conception du panneau Conception (DesignPanel). Tous
+## les traits sont ouverts, rien ne coûte ; à gauche l'espèce, à droite la conception. Le trait choisi se règle au curseur
+## (crans d'un demi-écart-type, curiosités comprises), la fiche technique chiffre l'écart, « Garder » la range pour
+## « Comparer », « Replanter au jardin » joue la modification puis refait pousser l'arbre du jardin avec ces valeurs.
 
 signal axis_picked(axis: String)
 signal sign_picked(sign: float)
@@ -37,6 +41,10 @@ const RAIL_HALF: float = 1.6
 const SIDE_X: float = 1.95
 
 var state: AtelierState
+## Mode libre : le panneau Conception dont on édite la conception (null dans l'atelier), et cette conception.
+var design: DesignPanel
+var z: Dictionary = {}
+var _regrow_wait: float = -1.0
 var key: String = ""
 var espece: String = ""
 var loci: Array = []
@@ -116,6 +124,15 @@ var close_b: Button
 var result_box: VBoxContainer
 var result_label: Label
 var result_b: Button
+# Mode libre.
+var trait_slider: HSlider
+var trait_word: Label
+var free_panel: PanelContainer
+var sheet: GridContainer
+var name_edit: LineEdit
+var keep_b: Button
+var species_b: Button
+var keep_note: Label
 
 
 func _init() -> void:
@@ -635,6 +652,22 @@ func _build_ui() -> void:
 	plus_b.toggle_mode = true
 	plus_b.pressed.connect(func() -> void: _choose_sign(1.0))
 	signs.add_child(plus_b)
+	# Mode libre : le curseur du trait choisi, de « moins … » à « plus … », et ce qu'il dit.
+	var srow: HBoxContainer = HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 10)
+	srow.visible = false
+	srow.name = "Chambre_Reglage"
+	left.add_child(srow)
+	trait_slider = HSlider.new()
+	trait_slider.name = "Chambre_Curseur"
+	trait_slider.step = 0.5
+	trait_slider.custom_minimum_size = Vector2(260, 22)
+	trait_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trait_slider.value_changed.connect(_on_trait_slider)
+	srow.add_child(trait_slider)
+	trait_word = _night_label("", 14, Color(0.92, 0.90, 0.80))
+	trait_word.name = "Chambre_Valeur"
+	srow.add_child(trait_word)
 	var mid: VBoxContainer = VBoxContainer.new()
 	mid.custom_minimum_size = Vector2(330, 0)
 	mid.add_theme_constant_override("separation", 6)
@@ -690,6 +723,7 @@ func _build_ui() -> void:
 		if not _editing:
 			edit_requested.emit())
 	act.add_child(go_b)
+	_build_free_panel()
 	# Le résultat, après la modification.
 	result_box = VBoxContainer.new()
 	result_box.name = "Chambre_Resultat"
@@ -713,7 +747,150 @@ func _build_ui() -> void:
 	result_box.add_child(result_b)
 
 
+## Mode libre : en haut à droite, la fiche technique « espèce → conception », « Revenir à l'espèce » et « Garder ».
+func _build_free_panel() -> void:
+	free_panel = PanelContainer.new()
+	free_panel.name = "Chambre_Fiche"
+	free_panel.visible = false
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.05, 0.04, 0.78)
+	sb.border_color = Color(0.85, 0.70, 0.38, 0.45)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(12)
+	free_panel.add_theme_stylebox_override("panel", sb)
+	free_panel.anchor_left = 1.0
+	free_panel.anchor_right = 1.0
+	free_panel.offset_left = -330
+	free_panel.offset_right = -24
+	free_panel.offset_top = 76
+	add_child(free_panel)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	free_panel.add_child(col)
+	var cap: Label = _night_label("FICHE : ESPÈCE → CONCEPTION", 12, SAP)
+	cap.add_theme_font_override("font", UiStyle.font(400, false, 3))
+	col.add_child(cap)
+	sheet = GridContainer.new()
+	sheet.name = "Chambre_Fiche_Valeurs"
+	sheet.columns = 2
+	sheet.add_theme_constant_override("h_separation", 10)
+	sheet.add_theme_constant_override("v_separation", 0)
+	col.add_child(sheet)
+	species_b = _night_button("Revenir à l'espèce", 13)
+	species_b.name = "Chambre_Espece"
+	species_b.tooltip_text = "Efface tous les réglages (la plante de droite redevient l'espèce)"
+	species_b.pressed.connect(func() -> void:
+		z = {}
+		_refresh()
+		_regrow_wait = 0.05)
+	col.add_child(species_b)
+	var keep: HBoxContainer = HBoxContainer.new()
+	keep.add_theme_constant_override("separation", 6)
+	col.add_child(keep)
+	name_edit = LineEdit.new()
+	name_edit.name = "Chambre_Nom"
+	name_edit.placeholder_text = "Nom de la conception"
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for st: String in ["normal", "focus"]:
+		var eb: StyleBoxFlat = StyleBoxFlat.new()
+		eb.bg_color = Color(0.06, 0.09, 0.07, 0.9)
+		eb.border_color = SAP if st == "focus" else Color(0.55, 0.62, 0.48)
+		eb.set_border_width_all(1)
+		eb.set_corner_radius_all(4)
+		eb.content_margin_left = 8
+		eb.content_margin_right = 8
+		name_edit.add_theme_stylebox_override(st, eb)
+	name_edit.add_theme_color_override("font_color", Color(0.95, 0.93, 0.84))
+	name_edit.add_theme_color_override("font_placeholder_color", Color(0.62, 0.64, 0.56))
+	name_edit.add_theme_font_size_override("font_size", 13)
+	keep.add_child(name_edit)
+	keep_b = _night_button("Garder", 13)
+	keep_b.name = "Chambre_Garder"
+	keep_b.tooltip_text = "Range cette conception pour la comparer à d'autres (Concevoir ▸ Comparer)"
+	keep_b.pressed.connect(keep_design)
+	keep.add_child(keep_b)
+	keep_note = _night_label("", 12, Color(0.78, 0.80, 0.70), true)
+	keep_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	keep_note.custom_minimum_size = Vector2(300, 0)
+	col.add_child(keep_note)
+
+
 # ------------------------------------------------------------------------------------------------ données
+
+## Mode libre : l'éditeur de génome sur la conception du panneau Conception `dp`, graine `seed_v` (celle du jardin).
+func setup_free(dp: DesignPanel, seed_v: int) -> void:
+	design = dp
+	z = dp.z.duplicate()
+	var s: TreeSim = dp.sim
+	var sp: int = s.get_species()
+	espece = String(s.get_species_ids()[sp])
+	graine = maxi(seed_v, 1)
+	species_bound = s.heredity_max_sigma()
+	edit_max = s.heredity_edit_max_sigma()
+	# Jusqu'à l'été de la 3e année (un arbre se distingue en grandissant) ; une planche, 110 jours après son semis.
+	var probe: TreeSim = _trial({})
+	total_days = (int(probe.get_produce_traits().get("sowing_doy", 0)) + 110) if probe.is_bed() else 2 * 365 + 210
+	day_slider.max_value = float(total_days)
+	loci = []
+	for a: Dictionary in s.get_heredity_axes():
+		var rameau: String = String(a.get("rameau", ""))
+		loci.append({"id": String(a["id"]), "label": String(a["label"]), "color": AtelierScreen.GENE_COLORS.get(rameau, Color(0.8, 0.8, 0.6)),
+			"open": true, "plus": String(a.get("plus", "")), "moins": String(a.get("moins", "")), "help": String(AtelierScreen.AXIS_HELP.get(String(a["id"]), ""))})
+	axis = ""
+	for l: Dictionary in loci:
+		if z.has(String(l["id"])):
+			axis = String(l["id"])
+			break
+	if axis == "" and not loci.is_empty():
+		axis = String(loci[0]["id"])
+	title.text = String(s.get_species_common_names()[sp])
+	seed_label.text = "Ta conception, de la graine à l'été de la 3e année" if not probe.is_bed() else "Ta conception, du semis à la récolte"
+	close_b.text = "◂ Retour au jardin"
+	go_b.text = "Replanter au jardin"
+	go_b.tooltip_text = "Refait pousser l'arbre du jardin de la graine avec cette conception (même graine, même météo)"
+	result_b.text = "Voir au jardin"
+	minus_b.visible = false
+	plus_b.visible = false
+	cost_box.visible = false
+	(trait_slider.get_parent() as Control).visible = true
+	trait_slider.min_value = -edit_max
+	trait_slider.max_value = edit_max
+	free_panel.visible = true
+	_build_beads()
+	_refresh()
+	regrow()
+
+
+func _on_trait_slider(v: float) -> void:
+	if design == null or axis == "":
+		return
+	if is_zero_approx(v):
+		z.erase(axis)
+	else:
+		z[axis] = v
+	_refresh()
+	# Les deux plantes repoussent quand le curseur s'arrête (chaque cran ne relance pas tout).
+	_regrow_wait = 0.35
+
+
+## Mode libre : la conception en cours est rangée (DesignStore, par le panneau Conception).
+func keep_design() -> void:
+	if design == null:
+		return
+	design.z = z.duplicate()
+	var nom: String = design.keep_design(name_edit.text)
+	name_edit.text = ""
+	keep_note.text = "« %s » est gardée : Concevoir ▸ Comparer la fait pousser à côté d'autres." % nom
+
+
+## Mode libre : la valeur du trait `id` en mots (« comme l'espèce », « nettement : plus … », « curiosité : … »).
+func value_word(id: String) -> String:
+	var l: Dictionary = locus(id)
+	if design == null or l.is_empty():
+		return ""
+	return design.word(l, float(z.get(id, 0.0)))
+
 
 func setup(st: AtelierState, k: String, l: Array, ax: String, sg: float) -> void:
 	state = st
@@ -752,7 +929,8 @@ func select(id: String) -> void:
 		return
 	axis = id
 	_refresh()
-	regrow()
+	if design == null:  # en mode libre, les deux plantes ne dépendent pas du trait choisi
+		regrow()
 
 
 func set_sign(sg: float) -> void:
@@ -774,6 +952,8 @@ func values(after: bool) -> Dictionary:
 	var l: Dictionary = locus()
 	if l.is_empty():
 		return {}
+	if design != null:
+		return z if after else {}
 	if not after:
 		return l.get("now", {})
 	return l.get("after_plus", {}) if sign > 0.0 else l.get("after_minus", {})
@@ -803,6 +983,40 @@ func _refresh() -> void:
 	plus_b.text = "+ " + String(l.get("plus", "plus"))
 	minus_b.button_pressed = sign < 0.0
 	plus_b.button_pressed = sign > 0.0
+	if design != null:
+		_refresh_free()
+
+
+## Mode libre : curseur et mot du trait choisi, perles des traits réglés, écart à l'espèce, fiche technique.
+func _refresh_free() -> void:
+	var v: float = float(z.get(axis, 0.0))
+	trait_slider.set_value_no_signal(v)
+	trait_slider.tooltip_text = "%s ← → %s" % [String(locus().get("moins", "moins")), String(locus().get("plus", "plus"))]
+	trait_word.text = value_word(axis)
+	trait_word.add_theme_color_override("font_color", CURIO if absf(v) > species_bound + 0.01 else Color(0.92, 0.90, 0.80))
+	for i: int in beads.size():
+		var id: String = String(loci[i]["id"])
+		var set_v: bool = z.has(id)
+		var sel: bool = id == axis
+		# Un trait réglé : sa perle plus grosse et plus vive, violette pour une curiosité.
+		(beads[i] as MeshInstance3D).scale = Vector3.ONE * (1.45 if sel else (1.25 if set_v else 1.0))
+		var m: StandardMaterial3D = bead_mats[i]
+		var c: Color = loci[i]["color"]
+		m.emission = CURIO if set_v and absf(float(z[id])) > species_bound + 0.01 else (c.lerp(SAP, 0.35) if set_v else c)
+		m.emission_energy_multiplier = 2.2 if sel else (3.0 if set_v else 1.2)
+	var st: Array = design.status_of(z)
+	info_label.text = String(st[0])
+	info_label.add_theme_color_override("font_color", CURIO if bool(st[1]) else Color(0.80, 0.82, 0.72))
+	why_label.text = ""
+	go_b.disabled = _editing
+	for c: Node in sheet.get_children():
+		c.queue_free()
+	for r: Array in design.sheet_rows(z):
+		var nl: Label = _night_label(String(r[0]), 11, Color(0.78, 0.80, 0.70))
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sheet.add_child(nl)
+		var mood: int = int(r[2])
+		sheet.add_child(_night_label(String(r[1]), 11, Color(0.62, 0.90, 0.52) if mood > 0 else (Color(1.0, 0.70, 0.45) if mood < 0 else Color(0.92, 0.90, 0.80))))
 
 
 func _index(id: String) -> int:
@@ -828,9 +1042,27 @@ func set_status(info: String, why: String, cost_items: Array, can_edit: bool) ->
 
 # ------------------------------------------------------------------------------------------- les plantes
 
+func _live() -> bool:
+	return state != null or design != null
+
+
+## Une plante d'essai avec ces valeurs génétiques (même graine pour les deux).
+func _trial(v: Dictionary) -> TreeSim:
+	if design == null:
+		return state.trial_sim(espece, v, graine)
+	var s: TreeSim = TreeSim.new()
+	s.set_species(design.sim.get_species())
+	s.set_free_curiosities(design.sim.get_free_curiosities())
+	s.set_breeding(v)
+	s.reset(graine)
+	if s.is_bed():
+		s.garden_action("auto", 0.0)
+	return s
+
+
 ## Refait pousser les deux plantes depuis la graine, en accéléré.
 func regrow() -> void:
-	if state == null or locus().is_empty():
+	if not _live() or locus().is_empty():
 		return
 	# On cherche, semaine après semaine, le jour où les deux plantes diffèrent le plus, puis on s'y place. La
 	# réglette de pousse reste libre : rien ne la fait avancer tout seul.
@@ -838,7 +1070,7 @@ func regrow() -> void:
 	best_day = -1
 	_best = -1.0
 	for i: int in 2:
-		sims[i] = state.trial_sim(espece, values(i == 1), graine)
+		sims[i] = _trial(values(i == 1))
 		grown[i] = 0
 	var d: int = 0
 	while d < total_days:
@@ -886,12 +1118,12 @@ func difference() -> float:
 
 ## Montre les deux plantes au jour `d` (depuis le 1er janvier de la pousse).
 func show_at(d: int) -> void:
-	if state == null or locus().is_empty():
+	if not _live() or locus().is_empty():
 		return
 	d = clampi(d, 0, total_days)
 	for i: int in 2:
 		if sims[i] == null or grown[i] > d:
-			sims[i] = state.trial_sim(espece, values(i == 1), graine)
+			sims[i] = _trial(values(i == 1))
 			grown[i] = 0
 		(sims[i] as TreeSim).advance_days(float(d - int(grown[i])))
 		grown[i] = d
@@ -935,7 +1167,7 @@ func _tags() -> void:
 		var s: TreeSim = sims[i]
 		if s == null:
 			continue
-		var t: String = "Le sachet aujourd'hui" if i == 0 else "Après la modification"
+		var t: String = ("L'espèce" if i == 0 else "Ta conception") if design != null else ("Le sachet aujourd'hui" if i == 0 else "Après la modification")
 		var h: float = float(s.get_bed_info().get("height_m", 0.0)) if s.is_bed() else s.get_height_m()
 		var bits: Array = ["%s m" % UiStyle.num(h, 2)]
 		if s.get_flower_density() > 0.05:
@@ -953,7 +1185,11 @@ func _process(delta: float) -> void:
 		halo.rotation.x = PI * 0.5
 	for st: Node3D in stands:
 		st.rotate_y(delta * 0.12)
-	if growing and state != null:
+	if _regrow_wait > 0.0:
+		_regrow_wait -= delta
+		if _regrow_wait <= 0.0:
+			regrow()
+	if growing and _live():
 		show_day = minf(show_day + delta / GROW_S * float(total_days), float(total_days))
 		_remount_t -= delta
 		if _remount_t <= 0.0 or show_day >= float(total_days):
@@ -981,12 +1217,14 @@ func _process(delta: float) -> void:
 	for i: int in 2:
 		if i < stands.size() and cam != null and cam.is_inside_tree():
 			# Sur le côté extérieur du socle, à mi-hauteur de la plante.
-			var p: Vector3 = (stands[i] as Node3D).global_position + Vector3(-1.0 if i == 0 else 1.0, 0.75, 0.0)
+			# Mode libre : côté intérieur (la fiche occupe le bord droit de l'écran).
+			var out: bool = (i == 0) == (design == null)
+			var p: Vector3 = (stands[i] as Node3D).global_position + Vector3((-1.0 if i == 0 else 1.0) * (1.0 if design == null else -1.0), 0.75, 0.0)
 			if not cam.is_position_behind(p):
 				var sp: Vector2 = cam.unproject_position(p)
 				var tg: Label = tags[i]
-				tg.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if i == 0 else HORIZONTAL_ALIGNMENT_LEFT
-				tg.position = sp - Vector2(tg.size.x if i == 0 else 0.0, tg.size.y * 0.5)
+				tg.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if out else HORIZONTAL_ALIGNMENT_LEFT
+				tg.position = sp - Vector2(tg.size.x if out else 0.0, tg.size.y * 0.5)
 
 
 func _move_cam(to: Transform3D) -> void:
@@ -1068,7 +1306,8 @@ func _gui_input(event: InputEvent) -> void:
 		var id2: String = pick_at(mm.position)
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if id2 != "" and has_locus(id2) else (Control.CURSOR_MOVE if _dragging else Control.CURSOR_ARROW)
 		var l: Dictionary = locus(id2)
-		tooltip_text = "Glisser pour tourner autour, molette pour s'approcher." if l.is_empty() else (String(l["label"]) + ("" if bool(l["open"]) else " : à trouver dans l'arbre des gènes"))
+		tooltip_text = "Glisser pour tourner autour, molette pour s'approcher." if l.is_empty() else (String(l["label"]) + ("" if bool(l["open"]) else " : à trouver dans l'arbre des gènes")
+			+ (" : " + value_word(id2) if design != null else ""))
 
 
 # -------------------------------------------------------------------------------------------- modifier
@@ -1080,7 +1319,7 @@ func play_edit(variety: String, done: Callable) -> void:
 	_editing = true
 	_done_cb = done
 	go_b.disabled = true
-	result_label.text = "Nouvelle variété : %s" % variety
+	result_label.text = variety if design != null else "Nouvelle variété : %s" % variety
 	var i: int = maxi(_index(axis), 0)
 	var bp: Vector3 = bead_world(i)
 	var c: Color = loci[i]["color"] if not loci.is_empty() else SAP
@@ -1129,7 +1368,7 @@ func play_edit(variety: String, done: Callable) -> void:
 		_move_cam(Transform3D(Basis(), target + Vector3(-0.9, 0.55, 3.4)).looking_at(target, Vector3.UP))
 		sparks.emitting = true
 		Sfx.cue(self, "genome_pousse")
-		sims[1] = state.trial_sim(espece, values(true), graine)
+		sims[1] = _trial(values(true))
 		grown[1] = 0
 		show_day = 0.0
 		growing = true)
@@ -1186,6 +1425,17 @@ func _ready() -> void:
 	if _music != null:
 		_music_db = float(_music.get("volume_db"))
 		_music.call("fade_to", -40.0, 1.5)
+
+
+## Échap ferme l'éditeur (pendant la modification, la passe).
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k: InputEventKey = event as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		if _editing:
+			skip()
+		else:
+			closed.emit()
 
 
 func _exit_tree() -> void:

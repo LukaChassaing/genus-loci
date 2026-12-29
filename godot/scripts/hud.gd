@@ -1067,6 +1067,10 @@ func _on_panel_button(id: String, on: bool) -> void:
 ## Ouvre le panneau `id` dans l'emplacement unique ("" : ferme). Seule porte d'entrée : boutons, touches, accroches
 ## et tests passent par ici (ou par les boutons, qui y mènent).
 func open_panel(id: String) -> void:
+	if id == "conception" and design_editor.is_valid():
+		slot.open("")
+		design_editor.call()
+		return
 	if id.begins_with("botanique"):  # « botanique » : la clé ; « botanique_fiche » : la fiche (captures)
 		open_botany("fiche" if id == "botanique_fiche" else "cle")
 		return
@@ -1077,6 +1081,13 @@ func open_panel(id: String) -> void:
 
 ## L'écran Botanique (plein écran, main.gd) : ouvert par la touche N, le menu « Concevoir » et le Savoir.
 var botany: Control
+## « Conception » (touche D, menu « Concevoir ») ouvre l'éditeur de génome en plein écran (main.gd) au lieu du panneau.
+var design_editor: Callable
+
+
+## Un écran plein écran posé sur le jeu (l'éditeur de génome du mode libre).
+func add_overlay(c: Control) -> void:
+	_root.add_child(c)
 
 
 ## Ouvre l'écran Botanique sur la plante du jardin, dans la vue « cle » ou « fiche ».
@@ -1152,7 +1163,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif k.keycode == KEY_S:
 		slot.toggle("sol")
 	elif k.keycode == KEY_D and not design_locked:
-		slot.toggle("conception")
+		open_panel("conception")
 	elif k.keycode == KEY_K and not design_locked:
 		slot.toggle("comparer")
 	elif k.keycode == KEY_B and not design_locked:

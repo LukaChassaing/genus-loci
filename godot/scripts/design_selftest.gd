@@ -19,8 +19,15 @@ static func run(host: Node, check: Callable) -> void:
 	host.call("set_design", apple, {})
 	await host.get_tree().process_frame
 
-	# Les trois panneaux, par leurs touches.
-	for pair: Array in [[KEY_D, "conception"], [KEY_K, "comparer"], [KEY_B, "savoir"]]:
+	# D ouvre l'éditeur de génome (plein écran) ; K et B, leurs panneaux.
+	host.call("_press_key", KEY_D)
+	await host.get_tree().process_frame
+	var ed: GenomeChamber = host.get("design_editor")
+	check.call("mode libre : la touche D ouvre l'éditeur de génome sur la plante du jardin", ed != null and is_instance_valid(ed) and ed.design == design
+		and ed.loci.size() == sim.get_heredity_axes().size() and hud.current_panel() == "", "%d perles" % (ed.loci.size() if ed != null else -1))
+	if ed != null:
+		host.call("close_design_editor", false)
+	for pair: Array in [[KEY_K, "comparer"], [KEY_B, "savoir"]]:
 		host.call("_press_key", pair[0])
 		await host.get_tree().process_frame
 		check.call("mode libre : la touche ouvre le panneau « %s »" % pair[1], hud.current_panel() == pair[1], hud.current_panel())
@@ -36,7 +43,30 @@ static func run(host: Node, check: Callable) -> void:
 	if first != null:
 		first.pressed.emit()
 	await host.get_tree().process_frame
-	check.call("barre : le menu « Concevoir » ouvre « Conception » et se ferme", hud.current_panel() == "conception" and not hud._design_menu.visible, hud.current_panel())
+	ed = host.get("design_editor")
+	check.call("barre : le menu « Concevoir » ouvre l'éditeur de génome et se ferme", ed != null and is_instance_valid(ed) and not hud._design_menu.visible)
+
+	# L'éditeur de génome : le curseur du trait choisi règle la conception, la fiche chiffre l'écart, « Garder » la
+	# range ; fermer sans replanter laisse l'arbre du jardin tel quel, la conception reste dans le panneau.
+	if ed != null:
+		var ax0: String = ed.axis
+		var age0: float = sim.get_age_years()
+		ed.trait_slider.value = 1.5
+		var plants_ok: bool = ed.sims[0] != null and ed.sims[1] != null
+		check.call("éditeur : le curseur règle le trait choisi, la fiche et la perle le montrent", is_equal_approx(float(ed.z.get(ax0, 0.0)), 1.5)
+			and ed.trait_word.text != "comme l'espèce" and ed.sheet.get_child_count() >= 4 and plants_ok, ed.trait_word.text)
+		ed.regrow()
+		check.call("éditeur : à droite la conception, à gauche l'espèce, poussées côte à côte", (ed.sims[1] as TreeSim).get_breeding().get(ax0, 0.0) == 1.5
+			and (ed.sims[0] as TreeSim).get_breeding().is_empty(), str((ed.sims[1] as TreeSim).get_breeding()))
+		ed.name_edit.text = "Essai éditeur"
+		ed.keep_design()
+		check.call("éditeur : « Garder » range la conception", DesignStore.count() == 1 and String(DesignStore.all()[0]["nom"]) == "Essai éditeur")
+		host.call("close_design_editor", false)
+		check.call("éditeur : fermer sans replanter garde l'arbre, la conception reste au panneau", host.get("design_editor") == null
+			and is_equal_approx(sim.get_age_years(), age0) and is_equal_approx(float(design.z.get(ax0, 0.0)), 1.5))
+		design.z = {}
+		design._sync_sliders()
+		DesignStore.clear()
 	var view_w: float = host.get_viewport().get_visible_rect().size.x
 	check.call("barre : le menu ≡ tient dans la fenêtre", hud.menu_button.get_global_rect().end.x <= view_w + 0.5,
 		"%.0f / %.0f px" % [hud.menu_button.get_global_rect().end.x, view_w])

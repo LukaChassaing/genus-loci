@@ -54,6 +54,8 @@ var time_bar: TimeBar             # mode libre : curseur du temps, vue côte à 
 var flux: RootFlux               # root material + water / nutrient flux (dashes, motes)
 var mech_panel: MechPanel         # static mechanics « Mécanique » (M): wind slider, safety, critical speeds
 var design_panel: DesignPanel     # « Conception » (D) : caractères héréditaires réglables, curiosités comprises
+var design_editor: GenomeChamber  # l'éditeur de génome plein écran où l'on règle cette conception (D, « Concevoir »)
+var _editor_was_playing: bool = false
 var compare_panel: ComparePanel   # « Comparer » (K) : conceptions gardées, poussées côte à côte
 var savoir_panel: SavoirPanel     # « Savoir » (B) : valeurs publiées de l'espèce, savoir-faire
 var botany_screen: BotanyScreen   # « Botanique » (N), plein écran : clé de classification et fiche de chaque plante
@@ -250,6 +252,7 @@ func _ready() -> void:
 	design_panel = DesignPanel.new(sim)
 	design_panel.host = self
 	hud.register_panel("conception", design_panel, "Conception")
+	hud.design_editor = open_design_editor
 	compare_panel = ComparePanel.new(sim)
 	compare_panel.host = self
 	hud.register_panel("comparer", compare_panel, "Comparer")
@@ -375,6 +378,41 @@ func _on_species_selected(index: int) -> void:
 	sim.set_breeding({})  # une conception vaut pour son espèce
 	_apply_seed(seed_value)
 	_after_species_change({})
+
+
+## « Conception » (D, menu « Concevoir ») : l'éditeur de génome en plein écran sur la conception de l'arbre du jardin
+## (GenomeChamber.setup_free). Le jardin est en pause pendant ce temps. « Replanter au jardin » joue la modification,
+## puis « Voir au jardin » refait pousser l'arbre de la graine avec ces valeurs.
+func open_design_editor() -> void:
+	if design_editor != null and is_instance_valid(design_editor):
+		return
+	_editor_was_playing = hud.is_playing()
+	hud.set_playing(false)
+	design_editor = GenomeChamber.new()
+	hud.add_overlay(design_editor)
+	design_editor.setup_free(design_panel, seed_value)
+	design_editor.closed.connect(func() -> void: close_design_editor(false))
+	design_editor.edit_requested.connect(func() -> void:
+		design_editor.play_edit("Ta conception est prête : l'arbre du jardin va repousser de la graine avec elle.", func() -> void: pass))
+	design_editor.result_b.pressed.connect(func() -> void: close_design_editor(true))
+
+
+## Ferme l'éditeur ; `replant` : l'arbre du jardin repousse avec la conception de l'éditeur.
+func close_design_editor(replant: bool) -> void:
+	if design_editor == null or not is_instance_valid(design_editor):
+		return
+	if replant:
+		design_panel.z = design_editor.z.duplicate()
+		design_panel._sync_sliders()
+		design_panel.replant()
+	else:
+		# La conception réglée reste dans le panneau (la rouvrir la retrouve), sans replanter.
+		design_panel.z = design_editor.z.duplicate()
+		design_panel._sync_sliders()
+	design_editor.queue_free()
+	design_editor = null
+	if _editor_was_playing and not replant:
+		hud.set_playing(true)
 
 
 ## Panneau « Conception » et « Comparer » : replante l'espèce `index` avec les valeurs génétiques `z` (même graine).
@@ -1442,7 +1480,8 @@ func _simulate() -> void:
 #   DENDRO_RINGS=0|1      ring panel visibility in the shot (default 0 : panneau fermé)
 #   DENDRO_TIME_BACK=40   curseur du temps : l'arbre remis 40 ans en arrière (TimeBar) ;
 #   DENDRO_COMPARE=age|unpruned|species[:id]   vue côte à côte ouverte (TimeCompare)
-#   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois)
+#   DENDRO_PANEL=cernes|flux|sol|meca|taille|conception|comparer|savoir|botanique   panneau latéral ouvert (un seul à la fois ;
+#                         conception : l'éditeur de génome) ; DENDRO_DESIGN_Z="0:2,3:-1.5" conception réglée (rang : écarts-types)
 #   DENDRO_OVERLAY=eau|flux|none   calque actif (Flux par défaut) ; DENDRO_EXPERT=1 mode Expert (lu par le Hud)
 #   DENDRO_MENU=1, DENDRO_HELP=1   menu ≡ ou aide ouverts ; DENDRO_SPEED_MENU=1 réglage fin de la vitesse (roue) ; DENDRO_HOVER=tronc|racines étiquette de survol
 #   DENDRO_URGENT="texte"  bandeau urgent (capture)
@@ -1657,6 +1696,14 @@ func _apply_view_env() -> void:
 ## DENDRO_MENU=1 (menu ≡ ouvert), DENDRO_HELP=1 (aide), DENDRO_HOVER=tronc|racines (étiquette de survol),
 ## DENDRO_URGENT="texte" (bandeau urgent). DENDRO_EXPERT=1 est lu par le Hud au démarrage.
 func _apply_ui_env() -> void:
+	# DENDRO_DESIGN_Z="0:2,3:-1.5" : la conception (rang du caractère héréditaire : écarts-types), avant DENDRO_PANEL=conception.
+	var dz: String = OS.get_environment("DENDRO_DESIGN_Z")
+	if dz != "" and design_panel != null:
+		var axes: Array = sim.get_heredity_axes()
+		for kv: String in dz.split(","):
+			var p: PackedStringArray = kv.split(":")
+			if p.size() == 2 and int(p[0]) < axes.size():
+				design_panel.z[String(axes[int(p[0])]["id"])] = float(p[1])
 	var pn: String = OS.get_environment("DENDRO_PANEL")
 	if pn != "":
 		if pn == "taille":
