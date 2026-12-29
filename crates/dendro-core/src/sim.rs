@@ -2173,3 +2173,50 @@ impl Simulation {
     }
 }
 
+
+#[cfg(test)]
+mod wood_attach_tests {
+    use super::*;
+
+    /// Every drawn side axis starts on its drawn parent tube (within 1 cm of its surface): the display-only
+    /// simplification and bowing of the twigs must not leave branches floating (10-year apple tree, after
+    /// a player's report, 2026-12-29: a third of the side axes were 1 to 8 cm off).
+    #[test]
+    fn side_axes_start_on_their_drawn_parent() {
+        for seed in [1u64, 2] {
+            let mut s = Simulation::new(crate::genome::Genome::by_id("malus_domestica").unwrap(), seed);
+            s.advance_days(10 * 365 + 131);
+            crate::mesh::DRAWN_AXES.with(|v| v.borrow_mut().clear());
+            let tris = s.wood_mesh().indices.len() / 3;
+            let axes = crate::mesh::DRAWN_AXES.with(|v| v.borrow().clone());
+            let mut axis_of = std::collections::HashMap::new();
+            for (k, (chain, _)) in axes.iter().enumerate() {
+                for &c in chain {
+                    axis_of.insert(c, k);
+                }
+            }
+            let nodes = &s.shoots.nodes;
+            let (mut n, mut off, mut worst) = (0, 0, 0.0f32);
+            for (chain, _) in &axes {
+                let c0 = chain[0];
+                let p = nodes[c0].parent as usize;
+                let Some(&k) = axis_of.get(&p).filter(|_| c0 != 0) else { continue };
+                let x = nodes[c0].start;
+                let mut best = f32::MAX;
+                for w in axes[k].1.windows(2) {
+                    let (a, b) = (w[0].0, w[1].0);
+                    let ab = b - a;
+                    let t = ((x - a).dot(ab) / ab.dot(ab).max(1e-12)).clamp(0.0, 1.0);
+                    best = best.min((x - (a + ab * t)).length() - (w[0].1 + (w[1].1 - w[0].1) * t));
+                }
+                n += 1;
+                if best > 0.01 {
+                    off += 1;
+                }
+                worst = worst.max(best);
+            }
+            println!("seed {seed}: {n} side axes drawn, {off} more than 1 cm off, worst {worst:.3} m, {tris} triangles");
+            assert!(n > 200 && off == 0, "seed {seed}: {off}/{n} side axes start off their drawn parent (worst {worst:.3} m)");
+        }
+    }
+}

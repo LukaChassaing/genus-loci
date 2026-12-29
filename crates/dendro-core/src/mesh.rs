@@ -225,9 +225,11 @@ fn radial_segments(r: f32) -> usize {
 /// Thin twig axes: drop interior rings closer than `min_len` (m) to the
 /// last kept one. Straightens the kinks between short lumped shoot units
 /// into a fine, nearly straight spray and halves the triangle cost of the
-/// twig layer. Side twigs keep their (original) attachment points, which
-/// then lie at most a few centimetres off the simplified tube.
-fn decimate_axis(rings: &mut Vec<Ring>, first: usize, min_len: f32) {
+/// twig layer. Rings flagged in `keep` (a side axis starts there) stay: a
+/// side twig starts at its parent's segment end, and with that ring dropped
+/// it floated 1 to 8 cm off the simplified tube, further once the span was
+/// bowed (10-year apple tree: a third of the side axes, 2026-12-29).
+fn decimate_axis(rings: &mut Vec<Ring>, first: usize, min_len: f32, keep: &[bool]) {
     if rings.len() <= first + 2 {
         return;
     }
@@ -237,7 +239,7 @@ fn decimate_axis(rings: &mut Vec<Ring>, first: usize, min_len: f32) {
     out.extend_from_slice(&src[..=first]);
     for (k, r) in src.iter().enumerate().skip(first + 1) {
         let prev = out[out.len() - 1].center;
-        if k == last || (r.center - prev).length() >= min_len {
+        if k == last || keep.get(k).copied().unwrap_or(false) || (r.center - prev).length() >= min_len {
             out.push(*r);
         }
     }
@@ -438,6 +440,14 @@ fn build_tubes_once(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, style:
             next[s.parent as usize] = i as u32;
         }
     }
+    // Segments whose end carries a side axis (its ring survives `decimate_axis`).
+    let mut has_side = vec![false; n];
+    for (i, s) in segs.iter().enumerate() {
+        if s.parent != NONE && next[s.parent as usize] != i as u32 {
+            has_side[s.parent as usize] = true;
+        }
+    }
+    let mut keep: Vec<bool> = Vec::new();
     // Axis starts with their segment count.
     let mut axes: Vec<(f32, u32, u32)> = Vec::new();
     for (i, s) in segs.iter().enumerate() {
@@ -502,7 +512,15 @@ fn build_tubes_once(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, style:
         let flare_top = if root_axis { style.root_flare_height } else { f32::MIN };
         smooth_axis(&mut rings, first, style.smooth_min_radius.max(1e-4), flare_top);
         if style.twig_min_len > 0.0 && r0 < style.twig_radius {
-            decimate_axis(&mut rings, first, style.twig_min_len);
+            // Ring first + k is the end of chain[k - 1] (see `axis_rings`).
+            keep.clear();
+            keep.resize(rings.len(), false);
+            for (k, &c) in chain.iter().enumerate() {
+                if let Some(f) = keep.get_mut(first + k + 1) {
+                    *f = has_side[c];
+                }
+            }
+            decimate_axis(&mut rings, first, style.twig_min_len, &keep);
         }
         if r0 < style.smooth_min_radius {
             bow_axis(&mut rings, first, style.bow, rng::mix(start as u64 ^ 0xB0E));
@@ -527,6 +545,8 @@ fn build_tubes_once(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, style:
         for &c in &chain {
             drawn[c] = true;
         }
+        #[cfg(test)]
+        DRAWN_AXES.with(|v| v.borrow_mut().push((chain.clone(), rings.iter().map(|r| (r.center, r.radius)).collect())));
         let irregular = if root_axis { 0.0 } else { style.irregularity };
         let phase = rng::unit(rng::mix(start as u64 ^ 0xBA4C)) * std::f32::consts::TAU;
         let path0 = style.path_uv2.then(|| (segs[start as usize].path0, (rng::mix(start as u64 ^ 0xF10) % 64) as f32));
@@ -534,6 +554,12 @@ fn build_tubes_once(segs: &[TubeSeg], tri_budget: usize, min_radius: f32, style:
         used += emit_rings(&mut mesh, &rings, radial, flare, irregular, phase, path0, style.bark_uv2) - zig_tris;
     }
     (mesh, true)
+}
+
+// Tests: the axes drawn by the last `build_tubes` calls (segment chain, ring centres and radii).
+#[cfg(test)]
+thread_local! {
+    pub(crate) static DRAWN_AXES: std::cell::RefCell<Vec<(Vec<usize>, Vec<(Vec3, f32)>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 #[derive(Clone, Copy, Debug)]
