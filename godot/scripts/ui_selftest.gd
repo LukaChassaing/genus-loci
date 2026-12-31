@@ -347,6 +347,23 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	var mp: MyPlantsScreen = MyPlantsScreen.new(dir)
 	tree.root.add_child(mp)
 	await tree.process_frame
+	await tree.process_frame
+	# Les marges suivent l'échelle de UiStyle : GUTTER au bord de la colonne, TILE_PAD de tous côtés dans une tuile.
+	var col_r: Rect2 = mp.column.get_global_rect()
+	var back_r: Rect2 = (mp.find_child("Mes_plantes_Retour", true, false) as Control).get_global_rect()
+	var list_r: Rect2 = mp.list_box.get_global_rect()
+	check.call("marges : la colonne a la même marge à gauche, en haut et à droite", is_equal_approx(back_r.position.x - col_r.position.x, UiStyle.GUTTER)
+		and is_equal_approx(back_r.position.y - col_r.position.y, UiStyle.GUTTER) and is_equal_approx(col_r.end.x - list_r.end.x, UiStyle.GUTTER),
+		"%s %s %s" % [back_r, list_r, col_r])
+	if not mp.cards.is_empty():
+		var card_r: Rect2 = mp.cards[0].get_global_rect()
+		var in_r: Rect2 = (mp.cards[0].get_node("Corps") as Control).get_global_rect()
+		var x_r: Rect2 = (mp.cards[0].get_node("Supprimer") as Control).get_global_rect()
+		var pad: float = MyPlantsScreen.TILE_PAD
+		check.call("marges : une tuile a la même marge des quatre côtés, la croix comprise", is_equal_approx(in_r.position.x - card_r.position.x, pad)
+			and is_equal_approx(in_r.position.y - card_r.position.y, pad) and is_equal_approx(card_r.end.y - in_r.end.y, pad)
+			and is_equal_approx(card_r.end.x - x_r.end.x, pad) and is_equal_approx(x_r.position.y - card_r.position.y, pad),
+			"%s %s %s" % [card_r, in_r, x_r])
 	var got: Array = []
 	mp.opened.connect(func(p: String) -> void: got.append(p))
 	if not mp.cards.is_empty():
@@ -388,6 +405,24 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	check.call("ajout : « Semer » plante la graine tirée, au jour 0, origine « graine »", launched.size() == 1 and int(launched[0][0]) == apple and int(launched[0][1]) == 0
 		and String((launched[0][2] as Dictionary).get("origin", "")) == "graine" and (launched[0][2] as Dictionary).get("breeding", {}) == fl2.seed_z)
 	check.call("ajout : Échap revient du panneau aux quatre façons, puis referme", fl2.cancel() and fl2.state == "choix" and fl2.cancel() and not fl2.visible)
+	# Le panneau : GUTTER autour, PANEL_INSET des quatre côtés du parchemin, tout aligné sur le bord gauche du contenu ;
+	# la pile des façons sur le même bord droit que le panneau.
+	fl2.open_seed(apple, [])
+	await tree.create_timer(0.4).timeout  # le panneau glisse 0,2 s avant sa place
+	var fr: Rect2 = fl2.get_global_rect()
+	var pr: Rect2 = fl2.panel.get_global_rect()
+	var br: Rect2 = fl2.body.get_global_rect()
+	var ins: float = AddPlantFlow.PANEL_INSET
+	var act_r: Rect2 = (fl2.body.find_child("Cadre_action", true, false) as Control).get_global_rect()
+	var lefts: Array = ["Panneau_Retour", "Caracteres", "Autre_graine"].map(func(n: String) -> float: return (fl2.body.find_child(n, true, false) as Control).get_global_rect().position.x)
+	check.call("marges : le panneau est à GUTTER des bords, son contenu à PANEL_INSET des quatre côtés",
+		is_equal_approx(fr.end.x - pr.end.x, UiStyle.GUTTER) and is_equal_approx(pr.position.y - fr.position.y, UiStyle.GUTTER) and is_equal_approx(fr.end.y - pr.end.y, UiStyle.GUTTER)
+		and is_equal_approx(br.position.x - pr.position.x, ins) and is_equal_approx(br.position.y - pr.position.y, ins) and is_equal_approx(pr.end.x - br.end.x, ins)
+		and is_equal_approx(pr.end.y - act_r.end.y, ins), "%s %s %s %s" % [fr, pr, br, act_r])
+	check.call("marges : le retour, les caractères et « Autre graine » partent du même bord", lefts.all(func(x: float) -> bool: return is_equal_approx(x, br.position.x)), str(lefts, " ", br.position.x))
+	fl2.cancel()
+	await tree.process_frame
+	check.call("marges : la pile des façons a le même bord droit que le panneau", is_equal_approx(fl2.stack.get_global_rect().end.x, pr.end.x), "%s %s" % [fl2.stack.get_global_rect(), pr])
 	check.call("ajout : un parent se nomme par l'espèce et l'âge", AddPlantFlow.plant_label(old1) == "Pommier, 12 ans" and AddPlantFlow.plant_label({"common": "Pommier", "age": 0.4}) == "Pommier, semis")
 	mp.queue_free()
 	TreeSim.delete_save(path)

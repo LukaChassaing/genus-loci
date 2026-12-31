@@ -32,6 +32,11 @@ const WAYS: Array = [
 const SAME_Z: float = 0.25
 ## Caractères montrés dans un panneau (les plus marqués).
 const SHOWN: int = 6
+## Le vide transparent au-dessus et au-dessous du cartouche peint (56 px sur 400, cartouche_vierge.png).
+const CART_EMPTY: float = 56.0 / 400.0
+## Retrait du contenu dans le parchemin, le même des quatre côtés : la bordure peinte (36 px, parchemin.png) et la
+## courbe des coins (62 px sur la diagonale), plus un écart.
+const PANEL_INSET: int = 64
 
 ## Les plantes de « Mes plantes » (MyPlantsScreen.list_plants) et nom latin -> index de l'espèce.
 var plants: Array = []
@@ -114,13 +119,11 @@ func _ready() -> void:
 		panel.add_child(bg)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right"]:
-		m.add_theme_constant_override("margin_" + side, 58)
-	m.add_theme_constant_override("margin_top", 46)
-	m.add_theme_constant_override("margin_bottom", 40)
+	for side: String in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, PANEL_INSET)
 	panel.add_child(m)
 	body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 12)
+	body.add_theme_constant_override("separation", UiStyle.SP_L)
 	m.add_child(body)
 	visible = false
 	resized.connect(_layout)
@@ -182,18 +185,22 @@ func open_seed(i: int, p_plants: Array) -> void:
 
 
 func _layout() -> void:
-	var w: float = clampf(size.x * 0.50, 380.0, 560.0)
-	var h: float = w / 3.0
+	# Des tailles entières : les conteneurs arrondissent, une demi-unité ferait mentir les marges.
+	var w: float = roundf(clampf(size.x * 0.50, 380.0, 560.0))
+	var h: float = roundf(w / 3.0)
 	for b: Button in way_buttons:
 		b.custom_minimum_size = Vector2(w, h)
 		_place_way(b, Vector2(w, h))
-	stack.add_theme_constant_override("separation", -int(h * 0.22))
+	# Les cartouches peints ont un vide transparent en haut et en bas (CART_EMPTY de leur hauteur) : l'écart vu entre
+	# deux cartouches est SP_L.
+	stack.add_theme_constant_override("separation", UiStyle.SP_L - int(round(h * 2.0 * CART_EMPTY)))
 	var sh: float = stack.get_combined_minimum_size().y
 	stack.size = Vector2(w, sh)
-	stack.position = Vector2(size.x - w - size.x * 0.06, (size.y - sh) * 0.5)
-	var pw: float = clampf(size.x * 0.52, 440.0, 620.0)
-	panel.size = Vector2(pw, size.y - 48.0)
-	panel.position = Vector2(size.x - pw - 24.0, 24.0)
+	var g: float = UiStyle.GUTTER
+	stack.position = Vector2(size.x - w - g, (size.y - sh) * 0.5)
+	var pw: float = roundf(clampf(size.x * 0.52, 440.0, 620.0))
+	panel.size = Vector2(pw, size.y - 2.0 * g)
+	panel.position = Vector2(size.x - pw - g, g)
 
 
 # ------------------------------------------------ la pile ------------------------------------------------
@@ -333,6 +340,8 @@ func _link(text: String, f: Callable) -> Button:
 	var b: Button = Button.new()
 	b.text = text
 	b.flat = true
+	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.add_theme_font_override("font", UiStyle.font(600))
@@ -346,14 +355,14 @@ func _link(text: String, f: Callable) -> Button:
 
 func _heading(species_latin: String, title: String) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", UiStyle.SP_M)
 	body.add_child(row)
 	if species_latin != "":
 		var pic: TextureRect = TextureRect.new()
 		pic.texture = SpeciesGallery.load_picture(String(_id_of.get(species_latin, species_latin)))
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(68, 68)
+		pic.custom_minimum_size = Vector2(64, 64)
 		row.add_child(pic)
 	var t: Label = UiStyle.serif_label(title, 26, UiStyle.P_INK, 800)
 	t.name = "Panneau_Titre"
@@ -377,10 +386,20 @@ func _action(text: String, seal_id: String, f: Callable) -> void:
 		b.pressed.connect(c)
 	var s: Vector2 = Vector2(330, 110)
 	b.custom_minimum_size = s
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.size = s
 	_place_way(b, s)
 	(b.get_node("Texte/Titre") as Label).add_theme_font_size_override("font_size", 22)
-	body.add_child(b)
+	# Le cadre ne compte que la partie peinte du cartouche : le vide transparent dépasse en haut et en bas, et l'écart
+	# avec le bloc du dessus comme le retrait du bas du parchemin tombent sur le bord peint.
+	var empty: float = round(s.y * CART_EMPTY)
+	var frame: Control = Control.new()
+	frame.name = "Cadre_action"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.custom_minimum_size = Vector2(s.x, s.y - 2.0 * empty)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.position = Vector2(0, -empty)
+	frame.add_child(b)
+	body.add_child(frame)
 	action_b = b
 
 
@@ -418,7 +437,7 @@ func _traits(i: int, z: Dictionary, spread: Dictionary) -> void:
 	var bound: float = _reg.heredity_max_sigma()
 	var box: VBoxContainer = VBoxContainer.new()
 	box.name = "Caracteres"
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", UiStyle.SP_S)
 	body.add_child(box)
 	var rows: Array = []
 	for a: Dictionary in _reg.get_heredity_axes():
@@ -432,11 +451,11 @@ func _traits(i: int, z: Dictionary, spread: Dictionary) -> void:
 		var id: String = String(a["id"])
 		var v: float = float(r[1])
 		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", UiStyle.SP_M)
 		box.add_child(row)
 		# Le caractère et ce que la graine en fait, sur deux lignes ; la barre à droite.
 		var txt: VBoxContainer = VBoxContainer.new()
-		txt.add_theme_constant_override("separation", -2)
+		txt.add_theme_constant_override("separation", 0)
 		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(txt)
 		var name_l: Label = UiStyle.serif_label(String(a.get("label", id)), 15, UiStyle.P_INK, 600)
@@ -452,7 +471,7 @@ func _traits(i: int, z: Dictionary, spread: Dictionary) -> void:
 		bar.bound = bound
 		bar.value = v
 		bar.spread = float((spread.get(id, [0.0, 0.0]) as Array)[1]) if not spread.is_empty() else 0.0
-		bar.custom_minimum_size = Vector2(170, 22)
+		bar.custom_minimum_size = Vector2(168, 24)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(bar)
 	if rows.size() > SHOWN:
@@ -511,7 +530,7 @@ static func plant_label(e: Dictionary) -> String:
 func _fill_cross() -> void:
 	_heading("", "Croiser")
 	var slots: HBoxContainer = HBoxContainer.new()
-	slots.add_theme_constant_override("separation", 10)
+	slots.add_theme_constant_override("separation", UiStyle.SP_S)
 	body.add_child(slots)
 	for k: int in 2:
 		slots.add_child(_slot_button(k))
@@ -552,8 +571,8 @@ func _slot_button(k: int) -> Button:
 	var b: Button = Button.new()
 	b.name = "Emplacement_%d" % k
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 84)
-	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.3) if not e.is_empty() else Color(1, 1, 1, 0.0), UiStyle.P_ACCENT, 2 if _slot == k else 1, 8, 6)
+	b.custom_minimum_size = Vector2(0, 72)
+	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.3) if not e.is_empty() else Color(1, 1, 1, 0.0), UiStyle.P_ACCENT, 2 if _slot == k else 1, 0, 0)
 	sb.set_corner_radius_all(8)
 	sb.anti_aliasing = true
 	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
@@ -561,16 +580,16 @@ func _slot_button(k: int) -> Button:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 8
-	h.offset_right = -8
-	h.add_theme_constant_override("separation", 8)
+	h.offset_left = UiStyle.SP_M
+	h.offset_right = -UiStyle.SP_M
+	h.add_theme_constant_override("separation", UiStyle.SP_S)
 	b.add_child(h)
 	if not e.is_empty():
 		var pic: TextureRect = TextureRect.new()
 		pic.texture = SpeciesGallery.load_picture(String(_id_of.get(String(e.get("species", "")), "")))
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(56, 56)
+		pic.custom_minimum_size = Vector2(48, 48)
 		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(pic)
@@ -601,7 +620,7 @@ func _pick_list(slot: int) -> void:
 	var list: VBoxContainer = VBoxContainer.new()
 	list.name = "Choix_parent"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", UiStyle.SP_S)
 	scroll.add_child(list)
 	var first: Button = null
 	for e: Dictionary in plants:
@@ -623,9 +642,9 @@ func _pick_list(slot: int) -> void:
 func _plant_row(e: Dictionary, why: String) -> Button:
 	var b: Button = Button.new()
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 58)
+	b.custom_minimum_size = Vector2(0, 48 + 2 * UiStyle.SP_S)
 	b.disabled = why != ""
-	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.25), Color(UiStyle.P_LINE, 0.5), 1, 8, 4)
+	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.25), Color(UiStyle.P_LINE, 0.5), 1, 0, 0)
 	sb.set_corner_radius_all(6)
 	var hb: StyleBoxFlat = sb.duplicate()
 	hb.border_color = UiStyle.P_ACCENT
@@ -637,14 +656,15 @@ func _plant_row(e: Dictionary, why: String) -> Button:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 8
-	h.add_theme_constant_override("separation", 10)
+	h.offset_left = UiStyle.SP_S
+	h.offset_right = -UiStyle.SP_S
+	h.add_theme_constant_override("separation", UiStyle.SP_M)
 	b.add_child(h)
 	var pic: TextureRect = TextureRect.new()
 	pic.texture = SpeciesGallery.load_picture(String(_id_of.get(String(e.get("species", "")), "")))
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.custom_minimum_size = Vector2(46, 46)
+	pic.custom_minimum_size = Vector2(48, 48)
 	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(pic)
@@ -675,13 +695,14 @@ func _fill_partner() -> void:
 		var i: int = int(_index_of[sp])
 		var why: String = flower_problem(e)
 		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", UiStyle.SP_M)
 		body.add_child(row)
 		var pic: TextureRect = TextureRect.new()
 		pic.texture = SpeciesGallery.load_picture(String(_id_of.get(sp, "")))
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(52, 52)
+		pic.custom_minimum_size = Vector2(48, 48)
+		pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(pic)
 		var v: VBoxContainer = VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -720,7 +741,7 @@ static func _plant_years(flowering: int) -> int:
 func _fill_ogm() -> void:
 	_heading("", "OGM : partir de…")
 	var tabs: HBoxContainer = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 18)
+	tabs.add_theme_constant_override("separation", UiStyle.GUTTER)
 	body.add_child(tabs)
 	for t: Array in [["mes", "Mes plantes"], ["biblio", "Bibliothèque"]]:
 		var id: String = String(t[0])
@@ -746,7 +767,7 @@ func _fill_ogm() -> void:
 	var list: VBoxContainer = VBoxContainer.new()
 	list.name = "Source_OGM"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", UiStyle.SP_S)
 	scroll.add_child(list)
 	for e: Dictionary in plants:
 		var b: Button = _plant_row(e, "")

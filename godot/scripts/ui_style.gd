@@ -58,6 +58,15 @@ const P_ACCENT: Color = Color(0.56, 0.31, 0.05)
 const P_LINE: Color = Color(0.52, 0.38, 0.20)
 const P_URGENT: Color = Color(0.68, 0.15, 0.07)
 const P_OFF: Color = Color(0.56, 0.51, 0.43)
+
+## L'échelle des espacements des pages de papier (Mes plantes, Ajouter une plante) : toute marge, tout écart en est un.
+## XS entre les lignes d'un même bloc, S entre une image et son texte, M dans une tuile et entre tuiles, L entre les
+## blocs d'un panneau, GUTTER entre un bord d'écran et ce qu'on y pose.
+const SP_XS: int = 4
+const SP_S: int = 8
+const SP_M: int = 12
+const SP_L: int = 16
+const GUTTER: int = 24
 const P_GOOD: Color = Color(0.18, 0.44, 0.14)
 const P_WARN: Color = Color(0.58, 0.32, 0.02)
 const P_WATER: Color = Color(0.16, 0.44, 0.66)

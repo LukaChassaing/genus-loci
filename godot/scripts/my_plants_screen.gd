@@ -20,7 +20,10 @@ const PLATE_FALLBACK: String = "res://art/atelier/atelier_serres.jpg"
 const ADD_ART: String = "res://art/mes_plantes/bouton_ajouter.png"
 const BUTTON_AT: Vector2 = Vector2(0.56, 0.78)
 const COLUMN_W: float = 420.0
-const THUMB: float = 92.0
+const THUMB: float = 88.0
+## Marge intérieure d'une tuile (tous côtés) et la case de la croix.
+const TILE_PAD: int = UiStyle.SP_M
+const DEL_SIZE: int = 24
 
 ## Le dossier lu (absolu) ; l'auto-test le pointe sur un dossier à part.
 var dir: String = ""
@@ -122,13 +125,11 @@ func _build_column() -> void:
 	add_child(paper)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	m.add_theme_constant_override("margin_left", 28)
-	m.add_theme_constant_override("margin_right", 20)
-	m.add_theme_constant_override("margin_top", 18)
-	m.add_theme_constant_override("margin_bottom", 14)
+	for side: String in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, UiStyle.GUTTER)
 	paper.add_child(m)
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", UiStyle.SP_L)
 	m.add_child(v)
 	var back: Button = UiStyle.button("‹  Retour", 15, HORIZONTAL_ALIGNMENT_CENTER)
 	back.name = "Mes_plantes_Retour"
@@ -152,7 +153,7 @@ func _build_column() -> void:
 	list_box = VBoxContainer.new()
 	list_box.name = "Mes_plantes_Liste"
 	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_box.add_theme_constant_override("separation", 10)
+	list_box.add_theme_constant_override("separation", UiStyle.SP_M)
 	scroll.add_child(list_box)
 
 
@@ -201,7 +202,7 @@ func _lift(up: bool) -> void:
 func _fit() -> void:
 	if plate == null:
 		return
-	var cw: float = clampf(size.x * 0.30, 340.0, COLUMN_W)
+	var cw: float = roundf(clampf(size.x * 0.30, 340.0, COLUMN_W))
 	column.position = Vector2.ZERO
 	column.size = Vector2(cw, size.y)
 	plate.position = Vector2(cw, 0)
@@ -223,8 +224,9 @@ func _fit() -> void:
 	_add_label.size = Vector2(bs.x * 0.64, bs.y * 0.56)
 	_add_label.add_theme_font_size_override("font_size", int(bs.x * 0.068))
 	var p: Vector2 = at - bs * 0.5
-	p.x = clampf(p.x, cw + 24.0, size.x - bs.x - 24.0)
-	p.y = clampf(p.y, 24.0, size.y - bs.y - 24.0)
+	var g: float = UiStyle.GUTTER
+	p.x = clampf(p.x, cw + g, size.x - bs.x - g)
+	p.y = clampf(p.y, g, size.y - bs.y - g)
 	new_b.position = p
 	new_b.size = bs
 
@@ -280,7 +282,7 @@ static func detail(e: Dictionary) -> String:
 
 
 func _tile_box(up: bool) -> StyleBoxFlat:
-	var s: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.35 if up else 0.18), Color(UiStyle.P_ACCENT if up else UiStyle.P_LINE, 0.9 if up else 0.45), 2 if up else 1, 10, 10)
+	var s: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.35 if up else 0.18), Color(UiStyle.P_ACCENT if up else UiStyle.P_LINE, 0.9 if up else 0.45), 2 if up else 1, 0, 0)
 	s.set_corner_radius_all(6)
 	s.anti_aliasing = true
 	if up:
@@ -304,12 +306,13 @@ func _card(e: Dictionary) -> Button:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.name = "Corps"
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", 14)
+	h.add_theme_constant_override("separation", UiStyle.SP_M)
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_top = 10
-	h.offset_right = -36   # la place de la croix
-	h.offset_bottom = -10
+	# Même marge de tous côtés ; à droite, la croix et un écart S en plus.
+	h.offset_left = TILE_PAD
+	h.offset_top = TILE_PAD
+	h.offset_right = -(TILE_PAD + DEL_SIZE + UiStyle.SP_S)
+	h.offset_bottom = -TILE_PAD
 	b.add_child(h)
 	var pic_box: PanelContainer = PanelContainer.new()
 	pic_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -329,7 +332,7 @@ func _card(e: Dictionary) -> Button:
 	var body: VBoxContainer = VBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 1)
+	body.add_theme_constant_override("separation", UiStyle.SP_XS)
 	h.add_child(body)
 	# Le nom commun en titre ; le nom de la sauvegarde dessous s'il dit autre chose (« Mon pommier », « Sauvegarde rapide »).
 	var common: String = String(e.get("common", ""))
@@ -363,15 +366,22 @@ func _card(e: Dictionary) -> Button:
 	del.add_theme_color_override("font_pressed_color", UiStyle.P_URGENT.darkened(0.3))
 	del.focus_mode = Control.FOCUS_NONE
 	del.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		del.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	del.custom_minimum_size = Vector2(DEL_SIZE, DEL_SIZE)
+	del.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	del.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	del.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	del.offset_top = 2
-	del.offset_right = -4
+	# La croix dans le coin, à la marge de la tuile : son haut sur le haut de la vignette, son bord droit à TILE_PAD.
+	del.offset_top = TILE_PAD
+	del.offset_bottom = TILE_PAD + DEL_SIZE
+	del.offset_right = -TILE_PAD
+	del.offset_left = -TILE_PAD - DEL_SIZE
 	var path: String = String(e.get("path", ""))
 	del.pressed.connect(func() -> void: _delete(del, path))
 	b.add_child(del)
-	h.minimum_size_changed.connect(func() -> void: b.custom_minimum_size = Vector2(0, h.get_combined_minimum_size().y + 20.0))
-	b.custom_minimum_size = Vector2(0, THUMB + 20.0)
+	h.minimum_size_changed.connect(func() -> void: b.custom_minimum_size = Vector2(0, h.get_combined_minimum_size().y + 2.0 * TILE_PAD))
+	b.custom_minimum_size = Vector2(0, THUMB + 2.0 * TILE_PAD)
 	b.pressed.connect(func() -> void: opened.emit(path))
 	return b
 
