@@ -37,6 +37,9 @@ const ALL: String = "Toutes"
 const AGES: Array[int] = [0, 10, 40, 100]
 const AGE_LABELS: Array[String] = ["Graine", "10 ans", "40 ans", "100 ans"]
 const DEFAULT_AGE: int = 1
+## « Planter un plant » (MyPlantsScreen, AddPlantFlow) : un plant déjà formé, sans la graine.
+const PLANT_AGES: Array[int] = [10, 40, 100]
+const PLANT_AGE_LABELS: Array[String] = ["10 ans", "40 ans", "100 ans"]
 
 static var _data: Dictionary = {}
 static var _loaded: bool = false
@@ -56,6 +59,11 @@ var _family_names: Array = []
 var _scroll: ScrollContainer
 var soil_seg: Segmented
 var age_seg: Segmented
+## Pourquoi la galerie est ouverte (AddPlantFlow) : "" (le choix complet, graine ou âge), "graine" (pas d'âge : le
+## tirage se fait dans « Mes plantes »), "plant" (10, 40 ou 100 ans, conforme à la fiche), "ogm" (une graine, puis
+## l'éditeur de génome).
+var purpose: String = ""
+var _age_caps: Label
 var selected: int = -1                  # la fiche sélectionnée (-1 : aucune)
 var sheet: PanelContainer               # le volet du bas : la plante sélectionnée
 var info_name: Label
@@ -320,7 +328,38 @@ func start_soil() -> int:
 
 
 func start_years() -> int:
+	if purpose in ["graine", "ogm"]:
+		return 0
+	if purpose == "plant":
+		return PLANT_AGES[clampi(age_seg.selected if age_seg != null else 0, 0, PLANT_AGES.size() - 1)]
 	return AGES[age_seg.selected] if age_seg != null else AGES[_age_keep]
+
+
+func _age_segmented() -> Segmented:
+	var seg: Segmented
+	if purpose == "plant":
+		seg = Segmented.new().setup(PLANT_AGE_LABELS, 0, PLANT_AGE_LABELS.size(), 15)
+	else:
+		seg = Segmented.new().setup(AGE_LABELS, _age_keep, AGE_LABELS.size(), 15)
+		seg.picked.connect(func(k: int) -> void: _age_keep = k)
+	seg.name = "Galerie_Age"
+	return seg
+
+
+## Change le but de la galerie (voir `purpose`) : le choix d'âge et le bouton du départ suivent.
+func set_purpose(p: String) -> void:
+	purpose = p
+	if age_seg != null:
+		var parent: Node = age_seg.get_parent()
+		var at: int = age_seg.get_index()
+		age_seg.queue_free()
+		age_seg = _age_segmented()
+		parent.add_child(age_seg)
+		parent.move_child(age_seg, at)
+		age_seg.visible = p in ["", "plant"]
+		_age_caps.visible = age_seg.visible
+	if _planter != null:
+		_planter.text = {"graine": "Semer", "ogm": "Ouvrir l'éditeur"}.get(p, "Planter")
 
 
 ## Un bouton plein, à l'encre du papier : l'action qui fait avancer (Choisir, Planter).
@@ -472,10 +511,9 @@ func _build_depart(soils: PackedStringArray) -> void:
 	var gap2: Control = Control.new()
 	gap2.custom_minimum_size = Vector2(0, 6)
 	v.add_child(gap2)
-	v.add_child(UiStyle.caps_label("Âge de départ", 12, UiStyle.P_DIM))
-	age_seg = Segmented.new().setup(AGE_LABELS, _age_keep, AGE_LABELS.size(), 15)
-	age_seg.name = "Galerie_Age"
-	age_seg.picked.connect(func(k: int) -> void: _age_keep = k)
+	_age_caps = UiStyle.caps_label("Âge de départ", 12, UiStyle.P_DIM)
+	v.add_child(_age_caps)
+	age_seg = _age_segmented()
 	v.add_child(age_seg)
 	var gap3: Control = Control.new()
 	gap3.custom_minimum_size = Vector2(0, 16)
@@ -551,6 +589,9 @@ func open_depart(i: int) -> void:
 	_depart_latin.text = _latin[i]
 	_depart_meta.text = _meta(i).to_upper()
 	_depart_text.text = accroche(_ids[i])
+	age_seg.visible = purpose in ["", "plant"]
+	_age_caps.visible = age_seg.visible
+	_planter.text = {"graine": "Semer", "ogm": "Ouvrir l'éditeur"}.get(purpose, "Planter")
 	depart.visible = true
 	depart.modulate.a = 0.0
 	depart.create_tween().tween_property(depart, "modulate:a", 1.0, LIFT_S)
@@ -733,6 +774,9 @@ func _lit(i: int, on: bool) -> void:
 ## puis `picked`.
 func choose(i: int) -> void:
 	if _launch != null:
+		return
+	if purpose == "graine":
+		picked.emit(i)  # le tirage de la graine se fait dans « Mes plantes » (AddPlantFlow)
 		return
 	show_launch(i)
 	for k: int in 2:  # deux images : la carte est à l'écran pendant que la 3D se construit

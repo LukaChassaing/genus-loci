@@ -216,6 +216,27 @@ pub struct SaveFile {
     /// genome; empty (and not written) for a plain species.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub breeding: crate::heredity::Breeding,
+    /// Where the plant comes from (free mode « Ajouter une plante »): not used by the replay.
+    #[serde(default, skip_serializing_if = "Lineage::is_empty")]
+    pub lineage: Lineage,
+}
+
+/// Origin of a free-mode plant, written by the front-end: `origin` is « graine » (a seed drawn
+/// around the species), « plant » (the species as described), « croisement » (a seed of a cross) or
+/// « ogm » (genetic values set in the genome editor); `parents` holds the names of the parents of a
+/// cross, or of the plant an OGM was made from. Empty for older saves.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Lineage {
+    #[serde(default)]
+    pub origin: String,
+    #[serde(default)]
+    pub parents: Vec<String>,
+}
+
+impl Lineage {
+    pub fn is_empty(&self) -> bool {
+        self.origin.is_empty() && self.parents.is_empty()
+    }
 }
 
 /// Only the version, read first so that another format fails cleanly.
@@ -253,6 +274,7 @@ impl SaveFile {
             day: sim.days_elapsed(),
             events: log.iter().map(SavedEvent::from).collect(),
             breeding: Default::default(),
+            lineage: Lineage::default(),
         }
     }
 

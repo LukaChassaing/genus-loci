@@ -195,6 +195,20 @@ impl TreeSim {
         }
         self.backend.set_breeding(b);
     }
+    /// Origin and parents of a free-mode plant (« graine », « plant », « croisement », « ogm »; parent names),
+    /// written with the next save and kept across resets.
+    #[func]
+    fn set_lineage(&mut self, origin: GString, parents: PackedStringArray) {
+        self.backend.lineage = dendro_core::Lineage { origin: origin.to_string(), parents: parents.as_slice().iter().map(|p| p.to_string()).collect() };
+    }
+    /// `{origin, parents}` of the plant (those of a loaded save, or `set_lineage`).
+    #[func]
+    fn get_lineage(&self) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        d.set("origin", self.backend.lineage.origin.as_str());
+        d.set("parents", &self.backend.lineage.parents.iter().map(|p| GString::from(p.as_str())).collect::<PackedStringArray>());
+        d
+    }
     /// Heritable axes of the species selected for the next reset:
     /// `[{id, label, cv_a, source, rameau, ouvert, plus, moins, kind}]`
     /// (`data/heredity.ron`; kind: "nombre" | "decalage" | "couleur").

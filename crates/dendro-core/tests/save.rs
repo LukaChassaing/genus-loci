@@ -307,4 +307,10 @@ fn designed_genome_travels_with_the_save() {
     with_z.breeding.insert("vigueur".into(), 2.0);
     assert_eq!(SaveFile::from_ron(&with_z.to_ron()).unwrap().breeding, with_z.breeding);
     assert!(!file.to_ron().contains("breeding"));
+    // So do the origin and the parents of a free-mode plant (absent from an older file).
+    let mut bred = file.clone();
+    bred.lineage = dendro_core::Lineage { origin: "croisement".into(), parents: vec!["Pommier n°1".into(), "Pommier n°2".into()] };
+    assert_eq!(SaveFile::from_ron(&bred.to_ron()).unwrap().lineage, bred.lineage);
+    assert!(!file.to_ron().contains("lineage"));
+    assert!(SaveFile::from_ron(&file.to_ron()).unwrap().lineage.is_empty());
 }

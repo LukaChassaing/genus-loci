@@ -32,7 +32,12 @@ static func run(host: Node, check: Callable) -> void:
 			and title.my_plants.cards.size() == MyPlantsScreen.list_plants().size(), "%d cartes" % (title.my_plants.cards.size() if title.my_plants != null else -1))
 		title.my_plants.new_b.pressed.emit()
 		await tree.process_frame
-		check.call("title: « Nouvelle plante » ouvre la galerie et cache « Mes plantes »", title.page == "galerie" and title.gallery != null and title.gallery.visible and not title.my_plants.visible)
+		var fl: AddPlantFlow = title.my_plants.flow
+		check.call("title: « Ajouter une plante » ouvre les quatre façons sur la planche", fl.visible and fl.state == "choix" and fl.way_buttons.size() == 4 and not title.my_plants.new_b.visible)
+		fl.way_buttons[1].pressed.emit()
+		await tree.process_frame
+		check.call("title: « Planter un plant » ouvre la galerie, âges 10, 40 ou 100 ans", title.page == "galerie" and title.gallery != null and title.gallery.visible
+			and not title.my_plants.visible and title.gallery.purpose == "plant")
 	else:
 		check.call("title: Mode libre ouvre directement le choix de la plante (aucune plante sauvegardée)", title.page == "galerie" and title.gallery != null and title.gallery.visible)
 	check.call("title: le choix de la plante part du limon, à 10 ans",
@@ -267,6 +272,7 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	a.advance_days(300.0)
 	var cuts: int = a.prune_op("raise", 1.0) + a.prune_op("thin", 0.3) + a.prune_op("top", a.get_height_m() * 0.8)
 	a.advance_days(200.0)
+	a.set_lineage("croisement", PackedStringArray(["Merisier, 9 ans", "Merisier, 12 ans"]))
 	var path: String = SaveFlow.path_for(dir, "Merisier d'essai")
 	var err: String = a.save_to(path, "Merisier d'essai", SaveFlow.now_unix())
 	check.call("save: written", err == "" and FileAccess.file_exists(path), err)
@@ -293,7 +299,12 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	check.call("load: species, soil, seed, day, drought restored", b.get_species() == cherry_i and b.get_soil() == 2 and b.get_seed() == 4321
 		and b.get_days_elapsed() == a.get_days_elapsed() and b.get_drought() == a.get_drought() and b.get_prune_cut_count() == a.get_prune_cut_count())
 	check.call("load: the history has cuts, undo works on the loaded tree", cuts > 0 and b.prune_undo(), "%d cuts" % cuts)
+	check.call("load: l'origine et les parents reviennent avec la plante", String(b.get_lineage().get("origin", "")) == "croisement"
+		and PackedStringArray(b.get_lineage().get("parents", [])).size() == 2, str(b.get_lineage()))
 	var list: Array = TreeSim.list_saves(dir)
+	check.call("saves: la liste dit l'origine, les parents et l'âge de floraison de l'espèce", not list.is_empty() and String(list[0].get("origin", "")) == "croisement"
+		and PackedStringArray(list[0].get("parents", [])).size() == 2 and float(list[0].get("flowering_age", 0.0)) > 0.0
+		and MyPlantsScreen.origin_line(list[0]) == "Croisement de Merisier, 9 ans × Merisier, 12 ans", str(list[0].get("origin", "")))
 	check.call("saves: listed with metadata", list.size() == 1 and list[0]["name"] == "Merisier d'essai" and list[0]["common"] == "Merisier"
 		and float(list[0]["age"]) > 7.0, str(list))
 	var sb: SaveBrowser = SaveBrowser.new("save", dir, "Merisier, 8 ans")
@@ -350,6 +361,34 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 		del.pressed.emit()
 	await tree.process_frame
 	check.call("mes plantes : le second clic efface la plante, la page le dit", not FileAccess.file_exists(path) and mp.cards.is_empty() and mp.empty_label.visible)
+	# « Ajouter une plante » (AddPlantFlow) : floraison, paires, tirage de la graine, retour en arrière.
+	var young: Dictionary = {"path": "a", "species": "Malus domestica", "common": "Pommier", "age": 3.0, "flowering_age": 5.0}
+	var old1: Dictionary = {"path": "b", "species": "Malus domestica", "common": "Pommier", "age": 12.0, "flowering_age": 5.0, "breeding": {"vigueur": 1.0}}
+	var old2: Dictionary = {"path": "c", "species": "Malus domestica", "common": "Pommier", "age": 20.0, "flowering_age": 5.0, "breeding": {"vigueur": -0.4}}
+	var oak: Dictionary = {"path": "d", "species": "Quercus robur", "common": "Chêne pédonculé", "age": 80.0, "flowering_age": 40.0}
+	check.call("ajout : une plante trop jeune ne croise pas, et dit à quel âge elle fleurit", AddPlantFlow.flower_problem(young) == "fleurit vers 5 ans" and AddPlantFlow.flower_problem(old1) == "")
+	var fl2: AddPlantFlow = mp.flow
+	fl2.plants = [young, old1, oak]
+	check.call("ajout : sans deux plantes de même espèce en fleur, pas de croisement", fl2.cross_pairs().is_empty())
+	fl2.plants = [young, old1, old2, oak]
+	fl2.cross_pick = [old1, {}]
+	check.call("ajout : deux pommiers en fleur font une paire ; un chêne est d'une autre espèce", fl2.cross_pairs() == ["Malus domestica"]
+		and fl2.pick_problem(oak, 1) == "autre espèce" and fl2.pick_problem(old1, 1) == "déjà choisie" and fl2.pick_problem(old2, 1) == "")
+	var spread: Dictionary = fl2.cross_spread(old1, old2)
+	check.call("ajout : la graine d'un croisement est attendue entre les deux parents", is_equal_approx(float((spread.get("vigueur", [9.0]) as Array)[0]), 0.3), str(spread.get("vigueur")))
+	var launched: Array = []
+	fl2.launch_requested.connect(func(i: int, y: int, x: Dictionary) -> void: launched.append([i, y, x]))
+	var apple: int = TreeSim.new().find_species("malus_domestica")
+	fl2.open_seed(apple, [])
+	await tree.process_frame
+	var first_z: Dictionary = fl2.seed_z.duplicate()
+	(fl2.body.find_child("Autre_graine", true, false) as Button).pressed.emit()
+	check.call("ajout : la graine est tirée autour de l'espèce, « Autre graine » retire", fl2.state == "graine" and not first_z.is_empty() and fl2.seed_z != first_z)
+	fl2.action_b.pressed.emit()
+	check.call("ajout : « Semer » plante la graine tirée, au jour 0, origine « graine »", launched.size() == 1 and int(launched[0][0]) == apple and int(launched[0][1]) == 0
+		and String((launched[0][2] as Dictionary).get("origin", "")) == "graine" and (launched[0][2] as Dictionary).get("breeding", {}) == fl2.seed_z)
+	check.call("ajout : Échap revient du panneau aux quatre façons, puis referme", fl2.cancel() and fl2.state == "choix" and fl2.cancel() and not fl2.visible)
+	check.call("ajout : un parent se nomme par l'espèce et l'âge", AddPlantFlow.plant_label(old1) == "Pommier, 12 ans" and AddPlantFlow.plant_label({"common": "Pommier", "age": 0.4}) == "Pommier, semis")
 	mp.queue_free()
 	TreeSim.delete_save(path)
 	DirAccess.remove_absolute(dir)

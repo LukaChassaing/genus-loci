@@ -148,6 +148,7 @@ impl Backend {
     pub fn time_copy(&mut self, day: u64, unpruned: bool) -> Backend {
         self.time_observe();
         let mut b = Backend::with_site_bred_free(self.sim.seed(), self.soil, self.species, &self.breeding, self.curiosities);
+        b.lineage = self.lineage.clone();
         let sim = if unpruned {
             let log = self.sim.prune_log().to_vec();
             let first_cut = log.iter().find(|e| matches!(e.action, Action::Cut(_))).map_or(u64::MAX, |e| e.day);

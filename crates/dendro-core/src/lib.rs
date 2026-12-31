@@ -74,7 +74,7 @@ pub use pruning::{
     Action, BoleMetrics, CutKind, CutPreview, CutSpec, JournalEntry, LogEvent, PickHit, PruneMetrics, PruningTraits, ShootInfo, WoundState,
 };
 pub use rings::Ring;
-pub use save::{Replay, ReplayResult, SaveError, SaveFile, SaveMeta, SAVE_VERSION_MIN, SAVE_VERSION};
+pub use save::{Lineage, Replay, ReplayResult, SaveError, SaveFile, SaveMeta, SAVE_VERSION_MIN, SAVE_VERSION};
 pub use vitality::{DeathCause, VitalityInfo};
 pub use wind::{DamageKind, WindDamage, WindDebris};
 pub use soil::{Horizon, HorizonKind, SoilError, SoilLayerState, SoilProfile};

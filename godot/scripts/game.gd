@@ -138,10 +138,13 @@ func apply_aa(vp: Viewport) -> void:
 
 ## Launches the simulation with an arboretum choice: species, soil, seed (-1 = random), start age in years.
 ## `vitrine` : départ du mode libre (main.gd) : un arbre déjà poussé s'ouvre en mai, en pause (Lecture : 1 an en 10 s).
-func start_simulation(species: int, soil: int, seed_value: int, years: int, vitrine: bool = false) -> void:
+## `extra` (« Ajouter une plante », MyPlantsScreen) : {breeding: {axe: z}, origin, parents: PackedStringArray,
+## open_editor: bool (l'OGM : l'éditeur de génome s'ouvre dès l'arrivée)}.
+func start_simulation(species: int, soil: int, seed_value: int, years: int, vitrine: bool = false, extra: Dictionary = {}) -> void:
 	pending = {"species": species, "soil": soil, "seed": seed_value, "years": years}
 	if vitrine:
 		pending["vitrine"] = true
+	pending.merge(extra)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

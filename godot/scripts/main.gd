@@ -182,6 +182,11 @@ func _ready() -> void:
 	sim.set_free_curiosities(not cfg.has("plante") and not cfg.has("story"))
 	# Mode libre : copies annuelles de l'arbre pour le curseur du temps (TimeBar) ; gardées à travers reset et chargement.
 	sim.time_enable(not cfg.has("plante") and not cfg.has("story") and insert_cfg.is_empty())
+	# « Ajouter une plante » : le génome tiré (graine, croisement) ou réglé (OGM), l'origine et les parents.
+	if cfg.has("breeding"):
+		sim.set_breeding(cfg["breeding"])
+	if cfg.has("origin"):
+		sim.set_lineage(String(cfg["origin"]), PackedStringArray(cfg.get("parents", PackedStringArray())))
 	if not cfg.has("plante"):
 		sim.reset(seed_value)
 	# A save: reset to its species / soil / seed now, regrow it by replay in the background (SaveFlow).
@@ -255,6 +260,10 @@ func _ready() -> void:
 	design_panel.host = self
 	hud.register_panel("conception", design_panel, "Conception")
 	hud.design_editor = open_design_editor
+	if cfg.has("breeding"):
+		design_panel.rebuild(cfg["breeding"])
+	if bool(cfg.get("open_editor", false)):
+		open_design_editor.call_deferred()  # l'OGM : l'éditeur de génome s'ouvre dès l'arrivée
 	compare_panel = ComparePanel.new(sim)
 	compare_panel.host = self
 	hud.register_panel("comparer", compare_panel, "Comparer")

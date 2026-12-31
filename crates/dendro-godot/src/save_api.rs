@@ -29,6 +29,16 @@ fn entry_dict(e: save_load::SaveEntry) -> VarDictionary {
             d.set("written", f.meta.written_unix);
             d.set("day", f.day as i64);
             d.set("version", f.version as i64);
+            d.set("origin", f.lineage.origin.as_str());
+            d.set("parents", &f.lineage.parents.iter().map(|p| GString::from(p.as_str())).collect::<PackedStringArray>());
+            let mut z = VarDictionary::new();
+            for (k, v) in &f.breeding {
+                z.set(k.as_str(), *v as f64);
+            }
+            d.set("breeding", &z);
+            // Age of first flowering of the species (the embedded genome of a design first): a parent of a cross must have reached it.
+            let g = f.species.genome.clone().or_else(|| dendro_core::Genome::find(&f.species.name));
+            d.set("flowering_age", g.map_or(0.0, |g| g.reproduction.first_flowering_age_years as f64));
         }
         SaveFileOrError::Err(msg) => {
             d.set("ok", false);

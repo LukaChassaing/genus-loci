@@ -10,6 +10,9 @@ extends Control
 signal opened(path: String)
 signal new_plant
 signal closed
+## « + Ajouter une plante » (AddPlantFlow) : la galerie pour « graine », « plant » ou « ogm », ou une plante à lancer.
+signal gallery_requested(purpose: String)
+signal launch_requested(species: int, years: int, extra: Dictionary)
 
 ## La planche, et où poser le bouton dessus (centre, en fraction de l'image) : sur la terre vide.
 const PLATE_PATH: String = "res://art/mes_plantes/jardin.jpg"
@@ -29,6 +32,8 @@ var new_b: Button
 var plate: TextureRect
 var column: Control
 var _fade: TextureRect
+## Le parcours « Ajouter une plante », posé sur la planche.
+var flow: AddPlantFlow
 var _add_label: Label
 var _id_of: Dictionary = {}   # nom latin (champ « species » d'une sauvegarde) -> identifiant de l'espèce (vignette)
 
@@ -95,6 +100,14 @@ func _build() -> void:
 	add_child(_fade)
 	_build_column()
 	_build_add_button()
+	flow = AddPlantFlow.new()
+	flow.gallery_requested.connect(func(p: String) -> void: gallery_requested.emit(p))
+	flow.launch_requested.connect(func(i: int, y: int, x: Dictionary) -> void: launch_requested.emit(i, y, x))
+	flow.open_requested.connect(func(path: String) -> void: opened.emit(path))
+	flow.closed.connect(func() -> void:
+		new_b.visible = true
+		UiStyle.focus_later(new_b))
+	add_child(flow)
 
 
 func _build_column() -> void:
@@ -172,7 +185,7 @@ func _build_add_button() -> void:
 	new_b.mouse_exited.connect(func() -> void: _lift(new_b.has_focus()))
 	new_b.focus_entered.connect(func() -> void: _lift(true))
 	new_b.focus_exited.connect(func() -> void: _lift(false))
-	new_b.pressed.connect(func() -> void: new_plant.emit())
+	new_b.pressed.connect(open_flow)
 	add_child(new_b)
 
 
@@ -193,6 +206,9 @@ func _fit() -> void:
 	column.size = Vector2(cw, size.y)
 	plate.position = Vector2(cw, 0)
 	plate.size = Vector2(size.x - cw, size.y)
+	if flow != null:
+		flow.position = plate.position
+		flow.size = plate.size
 	_fade.position = Vector2(cw - 1, 0)
 	_fade.size = Vector2(minf(140.0, plate.size.x * 0.15), size.y)
 	var ts: Vector2 = plate.texture.get_size() if plate.texture != null else plate.size
@@ -225,6 +241,32 @@ func refresh() -> void:
 		cards.append(c)
 	empty_label.visible = entries.is_empty()
 	_fit()
+
+
+## D'où vient la plante (AddPlantFlow) : « Croisement de A × B », « OGM, à partir de A », « Graine », « Plant ».
+static func origin_line(e: Dictionary) -> String:
+	var parents: PackedStringArray = PackedStringArray(e.get("parents", PackedStringArray()))
+	match String(e.get("origin", "")):
+		"graine":
+			return "Graine"
+		"plant":
+			return "Plant conforme à l'espèce"
+		"croisement":
+			return "Croisement de %s" % " × ".join(parents) if parents.size() > 0 else "Croisement"
+		"ogm":
+			return "OGM, à partir de %s" % parents[0] if parents.size() > 0 else "OGM"
+	return ""
+
+
+## Ouvre « Ajouter une plante » sur la planche (le gros bouton s'efface).
+func open_flow() -> void:
+	new_b.visible = false
+	flow.open(entries)
+
+
+## Échap : le parcours « Ajouter une plante » d'abord. Vrai si traité.
+func cancel() -> bool:
+	return flow != null and flow.cancel()
 
 
 ## « 10 ans · 3,4 m · 2 coupes »
@@ -300,6 +342,12 @@ func _card(e: Dictionary) -> Button:
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(sub)
 	body.add_child(UiStyle.serif_label(detail(e), 15, UiStyle.P_INK))
+	var o: String = origin_line(e)
+	if o != "":
+		var ol: Label = UiStyle.serif_label(o, 13, UiStyle.P_ACCENT if String(e.get("origin", "")) == "ogm" else UiStyle.P_DIM, 400, true)
+		ol.name = "Origine"
+		ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(ol)
 	for c: Node in body.get_children():
 		if c is Control:
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE

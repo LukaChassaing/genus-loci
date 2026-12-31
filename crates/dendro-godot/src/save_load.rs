@@ -79,6 +79,7 @@ impl Backend {
     pub fn save_to(&self, path: &Path, name: &str, written_unix: i64) -> Result<(), SaveError> {
         let mut file = SaveFile::capture(&self.sim, name, written_unix);
         file.breeding = self.breeding.clone();
+        file.lineage = self.lineage.clone();
         file.write(path)
     }
 
@@ -95,6 +96,7 @@ impl Backend {
         let time_on = self.time.on;
         *self = Backend::with_site(file.seed, soil, species);
         self.breeding = file.breeding.clone();
+        self.lineage = file.lineage.clone();
         self.curiosities = curiosities;
         self.time_enable(time_on);
         let cancel = Arc::new(AtomicBool::new(false));

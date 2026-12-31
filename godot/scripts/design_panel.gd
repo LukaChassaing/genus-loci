@@ -107,7 +107,7 @@ func _ready() -> void:
 	_note = UiStyle.label("", "SmallLabel")
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_note)
-	rebuild()
+	rebuild(z)  # garde des valeurs données avant l'entrée dans l'arbre (l'OGM, main.gd)
 
 
 ## Recharge les caractères de l'espèce en cours (après un changement d'espèce ou un chargement).

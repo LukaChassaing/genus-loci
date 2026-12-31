@@ -402,6 +402,9 @@ func show_my_plants() -> void:
 		my_plants = MyPlantsScreen.new()
 		my_plants.closed.connect(show_menu)
 		my_plants.new_plant.connect(show_gallery)
+		my_plants.gallery_requested.connect(show_gallery)
+		my_plants.launch_requested.connect(func(i: int, years: int, extra: Dictionary) -> void:
+			Game.start_simulation(i, SpeciesGallery._soil_keep, -1, years, years > 0, extra))
 		my_plants.opened.connect(func(path: String) -> void: Game.load_save(path))
 		add_child(my_plants)
 	else:
@@ -412,7 +415,8 @@ func show_my_plants() -> void:
 
 ## Le mode libre : le choix de la plante (SpeciesGallery, pleine page : sélection, puis départ). « Planter » lance la plante en 3D,
 ## avec le sol et l'âge du bandeau du bas ; la graine est tirée en silence (main.gd), la 3D s'ouvre en pause.
-func show_gallery() -> void:
+## `purpose` (« Ajouter une plante ») : "graine", "plant" ou "ogm" (SpeciesGallery.purpose) ; "" : le choix complet.
+func show_gallery(purpose: String = "") -> void:
 	_clear_column()
 	_set_plates(false)
 	page = "galerie"
@@ -429,11 +433,41 @@ func show_gallery() -> void:
 				show_menu()
 			else:
 				show_my_plants())
-		gallery.picked.connect(func(i: int) -> void:
-			Game.start_simulation(i, gallery.start_soil(), -1, gallery.start_years(), true))
+		gallery.picked.connect(_on_gallery_picked)
 		add_child(gallery)
+	gallery.set_purpose(purpose)
 	gallery.visible = true
 	gallery.focus_first()
+
+
+## La galerie a choisi l'espèce `i` : selon son but, le tirage de la graine dans « Mes plantes », un plant conforme,
+## une graine pour l'éditeur de génome (OGM), ou le départ complet d'avant.
+func _on_gallery_picked(i: int) -> void:
+	match gallery.purpose:
+		"graine":
+			show_my_plants()
+			my_plants.new_b.visible = false
+			my_plants.flow.open_seed(i, my_plants.entries)
+		"plant":
+			Game.start_simulation(i, gallery.start_soil(), -1, gallery.start_years(), true, {"origin": "plant"})
+		"ogm":
+			Game.start_simulation(i, gallery.start_soil(), -1, 0, false, {"origin": "ogm", "open_editor": true})
+		_:
+			Game.start_simulation(i, gallery.start_soil(), -1, gallery.start_years(), true)
+
+
+## Capture : DENDRO_AJOUT=choix|graine:<id espèce>|croiser|partenaire|ogm ouvre cet état de « Ajouter une plante ».
+func _capture_add_flow(what: String) -> void:
+	if what == "":
+		return
+	await get_tree().process_frame
+	var f: AddPlantFlow = my_plants.flow
+	my_plants.open_flow()
+	if what.begins_with("graine:"):
+		var i: int = TreeSim.new().find_species(what.get_slice(":", 1))
+		f.open_seed(maxi(0, i), my_plants.entries)
+	elif what != "choix":
+		f._on_way({"croiser": "croiser", "partenaire": "croiser", "ogm": "ogm"}.get(what, "ogm"))
 
 
 func _set_plates(on: bool) -> void:
@@ -452,7 +486,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if page == "galerie":
 			return  # la galerie traite Échap (retour à sa page d'origine)
 		if page == "mes_plantes":
-			show_menu()
+			if not my_plants.cancel():
+				show_menu()
 			get_viewport().set_input_as_handled()
 			return
 		if page in ["load", "plates", "recit"]:
@@ -477,6 +512,7 @@ func _run_screen_hook(scr: String) -> void:
 	match scr:
 		"mes_plantes":
 			show_my_plants()
+			_capture_add_flow(OS.get_environment("DENDRO_AJOUT"))
 		"story":
 			show_story()
 		"curios":

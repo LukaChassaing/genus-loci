@@ -158,6 +158,8 @@ pub struct Backend {
     /// Free mode: genetic values expressed up to the bound of a genome edit (curiosities grow as set);
     /// false elsewhere (the workshop, the story), where they stop at the bound of the species.
     pub(crate) curiosities: bool,
+    /// Origin and parents of a free-mode plant (« Ajouter une plante »), written with the save and kept across resets.
+    pub(crate) lineage: dendro_core::Lineage,
     /// Yearly checkpoints of the free mode (see `time.rs`); off elsewhere.
     pub(crate) time: time::TimeState,
 }
@@ -227,14 +229,16 @@ impl Backend {
         let genome = h.express_within(&genomes[species], breeding, if curiosities { h.edit_max_sigma } else { h.max_sigma });
         let mut sim = Simulation::with_site(genome, seed, ClimateParams::default(), profile);
         sim.set_record_wind_debris(true);
-        let mut b = Self { sim, carry_days: 0.0, drought: false, soil, species, timeline: prune::Timeline::default(), load: save_load::LoadState::default(), mech: None, sway: Sway::default(), breeding: breeding.clone(), curiosities, time: time::TimeState::default() };
+        let mut b = Self { sim, carry_days: 0.0, drought: false, soil, species, timeline: prune::Timeline::default(), load: save_load::LoadState::default(), mech: None, sway: Sway::default(), breeding: breeding.clone(), curiosities, lineage: Default::default(), time: time::TimeState::default() };
         b.timeline_reset();
         b
     }
 
     pub fn reset(&mut self, seed: u64) {
         let time_on = self.time.on;
+        let lineage = std::mem::take(&mut self.lineage);
         *self = Self::with_site_bred_free(seed, self.soil, self.species, &self.breeding, self.curiosities);
+        self.lineage = lineage;
         self.time_enable(time_on);
     }
 
@@ -270,6 +274,7 @@ impl Backend {
         b.sim = self.sim.checkpoint();
         b.sim.fork_weather(weather_seed);
         b.drought = self.drought;
+        b.lineage = self.lineage.clone();
         b.timeline_reset();
         b
     }
