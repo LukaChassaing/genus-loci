@@ -456,7 +456,8 @@ func _on_gallery_picked(i: int) -> void:
 			Game.start_simulation(i, gallery.start_soil(), -1, gallery.start_years(), true)
 
 
-## Capture : DENDRO_AJOUT=choix|graine:<id espèce>|croiser|partenaire|ogm ouvre cet état de « Ajouter une plante ».
+## Capture : DENDRO_AJOUT=choix|graine:<id espèce>|croiser|croiser2|croiser3|ogm ouvre cet état de « Ajouter une plante »
+## (croiser2 : la sélection 1 prise, la 2 dans la bibliothèque ; croiser3 : les deux prises, la graine attendue).
 func _capture_add_flow(what: String) -> void:
 	if what == "":
 		return
@@ -467,7 +468,15 @@ func _capture_add_flow(what: String) -> void:
 		var i: int = TreeSim.new().find_species(what.get_slice(":", 1))
 		f.open_seed(maxi(0, i), my_plants.entries)
 	elif what != "choix":
-		f._on_way({"croiser": "croiser", "partenaire": "croiser", "ogm": "ogm"}.get(what, "ogm"))
+		f._on_way("croiser" if what.begins_with("croiser") else "ogm")
+		if what in ["croiser2", "croiser3"]:
+			var first: Dictionary = f.plants[0] if not f.plants.is_empty() else f.library_plant(0)
+			f.pick(0, first)
+			f.cross_tab = "biblio"
+			if what == "croiser3":
+				f.pick(1, f.library_plant(int(f._index_of.get(String(first.get("species", "")), 0))))
+			else:
+				f._fill()
 
 
 func _set_plates(on: bool) -> void:

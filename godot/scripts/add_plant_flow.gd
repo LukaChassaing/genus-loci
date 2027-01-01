@@ -5,9 +5,10 @@ extends Control
 ## - Semer une graine : la galerie (sans âge), puis le tirage de la graine autour de l'espèce (TreeSim.heredity_sample),
 ##   montré caractère par caractère, « Autre graine » pour retirer ; « Semer » plante au jour 0.
 ## - Planter un plant : la galerie avec l'âge (10, 40, 100 ans) ; la plante est l'espèce telle que décrite.
-## - Croiser deux plantes : deux plantes sauvegardées de la même espèce, toutes deux en âge de fleurir (l'âge de
-##   première floraison de l'espèce, + 1 an : chaque pied varie de ± 1 an) ; la graine est tirée autour de la moyenne des
-##   parents (TreeSim.heredity_cross, comme le labo de l'atelier). Sans paire : un panneau dit ce qui manque.
+## - Croiser deux plantes : deux sélections, chacune dans sa couleur (pastille 1 prune, 2 bleu canard), prises dans
+##   « Mes plantes » ou dans la bibliothèque (un plant de la fiche). Même espèce, et une plante sauvegardée doit être en
+##   âge de fleurir (l'âge de première floraison de l'espèce, + 1 an : chaque pied varie de ± 1 an) ; la graine est tirée
+##   autour de la moyenne des parents (TreeSim.heredity_cross, comme le labo de l'atelier).
 ## - Créer un OGM : on part d'une plante de « Mes plantes » (son génome) ou d'une espèce de la bibliothèque, l'éditeur de
 ##   génome s'ouvre à l'arrivée en 3D (main.gd, open_editor) ; la plante de départ ne change pas.
 ## Le croisement entre deux espèces d'un même genre n'existe pas encore dans le moteur (une espèce a ses propres
@@ -25,9 +26,13 @@ const ART: String = "res://art/mes_plantes/"
 const WAYS: Array = [
 	["graine", "Semer une graine", "Chaque graine est un peu différente."],
 	["plant", "Planter un plant", "Conforme à l'espèce, déjà grand."],
-	["croiser", "Croiser deux plantes", "Deux plantes de la même espèce, en fleur."],
+	["croiser", "Croiser deux plantes", "Deux plantes de même espèce, à toi ou de la bibliothèque."],
 	["ogm", "Créer un OGM", "Régler les gènes d'une plante."],
 ]
+## Les deux sélections du croisement : une couleur chacune (pastille, bordure, fond des plantes choisies), et leur rôle.
+const SLOT_COLORS: Array = [Color(0.55, 0.22, 0.45), Color(0.13, 0.40, 0.50)]
+const SLOT_ROLES: Array = ["Mère", "Père"]
+const SLOT_HINTS: Array = ["La mère porte la graine.", "Le père donne le pollen."]
 ## Un caractère plus près de l'espèce que ce seuil (écarts-types additifs) se lit « comme l'espèce ».
 const SAME_Z: float = 0.25
 ## Caractères montrés dans un panneau (les plus marqués).
@@ -51,9 +56,11 @@ var veil: ColorRect
 var seed_species: int = -1
 var seed_z: Dictionary = {}
 var _seed_n: int = 0
-## Croisement : les deux parents (entrées de `plants`), l'emplacement en cours de choix (0 mère, 1 père, -1 aucun).
+## Croisement : les deux sélections (plantes de `plants` ou de la bibliothèque, library_plant), celle qui attend son
+## choix (0, 1, -1 aucune : la graine attendue est montrée) et la source de la liste (« mes », « biblio »).
 var cross_pick: Array = [{}, {}]
 var _slot: int = -1
+var cross_tab: String = "mes"
 ## OGM : l'onglet (« mes », « biblio ») et la plante de départ.
 var ogm_tab: String = "mes"
 var ogm_source: Dictionary = {}
@@ -157,7 +164,7 @@ func close() -> void:
 func cancel() -> bool:
 	if not visible:
 		return false
-	if state == "croiser" and _slot >= 0:
+	if state == "croiser" and _slot >= 0 and not (cross_pick[0] as Dictionary).is_empty() and not (cross_pick[1] as Dictionary).is_empty():
 		_slot = -1
 		_fill()
 	elif state == "choix":
@@ -171,7 +178,6 @@ func _show_choice() -> void:
 	state = "choix"
 	panel.visible = false
 	stack.visible = true
-	_refresh_ways()
 	_layout()
 
 
@@ -274,26 +280,12 @@ static func _lift(b: Control, up: bool) -> void:
 	tw.tween_property(b, "modulate", Color(1.08, 1.06, 1.0) if up else Color.WHITE, 0.12)
 
 
-## Le croisement sans paire possible : cartouche en couleur, sceau éteint, la raison à la place de la ligne.
-func _refresh_ways() -> void:
-	var b: Button = way_buttons[2]
-	var pairs: bool = not cross_pairs().is_empty()
-	var seal: Control = b.get_node("Sceau")
-	seal.modulate = Color.WHITE if pairs else Color(0.72, 0.72, 0.68, 0.8)
-	var title: Label = b.get_node("Texte/Titre")
-	title.add_theme_color_override("font_color", Color(0.10, 0.07, 0.03) if pairs else UiStyle.P_DIM)
-	var line: Label = b.get_node("Texte/Ligne")
-	line.text = String(WAYS[2][2]) if pairs else "Il faut deux plantes de même espèce, en fleur."
-
-
 func _on_way(id: String) -> void:
 	match id:
 		"graine", "plant":
 			gallery_requested.emit(id)
 		"croiser":
-			cross_pick = [{}, {}]
-			_slot = -1
-			_show_panel("croiser" if not cross_pairs().is_empty() else "partenaire")
+			open_cross()
 		"ogm":
 			ogm_tab = "mes" if not plants.is_empty() else "biblio"
 			ogm_source = plants[0] if not plants.is_empty() else {}
@@ -329,8 +321,6 @@ func _fill() -> void:
 			_fill_seed()
 		"croiser":
 			_fill_cross()
-		"partenaire":
-			_fill_partner()
 		"ogm":
 			_fill_ogm()
 	UiStyle.focus_later(action_b if action_b != null else back)
@@ -489,63 +479,80 @@ static func word(a: Dictionary, v: float) -> String:
 
 # ------------------------------------------------ croisement ------------------------------------------------
 
-## Une plante sauvegardée peut-elle donner une graine ? "" si oui, sinon la raison.
+## Une plante peut-elle donner une graine ? "" si oui, sinon la raison. Une plante de la bibliothèque est un plant de
+## la fiche en âge de fleurir.
 static func flower_problem(e: Dictionary) -> String:
+	if is_library(e):
+		return ""
 	var fa: float = float(e.get("flowering_age", 0.0))
 	if float(e.get("age", 0.0)) < fa + 1.0:
 		return "fleurit vers %d ans" % int(ceil(fa))
 	return ""
 
 
-## Les espèces (nom latin) qui ont au moins deux plantes en fleur.
-func cross_pairs() -> Array:
-	var count: Dictionary = {}
-	for e: Dictionary in plants:
-		if flower_problem(e) == "":
-			var sp: String = String(e.get("species", ""))
-			count[sp] = int(count.get(sp, 0)) + 1
-	return count.keys().filter(func(sp: String) -> bool: return int(count[sp]) >= 2)
+static func is_library(e: Dictionary) -> bool:
+	return String(e.get("source", "")) == "biblio"
 
 
-## Pourquoi `e` ne peut pas aller dans l'emplacement `slot` ("" si elle peut).
+## La plante de la bibliothèque de l'espèce `i` : l'espèce telle que décrite (génome moyen).
+func library_plant(i: int) -> Dictionary:
+	var latin: String = _latin(i)
+	return {"path": "biblio:" + latin, "species": latin, "common": _common[i], "source": "biblio", "breeding": {}}
+
+
+## Pourquoi `e` ne peut pas aller dans la sélection `slot` ("" si elle peut). Deux fois la même plante de la
+## bibliothèque, c'est deux plants de la fiche : permis.
 func pick_problem(e: Dictionary, slot: int) -> String:
 	var other: Dictionary = cross_pick[1 - slot]
 	if not other.is_empty():
-		if String(other.get("path", "")) == String(e.get("path", "")):
+		if String(other.get("path", "")) == String(e.get("path", "")) and not is_library(e):
 			return "déjà choisie"
 		if String(other.get("species", "")) != String(e.get("species", "")):
 			return "autre espèce"
 	return flower_problem(e)
 
 
-## « Pommier, 12 ans » (« Pommier, semis ») : le nom d'une plante sauvegardée dans les listes et comme parent.
+## « Pommier, 12 ans » (« Pommier, semis », « Pommier de la bibliothèque ») : le nom d'une plante dans les listes et
+## comme parent.
 static func plant_label(e: Dictionary) -> String:
 	var common: String = String(e.get("common", ""))
 	if common == "":
 		common = String(e.get("name", ""))
+	if is_library(e):
+		return "%s de la bibliothèque" % common
 	var age: int = int(float(e.get("age", 0.0)))
 	return "%s, %s" % [common, "semis" if age < 1 else "%d an%s" % [age, "s" if age > 1 else ""]]
 
 
+## Ouvre le croisement : la sélection 1 attend, dans « Mes plantes » s'il y en a, sinon dans la bibliothèque.
+func open_cross() -> void:
+	visible = true
+	cross_pick = [{}, {}]
+	_slot = 0
+	cross_tab = "mes" if not plants.is_empty() else "biblio"
+	_show_panel("croiser")
+
+
+## Met `e` dans la sélection `slot`, puis passe à l'autre si elle est vide (sinon montre la graine attendue).
+func pick(slot: int, e: Dictionary) -> void:
+	cross_pick[slot] = e
+	_slot = 1 - slot if (cross_pick[1 - slot] as Dictionary).is_empty() else -1
+	_fill()
+
+
 func _fill_cross() -> void:
-	_heading("", "Croiser")
+	_heading("", "Croiser deux plantes")
 	var slots: HBoxContainer = HBoxContainer.new()
+	slots.name = "Selections"
 	slots.add_theme_constant_override("separation", UiStyle.SP_S)
 	body.add_child(slots)
 	for k: int in 2:
 		slots.add_child(_slot_button(k))
-		if k == 0:
-			var x: Label = UiStyle.serif_label("×", 30, UiStyle.P_ACCENT, 700)
-			x.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			slots.add_child(x)
 	if _slot >= 0:
-		_note("Choisis la %s :" % ("mère (elle porte les graines)" if _slot == 0 else "plante qui donne le pollen"))
 		_pick_list(_slot)
 		return
 	var a: Dictionary = cross_pick[0]
 	var b: Dictionary = cross_pick[1]
-	if a.is_empty() or b.is_empty():
-		return
 	var sp: int = int(_index_of.get(String(a.get("species", "")), 0))
 	_traits(sp, {}, cross_spread(a, b))
 	_action("Semer le croisement", "croiser", func() -> void:
@@ -566,13 +573,37 @@ func cross_spread(a: Dictionary, b: Dictionary) -> Dictionary:
 	return out
 
 
+## La pastille numérotée d'une sélection, dans sa couleur.
+static func badge(k: int, d: float = 26.0) -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.name = "Pastille_%d" % (k + 1)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.custom_minimum_size = Vector2(d, d)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = SLOT_COLORS[k]
+	sb.set_corner_radius_all(int(d * 0.5))
+	sb.anti_aliasing = true
+	p.add_theme_stylebox_override("panel", sb)
+	var l: Label = UiStyle.serif_label(str(k + 1), int(d * 0.6), Color(1.0, 0.97, 0.90), 800)
+	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.90))  # serif_label assombrit les clairs sur papier
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(l)
+	return p
+
+
+## Une sélection : sa pastille, son rôle, la plante choisie. Bordure épaisse dans sa couleur quand elle attend.
 func _slot_button(k: int) -> Button:
 	var e: Dictionary = cross_pick[k]
+	var c: Color = SLOT_COLORS[k]
 	var b: Button = Button.new()
-	b.name = "Emplacement_%d" % k
+	b.name = "Selection_%d" % (k + 1)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 72)
-	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.3) if not e.is_empty() else Color(1, 1, 1, 0.0), UiStyle.P_ACCENT, 2 if _slot == k else 1, 0, 0)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var sb: StyleBoxFlat = UiStyle.box(c.lerp(Color.WHITE, 0.86) if not e.is_empty() else Color(1, 1, 1, 0.35), c, 3 if _slot == k else 1, 0, 0)
 	sb.set_corner_radius_all(8)
 	sb.anti_aliasing = true
 	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
@@ -584,35 +615,52 @@ func _slot_button(k: int) -> Button:
 	h.offset_right = -UiStyle.SP_M
 	h.add_theme_constant_override("separation", UiStyle.SP_S)
 	b.add_child(h)
-	if not e.is_empty():
-		var pic: TextureRect = TextureRect.new()
-		pic.texture = SpeciesGallery.load_picture(String(_id_of.get(String(e.get("species", "")), "")))
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(48, 48)
-		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_child(pic)
+	h.add_child(badge(k))
 	var v: VBoxContainer = VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 0)
 	h.add_child(v)
-	var role: Label = UiStyle.caps_label("Mère" if k == 0 else "Père", 12, UiStyle.P_DIM)
-	role.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(role)
-	var n: Label = UiStyle.serif_label(String(e.get("common", "")) if not e.is_empty() else "Choisir…", 16, UiStyle.P_INK if not e.is_empty() else UiStyle.P_ACCENT, 700)
-	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(n)
+	b.tooltip_text = String(SLOT_HINTS[k])
+	# Trois lignes qui ne débordent jamais : le rôle, la plante, d'où elle vient (points de suspension si trop long).
+	var lines: Array = [UiStyle.caps_label(String(SLOT_ROLES[k]), 12, c)]
+	if e.is_empty():
+		lines.append(UiStyle.serif_label("Choisir…", 15, c, 700))
+	else:
+		lines.append(UiStyle.serif_label(String(e.get("common", "")), 15, UiStyle.P_INK, 700))
+		lines.append(UiStyle.serif_label("bibliothèque" if is_library(e) else plant_label(e).get_slice(", ", 1), 13, UiStyle.P_DIM, 400, true))
+	for l: Label in lines:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.clip_text = true
+		v.add_child(l)
 	b.pressed.connect(func() -> void:
 		_slot = k
 		_fill())
 	return b
 
 
-## Les plantes sauvegardées, celles qu'on ne peut pas prendre éteintes avec leur raison.
+## La liste où l'on choisit la sélection `slot` : « Mes plantes » ou la bibliothèque (une plante par espèce). Les
+## plantes déjà choisies portent la pastille de leur sélection ; celles qu'on ne peut pas prendre sont éteintes, en bas.
 func _pick_list(slot: int) -> void:
+	var tabs: HBoxContainer = HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", UiStyle.GUTTER)
+	body.add_child(tabs)
+	for t: Array in [["mes", "Mes plantes"], ["biblio", "Bibliothèque"]]:
+		var id: String = String(t[0])
+		var tb: Button = _link(String(t[1]), func() -> void:
+			cross_tab = id
+			_fill())
+		tb.name = "Croiser_onglet_" + id
+		if id == cross_tab:
+			tb.add_theme_color_override("font_color", UiStyle.P_INK)
+			tb.add_theme_font_override("font", UiStyle.font(800))
+		tabs.add_child(tb)
+	var entries: Array = plants if cross_tab == "mes" else range(_common.size()).map(func(i: int) -> Dictionary: return library_plant(i))
+	if entries.is_empty():
+		_note("Aucune plante pour l'instant : prends-en une dans la bibliothèque.")
+		return
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -622,33 +670,43 @@ func _pick_list(slot: int) -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", UiStyle.SP_S)
 	scroll.add_child(list)
-	var first: Button = null
-	for e: Dictionary in plants:
+	var ok: Array = []
+	var off: Array = []
+	for e: Dictionary in entries:
 		var why: String = pick_problem(e, slot)
-		var b: Button = _plant_row(e, why)
+		(ok if why == "" else off).append([e, why])
+	var first: Button = null
+	for r: Array in ok + off:
+		var e: Dictionary = r[0]
+		var why: String = String(r[1])
+		var mark: int = -1
+		for k: int in 2:
+			if String((cross_pick[k] as Dictionary).get("path", "-")) == String(e.get("path", "")):
+				mark = k
+		var b: Button = _plant_row(e, why, mark)
 		list.add_child(b)
 		if why == "":
-			var ee: Dictionary = e
-			b.pressed.connect(func() -> void:
-				cross_pick[slot] = ee
-				_slot = -1
-				_fill())
+			b.pressed.connect(func() -> void: pick(slot, e))
 			if first == null:
 				first = b
 	if first != null:
 		UiStyle.focus_later(first)
 
 
-func _plant_row(e: Dictionary, why: String) -> Button:
+## Une plante dans une liste : vignette, nom, détail (et la raison si on ne peut pas la prendre). `mark` : la sélection
+## qui la tient (pastille et fond dans sa couleur), -1 aucune.
+func _plant_row(e: Dictionary, why: String, mark: int = -1) -> Button:
 	var b: Button = Button.new()
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 48 + 2 * UiStyle.SP_S)
 	b.disabled = why != ""
-	var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.25), Color(UiStyle.P_LINE, 0.5), 1, 0, 0)
+	var bg: Color = UiStyle.P_BG.lightened(0.25) if mark < 0 else (SLOT_COLORS[mark] as Color).lerp(Color.WHITE, 0.86)
+	var line: Color = Color(UiStyle.P_LINE, 0.5) if mark < 0 else SLOT_COLORS[mark]
+	var sb: StyleBoxFlat = UiStyle.box(bg, line, 1 if mark < 0 else 2, 0, 0)
 	sb.set_corner_radius_all(6)
 	var hb: StyleBoxFlat = sb.duplicate()
-	hb.border_color = UiStyle.P_ACCENT
-	hb.set_border_width_all(2)
+	hb.border_color = UiStyle.P_ACCENT if mark < 0 else SLOT_COLORS[mark]
+	hb.set_border_width_all(2 if mark < 0 else 3)
 	for st: String in ["normal", "disabled", "pressed"]:
 		b.add_theme_stylebox_override(st, sb)
 	for st: String in ["hover", "focus", "hover_pressed"]:
@@ -657,7 +715,7 @@ func _plant_row(e: Dictionary, why: String) -> Button:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = UiStyle.SP_S
-	h.offset_right = -UiStyle.SP_S
+	h.offset_right = -UiStyle.SP_M
 	h.add_theme_constant_override("separation", UiStyle.SP_M)
 	b.add_child(h)
 	var pic: TextureRect = TextureRect.new()
@@ -671,69 +729,20 @@ func _plant_row(e: Dictionary, why: String) -> Button:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	var n: Label = UiStyle.serif_label(plant_label(e), 15, UiStyle.P_INK, 700)
+	var n: Label = UiStyle.serif_label(String(e.get("common", "")) if is_library(e) else plant_label(e), 15, UiStyle.P_INK, 700)
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(n)
-	var d: Label = UiStyle.serif_label(MyPlantsScreen.detail(e) + (("  ·  " + why) if why != "" else ""), 13, UiStyle.P_DIM, 400, true)
+	var det: String = "Plant de la fiche, en fleur" if is_library(e) else MyPlantsScreen.detail(e)
+	var d: Label = UiStyle.serif_label(det + (("  ·  " + why) if why != "" else ""), 13, UiStyle.P_DIM, 400, true)
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(d)
+	if mark >= 0:
+		h.add_child(badge(mark))
 	if why != "":
 		b.modulate = Color(1, 1, 1, 0.55)
 	return b
-
-
-## Pas de paire : ce qui manque, plante par plante, avec de quoi y remédier.
-func _fill_partner() -> void:
-	_heading("", "Il manque un partenaire")
-	var seen: Dictionary = {}
-	for e: Dictionary in plants:
-		var sp: String = String(e.get("species", ""))
-		if seen.has(sp) or not _index_of.has(sp):
-			continue
-		seen[sp] = true
-		var i: int = int(_index_of[sp])
-		var why: String = flower_problem(e)
-		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override("separation", UiStyle.SP_M)
-		body.add_child(row)
-		var pic: TextureRect = TextureRect.new()
-		pic.texture = SpeciesGallery.load_picture(String(_id_of.get(sp, "")))
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(48, 48)
-		pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		row.add_child(pic)
-		var v: VBoxContainer = VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(v)
-		v.add_child(UiStyle.serif_label(_common[i], 16, UiStyle.P_INK, 700))
-		var fa: int = int(ceil(float(e.get("flowering_age", 0.0)))) + 1
-		var years: int = _plant_years(fa)
-		if why != "":
-			var l: Label = UiStyle.serif_label("La tienne %s." % why, 14, UiStyle.P_DIM, 400, true)
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			v.add_child(l)
-			var path: String = String(e.get("path", ""))
-			var go: Button = _link("La faire pousser", func() -> void: open_requested.emit(path))
-			v.add_child(go)
-		else:
-			v.add_child(UiStyle.serif_label("Une seule en fleur.", 14, UiStyle.P_DIM, 400, true))
-		var add: Button = _link("Planter un plant de %d ans" % years, func() -> void:
-			launch_requested.emit(i, years, {"origin": "plant"}))
-		add.name = "Planter_partenaire"
-		v.add_child(add)
-	if seen.is_empty():
-		_note("Plante d'abord deux plantes de la même espèce.")
-	_note("Croiser deux espèces d'un même genre : pas encore possible.")
-
-
-## L'âge proposé pour un partenaire : le premier âge de la galerie où l'espèce a fleuri.
-static func _plant_years(flowering: int) -> int:
-	for y: int in SpeciesGallery.PLANT_AGES:
-		if y >= flowering:
-			return y
-	return SpeciesGallery.PLANT_AGES[SpeciesGallery.PLANT_AGES.size() - 1]
 
 
 # ------------------------------------------------ OGM ------------------------------------------------

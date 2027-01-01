@@ -348,21 +348,23 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	tree.root.add_child(mp)
 	await tree.process_frame
 	await tree.process_frame
+	# Une marge se compare au pixel : les rectangles globaux passent par des transformées en flottants (465,9998 pour 466).
+	var px: Callable = func(a: float, b: float) -> bool: return absf(a - b) < 0.5
 	# Les marges suivent l'échelle de UiStyle : GUTTER au bord de la colonne, TILE_PAD de tous côtés dans une tuile.
 	var col_r: Rect2 = mp.column.get_global_rect()
 	var back_r: Rect2 = (mp.find_child("Mes_plantes_Retour", true, false) as Control).get_global_rect()
 	var list_r: Rect2 = mp.list_box.get_global_rect()
-	check.call("marges : la colonne a la même marge à gauche, en haut et à droite", is_equal_approx(back_r.position.x - col_r.position.x, UiStyle.GUTTER)
-		and is_equal_approx(back_r.position.y - col_r.position.y, UiStyle.GUTTER) and is_equal_approx(col_r.end.x - list_r.end.x, UiStyle.GUTTER),
+	check.call("marges : la colonne a la même marge à gauche, en haut et à droite", px.call(back_r.position.x - col_r.position.x, UiStyle.GUTTER)
+		and px.call(back_r.position.y - col_r.position.y, UiStyle.GUTTER) and px.call(col_r.end.x - list_r.end.x, UiStyle.GUTTER),
 		"%s %s %s" % [back_r, list_r, col_r])
 	if not mp.cards.is_empty():
 		var card_r: Rect2 = mp.cards[0].get_global_rect()
 		var in_r: Rect2 = (mp.cards[0].get_node("Corps") as Control).get_global_rect()
 		var x_r: Rect2 = (mp.cards[0].get_node("Supprimer") as Control).get_global_rect()
 		var pad: float = MyPlantsScreen.TILE_PAD
-		check.call("marges : une tuile a la même marge des quatre côtés, la croix comprise", is_equal_approx(in_r.position.x - card_r.position.x, pad)
-			and is_equal_approx(in_r.position.y - card_r.position.y, pad) and is_equal_approx(card_r.end.y - in_r.end.y, pad)
-			and is_equal_approx(card_r.end.x - x_r.end.x, pad) and is_equal_approx(x_r.position.y - card_r.position.y, pad),
+		check.call("marges : une tuile a la même marge des quatre côtés, la croix comprise", px.call(in_r.position.x - card_r.position.x, pad)
+			and px.call(in_r.position.y - card_r.position.y, pad) and px.call(card_r.end.y - in_r.end.y, pad)
+			and px.call(card_r.end.x - x_r.end.x, pad) and px.call(x_r.position.y - card_r.position.y, pad),
 			"%s %s %s" % [card_r, in_r, x_r])
 	var got: Array = []
 	mp.opened.connect(func(p: String) -> void: got.append(p))
@@ -385,12 +387,26 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	var oak: Dictionary = {"path": "d", "species": "Quercus robur", "common": "Chêne pédonculé", "age": 80.0, "flowering_age": 40.0}
 	check.call("ajout : une plante trop jeune ne croise pas, et dit à quel âge elle fleurit", AddPlantFlow.flower_problem(young) == "fleurit vers 5 ans" and AddPlantFlow.flower_problem(old1) == "")
 	var fl2: AddPlantFlow = mp.flow
-	fl2.plants = [young, old1, oak]
-	check.call("ajout : sans deux plantes de même espèce en fleur, pas de croisement", fl2.cross_pairs().is_empty())
 	fl2.plants = [young, old1, old2, oak]
 	fl2.cross_pick = [old1, {}]
-	check.call("ajout : deux pommiers en fleur font une paire ; un chêne est d'une autre espèce", fl2.cross_pairs() == ["Malus domestica"]
-		and fl2.pick_problem(oak, 1) == "autre espèce" and fl2.pick_problem(old1, 1) == "déjà choisie" and fl2.pick_problem(old2, 1) == "")
+	check.call("ajout : la sélection 2 refuse une autre espèce, la même plante, une plante trop jeune", fl2.pick_problem(oak, 1) == "autre espèce"
+		and fl2.pick_problem(old1, 1) == "déjà choisie" and fl2.pick_problem(young, 1) == "fleurit vers 5 ans" and fl2.pick_problem(old2, 1) == "")
+	var lib_apple: Dictionary = fl2.library_plant(TreeSim.new().find_species("malus_domestica"))
+	fl2.cross_pick = [lib_apple, {}]
+	check.call("ajout : une plante de la bibliothèque fleurit, et peut se croiser avec elle-même", AddPlantFlow.flower_problem(lib_apple) == ""
+		and fl2.pick_problem(lib_apple, 1) == "" and AddPlantFlow.plant_label(lib_apple) == "Pommier de la bibliothèque")
+	fl2.open_cross()
+	check.call("ajout : le croisement s'ouvre sur la sélection 1, dans Mes plantes", fl2.state == "croiser" and fl2._slot == 0 and fl2.cross_tab == "mes"
+		and fl2.body.find_child("Choix_parent", true, false) != null)
+	fl2.pick(0, old1)
+	check.call("ajout : choisir la 1 passe à la 2, la plante choisie porte la pastille 1", fl2._slot == 1
+		and (fl2.body.find_child("Choix_parent", true, false) as Node).find_child("Pastille_1", true, false) != null)
+	fl2.cross_tab = "biblio"
+	fl2.pick(1, lib_apple)
+	check.call("ajout : les deux choisies, la graine attendue et « Semer le croisement »", fl2._slot == -1 and fl2.action_b != null
+		and fl2.body.find_child("Caracteres", true, false) != null)
+	fl2.cancel()
+	check.call("ajout : Échap sort du croisement vers les quatre façons", fl2.state == "choix")
 	var spread: Dictionary = fl2.cross_spread(old1, old2)
 	check.call("ajout : la graine d'un croisement est attendue entre les deux parents", is_equal_approx(float((spread.get("vigueur", [9.0]) as Array)[0]), 0.3), str(spread.get("vigueur")))
 	var launched: Array = []
@@ -416,13 +432,13 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	var act_r: Rect2 = (fl2.body.find_child("Cadre_action", true, false) as Control).get_global_rect()
 	var lefts: Array = ["Panneau_Retour", "Caracteres", "Autre_graine"].map(func(n: String) -> float: return (fl2.body.find_child(n, true, false) as Control).get_global_rect().position.x)
 	check.call("marges : le panneau est à GUTTER des bords, son contenu à PANEL_INSET des quatre côtés",
-		is_equal_approx(fr.end.x - pr.end.x, UiStyle.GUTTER) and is_equal_approx(pr.position.y - fr.position.y, UiStyle.GUTTER) and is_equal_approx(fr.end.y - pr.end.y, UiStyle.GUTTER)
-		and is_equal_approx(br.position.x - pr.position.x, ins) and is_equal_approx(br.position.y - pr.position.y, ins) and is_equal_approx(pr.end.x - br.end.x, ins)
-		and is_equal_approx(pr.end.y - act_r.end.y, ins), "%s %s %s %s" % [fr, pr, br, act_r])
-	check.call("marges : le retour, les caractères et « Autre graine » partent du même bord", lefts.all(func(x: float) -> bool: return is_equal_approx(x, br.position.x)), str(lefts, " ", br.position.x))
+		px.call(fr.end.x - pr.end.x, UiStyle.GUTTER) and px.call(pr.position.y - fr.position.y, UiStyle.GUTTER) and px.call(fr.end.y - pr.end.y, UiStyle.GUTTER)
+		and px.call(br.position.x - pr.position.x, ins) and px.call(br.position.y - pr.position.y, ins) and px.call(pr.end.x - br.end.x, ins)
+		and px.call(pr.end.y - act_r.end.y, ins), "%s %s %s %s" % [fr, pr, br, act_r])
+	check.call("marges : le retour, les caractères et « Autre graine » partent du même bord", lefts.all(func(x: float) -> bool: return px.call(x, br.position.x)), str(lefts, " ", br.position.x))
 	fl2.cancel()
 	await tree.process_frame
-	check.call("marges : la pile des façons a le même bord droit que le panneau", is_equal_approx(fl2.stack.get_global_rect().end.x, pr.end.x), "%s %s" % [fl2.stack.get_global_rect(), pr])
+	check.call("marges : la pile des façons a le même bord droit que le panneau", px.call(fl2.stack.get_global_rect().end.x, pr.end.x), "%s %s" % [fl2.stack.get_global_rect(), pr])
 	check.call("ajout : un parent se nomme par l'espèce et l'âge", AddPlantFlow.plant_label(old1) == "Pommier, 12 ans" and AddPlantFlow.plant_label({"common": "Pommier", "age": 0.4}) == "Pommier, semis")
 	mp.queue_free()
 	TreeSim.delete_save(path)
