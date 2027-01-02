@@ -24,10 +24,10 @@ signal closed
 
 const ART: String = "res://art/mes_plantes/"
 const WAYS: Array = [
-	["graine", "Semer une graine", "Chaque graine est un peu différente."],
-	["plant", "Planter un plant", "Conforme à l'espèce, déjà grand."],
-	["croiser", "Croiser deux plantes", "Deux plantes de même espèce, à toi ou de la bibliothèque."],
-	["ogm", "Créer un OGM", "Régler les gènes d'une plante."],
+	["graine", "Semer", ""],
+	["plant", "Planter", ""],
+	["croiser", "Croiser", ""],
+	["ogm", "OGM", ""],
 ]
 ## Les deux sélections du croisement : une couleur chacune (pastille, bordure, fond des plantes choisies), et leur rôle.
 const SLOT_COLORS: Array = [Color(0.55, 0.22, 0.45), Color(0.13, 0.40, 0.50)]
@@ -250,6 +250,7 @@ func _way_button(id: String, title: String, line: String) -> Button:
 	txt.add_child(t)
 	var l: Label = UiStyle.serif_label(line, 15, UiStyle.P_DIM, 400, true)
 	l.name = "Ligne"
+	l.visible = line != ""
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	txt.add_child(l)
 	b.mouse_entered.connect(func() -> void: _lift(b, true))
@@ -269,7 +270,7 @@ func _place_way(b: Button, s: Vector2) -> void:
 	var txt: Control = b.get_node("Texte")
 	txt.position = Vector2(s.x * 0.28, s.y * 0.2)
 	txt.size = Vector2(s.x * 0.67, s.y * 0.6)
-	(txt.get_node("Titre") as Label).add_theme_font_size_override("font_size", int(s.x * 0.046))
+	(txt.get_node("Titre") as Label).add_theme_font_size_override("font_size", int(s.x * 0.058))
 	(txt.get_node("Ligne") as Label).add_theme_font_size_override("font_size", maxi(13, int(s.x * 0.029)))
 
 
