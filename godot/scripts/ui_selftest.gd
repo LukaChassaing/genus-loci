@@ -421,17 +421,17 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	check.call("ajout : « Semer » plante la graine tirée, au jour 0, origine « graine »", launched.size() == 1 and int(launched[0][0]) == apple and int(launched[0][1]) == 0
 		and String((launched[0][2] as Dictionary).get("origin", "")) == "graine" and (launched[0][2] as Dictionary).get("breeding", {}) == fl2.seed_z)
 	check.call("ajout : Échap revient du panneau aux quatre façons, puis referme", fl2.cancel() and fl2.state == "choix" and fl2.cancel() and not fl2.visible)
-	# Le panneau : GUTTER autour, PANEL_INSET des quatre côtés du parchemin, tout aligné sur le bord gauche du contenu ;
+	# Le panneau : GUTTER autour, PaperSheet.INSET des quatre côtés de la feuille, tout aligné sur le bord gauche du contenu ;
 	# la pile des façons sur le même bord droit que le panneau.
 	fl2.open_seed(apple, [])
 	await tree.create_timer(0.4).timeout  # le panneau glisse 0,2 s avant sa place
 	var fr: Rect2 = fl2.get_global_rect()
 	var pr: Rect2 = fl2.panel.get_global_rect()
 	var br: Rect2 = fl2.body.get_global_rect()
-	var ins: float = AddPlantFlow.PANEL_INSET
+	var ins: float = PaperSheet.INSET
 	var act_r: Rect2 = (fl2.body.find_child("Cadre_action", true, false) as Control).get_global_rect()
 	var lefts: Array = ["Panneau_Retour", "Caracteres", "Autre_graine"].map(func(n: String) -> float: return (fl2.body.find_child(n, true, false) as Control).get_global_rect().position.x)
-	check.call("marges : le panneau est à GUTTER des bords, son contenu à PANEL_INSET des quatre côtés",
+	check.call("marges : le panneau est à GUTTER des bords, son contenu à INSET des quatre côtés",
 		px.call(fr.end.x - pr.end.x, UiStyle.GUTTER) and px.call(pr.position.y - fr.position.y, UiStyle.GUTTER) and px.call(fr.end.y - pr.end.y, UiStyle.GUTTER)
 		and px.call(br.position.x - pr.position.x, ins) and px.call(br.position.y - pr.position.y, ins) and px.call(pr.end.x - br.end.x, ins)
 		and px.call(pr.end.y - act_r.end.y, ins), "%s %s %s %s" % [fr, pr, br, act_r])
@@ -439,6 +439,14 @@ static func _save_load_checks(tree: SceneTree, check: Callable) -> void:
 	fl2.cancel()
 	await tree.process_frame
 	check.call("marges : la pile des façons a le même bord droit que le panneau", px.call(fl2.stack.get_global_rect().end.x, pr.end.x), "%s %s" % [fl2.stack.get_global_rect(), pr])
+	# Le kit papier : le mot d'une étiquette tient toujours sur sa partie lisse, même long et petite étiquette.
+	var tag: TagButton = TagButton.new("croiser", "Semer le croisement", 22)
+	tree.root.add_child(tag)
+	tag.set_width(300.0)
+	var tl: Label = tag.get_node("Titre")
+	var tw_px: float = tl.get_theme_font("font").get_string_size(tl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tl.get_theme_font_size("font_size")).x
+	check.call("kit : le mot d'une étiquette tient sur sa partie lisse", tw_px <= tl.size.x and tl.get_theme_font_size("font_size") < 22, "%.0f / %.0f" % [tw_px, tl.size.x])
+	tag.queue_free()
 	check.call("ajout : un parent se nomme par l'espèce et l'âge", AddPlantFlow.plant_label(old1) == "Pommier, 12 ans" and AddPlantFlow.plant_label({"common": "Pommier", "age": 0.4}) == "Pommier, semis")
 	mp.queue_free()
 	TreeSim.delete_save(path)

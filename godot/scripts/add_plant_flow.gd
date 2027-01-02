@@ -29,26 +29,22 @@ const WAYS: Array = [
 	["croiser", "Croiser", ""],
 	["ogm", "OGM", ""],
 ]
-## Les deux sélections du croisement : une couleur chacune (pastille, bordure, fond des plantes choisies), et leur rôle.
-const SLOT_COLORS: Array = [Color(0.55, 0.22, 0.45), Color(0.13, 0.40, 0.50)]
+## Les deux sélections du croisement (couleurs : PaperKit.SELECTION) et leur rôle.
 const SLOT_ROLES: Array = ["Mère", "Père"]
 const SLOT_HINTS: Array = ["La mère porte la graine.", "Le père donne le pollen."]
 ## Un caractère plus près de l'espèce que ce seuil (écarts-types additifs) se lit « comme l'espèce ».
 const SAME_Z: float = 0.25
 ## Caractères montrés dans un panneau (les plus marqués).
 const SHOWN: int = 6
-## Le vide transparent au-dessus et au-dessous du cartouche peint (56 px sur 400, cartouche_vierge.png).
-const CART_EMPTY: float = 56.0 / 400.0
-## Retrait du contenu dans le parchemin, le même des quatre côtés : la bordure peinte (36 px, parchemin.png) et la
-## courbe des coins (62 px sur la diagonale), plus un écart.
-const PANEL_INSET: int = 64
+## Les deux sources d'une plante : les tiennes, ou la bibliothèque.
+const SOURCES: Array = [["mes", "Mes plantes"], ["biblio", "Bibliothèque"]]
 
 ## Les plantes de « Mes plantes » (MyPlantsScreen.list_plants) et nom latin -> index de l'espèce.
 var plants: Array = []
 var state: String = ""
-var way_buttons: Array[Button] = []
+var way_buttons: Array[TagButton] = []
 var stack: VBoxContainer
-var panel: NinePatchRect
+var panel: PaperSheet
 var body: VBoxContainer
 var action_b: Button
 var veil: ColorRect
@@ -69,8 +65,6 @@ var _reg: TreeSim
 var _index_of: Dictionary = {}
 var _common: PackedStringArray
 var _id_of: Dictionary = {}
-var _cartouche: Texture2D
-var _parchment: Texture2D
 
 
 func _init() -> void:
@@ -84,13 +78,6 @@ func _init() -> void:
 		_index_of[latin[i]] = i
 		if i < ids.size():
 			_id_of[latin[i]] = ids[i]
-	_cartouche = _tex("cartouche_vierge.png")
-	_parchment = _tex("parchemin.png")
-
-
-static func _tex(file: String) -> Texture2D:
-	var p: String = ART + file
-	return load(p) as Texture2D if ResourceLoader.exists(p) else null
 
 
 func _ready() -> void:
@@ -107,31 +94,16 @@ func _ready() -> void:
 	stack.name = "Facons"
 	add_child(stack)
 	for w: Array in WAYS:
-		var b: Button = _way_button(String(w[0]), String(w[1]), String(w[2]))
+		var id: String = String(w[0])
+		var b: TagButton = TagButton.new(id, String(w[1]))
+		b.name = "Facon_" + id
+		b.pressed.connect(func() -> void: _on_way(id))
 		stack.add_child(b)
 		way_buttons.append(b)
-	panel = NinePatchRect.new()
+	panel = PaperSheet.new()
 	panel.name = "Panneau"
-	panel.texture = _parchment
-	for side: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		panel.set_patch_margin(side, 130)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panel)
-	if _parchment == null:
-		var bg: Panel = Panel.new()
-		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var sb: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.3), UiStyle.P_ACCENT, 3, 0, 0)
-		sb.set_corner_radius_all(18)
-		bg.add_theme_stylebox_override("panel", sb)
-		panel.add_child(bg)
-	var m: MarginContainer = MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, PANEL_INSET)
-	panel.add_child(m)
-	body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", UiStyle.SP_L)
-	m.add_child(body)
+	body = panel.body
 	visible = false
 	resized.connect(_layout)
 
@@ -194,12 +166,11 @@ func _layout() -> void:
 	# Des tailles entières : les conteneurs arrondissent, une demi-unité ferait mentir les marges.
 	var w: float = roundf(clampf(size.x * 0.50, 380.0, 560.0))
 	var h: float = roundf(w / 3.0)
-	for b: Button in way_buttons:
-		b.custom_minimum_size = Vector2(w, h)
-		_place_way(b, Vector2(w, h))
-	# Les cartouches peints ont un vide transparent en haut et en bas (CART_EMPTY de leur hauteur) : l'écart vu entre
-	# deux cartouches est SP_L.
-	stack.add_theme_constant_override("separation", UiStyle.SP_L - int(round(h * 2.0 * CART_EMPTY)))
+	for b: TagButton in way_buttons:
+		b.set_width(w)
+	# Les étiquettes peintes ont un vide transparent en haut et en bas (TagButton.EMPTY_Y) : l'écart vu entre deux
+	# étiquettes est SP_L.
+	stack.add_theme_constant_override("separation", UiStyle.SP_L - int(round(h * 2.0 * TagButton.EMPTY_Y)))
 	var sh: float = stack.get_combined_minimum_size().y
 	stack.size = Vector2(w, sh)
 	var g: float = UiStyle.GUTTER
@@ -210,76 +181,6 @@ func _layout() -> void:
 
 
 # ------------------------------------------------ la pile ------------------------------------------------
-
-## Un cartouche peint : le cartouche vierge, le sceau de la façon dans son creux, le titre et sa ligne.
-func _way_button(id: String, title: String, line: String) -> Button:
-	var b: Button = Button.new()
-	b.name = "Facon_" + id
-	b.focus_mode = Control.FOCUS_ALL
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
-		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	var art: TextureRect = TextureRect.new()
-	art.name = "Cartouche"
-	art.texture = _cartouche
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_SCALE
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	b.add_child(art)
-	var seal: TextureRect = TextureRect.new()
-	seal.name = "Sceau"
-	seal.texture = _tex("sceau_%s.png" % id)
-	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	seal.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(seal)
-	var txt: VBoxContainer = VBoxContainer.new()
-	txt.name = "Texte"
-	txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	txt.alignment = BoxContainer.ALIGNMENT_CENTER
-	txt.add_theme_constant_override("separation", 0)
-	b.add_child(txt)
-	var t: Label = UiStyle.serif_label(title, 24, Color(0.10, 0.07, 0.03), 800)
-	t.name = "Titre"
-	t.add_theme_color_override("font_outline_color", Color(1.0, 0.97, 0.88, 0.9))
-	t.add_theme_constant_override("outline_size", 5)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	txt.add_child(t)
-	var l: Label = UiStyle.serif_label(line, 15, UiStyle.P_DIM, 400, true)
-	l.name = "Ligne"
-	l.visible = line != ""
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	txt.add_child(l)
-	b.mouse_entered.connect(func() -> void: _lift(b, true))
-	b.mouse_exited.connect(func() -> void: _lift(b, b.has_focus()))
-	b.focus_entered.connect(func() -> void: _lift(b, true))
-	b.focus_exited.connect(func() -> void: _lift(b, false))
-	b.pressed.connect(func() -> void: _on_way(id))
-	return b
-
-
-## Le sceau dans le creux du cartouche (16 % de la largeur, au milieu), le texte sur la partie lisse.
-func _place_way(b: Button, s: Vector2) -> void:
-	var seal: Control = b.get_node("Sceau")
-	var d: float = s.x * 0.17
-	seal.size = Vector2(d, d)
-	seal.position = Vector2(s.x * 0.158 - d * 0.5, s.y * 0.5 - d * 0.5)
-	var txt: Control = b.get_node("Texte")
-	txt.position = Vector2(s.x * 0.28, s.y * 0.2)
-	txt.size = Vector2(s.x * 0.67, s.y * 0.6)
-	(txt.get_node("Titre") as Label).add_theme_font_size_override("font_size", int(s.x * 0.058))
-	(txt.get_node("Ligne") as Label).add_theme_font_size_override("font_size", maxi(13, int(s.x * 0.029)))
-
-
-static func _lift(b: Control, up: bool) -> void:
-	b.pivot_offset = b.size * 0.5
-	var tw: Tween = b.create_tween().set_parallel()
-	tw.tween_property(b, "scale", Vector2.ONE * (1.04 if up else 1.0), 0.12)
-	tw.tween_property(b, "modulate", Color(1.08, 1.06, 1.0) if up else Color.WHITE, 0.12)
-
 
 func _on_way(id: String) -> void:
 	match id:
@@ -310,11 +211,9 @@ func _show_panel(which: String) -> void:
 
 
 func _fill() -> void:
-	for c: Node in body.get_children():
-		body.remove_child(c)
-		c.queue_free()
+	panel.clear()
 	action_b = null
-	var back: Button = _link("‹  Retour", func() -> void: cancel())
+	var back: InkLink = InkLink.new("‹  Retour", func() -> void: cancel())
 	back.name = "Panneau_Retour"
 	body.add_child(back)
 	match state:
@@ -327,76 +226,24 @@ func _fill() -> void:
 	UiStyle.focus_later(action_b if action_b != null else back)
 
 
-func _link(text: String, f: Callable) -> Button:
-	var b: Button = Button.new()
-	b.text = text
-	b.flat = true
-	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed", "disabled"]:
-		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.add_theme_font_override("font", UiStyle.font(600))
-	b.add_theme_font_size_override("font_size", 16)
-	for st: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(st, UiStyle.P_ACCENT if st == "font_color" else UiStyle.P_ACCENT.darkened(0.35))
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.pressed.connect(f)
-	return b
-
-
 func _heading(species_latin: String, title: String) -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", UiStyle.SP_M)
-	body.add_child(row)
-	if species_latin != "":
-		var pic: TextureRect = TextureRect.new()
-		pic.texture = SpeciesGallery.load_picture(String(_id_of.get(species_latin, species_latin)))
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(64, 64)
-		row.add_child(pic)
-	var t: Label = UiStyle.serif_label(title, 26, UiStyle.P_INK, 800)
-	t.name = "Panneau_Titre"
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(t)
+	body.add_child(PaperKit.heading(title, String(_id_of.get(species_latin, species_latin)) if species_latin != "" else ""))
 
 
-## L'action du panneau, en bas : le cartouche peint avec le sceau de la façon.
+## L'action du panneau, en bas : l'étiquette peinte avec le sceau de la façon.
 func _action(text: String, seal_id: String, f: Callable) -> void:
-	var gap: Control = Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(gap)
-	var b: Button = _way_button(seal_id, text, "")
+	panel.push_down()
+	var b: TagButton = TagButton.new(seal_id, text, 22)
 	b.name = "Panneau_Action"
-	(b.get_node("Texte/Ligne") as Label).visible = false
-	for c: Callable in [f]:
-		for conn: Dictionary in b.pressed.get_connections():
-			b.pressed.disconnect(conn["callable"])
-		b.pressed.connect(c)
-	var s: Vector2 = Vector2(330, 110)
-	b.custom_minimum_size = s
-	b.size = s
-	_place_way(b, s)
-	(b.get_node("Texte/Titre") as Label).add_theme_font_size_override("font_size", 22)
-	# Le cadre ne compte que la partie peinte du cartouche : le vide transparent dépasse en haut et en bas, et l'écart
-	# avec le bloc du dessus comme le retrait du bas du parchemin tombent sur le bord peint.
-	var empty: float = round(s.y * CART_EMPTY)
-	var frame: Control = Control.new()
+	b.pressed.connect(f)
+	var frame: Control = b.in_frame(330.0)
 	frame.name = "Cadre_action"
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.custom_minimum_size = Vector2(s.x, s.y - 2.0 * empty)
-	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.position = Vector2(0, -empty)
-	frame.add_child(b)
 	body.add_child(frame)
 	action_b = b
 
 
 func _note(text: String) -> Label:
-	var l: Label = UiStyle.serif_label(text, 15, UiStyle.P_DIM, 400, true)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var l: Label = PaperKit.note(text)
 	body.add_child(l)
 	return l
 
@@ -412,7 +259,7 @@ func _fill_seed() -> void:
 	var latin: String = _latin(seed_species)
 	_heading(latin, "Graine de %s" % _common[seed_species].to_lower())
 	_traits(seed_species, seed_z, {})
-	var again: Button = _link("Autre graine", func() -> void:
+	var again: InkLink = InkLink.new("Autre graine", func() -> void:
 		_draw_seed()
 		_fill())
 	again.name = "Autre_graine"
@@ -449,15 +296,8 @@ func _traits(i: int, z: Dictionary, spread: Dictionary) -> void:
 		txt.add_theme_constant_override("separation", 0)
 		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(txt)
-		var name_l: Label = UiStyle.serif_label(String(a.get("label", id)), 15, UiStyle.P_INK, 600)
-		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_l.clip_text = true
-		txt.add_child(name_l)
-		var w: Label = UiStyle.serif_label(word(a, v), 13, UiStyle.P_DIM, 400, true)
-		w.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		w.clip_text = true
-		w.tooltip_text = w.text
-		txt.add_child(w)
+		txt.add_child(PaperKit.fit(UiStyle.serif_label(String(a.get("label", id)), 15, UiStyle.P_INK, 600)))
+		txt.add_child(PaperKit.fit(UiStyle.serif_label(word(a, v), 13, UiStyle.P_DIM, 400, true)))
 		var bar: TraitBar = TraitBar.new()
 		bar.bound = bound
 		bar.value = v
@@ -466,9 +306,7 @@ func _traits(i: int, z: Dictionary, spread: Dictionary) -> void:
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(bar)
 	if rows.size() > SHOWN:
-		var more: Label = UiStyle.serif_label("Les %d autres caractères sont moins marqués." % (rows.size() - SHOWN), 14, UiStyle.P_DIM, 400, true)
-		more.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(more)
+		box.add_child(PaperKit.note("Les %d autres caractères sont moins marqués." % (rows.size() - SHOWN), 14))
 
 
 ## « comme l'espèce », « un peu plus vigoureux », « nettement … ».
@@ -574,37 +412,16 @@ func cross_spread(a: Dictionary, b: Dictionary) -> Dictionary:
 	return out
 
 
-## La pastille numérotée d'une sélection, dans sa couleur.
-static func badge(k: int, d: float = 26.0) -> PanelContainer:
-	var p: PanelContainer = PanelContainer.new()
-	p.name = "Pastille_%d" % (k + 1)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.custom_minimum_size = Vector2(d, d)
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = SLOT_COLORS[k]
-	sb.set_corner_radius_all(int(d * 0.5))
-	sb.anti_aliasing = true
-	p.add_theme_stylebox_override("panel", sb)
-	var l: Label = UiStyle.serif_label(str(k + 1), int(d * 0.6), Color(1.0, 0.97, 0.90), 800)
-	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.90))  # serif_label assombrit les clairs sur papier
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(l)
-	return p
-
-
 ## Une sélection : sa pastille, son rôle, la plante choisie. Bordure épaisse dans sa couleur quand elle attend.
 func _slot_button(k: int) -> Button:
 	var e: Dictionary = cross_pick[k]
-	var c: Color = SLOT_COLORS[k]
+	var c: Color = PaperKit.SELECTION[k]
 	var b: Button = Button.new()
 	b.name = "Selection_%d" % (k + 1)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 72)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var sb: StyleBoxFlat = UiStyle.box(c.lerp(Color.WHITE, 0.86) if not e.is_empty() else Color(1, 1, 1, 0.35), c, 3 if _slot == k else 1, 0, 0)
+	var sb: StyleBoxFlat = UiStyle.box(PaperKit.tint(c) if not e.is_empty() else Color(1, 1, 1, 0.35), c, 3 if _slot == k else 1, 0, 0)
 	sb.set_corner_radius_all(8)
 	sb.anti_aliasing = true
 	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
@@ -616,7 +433,7 @@ func _slot_button(k: int) -> Button:
 	h.offset_right = -UiStyle.SP_M
 	h.add_theme_constant_override("separation", UiStyle.SP_S)
 	b.add_child(h)
-	h.add_child(badge(k))
+	h.add_child(NumberBadge.new(k))
 	var v: VBoxContainer = VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -632,10 +449,7 @@ func _slot_button(k: int) -> Button:
 		lines.append(UiStyle.serif_label(String(e.get("common", "")), 15, UiStyle.P_INK, 700))
 		lines.append(UiStyle.serif_label("bibliothèque" if is_library(e) else plant_label(e).get_slice(", ", 1), 13, UiStyle.P_DIM, 400, true))
 	for l: Label in lines:
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		l.clip_text = true
-		v.add_child(l)
+		v.add_child(PaperKit.fit(l))
 	b.pressed.connect(func() -> void:
 		_slot = k
 		_fill())
@@ -645,19 +459,11 @@ func _slot_button(k: int) -> Button:
 ## La liste où l'on choisit la sélection `slot` : « Mes plantes » ou la bibliothèque (une plante par espèce). Les
 ## plantes déjà choisies portent la pastille de leur sélection ; celles qu'on ne peut pas prendre sont éteintes, en bas.
 func _pick_list(slot: int) -> void:
-	var tabs: HBoxContainer = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", UiStyle.GUTTER)
+	var tabs: InkTabs = InkTabs.new(SOURCES, cross_tab, "Croiser_onglet_")
+	tabs.changed.connect(func(id: String) -> void:
+		cross_tab = id
+		_fill())
 	body.add_child(tabs)
-	for t: Array in [["mes", "Mes plantes"], ["biblio", "Bibliothèque"]]:
-		var id: String = String(t[0])
-		var tb: Button = _link(String(t[1]), func() -> void:
-			cross_tab = id
-			_fill())
-		tb.name = "Croiser_onglet_" + id
-		if id == cross_tab:
-			tb.add_theme_color_override("font_color", UiStyle.P_INK)
-			tb.add_theme_font_override("font", UiStyle.font(800))
-		tabs.add_child(tb)
 	var entries: Array = plants if cross_tab == "mes" else range(_common.size()).map(func(i: int) -> Dictionary: return library_plant(i))
 	if entries.is_empty():
 		_note("Aucune plante pour l'instant : prends-en une dans la bibliothèque.")
@@ -684,7 +490,7 @@ func _pick_list(slot: int) -> void:
 		for k: int in 2:
 			if String((cross_pick[k] as Dictionary).get("path", "-")) == String(e.get("path", "")):
 				mark = k
-		var b: Button = _plant_row(e, why, mark)
+		var b: ChoiceRow = _row(e, why, mark)
 		list.add_child(b)
 		if why == "":
 			b.pressed.connect(func() -> void: pick(slot, e))
@@ -694,75 +500,22 @@ func _pick_list(slot: int) -> void:
 		UiStyle.focus_later(first)
 
 
-## Une plante dans une liste : vignette, nom, détail (et la raison si on ne peut pas la prendre). `mark` : la sélection
-## qui la tient (pastille et fond dans sa couleur), -1 aucune.
-func _plant_row(e: Dictionary, why: String, mark: int = -1) -> Button:
-	var b: Button = Button.new()
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 48 + 2 * UiStyle.SP_S)
-	b.disabled = why != ""
-	var bg: Color = UiStyle.P_BG.lightened(0.25) if mark < 0 else (SLOT_COLORS[mark] as Color).lerp(Color.WHITE, 0.86)
-	var line: Color = Color(UiStyle.P_LINE, 0.5) if mark < 0 else SLOT_COLORS[mark]
-	var sb: StyleBoxFlat = UiStyle.box(bg, line, 1 if mark < 0 else 2, 0, 0)
-	sb.set_corner_radius_all(6)
-	var hb: StyleBoxFlat = sb.duplicate()
-	hb.border_color = UiStyle.P_ACCENT if mark < 0 else SLOT_COLORS[mark]
-	hb.set_border_width_all(2 if mark < 0 else 3)
-	for st: String in ["normal", "disabled", "pressed"]:
-		b.add_theme_stylebox_override(st, sb)
-	for st: String in ["hover", "focus", "hover_pressed"]:
-		b.add_theme_stylebox_override(st, hb)
-	var h: HBoxContainer = HBoxContainer.new()
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = UiStyle.SP_S
-	h.offset_right = -UiStyle.SP_M
-	h.add_theme_constant_override("separation", UiStyle.SP_M)
-	b.add_child(h)
-	var pic: TextureRect = TextureRect.new()
-	pic.texture = SpeciesGallery.load_picture(String(_id_of.get(String(e.get("species", "")), "")))
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.custom_minimum_size = Vector2(48, 48)
-	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(pic)
-	var v: VBoxContainer = VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(v)
-	var n: Label = UiStyle.serif_label(String(e.get("common", "")) if is_library(e) else plant_label(e), 15, UiStyle.P_INK, 700)
-	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(n)
-	var det: String = "Plant de la fiche, en fleur" if is_library(e) else MyPlantsScreen.detail(e)
-	var d: Label = UiStyle.serif_label(det + (("  ·  " + why) if why != "" else ""), 13, UiStyle.P_DIM, 400, true)
-	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(d)
-	if mark >= 0:
-		h.add_child(badge(mark))
-	if why != "":
-		b.modulate = Color(1, 1, 1, 0.55)
-	return b
+## Une plante dans une liste de choix (ChoiceRow) : une plante de la bibliothèque est un plant de la fiche.
+func _row(e: Dictionary, why: String = "", mark: int = -1) -> ChoiceRow:
+	var lib: bool = is_library(e)
+	return ChoiceRow.new(String(_id_of.get(String(e.get("species", "")), "")), String(e.get("common", "")) if lib else plant_label(e),
+		"Plant de la fiche, en fleur" if lib else MyPlantsScreen.detail(e), why, mark)
 
 
 # ------------------------------------------------ OGM ------------------------------------------------
 
 func _fill_ogm() -> void:
 	_heading("", "OGM : partir de…")
-	var tabs: HBoxContainer = HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", UiStyle.GUTTER)
+	var tabs: InkTabs = InkTabs.new(SOURCES, ogm_tab)
+	tabs.changed.connect(func(id: String) -> void:
+		ogm_tab = id
+		_fill())
 	body.add_child(tabs)
-	for t: Array in [["mes", "Mes plantes"], ["biblio", "Bibliothèque"]]:
-		var id: String = String(t[0])
-		var b: Button = _link(String(t[1]), func() -> void:
-			ogm_tab = id
-			_fill())
-		b.name = "Onglet_" + id
-		if id == ogm_tab:
-			b.add_theme_color_override("font_color", UiStyle.P_INK)
-			b.add_theme_font_override("font", UiStyle.font(800))
-		tabs.add_child(b)
 	if ogm_tab == "biblio":
 		_note("Une espèce telle que décrite, choisie dans la galerie.")
 		_action("Choisir l'espèce", "ogm", func() -> void: gallery_requested.emit("ogm"))
@@ -780,9 +533,9 @@ func _fill_ogm() -> void:
 	list.add_theme_constant_override("separation", UiStyle.SP_S)
 	scroll.add_child(list)
 	for e: Dictionary in plants:
-		var b: Button = _plant_row(e, "")
+		var b: ChoiceRow = _row(e)
 		if String(e.get("path", "")) == String(ogm_source.get("path", "")):
-			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("focus"))
+			PaperKit.style_card(b, UiStyle.P_ACCENT)
 		var ee: Dictionary = e
 		b.pressed.connect(func() -> void:
 			ogm_source = ee
@@ -800,23 +553,3 @@ func _latin(i: int) -> String:
 		if int(_index_of[k]) == i:
 			return k
 	return ""
-
-
-## Une barre de caractère : le repère de l'espèce au milieu, la zone attendue, le point.
-class TraitBar:
-	extends Control
-	var value: float = 0.0
-	var spread: float = 0.0
-	var bound: float = 2.0
-
-	func _draw() -> void:
-		var y: float = size.y * 0.5
-		var x_of: Callable = func(v: float) -> float: return size.x * (0.5 + 0.5 * clampf(v / maxf(bound, 0.1), -1.0, 1.0))
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color(UiStyle.P_LINE, 0.45), 4.0, true)
-		if spread > 0.0:
-			var a: float = x_of.call(value - spread)
-			var b: float = x_of.call(value + spread)
-			draw_rect(Rect2(a, y - 5.0, b - a, 10.0), Color(UiStyle.P_ACCENT, 0.25))
-		draw_line(Vector2(size.x * 0.5, y - 8.0), Vector2(size.x * 0.5, y + 8.0), UiStyle.P_DIM, 2.0, true)
-		draw_circle(Vector2(x_of.call(value), y), 7.0, Color(1, 0.98, 0.92))
-		draw_circle(Vector2(x_of.call(value), y), 5.5, UiStyle.P_GOOD if spread == 0.0 else UiStyle.P_ACCENT)

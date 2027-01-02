@@ -17,7 +17,6 @@ signal launch_requested(species: int, years: int, extra: Dictionary)
 ## La planche, et où poser le bouton dessus (centre, en fraction de l'image) : sur la terre vide.
 const PLATE_PATH: String = "res://art/mes_plantes/jardin.jpg"
 const PLATE_FALLBACK: String = "res://art/atelier/atelier_serres.jpg"
-const ADD_ART: String = "res://art/mes_plantes/bouton_ajouter.png"
 const BUTTON_AT: Vector2 = Vector2(0.56, 0.78)
 const COLUMN_W: float = 420.0
 const THUMB: float = 88.0
@@ -31,13 +30,12 @@ var entries: Array = []
 var cards: Array[Button] = []
 var list_box: VBoxContainer
 var empty_label: Label
-var new_b: Button
+var new_b: TagButton
 var plate: TextureRect
 var column: Control
 var _fade: TextureRect
 ## Le parcours « Ajouter une plante », posé sur la planche.
 var flow: AddPlantFlow
-var _add_label: Label
 var _id_of: Dictionary = {}   # nom latin (champ « species » d'une sauvegarde) -> identifiant de l'espèce (vignette)
 
 
@@ -131,11 +129,8 @@ func _build_column() -> void:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", UiStyle.SP_L)
 	m.add_child(v)
-	var back: Button = UiStyle.button("‹  Retour", 15, HORIZONTAL_ALIGNMENT_CENTER)
+	var back: InkLink = InkLink.new("‹  Retour", func() -> void: closed.emit())
 	back.name = "Mes_plantes_Retour"
-	back.custom_minimum_size = Vector2(110, 32)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	back.pressed.connect(func() -> void: closed.emit())
 	v.add_child(back)
 	v.add_child(UiStyle.serif_label("Mes plantes", 34, UiStyle.P_INK, 700))
 	var rule: ColorRect = ColorRect.new()
@@ -157,45 +152,12 @@ func _build_column() -> void:
 	scroll.add_child(list_box)
 
 
-## Le gros bouton sur la planche : un cartouche peint (bouton_ajouter.png, le « + » est dans l'image) et « Ajouter une plante ».
+## Le gros bouton sur la planche : l'étiquette peinte du kit (TagButton), sceau « + ».
 func _build_add_button() -> void:
-	new_b = Button.new()
+	new_b = TagButton.new("plus", "Ajouter une plante")
 	new_b.name = "Mes_plantes_Nouvelle"
-	new_b.focus_mode = Control.FOCUS_ALL
-	new_b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-		new_b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	var art: TextureRect = TextureRect.new()
-	art.name = "Cartouche"
-	art.texture = load(ADD_ART) as Texture2D
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_SCALE
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	new_b.add_child(art)
-	_add_label = UiStyle.serif_label("Ajouter une plante", 30, Color(0.10, 0.07, 0.03), 800)
-	# Un léger halo crème sous les lettres : le texte se détache des empâtements du cartouche.
-	_add_label.add_theme_color_override("font_outline_color", Color(1.0, 0.97, 0.88, 0.9))
-	_add_label.add_theme_constant_override("outline_size", 6)
-	_add_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_add_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_add_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	new_b.add_child(_add_label)
-	new_b.mouse_entered.connect(func() -> void: _lift(true))
-	new_b.mouse_exited.connect(func() -> void: _lift(new_b.has_focus()))
-	new_b.focus_entered.connect(func() -> void: _lift(true))
-	new_b.focus_exited.connect(func() -> void: _lift(false))
 	new_b.pressed.connect(open_flow)
 	add_child(new_b)
-
-
-## Survol ou focus : le cartouche grossit un peu et s'éclaire.
-func _lift(up: bool) -> void:
-	new_b.pivot_offset = new_b.size * 0.5
-	var tw: Tween = create_tween().set_parallel()
-	tw.tween_property(new_b, "scale", Vector2.ONE * (1.05 if up else 1.0), 0.12)
-	tw.tween_property(new_b, "modulate", Color(1.08, 1.06, 1.0) if up else Color.WHITE, 0.12)
 
 
 ## Place la colonne, la planche, le fondu et le bouton sur la terre vide (la planche est rognée pour couvrir sa zone).
@@ -217,18 +179,14 @@ func _fit() -> void:
 	var shown: Vector2 = ts * s
 	var at: Vector2 = plate.position + (plate.size - shown) * 0.5 + BUTTON_AT * shown
 	var bw: float = clampf(plate.size.x * 0.46, 460.0, 720.0)
-	var bs: Vector2 = Vector2(bw, bw / 3.0)
-	new_b.custom_minimum_size = bs
-	# Le texte sur la partie lisse du cartouche (de 34 % à 95 % de la largeur, centrée à 55 % de la hauteur).
-	_add_label.position = Vector2(bs.x * 0.29, bs.y * 0.27)
-	_add_label.size = Vector2(bs.x * 0.64, bs.y * 0.56)
-	_add_label.add_theme_font_size_override("font_size", int(bs.x * 0.068))
+	new_b.title_px = int(bw * 0.068)
+	new_b.set_width(bw)
+	var bs: Vector2 = new_b.size
 	var p: Vector2 = at - bs * 0.5
 	var g: float = UiStyle.GUTTER
 	p.x = clampf(p.x, cw + g, size.x - bs.x - g)
 	p.y = clampf(p.y, g, size.y - bs.y - g)
 	new_b.position = p
-	new_b.size = bs
 
 
 ## Relit le dossier et refait les tuiles.
@@ -281,17 +239,6 @@ static func detail(e: Dictionary) -> String:
 	return " · ".join(bits)
 
 
-func _tile_box(up: bool) -> StyleBoxFlat:
-	var s: StyleBoxFlat = UiStyle.box(UiStyle.P_BG.lightened(0.35 if up else 0.18), Color(UiStyle.P_ACCENT if up else UiStyle.P_LINE, 0.9 if up else 0.45), 2 if up else 1, 0, 0)
-	s.set_corner_radius_all(6)
-	s.anti_aliasing = true
-	if up:
-		s.shadow_color = Color(0.18, 0.10, 0.02, 0.22)
-		s.shadow_size = 6
-		s.shadow_offset = Vector2(0, 2)
-	return s
-
-
 func _card(e: Dictionary) -> Button:
 	var b: Button = Button.new()
 	b.name = "Plante_" + String(e.get("file", "")).get_basename()
@@ -299,10 +246,7 @@ func _card(e: Dictionary) -> Button:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.tooltip_text = "Reprendre « %s »" % String(e.get("name", ""))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for st: String in ["normal", "pressed"]:
-		b.add_theme_stylebox_override(st, _tile_box(false))
-	for st: String in ["hover", "focus", "hover_pressed"]:
-		b.add_theme_stylebox_override(st, _tile_box(true))
+	PaperKit.style_card(b)
 	var h: HBoxContainer = HBoxContainer.new()
 	h.name = "Corps"
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
